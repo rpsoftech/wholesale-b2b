@@ -103,7 +103,7 @@ export const registerCustomer = async (data, session) => {
     };
 
     // ✅ Fire-and-forget email sending
-    const verifyLink = `http://localhost:8000/auth/verifyemail?token=${token}&id=${newUser.id}`;
+    const verifyLink = `http://localhost:8000/auth/verifyemail?token=${token}&id=${newUser.role}`;
 
     transporter
       .sendMail({
