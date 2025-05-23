@@ -65,7 +65,11 @@ export const registerCustomer = async (data, session) => {
     const existingUser = await prisma.customer.findFirst({
       where: { OR: [{ email }, { phone }] },
     });
-    if (existingUser) throw { statusCode: 409, message: "A user with this email or phone number already exists" };
+    if (existingUser)
+      throw {
+        statusCode: 409,
+        message: "A user with this email or phone number already exists",
+      };
     const [hashedPassword, token] = await Promise.all([
       bcrypt.hash(String(password), 10),
       bcrypt.hash(uuidv4(), 16),
@@ -101,7 +105,7 @@ export const registerCustomer = async (data, session) => {
     };
 
     // ✅ Fire-and-forget email sending
-    const verifyLink = `http://localhost:8000/auth/verifyemail?token=${token}&id=${newUser.role}`;
+    const verifyLink = `http://localhost:5173/auth/verifyemail?token=${token}&role=${newUser.role}`;
 
     transporter
       .sendMail({
