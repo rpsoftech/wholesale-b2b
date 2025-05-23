@@ -1,0 +1,743 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//role enum for customer and retailer
+enum Role {
+  CUSTOMER
+  RETAILER
+}
+
+//state enum for retailer
+enum RetailerState {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+//state enum for user(retailer and customer)
+enum UserStatusEnum {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
+
+//model for retailer
+model Retailer {
+  id                String         @id @default(uuid())
+  name              String
+  email             String
+  phone             String
+  password          String
+  role              Role           @default(RETAILER)
+  businessName      String
+  businessAddress   String
+  gstNumber         String         @unique
+  verificationDocs  String
+  isActive          Boolean        @default(false)
+  isVerifiedEmail   Boolean        @default(false)
+  status            UserStatusEnum @default(ACTIVE)
+  retailerStatus    RetailerState? @default(PENDING)
+  verifyToken       String?
+  verifyTokenExpiry DateTime?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  Session           Session[]
+  address           Address[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Cart      Cart[]
+  Order     Order[]
+}
+
+//model for customer
+model Customer {
+  id                String         @id @default(uuid())
+  firstName         String
+  lastName          String
+  email             String
+  phone             String
+  alternatePhone    String?
+  gender            String?
+  dob               DateTime?
+  password          String
+  profileImage      String?
+  bio               String?
+  role              Role?          @default(CUSTOMER)
+  isVerifiedEmail   Boolean        @default(false)
+  status            UserStatusEnum @default(ACTIVE)
+  verifyToken       String?
+  verifyTokenExpiry DateTime?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  Session           Session[]
+  address           Address[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Cart      Cart[]
+  Order     Order[]
+
+  @@index([firstName, phone, lastName, email])
+}
+
+enum AddressTypeEnum {
+  SHIPPING
+  BILLING
+}
+
+//shipping address for customer and retailer
+model Address {
+  id           String            @id @default(uuid())
+  addressTypes AddressTypeEnum[]
+  houseNo      String
+  landMark     String
+  street       String
+  postalCode   String
+  city         String
+  state        String
+  country      String
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String?
+  retailer   Retailer? @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  retailerId String?
+  Order      Order[]
+}
+
+//schema for session
+model Session {
+  sid     String   @id @default(uuid()) // Session ID
+  adminId String?
+  admin   Admin?   @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  sess    Json
+  expire  DateTime
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now()) @updatedAt
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String?
+  retailer   Retailer? @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  retailerId String?
+}
+
+//schema for admin
+model Admin {
+  id       String    @id @default(uuid())
+  name     String
+  email    String    @unique
+  password String
+  role     String    @default("ADMIN")
+  isActive Boolean   @default(true)
+  Session  Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//schema for metal type like gold, silver and platinum etc
+enum MetalTypeEnum {
+  GOLD
+  SILVER
+  PLATINUM
+}
+
+//schema for metal type like gold, silver and platinum etc
+model MetalType {
+  id            String         @id @default(uuid())
+  metalTypeSlug String         @unique
+  name          MetalTypeEnum  @unique // Gold, Silver, Platinum
+  metalVariants MetalVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//metalcolor schema
+model MetalColor {
+  id             String              @id @default(uuid())
+  metalColorSlug String              @unique
+  name           String              @unique // Rose Gold, Yellow, etc.
+  colorVariant   MetalColorVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+//metal colorVariant combination schema
+model MetalColorVariant {
+  id                  String                @unique @default(uuid())
+  metalVariantId      String
+  metalVariant        MetalVariant          @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+  metalColorId        String
+  metalColor          MetalColor            @relation(fields: [metalColorId], references: [id], onDelete: Cascade)
+  ProductVariantImage ProductVariantImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//metal variant schema
+model MetalVariant {
+  id                String              @id @default(uuid())
+  metalVariantSlug  String              @unique
+  metalType         MetalType           @relation(fields: [metalTypeId], references: [id], onDelete: Cascade)
+  metalTypeId       String
+  purityLabel       String // 24K, 950 etc.x
+  metalPriceInGram  Float
+  // globalMakingCharges GlobalMakingCharge[]
+  productVariants   ProductVariant[]
+  MetalColorVariant MetalColorVariant[]
+
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  MakingChargeWeightRange MakingChargeWeightRange[]
+
+  @@index([metalTypeId, purityLabel])
+}
+
+//gemstoneType enum
+enum GemstoneCategoryEnum {
+  DIAMOND
+  GEMSTONE
+}
+
+//gemstonetype schema
+model GemstoneType {
+  id               String            @id @default(uuid())
+  gemstoneTypeSlug String            @unique
+  name             String            @unique // Diamond, Ruby, Sapphire
+  gemstoneVariants GemstoneVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+//gemstone Color
+model GemstoneColor {
+  id                   String                 @id @default(uuid())
+  gemstoneColorSlug    String                 @unique
+  name                 String                 @unique
+  GemstoneColorVariant GemstoneColorVariant[]
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  @@index([name])
+}
+
+//gemstone colorVariant combination schema
+model GemstoneColorVariant {
+  id                  String                @id @default(uuid())
+  gemstoneVariantId   String
+  gemstoneVariant     GemstoneVariant       @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
+  gemstoneColorId     String
+  gemstoneColor       GemstoneColor         @relation(fields: [gemstoneColorId], references: [id], onDelete: Cascade)
+  ProductVariantImage ProductVariantImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum GemstoneOrigin {
+  NATURAL
+  LAB_GROWN
+  TREATED
+  SYNTHETIC
+  MOISSANITE
+}
+
+//schema for gemstoneVariant
+model GemstoneVariant {
+  id                   String                 @id @default(uuid())
+  gemstoneVariantSlug  String                 @unique
+  gemstoneType         GemstoneType           @relation(fields: [gemstoneTypeId], references: [id], onDelete: Cascade)
+  origin               GemstoneOrigin?
+  gemstoneTypeId       String
+  clarity              String // VVS1, VVS2, VS1 etc.
+  cut                  String // Excellent, Very Good, Good (used in diamond grading)
+  gemstonePrice        Float
+  shape                String? // Round, Oval, Cushion
+  height               Float?
+  width                Float?
+  depth                Float?
+  certification        String? // GIA, IGI, BIS, None
+  certificateNumber    String?
+  // globalMakingCharge   GlobalMakingCharge[]
+  productVariant       ProductVariant[]
+  GemstoneColorVariant GemstoneColorVariant[]
+
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  MakingChargeWeightRange MakingChargeWeightRange[]
+
+  @@index([gemstoneTypeId, clarity, cut, gemstonePrice])
+}
+
+//schema for jewelary type like  ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
+model JewelryType {
+  id              String    @id @default(uuid())
+  jewelryTypeSlug String    @unique
+  name            String    @unique // ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
+  imageUrl        String?
+  isActive        Boolean   @default(true)
+  displayOrder    Int?      @default(autoincrement())
+  products        Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+//enum for gender
+enum GenderEnum {
+  MEN
+  WOMEN
+  UNISEX
+}
+
+//collection for men/women/kids
+model Collection {
+  id             String      @id @default(uuid())
+  collectionSlug String      @unique
+  name           String      @unique // more flexibility than enum
+  gender         GenderEnum?
+  description    String?
+  bannerImage    String?
+  thumbnailImage String?
+  displayOrder   Int?        @default(autoincrement())
+  products       Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+//enum for size unit
+enum SizeUnit {
+  MM
+  CM
+  INCH
+}
+
+//schema for product size
+model ProductVariantSize {
+  id              String           @id @default(uuid())
+  productSizeSlug String           @unique
+  label           String //"6", "7", "8" etc
+  unit            SizeUnit //"MM", CM, INCH etc
+  productVariant  ProductVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([label, unit])
+}
+
+//schema for product style
+model ProductStyle {
+  id               String    @id @default(uuid())
+  productStyleSlug String    @unique
+  name             String    @unique
+  description      String?
+  imageUrl         String?
+  isActive         Boolean   @default(true)
+  displayOrder     Int?      @default(autoincrement())
+  products         Product[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([name, productStyleSlug])
+}
+
+//schema for product occasion
+model Occasion {
+  id           String    @id @default(uuid())
+  occasionSlug String    @unique
+  name         String    @unique //wedding, casual, birthday, anniversary, christmas, new_year,engagement
+  description  String? // Optional short text like "Perfect for your special day"
+  product      Product[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([name])
+}
+
+//schema for product image
+model ProductVariantImage {
+  id                     String               @id @default(uuid())
+  imageUrl               Json
+  productVariantId       String
+  productVariant         ProductVariant       @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  metalColorVariantId    String
+  metalColorVariant      MetalColorVariant    @relation(fields: [metalColorVariantId], references: [id], onDelete: Cascade)
+  gemstoneColorVariantId String
+  gemstoneColorVariant   GemstoneColorVariant @relation(fields: [gemstoneColorVariantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productVariantId, metalColorVariantId, gemstoneColorVariantId])
+}
+
+model KarigarDetails {
+  id        String  @id @default(uuid())
+  name      String
+  email     String? @unique
+  phone     String? @unique
+  location  String? // e.g., "Surat", "Jaipur"
+  expertise String? // e.g., "Meenakari", "Kundan", etc.
+  bio       String?
+  imageUrl  String?
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  variants ProductVariant[] // Reverse relation
+}
+
+//schema for product
+model ProductVariant {
+  id                        String                   @id @default(uuid())
+  productVariantSlug        String                   @unique
+  productVariantTitle       String                   @unique
+  numberOfDiamonds          Int?                     @default(0)
+  numberOfgemStones         Int?                     @default(0)
+  metalVariantId            String?
+  metalVariant              MetalVariant?            @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+  gemstoneVariantId         String?
+  gemstoneVariant           GemstoneVariant?         @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
+  // globalMakingChargesId     String
+  // globalMakingCharges   GlobalMakingCharge    @relation(fields: [globalMakingChargesId], references: [id], onDelete: Cascade)
+  metalWeightInGram         Float?
+  gemstoneWeightInCarat     Float?
+  products                  Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productSizeId             String?
+  productSize               ProductVariantSize?      @relation(fields: [productSizeId], references: [id], onDelete: Cascade)
+  productId                 String
+  sellingPrice              Float                    @default(0)
+  finalPrice                Float?
+  // couponId                  String?
+  // coupon                    Coupon?                  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  productVariantImage       ProductVariantImage[]
+  stock                     Int                      @default(0)
+  sku                       String?                  @unique
+  gst                       Int                      @default(0)
+  isActive                  Boolean                  @default(true)
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
+  CartItem                  CartItem[]
+  Wishlist                  Wishlist[]
+  MakingChargeWeightRange   MakingChargeWeightRange? @relation(fields: [makingChargeWeightRangeId], references: [id], onDelete: Cascade)
+  makingChargeWeightRangeId String?
+  Karigar                   KarigarDetails?          @relation(fields: [karigarId], references: [id], onDelete: Cascade)
+  karigarId                 String?
+  isFeatured                Boolean                  @default(false)
+  isNewArrival              Boolean                  @default(false)
+  newArrivalUntil           DateTime?
+  returnPolicyText          String?
+  OrderItem                 OrderItem[]
+  GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id])
+  globalDiscountId          String?
+
+  @@index([productId, metalVariantId, gemstoneVariantId, productSizeId])
+}
+
+//schema for product
+model Product {
+  id              String           @id @default(uuid())
+  name            String           @unique
+  productSlug     String           @unique
+  productImage    String?
+  description     String?
+  jewelryType     JewelryType      @relation(fields: [jewelryTypeId], references: [id], onDelete: Cascade)
+  jewelryTypeId   String
+  collection      Collection       @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId    String
+  productVariant  ProductVariant[]
+  productStyle    ProductStyle     @relation(fields: [productStyleId], references: [id], onDelete: Cascade)
+  productStyleId  String
+  metaTitle       String? // SEO meta title
+  metaDescription String? // SEO meta description
+  metaKeywords    String[] // ["ring", "18k", "wedding"]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  tags       String[]
+  occasion   Occasion? @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  occasionId String?
+
+  @@index([name, collectionId, jewelryTypeId, productStyleId, productSlug])
+}
+
+// model Tag {
+//   id        String    @id @default(uuid())
+//   name      String    @unique // e.g., "Wedding", "Bridal", "22K"
+//   slug      String    @unique // e.g., "wedding", "bridal", "22k"
+//   products  Product[] // For product-level tags
+//   createdAt DateTime  @default(now())
+// }
+
+//enum for making charges
+enum MakingChargesType {
+  FIXED
+  PERCENTAGE
+  PER_GRAM_WEIGHT
+}
+
+//enum for making charges
+enum MakingChargesDiscountType {
+  FIXED
+  PERCENTAGE
+}
+
+//enum for making charges
+enum MakingChargeCategory {
+  METAL
+  GEMSTONE
+  COMBINED
+}
+
+//schema for makcing charges
+// model GlobalMakingCharge {
+//   id                     String                     @id @default(uuid())
+//   globalMakingChargeSlug String                     @unique
+//   category               MakingChargeCategory // METAL or GEMSTONE
+//   type                   MakingChargesType // FIXED, PERCENTAGE, PER_WEIGHT
+//   description            String?
+//   metalVariant           MetalVariant               @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+//   metalVariantId         String
+//   gemstoneVariantId      String?
+//   gemstoneVariant        GemstoneVariant?           @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
+//   minWeight              Float?                     @default(0)
+//   maxWeight              Float?                     @default(1000)
+//   chargeValue            Float // e.g., 300 per gram or 10% or fixed 1000
+//   discountType           MakingChargesDiscountType? // Optional discount
+//   discountValue          Float? // e.g., 10%, or ₹200 off
+//   isActive               Boolean                    @default(true) // For toggling old charges
+//   productVariant         ProductVariant[]
+
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   @@unique([metalVariantId, gemstoneVariantId, type, minWeight, maxWeight, chargeValue])
+// }
+
+model MakingChargeCategorySet {
+  id                      String                    @unique @default(uuid())
+  category                String                    @unique //MakingChargeCategory // METAL or GEMSTONE
+  description             String?
+  makingChargeWeightRange MakingChargeWeightRange[]
+}
+
+model MakingChargeWeightRange {
+  id                        String                     @unique @default(uuid())
+  chargeCategory            MakingChargeCategory // METAL or GEMSTONE
+  chargeType                MakingChargesType // FIXED, PERCENTAGE, PER_WEIGHT
+  globalMakingChargeSlug    String                     @unique
+  metalVariant              MetalVariant?              @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+  metalVariantId            String?
+  gemstoneVariantId         String?
+  gemstoneVariant           GemstoneVariant?           @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
+  minWeight                 Float?                     @default(0)
+  maxWeight                 Float?                     @default(0)
+  chargeValue               Float // e.g., 300 per gram or 10% or fixed 1000
+  discountType              MakingChargesDiscountType? // Optional discount
+  discountValue             Float? // e.g., 10%, or ₹200 off
+  isActive                  Boolean                    @default(true) // For toggling old charges
+  productVariant            ProductVariant[]
+  MakingChargeCategorySet   MakingChargeCategorySet?   @relation(fields: [makingChargeCategorySetId], references: [id])
+  makingChargeCategorySetId String?
+}
+
+enum DiscountType {
+  FIXED // ₹500 off
+  PERCENTAGE // 10% off
+}
+
+model GlobalDiscount {
+  id             String           @id @default(uuid())
+  title          String // Name of the discount like "Festive Offer", "Summer Sale"
+  description    String?
+  discountType   DiscountType
+  discountValue  Float
+  isActive       Boolean          @default(true)
+  validFrom      DateTime?
+  validTo        DateTime?
+  priority       Int              @default(autoincrement())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  ProductVariant ProductVariant[]
+}
+
+//schema for coupon
+model Coupon {
+  id            String                     @id @default(uuid())
+  couponSlug    String                     @unique
+  code          String                     @unique
+  discountType  MakingChargesDiscountType?
+  discountValue Float
+  validFrom     DateTime?
+  validTo       DateTime?
+  isActive      Boolean?                   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code, discountType, discountValue])
+}
+
+// Cart table
+model Cart {
+  id         String     @id @default(uuid())
+  cartSlug   String     @unique
+  customerId String?    @unique
+  customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  retailerId String?    @unique
+  retailer   Retailer?  @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  // sessionId  String?    @unique
+  cartItems  CartItem[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @default(now()) @updatedAt
+}
+
+// CartItem table
+model CartItem {
+  id               String         @id @default(uuid())
+  cartItemSlug     String         @unique
+  cartId           String
+  cart             Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productVariantId String
+  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  quantity         Int            @default(1)
+  priceAtAddition  Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([cartId, productVariantId]) // Ensure no duplicate product variants in the same cart
+}
+
+model Wishlist {
+  id               String         @id @default(uuid())
+  userId           String
+  userType         Role
+  productVariantId String
+  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, productVariantId, userType])
+}
+
+model Order {
+  id          String    @id @default(uuid())
+  orderNumber String    @unique
+  userId      String?
+  userType    Role
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  retailerId  String?
+  retailer    Retailer? @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+
+  addressId       String?
+  address         Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  status          OrderStatusEnum   @default(PENDING)
+  paymentStatus   PaymentStatusEnum @default(PENDING)
+  paymentMethod   PaymentMethodEnum
+  transactionId   String?
+  isPaid          Boolean           @default(false)
+  paidAt          DateTime?
+  gatewayResponse Json?
+
+  totalAmount    Float
+  gstAmount      Float? @default(0)
+  discountAmount Float? @default(0)
+  finalAmount    Float
+
+  couponId String?
+  // coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  orderItems     OrderItem[]
+  paymentHistory PaymentHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId, status, paymentMethod, paymentStatus])
+}
+
+model OrderItem {
+  id      String @id @default(uuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productVariantId String
+  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  quantity        Int   @default(1)
+  priceAtPurchase Float
+  gst             Int   @default(0)
+  total           Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model PaymentHistory {
+  id      String @id @default(uuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  paymentMethod   PaymentMethodEnum
+  transactionId   String?
+  amountPaid      Float
+  currency        String            @default("INR")
+  status          PaymentStatusEnum @default(PENDING)
+  gatewayResponse Json?
+  attemptNumber   Int               @default(1)
+  refunded        Boolean           @default(false)
+  paidAt          DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+enum OrderStatusEnum {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURN_REQUESTED
+  RETURNED
+  REFUNDED
+}
+
+enum PaymentStatusEnum {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethodEnum {
+  RAZORPAY
+  PAYPAL
+  COD
+}

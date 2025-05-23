@@ -1,0 +1,100 @@
+import prisma from "../../config/prismaClient.js";
+import adminService from "../../services/admin/adminService.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
+
+const adminController = {
+  async adminRegister(request, response) {
+    try {
+      const result = await adminService.adminRegisteration(request.body);
+      return response.status(201).json({
+        message: "Admin registration successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in adminRegister:", error);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async adminLogin(request, response) {
+    try {
+      const result = await adminService.adminLoginFunction(
+        request.body,
+        request.session
+      );
+
+      return response.status(200).json(result);
+    } catch (error) {
+      console.error("Error in adminLogin:", error);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async isActiveController(requsest, response) {
+    const { id } = requsest.params;
+
+    try {
+      const result = await adminService.isActiveUserService(id);
+      response.status(201).json({
+        message: "is active toggle successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in adminLogin:", error);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async kycUpdate(request, response) {
+    const { retailerId } = request.params;
+    const { status } = request.body;
+
+    console.log("retailerId", retailerId);
+    console.log("status", status);
+
+    if (!["APPROVED", "REJECTED"].includes(status)) {
+      return response.status(400).json({
+        message: "Invalid status",
+      });
+    }
+
+    try {
+      const retailer = await prisma.retailer.update({
+        where: { id: retailerId },
+        data: { retailerStatus: status },
+      });
+
+      return response.status(200).json({
+        message: `Retailer KYC ${status.toLowerCase()} successfully`,
+        data: retailer,
+      });
+    } catch (error) {
+      console.log("Error updating retialer KYC :", error);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+};
+
+export default adminController;

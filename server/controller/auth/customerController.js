@@ -1,0 +1,62 @@
+import {
+  loginCustomer,
+  registerCustomer,
+  updateCustomer,
+} from "../../services/auth/customerService.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
+
+export async function customerRegister(requset, response, next) {
+  try {
+    const result = await registerCustomer(requset.body, requset.session);
+    return response.status(201).json({
+      message: "User Registered successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error(`Error in customer Registration ${error}`);
+    next(error);
+    const prismaError = handlePrismaError(error);
+    return response.json({
+      statusCode: prismaError.statusCode,
+      message: prismaError.message,
+      code: prismaError.code,
+    });
+  }
+}
+
+export async function customerLogin(req, res, next) {
+  try {
+    const result = await loginCustomer(req.body, req.session);
+    return res.status(200).json({
+      message: "User logged in successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error(`Error in customer Login ${error}`);
+    next(error);
+    const prismaError = handlePrismaError(error);
+    return res.json({
+      statusCode: prismaError.statusCode,
+      message: prismaError.message,
+      code: prismaError.code,
+    });
+  }
+}
+
+export const updateCustomerController = async (req, res) => {
+  try {
+    const customerId = req.session?.user?.id;
+    if (!customerId) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized - Please login to continue" });
+    }
+
+    const result = await updateCustomer(customerId, req.body);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      message: error.message || "Unexpected error",
+    });
+  }
+};

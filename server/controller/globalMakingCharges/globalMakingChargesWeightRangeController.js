@@ -1,0 +1,64 @@
+import makingWeightServices from "../../services/globalMakingCharges/globalMakingWeightService.js";
+
+const makingWeightController = {
+  async createMakingChargeWeightRange(req, res, next) {
+    try {
+      const result = await makingWeightServices.createMakingChargeWeightRange(
+        req.body
+      );
+      res.status(201).json({ success: true, data: result });
+    } catch (err) {
+      console.log(err);
+      next(err);
+    }
+  },
+
+  async getAllMakingChargeWeightRanges(req, res, next) {
+    try {
+      const result =
+        await makingWeightServices.getAllMakingChargeWeightRanges();
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+  async getSingleMakingChargeWeightRange(req, res, next) {
+    try {
+      const result =
+        await makingWeightServices.getSingleMakingChargeWeightRange(
+          req.params.id
+        );
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+  async updateMakingChargeWeightRange(req, res, next) {
+    try {
+      const result = await makingWeightServices.updateMakingChargeWeightRange(
+        req.params.id,
+        req.body
+      );
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteMakingChargeWeightRange(req, res, next) {
+    try {
+      const result = await makingWeightServices.deleteMakingChargeWeightRange(
+        req.params.id
+      );
+      res.json({
+        success: true,
+        message: "Deleted successfully",
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+};
+
+export default makingWeightController;

@@ -1,0 +1,177 @@
+import gemstoneVariantService from "../../services/gemstone/gemstoneVariantService.js";
+import { successResponse } from "../../utils/responseHandler.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
+
+const gemstoneVariantController = {
+  async getMetalVariant(request, response) {
+    try {
+      const result = await gemstoneVariantService.getGemstoneVariant();
+      return successResponse(
+        response,
+        200,
+        "GemstoneVariant fetched successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in getting gemstoneVariant: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async getGemstoneVariantById(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await gemstoneVariantService.getGemstoneVariantById(id);
+
+      return successResponse(
+        response,
+        200,
+        "GemstoneVariant fetched successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in getting gemstoneVariant: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async createMetalVariant(request, response) {
+    const {
+      gemstoneTypeId,
+      clarity,
+      cut,
+      shape,
+      gemstonePrice,
+      height,
+      width,
+      depth,
+      origin,
+      certification,
+      certificateNumber,
+    } = request.body;
+
+    try {
+      const result = await gemstoneVariantService.createGemstoneVariant({
+        gemstoneTypeId,
+        clarity,
+        cut,
+        shape,
+        gemstonePrice,
+        height,
+        width,
+        depth,
+        origin,
+        certification,
+        certificateNumber,
+      });
+
+      return successResponse(
+        response,
+        201,
+        "GemstoneVariant created successully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in creating gemstoneVariant: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async updateGemstoneVariant(request, response) {
+    const { id } = request.params;
+    const {
+      gemstoneTypeId,
+      clarity,
+      cut,
+      shape,
+      gemstonePrice,
+      height,
+      width,
+      depth,
+      origin,
+      certification,
+      certificateNumber,
+    } = request.body;
+
+    try {
+      const result = await gemstoneVariantService.updateGemstoneVariant({
+        id,
+        gemstoneTypeId,
+        clarity,
+        cut,
+        shape,
+        gemstonePrice,
+        height,
+        width,
+        depth,
+      origin,
+        certification,
+        certificateNumber,
+      });
+
+      return successResponse(
+        response,
+        200,
+        "GemstoneVariant updated successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in Updating gemstoneVariant: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+  async deleteGemstoneVariant(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await gemstoneVariantService.deleteGemstoneVariantById(id);
+      return successResponse(
+        response,
+        200,
+        "GemstoneVariant deleted successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in Deleting gemstoneVariant: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+};
+
+export default gemstoneVariantController;

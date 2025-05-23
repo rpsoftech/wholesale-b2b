@@ -1,0 +1,130 @@
+import metalVariantService from "../../services/metal/metalVariantService.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
+
+const metalVariantController = {
+  async getMetalVariant(request, response) {
+    try {
+      const result = await metalVariantService.getMetalVariant();
+      response.status(200).json({
+        success: true,
+        message: "All metal Variant fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting metalVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async getMetalVariantById(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await metalVariantService.getMetalVariantById(id);
+      response.status(200).json({
+        success: true,
+        message: "metal variant by id fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting metalVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async createMetalVariant(request, response) {
+    const { metalTypeId, purityLabel, metalPriceInGram, metalVariantSlug } =
+      request.body;
+
+    try {
+      const result = await metalVariantService.createMetalVariant({
+        metalTypeId,
+        purityLabel,
+        metalPriceInGram,
+        metalVariantSlug,
+      });
+
+      return response.status(200).json({
+        success: true,
+        message: "Metal Variant Created Successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in Creating metalVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async updateMetalVariant(request, response) {
+    const { id } = request.params;
+    const { metalTypeId, purityLabel, metalPriceInGram, metalVariantSlug } =
+      request.body;
+
+    try {
+      const result = await metalVariantService.updateMetalVariant({
+        id,
+        metalTypeId,
+        purityLabel,
+        metalPriceInGram,
+        metalVariantSlug,
+      });
+
+      return response.status(201).json({
+        success: true,
+        message: "Metal Variant updated Successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in Updating metalVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  async deleteMetalVariant(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await metalVariantService.deleteMetalVariantById(id);
+      return response.status(200).json({
+        success: true,
+        message: "MetalVariant deleted successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in deleting metalVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+};
+
+export default metalVariantController;

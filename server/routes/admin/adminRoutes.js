@@ -1,0 +1,22 @@
+import { Router } from "express";
+import adminController from "../../controller/admin/adminController.js";
+import { isAdmin } from "../../middleware/isAdmin.js";
+
+const router = Router();
+
+router.post("/admin/register", adminController.adminRegister);
+router.post("/admin/login", adminController.adminLogin);
+
+//admin-only route to approve/reject retailer
+router.patch(
+  "/:id/toggle/isactive",
+  isAdmin,
+  adminController.isActiveController
+);
+router.patch(
+  "/admin/retailer/kyc/:retailerId",
+  isAdmin,
+  adminController.kycUpdate
+);
+
+export default router;

@@ -1,0 +1,300 @@
+/* eslint-disable no-undef */
+import prisma from "../../config/prismaClient.js";
+import bcrypt from "bcryptjs";
+import { v4 as uuidv4 } from "uuid";
+import transporter from "../../utils/nodeMailer.js";
+
+export const registerCustomer = async (data, session) => {
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      alternatePhone,
+      dob,
+      gender,
+      password,
+      profileImage,
+      bio,
+    } = data;
+
+    // ✅ Validation
+    if (!firstName) throw { status: 400, message: "First name is required" };
+    if (!lastName) throw { status: 400, message: "Last name is required" };
+    if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      throw { status: 400, message: "Please provide a valid email address" };
+    }
+    if (!phone || !phone.match(/^\+?[1-9]\d{9,14}$/)) {
+      throw { status: 400, message: "Please provide a valid phone number" };
+    }
+    if (!password) throw { status: 400, message: "Password is required" };
+    if (password.length < 6) {
+      throw {
+        status: 400,
+        message: "Password must be at least 6 characters long",
+      };
+    }
+    if (!/[A-Z]/.test(password)) {
+      throw {
+        status: 400,
+        message: "Password must contain at least one uppercase letter",
+      };
+    }
+    if (!/[a-z]/.test(password)) {
+      throw {
+        status: 400,
+        message: "Password must contain at least one lowercase letter",
+      };
+    }
+    if (!/[0-9]/.test(password)) {
+      throw {
+        status: 400,
+        message: "Password must contain at least one number",
+      };
+    }
+    if (!/[!@#$%^&*]/.test(password)) {
+      throw {
+        status: 400,
+        message:
+          "Password must contain at least one special character (!@#$%^&*)",
+      };
+    }
+
+    // ✅ Check if customer exists
+    const existingUser = await prisma.customer.findFirst({
+      where: { OR: [{ email }, { phone }] },
+    });
+    if (existingUser) throw { status: 409, message: "User already exists" };
+
+    // ✅ Generate token and hash password in parallel
+    const [hashedPassword, token] = await Promise.all([
+      bcrypt.hash(String(password), 10),
+      bcrypt.hash(uuidv4(), 16),
+    ]);
+
+    const expiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 1 day
+
+    // ✅ Create customer
+    const newUser = await prisma.customer.create({
+      data: {
+        firstName,
+        lastName,
+        email,
+        phone,
+        alternatePhone,
+        dob,
+        gender,
+        password: hashedPassword,
+        profileImage,
+        bio,
+        verifyToken: token,
+        verifyTokenExpiry: expiry,
+      },
+    });
+
+    // ✅ Store in session
+    if (!session) throw { status: 500, message: "Session not initialized" };
+    session.newUser = {
+      id: newUser.id,
+      email: newUser.email,
+      phone: newUser.phone,
+      role: newUser.role,
+    };
+
+    // ✅ Fire-and-forget email sending
+    const verifyLink = `http://localhost:8000/auth/verifyemail?token=${token}&id=${newUser.id}`;
+
+    transporter
+      .sendMail({
+        to: email,
+        subject: "Verify Your Email",
+        html: `
+        <div>
+          <h2>${process.env.GREET_MESSAGE || "Welcome to Our Platform"}</h2>
+        </div>
+        <div style="max-width: 600px; margin: 0 auto; font-family: 'Segoe UI', sans-serif; color: #000; background-color: #fff; padding: 40px 30px; border: 1px solid #ddd;">
+          <h2 style="text-align: center; font-size: 22px; margin-bottom: 25px; border-bottom: 1px solid #000; padding-bottom: 10px;">Email Verification</h2>
+          <p style="font-size: 16px;">Hello ${firstName},</p>
+          <p style="font-size: 16px;">Click below to verify your email:</p>
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${verifyLink}" style="background-color: #000; color: #fff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">
+              Verify Email
+            </a>
+          </div>
+          <p style="font-size: 14px; color: #444;">If you didn’t create this account, you can ignore this email.</p>
+          <p style="margin-top: 40px; font-size: 14px;">– The Team</p>
+        </div>
+      `,
+      })
+      .catch((err) => console.error("Email send failed:", err));
+
+    return newUser;
+  } catch (error) {
+    console.error("Registration error:", error);
+    throw error;
+  }
+};
+
+export const loginCustomer = async (data, session) => {
+  try {
+    let { email, phone, password } = data;
+
+    // ✅ Normalize and trim input
+    email = email?.trim().toLowerCase();
+    phone = phone?.trim();
+
+    if (!email && !phone) {
+      throw { status: 400, message: "Provide either email or phone number" };
+    }
+    if (!password) {
+      throw { status: 400, message: "Password is required" };
+    }
+
+    // ✅ Find user by email or phone
+    const user = await prisma.customer.findFirst({
+      where: {
+        OR: [{ email }, { phone }],
+      },
+    });
+
+    if (!user) {
+      throw { status: 404, message: "Customer account not found" };
+    }
+
+    // ✅ Check password
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw { status: 401, message: "Invalid credentials" };
+    }
+
+    // ✅ Initialize session
+    if (!session) {
+      throw { status: 500, message: "Session not initialized" };
+    }
+
+    session.user = {
+      id: user.id,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    };
+
+    return {
+      message: "User logged in successfully",
+      data: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        profileImage: user.profileImage,
+      },
+    };
+  } catch (error) {
+    console.error("Login error:", error);
+    throw error;
+  }
+};
+
+export const updateCustomer = async (customerId, data) => {
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      alternatePhone,
+      gender,
+      dob,
+      profileImage,
+      bio,
+    } = data;
+
+    // ✅ Step 1: Check if customer exists
+    const existingCustomer = await prisma.customer.findUnique({
+      where: { id: customerId },
+    });
+
+    if (!existingCustomer) {
+      throw { status: 404, message: "Customer not found" };
+    }
+
+    // ✅ Step 2: Validate input
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw { status: 400, message: "Invalid email format" };
+    }
+
+    if (phone && !/^\+?[1-9]\d{9,14}$/.test(phone)) {
+      throw { status: 400, message: "Invalid phone number format" };
+    }
+
+    // ✅ Step 3: Build normalized update payload
+    const updatedData = {
+      ...(firstName && { firstName: firstName.trim() }),
+      ...(lastName && { lastName: lastName.trim() }),
+      ...(email && { email: email.trim().toLowerCase() }),
+      ...(phone && { phone: phone.trim() }),
+      ...(alternatePhone && { alternatePhone: alternatePhone.trim() }),
+      ...(gender && { gender }),
+      ...(dob && { dob: new Date(dob) }),
+      ...(profileImage && { profileImage }),
+      ...(bio && { bio: bio.trim() }),
+    };
+
+    // ✅ Step 4: Prevent restricted fields from being updated
+    const forbiddenFields = [
+      "password",
+      "verifyToken",
+      "verifyTokenExpiry",
+      "resetToken",
+      "resetTokenExpiry",
+      "role",
+      "status",
+      "isVerifiedEmail",
+      "createdAt",
+      "updatedAt",
+      "Session",
+      "Cart",
+      "Order",
+      "address",
+      "id",
+    ];
+
+    for (const key of Object.keys(data)) {
+      if (forbiddenFields.includes(key)) {
+        throw { status: 403, message: `Field '${key}' cannot be updated` };
+      }
+    }
+
+    // ✅ Step 5: Perform the update
+    const updatedUser = await prisma.customer.update({
+      where: { id: customerId },
+      data: updatedData,
+    });
+
+    // ✅ Step 6: Return safe updated response
+    return {
+      message: "Customer profile updated successfully",
+      data: {
+        id: updatedUser.id,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        email: updatedUser.email,
+        phone: updatedUser.phone,
+        alternatePhone: updatedUser.alternatePhone,
+        gender: updatedUser.gender,
+        dob: updatedUser.dob,
+        profileImage: updatedUser.profileImage,
+        bio: updatedUser.bio,
+        role: updatedUser.role,
+        status: updatedUser.status,
+        updatedAt: updatedUser.updatedAt,
+      },
+    };
+  } catch (error) {
+    console.error("Error in updateCustomer:", error);
+    throw error;
+  }
+};

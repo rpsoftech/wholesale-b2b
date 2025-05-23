@@ -1,0 +1,30 @@
+export function generateSlug(name, additionalInfo = "", extra = "") {
+  const baseSlug = name
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+  let slug = additionalInfo
+    ? `${baseSlug}-${additionalInfo.toLowerCase()}`
+    : baseSlug;
+  if (extra) slug = `${slug}-${extra}`;
+  return slug;
+}
+
+// Add this utility function to generate a unique slug
+export async function generateUniqueSlug(baseSlug, prisma) {
+  let slug = baseSlug;
+  let count = 1;
+
+  while (true) {
+    const existing = await prisma.productVariant.findUnique({
+      where: { productVariantSlug: slug },
+    });
+
+    if (!existing) break;
+
+    slug = `${baseSlug}-${count}`;
+    count++;
+  }
+
+  return slug;
+}

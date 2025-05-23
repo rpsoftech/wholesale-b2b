@@ -1,0 +1,23 @@
+import { Router } from "express";
+import globalDiscountController from "../../controller/global-discount/globalDiscountController.js";
+const router = Router();
+
+router.post("/create", globalDiscountController.createGlobalDiscountController);
+router.get(
+  "/fetch/all",
+  globalDiscountController.getAllGlobalDiscountsController
+);
+router.get(
+  "/fetch/:id",
+  globalDiscountController.getGlobalDiscountByIdController
+);
+router.patch(
+  "/update/:id",
+  globalDiscountController.updateGlobalDiscountController
+);
+router.delete(
+  "/delete/:id",
+  globalDiscountController.deleteGlobalDiscountController
+);
+
+export default router;

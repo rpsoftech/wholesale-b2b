@@ -1,0 +1,100 @@
+import express from "express";
+
+const router = express.Router();
+
+import customerRouter from "./auth/customerRoutes.js";
+import retailerRouter from "./auth/retailerRoutes.js";
+import adminRouter from "./admin/adminRoutes.js";
+import userRouter from "./user/userRoutes.js";
+import addressRouter from "./user/userAddress.js";
+import productRouter from "./product/productRoutes.js";
+import metalTypeRouter from "./metal/metalTypeRotes.js";
+import metalColorRouter from "./metal/metalColorRoutes.js";
+import metalVariantRouter from "./metal/metalVariantRoutes.js";
+import gemstoneTypeRouter from "./gemstone/gemstoneTypeRoutes.js";
+import metalColorVariantRouter from "./metalColorVariant/metalColorVariantRoutes.js";
+import gemstoneColorRouter from "./gemstone/gemstoneColorRoutes.js";
+import gemstoneVariantRouter from "./gemstone/gemstoneVariantRoutes.js";
+import gemstoneColorVariantRouter from "./gemstoneColorVariant/gemstoneColorVariantRoutes.js";
+import jewelryTypeRouter from "./jewelry/jewelryTypeRoutes.js";
+import collectionRouter from "./collection/collectionRoute.js";
+import productSizeRouter from "./product/productSizeRoutes.js";
+import productStyleRouter from "./productStyle/productStyleRoutes.js";
+import occassionRouter from "./occassion/occassionRoutes.js";
+import productVariantImageRouter from "./productVariantImage/productVariantImageRoutes.js";
+import productVariantRouter from "./productVariant/productVariantRoutes.js";
+import globalMakingChargesRouter from "./globalMakingCharges/globalMakingChargesCategoryRoutes.js";
+import globalMakingWeightRange from "./globalMakingCharges/globalMakingChargesWeightRangeRoutes.js";
+import couponRouter from "./coupon/couponRoutes.js";
+import cartRouter from "./cart/cartRoutes.js";
+import cartItemRouter from "./cart/cartItemRoutes.js";
+import globalDiscountRouter from "./global-discount/globalDiscountRoutes.js";
+
+//authentication API's
+router.use("/auth/customer", customerRouter);
+router.use("/auth/retailer", retailerRouter);
+router.use("/", adminRouter);
+router.use("/auth/password", userRouter);
+
+router.use("/address", addressRouter);
+// product api's
+router.use("/product", productRouter);
+
+//metalType API
+router.use("/metal-type", metalTypeRouter);
+//metalColor api
+router.use("/metal-color", metalColorRouter);
+//metalVariant API
+router.use("/metal-variant", metalVariantRouter);
+
+// gemstoneType API
+router.use("/gemstone-type", gemstoneTypeRouter);
+
+//gemstoneVariant api
+router.use("/gemstone-variant", gemstoneVariantRouter);
+
+//metalColorVariant api
+router.use("/metal-color-variant", metalColorVariantRouter);
+
+//gemstone color api
+router.use("/gemstone-color", gemstoneColorRouter);
+
+//gemstoneColorVariant api
+router.use("/gemstone-color-variant", gemstoneColorVariantRouter);
+
+//jewelrytype api
+router.use("/jewelry-type", jewelryTypeRouter);
+
+//collection api like man woman girl api
+router.use("/collection", collectionRouter);
+
+//product size api
+router.use("/product-size", productSizeRouter);
+
+//product Style api
+router.use("/product-style", productStyleRouter);
+
+//occassion api
+router.use("/occassion", occassionRouter);
+
+//productvariantimage
+router.use("/product-variant-image", productVariantImageRouter);
+
+//productvariant api
+router.use("/product-variant", productVariantRouter);
+
+//global making charge api
+router.use("/global-making-charge", globalMakingChargesRouter);
+router.use("/global-making-weight-range", globalMakingWeightRange);
+
+//coupon & discount api
+router.use("/coupon", couponRouter);
+router.use("/global-discount", globalDiscountRouter);
+
+//cart api
+router.use("/cart", cartRouter);
+
+//cartItem API
+router.use("/cart-item", cartItemRouter);
+
+export default router;

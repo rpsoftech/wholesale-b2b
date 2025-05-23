@@ -1,0 +1,119 @@
+import bcrypt from "bcryptjs";
+import prisma from "../../config/prismaClient.js";
+
+const adminService = {
+  async adminRegisteration(data) {
+    const { name, email, password } = data;
+  
+    if (!name || !email || !password) {
+      throw { status: 400, message: "Provide all the required fields" };
+    }
+  
+    try {
+      const existingAdmin = await prisma.admin.findFirst({
+        where: {
+          email,
+          role: "ADMIN",
+        },
+      });
+  
+      if (existingAdmin) {
+        throw { status: 409, message: "Admin already exists" };
+      }
+  
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const newAdmin = await prisma.admin.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          role: "ADMIN",
+        },
+      });
+  
+      return newAdmin;
+    } catch (error) {
+      console.error("Error in adminRegisteration:", error);
+      if (error.code === "P2002") {
+        throw { status: 409, message: "Email already in use" }; // Prisma unique constraint error
+      }
+      throw { status: 500, message: "Database error" };
+    }
+  },
+
+  async adminLoginFunction(data, session) {
+    const { email, password } = data;
+  
+    if (!email || !password) {
+      throw { status: 400, message: "Provide all the required fields" };
+    }
+  
+    try {
+      const existingAdmin = await prisma.admin.findFirst({
+        where: {
+          email,
+          role: "ADMIN",
+        },
+      });
+  
+      if (!existingAdmin) {
+        throw { status: 404, message: "Admin not found" };
+      }
+  
+      const isPasswordCorrect = await bcrypt.compare(
+        password,
+        existingAdmin.password
+      );
+  
+      if (!isPasswordCorrect) {
+        throw { status: 401, message: "Invalid password" };
+      }
+  
+      if (!session) {
+        console.log("Session not initialized");
+        throw { status: 500, message: "Session not initialized" };
+      }
+  
+      session.admin = {
+        id: existingAdmin.id,
+        email: existingAdmin.email,
+        role: existingAdmin.role,
+        name: existingAdmin.name,
+      };
+  
+      return {
+        message: "Admin login successfully",
+        data: {
+          id: existingAdmin.id,
+          name: existingAdmin.name,
+          email: existingAdmin.email,
+          role: existingAdmin.role,
+        },
+      };
+    } catch (error) {
+      console.error("Error in adminLoginFunction:", error);
+      throw error; // Pass the error to the controller for proper handling
+    }
+  },
+
+  async isActiveUserService(id) {
+    const user = await prisma.retailer.findUnique({
+      where: {
+        id,
+      },
+    });
+  
+    if (!user) {
+      throw { status: 404, message: "User not found" };
+    }
+  
+    const newIsActive = !user.isActive;
+  
+    return await prisma.retailer.update({
+      where: { id },
+      data: { isActive: newIsActive },
+    });
+  }
+};
+
+export default adminService;

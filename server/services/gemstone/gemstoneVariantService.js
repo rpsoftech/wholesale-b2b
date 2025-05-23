@@ -1,0 +1,184 @@
+import prisma from "../../config/prismaClient.js";
+import { generateSlug } from "../../utils/autogenerateSlug.js";
+
+const gemstoneVariantService = {
+  async getGemstoneVariant() {
+    const gemstoneVarinat = await prisma.gemstoneVariant.findMany();
+    if (!gemstoneVarinat) {
+      throw { status: 404, message: "Gmestone Variant not found" };
+    }
+    return gemstoneVarinat;
+  },
+
+  async getGemstoneVariantById(id) {
+    if (!id) {
+      throw { message: "GemstoneVariant id not exist" };
+    }
+
+    const gemstoneVariantById = await prisma.gemstoneVariant.findFirst({
+      where: { id },
+    });
+
+    if (!gemstoneVariantById) {
+      throw { message: "Gmestone not found" };
+    }
+    return gemstoneVariantById;
+  },
+
+  async createGemstoneVariant({
+    gemstoneTypeId,
+    clarity,
+    cut,
+    shape,
+    gemstonePrice,
+    height,
+    width,
+    depth,
+    origin,
+    certification,
+    certificateNumber,
+  }) {
+    try {
+      if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
+        throw { status: 400, message: "provide all the required fields" };
+      }
+
+      const existing = await prisma.gemstoneType.findUnique({
+        where: { id: gemstoneTypeId },
+      });
+      console.log("origin=", origin);
+
+      if (!existing) {
+        throw { status: 404, message: "Gemstone Type not found" };
+      }
+
+      const existingGemstoneVariant = await prisma.gemstoneVariant.findFirst({
+        where: {
+          gemstoneTypeId,
+          clarity,
+          origin,
+          gemstonePrice,
+        },
+      });
+      console.log("existingGemstoneVariant=", existingGemstoneVariant);
+      if (existingGemstoneVariant) {
+        throw {
+          status: 409,
+          message: `Gemstone variant with clarity ${clarity}, origin ${origin} and price ${gemstonePrice} already exists for this gemstone type`,
+        };
+      }
+
+      const slug = generateSlug(
+        `${existing.name}-${clarity}-${cut}-${gemstonePrice}`
+      );
+
+      const newGemstoneVariant = await prisma.gemstoneVariant.create({
+        data: {
+          gemstoneTypeId,
+          clarity,
+          cut,
+          shape,
+          gemstonePrice,
+          gemstoneVariantSlug: slug,
+          height,
+          width,
+          depth,
+          origin,
+          certification,
+          certificateNumber,
+        },
+      });
+      return newGemstoneVariant;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async updateGemstoneVariant({
+    id,
+    gemstoneTypeId,
+    clarity,
+    cut,
+    shape,
+    gemstonePrice,
+    height,
+    width,
+    depth,
+    origin,
+    certification,
+    certificateNumber,
+  }) {
+    if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
+      throw { status: 400, message: "provide all the required fields" };
+    }
+
+    const existing = await prisma.gemstoneType.findUnique({
+      where: { id: gemstoneTypeId },
+    });
+
+    if (!existing) {
+      throw new Error("Gemstone type not found");
+    }
+
+    const findMetalVariant = await prisma.gemstoneVariant.findUnique({
+      where: { id },
+    });
+
+    if (!findMetalVariant) {
+      throw { message: "gemstone variant not found" };
+    }
+
+    const slug = generateSlug(
+      `${existing.name}-${clarity}-${cut}-${gemstonePrice}`
+    );
+
+    const updateGemstoneVariant = await prisma.gemstoneVariant.update({
+      where: { id },
+      data: {
+        gemstoneTypeId,
+        clarity,
+        cut,
+        shape,
+        gemstonePrice,
+        gemstoneVariantSlug: slug,
+        height,
+        width,
+        depth,
+        origin,
+        certification,
+        certificateNumber,
+      },
+    });
+
+    return updateGemstoneVariant;
+  },
+
+  async deleteGemstoneVariantById(id) {
+    if (!id) {
+      throw {
+        status: 404,
+        message: "id not exist of GemstoneVariant",
+      };
+    }
+
+    const existing = await prisma.gemstoneVariant.findFirst({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw {
+        status: 404,
+        message: "gemstonevariant not exist",
+      };
+    }
+
+    const deleteVariant = await prisma.gemstoneVariant.delete({
+      where: { id },
+    });
+    console.log(deleteVariant);
+
+    return deleteVariant;
+  },
+};
+
+export default gemstoneVariantService;

@@ -1,0 +1,133 @@
+import prisma from "../../config/prismaClient.js";
+import { generateSlug } from "../../utils/autogenerateSlug.js";
+
+const collectionService = {
+  async getCollection() {
+    const collection = await prisma.collection.findMany();
+    if (!collection) {
+      throw { message: "Collection Not found" };
+    }
+    return collection;
+  },
+
+  async getCollectionById(id) {
+    if (!id) {
+      throw new Error({ status: 404, message: "Collection not found" });
+    }
+
+    const colletionById = await prisma.collection.findUnique({
+      where: { id },
+    });
+
+    if (!colletionById) {
+      throw {
+        status: 404,
+        message: "Collection not found",
+      };
+    }
+    return colletionById;
+  },
+
+  async createCollectionService({
+    name,
+    gender,
+    description,
+    bannerImage,
+    thumbnailImage,
+  }) {
+    if (!name) {
+      throw { statusCode: 400, message: "Please provide a collection name" };
+    }
+
+    const formattedName = name.trim();
+    const formattedSlug = generateSlug(formattedName);
+
+    const existing = await prisma.collection.findUnique({
+      where: { collectionSlug: formattedSlug },
+    });
+
+    if (existing) {
+      throw {
+        statusCode: 409,
+        message: "Collection already exists in the database",
+      };
+    }
+
+    const newCollection = await prisma.collection.create({
+      data: {
+        name: formattedName,
+        collectionSlug: formattedSlug,
+        gender: gender || null,
+        description: description || null,
+        bannerImage: bannerImage || null,
+        thumbnailImage: thumbnailImage || null,
+      },
+    });
+
+    return newCollection;
+  },
+
+  async updateCollection({
+    id,
+    name,
+    gender,
+    description,
+    bannerImage,
+    thumbnailImage,
+  }) {
+    if (!name) {
+      throw { message: "Please provide all the required Fields" };
+    }
+
+    const formattedName = name.trim().toUpperCase();
+    const slug = generateSlug(name);
+
+    const existing = await prisma.collection.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw { message: "Collection not exist" };
+    }
+
+    const updateCollection = await prisma.collection.update({
+      where: { id },
+      data: {
+        name: formattedName,
+        collectionSlug: slug,
+        gender: gender || existing.gender,
+        description: description || existing.description,
+        bannerImage: bannerImage || existing.bannerImage,
+        thumbnailImage: thumbnailImage || existing.thumbnailImage,
+      },
+    });
+
+    return updateCollection;
+  },
+
+  async collectionDeleteService({ id }) {
+    if (!id) {
+      throw { message: "Provide all the fields" };
+    }
+
+    const existing = await prisma.collection.findFirst({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw {
+        status: 404,
+        message: "Collection not exist",
+      };
+    }
+
+    const deletedCollection = await prisma.collection.delete({
+      where: { id },
+    });
+    console.log(deletedCollection);
+
+    return deletedCollection;
+  },
+};
+
+export default collectionService;

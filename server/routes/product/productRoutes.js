@@ -1,0 +1,21 @@
+import { Router } from "express";
+import productController from "../../controller/product/productController.js";
+import { uploadExcel } from "../../middleware/uploadExcel.js";
+
+const router = Router();
+
+router.post("/create", productController.createProduct);
+router.get("/fetch", productController.getProduct);
+router.get("/fetch/:id", productController.getProduct);
+router.patch("/update/:id", productController.updateProduct);
+router.delete("/delete/:id", productController.deleteProduct);
+
+router.post(
+  "/bulk-create/excel",
+  uploadExcel.single("file"),
+  productController.bulkUploadProductsFromExcel
+);
+
+router.post("/add-variant/:productId", productController.addProductVariant);
+
+export default router;
