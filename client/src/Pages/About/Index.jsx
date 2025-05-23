@@ -1,0 +1,65 @@
+import React from "react";
+import AboutBanner from "./AboutBanner";
+
+const About = () => {
+  return (
+    <>
+      <AboutBanner />
+
+      <section className="w-full bg-white py-12 px-4 md:px-16">
+        <div className=" mx-auto flex flex-col md:flex-row items-center justify-between gap-8 mb-16">
+          <div className="md:w-1/2 text-center md:text-left">
+            <p className="text-gray-800 text-base text-pretty md:text-lg leading-relaxed">
+              At Jupi Diamonds Jewelry, we embrace the essence of beauty and the
+              enchantment of personalization. Our collection showcases a
+              stunning array of fine jewelry, including radiant engagement
+              rings, classic necklaces, modern designs, and custom creations.
+              Each item is meticulously designed to embody uniqueness, elegance,
+              and refinement. Committed to excellence, sustainability, and
+              customer satisfaction, we procure the highest quality materials
+              and partner with talented artisans to realize your visions.
+            </p>
+          </div>
+
+          <div className="md:w-1/2 flex justify-center">
+            <div className=" relative">
+              <img
+                src="/home/Rectangle.png"
+                alt="Diamond Ring"
+                className="w-full h-full object-cover "
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className=" mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-8">
+          <div className="md:w-1/2 text-center md:text-left">
+            <p className="text-gray-800 text-base md:text-lg text-pretty leading-relaxed">
+              Whether you seek a gift, a token of affection, or a personal
+              keepsake, we are dedicated to helping you create unforgettable
+              experiences. Explore the limitless beauty with Jupi Diamonds
+              Jewelry.
+            </p>
+          </div>
+
+          <div className="md:w-1/2 flex justify-center">
+            <div className=" relative">
+              <img
+                src="/home/Subtract.png"
+                alt="Diamond Ring"
+                className="w-full h-full object-cover "
+              />
+            </div>
+          </div>
+        </div>
+
+        <p className="text-sm text-center mt-16 md:text-lg font-medium text-gray-800  leading-relaxed max-w-5xl mx-auto px-4">
+          Allow us to accompany you on your journey, crafting timeless pieces
+          that endure for generations. Your narrative deserves to shine.
+        </p>
+      </section>
+    </>
+  );
+};
+
+export default About;

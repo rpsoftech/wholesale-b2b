@@ -1,0 +1,69 @@
+import React from "react";
+import { MapPin, Phone, Globe, Mail } from "lucide-react";
+
+export default function HeadOfficeLocation() {
+  return (
+    <div className="p-4 sm:p-10 bg-white">
+      <h2 className="text-2xl sm:text-3xl text-start font-normal mb-8">
+        Head Office Location
+      </h2>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10 text-center">
+        <div className="flex flex-row items-center gap-4">
+          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+            <MapPin className="w-6 h-6" />
+          </div>
+          <div className="flex flex-col items-start">
+            <h3 className="text-lg font-medium">Our Location</h3>
+            <p className="text-sm mt-1">
+              I-87 , SF , South City-2 , Sector-50
+              <br />
+              Gurugram , Haryana India - 122018
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-row  gap-4 items-center">
+          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+            <Phone className="w-6 h-6" />
+          </div>
+          <div className="flex flex-col items-start">
+            <h3 className="text-lg font-medium">Mobile Number</h3>
+            <p className="text-sm mt-1">(+91) - 95606 58306</p>
+          </div>
+        </div>
+
+        <div className="flex flex-row  gap-4 items-center">
+          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+            <Globe className="w-6 h-6" />
+          </div>
+          <div className="flex flex-col items-start">
+            <h3 className="text-lg font-medium">Have Quires ?</h3>
+            <p className="text-sm mt-1">www.Jupdiamonds.Com</p>
+          </div>
+        </div>
+
+        <div className="flex flex-row  gap-4 items-center">
+          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+            <Mail className="w-6 h-6" />
+          </div>
+          <div className="flex flex-col items-start">
+            <h3 className="text-lg font-medium">Contact Support</h3>
+            <p className="text-sm mt-1">Support@Jupdiamonds.Com</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="w-full h-[400px]">
+       
+        <iframe
+          title="Google Map"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7018.092136783187!2d77.04613474243064!3d28.417866753130298!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d229b56d6b74f%3A0x5cad26a539a04ab5!2sSouth%20City%20II%2C%20Sector%2049%2C%20Gurugram%2C%20Haryana%20122018!5e0!3m2!1sen!2sin!4v1747741891554!5m2!1sen!2sin"
+          className="w-full h-full border-none rounded-md"
+          allowFullScreen=""
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  );
+}

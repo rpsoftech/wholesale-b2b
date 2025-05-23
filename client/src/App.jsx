@@ -1,0 +1,115 @@
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { useEffect } from "react";
+import Footer from "./components/Footer/footer";
+import Header from "./components/Header/header";
+import Home from "./Pages/Home";
+import Product from "./Pages/Product/product";
+import ProductDetail from "./Pages/ProductDetail/productDetail";
+import { Route, Routes, useLocation } from "react-router-dom";
+import About from "./Pages/About/Index";
+import Contact from "./Pages/Contact";
+import PaymentOption from "./Pages/PaymentOption/paymentOption";
+import PrivacyPolicy from "./Pages/LegalDocuments/PrivacyPolicy/PrivacyPolicy";
+import TermsAndConditions from "./Pages/LegalDocuments/TermsAndCondition/TermsAndCondition";
+import ReturnAndRefund from "./Pages/LegalDocuments/ReturnAndRefund/ReturnAndRefund";
+import ShippingPolicy from "./Pages/LegalDocuments/ShippingPolicy/ShippingPolicy";
+import FAQPage from "./Pages/Faq/Faq";
+import LabGrownDiamondReport from "./Pages/LabGrownDiamondReport/LabGrownDiamondReport";
+import RingSizeGuide from "./Pages/RingSizeChart/RingSizeChart";
+import LabGrownVsNaturalDiamond from "./Pages/LabGrown/LabGrown";
+import FourCDiamonds from "./Pages/FourCDiamonds/FourCDiamonds";
+import Wishlist from "./Pages/Wishlist/Wishlist";
+import Checkout from "./Pages/Chechkout/Checkout";
+import JupiDiamondsLoadingPage from "./components/Loaders/LoadingPage";
+import DiamondLoader from "./components/Loaders/LoadingPage";
+import NotFound from "./components/NotFound/NotFound";
+import Login from "./Pages/User/Login/Login";
+import Signup from "./Pages/User/Signup/Signup";
+import UserDashboard from "./Pages/User/Dashboard";
+import Profile from "./Pages/User/Profile/Profile";
+import Address from "./Pages/User/Address/Address";
+import OrderHistory from "./Pages/User/OrderHistory/OrderHistory";
+import ForgotPassword from "./Pages/User/ForgotPasssword/ForgotPasssword";
+import NewPassword from "./Pages/User/NewPassword/NewPassword";
+
+function App() {
+  const [isLoading, setIsLoading] = useState(true);
+  const location = useLocation();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 3000); // 3 seconds loading time
+
+    setIsLoading(true);
+
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
+  const isAuthPage =
+    ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
+    location.pathname.startsWith("/user-forgot-password/");
+
+  return (
+    <>
+      <div className="poppins">
+        {isLoading && location.pathname === "/" ? (
+          <DiamondLoader />
+        ) : (
+          <>
+            {!isAuthPage && <Header />}
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route
+                path="/user-forgot-password/:token"
+                element={<NewPassword />}
+              />
+
+              <Route path="/" element={<Home />} />
+              <Route path="/about-us" element={<About />} />
+              <Route path="/contact-us" element={<Contact />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route
+                path="/terms-and-conditions"
+                element={<TermsAndConditions />}
+              />
+              <Route path="/return-and-refund" element={<ReturnAndRefund />} />
+              <Route path="/shipping-policy" element={<ShippingPolicy />} />
+              <Route path="/faqs" element={<FAQPage />} />
+              <Route path="/payment-options" element={<PaymentOption />} />
+              <Route path="/shop-all" element={<Product />} />
+              <Route path="/product-detail" element={<ProductDetail />} />
+              <Route
+                path="/lab-grown-diamond-grading-report"
+                element={<LabGrownDiamondReport />}
+              />
+              <Route path="/ring-size-chart" element={<RingSizeGuide />} />
+              <Route
+                path="/lab-grown-vs-natural-diamonds"
+                element={<LabGrownVsNaturalDiamond />}
+              />
+              <Route path="/diamonds-4cs" element={<FourCDiamonds />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/load" element={<JupiDiamondsLoadingPage />} />
+
+              <Route element={<UserDashboard />}>
+                <Route path="/user/profile" element={<Profile />} />
+                <Route path="/user/address-book" element={<Address />} />
+                <Route path="/user/order-history" element={<OrderHistory />} />
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            {!isAuthPage && <Footer />}
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+export default App;
