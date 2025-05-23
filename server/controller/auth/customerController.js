@@ -8,18 +8,20 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 export async function customerRegister(requset, response, next) {
   try {
     const result = await registerCustomer(requset.body, requset.session);
+    console.log("result=", result);
     return response.status(201).json({
       message: "User Registered successfully",
       data: result,
     });
   } catch (error) {
     console.error(`Error in customer Registration ${error}`);
-    next(error);
-    const prismaError = handlePrismaError(error);
+
+    // const prismaError = handlePrismaError(error);
+
     return response.json({
-      statusCode: prismaError.statusCode,
-      message: prismaError.message,
-      code: prismaError.code,
+      statusCode: error.statusCode,
+      message: error.message,
+      code: error.code,
     });
   }
 }

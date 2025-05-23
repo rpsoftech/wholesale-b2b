@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 export function handlePrismaError(error) {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    console.log("error=", error.code);
     switch (error.code) {
       case "P2002":
         return {

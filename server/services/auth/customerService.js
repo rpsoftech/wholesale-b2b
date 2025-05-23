@@ -65,7 +65,7 @@ export const registerCustomer = async (data, session) => {
     const existingUser = await prisma.customer.findFirst({
       where: { OR: [{ email }, { phone }] },
     });
-    if (existingUser) throw { status: 409, message: "User already exists" };
+    if (existingUser) throw { statusCode: 409, message: "User already exists" };
 
     // ✅ Generate token and hash password in parallel
     const [hashedPassword, token] = await Promise.all([
