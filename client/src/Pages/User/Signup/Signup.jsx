@@ -31,7 +31,7 @@ export default function Signup() {
       .required("Email is required"),
     phone: yup
       .string()
-      .matches(/^\+?[1-9]\d{10}$/, "Please provide a valid phone number")
+      .matches(/^\+?[1-9]\d{9,14}$/, "Please provide a valid phone number")
       .required("Phone number is required"),
     password: yup
       .string()
