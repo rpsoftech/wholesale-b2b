@@ -200,6 +200,45 @@ export const loginCustomer = async (data, session) => {
   }
 };
 
+export const checkCustomerSession = async (customerId) => {
+  try {
+    if (!customerId) {
+      throw {
+        message: "User is not authenticated",
+        isAuthenticated: false,
+      };
+    }
+
+    const user = await prisma.customer.findFirst({
+      where: {
+        id: customerId,
+      },
+    });
+
+    if (!user) {
+      throw {
+        message: "User not found",
+        isAuthenticated: false,
+      };
+    }
+
+    return {
+      message: "User is authenticated",
+      user: {
+        id: user.id,
+        email: user.email,
+        phone: user.phone,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
+      isAuthenticated: true,
+    };
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const updateCustomer = async (customerId, data) => {
   try {
     const {

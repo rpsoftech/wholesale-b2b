@@ -3,8 +3,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const userAddressController = {
   async getUserAddress(request, response) {
+    const customerId = request.session?.user?.id;
     try {
-      const result = await userAddressService.getUserAddress();
+      const result = await userAddressService.getUserAddress(customerId);
       return response.status(201).json({
         message: "address fetched successfully",
         data: result,
@@ -23,7 +24,6 @@ const userAddressController = {
 
   async addAddress(request, response) {
     const {
-      userId,
       houseNo,
       landMark,
       street,
@@ -31,13 +31,12 @@ const userAddressController = {
       state,
       country,
       postalCode,
+      isBilling,
     } = request.body;
-
-    console.log(request.body);
 
     try {
       const result = await userAddressService.addAddress({
-        userId,
+        customerId: request.session?.user?.id,
         houseNo,
         landMark,
         state,
@@ -45,6 +44,7 @@ const userAddressController = {
         city,
         country,
         postalCode,
+        isBilling,
       });
 
       return response.status(201).json({
@@ -52,34 +52,37 @@ const userAddressController = {
         data: result,
       });
     } catch (error) {
-      console.error(`Error in Creating ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // console.error(`Error in Creating ProductVariant: ${error}`);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
 
   async getAddressById(request, response) {
     const { id } = request.params;
-
+    const customerId = request.session?.user?.id;
     try {
-      const result = await userAddressService.getUserAddressById(id);
+      const result = await userAddressService.getUserAddressById(
+        id,
+        customerId
+      );
       return response.status(200).json({
         message: "address fetched successfully",
         data: result,
       });
     } catch (error) {
       console.error(`Error in getting ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },

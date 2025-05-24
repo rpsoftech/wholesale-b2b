@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verifyEmail } from "../../utils/verifyEmail.js";
 import {
+  checkSession,
   customerLogin,
   customerRegister,
   updateCustomerController,
@@ -12,5 +13,6 @@ router.post("/register", customerRegister);
 router.post("/login", customerLogin);
 router.patch("/update", updateCustomerController);
 router.get("/verifyemail", verifyEmail);
+router.get("/check/session", checkSession);
 
 export default router;
