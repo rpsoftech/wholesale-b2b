@@ -39,6 +39,10 @@ app.use(
   })
 );
 
+app.use("/", (req, res) => {
+  res.status(200).json({ message: "Server started successfully!" });
+});
+
 app.use(express.json());
 
 app.use(
