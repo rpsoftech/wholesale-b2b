@@ -6,18 +6,18 @@ const userAddressController = {
     const customerId = request.session?.user?.id;
     try {
       const result = await userAddressService.getUserAddress(customerId);
-      return response.status(201).json({
+      return response.status(200).json({
         message: "address fetched successfully",
         data: result,
       });
     } catch (error) {
       console.error(`Error in getting userAddress: ${error}`);
-      const prismaError = handlePrismaError(error);
+
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
@@ -71,10 +71,7 @@ const userAddressController = {
         id,
         customerId
       );
-      return response.status(200).json({
-        message: "address fetched successfully",
-        data: result,
-      });
+      return response.status(200).json(result);
     } catch (error) {
       console.error(`Error in getting ProductVariant: ${error}`);
       // const prismaError = handlePrismaError(error);
@@ -89,44 +86,36 @@ const userAddressController = {
 
   async deleteUserAddress(request, response) {
     const { id } = request.params;
+    const customerId = request.session?.user?.id;
 
     try {
-      const result = await userAddressService.deleteUserAddress(id);
+      const result = await userAddressService.deleteUserAddress(id, customerId);
       return response.status(200).json({
         message: "address deleted successfully",
         data: result,
       });
     } catch (error) {
       console.error(`Error in deleting ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
 
   async updateUserAddress(request, response) {
     const { id } = request.params;
-    const {
-      userId,
-      houseNo,
-      landMark,
-      street,
-      city,
-      state,
-      country,
-      postalCode,
-    } = request.body;
-
-    console.log(request.body);
+    const customerId = request.session?.user?.id;
+    const { houseNo, landMark, street, city, state, country, postalCode } =
+      request.body;
 
     try {
       const result = await userAddressService.updateUserAddress({
         id,
-        userId,
+        customerId,
         houseNo,
         landMark,
         state,
@@ -136,18 +125,18 @@ const userAddressController = {
         postalCode,
       });
 
-      return response.status(201).json({
+      return response.status(200).json({
         message: "address updated successfully",
         data: result,
       });
     } catch (error) {
-      console.error(`Error in updating ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+      console.error(`Error in updating address: ${error}`);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },

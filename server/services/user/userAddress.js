@@ -2,13 +2,25 @@ import prisma from "../../config/prismaClient.js";
 
 const userAddressService = {
   async getUserAddress(customerId) {
-    const address = await prisma.address.findMany({
-      where: { customerId },
-    });
-    if (!address) {
-      throw new Error("Address not found");
+    try {
+      console.log("address=", customerId);
+      //if customer id not found
+      if (!customerId) {
+        throw {
+          statusCode: 401,
+          message: "Unauthorized - Please login to continue",
+        };
+      }
+      const address = await prisma.address.findMany({
+        where: { customerId },
+      });
+      if (!address) {
+        throw new Error("Address not found");
+      }
+      return address;
+    } catch (error) {
+      throw error;
     }
-    return address;
   },
   async addAddress({
     customerId,
@@ -94,7 +106,13 @@ const userAddressService = {
     }
   },
 
-  async deleteUserAddress(id) {
+  async deleteUserAddress(id, customerId) {
+    if (!customerId) {
+      throw {
+        statusCode: 401,
+        message: "Unauthorized - Please login to continue",
+      };
+    }
     if (!id) {
       throw new Error("Id is required");
     }
@@ -114,7 +132,7 @@ const userAddressService = {
   },
   async updateUserAddress({
     id,
-    userId,
+    customerId,
     houseNo,
     landMark,
     state,
@@ -123,49 +141,59 @@ const userAddressService = {
     country,
     postalCode,
   }) {
-    if (
-      !id ||
-      !userId ||
-      !houseNo ||
-      !landMark ||
-      !street ||
-      !city ||
-      !state ||
-      !country ||
-      !postalCode
-    ) {
-      throw new Error("All fields are required");
+    try {
+      if (!customerId) {
+        throw {
+          statusCode: 401,
+          message: "Unauthorized - Please login to continue",
+        };
+      }
+
+      if (
+        !id ||
+        !houseNo ||
+        !landMark ||
+        !street ||
+        !city ||
+        !state ||
+        !country ||
+        !postalCode
+      ) {
+        throw new Error("All fields are required");
+      }
+
+      const existing = await prisma.address.findUnique({
+        where: { id },
+      });
+      if (!existing) {
+        throw new Error("Address not found");
+      }
+
+      const customer = await prisma.customer.findUnique({
+        where: { id: customerId },
+      });
+      if (!customer) {
+        throw new Error("Customer not found");
+      }
+
+      const address = await prisma.address.update({
+        where: { id },
+        data: {
+          customerId,
+          houseNo,
+          landMark,
+          state,
+          street,
+          city,
+          country,
+          postalCode,
+        },
+      });
+
+      return address;
+    } catch (error) {
+      throw error;
     }
-
-    const existing = await prisma.address.findUnique({
-      where: { id },
-    });
-    if (!existing) {
-      throw new Error("Address not found");
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-    });
-    if (!user) {
-      throw new Error("user not found");
-    }
-
-    const address = await prisma.address.update({
-      where: { id },
-      data: {
-        userId,
-        houseNo,
-        landMark,
-        state,
-        street,
-        city,
-        country,
-        postalCode,
-      },
-    });
-
-    return address;
   },
 };
 

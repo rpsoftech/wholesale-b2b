@@ -4,6 +4,7 @@ import {
   checkSession,
   customerLogin,
   customerRegister,
+  fetchCustomer,
   updateCustomerController,
 } from "../../controller/auth/customerController.js";
 import { logoutUser } from "../../controller/user/userController.js";
@@ -11,6 +12,7 @@ import { logoutUser } from "../../controller/user/userController.js";
 const router = Router();
 
 router.post("/register", customerRegister);
+router.get("/fetch", fetchCustomer);
 router.post("/login", customerLogin);
 router.patch("/update", updateCustomerController);
 router.get("/verifyemail", verifyEmail);

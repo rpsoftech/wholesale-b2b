@@ -138,6 +138,26 @@ export const registerCustomer = async (data, session) => {
   }
 };
 
+//fetch by customer
+export const getCustomer = async (customerId) => {
+  try {
+    if (!customerId) {
+      throw { message: "Unauthorized - Please login to continue" };
+    }
+
+    const customer = await prisma.customer.findFirst({
+      where: { id: customerId },
+    });
+    if (!customer) {
+      throw { status: 404, message: "Customer not found" };
+    }
+    return customer;
+  } catch (error) {
+    console.error("Error fetching customer:", error);
+    throw error;
+  }
+};
+
 export const loginCustomer = async (data, session) => {
   try {
     let { email, password } = data;

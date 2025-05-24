@@ -1,5 +1,6 @@
 import {
   checkCustomerSession,
+  getCustomer,
   loginCustomer,
   registerCustomer,
   updateCustomer,
@@ -23,6 +24,19 @@ export async function customerRegister(requset, response, next) {
       statusCode: error.statusCode,
       message: error.message,
       code: error.code,
+    });
+  }
+}
+
+//fetch customer.......................
+export async function fetchCustomer(req, res, next) {
+  try {
+    const customerId = req.session?.user?.id;
+    const result = await getCustomer(customerId);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      message: error.message || "Unexpected error",
     });
   }
 }
