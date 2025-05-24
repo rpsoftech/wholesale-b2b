@@ -40,7 +40,7 @@ app.use(
 );
 
 app.use("/", (req, res) => {
-  res.status(200).json({ message: "Server started successfully!" });
+  res.status(200).json("Server started successfully!");
 });
 
 app.use(express.json());
@@ -53,8 +53,8 @@ app.use(
       "https://jupi-diamond.vercel.app",
       "https://jupi-diamond.vercel.app/",
       "http://api.jupidiamonds.com",
-      "http://api.jupidiamonds.com/"
-    ], 
+      "http://api.jupidiamonds.com/",
+    ],
     credentials: true,
   })
 );
