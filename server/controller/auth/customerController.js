@@ -38,7 +38,8 @@ export async function customerLogin(req, res, next) {
     console.error(`Error in customer Login ${error}`);
     // next(error);
     // const prismaError = handlePrismaError(error);
-    return res.json({
+    return res.status(401).json({
+      // Changed from res.json() to res.status(401).json()
       statusCode: error.statusCode,
       message: error.message,
       code: error.code,

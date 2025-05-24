@@ -160,13 +160,13 @@ export const loginCustomer = async (data, session) => {
     });
 
     if (!user) {
-      throw { status: 404, message: "Customer account not found" };
+      throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
     }
 
     // ✅ Check password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      throw { status: 401, message: "Invalid credentials" };
+      throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
     }
 
     // ✅ Initialize session
@@ -182,6 +182,7 @@ export const loginCustomer = async (data, session) => {
     };
 
     return {
+      status: 200, // Added explicit success status
       message: "User logged in successfully",
       data: {
         id: user.id,
