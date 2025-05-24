@@ -9,6 +9,6 @@ const router = Router();
 
 router.post("/forget", sendForgotPassword);
 router.patch("/reset", resetPassword);
-router.post("/user/logout", logoutUser);
+
 
 export default router;

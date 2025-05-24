@@ -60,7 +60,7 @@ app.get("/session", (req, res) => {
   res.json(req.session.user || "No session found");
 });
 app.use("/api/v1", apiRoutes);
-app.use("/", (req, res) => {
+app.get("/", (req, res) => {
   res.status(200).json("Server started successfully!");
 });
 

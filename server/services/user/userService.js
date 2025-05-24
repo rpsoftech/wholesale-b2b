@@ -15,7 +15,3 @@ export async function userLogout(req) {
     }
   });
 }
-
-
-
-
