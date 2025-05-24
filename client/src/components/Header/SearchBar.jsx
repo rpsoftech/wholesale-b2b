@@ -40,7 +40,7 @@ const SearchBar = () => {
         className="focus:outline-none"
         aria-label="Open search"
       >
-        <MdSearch className="cursor-pointer size-6 mr-6 sm:mr-0" />
+        <MdSearch className="cursor-pointer size-6 " />
       </button>
 
       {/* Overlay */}

@@ -26,7 +26,7 @@ export default function ForgotPassword() {
         toast.error("Something went wrong. Please try again.");
       }
     } catch (error) {
-      console.error("Forgot password error:", error);
+      console.log("Forgot password error:", error);
       toast.error(error.response?.data?.message || "An error occurred. Please try again.");
     } finally {
       setIsLoading(false);

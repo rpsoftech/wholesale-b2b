@@ -23,7 +23,7 @@ export const updateUser = (allData) => {
 };
 
 export const userLogout = () => {
-  return axiosPrivate.get("/auth/password/user/logout");
+  return axiosPrivate.post("/auth/customer/logout");
 };
 
 export const userForgetPassword = (allData) => {
