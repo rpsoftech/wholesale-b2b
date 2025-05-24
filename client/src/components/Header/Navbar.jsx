@@ -11,6 +11,8 @@ import CurrencyToggle from "../CurrencyToggle/CurrencyToggle";
 import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
 import Wishlist from "../../Pages/Wishlist/Wishlist";
+import useAuth from "../../Hooks/useAuth";
+import useLogout from "../../Hooks/useLogout";
 
 const navItems = [
   { title: "SHOP ALL", path: "/shop-all" },
@@ -269,6 +271,18 @@ const Navbar = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
+  const { user, setUser } = useAuth();
+  const { isAuthenticated, setIsAuthenticated } = useAuth();
+
+  const { logout } = useLogout();
+
+  console.log("Auth data in Navbar:", user);
+  const handleLogout = () => {
+    logout(); // clear session/token
+    setIsLoginDropdownOpen(false);
+    navigate("/login");
+  };
+
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
@@ -459,45 +473,56 @@ const Navbar = () => {
               </button>{" "}
               {isLoginDropdownOpen && (
                 <div className="login-dropdown-content absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
-                  <Link
-                    to="/login"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsLoginDropdownOpen(false)}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/user/profile"
-                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsLoginDropdownOpen(false)}
-                  >
-                    My Profile
-                  </Link>
-                  <Link
-                    to="/user/address-book"
-                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsLoginDropdownOpen(false)}
-                  >
-                    Address Book
-                  </Link>
-                  <Link
-                    to="/user/order-history"
-                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsLoginDropdownOpen(false)}
-                  >
-                    My Orders
-                  </Link>
-
-                  <div className="border-t border-gray-200"></div>
-                  <button
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => {
-                      // Add your logout logic here
-                      setIsLoginDropdownOpen(false);
-                    }}
-                  >
-                    Sign Out
-                  </button>
+                  {isAuthenticated ? (
+                    <>
+                      <Link
+                        to="/user/profile"
+                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsLoginDropdownOpen(false)}
+                      >
+                        My Profile
+                      </Link>
+                      <Link
+                        to="/user/address-book"
+                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsLoginDropdownOpen(false)}
+                      >
+                        Address Book
+                      </Link>
+                      <Link
+                        to="/user/order-history"
+                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsLoginDropdownOpen(false)}
+                      >
+                        My Orders
+                      </Link>
+                      <div className="border-t border-gray-200"></div>
+                      <button
+                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={handleLogout}
+                      >
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsLoginDropdownOpen(false)}
+                      >
+                        Login
+                      </Link>
+                      <div className="border-t border-gray-200"></div>
+                      <Link
+                        to="/register"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsLoginDropdownOpen(false)}
+                      >
+                        Register
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
             </div>

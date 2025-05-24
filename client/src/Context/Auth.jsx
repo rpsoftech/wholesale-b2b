@@ -2,7 +2,6 @@ import { createContext, useEffect, useState } from "react";
 import { axiosPrivate } from "../api/axios";
 export const AuthContext = createContext();
 
-
 export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,13 +14,13 @@ export const AuthContextProvider = ({ children }) => {
   const checkSessionAuth = async () => {
     setLoading(true);
     try {
-      const response = await axiosPrivate.get("/check/session");
-      console.log("session = ", response)
-      if (response.status === 200) {
-        setUser(response.data.user);
-        sessionStorage.setItem('user', JSON.stringify(response.data.user));
+      const response = await axiosPrivate.get("/auth/customer/check/session");
+      if (response.status === 200 && response.data.data?.user) {
+        const user = response.data.data.user;
+        setUser(user);
+        sessionStorage.setItem("user", JSON.stringify(user));
         setIsAuthenticated(true);
-        setName(response.data.user.fullName);
+        setName(user.firstName);
       }
     } catch (error) {
       console.error("Session Validation failed.", error);
@@ -37,20 +36,22 @@ export const AuthContextProvider = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{
-      user,
-      name,
-      navbar,
-      loading,
-      notification,
-      isAuthenticated,
-      sendNotification,
-      setUser,
-      setNavbar,
-      setNotification,
-      setIsAuthenticated,
-      setSendNotification
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        name,
+        navbar,
+        loading,
+        notification,
+        isAuthenticated,
+        sendNotification,
+        setUser,
+        setNavbar,
+        setNotification,
+        setIsAuthenticated,
+        setSendNotification,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

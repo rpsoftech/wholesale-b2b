@@ -10,8 +10,8 @@ export const userEmailVerification = async (token, role) => {
   });
 };
 
-export const userLogin = (loginData) => {
-  return axiosPrivate.post("/auth/customer/login", loginData, {
+export const userLogin = (formData) => {
+  return axiosPrivate.post("/auth/customer/login", formData, {
     headers: {
       "Content-Type": "application/json",
     },
