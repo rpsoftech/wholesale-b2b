@@ -1,16 +1,13 @@
 import React, { useState } from "react";
-import { FaAngleRight, FaFilter, FaRegHeart } from "react-icons/fa6";
+import { FaAngleRight, FaRegHeart } from "react-icons/fa6";
 import { FiSearch } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
 import { HiOutlineChevronDown } from "react-icons/hi";
-// Import Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
-// import required modules
 import { Pagination, Navigation } from "swiper/modules";
 import MobileFilterDrawer from "./MobileFilterDrawer";
 
@@ -161,7 +158,7 @@ const filtersTwo = [
   },
 ];
 
-const product = React.memo(() => {
+const ProductPage = React.memo(() => {
   const [search, setSearch] = useState("");
   const [showCount, setShowCount] = useState(16);
   const [sort, setSort] = useState("A-Z");
@@ -172,7 +169,7 @@ const product = React.memo(() => {
   const [minPrice, setMinPrice] = useState(1000);
   const [maxPrice, setMaxPrice] = useState(3000);
 
-  // State for tracking current image index for each product
+  // State for tracking current image index for each Page
   const [currentIndices, setCurrentIndices] = useState(
     products.reduce((acc, product) => ({ ...acc, [product.id]: 0 }), {})
   );
@@ -600,4 +597,4 @@ const product = React.memo(() => {
   );
 });
 
-export default product;
+export default ProductPage;

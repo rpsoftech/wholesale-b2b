@@ -268,13 +268,35 @@ const megaMenuData = {
 const Navbar = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-
+  const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
   const toggleWishlist = () => {
     setIsWishlistOpen(!isWishlistOpen);
   };
+
+  const toggleLoginDropdown = () => {
+    setIsLoginDropdownOpen(!isLoginDropdownOpen);
+  };
+
+  // Close dropdown when clicking outside
+  const handleClickOutside = (e) => {
+    if (
+      !e.target.closest(".login-dropdown-trigger") &&
+      !e.target.closest(".login-dropdown-content")
+    ) {
+      setIsLoginDropdownOpen(false);
+    }
+  };
+
+  // Add event listener when component mounts
+  React.useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <>
@@ -402,7 +424,6 @@ const Navbar = () => {
             >
               <Wishlist onClose={() => setIsWishlistOpen(false)} />
             </div>
-
             {isWishlistOpen && (
               <div
                 className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
@@ -429,7 +450,57 @@ const Navbar = () => {
                 />
               </svg>
             </button>
-            <BsPerson className="cursor-pointer size-6" />
+            <div className="relative">
+              <button
+                onClick={toggleLoginDropdown}
+                className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
+              >
+                <BsPerson className="cursor-pointer size-6" />
+              </button>{" "}
+              {isLoginDropdownOpen && (
+                <div className="login-dropdown-content absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                  <Link
+                    to="/login"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => setIsLoginDropdownOpen(false)}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/user/profile"
+                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => setIsLoginDropdownOpen(false)}
+                  >
+                    My Profile
+                  </Link>
+                  <Link
+                    to="/user/address-book"
+                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => setIsLoginDropdownOpen(false)}
+                  >
+                    Address Book
+                  </Link>
+                  <Link
+                    to="/user/order-history"
+                    className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => setIsLoginDropdownOpen(false)}
+                  >
+                    My Orders
+                  </Link>
+
+                  <div className="border-t border-gray-200"></div>
+                  <button
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => {
+                      // Add your logout logic here
+                      setIsLoginDropdownOpen(false);
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

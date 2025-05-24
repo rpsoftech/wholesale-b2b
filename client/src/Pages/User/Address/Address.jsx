@@ -29,7 +29,7 @@ export default function Address() {
   return (
     <div className="max-w-4xl ">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Address Book</h2>
+        <h2 className="text-lg font-medium ">Address Book</h2>
         <button className="bg-[#c98d73] text-white px-4 py-2 text-sm ">
           + Add New Address
         </button>
