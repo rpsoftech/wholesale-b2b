@@ -140,13 +140,12 @@ export const registerCustomer = async (data, session) => {
 
 export const loginCustomer = async (data, session) => {
   try {
-    let { email, phone, password } = data;
+    let { email, password } = data;
 
     // ✅ Normalize and trim input
     email = email?.trim().toLowerCase();
-    phone = phone?.trim();
 
-    if (!email && !phone) {
+    if (!email) {
       throw { status: 400, message: "Provide either email or phone number" };
     }
     if (!password) {
@@ -156,7 +155,7 @@ export const loginCustomer = async (data, session) => {
     // ✅ Find user by email or phone
     const user = await prisma.customer.findFirst({
       where: {
-        OR: [{ email }, { phone }],
+        OR: [{ email: email.toLowerCase() }, { phone: email }],
       },
     });
 
