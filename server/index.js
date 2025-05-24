@@ -47,7 +47,12 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: ["http://localhost:5173"], // Update this if your frontend URL changes
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:5173/",
+      "https://jupi-diamond.vercel.app",
+      "https://jupi-diamond.vercel.app/",
+    ], // Update this if your frontend URL changes
     credentials: true,
   })
 );
