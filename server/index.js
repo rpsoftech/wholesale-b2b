@@ -9,6 +9,7 @@ import connectPgSimple from "connect-pg-simple";
 import pkg from "pg";
 import { errorHandler } from "./middleware/errorHandler.js";
 import apiRoutes from "./routes/modules.js";
+import { allowedOrigins } from "./config/allowedOrigin.js";
 
 // Increase the max listeners to prevent memory leak warnings
 
@@ -39,31 +40,29 @@ app.use(
   })
 );
 
-app.use("/", (req, res) => {
-  res.status(200).json("Server started successfully!");
-});
-
 app.use(express.json());
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:5173/",
-      "https://jupi-diamond.vercel.app",
-      "https://jupi-diamond.vercel.app/",
-      "http://api.jupidiamonds.com",
-      "http://api.jupidiamonds.com/",
-    ],
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
+
 app.use(sessionMiddleware);
 
 app.get("/session", (req, res) => {
   res.json(req.session.user || "No session found");
 });
 app.use("/api/v1", apiRoutes);
+app.use("/", (req, res) => {
+  res.status(200).json("Server started successfully!");
+});
 
 //last middleware for global error
 app.use(errorHandler);
