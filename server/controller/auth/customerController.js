@@ -36,12 +36,12 @@ export async function customerLogin(req, res, next) {
     });
   } catch (error) {
     console.error(`Error in customer Login ${error}`);
-    next(error);
-    const prismaError = handlePrismaError(error);
+    // next(error);
+    // const prismaError = handlePrismaError(error);
     return res.json({
-      statusCode: prismaError.statusCode,
-      message: prismaError.message,
-      code: prismaError.code,
+      statusCode: error.statusCode,
+      message: error.message,
+      code: error.code,
     });
   }
 }
