@@ -1,6 +1,6 @@
 import React from "react";
-import ContactForm from "./contactForm";
 import HeadOfficeLocation from "./HeadOfficeLocation";
+import ContactForm from "./ContactForm";
 
 const Contact = () => {
   return (

@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import Home from "./Pages/Home";
 import { Route, Routes, useLocation } from "react-router-dom";
 import About from "./Pages/About/Index";
-import Contact from "./Pages/Contact";
 import PrivacyPolicy from "./Pages/LegalDocuments/PrivacyPolicy/PrivacyPolicy";
 import TermsAndConditions from "./Pages/LegalDocuments/TermsAndCondition/TermsAndCondition";
 import ReturnAndRefund from "./Pages/LegalDocuments/ReturnAndRefund/ReturnAndRefund";
@@ -32,6 +31,7 @@ import ProductPage from "./Pages/Product/ProductPage";
 import ProductDetailPage from "./Pages/ProductDetail/ProductDetailPage";
 import PaymentOptions from "./Pages/PaymentOption/PaymentOptions";
 import Navbar from "./components/Header/Navbar";
+import Contact from "./Pages/Contact";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);

@@ -1,21 +1,32 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { userForgetPassword } from "../../../api/User/AuthApi";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [identifier, setIdentifier] = useState(""); 
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!identifier) {
+      toast.error("Email is required");
+      return;
+    }
+    
     setIsLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setMessage("If an account exists with this email, we've sent a password reset link.");
+      const response = await userForgetPassword({ identifier });
+      
+      if (response.data) {
+        toast.success("If an account exists with this email, we've sent a password reset link.");
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
     } catch (error) {
-      setMessage("An error occurred. Please try again.");
+      console.error("Forgot password error:", error);
+      toast.error(error.response?.data?.message || "An error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -37,23 +48,17 @@ export default function ForgotPassword() {
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email Address
+                  Email 
                 </label>
                 <input
                   type="email"
-                  placeholder="Enter your email address"
+                  placeholder="Enter your email "
                   className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
                   required
                 />
               </div>
-
-              {message && (
-                <div className={`p-3 rounded-md ${message.includes("error") ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
-                  {message}
-                </div>
-              )}
 
               <button
                 type="submit"
