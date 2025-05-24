@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useEffect } from "react";
-import Footer from "./components/Footer/footer";
 import Header from "./components/Header/header";
 import Home from "./Pages/Home";
 import Product from "./Pages/Product/product";
@@ -33,6 +32,7 @@ import OrderHistory from "./Pages/User/OrderHistory/OrderHistory";
 import ForgotPassword from "./Pages/User/ForgotPasssword/ForgotPasssword";
 import NewPassword from "./Pages/User/NewPassword/NewPassword";
 import EmailVerification from "./Pages/User/EmailVerification/EmailVerification";
+import Footer from "./components/Footer/Footer";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);

@@ -49,10 +49,6 @@ export default function Signup() {
       .string()
       .oneOf([yup.ref("password"), null], "Passwords must match")
       .required("Please confirm your password"),
-    terms: yup
-      .boolean()
-      .oneOf([true], "You must accept the terms and conditions")
-      .required("You must accept the terms and conditions"),
   });
 
   const togglePasswordVisibility = () => {
@@ -79,7 +75,7 @@ export default function Signup() {
       await validationSchema.validate(formData, { abortEarly: false });
       setErrors({});
 
-      const { confirmPassword, terms, ...userData } = formData;
+      const { confirmPassword, ...userData } = formData;
 
       const response = await userRegister(userData);
 
@@ -139,11 +135,11 @@ export default function Signup() {
           <div className="pt-20 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 ">
             <h1 className="text-2xl font-medium mb-6">Register</h1>
 
-            {errors.api && (
-              <div className="text-red-500 mt-2">{errors.api}</div>
-            )}
-
-            <form className="space-y-3" onSubmit={handleSubmit}>
+            <form
+              className="space-y-3"
+              autoComplete="off"
+              onSubmit={handleSubmit}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -362,7 +358,9 @@ export default function Signup() {
                   type="checkbox"
                   checked={formData.terms}
                   onChange={handleChange}
-                  className={`h-4 w-4 rounded border-2 border-gray-300 ${errors.terms ? "border-red-500" : ""}
+                  className={`h-4 w-4 rounded border-2 border-gray-300 ${
+                    errors.terms ? "border-red-500" : ""
+                  }
   `}
                 />
                 <label
@@ -385,15 +383,16 @@ export default function Signup() {
                   </a>
                 </label>
               </div>
-              {errors.terms && (
-                <p className="mt-1 text-sm text-red-600">{errors.terms}</p>
-              )}
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={!formData.terms || isSubmitting}
                 className={`w-full bg-[#C38F7A] text-white py-2  rounded-md shadow-md hover:bg-[#b07863] transition ${
-                  isSubmitting ? " cursor-not-allowed" : "cp"
+                  isSubmitting ? "cursor-not-allowed" : ""
+                }   ${
+                  !formData.terms
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-[#b87e69] cp"
                 }`}
               >
                 {isSubmitting ? <ButtonLoading /> : "Create Account"}

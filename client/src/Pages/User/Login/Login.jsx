@@ -21,11 +21,11 @@ export default function Login() {
           <form className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
+                Email Address or Phone
               </label>
               <input
                 type="email"
-                placeholder="Email Id"
+                placeholder="Email Id or Phone Number"
                 className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
               />
             </div>
@@ -87,11 +87,8 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="flex justify-between text-sm text-gray-600 items-center">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="accent-[#d9b5a1]" />
-                Remember me?
-              </label>
+            <div className="flex justify-end text-sm text-gray-600 items-center">
+              
               <Link to="/forgot-password" className="hover:underline">
                 Forgot Password?
               </Link>
