@@ -32,6 +32,7 @@ import Address from "./Pages/User/Address/Address";
 import OrderHistory from "./Pages/User/OrderHistory/OrderHistory";
 import ForgotPassword from "./Pages/User/ForgotPasssword/ForgotPasssword";
 import NewPassword from "./Pages/User/NewPassword/NewPassword";
+import EmailVerification from "./Pages/User/EmailVerification/EmailVerification";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -47,9 +48,9 @@ function App() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
-  const isAuthPage =
-    ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
-    location.pathname.startsWith("/user-forgot-password/");
+ const isAuthPage = 
+  ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
+  location.pathname.startsWith("/user-forgot-password/") ;
 
   return (
     <>
@@ -63,6 +64,7 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/auth/verifyemail" element={<EmailVerification />} />
               <Route
                 path="/user-forgot-password/:token"
                 element={<NewPassword />}

@@ -5,23 +5,24 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { Slide } from "react-toastify";
-
+import { Toaster } from "sonner";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <ToastContainer
       position="top-right"
       autoClose={3000}
-      hideProgressBar={false}
+      hideProgressBar={true}
       newestOnTop={false}
       closeOnClick={false}
       rtl={false}
       pauseOnFocusLoss
       draggable
       pauseOnHover
-      theme="dark"
+      theme="light"
       transition={Slide}
     />
+    <Toaster richColors   position="top-right" />
     <App />
   </BrowserRouter>
 );

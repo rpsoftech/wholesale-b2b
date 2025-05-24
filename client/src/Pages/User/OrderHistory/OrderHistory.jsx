@@ -56,7 +56,7 @@ export default function OrderHistory() {
   return (
     <div className="max-w-4xl ">
       <div className="flex justify-between items-center mb-4 border-b border-brown pb-4">
-        <h2 className="text-sm font-semibold">Orders</h2>
+        <h2 className="text-lg font-medium">Orders</h2>
         <button className="bg-[#c98d73] text-white text-sm px-4 py-2 ">
           Delivered 
         </button>

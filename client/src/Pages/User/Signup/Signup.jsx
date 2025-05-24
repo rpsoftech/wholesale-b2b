@@ -1,9 +1,59 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import axios from "axios";
+import { userRegister } from "../../../api/User/AuthApi";
+import ButtonLoading from "../../../components/Loaders/ButtonLoading";
+import { MdCheck } from "react-icons/md";
+import { toast } from "sonner";
 
 export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+    terms: false,
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const validationSchema = yup.object().shape({
+    firstName: yup.string().required("First name is required"),
+    lastName: yup.string().required("Last name is required"),
+    email: yup
+      .string()
+      .email("Please provide a valid email address")
+      .required("Email is required"),
+    phone: yup
+      .string()
+      .matches(/^\+?[1-9]\d{9,14}$/, "Please provide a valid phone number")
+      .required("Phone number is required"),
+    password: yup
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .matches(/[a-z]/, "Password must contain at least one lowercase letter")
+      .matches(/[0-9]/, "Password must contain at least one number")
+      .matches(
+        /[!@#$%^&*]/,
+        "Password must contain at least one special character (!@#$%^&*)"
+      )
+      .required("Password is required"),
+    confirmPassword: yup
+      .string()
+      .oneOf([yup.ref("password"), null], "Passwords must match")
+      .required("Please confirm your password"),
+    terms: yup
+      .boolean()
+      .oneOf([true], "You must accept the terms and conditions")
+      .required("You must accept the terms and conditions"),
+  });
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -11,6 +61,72 @@ export default function Signup() {
 
   const toggleConfirmPasswordVisibility = () => {
     setShowConfirmPassword(!showConfirmPassword);
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData({
+      ...formData,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      await validationSchema.validate(formData, { abortEarly: false });
+      setErrors({});
+
+      const { confirmPassword, terms, ...userData } = formData;
+
+      const response = await userRegister(userData);
+
+      if (response.status === 201) {
+        toast.success(
+          "Registration successful! Please check your email for verification."
+        );
+
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          password: "",
+          confirmPassword: "",
+          phone: "",
+          terms: false,
+        });
+      } else if (response.status === 200) {
+        toast.error(response.data.message);
+      } else {
+        toast.error("An unexpected error occurred. Please try again.");
+      }
+    } catch (error) {
+      if (error.name === "ValidationError") {
+        const validationErrors = {};
+        error.inner.forEach((err) => {
+          validationErrors[err.path] = err.message;
+        });
+        setErrors(validationErrors);
+      } else if (error.response?.data) {
+        const { statusCode, message } = error.response.data;
+
+        if (statusCode === 409) {
+          setErrors({ api: message });
+          toast.error(message);
+        } else {
+          setErrors({ api: message || "Something went wrong" });
+          toast.error(message || "Something went wrong");
+        }
+      } else {
+        const errorMessage = error.message || "An unexpected error occurred";
+        setErrors({ api: errorMessage });
+        toast.error(errorMessage);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -23,7 +139,11 @@ export default function Signup() {
           <div className="pt-20 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 ">
             <h1 className="text-2xl font-medium mb-6">Register</h1>
 
-            <form className="space-y-3 ">
+            {errors.api && (
+              <div className="text-red-500 mt-2">{errors.api}</div>
+            )}
+
+            <form className="space-y-3" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -31,10 +151,19 @@ export default function Signup() {
                   </label>
                   <input
                     type="text"
+                    name="firstName"
                     placeholder="First name"
-                    className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
-                    required
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                      errors.firstName ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.firstName && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.firstName}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -42,10 +171,19 @@ export default function Signup() {
                   </label>
                   <input
                     type="text"
+                    name="lastName"
                     placeholder="Last name"
-                    className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
-                    required
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                      errors.lastName ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.lastName && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.lastName}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -55,10 +193,17 @@ export default function Signup() {
                 </label>
                 <input
                   type="email"
+                  name="email"
                   placeholder="Email address"
-                  className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
-                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                    errors.email ? "border-red-500" : ""
+                  }`}
                 />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                )}
               </div>
 
               <div>
@@ -67,10 +212,17 @@ export default function Signup() {
                 </label>
                 <input
                   type="tel"
+                  name="phone"
                   placeholder="Phone number"
-                  className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
-                  required
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                    errors.phone ? "border-red-500" : ""
+                  }`}
                 />
+                {errors.phone && (
+                  <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                )}
               </div>
 
               <div>
@@ -82,9 +234,11 @@ export default function Signup() {
                     type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder="At least 8 characters"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition"
-                    minLength="8"
-                    required
+                    value={formData.password}
+                    onChange={handleChange}
+                    className={`w-full border border-gray-300 rounded-lg px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition ${
+                      errors.password ? "border-red-500" : ""
+                    }`}
                   />
                   <button
                     type="button"
@@ -130,6 +284,9 @@ export default function Signup() {
                     )}
                   </button>
                 </div>
+                {errors.password && (
+                  <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                )}
               </div>
 
               <div>
@@ -141,9 +298,11 @@ export default function Signup() {
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     placeholder="Confirm your password"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition"
-                    minLength="8"
-                    required
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    className={`w-full border border-gray-300 rounded-lg px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition ${
+                      errors.confirmPassword ? "border-red-500" : ""
+                    }`}
                   />
                   <button
                     type="button"
@@ -189,14 +348,22 @@ export default function Signup() {
                     )}
                   </button>
                 </div>
+                {errors.confirmPassword && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.confirmPassword}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center">
                 <input
                   id="terms"
+                  name="terms"
                   type="checkbox"
-                  className="h-4 w-4 text-[#C38F7A] focus:ring-[#C38F7A] border-gray-300 rounded"
-                  required
+                  checked={formData.terms}
+                  onChange={handleChange}
+                  className={`h-4 w-4 rounded border-2 border-gray-300 ${errors.terms ? "border-red-500" : ""}
+  `}
                 />
                 <label
                   htmlFor="terms"
@@ -218,12 +385,18 @@ export default function Signup() {
                   </a>
                 </label>
               </div>
+              {errors.terms && (
+                <p className="mt-1 text-sm text-red-600">{errors.terms}</p>
+              )}
 
               <button
                 type="submit"
-                className="w-full bg-[#C38F7A] text-white py-2 rounded-md shadow-md hover:bg-[#b07863] transition"
+                disabled={isSubmitting}
+                className={`w-full bg-[#C38F7A] text-white py-2  rounded-md shadow-md hover:bg-[#b07863] transition ${
+                  isSubmitting ? " cursor-not-allowed" : "cp"
+                }`}
               >
-                Create Account
+                {isSubmitting ? <ButtonLoading /> : "Create Account"}
               </button>
 
               <div className="mt-2 text-center text-sm text-gray-600">
