@@ -147,6 +147,16 @@ export const getCustomer = async (customerId) => {
 
     const customer = await prisma.customer.findFirst({
       where: { id: customerId },
+      select: {
+        firstName: true,
+        lastName: true,
+        phone: true,
+        alternatePhone: true,
+        bio: true,
+        gender: true,
+        status: true,
+        dob: true,
+      },
     });
     if (!customer) {
       throw { status: 404, message: "Customer not found" };
