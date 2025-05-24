@@ -136,7 +136,6 @@ const userAddressController = {
         statusCode: error.statusCode,
         message: error.message,
         success: false,
-        code: error.code,
       });
     }
   },
