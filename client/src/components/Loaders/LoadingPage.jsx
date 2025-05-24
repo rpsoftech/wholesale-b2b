@@ -2,8 +2,8 @@ import React from "react";
 
 const DiamondLoader = () => {
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4 marcellus z-0">
-      <div className="w-[200px] h-full relative mx-auto my-auto">
+    <div className="min-h-[90vh] bg-white flex items-center justify-center p-4 marcellus z-0">
+      <div className="w-[200px] min-h-[200px] md:min-h-full relative mx-auto my-auto">
         <ul className="block w-full h-full relative">
           <li
             className="absolute w-0 h-0 opacity-0 z-[100] border-x-[20px] border-t-[20px] border-x-transparent border-t-[#ce967e] left-0 right-0 mx-auto 

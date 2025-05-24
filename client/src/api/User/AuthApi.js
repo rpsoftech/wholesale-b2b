@@ -23,16 +23,17 @@ export const updateUser = (allData) => {
 };
 
 export const userLogout = () => {
-  return axiosPrivate.get("/auth/password/user/logout");
+  return axiosPrivate.post("/auth/customer/logout");
 };
 
 export const userForgetPassword = (allData) => {
-  return axiosPrivate.post(`/auth/password/forget/password`, allData);
+  return axiosPrivate.post(`/auth/password/forget`, allData);
 };
 
-export const userCreateNewPassword = (allData) => {
-  const { password, token } = allData;
-  return axiosPrivate.patch(`/auth/password/reset/password/${token}`, {
-    password,
+export const userCreateNewPassword = (token, id, newPassword) => {
+  return axiosPrivate.patch(`/auth/password/reset`, {
+    token,
+    id,
+    newPassword,
   });
 };

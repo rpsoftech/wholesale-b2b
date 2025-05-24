@@ -21,12 +21,12 @@ export default function ForgotPassword() {
       const response = await userForgetPassword({ identifier });
       
       if (response.data) {
-        toast.success("If an account exists with this email, we've sent a password reset link.");
+        toast.success("Check Email. We've sent a password reset link.");
       } else {
         toast.error("Something went wrong. Please try again.");
       }
     } catch (error) {
-      console.error("Forgot password error:", error);
+      console.log("Forgot password error:", error);
       toast.error(error.response?.data?.message || "An error occurred. Please try again.");
     } finally {
       setIsLoading(false);

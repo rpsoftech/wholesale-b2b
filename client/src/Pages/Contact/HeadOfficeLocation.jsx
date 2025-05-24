@@ -39,7 +39,7 @@ export default function HeadOfficeLocation() {
           </div>
           <div className="flex flex-col items-start">
             <h3 className="text-lg font-medium">Have Quires ?</h3>
-            <p className="text-sm mt-1">www.Jupdiamonds.Com</p>
+            <p className="text-sm mt-1 lowercase">www.Jupdiamonds.Com</p>
           </div>
         </div>
 
@@ -49,16 +49,15 @@ export default function HeadOfficeLocation() {
           </div>
           <div className="flex flex-col items-start">
             <h3 className="text-lg font-medium">Contact Support</h3>
-            <p className="text-sm mt-1">Support@Jupdiamonds.Com</p>
+            <p className="text-sm mt-1 lowercase">Support@Jupdiamonds.Com</p>
           </div>
         </div>
       </div>
 
       <div className="w-full h-[400px]">
-       
         <iframe
           title="Google Map"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7018.092136783187!2d77.04613474243064!3d28.417866753130298!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d229b56d6b74f%3A0x5cad26a539a04ab5!2sSouth%20City%20II%2C%20Sector%2049%2C%20Gurugram%2C%20Haryana%20122018!5e0!3m2!1sen!2sin!4v1747741891554!5m2!1sen!2sin"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3509.055849104497!2d77.04797748091275!3d28.417571613340428!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d2395137410c3%3A0x459c149e03d3c3dc!2sSouth%20City-II%2C%20Sector%2050%2C%20Gurugram!5e0!3m2!1sen!2sin!4v1748077337244!5m2!1sen!2sin"
           className="w-full h-full border-none rounded-md"
           allowFullScreen=""
           loading="lazy"

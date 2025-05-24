@@ -23,7 +23,7 @@ export const AuthContextProvider = ({ children }) => {
         setName(user.firstName);
       }
     } catch (error) {
-      console.error("Session Validation failed.", error);
+      console.log("Session Validation failed.", error);
       setUser(null);
       setIsAuthenticated(false);
     } finally {

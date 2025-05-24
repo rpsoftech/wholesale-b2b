@@ -274,13 +274,10 @@ const Navbar = () => {
   const { user, setUser } = useAuth();
   const { isAuthenticated, setIsAuthenticated } = useAuth();
 
-  const { logout } = useLogout();
+  const logout = useLogout();
 
-  console.log("Auth data in Navbar:", user);
-  const handleLogout = () => {
-    logout(); // clear session/token
-    setIsLoginDropdownOpen(false);
-    navigate("/login");
+  const handleLogout = async () => {
+    await logout();
   };
 
   const toggleCart = () => {
@@ -401,13 +398,13 @@ const Navbar = () => {
         </ul>
 
         <div className="flex justify-center items-center gap-5 text-xl text-black w-full sm:w-0 relative">
-          <div className="flex items-center sm:hidden absolute left-4">
+          <div className="flex items-center sm:hidden absolute left-4 gap-5">
             <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
             <SearchBar />
-            <CurrencyToggle className="cursor-pointer size-6 mr-6" />
+            <CurrencyToggle className="cursor-pointer w-6 h-6" />
           </div>
 
-          <div className=" items-center justify-center  flex sm:hidden">
+          <div className="items-center justify-center flex sm:hidden">
             <Link to="/" className="flex items-center">
               <img
                 src="/jupi-logo.webp"
@@ -418,17 +415,17 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-5 absolute right-4">
-            <div className="hidden sm:block mt-2">
+            <div className="hidden sm:block">
               <SearchBar />
             </div>
             <div className="hidden md:block">
               <Link to="/wishlist">
-                <FaRegHeart className="cursor-pointer size-6 " />
+                <FaRegHeart className="cursor-pointer w-6 h-6" />
               </Link>
             </div>
             <div className="block md:hidden">
               <Link onClick={toggleWishlist}>
-                <FaRegHeart className="cursor-pointer size-6 " />
+                <FaRegHeart className="cursor-pointer w-6 h-6" />
               </Link>
             </div>
             <div
@@ -449,7 +446,7 @@ const Navbar = () => {
                 fill="none"
                 viewBox="0 0 28 28"
                 xmlns="http://www.w3.org/2000/svg"
-                className="size-6"
+                className="w-6 h-6"
               >
                 <path
                   d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
@@ -469,36 +466,36 @@ const Navbar = () => {
                 onClick={toggleLoginDropdown}
                 className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
               >
-                <BsPerson className="cursor-pointer size-6" />
-              </button>{" "}
+                <BsPerson className="cursor-pointer w-6 h-6" />
+              </button>
               {isLoginDropdownOpen && (
-                <div className="login-dropdown-content absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
-                  {isAuthenticated ? (
+                <div className="login-dropdown-content  absolute right-0 mt-2 w-48 bg-white rounded-sm shadow-lg py-0 z-50 ">
+                  {user ? (
                     <>
                       <Link
                         to="/user/profile"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block  px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                         onClick={() => setIsLoginDropdownOpen(false)}
                       >
                         My Profile
                       </Link>
                       <Link
                         to="/user/address-book"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                         onClick={() => setIsLoginDropdownOpen(false)}
                       >
                         Address Book
                       </Link>
                       <Link
                         to="/user/order-history"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                         onClick={() => setIsLoginDropdownOpen(false)}
                       >
                         My Orders
                       </Link>
                       <div className="border-t border-gray-200"></div>
                       <button
-                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="w-full text-left px-4 py-2 text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
                         onClick={handleLogout}
                       >
                         Sign Out
@@ -508,18 +505,10 @@ const Navbar = () => {
                     <>
                       <Link
                         to="/login"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                         onClick={() => setIsLoginDropdownOpen(false)}
                       >
                         Login
-                      </Link>
-                      <div className="border-t border-gray-200"></div>
-                      <Link
-                        to="/register"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                        onClick={() => setIsLoginDropdownOpen(false)}
-                      >
-                        Register
                       </Link>
                     </>
                   )}

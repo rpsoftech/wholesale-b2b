@@ -31,7 +31,7 @@ export default function Profile() {
           </label>
           <input
             type="text"
-            placeholder="Type here..."
+            placeholder="Primary Number"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
           />
         </div>
@@ -42,7 +42,7 @@ export default function Profile() {
           </label>
           <input
             type="text"
-            placeholder="Type here..."
+            placeholder="Alternate Number"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
           />
         </div>
@@ -51,7 +51,7 @@ export default function Profile() {
           <label className="block text-sm text-gray-400 mb-1">Email-ID</label>
           <input
             type="email"
-            placeholder="Type here..."
+            placeholder="Email-ID"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
           />
         </div>
@@ -62,7 +62,7 @@ export default function Profile() {
           </label>
           <input
             type="text"
-            placeholder="Type here..."
+            placeholder="Date of Birth"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
           />
         </div>
