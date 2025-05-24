@@ -11,7 +11,7 @@ const images = [
   "/home/Ann5.png",
 ];
 
-export default function ProductDetail() {
+export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState(images[0]);
   const [material, setMaterial] = useState("14k");
   const [tone, setTone] = useState("White Gold");

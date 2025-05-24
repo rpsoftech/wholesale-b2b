@@ -1,14 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useEffect } from "react";
-import Header from "./components/Header/header";
 import Home from "./Pages/Home";
-import Product from "./Pages/Product/product";
-import ProductDetail from "./Pages/ProductDetail/productDetail";
 import { Route, Routes, useLocation } from "react-router-dom";
 import About from "./Pages/About/Index";
 import Contact from "./Pages/Contact";
-import PaymentOption from "./Pages/PaymentOption/paymentOption";
 import PrivacyPolicy from "./Pages/LegalDocuments/PrivacyPolicy/PrivacyPolicy";
 import TermsAndConditions from "./Pages/LegalDocuments/TermsAndCondition/TermsAndCondition";
 import ReturnAndRefund from "./Pages/LegalDocuments/ReturnAndRefund/ReturnAndRefund";
@@ -33,6 +28,10 @@ import ForgotPassword from "./Pages/User/ForgotPasssword/ForgotPasssword";
 import NewPassword from "./Pages/User/NewPassword/NewPassword";
 import EmailVerification from "./Pages/User/EmailVerification/EmailVerification";
 import Footer from "./components/Footer/Footer";
+import ProductPage from "./Pages/Product/ProductPage";
+import ProductDetailPage from "./Pages/ProductDetail/ProductDetailPage";
+import PaymentOptions from "./Pages/PaymentOption/PaymentOptions";
+import Navbar from "./components/Header/Navbar";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -59,7 +58,7 @@ function App() {
           <DiamondLoader />
         ) : (
           <>
-            {!isAuthPage && <Header />}
+            {!isAuthPage && <Navbar />}
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
@@ -81,9 +80,9 @@ function App() {
               <Route path="/return-and-refund" element={<ReturnAndRefund />} />
               <Route path="/shipping-policy" element={<ShippingPolicy />} />
               <Route path="/faqs" element={<FAQPage />} />
-              <Route path="/payment-options" element={<PaymentOption />} />
-              <Route path="/shop-all" element={<Product />} />
-              <Route path="/product-detail" element={<ProductDetail />} />
+              <Route path="/payment-options" element={<PaymentOptions />} />
+              <Route path="/shop-all" element={<ProductPage />} />
+              <Route path="/product-detail" element={<ProductDetailPage />} />
               <Route
                 path="/lab-grown-diamond-grading-report"
                 element={<LabGrownDiamondReport />}
