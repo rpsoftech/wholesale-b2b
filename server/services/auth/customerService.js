@@ -156,6 +156,8 @@ export const getCustomer = async (customerId) => {
         gender: true,
         status: true,
         dob: true,
+      email:true,
+      profileImage:true
       },
     });
     if (!customer) {
