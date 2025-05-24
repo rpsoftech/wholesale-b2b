@@ -27,7 +27,7 @@ export const userLogout = () => {
 };
 
 export const userForgetPassword = (allData) => {
-  return axiosPrivate.post(`/auth/password/forget/password`, allData);
+  return axiosPrivate.post(`/auth/password/forget`, allData);
 };
 
 export const userCreateNewPassword = (allData) => {

@@ -474,7 +474,7 @@ const Navbar = () => {
                     <>
                       <Link
                         to="/user/profile"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                        className="block  px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                         onClick={() => setIsLoginDropdownOpen(false)}
                       >
                         My Profile
