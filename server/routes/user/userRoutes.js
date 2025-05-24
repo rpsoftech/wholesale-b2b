@@ -7,8 +7,8 @@ import {
 
 const router = Router();
 
-router.post("/forget/password", sendForgotPassword);
-router.post("/reset/password", resetPassword);
+router.post("/forget", sendForgotPassword);
+router.patch("/reset", resetPassword);
 router.post("/user/logout", logoutUser);
 
 export default router;

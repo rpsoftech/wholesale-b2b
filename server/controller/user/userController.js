@@ -10,88 +10,95 @@ export async function sendForgotPassword(request, response) {
   const { identifier } = request.body;
   if (!identifier) {
     return response.status(400).json({
+      success: false,
       message: "Identifier is required",
     });
   }
   try {
+    // Find user by email or phone
     const user = await prisma.customer.findFirst({
       where: {
-        OR: [{ email: identifier }, { phone: identifier }],
+        OR: [{ email: identifier.toLowerCase() }, { phone: identifier }],
+      },
+      select: {
+        id: true,
+        email: true,
       },
     });
 
-    if (!user || !user.email) {
+    if (!user?.email) {
       return response.status(404).json({
+        success: false,
         message: "User not found or email not available",
       });
     }
 
-    // Generate a unique token for password reset
-    const token = uuidv4();
+    // Generate reset token with 1 hour expiry
+    const token = await bcrypt.hash(uuidv4(), 16);
+    // Token expires after 1 hour (60 minutes * 60 seconds * 1000 milliseconds)
     const tokenExpiry = new Date(Date.now() + 60 * 60 * 1000);
 
-    await prisma.user.update({
-      where: {
-        id: user.id,
-      },
+    await prisma.customer.update({
+      where: { id: user.id },
       data: {
         resetToken: token,
         resetTokenExpiry: tokenExpiry,
       },
     });
 
-    const resetLink = `http://localhost:8000/auth/reset/password/?token=${token}`;
+    const resetLink = `${process.env.FRONTEND_URL}/customer/reset/password/?token=${token}&id=${user.id}`;
 
+    // Send password reset email
     await transporter.sendMail({
       to: user.email,
       subject: "Reset Your Password",
       html: `
       <div>
-      <h2>${process.env.GREET_MESSAGE}</h2>
+        <h2>${process.env.GREET_MESSAGE}</h2>
       </div>
-        <div style="font-family: Arial, sans-serif; background-color: #ffffff; color: #000000; padding: 30px; max-width: 600px; margin: auto; border: 1px solid #ddd;">
-          <h2 style="text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px;">Reset Your Password</h2>
-          <p>Hello,</p>
-          <p>You recently requested to reset your password. Click the button below to proceed. This link is valid for <strong>1 hour</strong>.</p>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${resetLink}" style="background-color: #000000; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px;">Reset Password</a>
-          </div>
-          <p>If you didn’t request this, you can safely ignore this email.</p>
-          <p style="margin-top: 40px;">Best regards,<br />Your Team</p>
+      <div style="font-family: Arial, sans-serif; background-color: #ffffff; color: #000000; padding: 30px; max-width: 600px; margin: auto; border: 1px solid #ddd;">
+        <h2 style="text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px;">Reset Your Password</h2>
+        <p>Hello,</p>
+        <p>You recently requested to reset your password. Click the button below to proceed. This link is valid for <strong>1 hour</strong>.</p>
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${resetLink}" style="background-color: #000000; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px;">Reset Password</a>
         </div>
+        <p>If you didn't request this, you can safely ignore this email.</p>
+        <p style="margin-top: 40px;">Best regards,<br />Your Team</p>
+      </div>
       `,
     });
 
     return response.status(200).json({
+      success: true,
       message: "Password reset email sent successfully",
-      data: user,
-      token,
+      data: {
+        email: user.email,
+      },
     });
   } catch (error) {
-    console.error(`Error in forget Password API: ${error}`);
-    const prismaError = handlePrismaError(error);
-    return response.json({
-      statusCode: prismaError.statusCode,
-      message: prismaError.message,
+    console.log(error);
+    return response.status(500).json({
       success: false,
-      code: prismaError.code,
+      message: error.message,
     });
   }
 }
 
 export async function resetPassword(req, res) {
-  const { token, newPassword } = req.body;
+  const { token, id, newPassword } = req.body;
 
-  if (!token || !newPassword) {
+  if (!token || !id || !newPassword) {
     return res
       .status(400)
-      .json({ message: "Token and new password are required" });
+      .json({ message: "Token, user Id and new password are required" });
   }
 
   try {
-    const user = await prisma.user.findFirst({
+    const user = await prisma.customer.findFirst({
       where: {
         resetToken: token,
+        id: id,
         resetTokenExpiry: { gte: new Date() }, // Token still valid
       },
     });
@@ -102,7 +109,7 @@ export async function resetPassword(req, res) {
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    await prisma.user.update({
+    await prisma.customer.update({
       where: { id: user.id },
       data: {
         password: hashedPassword,
