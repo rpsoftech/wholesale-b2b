@@ -21,7 +21,7 @@ export default function ForgotPassword() {
       const response = await userForgetPassword({ identifier });
       
       if (response.data) {
-        toast.success("If an account exists with this email, we've sent a password reset link.");
+        toast.success("Check Email. We've sent a password reset link.");
       } else {
         toast.error("Something went wrong. Please try again.");
       }

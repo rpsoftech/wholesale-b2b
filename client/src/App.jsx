@@ -49,7 +49,8 @@ function App() {
 
  const isAuthPage = 
   ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
-  location.pathname.startsWith("/user-forgot-password/") ;
+  location.pathname.startsWith("/user-forgot-password/") ||
+  location.pathname.startsWith("/customer/reset/password") ;
 
   return (
     <>
@@ -65,7 +66,7 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/auth/verifyemail" element={<EmailVerification />} />
               <Route
-                path="/user-forgot-password/:token"
+                path="/customer/reset/password"
                 element={<NewPassword />}
               />
 

@@ -30,9 +30,10 @@ export const userForgetPassword = (allData) => {
   return axiosPrivate.post(`/auth/password/forget`, allData);
 };
 
-export const userCreateNewPassword = (allData) => {
-  const { password, token } = allData;
-  return axiosPrivate.patch(`/auth/password/reset/password/${token}`, {
-    password,
+export const userCreateNewPassword = (token, id, newPassword) => {
+  return axiosPrivate.patch(`/auth/password/reset`, {
+    token,
+    id,
+    newPassword,
   });
 };
