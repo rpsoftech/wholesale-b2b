@@ -1,4 +1,5 @@
 import {
+  checkCustomerSession,
   loginCustomer,
   registerCustomer,
   updateCustomer,
@@ -59,6 +60,25 @@ export const updateCustomerController = async (req, res) => {
   } catch (error) {
     return res.status(error.status || 500).json({
       message: error.message || "Unexpected error",
+    });
+  }
+};
+
+export const checkSession = async (req, res) => {
+  try {
+    const customerId = req.session?.user?.id;
+    const session = await checkCustomerSession(customerId);
+
+    return res.status(200).json({
+      message: "Active session found",
+      isLoggedIn: true,
+      data: session,
+    });
+  } catch (error) {
+    console.error(`Error checking session: ${error}`);
+    return res.status(500).json({
+      message: "Error checking session status",
+      error: error.message,
     });
   }
 };

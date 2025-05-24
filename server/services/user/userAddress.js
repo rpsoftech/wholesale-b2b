@@ -1,16 +1,17 @@
 import prisma from "../../config/prismaClient.js";
 
 const userAddressService = {
-  async getUserAddress() {
-    const address = await prisma.address.findMany();
+  async getUserAddress(customerId) {
+    const address = await prisma.address.findMany({
+      where: { customerId },
+    });
     if (!address) {
       throw new Error("Address not found");
     }
     return address;
   },
-
   async addAddress({
-    userId,
+    customerId,
     houseNo,
     landMark,
     street,
@@ -18,80 +19,79 @@ const userAddressService = {
     state,
     country,
     postalCode,
+    isBilling = false,
   }) {
-    if (
-      !userId ||
-      !houseNo ||
-      !landMark ||
-      !street ||
-      !city ||
-      !state ||
-      !country ||
-      !postalCode
-    ) {
-      throw new Error("All fields are required");
-    }
-    console.log(
-      "address => ",
-      userId,
+    // Validate all required fields in one check
+    const requiredFields = {
+      customerId,
       houseNo,
       landMark,
       street,
       city,
       state,
       country,
-      postalCode
-    );
-
-    const existing = await prisma.address.findUnique({
-      where: { id: userId },
-    });
-    if (existing) {
-      throw new Error("Address already exists for this user");
-    }
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-    });
-
-    if (!user) {
-      throw new Error("user not found");
+      postalCode,
+    };
+    if (Object.values(requiredFields).some((field) => !field)) {
+      throw new Error("All fields are required");
     }
 
-    const address = await prisma.address.create({
+    // Check customer and address existence in parallel
+    const [customer, findAddress] = await Promise.all([
+      prisma.customer.findUnique({
+        where: { id: customerId },
+      }),
+      prisma.address.findFirst({
+        where: { customerId, street, city, state, country, postalCode },
+      }),
+    ]);
+
+    if (!customer) throw new Error("Customer not found");
+
+    if (findAddress) {
+      throw {
+        statusCode: 409,
+        message: "This Address already exists!",
+      };
+    }
+
+    return prisma.address.create({
       data: {
-        userId,
+        customerId,
         houseNo,
         landMark,
         street,
-        state,
         city,
+        state,
         country,
         postalCode,
+        isBilling,
       },
     });
-
-    return address;
   },
+  async getUserAddressById(id, customerId) {
+    try {
+      if (!id) {
+        throw new Error("Id is required");
+      }
 
-  async getUserAddressById(id) {
-    if (!id) {
-      throw new Error("Id is required");
+      const address = await prisma.address.findUnique({
+        where: { id, customerId },
+      });
+
+      if (!address) {
+        throw new Error("Address not found");
+      }
+
+      return {
+        success: true,
+        status: 200,
+        message: "User address fetched successfully",
+        data: address,
+      };
+    } catch (error) {
+      throw error;
     }
-
-    const address = await prisma.address.findUnique({
-      where: { id },
-    });
-
-    if (!address) {
-      throw new Error("Address not found");
-    }
-
-    return {
-      success: true,
-      status: 200,
-      message: "User address fetched successfully",
-      data: address,
-    };
   },
 
   async deleteUserAddress(id) {
