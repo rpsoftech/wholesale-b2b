@@ -48,12 +48,7 @@ export default function ForgotPassword() {
                 />
               </div>
 
-              {message && (
-                <div className={`p-3 rounded-md ${message.includes("error") ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
-                  {message}
-                </div>
-              )}
-
+             
               <button
                 type="submit"
                 disabled={isLoading}
