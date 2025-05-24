@@ -1,12 +1,76 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { userLogin } from "../../../api/User/AuthApi";
+import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [password, setPassword] = useState("");
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!formData.email) {
+      toast.error("Email or phone number is required");
+      return;
+    }
+
+    if (!formData.password) {
+      toast.error("Password is required");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await userLogin(formData);
+
+      toast.success("Login successful!", {
+        description: "You are now being redirected...",
+      });
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1500);
+    } catch (err) {
+      console.error("Login error:", err);
+
+      if (err.response) {
+        const errorMessage = err.response.data?.message || "Login failed";
+        toast.error("Login Error", {
+          description: errorMessage,
+        });
+      } else if (err.request) {
+        toast.error("Network Error", {
+          description:
+            "Could not connect to the server. Please try again later.",
+        });
+      } else {
+        toast.error("Unexpected Error", {
+          description: "An unexpected error occurred. Please try again.",
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -18,15 +82,18 @@ export default function Login() {
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20">
           <h1 className="text-2xl font-medium mb-6">Login</h1>
 
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Email Address or Phone
               </label>
               <input
-                type="email"
-                placeholder="Email Id or Phone Number"
+                type="text"
+                name="email"
+                placeholder="Email or Phone Number"
                 className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
+                value={formData.email}
+                onChange={handleChange}
               />
             </div>
 
@@ -37,10 +104,11 @@ export default function Login() {
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
+                  name="password"
                   placeholder="Type your password here"
                   className="w-full px-4 py-2 border border-gray-300 rounded pr-10 focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={formData.password}
+                  onChange={handleChange}
                 />
                 <span
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer"
@@ -88,7 +156,6 @@ export default function Login() {
             </div>
 
             <div className="flex justify-end text-sm text-gray-600 items-center">
-              
               <Link to="/forgot-password" className="hover:underline">
                 Forgot Password?
               </Link>
@@ -96,9 +163,10 @@ export default function Login() {
 
             <button
               type="submit"
-              className="w-full bg-[#ce967e] text-white font-medium py-2 rounded hover:bg-[#caa48f] shadow transition"
+              className="w-full bg-[#ce967e] text-white font-medium py-2 rounded hover:bg-[#caa48f] shadow transition disabled:opacity-70"
+              disabled={loading}
             >
-              Login
+              {loading ? <ButtonLoading /> : "Login"}
             </button>
 
             <div className="text-center text-sm text-gray-600 mt-2">

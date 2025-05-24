@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import axios from "axios";
 import { userRegister } from "../../../api/User/AuthApi";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
-import { MdCheck } from "react-icons/md";
 import { toast } from "sonner";
 
 export default function Signup() {
