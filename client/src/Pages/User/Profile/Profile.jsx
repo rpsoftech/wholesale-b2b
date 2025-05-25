@@ -190,6 +190,7 @@ export default function Profile() {
             type="text"
             name="firstName"
             value={formData.firstName}
+            placeholder="Enter your first name"
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             disabled={!isEditing}
@@ -205,6 +206,7 @@ export default function Profile() {
             type="text"
             name="lastName"
             value={formData.lastName}
+            placeholder="Enter your last name"
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             disabled={!isEditing}
@@ -221,6 +223,7 @@ export default function Profile() {
             name="phone"
             value={formData.phone}
             onChange={handleChange}
+            placeholder="Enter your phone number"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             disabled={!isEditing}
           />
@@ -238,6 +241,7 @@ export default function Profile() {
             name="alternatePhone"
             value={formData.alternatePhone}
             onChange={handleChange}
+            placeholder="Enter your alternate phone number"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             disabled={!isEditing}
           />
@@ -266,6 +270,7 @@ export default function Profile() {
             name="dob"
             value={formData.dob}
             onChange={handleChange}
+            placeholder="Select your date of birth"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             max={new Date().toISOString().split("T")[0]}
             disabled={!isEditing}
@@ -300,6 +305,7 @@ export default function Profile() {
             name="bio"
             value={formData.bio}
             onChange={handleChange}
+            placeholder="Tell us about yourself"
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             rows={3}
             maxLength={200}
