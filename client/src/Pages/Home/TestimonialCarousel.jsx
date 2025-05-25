@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { IoStarSharp } from "react-icons/io5";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, Navigation, Pagination } from "swiper/modules";
+
+// Import Swiper styles
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 const testimonials = [
   {
@@ -23,100 +30,38 @@ const testimonials = [
     quote:
       "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
   },
+   {
+    name: "Pranika",
+    title: "Fashion Designer, India",
+    image: "/home/Test1.png",
+    quote:
+      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
+  },
+  {
+    name: "Pranika",
+    title: "Fashion Designer, India",
+    image: "/home/Test2.png",
+    quote:
+      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
+  },
+  {
+    name: "Pranika",
+    title: "Fashion Designer, India",
+    image: "/home/Test3.png",
+    quote:
+      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
+  },
 ];
 
 export default function TestimonialCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const carouselRef = useRef();
-  const itemRef = useRef();
-  const [transitionEnabled, setTransitionEnabled] = useState(true);
+  const progressCircle = useRef(null);
+  const progressContent = useRef(null);
 
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
-
-  const infiniteTestimonials = [...testimonials, ...testimonials, ...testimonials];
-  const totalItems = infiniteTestimonials.length;
-  const actualItems = testimonials.length;
-
-  const getItemWidth = () => {
-    if (itemRef.current) {
-      return window.innerWidth < 640 
-        ? window.innerWidth * 0.8 // 80% of screen width on mobile
-        : itemRef.current.offsetWidth + 24; // 24px is your gap-6 (1.5rem)
+  const onAutoplayTimeLeft = (s, time, progress) => {
+    if (progressCircle.current && progressContent.current) {
+      progressCircle.current.style.setProperty("--progress", 1 - progress);
+      progressContent.current.textContent = `${Math.ceil(time / 1000)}s`;
     }
-    return window.innerWidth < 640 ? 300 : 360 + 24; // default widths
-  };
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isPaused) {
-        setCurrentIndex(prev => {
-          const newIndex = prev + 1;
-          if (newIndex >= totalItems - actualItems) {
-            setTimeout(() => {
-              setTransitionEnabled(false);
-              setCurrentIndex(actualItems);
-            }, 700);
-          }
-          return newIndex;
-        });
-      }
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isPaused, actualItems, totalItems]);
-
-  useEffect(() => {
-    if (!transitionEnabled) {
-      setTimeout(() => setTransitionEnabled(true), 50);
-    }
-  }, [transitionEnabled]);
-
-  const getTransformValue = () => {
-    const itemWidth = getItemWidth();
-    return `translateX(-${currentIndex * itemWidth}px)`;
-  };
-
-  const handleTouchStart = (e) => {
-    setTouchStart(e.targetTouches[0].clientX);
-    setIsPaused(true);
-  };
-
-  const handleTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    if (touchStart - touchEnd > 50) {
-      // swipe left
-      setCurrentIndex(prev => {
-        const newIndex = prev + 1;
-        if (newIndex >= totalItems - actualItems) {
-          setTimeout(() => {
-            setTransitionEnabled(false);
-            setCurrentIndex(actualItems);
-          }, 700);
-        }
-        return newIndex;
-      });
-    }
-
-    if (touchStart - touchEnd < -50) {
-      // swipe right
-      setCurrentIndex(prev => {
-        const newIndex = prev - 1;
-        if (newIndex <= 0) {
-          setTimeout(() => {
-            setTransitionEnabled(false);
-            setCurrentIndex(actualItems);
-          }, 700);
-        }
-        return newIndex;
-      });
-    }
-    
-    setTimeout(() => setIsPaused(false), 3000);
   };
 
   return (
@@ -124,67 +69,79 @@ export default function TestimonialCarousel() {
       <h2 className="text-2xl sm:text-3xl font-normal text-black text-center mb-10">
         What Our Client Says
       </h2>
-      <div 
-        className="overflow-hidden px-4 sm:px-6 lg:px-20"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
-        <div
-          className="flex gap-6 transition-transform duration-700 ease-in-out"
-          ref={carouselRef}
-          style={{
-            transform: getTransformValue(),
-            width: `${totalItems * getItemWidth()}px`,
-            transition: transitionEnabled ? 'transform 700ms ease-in-out' : 'none',
-          }}
-        >
-          {infiniteTestimonials.map((testimonial, index) => (
-            <div
-              key={index}
-              ref={index === 0 ? itemRef : null}
-              className="bg-white shadow-md rounded p-6 w-[80vw] sm:w-[360px] md:w-[440px] flex-shrink-0 relative"
-            >
-              <div className="flex text-[#c27b61] mb-4">
-                {Array(5)
-                  .fill(0)
-                  .map((_, i) => (
-                    <IoStarSharp key={i} className="w-5 h-5 fill-current" />
-                  ))}
-              </div>
 
-              <p className="text-lg font-normal mb-4">
-                Truly amazing services and quality
-              </p>
-              <div className="max-w-xs">
-                <p className="text-[#868686] text-sm mb-6">
-                  {testimonial.quote}
+      <div className="px-4 sm:px-6 lg:px-16">
+        <Swiper
+          spaceBetween={24}
+          slidesPerView={1}
+          loop={true}
+          // centeredSlides={true}
+          autoplay={{
+            delay: 3000,
+            disableOnInteraction: false,
+          }}
+          breakpoints={{
+            640: {
+              slidesPerView: 1,
+              spaceBetween: 24,
+            },
+            768: {
+              slidesPerView: 2,
+              spaceBetween: 24,
+            },
+            1024: {
+              slidesPerView: 3,
+              spaceBetween: 24,
+            },
+          }}
+          modules={[Autoplay, Pagination, Navigation]}
+          onAutoplayTimeLeft={onAutoplayTimeLeft}
+          className="mySwiper"
+        >
+          {testimonials.map((testimonial, index) => (
+            <SwiperSlide key={index}>
+              <div className="bg-white shadow-md rounded p-6 h-full relative mx-auto max-w-[440px]">
+                <div className="flex text-[#c27b61] mb-6 sm:mb-4">
+                  {Array(5)
+                    .fill(0)
+                    .map((_, i) => (
+                      <IoStarSharp key={i} className="w-5 h-5 fill-current" />
+                    ))}
+                </div>
+
+                <p className="text-md sm:text-lg font-normal mb-3 sm:mb-4">
+                  Truly amazing services and quality
                 </p>
-              </div>
-              <div className="flex items-center gap-3 mt-auto">
-                <img
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  className="w-14 h-14 rounded-full object-fill"
-                />
-                <div>
-                  <p className="font-normal text-lg text-black">
-                    {testimonial.name}
+                <div className="max-w-xs">
+                  <p className="text-[#868686] text-xs sm:text-sm mb-4 sm:mb-6">
+                    {testimonial.quote}
                   </p>
-                  <p className="text-gray-400 text-sm">{testimonial.title}</p>
+                </div>
+                <div className="flex items-center gap-3 mt-auto">
+                  <img
+                    src={testimonial.image}
+                    alt={testimonial.name}
+                    className="w-14 h-14 rounded-full object-fill"
+                  />
+                  <div>
+                    <p className="font-normal text-md sm:text-lg text-black">
+                      {testimonial.name}
+                    </p>
+                    <p className="text-gray-400 text-xs sm:text-sm">{testimonial.title}</p>
+                  </div>
+                </div>
+
+                <div className="absolute top-4 right-4">
+                  <img
+                    src="/home/Quote.png"
+                    alt="Quote Icon"
+                    className="size-12"
+                  />
                 </div>
               </div>
-
-              <div className="absolute top-4 right-4">
-                <img
-                  src="/home/Quote.png"
-                  alt="Quote Icon"
-                  className="size-12"
-                />
-              </div>
-            </div>
+            </SwiperSlide>
           ))}
-        </div>
+        </Swiper>
       </div>
     </div>
   );

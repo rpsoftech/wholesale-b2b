@@ -213,7 +213,7 @@ const ProductPage = React.memo(() => {
   };
 
   const renderProductImages = (product) => (
-    <div className="relative h-44 md:h-64 w-full">
+    <div className="relative h-44 md:h-64 w-full ">
       <div className="md:hidden">
         <Swiper
           loop={true}
@@ -221,7 +221,7 @@ const ProductPage = React.memo(() => {
             clickable: true,
           }}
           modules={[Pagination]}
-          className="h-44 w-full aspect-square"
+          className="h-40 w-full aspect-square"
         >
           {product.image.map((image, index) => (
             <SwiperSlide key={index}>
@@ -246,7 +246,7 @@ const ProductPage = React.memo(() => {
   return (
     <>
       <div className="flex flex-col py-8 ">
-        <nav className="text-sm text-brown mb-8 flex items-start  md:items-center gap-2 px-6">
+        <nav className="text-sm text-brown mb-4 sm:mb-8 flex items-start  md:items-center gap-2 px-6">
           <a href="/" className="hover:underline">
             Home
           </a>
@@ -485,7 +485,7 @@ const ProductPage = React.memo(() => {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-2  sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {products.map((product) => (
                   <div
                     key={product.id}
@@ -494,65 +494,10 @@ const ProductPage = React.memo(() => {
                     <button className="absolute top-2 md:top-4 z-20 right-2  md:right-4  p-2 bg-transparent rounded-full cursor-pointer  transition">
                       <FaRegHeart className="text-gray-600" />
                     </button>
-                    {/* <div className="relative overflow-hidden md:hidden">
-                      <div
-                        className="flex transition-transform duration-300 ease-out"
-                        style={{
-                          transform: `translateX(-${
-                            currentIndices[product.id] * 100
-                          }%)`,
-                          width: `${product.image.length * 100}%`,
-                        }}
-                        onTouchStart={(e) => handleTouchStart(product.id, e)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                      >
-                        {product.image.map((image, index) => (
-                          <div
-                            key={index}
-                            className="w-full flex-shrink-0"
-                            style={{ width: `${100 / product.image.length}%` }}
-                          >
-                            <img
-                              src={image}
-                              alt={`${product.title} - ${index + 1}`}
-                              className="w-full h-44 "
-                            />
-                          </div>
-                        ))}
-                      </div>
-
-                      {product.image.length > 1 && (
-                        <div className="flex justify-center mt-2 space-x-2 absolute bottom-2 left-0 right-0">
-                          {product.image.map((_, index) => (
-                            <button
-                              key={index}
-                              onClick={() =>
-                                setCurrentIndices((prev) => ({
-                                  ...prev,
-                                  [product.id]: index,
-                                }))
-                              }
-                              className={`w-2 h-2 rounded-full ${
-                                index === currentIndices[product.id]
-                                  ? "bg-gray-800"
-                                  : "bg-gray-300"
-                              }`}
-                              aria-label={`Go to image ${index + 1}`}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <img
-                      src={product.image[0]}
-                      alt={product.title}
-                      className="w-full h-44 md:h-64  hidden md:block"
-                    /> */}
+                  
                     {renderProductImages(product)}
 
-                    <div className="p-4">
+                    <div className="p-4 ">
                       <Link to={product.link}>
                         <h3 className="text-sm text-gray-700 font-medium  h-20 hidden md:block ">
                           {product.title}

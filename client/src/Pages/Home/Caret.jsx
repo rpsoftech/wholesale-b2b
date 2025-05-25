@@ -131,7 +131,7 @@ const Caret = React.memo(() => {
                     loading="lazy"
                     className="w-full h-40 sm:h-48 md:h-56 object-fill"
                   />
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-sm sm:text-base">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base">
                     {item.title}
                   </div>
                 </div>

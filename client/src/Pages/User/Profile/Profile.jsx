@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import useAuth from "../../../Hooks/useAuth";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { Skeleton } from "../../../components/ui/skeleton";
+import * as yup from "yup";
 
 export default function Profile() {
   const initialFormState = {
@@ -20,15 +21,39 @@ export default function Profile() {
     bio: "",
   };
 
+  // Validation schema with optional fields
+  const profileSchema = yup.object().shape({
+    firstName: yup.string().optional(),
+    lastName: yup.string().optional(),
+    phone: yup.string()
+      .optional()
+      .matches(/^[0-9]+$/, "Phone number must contain only digits")
+      .min(10, "Phone number must be at least 10 digits")
+      .max(15, "Phone number can't be longer than 15 digits"),
+    alternatePhone: yup.string()
+      .optional()
+      .matches(/^[0-9]+$/, "Alternate phone must contain only digits")
+      .min(10, "Alternate phone must be at least 10 digits")
+      .max(15, "Alternate phone can't be longer than 15 digits"),
+    email: yup.string().email("Invalid email").optional(),
+    dob: yup.date()
+      .optional()
+      .max(new Date(), "Date of birth cannot be in the future"),
+    gender: yup.string().optional(),
+    bio: yup.string().optional().max(200, "Bio cannot exceed 200 characters"),
+  });
+
   const [formData, setFormData] = useState(initialFormState);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const { user } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        setIsLoading(true);
+        setIsProfileLoading(true);
         const response = await getUserProfile();
         const customerData = response.data;
 
@@ -49,7 +74,7 @@ export default function Profile() {
         toast.error("Failed to load profile data");
       } 
       finally {
-        setIsLoading(false);
+        setIsProfileLoading(false);
       }
     };
 
@@ -70,13 +95,37 @@ export default function Profile() {
     }));
   };
 
+  const validateForm = async () => {
+    try {
+      await profileSchema.validate(formData, { abortEarly: false });
+      setErrors({});
+      return true;
+    } catch (err) {
+      const validationErrors = {};
+      err.inner.forEach((error) => {
+        validationErrors[error.path] = error.message;
+      });
+      setErrors(validationErrors);
+      return false;
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isEditing) {
+      setIsEditing(true);
+      return;
+    }
+
+    const isValid = await validateForm();
+    if (!isValid) return;
 
     try {
       setIsLoading(true);
       const response = await updateUserProfile(formData);
       toast.success(response.data.message || "Profile updated successfully");
+      setIsEditing(false);
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || "Failed to update profile";
@@ -87,7 +136,13 @@ export default function Profile() {
     }
   };
 
-  if (isLoading) {
+  const handleCancel = () => {
+    setIsEditing(false);
+    // Reset form to original values if needed
+    // You might want to fetch the profile again or keep the original data in state
+  };
+
+  if (isProfileLoading) {
     return (
       <div className="max-w-4xl tracking-wider">
         <h2 className="text-lg font-medium mb-6">My Profile</h2>
@@ -111,8 +166,19 @@ export default function Profile() {
   }
 
   return (
-    <div className="max-w-4xl tracking-wider">
-      <h2 className="text-lg font-medium mb-6">My Profile</h2>
+    <div className="max-w-4xl tracking-wider text-xs sm:text-sm">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-lg font-medium">My Profile</h2>
+        {!isEditing && (
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="text-sm text-white cp  button-brown px-4 py-2  transition duration-200"
+          >
+            Edit Profile
+          </button>
+        )}
+      </div>
 
       <form
         onSubmit={handleSubmit}
@@ -126,8 +192,11 @@ export default function Profile() {
             value={formData.firstName}
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
-            required
+            disabled={!isEditing}
           />
+          {errors.firstName && (
+            <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>
+          )}
         </div>
 
         <div>
@@ -138,8 +207,11 @@ export default function Profile() {
             value={formData.lastName}
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
-            required
+            disabled={!isEditing}
           />
+          {errors.lastName && (
+            <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>
+          )}
         </div>
 
         <div>
@@ -150,8 +222,11 @@ export default function Profile() {
             value={formData.phone}
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
-            required
+            disabled={!isEditing}
           />
+          {errors.phone && (
+            <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+          )}
         </div>
 
         <div>
@@ -164,7 +239,11 @@ export default function Profile() {
             value={formData.alternatePhone}
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
+            disabled={!isEditing}
           />
+          {errors.alternatePhone && (
+            <p className="text-red-500 text-xs mt-1">{errors.alternatePhone}</p>
+          )}
         </div>
 
         <div>
@@ -189,7 +268,11 @@ export default function Profile() {
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             max={new Date().toISOString().split("T")[0]}
+            disabled={!isEditing}
           />
+          {errors.dob && (
+            <p className="text-red-500 text-xs mt-1">{errors.dob}</p>
+          )}
         </div>
 
         <div>
@@ -199,13 +282,16 @@ export default function Profile() {
             value={formData.gender}
             onChange={handleChange}
             className="w-full border border-gray-800 px-3 py-2 outline-none"
+            disabled={!isEditing}
           >
             <option value="">Select Gender</option>
             <option value="MALE">Male</option>
             <option value="FEMALE">Female</option>
             <option value="OTHER">Other</option>
-            <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
           </select>
+          {errors.gender && (
+            <p className="text-red-500 text-xs mt-1">{errors.gender}</p>
+          )}
         </div>
 
         <div className="col-span-1 md:col-span-2">
@@ -217,18 +303,35 @@ export default function Profile() {
             className="w-full border border-gray-800 px-3 py-2 outline-none"
             rows={3}
             maxLength={200}
+            disabled={!isEditing}
           />
+          <div className="text-xs text-gray-500 mt-1">
+            {formData.bio.length}/200 characters
+          </div>
+          {errors.bio && (
+            <p className="text-red-500 text-xs mt-1">{errors.bio}</p>
+          )}
         </div>
 
-        <div className="col-span-1 md:col-span-2">
-          <button
-            type="submit"
-            className="button-brown font-medium tracking-wide text-white w-full py-2 mt-4"
-            disabled={isLoading}
-          >
-            {isLoading ? <ButtonLoading /> : "Save Changes"}
-          </button>
-        </div>
+        {isEditing && (
+          <div className="col-span-1 md:col-span-2 flex gap-4">
+            <button
+              type="submit"
+              className="button-brown font-medium tracking-wide text-white w-full py-2 mt-4"
+              disabled={isLoading}
+            >
+              {isLoading ? <ButtonLoading /> : "Save Changes"}
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="border-2 border-gray-800 text-black cp font-medium tracking-wide w-full py-2 mt-4"
+              disabled={isLoading}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

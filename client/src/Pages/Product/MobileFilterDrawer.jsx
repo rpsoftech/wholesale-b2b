@@ -24,7 +24,7 @@ const MobileFilterDrawer = ({ filters }) => {
   return (
     <>
       {/* Mobile Filter Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#C28F77] text-white text-md font-medium py-4 px-4 flex justify-between items-center md:hidden z-40">
+      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] text-white text-md font-medium py-4 px-4 flex justify-between items-center md:hidden z-40">
         <div className="flex items-center space-x-1">
           <span>(16)</span>
           <span>Show</span>
@@ -37,7 +37,7 @@ const MobileFilterDrawer = ({ filters }) => {
         <div className="h-8 w-[2px] bg-white opacity-50 mx-2" />
         <button
           onClick={() => setIsDrawerOpen(true)}
-          className="flex items-center space-x-2"
+          className="flex items-center space-x-2  "
         >
           <FaFilter className="h-4 w-4" />
           <span>Filter</span>
@@ -46,7 +46,7 @@ const MobileFilterDrawer = ({ filters }) => {
 
       {/* Drawer */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 bg-white z-50 flex flex-col h-full">
+        <div className="fixed inset-0 text-xs bg-white z-50 flex flex-col h-full ">
           <div className="flex  items-center p-4 border-b gap-2">
             <button onClick={() => setIsDrawerOpen(false)} className="">
               <RxCross2 imes className="w-5 h-5" />
@@ -54,7 +54,7 @@ const MobileFilterDrawer = ({ filters }) => {
             <h2 className="text-lg font-medium">Filters</h2>
           </div>
 
-          <div className="flex flex-1 overflow-hidden">
+          <div className="flex flex-1  overflow-hidden">
             <div className="w-1/3 bg-[#D49A7B] text-white font-medium text-sm">
               {filters.map((filter, idx) => (
                 <div
@@ -69,7 +69,7 @@ const MobileFilterDrawer = ({ filters }) => {
               ))}
             </div>
 
-            <div className="w-2/3 p-4 overflow-y-auto">
+            <div className="w-2/3 p-4 text-sm overflow-y-auto">
               {filters[selectedTab]?.options?.map((option, i) => (
                 <div
                   key={i}
@@ -113,7 +113,7 @@ const MobileFilterDrawer = ({ filters }) => {
             </div>
           </div>
 
-          <div className="py-4 px-6 border-t flex justify-between items-center bg-white">
+          <div className="py-4 px-6 text-xs sm:text-sm border-t flex justify-between items-center bg-white">
             <button className="px-6 py-3  w-full bg-white  rounded-lg  shadow-xl shadow-black/14 text-[#000] font-normal">
               Clear All
             </button>

@@ -11,7 +11,7 @@ const FooterDropdown = ({ title, children }) => {
   return (
     <div className="border-1 border-[#4e4d4d] px-4">
       <button
-        className="w-full flex justify-between items-center py-4 text-left font-medium text-lg focus:outline-none"
+        className="w-full flex justify-between items-center py-4 text-left font-medium text-md sm:text-lg focus:outline-none"
         onClick={() => setIsOpen(!isOpen)}
       >
         {title}
@@ -33,7 +33,7 @@ const FooterDropdown = ({ title, children }) => {
         </svg>
       </button>
       <div
-        className={`overflow-hidden transition-all duration-200 ${
+        className={`overflow-hidden  transition-all duration-200 ${
           isOpen ? "max-h-96" : "max-h-0"
         }`}
       >
@@ -47,7 +47,7 @@ const MobileFooter = () => {
   return (
     <div className="block md:hidden text-black space-y-0">
       <FooterDropdown title="Support Center">
-        <ul className="space-y-4 text-sm">
+        <ul className="space-y-4  text-xs">
           <li>
             <a href="/about-us">About Us</a>
           </li>
@@ -80,7 +80,7 @@ const MobileFooter = () => {
       </FooterDropdown>
 
       <FooterDropdown title="Important as">
-        <ul className="space-y-4 text-sm">
+        <ul className="space-y-4 text-xs">
           <li>
             <a href="/privacy-policy">Privacy Policy</a>
           </li>
@@ -97,7 +97,7 @@ const MobileFooter = () => {
       </FooterDropdown>
 
       <FooterDropdown title="Shopping">
-        <ul className="space-y-4 text-sm">
+        <ul className="space-y-4 text-xs">
           <li>
             <a href="#">Diamond Jewellery</a>
           </li>
@@ -127,14 +127,14 @@ const MobileFooter = () => {
 
       <FooterDropdown title="Company Information">
         <div>
-          <p className="font-medium mb-4">Jupi Diamonds</p>
-          <p className="text-sm mb-8">
+          <p className="font-medium mb-4 text-md">Jupi Diamonds</p>
+          <p className="text-xs mb-4">
             I-87 , SF , South City-2 , Sector-50
             <br />
             Gurugram , Haryana India - 122018
           </p>
-          <p className="text-sm mb-4">support@jupidiamonds.com</p>
-          <p className="text-sm">(+91) - 95606 58306</p>
+          <p className="text-xs mb-4">support@jupidiamonds.com</p>
+          <p className="text-xs">(+91) - 95606 58306</p>
         </div>
       </FooterDropdown>
     </div>
