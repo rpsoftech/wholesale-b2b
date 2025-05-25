@@ -405,7 +405,7 @@ const Navbar = () => {
             <div className="flex items-center sm:hidden absolute left-4 gap-5">
               <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
               <SearchBar />
-              <CurrencyToggle className="cursor-pointer w-6 h-6" />
+              <CurrencyToggle className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
@@ -413,7 +413,7 @@ const Navbar = () => {
                 <img
                   src="/jupi-logo.webp"
                   alt="Jupi Logo"
-                  className="h-16 w-auto max-w-[100%]"
+                  className="h-12 sm:h-16 w-auto max-w-[100%]"
                 />
               </Link>
             </div>
@@ -424,12 +424,12 @@ const Navbar = () => {
               </div>
               <div className="hidden md:block">
                 <Link to="/wishlist">
-                  <FaRegHeart className="cursor-pointer w-6 h-6" />
+                  <FaRegHeart className="cursor-pointer w-5 h-5" />
                 </Link>
               </div>
               <div className="block md:hidden">
                 <Link onClick={toggleWishlist}>
-                  <FaRegHeart className="cursor-pointer w-6 h-6" />
+                  <FaRegHeart className="cursor-pointer w-5 h-5" />
                 </Link>
               </div>
               <div
@@ -450,7 +450,7 @@ const Navbar = () => {
                   fill="none"
                   viewBox="0 0 28 28"
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-6 h-6"
+                  className="w-5 h-5 sm:w-6 sm:h-6"
                 >
                   <path
                     d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
@@ -470,7 +470,7 @@ const Navbar = () => {
                   onClick={toggleLoginDropdown}
                   className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
                 >
-                  <BsPerson className="cursor-pointer w-6 h-6" />
+                  <BsPerson className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
                 {isLoginDropdownOpen && (
                   <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-36 bg-white rounded-sm shadow-lg py-0 z-50 ">

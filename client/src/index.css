@@ -365,6 +365,14 @@
   }
 }
 
+@media screen and (max-width: 768px) {
+  .loader {
+    width: 20px;
+    height: calc(20px * 0.866);
+  }
+  
+}
+
 .swiper-pagination-bullet {
   background: #d9d9d9 !important;
   opacity: 1 !important;

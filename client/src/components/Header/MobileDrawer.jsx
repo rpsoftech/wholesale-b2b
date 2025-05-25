@@ -28,7 +28,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
         onClick={() => setIsOpen(true)}
         className="lg:hidden focus:outline-none"
       >
-        <HiOutlineMenuAlt1 className="cursor-pointer size-6 " />
+        <HiOutlineMenuAlt1 className="cursor-pointer size-5 sm:size-6 " />
       </button>
 
       {isOpen && (

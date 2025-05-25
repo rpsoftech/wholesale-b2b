@@ -39,9 +39,9 @@ export default function ForgotPassword() {
         <Link to="/" className="absolute top-4 md:top-8 left-2 md:left-8  ">
           <img src="/jupi-logo.webp" alt="Jupi Logo" className="h-14  " />
         </Link>
-        <div className="min-h-screen flex justify-between">
-          <div className="pt-20 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 ">
-            <h1 className="text-2xl font-medium mb-6">Forgot Password</h1>
+        <div className="min-h-screen text-xs sm:text-sm flex justify-between">
+          <div className="sm:pt-10 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 ">
+            <h1 className="text-2xl font-medium mb-4 sm:mb-6">Forgot Password</h1>
             <p className="text-gray-600 mb-6">
               Enter your email address and we'll send you a link to reset your password.
             </p>
@@ -54,7 +54,7 @@ export default function ForgotPassword() {
                 <input
                   type="email"
                   placeholder="Enter your email "
-                  className="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
+                  className="w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e]"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   required
@@ -64,7 +64,7 @@ export default function ForgotPassword() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-[#C38F7A] text-white py-2 rounded-md shadow-md hover:bg-[#b07863] transition disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-[#C38F7A] text-white py-2 rounded shadow-md hover:bg-[#b07863] transition disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <ButtonLoading />

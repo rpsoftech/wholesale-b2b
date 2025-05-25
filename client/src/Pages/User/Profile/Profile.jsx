@@ -47,7 +47,8 @@ export default function Profile() {
       } catch (err) {
         setError(err.response?.data?.message || "Failed to fetch profile");
         toast.error("Failed to load profile data");
-      } finally {
+      } 
+      finally {
         setIsLoading(false);
       }
     };

@@ -132,7 +132,7 @@ export default function Signup() {
           <img src="/jupi-logo.webp" alt="Jupi Logo" className="h-14" />
         </Link>
 
-        <div className="min-h-screen flex flex-col lg:flex-row justify-center lg:justify-between">
+        <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
           <div className="w-full md:mt-16 lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-6 md:px-20 py-24 lg:py-0">
             <div className=" mx-auto w-full">
               {" "}
@@ -143,7 +143,7 @@ export default function Signup() {
                 onSubmit={handleSubmit}
               >
                 {/* Name fields - stacked on mobile, side by side on md+ */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       First Name
@@ -154,7 +154,7 @@ export default function Signup() {
                       placeholder="First name"
                       value={formData.firstName}
                       onChange={handleChange}
-                      className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                      className={`w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
                         errors.firstName ? "border-red-500" : ""
                       }`}
                     />
@@ -174,7 +174,7 @@ export default function Signup() {
                       placeholder="Last name"
                       value={formData.lastName}
                       onChange={handleChange}
-                      className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                      className={`w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
                         errors.lastName ? "border-red-500" : ""
                       }`}
                     />
@@ -197,7 +197,7 @@ export default function Signup() {
                     placeholder="Email address"
                     value={formData.email}
                     onChange={handleChange}
-                    className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                    className={`w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
                       errors.email ? "border-red-500" : ""
                     }`}
                   />
@@ -217,7 +217,7 @@ export default function Signup() {
                     placeholder="Phone number"
                     value={formData.phone}
                     onChange={handleChange}
-                    className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                    className={`w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
                       errors.phone ? "border-red-500" : ""
                     }`}
                   />
@@ -237,7 +237,7 @@ export default function Signup() {
                       placeholder="At least 8 characters"
                       value={formData.password}
                       onChange={handleChange}
-                      className={`w-full border border-gray-300 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] ${
+                      className={`w-full border border-gray-300 rounded px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] ${
                         errors.password ? "border-red-500" : ""
                       }`}
                     />
@@ -271,7 +271,7 @@ export default function Signup() {
                       placeholder="Confirm your password"
                       value={formData.confirmPassword}
                       onChange={handleChange}
-                      className={`w-full border border-gray-300 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] ${
+                      className={`w-full border border-gray-300 rounded px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] ${
                         errors.confirmPassword ? "border-red-500" : ""
                       }`}
                     />
@@ -302,13 +302,13 @@ export default function Signup() {
                     type="checkbox"
                     checked={formData.terms}
                     onChange={handleChange}
-                    className={`h-4 w-4 mt-1 rounded border-2 border-gray-300 ${
+                    className={`h-4 w-4 mt-0 sm:mt-0.5 rounded border-2 border-gray-300 ${
                       errors.terms ? "border-red-500" : ""
                     }`}
                   />
                   <label
                     htmlFor="terms"
-                    className="ml-2 block text-sm text-gray-700"
+                    className="ml-2 block text-xs sm:text-sm text-gray-700"
                   >
                     I agree to the{" "}
                     <a
@@ -331,7 +331,7 @@ export default function Signup() {
                 <button
                   type="submit"
                   disabled={!formData.terms || isSubmitting}
-                  className={`w-full bg-[#C38F7A] text-white py-3 rounded-md shadow-md hover:bg-[#b07863] transition ${
+                  className={`w-full bg-[#C38F7A] text-white  py-2 rounded shadow-md hover:bg-[#b07863] transition ${
                     isSubmitting || !formData.terms
                       ? "opacity-70 cursor-not-allowed"
                       : "cp"
@@ -355,7 +355,7 @@ export default function Signup() {
           </div>
 
           <div className="hidden lg:flex w-[500px] bg-brown items-center relative">
-            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute -left-60">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded absolute -left-60">
               <img
                 src="/home/LoginBanner.jpg"
                 alt="Jewelry"
