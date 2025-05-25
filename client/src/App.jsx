@@ -14,7 +14,6 @@ import LabGrownVsNaturalDiamond from "./Pages/LabGrown/LabGrown";
 import FourCDiamonds from "./Pages/FourCDiamonds/FourCDiamonds";
 import Wishlist from "./Pages/Wishlist/Wishlist";
 import Checkout from "./Pages/Chechkout/Checkout";
-import JupiDiamondsLoadingPage from "./components/Loaders/LoadingPage";
 import DiamondLoader from "./components/Loaders/LoadingPage";
 import NotFound from "./components/NotFound/NotFound";
 import Login from "./Pages/User/Login/Login";
@@ -47,10 +46,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
- const isAuthPage = 
-  ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
-  location.pathname.startsWith("/user-forgot-password/") ||
-  location.pathname.startsWith("/customer/reset/password") ;
+  const isAuthPage =
+    ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
+    location.pathname.startsWith("/user-forgot-password/") ||
+    location.pathname.startsWith("/customer/reset/password");
 
   return (
     <>
@@ -96,7 +95,6 @@ function App() {
               <Route path="/diamonds-4cs" element={<FourCDiamonds />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
-              <Route path="/load" element={<JupiDiamondsLoadingPage />} />
 
               <Route element={<UserDashboard />}>
                 <Route path="/user/profile" element={<Profile />} />

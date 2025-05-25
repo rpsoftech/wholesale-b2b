@@ -33,7 +33,7 @@ export default function ProductDetailPage() {
   return (
     <>
       <div className="px-4 md:px-14 py-4">
-        <h3 className="flex flex-wrap items-center text-sm text-black font-medium mb-4 sm:mb-6">
+        <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
             <span className="whitespace-nowrap">Home</span>
             <MdKeyboardArrowRight className="mx-1" />
@@ -45,40 +45,42 @@ export default function ProductDetailPage() {
           </span>
         </h3>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-10 mx-auto  ">
-          <div className="flex flex-col sm:flex-row-reverse items-start lg:col-span-2 gap-4 md:gap-6">
-            <div className="w-full aspect-square flex justify-center items-start">
-              <img
-                src={selectedImage}
-                alt="Ring"
-                className="object-cover w-full h-auto max-h-[500px] md:max-h-[600px]"
-              />
-            </div>
-
-            <div className="flex sm:flex-col gap-6 overflow-x-auto pb-2 sm:pb-0 w-full sm:w-auto">
-              {images.map((img, idx) => (
+          <div className="md:sticky md:top-10 self-start lg:col-span-2">
+            <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-6">
+              <div className="w-full aspect-square flex justify-center items-start">
                 <img
-                  key={idx}
-                  src={img}
-                  alt="Thumbnail"
-                  onClick={() => setSelectedImage(img)}
-                  className={`w-20 h-20 sm:w-28 sm:h-[100px] object-cover border cursor-pointer flex-shrink-0 ${
-                    selectedImage === img ? "border-brown" : "border-gray-300"
-                  }`}
+                  src={selectedImage}
+                  alt="Ring"
+                  className="object-cover w-full h-auto max-h-[500px] md:max-h-[600px]"
                 />
-              ))}
+              </div>
+
+              <div className="flex sm:flex-col gap-6 overflow-x-auto pb-2 sm:pb-0 w-full sm:w-auto">
+                {images.map((img, idx) => (
+                  <img
+                    key={idx}
+                    src={img}
+                    alt="Thumbnail"
+                    onClick={() => setSelectedImage(img)}
+                    className={`w-20 h-20 sm:w-28 sm:h-[100px] object-cover border cursor-pointer flex-shrink-0 ${
+                      selectedImage === img ? "border-brown" : "border-gray-300"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
           {/* Product Info Section */}
           <div className="flex flex-col gap-4 md:gap-6">
-            <h1 className="text-2xl md:text-3xl font-medium">
+            <h1 className="text-md md:text-3xl font-medium">
               1.00 Ctw Round Lab Grown Diamond Double Twist Engagement Ring
             </h1>
 
             {/* Price Section */}
-            <div className="flex items-center gap-3 md:gap-4 text-base md:text-lg">
+            <div className="flex items-center gap-3 md:gap-4 text-sm md:text-lg">
               <span className="line-through text-gray-500">₹15,000.00</span>
-              <span className="text-black text-xl md:text-2xl">₹12,000.00</span>
+              <span className="text-black text-lg md:text-2xl">₹12,000.00</span>
               <span className="brown text-white text-sm md:text-base px-2 md:px-4 py-1">
                 62% OFF
               </span>
@@ -156,10 +158,10 @@ export default function ProductDetailPage() {
               </button>
 
               <div className="mt-8 ">
-                <div className="max-w-4xl mx-auto p-0 sm:p-6 space-y-8 text-gray-800 text-sm">
+                <div className="max-w-4xl mx-auto p-0 sm:py-6 space-y-8 text-gray-800 text-sm">
                   <section>
                     <h2
-                      className="text-xl font-normal flex justify-between items-center border-t pt-3 mb-4 cursor-pointer"
+                      className="text-md sm:text-lg font-normal flex justify-between items-center border-t pt-3 mb-4 cursor-pointer"
                       onClick={() => toggleSection("description")}
                     >
                       Product Description
@@ -174,7 +176,7 @@ export default function ProductDetailPage() {
                         <h3 className="text-base font-medium mb-2 text-[#595959]">
                           Item Details
                         </h3>
-                        <table className="w-full mb-6 table-auto  text-left stripe">
+                        <table className="w-full text-xs sm:text-sm mb-6 table-auto  text-left stripe">
                           <tbody className="">
                             <tr className="bg-gray">
                               <td className="py-3 font-normal text-gray w-1/2  px-3">
@@ -222,7 +224,7 @@ export default function ProductDetailPage() {
                         <h3 className="text-base font-medium mb-2">
                           Diamond and Gemstone
                         </h3>
-                        <table className="w-full table-auto  text-left">
+                        <table className="w-full text-xs sm:text-sm table-auto  text-left">
                           <tbody className="">
                             <tr className="bg-gray">
                               <td className="py-3 font-normal text-gray w-1/2 bg-gray px-3">
@@ -329,14 +331,14 @@ export default function ProductDetailPage() {
 
                   <section>
                     <h2
-                      className="text-lg font-normal flex justify-between items-center border-t-2 pt-2 mb-4 cursor-pointer"
+                      className="text-md sm:text-lg font-normal flex justify-between items-center border-t-2 pt-2 mb-4 cursor-pointer"
                       onClick={() => toggleSection("shipping")}
                     >
                       Shipping and Returns
                       {openSections.shipping ? <FaAngleUp /> : <FaAngleDown />}
                     </h2>
                     {openSections.shipping && (
-                      <ul className="list-disc list-inside space-y-4 text-gray-700">
+                      <ul className="list-disc list-outside ml-5 text-xs sm:text-sm space-y-4 text-gray-700">
                         <li>
                           <span className="font-medium text-darkGray">
                             Free Shipping:
@@ -369,7 +371,7 @@ export default function ProductDetailPage() {
 
                   <section>
                     <h2
-                      className="text-lg font-normal flex justify-between items-center border-t-2 pt-2 mb-4 cursor-pointer"
+                      className="text-md sm:text-lg font-normal flex justify-between items-center border-t-2 pt-2 mb-4 cursor-pointer"
                       onClick={() => toggleSection("price")}
                     >
                       Price Breakup
@@ -377,7 +379,7 @@ export default function ProductDetailPage() {
                     </h2>
                     {openSections.price && (
                       <>
-                        <div className="border-2 border-brown  overflow-hidden mb-4">
+                        <div className="border-2 border-brown text-xs sm:text-sm  overflow-hidden mb-4">
                           <div className="grid grid-cols-1 bg-white p-3 font-medium">
                             <span className="text-center">Metal Details</span>
                           </div>
@@ -391,7 +393,7 @@ export default function ProductDetailPage() {
                             <span className="text-right">₹12040</span>
                           </div>
                         </div>
-                        <div className="border-2 border-brown  overflow-hidden mb-4">
+                        <div className="border-2 border-brown text-xs sm:text-sm  overflow-hidden mb-4">
                           <div className="grid grid-cols-1 bg-white p-3 font-medium">
                             <span className="text-center">Diamond Details</span>
                           </div>
@@ -405,7 +407,7 @@ export default function ProductDetailPage() {
                             <span className="text-right">₹52798</span>
                           </div>
                         </div>
-                        <div className="border-2 border-brown  overflow-hidden mb-4">
+                        <div className="border-2 border-brown text-xs sm:text-sm overflow-hidden mb-4">
                           <div className="grid grid-cols-1 bg-white p-3 font-medium">
                             <span className="text-center">Making Details</span>
                           </div>
@@ -421,7 +423,7 @@ export default function ProductDetailPage() {
                         </div>
                       </>
                     )}
-                    <div className=" border-t border-brown overflow-hidden font-normal bg-white">
+                    <div className=" border-t text-xs sm:text-sm border-brown overflow-hidden font-normal bg-white">
                       <div className="grid grid-cols-2 border-2 border-brown font-normal p-3 border-t">
                         <span>Net Value</span>
                         <span className="text-right">₹33,300</span>
@@ -446,7 +448,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        <RelatedSuggestions/>
+        <RelatedSuggestions />
       </div>
     </>
   );

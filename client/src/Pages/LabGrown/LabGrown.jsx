@@ -2,12 +2,12 @@ import React from "react";
 
 const LabGrownVsNaturalDiamond = () => {
   return (
-    <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto">
-      <h1 className="text-2xl md:text-3xl font-normal text-[#27282C] mb-4 ">
+    <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto leading-relaxed tracking-wide">
+      <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
         Lab Grown Diamonds vs Natural Diamonds
       </h1>
 
-      <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mb-12">
+      <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mb-6 md:mb-12">
         <p>
           Laboratory-created diamonds are manufactured through chemical
           processes, while natural diamonds have developed over billions of
@@ -23,8 +23,8 @@ const LabGrownVsNaturalDiamond = () => {
           choice that reflects your values and preferences.
         </p>{" "}
       </div>
-      <section className="mb-12">
-        <h1 className="text-2xl md:text-3xl font-normal text-[#27282C] mb-4 ">
+      <section className="mb-6 md:mb-12">
+        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           What are Lab Grown Diamonds ?
         </h1>
 
@@ -50,8 +50,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h1 className="text-2xl md:text-3xl font-normal text-[#27282C] mb-4 ">
+      <section className="mb-6 md:mb-12">
+        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           What are Natural Diamonds ?
         </h1>
 
@@ -72,7 +72,7 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <h1 className="text-2xl md:text-3xl font-normal text-[#27282C] mb-4 ">
+      <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
         Lab Grown Diamonds vs Natural Diamonds: Comparison
       </h1>
 
@@ -95,8 +95,8 @@ const LabGrownVsNaturalDiamond = () => {
         />
       </div>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           The Look
         </h2>
 
@@ -115,8 +115,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Cost Comparison
         </h2>
 
@@ -132,8 +132,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Chemical Composition
         </h2>
 
@@ -154,8 +154,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Resale Value
         </h2>
 
@@ -174,8 +174,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Grading and Certification
         </h2>
 
@@ -192,8 +192,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Pros and cons of a lab grown diamond
         </h2>
 
@@ -216,8 +216,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Pros and cons of a natural diamond
         </h2>
 
@@ -238,8 +238,8 @@ const LabGrownVsNaturalDiamond = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Will individuals be able to discern whether I possess a Lab Diamond?
         </h2>
 
@@ -268,7 +268,7 @@ const LabGrownVsNaturalDiamond = () => {
           aria-label="Read more about lab grown diamonds vs natural diamonds"
           title="Learn about the differences between lab grown and natural diamonds"
         >
-          <button className="bg-brown text-white font-medium py-3 sm:py-4 px-16 sm:px-24 text-sm hover:shadow-md cursor-pointer">
+          <button className="bg-brown text-white font-medium py-3 sm:py-4 px-8 sm:px-24 text-xs sm:text-sm hover:shadow-md cursor-pointer">
             Read More
           </button>
         </a>

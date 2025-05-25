@@ -305,9 +305,9 @@ const AccordionItem = ({ q, a, isOpen, onClick }) => (
   >
     <button
       onClick={onClick}
-      className={`w-full flex justify-between items-center px-8 py-4 text-left transition-colors duration-300 ease-in-out ${
+      className={`w-full flex justify-between items-center px-4 sm:px-8 py-4 text-left transition-colors duration-300 ease-in-out ${
         isOpen ? "bg-white" : "bg-lightBrown"
-      } cursor-pointer text-black font-normal focus:outline-none`}
+      } cursor-pointer text-sm text-black font-normal focus:outline-none`}
     >
       <span>{q}</span>
       <span className="transition-transform duration-300 ease-in-out">
@@ -315,9 +315,9 @@ const AccordionItem = ({ q, a, isOpen, onClick }) => (
       </span>
     </button>
     <div
-      className={`px-8 overflow-hidden transition-all duration-300 ease-in-out ${
+      className={`px-4 sm:px-8 overflow-hidden transition-all duration-300 ease-in-out ${
         isOpen ? "max-h-96 py-4 opacity-100" : "max-h-0 py-0 opacity-0"
-      } bg-white text-sm text-[#27282C] whitespace-pre-line tracking-wide`}
+      } bg-white text-xs sm:text-sm text-[#27282C] whitespace-pre-line tracking-wide`}
     >
       <div dangerouslySetInnerHTML={{ __html: a }} />
     </div>
@@ -332,7 +332,7 @@ const FAQSection = ({
   sectionIndex,
 }) => (
   <section className="mb-10">
-    <h2 className="text-center text-2xl sm:text-3xl font-normal text-[#1E1E1E] mb-6">
+    <h2 className="text-center text-lg md:text-2xl sm:text-3xl font-normal text-[#1E1E1E] mb-3 sm:mb-6">
       {title}
     </h2>
     <div className="space-y-4">
@@ -359,8 +359,8 @@ const FAQPage = () => {
   const [openIndex, setOpenIndex] = useState({ section: 0, index: 1 });
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
-      <h1 className="text-[#1E1E1E] text-md text-center font-medium mb-7 sm:mb-14">
+    <div className="max-w-5xl mx-auto p-6 tracking-wide leading-relaxed bg-white ">
+      <h1 className="text-[#1E1E1E] text-md text-center font-medium mb-5 sm:mb-10">
         Frequently Asked Questions
       </h1>
 

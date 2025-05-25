@@ -2,11 +2,12 @@ import React from "react";
 
 const TermsAndConditions = () => {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white text-[#27282C]  ">
-      <h1 className="text-xl font-medium mb-4 text-center">
+    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white text-[#27282C]  leading-relaxed tracking-wide">
+      <div className="text-center">
+      <h1 className="text-xl font-medium mb-1 sm:mb-2 ">
         Terms and Conditions
       </h1>
-      <p className="text-[#27282C] font-normal text-sm  mb-12 sm:mx-10 ">
+      <p className="text-[#27282C] font-normal text-pretty md:text-balance text-sm max-w-screen-2xl mx-auto mb-6 md:mb-12">
         This website and any mobile application (collectively, this "Site") is
         owned by Jupi Diamonds ("We", "Us" or " Jupi Diamonds "). We hold the
         right to change these terms and conditions from time to time without any
@@ -16,9 +17,10 @@ const TermsAndConditions = () => {
         accessing, using our services, you are agreeing to all of the following
         terms and conditions. So, please read these Terms carefully.
       </p>
+      </div>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Privacy Policy
         </h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
@@ -29,8 +31,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Use Of This Site
         </h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
@@ -57,8 +59,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Account</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Account</h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
           If you register an account, you can access all the features of this
           site and you're agreed to provide us with accurate and complete
@@ -79,8 +81,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">User Content</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">User Content</h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
           This site may include Interactive Features that allows users to
           create, post, transmit, or store any content. Every account holder
@@ -121,8 +123,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Purchases On This Site
         </h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
@@ -161,8 +163,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Termination</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Termination</h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
           You may terminate the Terms at any time by closing your account,
           discontinuing your use of this Site and providing Us with a notice of
@@ -173,8 +175,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Disclaimers</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Disclaimers</h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
           Except as expressly provided, this Site, including all Site Content,
           and services provided on or in connection with this Site are provided
@@ -192,8 +194,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Modifications to Site
         </h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
@@ -207,8 +209,8 @@ const TermsAndConditions = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Miscellaneous</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Miscellaneous</h2>
         <p className="text-[#27282C] sm:ml-10 text-sm">
           No agency‚ partnership‚ joint venture‚ or employment relationship is
           created as a result of these Terms‚ and you do not have any authority

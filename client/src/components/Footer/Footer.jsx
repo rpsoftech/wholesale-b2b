@@ -3,6 +3,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { RiInstagramFill, RiYoutubeFill } from "react-icons/ri";
 import { TbBrandWhatsappFilled } from "react-icons/tb";
 import { MdCopyright } from "react-icons/md";
+import { BiLogoFacebook } from "react-icons/bi";
 
 const FooterDropdown = ({ title, children }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -246,48 +247,36 @@ const Footer = () => {
             <div className="flex space-x-4 mb-2">
               <a
                 href="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white rounded-full"
+                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
-                <svg
-                  fill="none"
-                  viewBox="0 0 15 15"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="size-5"
-                >
-                  <path
-                    d="M10.585 2.564H9.35c-1.543 0-2.468.925-2.468 2.468v7.404M5.032 7.5h4.319"
-                    stroke="#000"
-                    strokeLinecap="round"
-                    strokeWidth="2.468"
-                  />
-                </svg>
+               <BiLogoFacebook />
               </a>
               <a
                 href="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white rounded-full"
+                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <FaXTwitter />
               </a>
               <a
                 href="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white rounded-full"
+                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <RiYoutubeFill />
               </a>
               <a
                 href="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white rounded-full"
+                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <RiInstagramFill />
               </a>
               <a
                 href="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white rounded-full"
+                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <TbBrandWhatsappFilled />
               </a>
             </div>
-            <div className="text-sm text-black sm:text-white text-center lg:text-right flex items-center gap-1">
+            <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex items-center gap-1">
               <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds
               Store.{"  "}
               <span className="">All Rights Reserved.</span>

@@ -272,7 +272,6 @@ const Navbar = () => {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const { user, setUser } = useAuth();
-  const { isAuthenticated, setIsAuthenticated } = useAuth();
 
   const logout = useLogout();
 
@@ -311,230 +310,236 @@ const Navbar = () => {
 
   return (
     <>
-      <TopBar />
-      <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between border-b relative ">
-        <Link to="/" className=" items-center hidden sm:flex">
-          <img src="/jupi-logo.webp" alt="Jupi Logo" className="w-full h-14" />
-        </Link>
+      <header>
+        <TopBar />
+        <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between border-b relative ">
+          <Link to="/" className=" items-center hidden sm:flex">
+            <img
+              src="/jupi-logo.webp"
+              alt="Jupi Logo"
+              className="w-full h-14"
+            />
+          </Link>
 
-        <ul className="hidden lg:flex items-center space-x-8 text-sm font-normal text-black">
-          {navItems.map((item, index) => {
-            const megaMenu = megaMenuData[item.title];
+          <ul className="hidden lg:flex items-center space-x-8 text-sm font-normal text-black">
+            {navItems.map((item, index) => {
+              const megaMenu = megaMenuData[item.title];
 
-            if (!megaMenu) {
+              if (!megaMenu) {
+                return (
+                  <li key={index} className="hover:text-[#ce967e] transition">
+                    <Link
+                      to={
+                        item.path ||
+                        `/${item.title.toLowerCase().replace(/\s+/g, "-")}`
+                      }
+                    >
+                      {item.title}
+                    </Link>
+                  </li>
+                );
+              }
+
               return (
-                <li key={index} className="hover:text-[#ce967e] transition">
-                  <Link
-                    to={
-                      item.path ||
-                      `/${item.title.toLowerCase().replace(/\s+/g, "-")}`
-                    }
-                  >
-                    {item.title}
-                  </Link>
-                </li>
-              );
-            }
+                <li key={index} className="group">
+                  <div className="flex items-center gap-1 hover:text-[#ce967e] transition cursor-pointer py-2">
+                    <span>{item.title}</span>
+                    <IoIosArrowDown
+                      size={14}
+                      className="group-hover:rotate-180 transition-transform duration-300 ease-in-out"
+                    />
+                  </div>
 
-            return (
-              <li key={index} className="group">
-                <div className="flex items-center gap-1 hover:text-[#ce967e] transition cursor-pointer py-2">
-                  <span>{item.title}</span>
-                  <IoIosArrowDown
-                    size={14}
-                    className="group-hover:rotate-180 transition-transform duration-300 ease-in-out"
-                  />
-                </div>
-
-                <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-in-out">
-                  <div className="max-w-screen-xl mx-auto px-8 py-8 grid grid-cols-[3fr_2fr] gap-10">
-                    <div className="grid grid-cols-3 gap-8">
-                      {megaMenu.categories.map((category, catIndex) => (
-                        <div key={catIndex}>
-                          <h3 className="font-medium text-base mb-4 text-black">
-                            <Link
-                              to={category.links[0].path.replace(
-                                /\/[^/]+$/,
-                                ""
-                              )}
-                            >
-                              {category.title}
-                            </Link>
-                          </h3>
-                          <ul className="space-y-2">
-                            {category.links.map((link, linkIndex) => (
-                              <li key={linkIndex}>
-                                <Link
-                                  to={link.path}
-                                  className="text-gray-600 hover:text-black transition font-normal text-sm"
-                                >
-                                  {link.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="pl-0 border-l">
-                      <div className="grid grid-cols-2 gap-4 aspect-auto">
-                        {megaMenu.images.map((image, imgIndex) => (
-                          <Link to={image.path} key={imgIndex}>
-                            <img
-                              src={image.src}
-                              alt={image.alt}
-                              className="w-auto h-[240px] object-cover "
-                            />
-                          </Link>
+                  <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-in-out">
+                    <div className="max-w-screen-xl mx-auto px-8 py-8 grid grid-cols-[3fr_2fr] gap-10">
+                      <div className="grid grid-cols-3 gap-8">
+                        {megaMenu.categories.map((category, catIndex) => (
+                          <div key={catIndex}>
+                            <h3 className="font-medium text-base mb-4 text-black">
+                              <Link
+                                to={category.links[0].path.replace(
+                                  /\/[^/]+$/,
+                                  ""
+                                )}
+                              >
+                                {category.title}
+                              </Link>
+                            </h3>
+                            <ul className="space-y-2">
+                              {category.links.map((link, linkIndex) => (
+                                <li key={linkIndex}>
+                                  <Link
+                                    to={link.path}
+                                    className="text-gray-600 hover:text-black transition font-normal text-sm"
+                                  >
+                                    {link.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
+                      </div>
+
+                      <div className="pl-0 border-l">
+                        <div className="grid grid-cols-2 gap-4 aspect-auto">
+                          {megaMenu.images.map((image, imgIndex) => (
+                            <Link to={image.path} key={imgIndex}>
+                              <img
+                                src={image.src}
+                                alt={image.alt}
+                                className="w-auto h-[240px] object-cover "
+                              />
+                            </Link>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
 
-        <div className="flex justify-center items-center gap-5 text-xl text-black w-full sm:w-0 relative">
-          <div className="flex items-center sm:hidden absolute left-4 gap-5">
-            <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
-            <SearchBar />
-            <CurrencyToggle className="cursor-pointer w-6 h-6" />
-          </div>
-
-          <div className="items-center justify-center flex sm:hidden">
-            <Link to="/" className="flex items-center">
-              <img
-                src="/jupi-logo.webp"
-                alt="Jupi Logo"
-                className="h-16 w-auto max-w-full"
-              />
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-5 absolute right-4">
-            <div className="hidden sm:block">
+          <div className="flex justify-center items-center gap-5 text-xl text-black w-full sm:w-0 relative">
+            <div className="flex items-center sm:hidden absolute left-4 gap-5">
+              <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
               <SearchBar />
+              <CurrencyToggle className="cursor-pointer w-6 h-6" />
             </div>
-            <div className="hidden md:block">
-              <Link to="/wishlist">
-                <FaRegHeart className="cursor-pointer w-6 h-6" />
+
+            <div className="items-center justify-center flex sm:hidden">
+              <Link to="/" className="flex items-center mr-4">
+                <img
+                  src="/jupi-logo.webp"
+                  alt="Jupi Logo"
+                  className="h-16 w-auto max-w-[100%]"
+                />
               </Link>
             </div>
-            <div className="block md:hidden">
-              <Link onClick={toggleWishlist}>
-                <FaRegHeart className="cursor-pointer w-6 h-6" />
-              </Link>
-            </div>
-            <div
-              className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
-                isWishlistOpen ? "translate-x-0" : "translate-x-full"
-              } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
-            >
-              <Wishlist onClose={() => setIsWishlistOpen(false)} />
-            </div>
-            {isWishlistOpen && (
+
+            <div className="flex items-center gap-5 absolute right-4">
+              <div className="hidden sm:block">
+                <SearchBar />
+              </div>
+              <div className="hidden md:block">
+                <Link to="/wishlist">
+                  <FaRegHeart className="cursor-pointer w-6 h-6" />
+                </Link>
+              </div>
+              <div className="block md:hidden">
+                <Link onClick={toggleWishlist}>
+                  <FaRegHeart className="cursor-pointer w-6 h-6" />
+                </Link>
+              </div>
               <div
-                className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
-                onClick={() => setIsWishlistOpen(false)}
-              />
-            )}
-            <button onClick={toggleCart} className="cursor-pointer">
-              <svg
-                fill="none"
-                viewBox="0 0 28 28"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6"
+                className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
+                  isWishlistOpen ? "translate-x-0" : "translate-x-full"
+                } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
               >
-                <path
-                  d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
-                  stroke="#000"
-                  strokeLinecap="round"
-                  strokeWidth="2.294"
+                <Wishlist onClose={() => setIsWishlistOpen(false)} />
+              </div>
+              {isWishlistOpen && (
+                <div
+                  className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
+                  onClick={() => setIsWishlistOpen(false)}
                 />
-                <path
-                  d="M5.059 14c0-2.163 0-3.244.672-3.916.672-.672 1.753-.672 3.916-.672h9.176c2.164 0 3.244 0 3.917.672.672.672.672 1.753.672 3.916v1.147c0 4.326 0 6.489-1.345 7.832-1.344 1.343-3.506 1.345-7.832 1.345-4.325 0-6.489 0-7.832-1.345-1.343-1.344-1.344-3.506-1.344-7.832V14z"
-                  stroke="#000"
-                  strokeWidth="2.294"
-                />
-              </svg>
-            </button>
-            <div className="relative">
-              <button
-                onClick={toggleLoginDropdown}
-                className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
-              >
-                <BsPerson className="cursor-pointer w-6 h-6" />
-              </button>
-              {isLoginDropdownOpen && (
-                <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-36 bg-white rounded-sm shadow-lg py-0 z-50 ">
-                  {user ? (
-                    <>
-                      <Link
-                        to="/user/profile"
-                        className="block  px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
-                        onClick={() => setIsLoginDropdownOpen(false)}
-                      >
-                        My Profile
-                      </Link>
-                      <Link
-                        to="/user/address-book"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
-                        onClick={() => setIsLoginDropdownOpen(false)}
-                      >
-                        Address Book
-                      </Link>
-                      <Link
-                        to="/user/order-history"
-                        className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
-                        onClick={() => setIsLoginDropdownOpen(false)}
-                      >
-                        My Orders
-                      </Link>
-                      <div className="border-t border-gray-200"></div>
-                      <button
-                        className="w-full text-left px-4 py-2 text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
-                        onClick={handleLogout}
-                      >
-                        Sign Out
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link
-                        to="/login"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
-                        onClick={() => setIsLoginDropdownOpen(false)}
-                      >
-                        Login
-                      </Link>
-                    </>
-                  )}
-                </div>
               )}
+              <button onClick={toggleCart} className="cursor-pointer">
+                <svg
+                  fill="none"
+                  viewBox="0 0 28 28"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                >
+                  <path
+                    d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
+                    stroke="#000"
+                    strokeLinecap="round"
+                    strokeWidth="2.294"
+                  />
+                  <path
+                    d="M5.059 14c0-2.163 0-3.244.672-3.916.672-.672 1.753-.672 3.916-.672h9.176c2.164 0 3.244 0 3.917.672.672.672.672 1.753.672 3.916v1.147c0 4.326 0 6.489-1.345 7.832-1.344 1.343-3.506 1.345-7.832 1.345-4.325 0-6.489 0-7.832-1.345-1.343-1.344-1.344-3.506-1.344-7.832V14z"
+                    stroke="#000"
+                    strokeWidth="2.294"
+                  />
+                </svg>
+              </button>
+              <div className="relative">
+                <button
+                  onClick={toggleLoginDropdown}
+                  className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
+                >
+                  <BsPerson className="cursor-pointer w-6 h-6" />
+                </button>
+                {isLoginDropdownOpen && (
+                  <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-36 bg-white rounded-sm shadow-lg py-0 z-50 ">
+                    {user ? (
+                      <>
+                        <Link
+                          to="/user/profile"
+                          className="block  px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          onClick={() => setIsLoginDropdownOpen(false)}
+                        >
+                          My Profile
+                        </Link>
+                        <Link
+                          to="/user/address-book"
+                          className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          onClick={() => setIsLoginDropdownOpen(false)}
+                        >
+                          Address Book
+                        </Link>
+                        <Link
+                          to="/user/order-history"
+                          className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          onClick={() => setIsLoginDropdownOpen(false)}
+                        >
+                          My Orders
+                        </Link>
+                        <div className="border-t border-gray-200"></div>
+                        <button
+                          className="w-full text-left px-4 py-2 text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
+                          onClick={handleLogout}
+                        >
+                          Sign Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          to="/login"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          onClick={() => setIsLoginDropdownOpen(false)}
+                        >
+                          Login
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div
-          className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
-            isCartOpen ? "translate-x-0" : "translate-x-full"
-          } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
-        >
-          <div className="">
-            <Cart onClose={() => setIsCartOpen(false)} />
-          </div>
-        </div>
-
-        {isCartOpen && (
           <div
-            className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
-            onClick={() => setIsCartOpen(false)}
-          />
-        )}
-      </nav>
+            className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
+              isCartOpen ? "translate-x-0" : "translate-x-full"
+            } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
+          >
+            <div className="">
+              <Cart onClose={() => setIsCartOpen(false)} />
+            </div>
+          </div>
+
+          {isCartOpen && (
+            <div
+              className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
+              onClick={() => setIsCartOpen(false)}
+            />
+          )}
+        </nav>
+      </header>
     </>
   );
 };

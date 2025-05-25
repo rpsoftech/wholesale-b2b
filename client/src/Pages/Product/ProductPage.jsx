@@ -440,7 +440,7 @@ const ProductPage = React.memo(() => {
             </div>
           </div>
 
-          <div className="w-full md:w-[80%] ">
+          <div className="w-full md:w-[80%] xl:-mt-20">
             {" "}
             <div className="px-6 py-2">
               <div className="mb-6 space-y-4">
@@ -461,7 +461,7 @@ const ProductPage = React.memo(() => {
                     <span className="text-gray-500">Products</span>
                   </div>
 
-                  <div className=" gap-3 hidden md:bloflexck">
+                  <div className=" gap-3 hidden md:block">
                     <select
                       value={showCount}
                       onChange={(e) => setShowCount(Number(e.target.value))}

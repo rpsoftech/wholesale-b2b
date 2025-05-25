@@ -2,22 +2,22 @@ import React from "react";
 
 const ReturnAndRefund = () => {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white  text-[#27282C]">
+    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white  text-[#27282C] tracking-wide leading-relaxed">
       <h1 className="text-xl font-medium mb-6 text-center">Return & Refund</h1>
 
-      <p className="text-xl  text-start font-normal mb-4">
+      <p className="text-xl  text-start font-normal mb-1 sm:mb-2">
         Effective Date: 1 Sept 2025
       </p>
-      <p className=" mb-12 sm:ml-10 text-sm">
+      <p className=" mb-6 md:mb-12 sm:ml-10 text-sm">
         At Jupi Diamonds, we place a high value on your satisfaction by offering
         a straightforward return and refund policy.{" "}
       </p>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           30-Day Returns & Refund (Worldwide)
         </h2>
-        <ul className="list-disc list-inside text-sm  space-y-1 sm:ml-10">
+        <ul className="list-disc list-outside text-sm  space-y-1 ml-7 sm:ml-10">
           <li>
             <span className="font-medium">Design Preference Returns:</span>{" "}
             Rings/Jewelry can be returned if you’re not satisfied.
@@ -52,11 +52,11 @@ const ReturnAndRefund = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Exchange & Refund Process
         </h2>
-        <ul className="list-disc list-inside text-sm  space-y-1 sm:ml-10">
+        <ul className="list-disc list-outside text-sm  space-y-1 ml-7 sm:ml-10">
           <li>
             <span className="font-medium">Contact Us:</span> Email
             support@Jupidiamonds.com with your order number and request. You'll
@@ -69,7 +69,7 @@ const ReturnAndRefund = () => {
           <li>
             <span className="font-medium">Inspection & Processing:</span>
           </li>
-          <ul className="list-disc list-inside text-sm ml-5">
+          <ul className="list-disc list-outside text-sm ml-5">
             <li>
               <span className="font-medium">Refunds:</span> You will receive
               your refund within 7 business days after the item has been
@@ -83,11 +83,11 @@ const ReturnAndRefund = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Free Resizing & Repair Compensation
         </h2>
-        <ul className="list-disc list-inside text-sm  space-y-1 sm:ml-10">
+        <ul className="list-disc list-outside text-sm  space-y-1 ml-7 sm:ml-10">
           <li>
             <span className="font-medium">
               One-Time Free Resizing (Worldwide):
@@ -107,11 +107,11 @@ const ReturnAndRefund = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Order Cancellations
         </h2>
-        <ul className="list-disc list-inside text-sm  space-y-1 sm:ml-10">
+        <ul className="list-disc list-outside text-sm  space-y-1 ml-7 sm:ml-10">
           <li>
             Orders can be cancelled within 48 hours before production starts.
           </li>
@@ -122,11 +122,11 @@ const ReturnAndRefund = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Fair Usage & Policy Updates
         </h2>
-        <ul className="list-disc list-inside text-sm  space-y-1 sm:ml-10">
+        <ul className="list-disc list-outside text-sm  space-y-1 ml-7 sm:ml-10">
           <li>
             Returns may be denied in cases of excessive use or improper
             handling.
@@ -137,8 +137,8 @@ const ReturnAndRefund = () => {
           </li>
         </ul>
       </section>
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           contact us at <span className="font-medium">support@Jupidiamonds.com</span>
         </h2>
       </section>

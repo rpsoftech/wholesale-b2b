@@ -2,7 +2,7 @@ import React from "react";
 
 export default function PrivacyPolicy() {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 text-gray-800">
+    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 text-gray-800 leading-relaxed tracking-wide" >
       <h1 className="text-center text-xl font-medium text-black">
         Privacy Policy
       </h1>
@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
       </p>
 
       <section className="mt-6">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4 text-black">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">
           Introduction
         </h2>
         <p className="text-sm text-[#27282C] sm:ml-10">
@@ -28,10 +28,10 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4 text-black">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">
           Interpretation And Definitions
         </h2>
-        <h3 className="text-sm font-medium mt-4 sm:ml-10 text-black">
+        <h3 className="text-sm font-medium  sm:ml-10 text-black">
           Interpretation
         </h3>
         <p className="text-sm text-[#27282C] sm:ml-10">
@@ -133,14 +133,14 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Collecting And Using Your Personal Data
         </h2>
-        <h3 className="text-sm font-medium mt-4 sm:ml-10 text-black">
+        <h3 className="text-sm font-medium  sm:ml-10 text-black">
           Types of Data Collected
         </h3>
 
-        <h3 className="text-sm font-medium mt-4 sm:ml-10 text-black">
+        <h3 className="text-sm font-medium mt-2 sm:ml-10 text-black">
           Personal Data
         </h3>
 
@@ -219,7 +219,7 @@ export default function PrivacyPolicy() {
         <h3 className="text-sm font-medium mt-6 sm:ml-10 text-black">
           Tracking Technologies and Cookies
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10 ">
+        <p className="text-sm text-[#27282C] mt-1 sm:ml-10 ">
           We use Cookies and similar tracking technologies to track the activity
           on Our Service and store certain information. Tracking technologies
           used are beacons, tags, and scripts to collect and track information
@@ -267,7 +267,7 @@ export default function PrivacyPolicy() {
         <h4 className="text-sm font-medium mt-4 sm:ml-10 text-black">
           Necessary / Essential Cookies
         </h4>
-        <ul className="list-disc list-outside mt-2 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
+        <ul className="list-disc list-outside mt-1 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
           <li>
             <span className="font-medium">Type:</span> Session Cookies
           </li>
@@ -288,7 +288,7 @@ export default function PrivacyPolicy() {
         <h4 className="text-sm font-medium mt-4 sm:ml-10 text-black">
           Cookies Policy / Notice Acceptance Cookies
         </h4>
-        <ul className="list-disc list-outside mt-2 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
+        <ul className="list-disc list-outside mt-1 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
           <li>
             <span className="font-medium">Type:</span> Persistent Cookies
           </li>
@@ -304,7 +304,7 @@ export default function PrivacyPolicy() {
         <h4 className="text-sm font-medium mt-4 sm:ml-10 text-black">
           Functionality Cookies
         </h4>
-        <ul className="list-disc list-outside mt-2 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
+        <ul className="list-disc list-outside mt-1 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
           <li>
             <span className="font-medium">Type:</span> Persistent Cookies
           </li>
@@ -332,7 +332,7 @@ export default function PrivacyPolicy() {
         <h3 className="text-sm font-medium sm:ml-10 text-black">
           Use of Your Personal Data
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C] mt-1 sm:ml-10">
           The Company may use Personal Data for the following purposes:
         </p>
         <ul className="list-disc list-outside mt-2 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
@@ -399,7 +399,7 @@ export default function PrivacyPolicy() {
         <h4 className="text-sm font-medium mt-4 sm:ml-10 text-black">
           We may share Your personal information in the following situations:
         </h4>
-        <ul className="list-disc list-outside mt-2 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
+        <ul className="list-disc list-outside mt-1 space-y-1 text-sm text-[#27282C] ml-8 sm:ml-16">
           <li>
             <span className="font-medium text-black">With Service Providers:</span> We may
             share Your personal information with Service Providers to monitor
@@ -448,7 +448,7 @@ export default function PrivacyPolicy() {
         <h3 className="text-sm font-medium sm:ml-10 text-black">
           Retention of Your Personal Data
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C] mt-1 sm:ml-10">
           The Company will retain Your Personal Data only for as long as is
           necessary for the purposes set out in this Privacy Policy. We will
           retain and use Your Personal Data to the extent necessary to comply
@@ -469,7 +469,7 @@ export default function PrivacyPolicy() {
         <h3 className="text-sm font-medium sm:ml-10 text-black">
           Transfer of Your Personal Data
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C] mt-1 sm:ml-10">
           Your information, including Personal Data, is processed at the
           Company's operating offices and in any other places where the parties
           involved in the processing are located. It means that this information
@@ -495,7 +495,7 @@ export default function PrivacyPolicy() {
         <h3 className="text-sm font-medium sm:ml-10 text-black">
           Delete Your Personal Data
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C] mt-1 sm:ml-10">
           You have the right to delete or request that We assist in deleting the
           Personal Data that We have collected about You.
         </p>
@@ -575,10 +575,10 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h3 className="text-2xl sm:text-3xl font-normal mb-4 text-black">
+        <h3 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">
           Children's Privacy
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C]  sm:ml-10">
           Our Service does not address anyone under the age of 13. We do not
           knowingly collect personally identifiable information from anyone
           under the age of 13. If You are a parent or guardian and You are aware
@@ -596,10 +596,10 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h3 className="text-2xl sm:text-3xl font-normal mb-4 text-black">
+        <h3 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">
           Links to Other Websites
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C]  sm:ml-10">
           Our Service may contain links to other websites that are not operated
           by Us. If You click on a third party link, You will be directed to
           that third party's site. We strongly advise You to review the Privacy
@@ -612,10 +612,10 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h3 className="text-2xl sm:text-3xl font-normal mb-4 text-black">
+        <h3 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">
           Changes to this Privacy Policy
         </h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <p className="text-sm text-[#27282C] sm:ml-10">
           We may update Our Privacy Policy from time to time. We will notify You
           of any changes by posting the new Privacy Policy on this page.
         </p>
@@ -632,8 +632,8 @@ export default function PrivacyPolicy() {
       </section>
 
       <section className="mt-10">
-        <h3 className="text-2xl sm:text-3xl font-normal mb-4 text-black">Contact Us</h3>
-        <p className="text-sm text-[#27282C] mt-2 sm:ml-10">
+        <h3 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2 text-black">Contact Us</h3>
+        <p className="text-sm text-[#27282C]  sm:ml-10">
           If you have any questions about this Privacy Policy, You can contact
           us:
         </p>
