@@ -1,3 +1,4 @@
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import {
   checkCustomerSession,
   getCustomer,
@@ -9,6 +10,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 export async function customerRegister(requset, response, next) {
   try {
+    const productUrl = requset.files
+      ? await uploadFilesToS3(requset.files)
+      : [];
     const result = await registerCustomer(requset.body, requset.session);
     console.log("result=", result);
     return response.status(201).json({
@@ -50,13 +54,10 @@ export async function customerLogin(req, res, next) {
     });
   } catch (error) {
     console.error(`Error in customer Login ${error}`);
-    // next(error);
-    // const prismaError = handlePrismaError(error);
-    return res.status(401).json({
-      // Changed from res.json() to res.status(401).json()
+    return res.status(error.statusCode || 500).json({
+      message: error.message || "Internal Server Error",
       statusCode: error.statusCode,
-      message: error.message,
-      code: error.code,
+      code: error.code || "UNKNOWN",
     });
   }
 }
