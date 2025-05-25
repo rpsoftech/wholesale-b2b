@@ -3,6 +3,7 @@ import prisma from "../../config/prismaClient.js";
 import bcrypt from "bcryptjs";
 import { v4 as uuidv4 } from "uuid";
 import transporter from "../../utils/nodeMailer.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 export const registerCustomer = async (data, session) => {
   try {
@@ -105,7 +106,7 @@ export const registerCustomer = async (data, session) => {
     };
 
     // ✅ Fire-and-forget email sending
-    const verifyLink = `http://localhost:5173/auth/verifyemail?token=${token}&role=${newUser.role}`;
+    const verifyLink = `${process.env.FRONTEND_URL}/auth/verifyemail?token=${token}&role=${newUser.role}`;
 
     transporter
       .sendMail({
@@ -156,8 +157,8 @@ export const getCustomer = async (customerId) => {
         gender: true,
         status: true,
         dob: true,
-      email:true,
-      profileImage:true
+        email: true,
+        profileImage: true,
       },
     });
     if (!customer) {
@@ -228,7 +229,11 @@ export const loginCustomer = async (data, session) => {
     };
   } catch (error) {
     console.error("Login error:", error);
-    throw error;
+    if (error.code) throw handlePrismaError(error);
+    throw {
+      statusCode: error.statusCode || 500,
+      message: error.message || "Unexpected server error",
+    };
   }
 };
 
