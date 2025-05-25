@@ -469,7 +469,7 @@ const Navbar = () => {
                 <BsPerson className="cursor-pointer w-6 h-6" />
               </button>
               {isLoginDropdownOpen && (
-                <div className="login-dropdown-content  absolute right-0 mt-2 w-48 bg-white rounded-sm shadow-lg py-0 z-50 ">
+                <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-36 bg-white rounded-sm shadow-lg py-0 z-50 ">
                   {user ? (
                     <>
                       <Link

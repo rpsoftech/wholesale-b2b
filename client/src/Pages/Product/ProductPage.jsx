@@ -584,7 +584,6 @@ const ProductPage = React.memo(() => {
             </div>
           </div>
 
-          {/* Bottom Bar  */}
           <>
             <MobileFilterDrawer
               filters={filters}
