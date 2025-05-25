@@ -345,7 +345,7 @@ export default function Signup() {
                   Already have an account?{" "}
                   <Link
                     to="/login"
-                    className="font-medium text-[#C38F7A] hover:underline"
+                    className="font-medium text-brown hover:underline"
                   >
                     Sign in
                   </Link>

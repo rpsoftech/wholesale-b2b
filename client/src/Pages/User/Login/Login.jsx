@@ -97,13 +97,13 @@ export default function Login() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Enter your Password
+                   Password
                 </label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    placeholder="Type your password here"
+                    placeholder="Enter your password"
                     className="w-full px-4 py-2 border border-gray-300 rounded pr-10 focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
                     value={formData.password}
                     onChange={handleChange}
@@ -141,7 +141,7 @@ export default function Login() {
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
-                  className="text-[#d9b5a1] hover:underline font-medium"
+                className="text-brown hover:underline font-medium"
                 >
                   Sign up
                 </Link>
