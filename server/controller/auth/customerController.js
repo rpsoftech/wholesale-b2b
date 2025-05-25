@@ -1,4 +1,3 @@
-import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import {
   checkCustomerSession,
   getCustomer,
@@ -6,13 +5,9 @@ import {
   registerCustomer,
   updateCustomer,
 } from "../../services/auth/customerService.js";
-import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 export async function customerRegister(requset, response, next) {
-  try {
-    const productUrl = requset.files
-      ? await uploadFilesToS3(requset.files)
-      : [];
+try {
     const result = await registerCustomer(requset.body, requset.session);
     console.log("result=", result);
     return response.status(201).json({

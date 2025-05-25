@@ -18,13 +18,7 @@ export const registerCustomer = async (data, session) => {
       password,
       profileImage,
       bio,
-      productUrl,
     } = data;
-
-    const safeFileUrls = Array.isArray(productUrl) ? productUrl : [];
-
-    const file =
-      safeFileUrls.find((file) => file.fieldname === "products[]") || "";
 
     // ✅ Validation
     if (!firstName) throw { status: 400, message: "First name is required" };
