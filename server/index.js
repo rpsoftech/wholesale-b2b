@@ -22,6 +22,8 @@ const pgPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+app.set("trust proxy", 1);
+
 app.use(
   session({
     store: new (pgSession(session))({
@@ -33,7 +35,8 @@ app.use(
     saveUninitialized: false,
     cookie: {
       // secure: false, // true only for HTTPS
-      // httpOnly: true,
+      httpOnly: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
     },
   })
