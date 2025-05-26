@@ -31,6 +31,7 @@ import ProductDetailPage from "./Pages/ProductDetail/ProductDetailPage";
 import PaymentOptions from "./Pages/PaymentOption/PaymentOptions";
 import Navbar from "./components/Header/Navbar";
 import Contact from "./Pages/Contact";
+import Test from "./Pages/Test/Test";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -70,6 +71,7 @@ function App() {
               />
 
               <Route path="/" element={<Home />} />
+              <Route path="/test" element={<Test />} />
               <Route path="/about-us" element={<About />} />
               <Route path="/contact-us" element={<Contact />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />

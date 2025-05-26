@@ -19,6 +19,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import EditAddressModal from "./EditAddressModal";
+import { Skeleton } from "../../../components/ui/skeleton";
 
 export default function Address() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,6 +28,8 @@ export default function Address() {
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
   const [addressToDelete, setAddressToDelete] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -127,7 +131,12 @@ export default function Address() {
         </div>
 
         <div className="flex border-t mt-4 pt-3 text-sm text-[#c98d73] font-medium">
-          <button className="w-1/2 text-center">EDIT</button>
+          <button
+            onClick={() => handleEditAddress(id)}
+            className="w-1/2 text-center cp"
+          >
+            EDIT
+          </button>
           <span className="w-px bg-gray-300 mx-1" />
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -165,8 +174,46 @@ export default function Address() {
   };
 
   if (isLoading) {
-    return <div>Loading addresses...</div>;
+    return (
+      <div className="bg-white shadow-md border p-4 mb-6">
+        <div className="flex justify-between items-start">
+          <div className="w-full">
+            <Skeleton className="h-4 w-40 mb-2" />
+            <Skeleton className="h-4 w-48 mb-2" />
+            <Skeleton className="h-4 w-52 mb-2" />
+            <Skeleton className="h-4 w-52 mt-2" />
+            <Skeleton className="h-4 w-56 mt-4" />
+          </div>
+          <Skeleton className="h-6 w-16 rounded" />
+        </div>
+
+        <div className="flex border-t mt-4 pt-3 text-sm">
+          <Skeleton className="h-9 w-1/2" />
+          <Skeleton className="h-9 w-px mx-1" />
+          <Skeleton className="h-9 w-1/2" />
+        </div>
+      </div>
+    );
   }
+
+  const handleEditAddress = (addressId) => {
+    setSelectedAddressId(addressId);
+    setIsEditModalOpen(true);
+  };
+
+  const handleUpdateSuccess = async () => {
+    const updatedResponse = await getUserAddress();
+
+    const formattedAddresses = updatedResponse.data.data.map((address) => ({
+      id: address.id,
+      name: `${user.firstName} ${user.lastName}`,
+      address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
+      mobile: user.phone,
+      tag: address.tag || "HOME",
+      isDefault: address.isBilling,
+    }));
+    setAddresses(formattedAddresses);
+  };
 
   return (
     <div className="max-w-4xl">
@@ -213,6 +260,12 @@ export default function Address() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveAddress}
+      />
+      <EditAddressModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        addressId={selectedAddressId}
+        onUpdateSuccess={handleUpdateSuccess}
       />
     </div>
   );
