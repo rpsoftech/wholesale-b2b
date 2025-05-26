@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
 
 const collections = [
   {
@@ -27,7 +31,6 @@ const collections = [
     alt: "Silver bracelet",
     link: "/bracelets",
   },
-
   {
     title: "Promise Rings",
     image: "/home/Promise-Rings-1.png",
@@ -55,46 +58,29 @@ const collections = [
 ];
 
 const RingStyle = React.memo(() => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [itemsToShow, setItemsToShow] = useState(6); // Default for largest screens
+  const navigationPrevRef = useRef(null);
+  const navigationNextRef = useRef(null);
+  const [isBeginning, setIsBeginning] = useState(true);
+  const [isEnd, setIsEnd] = useState(false);
+  const swiperRef = useRef(null);
 
-  // Update items to show based on screen size
+  const handleSlideChange = (swiper) => {
+    setIsBeginning(swiper.isBeginning);
+    setIsEnd(swiper.isEnd);
+  };
+
   useEffect(() => {
-    const updateItemsToShow = () => {
-      if (window.innerWidth < 640) {
-        setItemsToShow(1); // Mobile
-      } else if (window.innerWidth < 768) {
-        setItemsToShow(3); // Tablet
-      } else if (window.innerWidth < 1024) {
-        setItemsToShow(4); // Small desktop
-      } else {
-        setItemsToShow(4); // Large desktop
-      }
-    };
-
-    updateItemsToShow();
-    window.addEventListener("resize", updateItemsToShow);
-    return () => window.removeEventListener("resize", updateItemsToShow);
+    if (
+      swiperRef.current &&
+      navigationPrevRef.current &&
+      navigationNextRef.current
+    ) {
+      swiperRef.current.params.navigation.prevEl = navigationPrevRef.current;
+      swiperRef.current.params.navigation.nextEl = navigationNextRef.current;
+      swiperRef.current.navigation.init();
+      swiperRef.current.navigation.update();
+    }
   }, []);
-
-  const nextSlide = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex >= collections.length - itemsToShow ? 0 : prevIndex + 1
-    );
-  };
-
-  const prevSlide = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex <= 0 ? collections.length - itemsToShow : prevIndex - 1
-    );
-  };
-
-  // Calculate visible items
-  const visibleItems = collections.slice(
-    currentIndex,
-    currentIndex + itemsToShow
-  );
-
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
       <h2 className="text-2xl sm:text-3xl font-normal mb-3">
@@ -104,32 +90,28 @@ const RingStyle = React.memo(() => {
         Explore our curated for every occasion, crafted to shine forever
       </p>
 
-      <div className="relative overflow-hidden">
-        {/* Navigation Arrows */}
-        <button
-          onClick={prevSlide}
-          className="absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 z-10 brown text-white p-1 rounded-md shadow-md hover:bg-gray-100 transition-all"
-          aria-label="Previous"
+      <div className="relative">
+        <Swiper
+          modules={[Navigation]}
+          onSwiper={(swiper) => (swiperRef.current = swiper)}
+          onSlideChange={handleSlideChange}
+          spaceBetween={16}
+          slidesPerView={1.2}
+          breakpoints={{
+            640: {
+              slidesPerView: 2,
+            },
+            768: {
+              slidesPerView: 4,
+            },
+            1024: {
+              slidesPerView: 4,
+            },
+          }}
+          className="px-2"
         >
-          <FiChevronLeft size={20} />
-        </button>
-
-        <button
-          onClick={nextSlide}
-          className="absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 z-10 brown text-white p-1 rounded-md shadow-md hover:bg-gray-100 transition-all"
-          aria-label="Next"
-        >
-          <FiChevronRight size={20} />
-        </button>
-
-        {/* Carousel Items */}
-        <div className="flex transition-transform duration-300 ease-in-out">
-          {visibleItems.map((item, index) => (
-            <div
-              key={index}
-              className="flex-shrink-0 px-2 relative  "
-              style={{ width: `${100 / itemsToShow}%` }}
-            >
+          {collections.map((item, index) => (
+            <SwiperSlide key={index}>
               <Link to={item.link}>
                 <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow">
                   <img
@@ -138,14 +120,34 @@ const RingStyle = React.memo(() => {
                     loading="lazy"
                     className="w-full h-64 sm:h-48 md:h-64 object-fill"
                   />
-                  <div className=" absolute bottom-1 left-6  text-black py-2 font-medium text-xl">
+                  <div className="absolute bottom-1 left-6 text-black py-2 font-medium text-xl">
                     {item.title}
                   </div>
                 </div>
               </Link>
-            </div>
+            </SwiperSlide>
           ))}
-        </div>
+        </Swiper>
+
+        <button
+          ref={navigationPrevRef}
+          className={`absolute hidden sm:block cursor-pointer left-0 top-1/2 -translate-y-1/2 z-10 brown text-white p-1 rounded-md shadow-md hover:bg-gray-100 transition-all ${
+            isBeginning ? "opacity-0 cursor-not-allowed" : ""
+          }`}
+          aria-label="Previous"
+        >
+          <FiChevronLeft size={20} />
+        </button>
+
+        <button
+          ref={navigationNextRef}
+          className={`absolute hidden sm:block cursor-pointer right-0 top-1/2 -translate-y-1/2 z-10 brown text-white p-1 rounded-md shadow-md hover:bg-gray-100 transition-all ${
+            isEnd ? "opacity-0 cursor-not-allowed" : ""
+          }`}
+          aria-label="Next"
+        >
+          <FiChevronRight size={20} />
+        </button>
       </div>
     </section>
   );

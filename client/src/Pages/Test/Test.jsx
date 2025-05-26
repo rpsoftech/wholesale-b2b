@@ -1,27 +1,30 @@
 import React from "react";
 import { Skeleton } from "../../components/ui/skeleton";
+import { motion } from "framer-motion";
+
 
 const Test = () => {
   return (
     <>
       {" "}
-      <div className="bg-black shadow-md border p-4 mb-6">
-        <div className="flex justify-between items-start">
-          <div className="w-full">
-            <Skeleton className="h-4 w-40 mb-2" />
-            <Skeleton className="h-4 w-48 mb-2" />
-            <Skeleton className="h-4 w-52 mb-2" />
-            <Skeleton className="h-4 w-52 mt-2" />
-            <Skeleton className="h-4 w-56 mt-4" />
+      <div className=" mx-auto  p-6">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="flex justify-center items-center min-h-[500px] "
+        >
+          <div className="dot-spinner">
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
+            <div className="dot-spinner__dot"></div>
           </div>
-          <Skeleton className="h-6 w-16 rounded" />
-        </div>
-
-        <div className="flex border-t mt-4 pt-3 text-sm">
-          <Skeleton className="h-9 w-1/2" />
-          <Skeleton className="h-9 w-px mx-1" />
-          <Skeleton className="h-9 w-1/2" />
-        </div>
+        </motion.div>
       </div>
     </>
   );

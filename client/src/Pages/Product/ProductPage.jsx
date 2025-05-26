@@ -246,20 +246,20 @@ const ProductPage = React.memo(() => {
   return (
     <>
       <div className="flex flex-col py-8 ">
-        <nav className="text-sm text-brown mb-4 sm:mb-8 flex items-start  md:items-center gap-2 px-6">
-          <a href="/" className="hover:underline">
-            Home
-          </a>
-          <FaAngleRight />
-          <span>Anniversary Ring</span>
-        </nav>
+        <div className="flex items-start flex-col md:flex-row justify-between gap-4 md:gap-0 mt-2">
+          <div className="sticky top-0 h-screen overflow-y-auto  w-full px-4 md:w-[20%] hidden md:block">
+            <nav className=" text-sm text-brown mb-4 sm:mb-8 flex items-start  md:items-center gap-2 px-6">
+              <a href="/" className="hover:underline">
+                Home
+              </a>
+              <FaAngleRight />
+              <span>Anniversary Ring</span>
+            </nav>
 
-        <h1 className="text-2xl md:text-3xl font-semibold text-black px-6">
-          Anniversary Ring
-        </h1>
+            <h1 className=" text-2xl md:text-2xl font-semibold text-black px-6">
+              Anniversary Ring
+            </h1>
 
-        <div className="flex flex-col md:flex-row justify-between gap-4 md:gap-0 mt-2 md:mt-8">
-          <div className=" w-full px-4 md:w-[20%] hidden md:block">
             <div className="w-full p-4 space-y-6">
               {filters.map((filter, idx) => (
                 <div key={idx} className="border-b pb-4">
@@ -440,7 +440,7 @@ const ProductPage = React.memo(() => {
             </div>
           </div>
 
-          <div className="w-full md:w-[80%] xl:-mt-20">
+          <div className="w-full md:w-[80%] mt-10">
             {" "}
             <div className="px-6 py-2">
               <div className="mb-6 space-y-4">
@@ -494,7 +494,7 @@ const ProductPage = React.memo(() => {
                     <button className="absolute top-2 md:top-4 z-20 right-2  md:right-4  p-2 bg-transparent rounded-full cursor-pointer  transition">
                       <FaRegHeart className="text-gray-600" />
                     </button>
-                  
+
                     {renderProductImages(product)}
 
                     <div className="p-4 ">
@@ -530,10 +530,7 @@ const ProductPage = React.memo(() => {
           </div>
 
           <>
-            <MobileFilterDrawer
-              filters={filters}
-              filtersTwo={filtersTwo}
-            />
+            <MobileFilterDrawer filters={filters} filtersTwo={filtersTwo} />
           </>
         </div>
       </div>

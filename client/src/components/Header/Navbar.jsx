@@ -317,11 +317,11 @@ const Navbar = () => {
             <img
               src="/jupi-logo.webp"
               alt="Jupi Logo"
-              className="w-full h-14"
+              className="w-full h-12 xl:h-14"
             />
           </Link>
 
-          <ul className="hidden lg:flex items-center space-x-8 text-sm font-normal text-black">
+          <ul className="hidden lg:flex items-center space-x-4 xl:space-x-8 text-xs xl:text-sm font-normal text-black">
             {navItems.map((item, index) => {
               const megaMenu = megaMenuData[item.title];
 
@@ -351,11 +351,11 @@ const Navbar = () => {
                   </div>
 
                   <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-in-out">
-                    <div className="max-w-screen-xl mx-auto px-8 py-8 grid grid-cols-[3fr_2fr] gap-10">
+                    <div className="max-w-screen-lg xl:max-w-screen-xl mx-auto px-8 py-8 grid grid-cols-[3fr_2fr] gap-10">
                       <div className="grid grid-cols-3 gap-8">
                         {megaMenu.categories.map((category, catIndex) => (
                           <div key={catIndex}>
-                            <h3 className="font-medium text-base mb-4 text-black">
+                            <h3 className="font-medium text-sm xl:text-base mb-2 xl:mb-4 text-black">
                               <Link
                                 to={category.links[0].path.replace(
                                   /\/[^/]+$/,
@@ -370,7 +370,7 @@ const Navbar = () => {
                                 <li key={linkIndex}>
                                   <Link
                                     to={link.path}
-                                    className="text-gray-600 hover:text-black transition font-normal text-sm"
+                                    className="text-gray-600 hover:text-black transition font-normal text-xs xl:text-sm"
                                   >
                                     {link.name}
                                   </Link>
@@ -388,7 +388,7 @@ const Navbar = () => {
                               <img
                                 src={image.src}
                                 alt={image.alt}
-                                className="w-auto h-[240px] object-cover "
+                                className="w-auto h-[200px] xl:h-[240px] object-cover "
                               />
                             </Link>
                           ))}
@@ -424,12 +424,12 @@ const Navbar = () => {
               </div>
               <div className="hidden md:block">
                 <Link to="/wishlist">
-                  <FaRegHeart className="cursor-pointer w-5 h-5" />
+                  <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5 " />
                 </Link>
               </div>
               <div className="block md:hidden">
                 <Link onClick={toggleWishlist}>
-                  <FaRegHeart className="cursor-pointer w-5 h-5" />
+                  <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5" />
                 </Link>
               </div>
               <div
@@ -450,7 +450,7 @@ const Navbar = () => {
                   fill="none"
                   viewBox="0 0 28 28"
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5 sm:w-6 sm:h-6"
+                  className="w-5 h-5  xl:w-6 xl:h-6"
                 >
                   <path
                     d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
@@ -470,36 +470,36 @@ const Navbar = () => {
                   onClick={toggleLoginDropdown}
                   className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
                 >
-                  <BsPerson className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
+                  <BsPerson className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6" />
                 </button>
                 {isLoginDropdownOpen && (
-                  <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-36 bg-white rounded-sm shadow-lg py-0 z-50 ">
+                  <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-28 xl:w-36  bg-white rounded-sm shadow-lg py-0 z-50 ">
                     {user ? (
                       <>
                         <Link
                           to="/user/profile"
-                          className="block  px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          className="block  px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
                           My Profile
                         </Link>
                         <Link
                           to="/user/address-book"
-                          className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
                           Address Book
                         </Link>
                         <Link
                           to="/user/order-history"
-                          className="block md:hidden px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
                           My Orders
                         </Link>
                         <div className="border-t border-gray-200"></div>
                         <button
-                          className="w-full text-left px-4 py-2 text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
+                          className="w-full text-left px-4 py-2 text-xs xl:text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
                           onClick={handleLogout}
                         >
                           Sign Out
@@ -509,7 +509,7 @@ const Navbar = () => {
                       <>
                         <Link
                           to="/login"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          className="block px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
                           Login
