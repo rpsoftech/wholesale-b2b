@@ -50,8 +50,7 @@ export default function Login() {
           description: "You are now being redirected...",
         });
         setTimeout(() => {
-          // window.location.href = "/";.
-          navigate("/user/profile");
+          window.location.href = "/";
         }, 2000);
       } else {
         toast.error(response.data.message || "Login failed. Please try again.");
