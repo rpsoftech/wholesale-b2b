@@ -2,7 +2,6 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
-import sessionMiddleware from "./config/sessionConfig.js";
 
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -10,8 +9,7 @@ import pkg from "pg";
 import { errorHandler } from "./middleware/errorHandler.js";
 import apiRoutes from "./routes/modules.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
-
-// Increase the max listeners to prevent memory leak warnings
+import cookieParser from "cookie-parser";
 
 dotenv.config();
 const port = process.env.PORT || 8000;
@@ -40,20 +38,20 @@ app.use(
   })
 );
 
-app.use(express.json());
-
 app.use(
   cors({
     origin: allowedOrigins,
     credentials: true,
   })
 );
+app.use(express.json());
+app.use(cookieParser());
 
-app.use(sessionMiddleware);
+// app.use(sessionMiddleware);
 
-app.get("/session", (req, res) => {
-  res.json(req.session.user || "No session found");
-});
+// app.get("/session", (req, res) => {
+//   res.json(req.session.user || "No session found");
+// });
 app.use("/api/v1", apiRoutes);
 app.get("/", (req, res) => {
   res.status(200).json("Server started successfully!");
