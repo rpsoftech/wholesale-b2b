@@ -1,6 +1,10 @@
 import { useState } from "react";
+import { toast } from "sonner";
+import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 
 export default function AddressModal({ isOpen, onClose, onSave }) {
+  const [isLoading, setIsLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     houseNo: "",
     landMark: "",
@@ -22,19 +26,21 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
     try {
-      await onSave(formData);
-      onClose();
+      const res = await onSave(formData);
     } catch (error) {
-      console.log("Error saving address:", error);
+      console.error("Error saving address:", error);
+      toast.error("Error saving address:", error);
     }
+    setIsLoading(false);
   };
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-2xl">
+      <div className="bg-white rounded w-full max-w-2xl">
         {" "}
         <div className="flex justify-between items-center p-6 pb-0">
           <h3 className="text-lg font-medium">Add New Address</h3>
@@ -45,7 +51,7 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
             &times;
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} autoComplete="off" className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             {" "}
             <div className="space-y-4 ">
@@ -149,7 +155,7 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
                   name="postalCode"
                   value={formData.postalCode}
                   onChange={handleChange}
-                    placeholder="Enter your postal code"
+                  placeholder="Enter your postal code"
                   className="w-full px-3 py-2 border border-gray-300  focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
@@ -184,9 +190,10 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
             </button>
             <button
               type="submit"
+              disabled={isLoading}
               className="px-4 py-2 bg-[#c98d73] text-white  text-sm font-medium hover:bg-[#b57d63]"
             >
-              Save Address
+              {isLoading ? <ButtonLoading /> : "Save Address"}
             </button>
           </div>
         </form>
