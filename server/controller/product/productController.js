@@ -120,13 +120,13 @@ const productController = {
         data: result,
       });
     } catch (error) {
-      console.error(`Error in Updating Product: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // console.error(`Error in Updating Product: ${error}`);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },

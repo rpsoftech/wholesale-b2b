@@ -1,11 +1,12 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
 
 const metalVariantService = {
   async getMetalVariant() {
     const metalVariant = await prisma.metalVariant.findMany();
     if (!metalVariant) {
-      throw { status: 404, message: "Metal Variant not found" };
+      throw { statusCode: 404, message: "Metal Variant not found" };
     }
     return metalVariant;
   },
@@ -33,7 +34,7 @@ const metalVariantService = {
       metalPriceInGram <= 0
     ) {
       throw {
-        status: 400,
+        statusCode: 400,
         message: "Provide all the required fields with valid values",
       };
     }
@@ -43,7 +44,7 @@ const metalVariantService = {
     });
 
     if (!metalTypeExists) {
-      throw { status: 404, message: "MetalType not found" };
+      throw { statusCode: 404, message: "MetalType not found" };
     }
 
     const normalizedPurityLabel = purityLabel
@@ -59,7 +60,7 @@ const metalVariantService = {
     });
 
     if (existingMetalVariant) {
-      throw { status: 409, message: "Metal variant already exists" };
+      throw { statusCode: 409, message: "Metal variant already exists" };
     }
 
     const generateMetalVariantSlug = generateSlug(
@@ -78,48 +79,100 @@ const metalVariantService = {
     return newMetalVariant;
   },
 
-  async updateMetalVariant({ id, metalTypeId, purityLabel, metalPriceInGram }) {
-    if (!metalTypeId || !purityLabel || !metalPriceInGram) {
-      throw { status: 400, message: "provide all the required fields" };
-    }
-
-    const metalTypeExists = await prisma.metalType.findUnique({
-      where: { id: metalTypeId },
-    });
-
-    if (!metalTypeExists) {
-      throw { status: 404, message: "MetalType not found" };
-    }
-
-    const findMetalVariant = await prisma.metalVariant.findUnique({
-      where: { id },
-    });
-
-    if (!findMetalVariant) {
-      throw { message: "metal variant not found" };
-    }
-
-    const updatedSlug = generateSlug(
-      `${metalTypeExists.name}-${purityLabel}-${metalPriceInGram}`
-    );
-
-    const updateMetalVariant = await prisma.metalVariant.update({
-      where: { id },
-      data: {
+  async updateMetalVariant({
+    id,
+    metalTypeId,
+    purityLabel,
+    metalPriceInGram,
+    metalVariantSlug,
+  }) {
+    try {
+      if (!metalTypeId || !purityLabel || !metalPriceInGram) {
+        throw { statusCode: 400, message: "Provide all required fields" };
+      }
+      console.log(
+        " id, metalTypeId, purityLabel, metalPriceInGram=",
+        id,
         metalTypeId,
         purityLabel,
         metalPriceInGram,
-        metalVariantSlug: updatedSlug,
-      },
-    });
+        metalVariantSlug
+      );
+      const [metalTypeExists, findMetalVariant] = await Promise.all([
+        prisma.metalType.findUnique({ where: { id: metalTypeId } }),
+        prisma.metalVariant.findUnique({ where: { id } }),
+      ]);
 
-    return updateMetalVariant;
+      if (!metalTypeExists)
+        throw { statusCode: 404, message: "MetalType not found" };
+      if (!findMetalVariant)
+        throw { statusCode: 404, message: "MetalVariant not found" };
+
+      const priceChanged =
+        Number(metalPriceInGram) !== Number(findMetalVariant.metalPriceInGram);
+
+      const updatedSlug = generateSlug(
+        `${metalTypeExists.name}-${purityLabel}-${metalPriceInGram}`
+      );
+
+      const updatedMetalVariant = await prisma.metalVariant.update({
+        where: { id },
+        data: {
+          metalTypeId,
+          purityLabel,
+          metalPriceInGram,
+          metalVariantSlug: updatedSlug,
+        },
+      });
+
+      if (!priceChanged) {
+        // ✅ Metal price didn't change, skip price recalculations
+        return updatedMetalVariant;
+      }
+
+      // ✅ Price changed → Update all affected product variants
+      const relatedVariants = await prisma.productVariant.findMany({
+        where: { metalVariantId: id },
+        include: {
+          gemstoneVariant: true,
+          MakingChargeWeightRange: true,
+        },
+      });
+
+      console.log("relatedVariants=", relatedVariants);
+
+      await Promise.all(
+        relatedVariants.map((variant) => {
+          const pricing = calculateProductPricing({
+            metalPriceInGram,
+            metalWeightInGram: variant.metalWeightInGram,
+            gemstonePrice: variant.gemstoneVariant?.gemstonePrice || 0,
+            gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
+            chargeRange: variant.MakingChargeWeightRange,
+            gst: variant.gst || 0,
+          });
+
+          return prisma.productVariant.update({
+            where: { id: variant.id },
+            data: {
+              sellingPrice: pricing.sellingPrice,
+              finalPrice: pricing.finalPrice,
+            },
+          });
+        })
+      );
+
+      return updatedMetalVariant;
+    } catch (error) {
+      console.log(error);
+      throw error;
+    }
   },
 
   async deleteMetalVariantById(id) {
     if (!id) {
       throw {
-        status: 404,
+        statusCode: 404,
         message: "id not exist of MetalVariant",
       };
     }
@@ -130,7 +183,7 @@ const metalVariantService = {
 
     if (!existing) {
       throw {
-        status: 404,
+        statusCode: 404,
         message: "colorvariant not exist",
       };
     }

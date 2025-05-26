@@ -711,7 +711,10 @@ const productService = {
         const updatedVariants = await Promise.all(
           productVariantData.map(async (variant, index) => {
             if (!variant.productVariantId) {
-              throw { message: "ProductVariant ID is required for update." };
+              throw {
+                statusCode: 400,
+                message: "ProductVariant ID is required for update.",
+              };
             }
 
             const [metalVariant, gemstoneVariant, chargeRange, discount] =
@@ -798,7 +801,10 @@ const productService = {
       });
     } catch (error) {
       console.log(error);
-      throw error;
+      throw {
+        statusCode: error.statusCode || 500,
+        message: error.message || "Unexpected server error",
+      };
     }
   },
 
