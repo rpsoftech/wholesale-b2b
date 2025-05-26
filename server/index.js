@@ -4,12 +4,13 @@ import dotenv from "dotenv";
 import cors from "cors";
 
 import session from "express-session";
-import connectPgSimple from "connect-pg-simple";
+import pgSession from "connect-pg-simple";
 import pkg from "pg";
 import { errorHandler } from "./middleware/errorHandler.js";
 import apiRoutes from "./routes/modules.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
 import cookieParser from "cookie-parser";
+import morgan from "morgan";
 
 dotenv.config();
 const port = process.env.PORT || 8000;
@@ -23,7 +24,7 @@ const pgPool = new Pool({
 
 app.use(
   session({
-    store: new (connectPgSimple(session))({
+    store: new (pgSession(session))({
       pool: pgPool,
       tableName: "Session",
     }),
@@ -31,13 +32,13 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: false, // true only for HTTPS
-      httpOnly: true,
+      // secure: false, // true only for HTTPS
+      // httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
     },
   })
 );
-
+app.use(morgan("dev"));
 app.use(
   cors({
     origin: allowedOrigins,
