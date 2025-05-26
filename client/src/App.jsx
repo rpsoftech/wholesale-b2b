@@ -32,6 +32,8 @@ import PaymentOptions from "./Pages/PaymentOption/PaymentOptions";
 import Navbar from "./components/Header/Navbar";
 import Contact from "./Pages/Contact";
 import Test from "./Pages/Test/Test";
+import UserRequireAuth from "./Pages/User/Login/UserRequireAuth";
+import LoggedInRedirect from "./Pages/User/Login/LoggedInRedirect";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -61,14 +63,19 @@ function App() {
           <>
             {!isAuthPage && <Navbar />}
             <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/auth/verifyemail" element={<EmailVerification />} />
-              <Route
-                path="/customer/reset/password"
-                element={<NewPassword />}
-              />
+              <Route element={<LoggedInRedirect />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route
+                  path="/auth/verifyemail"
+                  element={<EmailVerification />}
+                />
+                <Route
+                  path="/customer/reset/password"
+                  element={<NewPassword />}
+                />
+              </Route>
 
               <Route path="/" element={<Home />} />
               <Route path="/test" element={<Test />} />
@@ -98,10 +105,15 @@ function App() {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
 
-              <Route element={<UserDashboard />}>
-                <Route path="/user/profile" element={<Profile />} />
-                <Route path="/user/address-book" element={<Address />} />
-                <Route path="/user/order-history" element={<OrderHistory />} />
+              <Route element={<UserRequireAuth />}>
+                <Route element={<UserDashboard />}>
+                  <Route path="/user/profile" element={<Profile />} />
+                  <Route path="/user/address-book" element={<Address />} />
+                  <Route
+                    path="/user/order-history"
+                    element={<OrderHistory />}
+                  />
+                </Route>
               </Route>
 
               <Route path="*" element={<NotFound />} />
