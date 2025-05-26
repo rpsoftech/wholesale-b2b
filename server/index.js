@@ -25,20 +25,18 @@ const pgPool = new Pool({
 app.use(
   session({
     store: new (pgSession(session))({
-      pool: pgPool,
-      tableName: "Session",
+      pool: pgPool, // Connection pool for session storage
+      tableName: "Session", // Session table name
     }),
-    secret: process.env.SESSION_SECRET_KEY || "your-secret-key",
-    resave: false,
-    saveUninitialized: false,
+    secret: process.env.SESSION_SECRET_KEY || "your-secret-key", // Use env variable for secret
+    resave: false, // Don't save session if unmodified
+    saveUninitialized: false, // Don't create session until something is stored
     cookie: {
-      // secure: false, // true only for HTTPS
-      httpOnly: true,
-      sameSite: "none",
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+      maxAge: 1000 * 60 * 60 * 24, // 1 day session
     },
   })
 );
+
 app.use(morgan("dev"));
 app.use(
   cors({
