@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import sessionMiddleware from "./config/sessionConfig.js";
 
-import session from "express-session";
+// import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pkg from "pg";
 import { errorHandler } from "./middleware/errorHandler.js";
@@ -24,31 +24,31 @@ const pgPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-app.use(
-  session({
-    store: new (connectPgSimple(session))({
-      pool: pgPool,
-      tableName: "Session",
-    }),
-    secret: process.env.SESSION_SECRET_KEY || "your-secret-key",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      secure: false, // true only for HTTPS
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-    },
-  })
-);
+// app.use(
+//   session({
+//     store: new (connectPgSimple(session))({
+//       pool: pgPool,
+//       tableName: "Session",
+//     }),
+//     secret: process.env.SESSION_SECRET_KEY || "your-secret-key",
+//     resave: false,
+//     saveUninitialized: false,
+//     cookie: {
+//       secure: false, // true only for HTTPS
+//       httpOnly: true,
+//       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+//     },
+//   })
+// );
 
-app.use(express.json());
-app.use(cookieParser());
 app.use(
   cors({
     origin: allowedOrigins,
     credentials: true,
   })
 );
+app.use(express.json());
+app.use(cookieParser());
 
 app.use(sessionMiddleware);
 
