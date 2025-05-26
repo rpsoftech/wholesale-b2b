@@ -4,7 +4,7 @@ import { MapPin, Phone, Globe, Mail } from "lucide-react";
 export default function HeadOfficeLocation() {
   return (
     <div className="p-4 sm:p-10 bg-white">
-      <h2 className="text-2xl sm:text-3xl text-start font-normal mb-8">
+      <h2 className="text-xl sm:text-3xl text-start font-normal mb-4 sm:mb-8">
         Head Office Location
       </h2>
 
@@ -14,7 +14,7 @@ export default function HeadOfficeLocation() {
             <MapPin className="w-6 h-6" />
           </div>
           <div className="flex flex-col items-start">
-            <h3 className="text-lg font-medium">Our Location</h3>
+            <h3 className="text-md sm:text-lg font-medium">Our Location</h3>
             <p className="text-sm mt-1">
               I-87 , SF , South City-2 , Sector-50
               <br />
@@ -28,7 +28,7 @@ export default function HeadOfficeLocation() {
             <Phone className="w-6 h-6" />
           </div>
           <div className="flex flex-col items-start">
-            <h3 className="text-lg font-medium">Mobile Number</h3>
+            <h3 className="text-md sm:text-lg font-medium">Mobile Number</h3>
             <p className="text-sm mt-1">(+91) - 95606 58306</p>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function HeadOfficeLocation() {
             <Globe className="w-6 h-6" />
           </div>
           <div className="flex flex-col items-start">
-            <h3 className="text-lg font-medium">Have Quires ?</h3>
+            <h3 className="text-md sm:text-lg font-medium">Have Quires ?</h3>
             <p className="text-sm mt-1 lowercase">www.Jupdiamonds.Com</p>
           </div>
         </div>
@@ -48,7 +48,7 @@ export default function HeadOfficeLocation() {
             <Mail className="w-6 h-6" />
           </div>
           <div className="flex flex-col items-start">
-            <h3 className="text-lg font-medium">Contact Support</h3>
+            <h3 className="text-md sm:text-lg font-medium">Contact Support</h3>
             <p className="text-sm mt-1 lowercase">Support@Jupdiamonds.Com</p>
           </div>
         </div>

@@ -2,7 +2,7 @@ import React from "react";
 
 export default function PaymentOptions() {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 text-[#27282C]">
+    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 text-[#27282C] tracking-wide leading-relaxed">
       <h2 className="text-center text-xl font-medium mb-6 text-black">Payment Options</h2>
       <p className="text-center text-sm mb-12 font-normal max-w-5xl mx-auto">
         At Jupi Diamonds Jewelry, we strive to make your shopping experience
@@ -10,7 +10,7 @@ export default function PaymentOptions() {
         of secure payment options for your purchases.
       </p>
 
-      <h3 className="text-2xl sm:text-3xl font-normal mb-4">Accepted Payment Methods</h3>
+      <h3 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Accepted Payment Methods</h3>
 
       <ul className="list-disc list-inside space-y-6 max-w-6xl mx-auto">
         <li>
@@ -72,14 +72,14 @@ export default function PaymentOptions() {
         </li>
       </ul>
 
-      <h3 className="text-2xl sm:text-3xl font-normal mt-10 mb-4">Security & Privacy</h3>
+      <h3 className="text-xl sm:text-2xl font-normal mt-10 mb-1 sm:mb-2">Security & Privacy</h3>
       <p className="text-sm text-gray-700 max-w-6xl mx-auto">
         Your security is our top priority. All online transactions are encrypted
         with SSL technology, ensuring your personal and financial information
         remains safe and confidential.
       </p>
 
-      <h3 className="text-2xl sm:text-3xl font-normal mt-10 mb-4">Questions?</h3>
+      <h3 className="text-xl sm:text-2xl font-normal mt-10 mb-1 sm:mb-2">Questions?</h3>
       <p className="text-sm text-gray-700 max-w-6xl mx-auto">
         If you have any questions or need assistance with payments, please
         contact our customer service team. We're here to help make your purchase

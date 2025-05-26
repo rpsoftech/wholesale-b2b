@@ -69,10 +69,10 @@ const GiftsByOccasion = React.memo(() => {
           </div>
         </Link>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+      <div className="flex sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 overflow-x-auto sm:overflow-x-visible scrollbarWidthNone gap-6 mt-6">
         {gifts.slice(2).map((item, index) => (
-          <Link to={item.link} key={index} className="sm:col-span-1 group">
-            <div className="relative  overflow-hidden shadow-md">
+          <Link to={item.link} key={index} className="min-w-[280px] sm:min-w-full sm:col-span-1 group">
+            <div className="relative overflow-hidden shadow-md">
               <img
                 src={item.image}
                 alt={item.alt}

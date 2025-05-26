@@ -76,7 +76,7 @@ const products = [
 
 const RelatedSuggestions = React.memo(() => {
   return (
-    <div className="px-4 py-8 relative">
+    <div className="px-0 py-8 relative">
       <h2 className="text-xl sm:text-2xl font-medium mb-3 sm:mb-6 text-black">
         Related Suggestions
       </h2>

@@ -2,17 +2,17 @@ import React from "react";
 
 const ShippingPolicy = () => {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white text-[#27282C]">
+    <div className="max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white text-[#27282C] leading-relaxed tracking-wide">
       <h1 className="text-xl font-medium text-center mb-6 text-black">
         Shipping Policy
       </h1>
-      <p className=" mb-12 text-sm text-center text-balance sm:text-pretty">
+      <p className=" mb-6 md:mb-12 text-sm text-center text-balance sm:text-pretty">
         Thank you for visiting and shopping at Jupi Diamonds. Following are the
         terms and conditions that constitute our Shipping Policy.
       </p>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Shipment Processing Time
         </h2>
         <ul className="list-disc list-outside  space-y-1 ml-7 sm:ml-14 text-sm">
@@ -37,15 +37,15 @@ const ShippingPolicy = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Shipping Rates & Delivery Estimates
         </h2>
         <p className=" mb-6 text-sm sm:ml-12">
           For details regarding shipping costs and projected delivery timelines,
           please consult the information provided below.
         </p>
-        <div className="overflow-x-auto mb-4 text-sm sm:ml-12">
+        <div className="overflow-x-auto mb-1 sm:mb-2 text-sm sm:ml-12">
           <table className="min-w-full text-left  border border-gray-200">
             <thead className="">
               <tr>
@@ -105,8 +105,8 @@ const ShippingPolicy = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Shipment Confirmation & Order Tracking
         </h2>
         <ul className="list-disc list-outside  space-y-1 ml-7 sm:ml-14 text-sm">
@@ -118,8 +118,8 @@ const ShippingPolicy = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Customs, Duties, And Taxes
         </h2>
         <ul className="list-disc list-outside  space-y-1 ml-7 sm:ml-14 text-sm">
@@ -145,8 +145,8 @@ const ShippingPolicy = () => {
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Lost/Stolen</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Lost/Stolen</h2>
         <ul className="list-disc list-outside  space-y-1 ml-7 sm:ml-14 text-sm">
           <li>
             Your shipment is completely covered by insurance throughout its

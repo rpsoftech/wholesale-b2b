@@ -5,10 +5,10 @@ import ButtonLoading from "../../components/Loaders/ButtonLoading";
 export default function ContactForm() {
   return (
     <div className="p-4 sm:p-10 bg-white ">
-      <h2 className="text-2xl sm:text-3xl text-start font-normal mb-3 sm:mb-6">
+      <h2 className="text-xl sm:text-3xl text-start font-normal mb-3 sm:mb-6">
         Let's Connect With Us
       </h2>
-      <div className="bg-[#cc9378] p-8 marcellus">
+      <div className="bg-[#cc9378] p-4 sm:p-8 marcellus">
         <form className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input

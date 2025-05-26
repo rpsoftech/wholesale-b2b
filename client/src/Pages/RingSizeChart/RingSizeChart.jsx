@@ -6,12 +6,12 @@ const RingSizeGuide = () => {
       <h1 className="text-center text-lg font-medium mb-10">Ring Size Guide</h1>
 
       <section className="mb-10">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Measure A Ring
         </h2>
         <ul
           role="list"
-          className="list-disc list-outside  space-y-2 sm:ml-10 text-sm text-gray-700"
+          className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-sm text-gray-700"
         >
           <li>
             Find a ring that fits comfortably on the finger you intend to wear
@@ -44,8 +44,8 @@ const RingSizeGuide = () => {
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Useful Tips</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Useful Tips</h2>
         <p className="sm:ml-10 text-sm">
           There are a few environmental and physical factors that should be
           taken into consideration before deciding on the size of the ring you
@@ -55,8 +55,8 @@ const RingSizeGuide = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Average Ring Sizes
         </h2>
         <p className="sm:ml-10 text-sm">
@@ -67,8 +67,8 @@ const RingSizeGuide = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Time Of Day</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Time Of Day</h2>
         <p className="sm:ml-10 text-sm">
           An ideal time to measure their finger size is in the evening. Most
           people’s fingers tend to be at their largest in the evening and
@@ -77,8 +77,8 @@ const RingSizeGuide = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Optimal Temperature
         </h2>
         <p className="sm:ml-10 text-sm">
@@ -89,8 +89,8 @@ const RingSizeGuide = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
           Fingers Expand And Contract
         </h2>
         <p className="sm:ml-10 text-sm">
@@ -100,8 +100,8 @@ const RingSizeGuide = () => {
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl sm:text-3xl font-normal mb-4">Thicker bands</h2>
+      <section className="mb-6 md:mb-12">
+        <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">Thicker bands</h2>
         <p className="sm:ml-10 text-sm">
           Thicker ring bands (larger than 6mm) will fit tighter. It is advised
           to always go for half a size up when purchasing a thicker band, for
@@ -121,7 +121,7 @@ const RingSizeGuide = () => {
       </section>
 
       <div class="container mx-auto sm:px-4 py-4 sm:py-8">
-        <h1 class="text-2xl font-medium text-center mb-6">Ring Size Chart</h1>
+        <h1 class="text-xl font-medium text-center mb-3 sm:mb-6 text-black">Ring Size Chart</h1>
 
         <div class="overflow-x-auto">
           <table class="min-w-full bg-white border-2 border-gray-200 table-fixed cursor-pointer">

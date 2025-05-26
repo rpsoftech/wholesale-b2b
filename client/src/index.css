@@ -232,7 +232,7 @@
   left: 100%;
 }
 
-/* Button Loading */
+/* Page Loading */
 
 @keyframes traingle1 {
   0% {
@@ -363,6 +363,14 @@
   100% {
     -webkit-mask-size: 0 0, 0 0, 0 0, auto;
   }
+}
+
+@media screen and (max-width: 768px) {
+  .loader {
+    width: 20px;
+    height: calc(20px * 0.866);
+  }
+  
 }
 
 .swiper-pagination-bullet {

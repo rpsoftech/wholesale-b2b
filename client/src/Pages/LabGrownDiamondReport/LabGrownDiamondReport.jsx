@@ -3,7 +3,7 @@ import React from "react";
 const LabGrownDiamondReport = () => {
   return (
     <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto">
-      <h1 className="text-2xl md:text-3xl font-normal text-[#27282C] mb-4 ">
+      <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
         IGI Lab Grown Diamond Grading Report
       </h1>
 
@@ -36,8 +36,8 @@ const LabGrownDiamondReport = () => {
           className=" max-w-full sm:h-[640px] object-cover aspect-square "
         />
       </div>
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2">
           How To Read A IGI Lab Grown Diamond Grading Report
         </h2>
 
@@ -91,7 +91,7 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <div className="my-8 flex justify-center mb-8">
+      <div className="my-8 flex justify-center mb-6 md:mb-8">
         <img
           src="/home/GrownLabReport.png"
           alt="IGI Lab Grown Diamond Grading Report Brochure"
@@ -100,8 +100,8 @@ const LabGrownDiamondReport = () => {
         />
       </div>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Report Number
         </h2>
 
@@ -124,8 +124,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Description
         </h2>
 
@@ -137,8 +137,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Shape & Cut
         </h2>
 
@@ -151,8 +151,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Measurements
         </h2>
 
@@ -167,8 +167,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Carat Weight
         </h2>
 
@@ -181,8 +181,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Color Grade
         </h2>
 
@@ -200,8 +200,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Clarity Grade
         </h2>
 
@@ -217,8 +217,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Cut Grade
         </h2>
 
@@ -239,8 +239,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Polish
         </h2>
 
@@ -254,8 +254,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Symmetry
         </h2>
 
@@ -268,8 +268,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Fluorescence
         </h2>
 
@@ -283,8 +283,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Inscription
         </h2>
 
@@ -296,8 +296,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Proportions
         </h2>
 
@@ -310,8 +310,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Clarity Characteristics
         </h2>
 
@@ -325,8 +325,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Grading Scales
         </h2>
 
@@ -340,8 +340,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Image
         </h2>
 
@@ -353,8 +353,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Laserscribe
         </h2>
 
@@ -366,8 +366,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           Security Seal
         </h2>
 
@@ -379,8 +379,8 @@ const LabGrownDiamondReport = () => {
         </div>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl md:text-3xl font-normal text-[#27282C] mb-4 capitalize">
+      <section className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
           QR Code
         </h2>
 
@@ -400,7 +400,7 @@ const LabGrownDiamondReport = () => {
           aria-label="Read more about lab grown diamonds vs natural diamonds"
           title="Learn about the differences between lab grown and natural diamonds"
         >
-          <button className="bg-brown text-white font-medium py-3 sm:py-4 px-16 sm:px-24 text-sm hover:shadow-md cursor-pointer">
+          <button className="bg-brown text-white font-medium py-3 sm:py-4 px-8 sm:px-24 text-xs sm:text-sm hover:shadow-md cursor-pointer">
             Read More
           </button>
         </a>
