@@ -24,22 +24,22 @@ const pgPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-// app.use(
-//   session({
-//     store: new (connectPgSimple(session))({
-//       pool: pgPool,
-//       tableName: "Session",
-//     }),
-//     secret: process.env.SESSION_SECRET_KEY || "your-secret-key",
-//     resave: false,
-//     saveUninitialized: false,
-//     cookie: {
-//       secure: false, // true only for HTTPS
-//       httpOnly: true,
-//       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-//     },
-//   })
-// );
+app.use(
+  session({
+    store: new (connectPgSimple(session))({
+      pool: pgPool,
+      tableName: "Session",
+    }),
+    secret: process.env.SESSION_SECRET_KEY || "your-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: false, // true only for HTTPS
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    },
+  })
+);
 
 app.use(
   cors({
@@ -50,7 +50,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-app.use(sessionMiddleware);
+// app.use(sessionMiddleware);
 
 app.get("/session", (req, res) => {
   res.json(req.session.user || "No session found");
