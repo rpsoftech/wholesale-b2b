@@ -10,6 +10,7 @@ import pkg from "pg";
 import { errorHandler } from "./middleware/errorHandler.js";
 import apiRoutes from "./routes/modules.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
+import cookieParser from "cookie-parser";
 
 // Increase the max listeners to prevent memory leak warnings
 
@@ -41,7 +42,7 @@ app.use(
 );
 
 app.use(express.json());
-
+app.use(cookieParser());
 app.use(
   cors({
     origin: allowedOrigins,
