@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { FiLoader } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+
 export const PersistLoader = ({ path }) => {
   const navigate = useNavigate();
   const location = useLocation();

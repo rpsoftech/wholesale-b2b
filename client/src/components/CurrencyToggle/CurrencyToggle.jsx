@@ -28,7 +28,7 @@ const CurrencyToggle = () => {
         className="flex items-center gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
       >
         <span className="hidden sm:block ">({selectedCurrency})</span>
-        <span className=" -mt-0.5 text-[17px] sm:text-md">
+        <span className=" -mt-0.5 text-[17px] xl:text-md">
           {currencies.find((c) => c.code === selectedCurrency)?.symbol}
         </span>
         <IoIosArrowDown
@@ -40,7 +40,7 @@ const CurrencyToggle = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute text-xs sm:text-md -right-20 sm:right-0 mt-2 w-40 bg-white rounded-md shadow-lg z-50 cursor-pointer">
+        <div className="absolute text-xs xl:text-md -right-20 sm:right-0 mt-2 w-40 bg-white rounded-md shadow-lg z-50 cursor-pointer">
           {currencies.map((currency) => (
             <div
               key={currency.code}

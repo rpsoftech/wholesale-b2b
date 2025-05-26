@@ -145,7 +145,7 @@ const Footer = () => {
   return (
     <>
       <footer className="bg-gray-50 text-gray-800">
-        <div className="max-w-7xl mx-auto px-4 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+        <div className="max-w-6xl xl:max-w-7xl mx-auto px-6 xl:px-0 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
           <div className="hidden sm:block">
             <h3 className="font-semibold text-lg mb-4">Support Center</h3>
             <ul className="space-y-4 text-sm">
@@ -240,7 +240,7 @@ const Footer = () => {
           <MobileFooter />
         </div>
         <div className="bg-white sm:bg-[#ce967e] px-4 py-4">
-          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
             <h4 className="text-center text-black font-medium text-lg block sm:hidden mb-2">
               Follow Us On
             </h4>
@@ -249,7 +249,7 @@ const Footer = () => {
                 href="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
-               <BiLogoFacebook />
+                <BiLogoFacebook />
               </a>
               <a
                 href="#"

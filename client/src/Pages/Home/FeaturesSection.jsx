@@ -4,7 +4,7 @@ const FeaturesSection = React.memo(() => {
   return (
     <>
       <div className="w-full border-t border-blue-400 py-8 bg-white">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+        <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           <div className="flex flex-row gap-4 items-start ">
             <img
               src="/home/worldwide-shipping.svg"
