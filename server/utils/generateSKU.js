@@ -1,16 +1,21 @@
 export function generateSku(productSlug, metalLabel, gemstoneClarity, index) {
-  const namePart = productSlug
+  const namePart = String(productSlug || "")
     .replace(/[^a-zA-Z0-9]/g, "")
     .toUpperCase()
     .slice(0, 4); // 4 chars
-  const metalPart = (metalLabel || "")
+
+  const metalPart = String(metalLabel || "")
     .replace(/[^a-zA-Z0-9]/g, "")
     .toUpperCase()
     .slice(0, 3); // 3 chars
-  const gemPart = (gemstoneClarity || "NA")
+
+  const gemPart = String(gemstoneClarity || "NA")
     .replace(/[^a-zA-Z0-9]/g, "")
     .toUpperCase()
     .slice(0, 3); // 3 chars
-  const indexPart = String(index).padStart(2, "0"); // 2 digits
-  return `${namePart}-${metalPart}-${gemPart}-${indexPart}`.slice(0, 15);
+
+  const randomIndex = Math.floor(Math.random() * 1000); // 0–999
+  const indexPart = String(randomIndex).padStart(3, "0");
+
+  return `${namePart}-${metalPart}-${gemPart}-${indexPart}`;
 }

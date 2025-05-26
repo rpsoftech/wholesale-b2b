@@ -5,6 +5,7 @@ import {
   generateUniqueSlug,
 } from "../../utils/autogenerateSlug.js";
 import { generateSku } from "../../utils/generateSKU.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const productService = {
   // async createProduct({
@@ -327,7 +328,12 @@ const productService = {
         return { product, variants };
       });
     } catch (error) {
-      throw error;
+      console.error("Login error:", error);
+      // if (error.code) throw handlePrismaError(error);
+      throw {
+        statusCode: error.statusCode || 500,
+        message: error.message || "Unexpected server error",
+      };
     }
   },
   async getProduct() {

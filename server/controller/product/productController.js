@@ -36,11 +36,11 @@ const productController = {
       });
     } catch (error) {
       console.error(`Create Product Error: ${error.message}}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        code: prismaError.code,
+        statusCode: error.statusCode,
+        message: error.message,
+        code: error.code,
       });
     }
   },
@@ -191,9 +191,8 @@ const productController = {
 
     try {
       const productPayload = parseExcelToProductPayload(filePath);
-      const result = await productService.bulkCreateProductAndProductVariant(
-        productPayload
-      );
+      const result =
+        await productService.bulkCreateProductAndProductVariant(productPayload);
 
       console.log("result", result);
       console.log("productPayload", productPayload);
