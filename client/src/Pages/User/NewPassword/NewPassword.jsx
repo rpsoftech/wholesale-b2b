@@ -108,7 +108,7 @@ export default function NewPassword() {
                       formik.touched.newPassword && formik.errors.newPassword
                         ? "border-red-300"
                         : "border-gray-300"
-                    } rounded px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition`}
+                    } rounded px-2 md:px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition`}
                     name="newPassword"
                     value={formik.values.newPassword}
                     onChange={formik.handleChange}
@@ -120,9 +120,9 @@ export default function NewPassword() {
                     onClick={togglePasswordVisibility}
                   >
                     {showPassword ? (
-                      <FaEyeSlash className="h-5 w-5" />
+                      <FaEyeSlash className="size-4 md:size-5" />
                     ) : (
-                      <FaEye className="h-5 w-5" />
+                      <FaEye className="size-4 md:size-5" />
                     )}
                   </button>
                 </div>
@@ -146,7 +146,7 @@ export default function NewPassword() {
                       formik.errors.confirmPassword
                         ? "border-red-300"
                         : "border-gray-300"
-                    } rounded px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition`}
+                    } rounded px-2 md:px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#C38F7A] focus:border-transparent transition`}
                     name="confirmPassword"
                     value={formik.values.confirmPassword}
                     onChange={formik.handleChange}
@@ -158,9 +158,9 @@ export default function NewPassword() {
                     onClick={toggleConfirmPasswordVisibility}
                   >
                     {showConfirmPassword ? (
-                      <FaEyeSlash className="h-5 w-5" />
+                      <FaEyeSlash className="size-4 md:size-5" />
                     ) : (
-                      <FaEye className="h-5 w-5" />
+                      <FaEye className="size-4 md:size-5" />
                     )}
                   </button>
                 </div>
@@ -175,7 +175,7 @@ export default function NewPassword() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-[#C38F7A] text-white py-2 rounded-md shadow-md hover:bg-[#b07863] transition disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-[#C38F7A] text-white py-2 rounded shadow-md hover:bg-[#b07863] transition disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isLoading ? <ButtonLoading /> : "Update Password"}
               </button>

@@ -43,24 +43,45 @@ const menuItems = [
         label: "Categories",
         link: "/admin/master-panel/categories",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Collections",
         link: "/admin/master-panel/collections",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Tags",
         link: "/admin/master-panel/tags",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Attributes",
         link: "/admin/master-panel/attributes",
       },
     ],
   },
-  { icon: <FiShoppingCart />, label: "Products", link: "/admin/products" },
+  {
+    icon: <FiShoppingCart />,
+    label: "Products",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "All Products",
+        link: "/admin/product/all-products",
+      },
+      {
+        icon: <FiBox />,
+        label: "Draft Products",
+        link: "/admin/product/draft-products",
+      },
+      {
+        icon: <FiBox />,
+        label: "Low & Out of Stock",
+        link: "/admin/product/low-and-out-of-stock-products",
+      },
+            
+    ],
+  },
   { icon: <FiPackage />, label: "Orders", link: "/admin/orders" },
   { icon: <FiGift />, label: "Custom", link: "/admin/custom" },
   { icon: <FiUsers />, label: "User Management", link: "/admin/users" },
@@ -88,8 +109,10 @@ const Sidebar = () => {
 
   // Initialize openDropdown based on current path
   useEffect(() => {
-    const activeIndex = menuItems.findIndex(item => 
-      item.subItems && item.subItems.some(subItem => currentPath === subItem.link)
+    const activeIndex = menuItems.findIndex(
+      (item) =>
+        item.subItems &&
+        item.subItems.some((subItem) => currentPath === subItem.link)
     );
     if (activeIndex !== -1) {
       setOpenDropdown(activeIndex);
@@ -163,7 +186,7 @@ const Sidebar = () => {
                                 : "text-gray-600 hover:bg-gray-100"
                             }`}
                           >
-                            <div className="flex items-center space-x-2">
+                            <div className="flex items-center space-x-2 ">
                               {subItem.icon}
                               <span className="truncate">{subItem.label}</span>
                             </div>

@@ -113,9 +113,9 @@ export default function Login() {
                     onClick={togglePasswordVisibility}
                   >
                     {showPassword ? (
-                      <FaEyeSlash  className="h-5 w-5" />
+                      <FaEyeSlash  className="size-4 md:size-5" />
                     ) : (
-                      <FaEye  className="h-5 w-5" />
+                      <FaEye  className="size-4 md:size-5" />
                     )}
                   </span>
                 </div>

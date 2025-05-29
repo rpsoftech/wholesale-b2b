@@ -36,7 +36,6 @@ import UserRequireAuth from "./Pages/User/Login/UserRequireAuth";
 import LoggedInRedirect from "./Pages/User/Login/LoggedInRedirect";
 import AdminDashboard from "./Pages/Admin/Dashbaord/Index";
 import MainContent from "./Pages/Admin/Dashbaord/MainContent";
-import Product from "./Pages/Admin/Product/Product";
 import MetalMaster from "./Pages/Admin/MasterPanel/MetalMaster";
 import MakingCharge from "./Pages/Admin/MasterPanel/MakingCharge";
 import GemstoneMaster from "./Pages/Admin/MasterPanel/GemstoneMaster";
@@ -44,6 +43,9 @@ import Categories from "./Pages/Admin/MasterPanel/Categories";
 import Collection from "./Pages/Admin/MasterPanel/Collection";
 import Tags from "./Pages/Admin/MasterPanel/Tags";
 import Attributes from "./Pages/Admin/MasterPanel/Attributes";
+import AllProducts from "./Pages/Admin/Product/AllProducts";
+import DraftProducts from "./Pages/Admin/Product/DraftProducts";
+import OutOfStock from "./Pages/Admin/Product/OutOfStock";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -130,9 +132,9 @@ function App() {
 
            
                 <Route path="/admin" element={<AdminDashboard />}>
+                
                   <Route index element={<MainContent />} />{" "}
                   <Route path="dashboard" element={<MainContent />} />{" "}
-                  <Route path="products" element={<Product />} />
                   <Route path="master-panel/metal-master" element={<MetalMaster />} />
                   <Route path="master-panel/gemstone-master" element={<GemstoneMaster />} />
                   <Route path="master-panel/making-charge-master" element={<MakingCharge />} />
@@ -140,6 +142,11 @@ function App() {
                   <Route path="master-panel/collections" element={<Collection />} />
                   <Route path="master-panel/tags" element={<Tags />} />
                   <Route path="master-panel/attributes" element={<Attributes />} />
+
+
+                  <Route path="product/all-products" element={<AllProducts />} />
+                  <Route path="product/draft-products" element={<DraftProducts />} />
+                  <Route path="product/low-and-out-of-stock-products" element={<OutOfStock />} />
                 </Route>
               
 
