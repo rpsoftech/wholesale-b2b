@@ -1,0 +1,94 @@
+import React, { useState } from "react";
+import { RiMenu2Fill } from "react-icons/ri";
+import { GoBellFill } from "react-icons/go";
+import Calendar from "./Calendar";
+
+const DashboardHeader = ({ toggleSidebar }) => {
+  const [showCalendar, setShowCalendar] = useState(false);
+
+  const toggleCalendar = () => {
+    setShowCalendar(!showCalendar);
+  };
+  // Set the current date to January 2025
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const formatDate = (date) => {
+    return date.toLocaleString("default", { month: "long", year: "numeric" });
+  };
+
+  return (
+    <div className="flex justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
+      <button
+        onClick={toggleSidebar}
+        className="md:hidden text-gray-700 focus:outline-none text-xl"
+      >
+        <RiMenu2Fill />
+      </button>
+
+      <div className="flex-1 mx-3 md:mx-0">
+        <h1 className="text-md md:text-2xl font-semibold text-gray-900 truncate">
+          Welcome Back, Aman! <span className="inline-block">👋</span>
+        </h1>
+        <p className="text-xs md:text-sm text-gray-500 mt-1 truncate">
+          Let's see how your Dashboard looks today.
+        </p>
+      </div>
+
+      <div className="relative">
+        <div className="flex items-center space-x-2 md:space-x-4">
+          <div className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-Lime rounded-full">
+            <GoBellFill className="text-black size-4 md:size-5" />
+          </div>
+
+          <button
+            onClick={toggleCalendar}
+            className="relative font-semibold  sm:flex items-center px-2 py-1 md:px-3 md:py-1 bg-white rounded-full border shadow-sm text-xs text-black cursor-pointer"
+          >
+            <svg
+              fill="none"
+              viewBox="0 0 24 25"
+              xmlns="http://www.w3.org/2000/svg"
+              className="mr-1 md:mr-2 size-7"
+            >
+              <path
+                d="M7 4.866v-1.5m10 1.5v-1.5"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M9 15.366l1.5-1.5v4"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M21.5 9.866H10.75m-8.75 0h3.875m7.125 7v-2a1 1 0 012 0v2a1 1 0 01-2 0z"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M14 22.866h-4c-3.771 0-5.657 0-6.828-1.172C2.001 20.522 2 18.637 2 14.866v-2c0-3.77 0-5.657 1.172-6.828C4.344 4.868 6.229 4.866 10 4.866h4c3.771 0 5.657 0 6.828 1.172C21.999 7.21 22 9.095 22 12.866v2c0 3.771 0 5.657-1.172 6.828-.653.654-1.528.943-2.828 1.07"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+            </svg>
+            <span className="hidden sm:block">{formatDate(currentDate)}</span>
+          </button>
+        </div>
+
+        {showCalendar && (
+          <div className="absolute w-[380%] sm:w-[210%] right-0 mt-2 z-50">
+            <Calendar
+              currentDate={currentDate}
+              onClose={() => setShowCalendar(false)}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DashboardHeader;

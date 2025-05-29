@@ -245,10 +245,10 @@ const ProductPage = React.memo(() => {
 
   return (
     <>
-      <div className="flex flex-col py-8 ">
-        <div className="flex items-start flex-col md:flex-row justify-between gap-4 md:gap-0 mt-2">
-          <div className="sticky top-0 h-screen overflow-y-auto  w-full px-4 md:w-[20%] hidden md:block">
-            <nav className=" text-sm text-brown mb-4 sm:mb-8 flex items-start  md:items-center gap-2 px-6">
+      <div className="flex flex-colpy-4 md:py-8 ">
+        <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
+          <div className="md:sticky md:top-4 md:h-screen overflow-y-auto  w-full md:px-4 md:w-[20%] ">
+            <nav className=" text-sm text-brown mb-2 md:mb-4  flex items-start  md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
               </a>
@@ -256,11 +256,11 @@ const ProductPage = React.memo(() => {
               <span>Anniversary Ring</span>
             </nav>
 
-            <h1 className=" text-2xl md:text-2xl font-semibold text-black px-6">
+            <h1 className=" text-2xl md:text-2xl font-semibold text-black px-4 md:px-6">
               Anniversary Ring
             </h1>
 
-            <div className="w-full p-4 space-y-6">
+            <div className="w-full p-4 space-y-6  hidden md:block">
               {filters.map((filter, idx) => (
                 <div key={idx} className="border-b pb-4">
                   <button
@@ -303,7 +303,7 @@ const ProductPage = React.memo(() => {
                 </div>
               ))}
             </div>
-            <div className="w-full px-4 py-4 ">
+            <div className="w-full px-4 py-4  hidden md:block">
               <div className=" border-b pb-4 ">
                 <button
                   onClick={toggleDropdown}
@@ -395,7 +395,7 @@ const ProductPage = React.memo(() => {
                 )}
               </div>
             </div>
-            <div className="w-full px-4 py-4 space-y-6">
+            <div className="w-full px-4 py-4 space-y-6 hidden md:block">
               {filtersTwo.map((filter, idx) => (
                 <div key={idx} className="border-b pb-2">
                   <button
@@ -440,9 +440,9 @@ const ProductPage = React.memo(() => {
             </div>
           </div>
 
-          <div className="w-full md:w-[80%] mt-10">
+          <div className="w-full md:w-[80%] mt-2 md:mt-10">
             {" "}
-            <div className="px-6 py-2">
+            <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="w-full max-w-full relative hidden md:block">
                   <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 text-xl" />
@@ -461,7 +461,7 @@ const ProductPage = React.memo(() => {
                     <span className="text-gray-500">Products</span>
                   </div>
 
-                  <div className=" gap-3 hidden md:block">
+                  <div className=" gap-3 hidden md:flex ">
                     <select
                       value={showCount}
                       onChange={(e) => setShowCount(Number(e.target.value))}
@@ -497,14 +497,16 @@ const ProductPage = React.memo(() => {
 
                     {renderProductImages(product)}
 
-                    <div className="p-4 ">
+                    <div className="p-2 ">
                       <Link to={product.link}>
-                        <h3 className="text-sm text-gray-700 font-medium  h-20 hidden md:block ">
+                        <h3 className="text-sm text-black font-medium  h-20 hidden md:block ">
                           {product.title}
                         </h3>
-                        <h3 className="text-sm text-gray-700 font-medium h-20 block md:hidden">
+                        {/* //For mobile view */}
+                        <h3 className="text-xs text-black font-normal h-16 block md:hidden">
                           {product.title.split(" ").slice(0, 10).join(" ")}
                         </h3>
+
                         <div className=" items-center space-x-2 hidden md:flex">
                           <span className="text-gray-400 line-through text-sm">
                             ₹{product.oldPrice.toLocaleString()}
@@ -513,11 +515,12 @@ const ProductPage = React.memo(() => {
                             ₹{product.price.toLocaleString()}
                           </span>
                         </div>
+                        {/* //For mobile view */}
                         <div className=" items-start space-x-2 flex flex-col md:hidden">
-                          <span className="text-lg font-semibold text-gray-900">
+                          <span className="text-sm font-medium text-gray-900">
                             ₹{product.price.toLocaleString()}
                           </span>
-                          <span className="text-gray-400 line-through text-sm">
+                          <span className="text-gray-400 line-through text-xs">
                             ₹{product.oldPrice.toLocaleString()}
                           </span>
                         </div>

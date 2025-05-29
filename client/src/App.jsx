@@ -34,6 +34,16 @@ import Contact from "./Pages/Contact";
 import Test from "./Pages/Test/Test";
 import UserRequireAuth from "./Pages/User/Login/UserRequireAuth";
 import LoggedInRedirect from "./Pages/User/Login/LoggedInRedirect";
+import AdminDashboard from "./Pages/Admin/Dashbaord/Index";
+import MainContent from "./Pages/Admin/Dashbaord/MainContent";
+import Product from "./Pages/Admin/Product/Product";
+import MetalMaster from "./Pages/Admin/MasterPanel/MetalMaster";
+import MakingCharge from "./Pages/Admin/MasterPanel/MakingCharge";
+import GemstoneMaster from "./Pages/Admin/MasterPanel/GemstoneMaster";
+import Categories from "./Pages/Admin/MasterPanel/Categories";
+import Collection from "./Pages/Admin/MasterPanel/Collection";
+import Tags from "./Pages/Admin/MasterPanel/Tags";
+import Attributes from "./Pages/Admin/MasterPanel/Attributes";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -54,6 +64,8 @@ function App() {
     location.pathname.startsWith("/user-forgot-password/") ||
     location.pathname.startsWith("/customer/reset/password");
 
+  const isAdminDashboard = location.pathname.startsWith("/admin");
+
   return (
     <>
       <div className="poppins">
@@ -61,7 +73,7 @@ function App() {
           <DiamondLoader />
         ) : (
           <>
-            {!isAuthPage && <Navbar />}
+            {!isAuthPage && !isAdminDashboard && <Navbar />}
             <Routes>
               <Route element={<LoggedInRedirect />}>
                 <Route path="/login" element={<Login />} />
@@ -116,9 +128,24 @@ function App() {
                 </Route>
               </Route>
 
+           
+                <Route path="/admin" element={<AdminDashboard />}>
+                  <Route index element={<MainContent />} />{" "}
+                  <Route path="dashboard" element={<MainContent />} />{" "}
+                  <Route path="products" element={<Product />} />
+                  <Route path="master-panel/metal-master" element={<MetalMaster />} />
+                  <Route path="master-panel/gemstone-master" element={<GemstoneMaster />} />
+                  <Route path="master-panel/making-charge-master" element={<MakingCharge />} />
+                  <Route path="master-panel/categories" element={<Categories />} />
+                  <Route path="master-panel/collections" element={<Collection />} />
+                  <Route path="master-panel/tags" element={<Tags />} />
+                  <Route path="master-panel/attributes" element={<Attributes />} />
+                </Route>
+              
+
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && <Footer />}
+            {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}
       </div>
