@@ -1,5 +1,7 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
 
 const gemstoneVariantService = {
   async getGemstoneVariant() {
@@ -93,7 +95,6 @@ const gemstoneVariantService = {
       throw error;
     }
   },
-
   async updateGemstoneVariant({
     id,
     gemstoneTypeId,
@@ -108,49 +109,95 @@ const gemstoneVariantService = {
     certification,
     certificateNumber,
   }) {
-    if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
-      throw { status: 400, message: "provide all the required fields" };
+    try {
+      if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
+        throw { statusCode: 400, message: "Provide all required fields" };
+      }
+
+      const [gemstoneType, existingVariant] = await Promise.all([
+        prisma.gemstoneType.findUnique({ where: { id: gemstoneTypeId } }),
+        prisma.gemstoneVariant.findUnique({ where: { id } }),
+      ]);
+
+      if (!gemstoneType)
+        throw { statusCode: 404, message: "GemstoneType not found" };
+      if (!existingVariant)
+        throw { statusCode: 404, message: "GemstoneVariant not found" };
+
+      const priceChanged =
+        Number(gemstonePrice) !== Number(existingVariant.gemstonePrice);
+
+      const slug = generateSlug(
+        `${gemstoneType.name}-${clarity}-${cut}-${gemstonePrice}`
+      );
+
+      const updatedGemstoneVariant = await prisma.gemstoneVariant.update({
+        where: { id },
+        data: {
+          gemstoneTypeId,
+          clarity,
+          cut,
+          shape,
+          gemstonePrice,
+          gemstoneVariantSlug: slug,
+          height,
+          width,
+          depth,
+          origin,
+          certification,
+          certificateNumber,
+        },
+      });
+
+      if (!priceChanged) {
+        // ✅ Gemstone price didn't change, skip recalculations
+        return updatedGemstoneVariant;
+      }
+
+      // ✅ Price changed → Update all related productVariants
+      const relatedVariants = await prisma.productVariant.findMany({
+        where: { gemstoneVariantId: id },
+        include: {
+          metalVariant: true,
+          MakingChargeWeightRange: true,
+        },
+      });
+
+      console.log(
+        "relatedVariants affected by gemstone price update:",
+        relatedVariants.length
+      );
+
+      await Promise.all(
+        relatedVariants.map((variant) => {
+          const pricing = calculateProductPricing({
+            metalPriceInGram: variant.metalVariant?.metalPriceInGram || 0,
+            metalWeightInGram: variant.metalWeightInGram,
+            gemstonePrice,
+            gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
+            chargeRange: variant.MakingChargeWeightRange,
+            gst: variant.gst || 0,
+          });
+
+          return prisma.productVariant.update({
+            where: { id: variant.id },
+            data: {
+              sellingPrice: pricing.sellingPrice,
+              finalPrice: pricing.finalPrice,
+            },
+          });
+        })
+      );
+
+      return updatedGemstoneVariant;
+    } catch (error) {
+      console.error("Gemstone update error:", error);
+      // throw handlePrismaError(error);
+      throw {
+        statusCode: error.statusCode || 500,
+        message: error.message || "Failed to update gemstone variant",
+      };
     }
-
-    const existing = await prisma.gemstoneType.findUnique({
-      where: { id: gemstoneTypeId },
-    });
-
-    if (!existing) {
-      throw new Error("Gemstone type not found");
-    }
-
-    const findMetalVariant = await prisma.gemstoneVariant.findUnique({
-      where: { id },
-    });
-
-    if (!findMetalVariant) {
-      throw { message: "gemstone variant not found" };
-    }
-
-    const slug = generateSlug(
-      `${existing.name}-${clarity}-${cut}-${gemstonePrice}`
-    );
-
-    const updateGemstoneVariant = await prisma.gemstoneVariant.update({
-      where: { id },
-      data: {
-        gemstoneTypeId,
-        clarity,
-        cut,
-        shape,
-        gemstonePrice,
-        gemstoneVariantSlug: slug,
-        height,
-        width,
-        depth,
-        origin,
-        certification,
-        certificateNumber,
-      },
-    });
-
-    return updateGemstoneVariant;
   },
 
   async deleteGemstoneVariantById(id) {

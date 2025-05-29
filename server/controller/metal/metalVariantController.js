@@ -94,12 +94,13 @@ const metalVariantController = {
       });
     } catch (error) {
       console.error(`Error in Updating metalVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+   return response
+      .status(error.statusCode || 500)
+      .json({
+        statusCode: error.statusCode || 500,
+        message: error.message || "Internal Server Error",
         success: false,
-        code: prismaError.code,
+        code: error.code || "UNKNOWN",
       });
     }
   },
