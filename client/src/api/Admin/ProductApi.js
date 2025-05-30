@@ -20,10 +20,13 @@ export const deleteProduct = (id) => {
   return axiosPrivate.delete(`/product/delete/${id}`);
 };
 
-export const bulkUploadProductsFromExcel = (data) => {
-  return axiosPrivate.post(`/product/bulk-create/excel`, data, {
+export const bulkUploadProductsFromExcel = (file) => {
+  const formData = new FormData();
+  formData.append('file', file); 
+  
+  return axiosPrivate.post(`/product/bulk-create/excel`, formData, {
     headers: {
-      "Content-Type": "multipart/form-data",
+      'Content-Type': 'multipart/form-data',
     },
   });
 };

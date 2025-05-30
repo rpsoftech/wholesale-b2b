@@ -47,6 +47,7 @@ import AllProducts from "./Pages/Admin/Product/AllProducts";
 import DraftProducts from "./Pages/Admin/Product/DraftProducts";
 import OutOfStock from "./Pages/Admin/Product/OutOfStock";
 import AdminLogin from "./Pages/Admin/AdminLogin/AdminLogin";
+import Orders from "./Pages/Admin/Orders/Orders";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -169,6 +170,11 @@ function App() {
                 <Route
                   path="product/low-and-out-of-stock-products"
                   element={<OutOfStock />}
+                />
+
+                 <Route
+                  path="orders"
+                  element={<Orders />}
                 />
               </Route>
 
