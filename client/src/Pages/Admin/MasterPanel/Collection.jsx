@@ -18,6 +18,9 @@ import {
   PaginationPrevious,
 } from "../../../components/ui/pagination";
 import { Switch } from "../../../components/ui/switch";
+import { getCollection } from "../../../api/Admin/CollectionApi";
+import { useEffect } from "react";
+import DataLoading from "../../../components/Loaders/DataLoading";
 
 const sampleData = Array.from({ length: 50 }, (_, i) => ({
   name: "Gold",
@@ -33,6 +36,24 @@ const Collection = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 5;
   const totalPages = Math.ceil(data.length / rowsPerPage);
+
+  const [collection, setCollection] = useState([]);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await getCollection();
+        setCollection(response.data.data);
+      } catch (err) {
+        console.log(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleEdit = (index) => {
     alert(`Edit item ${index + 1}`);
@@ -111,6 +132,7 @@ const Collection = () => {
                   "Image (Thumbnail)",
                   "Banner Image",
                   "Details",
+                  "Gender",
                   "Slug",
                   "Status",
                   "Action",
@@ -125,40 +147,63 @@ const Collection = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-11 h-11 mx-auto"
-                    />
-                  </TableCell>
-                  <TableCell className="min-w-[100px]">
-                    <img
-                      src={item.bannerImage}
-                      alt={item.name}
-                      className="w-16 h-11 mx-auto"
-                    />
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">{item.deatils}</TableCell>
-                  <TableCell className="min-w-[80px]">{item.slug}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <Switch checked={item.status} />
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      onClick={() => handleEdit(index)}
-                      className="text-xs md:text-sm px-6"
-                    >
-                      Edit
-                    </Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : collection?.length > 0 ? (
+                collection.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      <img
+                        src={item.thumbnailImage}
+                        alt={item.name}
+                        className="w-11 h-11 mx-auto"
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      <img
+                        src={item.bannerImage}
+                        alt={item.name}
+                        className="w-16 h-11 mx-auto"
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.description}
+                    </TableCell>
+                     <TableCell className="min-w-[80px]">
+                      {item.gender}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.collectionSlug}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch checked={true} />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        onClick={() => handleEdit(item.id)}
+                        className="text-xs md:text-sm px-6"
+                      >
+                        Edit
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>

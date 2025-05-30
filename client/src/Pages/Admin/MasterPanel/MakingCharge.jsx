@@ -17,6 +17,9 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "../../../components/ui/pagination";
+import { fetchGlobalMakingCharges } from "../../../api/Admin/MakingChargeApi";
+import { useEffect } from "react";
+import DataLoading from "../../../components/Loaders/DataLoading";
 
 const sampleData = Array.from({ length: 50 }, (_, i) => ({
   name: "Diamond",
@@ -34,6 +37,24 @@ const MakingCharge = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 5;
   const totalPages = Math.ceil(data.length / rowsPerPage);
+  const [charge, setCharge] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await fetchGlobalMakingCharges();
+        setCharge(response.data.data);
+      } catch (err) {
+        console.log(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleEdit = (index) => {
     alert(`Edit item ${index + 1}`);
@@ -119,44 +140,78 @@ const MakingCharge = () => {
                   "Discount",
                   "Action",
                 ].map((header) => (
-                  <TableHead key={header} className="whitespace-nowrap text-center">
+                  <TableHead
+                    key={header}
+                    className="whitespace-nowrap text-center"
+                  >
                     {header}
                   </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.metalType}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">{item.purity}</TableCell>
-                  <TableCell className="min-w-[80px]">{item.color}</TableCell>
-                  <TableCell className="min-w-[120px]">
-                    {item.gemstone}
-                  </TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.weightSlab}
-                  </TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.makingCharge}
-                  </TableCell>
-                  <TableCell className="min-w-[120px]">
-                    {item.discount}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      className="text-xs md:text-sm px-6"
-                    >
-                      Edit
-                    </Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : charge?.length > 0 ? (
+                charge.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">
+                      {item.category}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.metalType || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.makingChargeWeightRange[0]?.metalVariant.purityLabel || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.color || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
+                      {item.gemstone || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.weightSlab || "N/A"}
+                    </TableCell>
+                   <TableCell className="min-w-[100px]">
+                    {item.makingChargeWeightRange[0]?.chargeType ? (
+                      <>
+                        {item.makingChargeWeightRange[0]?.chargeType === "FIXED" && " ₹"}
+                        {item.makingChargeWeightRange[0]?.chargeValue || "N/A"}
+                        {item.makingChargeWeightRange[0]?.chargeType === "PERCENTAGE" && " %"}
+                        {item.makingChargeWeightRange[0]?.chargeType === "PER_GRAM_WEIGHT" && " /g"}
+                      </>
+                    ) : (
+                      "N/A"
+                    )}
+                  </TableCell>
+                    <TableCell className="min-w-[120px]">
+                        {item.makingChargeWeightRange[0]?.discountValue || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-xs md:text-sm px-6"
+                      >
+                        Edit
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>

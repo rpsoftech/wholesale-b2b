@@ -46,6 +46,7 @@ import Attributes from "./Pages/Admin/MasterPanel/Attributes";
 import AllProducts from "./Pages/Admin/Product/AllProducts";
 import DraftProducts from "./Pages/Admin/Product/DraftProducts";
 import OutOfStock from "./Pages/Admin/Product/OutOfStock";
+import AdminLogin from "./Pages/Admin/AdminLogin/AdminLogin";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -130,25 +131,46 @@ function App() {
                 </Route>
               </Route>
 
-           
-                <Route path="/admin" element={<AdminDashboard />}>
-                
-                  <Route index element={<MainContent />} />{" "}
-                  <Route path="dashboard" element={<MainContent />} />{" "}
-                  <Route path="master-panel/metal-master" element={<MetalMaster />} />
-                  <Route path="master-panel/gemstone-master" element={<GemstoneMaster />} />
-                  <Route path="master-panel/making-charge-master" element={<MakingCharge />} />
-                  <Route path="master-panel/categories" element={<Categories />} />
-                  <Route path="master-panel/collections" element={<Collection />} />
-                  <Route path="master-panel/tags" element={<Tags />} />
-                  <Route path="master-panel/attributes" element={<Attributes />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
 
-
-                  <Route path="product/all-products" element={<AllProducts />} />
-                  <Route path="product/draft-products" element={<DraftProducts />} />
-                  <Route path="product/low-and-out-of-stock-products" element={<OutOfStock />} />
-                </Route>
-              
+              <Route path="/admin" element={<AdminDashboard />}>
+                <Route index element={<MainContent />} />{" "}
+                <Route path="dashboard" element={<MainContent />} />{" "}
+                <Route
+                  path="master-panel/metal-master"
+                  element={<MetalMaster />}
+                />
+                <Route
+                  path="master-panel/gemstone-master"
+                  element={<GemstoneMaster />}
+                />
+                <Route
+                  path="master-panel/making-charge-master"
+                  element={<MakingCharge />}
+                />
+                <Route
+                  path="master-panel/categories"
+                  element={<Categories />}
+                />
+                <Route
+                  path="master-panel/collections"
+                  element={<Collection />}
+                />
+                <Route path="master-panel/tags" element={<Tags />} />
+                <Route
+                  path="master-panel/attributes"
+                  element={<Attributes />}
+                />
+                <Route path="product/all-products" element={<AllProducts />} />
+                <Route
+                  path="product/draft-products"
+                  element={<DraftProducts />}
+                />
+                <Route
+                  path="product/low-and-out-of-stock-products"
+                  element={<OutOfStock />}
+                />
+              </Route>
 
               <Route path="*" element={<NotFound />} />
             </Routes>

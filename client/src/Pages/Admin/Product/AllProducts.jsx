@@ -18,6 +18,9 @@ import {
   PaginationPrevious,
 } from "../../../components/ui/pagination";
 import { Switch } from "../../../components/ui/switch";
+import { getProduct } from "../../../api/Admin/ProductApi";
+import { useEffect } from "react";
+import DataLoading from "../../../components/Loaders/DataLoading";
 
 const sampleData = Array.from({ length: 10 }, (_, i) => ({
   products: "AFC Jewel",
@@ -41,6 +44,23 @@ const AllProducts = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 5;
   const totalPages = Math.ceil(data.length / rowsPerPage);
+  const [product, setProduct] = useState([]);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await getProduct();
+        setProduct(response.data.data);
+      } catch (err) {
+        console.log(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleEdit = (index) => {
     alert(`Edit item ${index + 1}`);
@@ -141,59 +161,77 @@ const AllProducts = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">
-                    {item.products}
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={12} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
-                  <TableCell className="min-w-[80px]">{item.image}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.description}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.variants}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">{item.stock}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.category}
-                  </TableCell>
-                  {/* <TableCell className="min-w-[80px]">
+                </TableRow>
+              ) : product?.length > 0 ? (
+                product.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <img src={item.productImage} alt={item.name} className="size-12 rounded"/>
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.description}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.productVariant[0].productVariantTitle}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">{item.productVariant[0].stock}</TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.category}
+                    </TableCell>
+                    {/* <TableCell className="min-w-[80px]">
                     {item.collection}
                   </TableCell> */}
-                  <TableCell className="min-w-[80px]">{item.rating}</TableCell>
-                  <TableCell className="min-w-[80px]">{item.price}</TableCell>
-                  {/* <TableCell className="min-w-[80px]">{item.orders}</TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.rating}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">{item.productVariant[0].finalPrice}</TableCell>
+                    {/* <TableCell className="min-w-[80px]">{item.orders}</TableCell>
                   <TableCell className="min-w-[80px]">
                     {item.discount}
                   </TableCell> */}
-                  <TableCell className="min-w-[80px]">
-                    <Switch checked={item.status} />
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <Switch checked={item.featured} />
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <Switch checked={item.sale} />
-                  </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch checked={item.status} />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch checked={item.featured} />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch checked={item.sale} />
+                    </TableCell>
 
-                  <TableCell className="min-w-[80px] flex items-center justify-center gap-2">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      className="text-xs md:text-sm px-6"
-                    >
-                      Edit
-                    </Button>
-                     <Button
-                      variant="destructive"
-                      size="sm"
-                      className="text-xs md:text-sm px-2 rounded-sm hover:shadow-md"
-                    >
-                      Delete
-                    </Button>
+                    <TableCell className="min-w-[80px] flex items-center justify-center gap-2">
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-xs md:text-sm px-6"
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="text-xs md:text-sm px-2 rounded-sm hover:shadow-md"
+                      >
+                        Delete
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </div>

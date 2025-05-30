@@ -7,7 +7,7 @@ function Skeleton({
   return (
     <div
       data-slot="skeleton"
-      className={cn("bg-accent animate-pulse rounded", className)}
+      className={cn("bg-gray-200 animate-pulse rounded", className)}
       {...props} />
   );
 }

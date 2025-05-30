@@ -537,4 +537,29 @@
 }
 
 .addButton:hover {
-box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);}
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+
+
+.dataloader {
+  width: fit-content;
+  font-size: 30px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #0000;
+  -webkit-text-stroke: 1px #000;
+  background: linear-gradient(90deg, #0000 33%, #000 0 67%, #0000 0) 100%/300%
+    100% no-repeat text;
+  animation: l12 4s steps(14) infinite;
+}
+
+.dataloader:before {
+  content: "Loading...";
+}
+
+@keyframes l12 {
+  to {
+    background-position: 0;
+  }
+}
