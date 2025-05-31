@@ -2,69 +2,42 @@ import prisma from "../../config/prismaClient.js";
 import { calculateCartSummery } from "../../utils/calculateCartSummery.js";
 
 const cartService = {
+  async getOrCreateCart({ customerId, sessionId }) {
+    const query = customerId
+      ? { customerId }
+      : sessionId
+        ? { sessionId }
+        : null;
 
+    if (!query)
+      throw { statusCode: 400, message: "No user or session provided" };
 
-  async getCartByRole(id, role) {
-    console.log("getCartByRole", id);
-
-    if (!id || !role) {
-      throw new Error("Missing fields");
-    }
-
-    let user;
-
-    if (role === "CUSTOMER") {
-      user = await prisma.customer.findUnique({
-        where: { id },
-      });
-    } else if (role === "RETAILER") {
-      user = await prisma.retailer.findUnique({
-        where: { id },
-      });
-    }
-
-    console.log("user", user);
-
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    let whereFilter = {};
-    if (user.role === "CUSTOMER") {
-      whereFilter = { customerId: user.id };
-    } else if (user.role === "RETAILER") {
-      whereFilter = { retailerId: user.id };
-    }
-
-    const cart = await prisma.cart.findUnique({
-      where: whereFilter,
-
-      include: {
-        cartItems: {
-          include: {
-            productVariant: {
-              select: {
-                id: true,
-                finalPrice: true,
-              },
-            },
-          },
-        },
-      },
-    });
+    let cart = await prisma.cart.findUnique({ where: query });
 
     if (!cart) {
-      throw new Error("Cart not found or belongs to a different user");
+      cart = await prisma.cart.create({
+        data: {
+          customerId,
+          sessionId,
+          cartSlug: `cart-${Date.now()}`,
+        },
+      });
     }
 
-    console.log("cart", cart);
-    const summeryOfCart = calculateCartSummery(cart.cartItems);
-    console.log("summeryOfCart", summeryOfCart);
+    return cart;
+  },
+  async getProductVariant(productVariantId) {
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: productVariantId },
+      select: { finalPrice: true, stock: true },
+    });
 
-    return {
-      cart,
-      summeryOfCart,
-    };
+    if (!variant)
+      throw { statusCode: 404, message: "Product variant not found" };
+    if (variant.finalPrice == null)
+      throw { statusCode: 400, message: "Product has no price set" };
+
+    return variant;
   },
 };
 export default cartService;

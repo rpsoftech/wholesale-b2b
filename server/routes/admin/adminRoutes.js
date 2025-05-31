@@ -6,7 +6,7 @@ const router = Router();
 
 router.post("/admin/register", adminController.adminRegister);
 router.post("/admin/login", adminController.adminLogin);
-
+router.get("/admin/check/session", adminController.checkSession);
 //admin-only route to approve/reject retailer
 router.patch(
   "/:id/toggle/isactive",

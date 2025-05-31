@@ -25,7 +25,6 @@ const productVariantController = {
 
   async getProductVariantById(request, response) {
     const { id } = request.params;
-
     try {
       const result = await productVariantService.getProductVariantById(id);
       response.status(200).json({
@@ -35,59 +34,66 @@ const productVariantController = {
       });
     } catch (error) {
       console.error(`Error in getting ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
 
-  async createProductVariant(request, response) {
-    const {
-      slug,
-      metalVariantId,
-      gemstoneVariantId,
-      globalMakingChargesId,
-      metalWeightInGram,
-      gemstoneWeightInCarat,
-      productSizeId,
-      productId,
-      occasionId,
-      sellingPrice,
-      stock,
-    } = request.body;
-
+  async createProductVariant(req, res) {
     try {
-      const result = await productVariantService.createProductVariant({
-        slug,
+      const {
         metalVariantId,
         gemstoneVariantId,
         globalMakingChargesId,
+        makingChargeWeightRangeId,
         metalWeightInGram,
         gemstoneWeightInCarat,
         productSizeId,
         productId,
-        occasionId,
-        sellingPrice,
+        globalDiscountId,
+        karigarId,
         stock,
+        gst,
+        isFeatured,
+        isNewArrival,
+        newArrivalUntil,
+        returnPolicyText,
+      } = req.body;
+
+      const result = await productVariantService.createProductVariant({
+        metalVariantId,
+        gemstoneVariantId,
+        globalMakingChargesId,
+        makingChargeWeightRangeId,
+        metalWeightInGram,
+        gemstoneWeightInCarat,
+        productSizeId,
+        productId,
+        globalDiscountId,
+        karigarId,
+        stock,
+        gst,
+        isFeatured,
+        isNewArrival,
+        newArrivalUntil,
+        returnPolicyText,
       });
 
-      return response.status(200).json({
+      return res.status(result.status).json({
         success: true,
-        message: "Metal Variant Created Successfully",
-        data: result,
+        message: result.message,
+        data: result.data,
       });
     } catch (error) {
-      console.error(`Error in Creating ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+      console.error("Error creating product variant:", error);
+      return res.status(error.statusCode || 500).json({
         success: false,
-        code: prismaError.code,
+        message: error.message || "Something went wrong while creating variant",
       });
     }
   },
@@ -98,60 +104,71 @@ const productVariantController = {
       metalVariantId,
       gemstoneVariantId,
       globalMakingChargesId,
+      makingChargeWeightRangeId,
       metalWeightInGram,
       gemstoneWeightInCarat,
       productSizeId,
       productId,
-      occasionId,
-      couponId,
+      globalDiscountId,
+      karigarId,
       stock,
+      gst,
+      returnPolicyText,
+      isFeatured,
+      isNewArrival,
+      newArrivalUntil,
     } = request.body;
-
+    console.log("body=>", request.body);
     try {
       const result = await productVariantService.updateProductVariant({
         id,
         metalVariantId,
         gemstoneVariantId,
         globalMakingChargesId,
+        makingChargeWeightRangeId,
         metalWeightInGram,
         gemstoneWeightInCarat,
         productSizeId,
         productId,
-        occasionId,
-        couponId,
+        globalDiscountId,
+        karigarId,
         stock,
+        gst,
+        isFeatured,
+        isNewArrival,
+        newArrivalUntil,
+        returnPolicyText,
       });
 
-      return successResponse(response, 201, "Product Variant updated", result);
+      return successResponse(response, 200, "Product Variant updated", result);
     } catch (error) {
       console.error(`Error in Updating ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+      // const prismaError = handlePrismaError(error);
+      return response.status(error.statusCode || 500).json({
         success: false,
-        code: prismaError.code,
+        message: error.message || "Something went wrong while creating variant",
       });
     }
   },
 
   async deleteProductVariant(request, response) {
     const { id } = request.params;
+
     try {
       const result = await productVariantService.deleteProductVariant(id);
-      response.status(200).json({
+
+      return response.status(200).json({
         success: true,
-        message: "Product variant by id deleted successfully",
-        data: result,
+        message: result.message,
+        data: result.data,
       });
     } catch (error) {
-      console.error(`Error in deleting ProductVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
         success: false,
-        code: prismaError.code,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
       });
     }
   },

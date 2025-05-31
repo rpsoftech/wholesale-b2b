@@ -4,11 +4,11 @@ import prisma from "../../config/prismaClient.js";
 const adminService = {
   async adminRegisteration(data) {
     const { name, email, password } = data;
-  
+
     if (!name || !email || !password) {
       throw { status: 400, message: "Provide all the required fields" };
     }
-  
+
     try {
       const existingAdmin = await prisma.admin.findFirst({
         where: {
@@ -16,11 +16,11 @@ const adminService = {
           role: "ADMIN",
         },
       });
-  
+
       if (existingAdmin) {
         throw { status: 409, message: "Admin already exists" };
       }
-  
+
       const hashedPassword = await bcrypt.hash(password, 10);
       const newAdmin = await prisma.admin.create({
         data: {
@@ -30,7 +30,7 @@ const adminService = {
           role: "ADMIN",
         },
       });
-  
+
       return newAdmin;
     } catch (error) {
       console.error("Error in adminRegisteration:", error);
@@ -43,11 +43,11 @@ const adminService = {
 
   async adminLoginFunction(data, session) {
     const { email, password } = data;
-  
+
     if (!email || !password) {
-      throw { status: 400, message: "Provide all the required fields" };
+      throw { statusCode: 400, message: "Provide all the required fields" };
     }
-  
+
     try {
       const existingAdmin = await prisma.admin.findFirst({
         where: {
@@ -55,32 +55,32 @@ const adminService = {
           role: "ADMIN",
         },
       });
-  
+
       if (!existingAdmin) {
-        throw { status: 404, message: "Admin not found" };
+        throw { statusCode: 404, message: "Admin not found" };
       }
-  
+
       const isPasswordCorrect = await bcrypt.compare(
         password,
         existingAdmin.password
       );
-  
+
       if (!isPasswordCorrect) {
-        throw { status: 401, message: "Invalid password" };
+        throw { statusCode: 401, message: "Invalid credential" };
       }
-  
+
       if (!session) {
         console.log("Session not initialized");
-        throw { status: 500, message: "Session not initialized" };
+        throw { statusCode: 500, message: "Session not initialized" };
       }
-  
-      session.admin = {
+
+      session.user = {
         id: existingAdmin.id,
         email: existingAdmin.email,
         role: existingAdmin.role,
         name: existingAdmin.name,
       };
-  
+
       return {
         message: "Admin login successfully",
         data: {
@@ -92,7 +92,46 @@ const adminService = {
       };
     } catch (error) {
       console.error("Error in adminLoginFunction:", error);
-      throw error; // Pass the error to the controller for proper handling
+      throw error;
+    }
+  },
+
+  async checkAdminSession(adminId) {
+    try {
+      if (!adminId) {
+        throw {
+          message: "User is not authenticated",
+          isAuthenticated: false,
+        };
+      }
+
+      const admin = await prisma.admin.findFirst({
+        where: {
+          id: adminId,
+        },
+      });
+
+      if (!admin) {
+        throw {
+          message: "User not found",
+          isAuthenticated: false,
+        };
+      }
+
+      return {
+        message: "User is authenticated",
+        admin: {
+          id: admin.id,
+          email: admin.email,
+          phone: admin.phone,
+          name: admin.name,
+          role: admin.role,
+          status: admin.isActive,
+        },
+        isAuthenticated: true,
+      };
+    } catch (error) {
+      throw error;
     }
   },
 
@@ -102,18 +141,18 @@ const adminService = {
         id,
       },
     });
-  
+
     if (!user) {
       throw { status: 404, message: "User not found" };
     }
-  
+
     const newIsActive = !user.isActive;
-  
+
     return await prisma.retailer.update({
       where: { id },
       data: { isActive: newIsActive },
     });
-  }
+  },
 };
 
 export default adminService;

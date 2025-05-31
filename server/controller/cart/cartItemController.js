@@ -1,53 +1,56 @@
 import cartItemService from "../../services/cart/cartItemService.js";
+import cartService from "../../services/cart/cartService.js";
+import { getSessionId } from "../../utils/generateSession.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const cartItemController = {
-  async addItemToCart(request, response) {
-    const { productVariantId, quantity } = request.body;
-
-    const userId = request?.session?.user?.id;
-    const role = request?.session?.user?.role;
-    const sessionId = request?.session?.sessionId;
-
-    let customerId = null;
-    let retailerId = null;
-
-    if (role === "CUSTOMER") {
-      customerId = userId;
-    } else if (role === "RETAILER") {
-      retailerId = userId;
-    }
-
+  async addItemToCart(req, res) {
+    const sessionId = getSessionId();
     try {
-      let cart;
-      if (customerId) {
-        cart = await cartItemService.createCart(customerId, null, null);
-      } else if (retailerId) {
-        cart = await cartItemService.createCart(null, retailerId, null);
-      } else if (sessionId) {
-        cart = await cartItemService.createCart(null, null, sessionId);
+      const { productVariantId, quantity } = req.body;
+      const user = req?.session?.user;
+      const customerId = user?.id;
+      const role = user?.role;
+
+      // Basic validation
+      if (!productVariantId || typeof quantity !== "number")
+        return res.status(400).json({
+          success: false,
+          message: "productVariantId and quantity are required",
+        });
+
+      // Role-based restriction (optional)
+      if (customerId && !["CUSTOMER", "RETAILER"].includes(role)) {
+        return res.status(403).json({
+          success: false,
+          message: "Unauthorized role for cart operations",
+        });
       }
 
-      // Add item to the cart
-      const result = await cartItemService.addItemInCart(
+      // Get or create cart
+      const cart = await cartService.getOrCreateCart({ customerId, sessionId });
+
+      // Get variant and add/update cart item
+      const { finalPrice, stock } =
+        await cartService.getProductVariant(productVariantId);
+      const item = await cartItemService.addItem(
         cart.id,
         productVariantId,
-        quantity
+        quantity,
+        finalPrice,
+        stock
       );
 
-      return response.status(200).json({
-        message: "Item added to cart successfully",
+      return res.status(200).json({
         success: true,
-        data: result,
+        message: "Cart updated successfully",
+        data: item,
       });
     } catch (error) {
-      console.error(`Error in AddToCart ProductVariant ${error}`);
-
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        code: prismaError.code,
+      console.error("Add to cart error:", error);
+      return res.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal server error",
       });
     }
   },

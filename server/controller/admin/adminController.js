@@ -32,15 +32,33 @@ const adminController = {
     } catch (error) {
       console.error("Error in adminLogin:", error);
 
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        code: prismaError.code,
+        statusCode: error.statusCode,
+        message: error.message,
+        code: error.code,
       });
     }
   },
 
+  async checkSession(req, res) {
+    try {
+      const adminId = req.session?.user?.id;
+      const session = await adminService.checkAdminSession(adminId);
+
+      return res.status(200).json({
+        message: "Active session found",
+        isLoggedIn: true,
+        data: session,
+      });
+    } catch (error) {
+      console.error(`Error checking session: ${error}`);
+      return res.status(500).json({
+        message: "Error checking session status",
+        error: error.message,
+      });
+    }
+  },
   async isActiveController(requsest, response) {
     const { id } = requsest.params;
 

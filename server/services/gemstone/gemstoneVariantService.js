@@ -2,14 +2,38 @@ import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
+import { paginate } from "../../utils/pagination.js";
 
 const gemstoneVariantService = {
-  async getGemstoneVariant() {
-    const gemstoneVarinat = await prisma.gemstoneVariant.findMany();
-    if (!gemstoneVarinat) {
-      throw { status: 404, message: "Gmestone Variant not found" };
+  async getGemstoneVariant(query) {
+    const { page, limit, skip } = paginate(query);
+    const { search } = query;
+    let whereFilter = {};
+    if (search !== null && search !== undefined && search !== "") {
+      whereFilter = {
+        ...whereFilter,
+        OR: [{ clarity: { contains: search, mode: "insensitive" } }],
+      };
     }
-    return gemstoneVarinat;
+    const [gemstoneVariant, totalCount] = await Promise.all([
+      prisma.gemstoneVariant.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: {
+          createdAt: "desc",
+        },
+      }),
+      prisma.gemstoneVariant.count({
+        where: whereFilter,
+      }),
+    ]);
+
+    if (!gemstoneVariant) {
+      throw { status: 404, message: "Gemstone Variant not found" };
+    }
+
+    return { gemstoneVariant, pagination: { page, limit, skip, totalCount } };
   },
 
   async getGemstoneVariantById(id) {

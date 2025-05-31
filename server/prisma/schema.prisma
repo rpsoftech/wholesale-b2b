@@ -51,7 +51,8 @@ model Retailer {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  Cart      Cart[]
+  // Cart      Cart[]
+  // Order     Order[]
   Order     Order[]
 }
 
@@ -140,8 +141,12 @@ model Admin {
   isActive Boolean   @default(true)
   Session  Session[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  verifyToken       String?
+  verifyTokenExpiry DateTime?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }
 
 //schema for metal type like gold, silver and platinum etc
@@ -608,9 +613,6 @@ model Cart {
   cartSlug   String     @unique
   customerId String?    @unique
   customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  retailerId String?    @unique
-  retailer   Retailer?  @relation(fields: [retailerId], references: [id], onDelete: Cascade)
-  // sessionId  String?    @unique
   cartItems  CartItem[]
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @default(now()) @updatedAt

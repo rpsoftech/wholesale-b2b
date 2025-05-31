@@ -1,280 +1,263 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import calculateCharge from "../../utils/calculatingMakingPrice.js";
+import { generateSku } from "../../utils/generateSKU.js";
 
 const productVariantService = {
-  async getProductVariant() {
-    const result = await prisma.productVariant.findMany({
-      include: {
-        occasion: true,
-        gemstoneVariant: true,
-        metalVariant: true,
-        globalMakingCharges: true,
-        coupon: true,
-      },
-    });
+  // async createProductVariant({
+  //   metalVariantId,
+  //   gemstoneVariantId,
+  //   globalMakingChargesId,
+  //   metalWeightInGram,
+  //   gemstoneWeightInCarat,
+  //   productSizeId,
+  //   productId,
+  //   occasionId,
+  //   stock,
+  // }) {
+  //   if (
+  //     !globalMakingChargesId ||
+  //     !productId ||
+  //     !occasionId ||
+  //     !metalWeightInGram ||
+  //     !gemstoneWeightInCarat ||
+  //     stock === undefined
+  //   ) {
+  //     throw { message: "Please provide all the required fields" };
+  //   }
 
-    if (!result) {
-      throw {
-        message: "ProductVariant not found",
-      };
-    }
+  //   const [
+  //     globalMakingCharge,
+  //     product,
+  //     occasion,
+  //     gemstoneVariant,
+  //     metalVariant,
+  //   ] = await Promise.all([
+  //     prisma.globalMakingCharge.findUnique({
+  //       where: { id: globalMakingChargesId },
+  //     }),
+  //     prisma.product.findUnique({ where: { id: productId } }),
+  //     prisma.occasion.findUnique({ where: { id: occasionId } }),
+  //     prisma.gemstoneVariant.findUnique({ where: { id: gemstoneVariantId } }),
+  //     prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
+  //   ]);
 
-    // Recalculate sellingPrice and finalPrice dynamically
-    const updatedResult = await Promise.all(
-      result.map(async (productVariant) => {
-        const {
-          metalVariant,
-          gemstoneVariant,
-          metalWeightInGram,
-          gemstoneWeightInCarat,
-          coupon,
-        } = productVariant;
+  //   if (!globalMakingCharge)
+  //     throw { message: "Global Making Charge does not exist" };
+  //   if (!product) throw { message: "Product does not exist" };
+  //   if (!occasion) throw { message: "Occasion does not exist" };
+  //   if (!gemstoneVariant) throw { message: "Gemstone Variant does not exist" };
+  //   if (!metalVariant) throw { message: "Metal Variant does not exist" };
 
-        const metalCost =
-          (metalWeightInGram || 0) * (metalVariant?.metalPriceInGram || 0);
-        const gemstoneCost =
-          (gemstoneWeightInCarat || 0) * (gemstoneVariant?.gemstonePrice || 0);
+  //   console.log(
+  //     globalMakingCharge,
+  //     product,
+  //     occasion,
+  //     gemstoneVariant,
+  //     metalVariant
+  //   );
 
-        const baseAmount = metalCost + gemstoneCost;
+  //   const slug = generateSlug(
+  //     `${product.name} ${gemstoneVariant.name} ${metalVariant.name}-${occasion.name}`
+  //   );
 
-        const globalMakingCharge = await prisma.globalMakingCharge.findUnique({
-          where: { id: productVariant.globalMakingChargesId },
-        });
+  //   const existing = await prisma.productVariant.findUnique({
+  //     where: {
+  //       productVariantSlug: slug,
+  //     },
+  //   });
 
-        // Dynamically calculate makingCharge
-        const makingCharge = calculateCharge(
-          baseAmount,
-          globalMakingCharge,
-          metalWeightInGram,
-          gemstoneWeightInCarat
-        );
+  //   if (existing) {
+  //     throw { message: "Product variant already exists" };
+  //   }
+  //   console.log("existing", existing);
 
-        const sellingPrice = baseAmount + makingCharge;
+  //   const metalCost =
+  //     (metalWeightInGram || 0) * (metalVariant.metalPriceInGram || 0);
+  //   const gemstoneCost =
+  //     (gemstoneWeightInCarat || 0) * (gemstoneVariant.gemstonePrice || 0);
 
-        //apply coupon logic final price
+  //   const baseAmount = metalCost + gemstoneCost;
 
-        let finalPrice = sellingPrice;
-        const isCouponValid =
-          coupon?.isActive &&
-          (!coupon.validTo || new Date(coupon.validTo) > new Date());
+  //   console.log("metalCost", metalCost);
+  //   console.log("gemstoneCost", gemstoneCost);
+  //   console.log("baseAmount", baseAmount);
 
-        if (coupon && isCouponValid) {
-          if (coupon.discountType === "PERCENTAGE") {
-            finalPrice =
-              sellingPrice - (sellingPrice * coupon.discountValue) / 100;
-          } else if (coupon.discountType === "FIXED") {
-            finalPrice = sellingPrice - coupon.discountValue;
-          }
-        }
+  //   const makingCharge = calculateCharge(
+  //     baseAmount, // Product ka basePrice use karo
+  //     globalMakingCharge,
+  //     metalWeightInGram,
+  //     gemstoneWeightInCarat
+  //   );
 
-        finalPrice = Math.round(finalPrice);
+  //   console.log("makingCharge", makingCharge);
 
-        return {
-          ...productVariant,
-          sellingPrice,
-          finalPrice,
-        };
-      })
-    );
+  //   const finalSellingPrice = baseAmount + makingCharge;
 
-    return updatedResult;
-  },
+  //   console.log("finalSellingPrice", finalSellingPrice);
 
-  async getProductVariantById(id) {
-    if (!id) {
-      throw { message: "ProductVariant id not exist" };
-    }
+  //   const productVariant = await prisma.productVariant.create({
+  //     data: {
+  //       productVariantSlug: slug,
+  //       metalVariantId,
+  //       gemstoneVariantId,
+  //       globalMakingChargesId,
+  //       metalWeightInGram,
+  //       gemstoneWeightInCarat,
+  //       productSizeId,
+  //       productId,
+  //       occasionId,
+  //       sellingPrice: finalSellingPrice,
+  //       finalPrice: finalSellingPrice,
+  //       stock,
+  //     },
+  //   });
+  //   console.log("productVariant", productVariant);
+  //   console.log("productVariant", productVariant.id);
 
-    const productVariant = await prisma.productVariant.findFirst({
-      where: { id },
-      include: {
-        occasion: true,
-        gemstoneVariant: true,
-        metalVariant: true,
-        coupon: true,
-      },
-    });
-
-    if (!productVariant) {
-      throw {
-        message: "ProductVariant not found",
-      };
-    }
-
-    // Recalculate sellingPrice and finalPrice dynamically
-    const {
-      metalVariant,
-      gemstoneVariant,
-      metalWeightInGram,
-      gemstoneWeightInCarat,
-      coupon,
-    } = productVariant;
-
-    const metalCost =
-      (metalWeightInGram || 0) * (metalVariant?.metalPriceInGram || 0);
-    const gemstoneCost =
-      (gemstoneWeightInCarat || 0) * (gemstoneVariant?.gemstonePrice || 0);
-
-    const baseAmount = metalCost + gemstoneCost;
-
-    const globalMakingCharge = await prisma.globalMakingCharge.findUnique({
-      where: { id: productVariant.globalMakingChargesId },
-    });
-
-    // Dynamically calculate makingCharge
-    const makingCharge = calculateCharge(
-      baseAmount,
-      globalMakingCharge,
-      metalWeightInGram,
-      gemstoneWeightInCarat
-    );
-
-    const sellingPrice = baseAmount + makingCharge;
-
-    // Check for valid coupon
-    let finalPrice = sellingPrice;
-    const isCouponValid =
-      coupon?.isActive &&
-      (!coupon.validTo || new Date(coupon.validTo) > new Date());
-
-    if (coupon && isCouponValid) {
-      if (coupon.discountType === "PERCENTAGE") {
-        finalPrice = sellingPrice - (sellingPrice * coupon.discountValue) / 100;
-      } else if (coupon.discountType === "FIXED") {
-        finalPrice = sellingPrice - coupon.discountValue;
-      }
-    }
-
-    finalPrice = Math.round(finalPrice);
-
-    return {
-      ...productVariant,
-      sellingPrice,
-      finalPrice,
-    };
-  },
-
+  //   return {
+  //     success: true,
+  //     status: 201,
+  //     message: "Product variant created successfully",
+  //     data: {
+  //       ...productVariant,
+  //       originalSellingPrice: product.basePrice,
+  //       makingCharge,
+  //     },
+  //   };
+  // },
   async createProductVariant({
     metalVariantId,
     gemstoneVariantId,
     globalMakingChargesId,
+    makingChargeWeightRangeId,
     metalWeightInGram,
     gemstoneWeightInCarat,
     productSizeId,
     productId,
-    occasionId,
+    globalDiscountId,
+    karigarId,
     stock,
+    gst = 0,
+    isFeatured = false,
+    isNewArrival = false,
+    newArrivalUntil = null,
+    returnPolicyText = null,
   }) {
     if (
-      !globalMakingChargesId ||
       !productId ||
-      !occasionId ||
-      !metalWeightInGram ||
-      !gemstoneWeightInCarat ||
+      !metalVariantId ||
+      !makingChargeWeightRangeId ||
+      metalWeightInGram === undefined ||
       stock === undefined
     ) {
-      throw { message: "Please provide all the required fields" };
+      throw { message: "Missing required fields" };
     }
 
-    const [
-      globalMakingCharge,
-      product,
-      occasion,
-      gemstoneVariant,
-      metalVariant,
-    ] = await Promise.all([
-      prisma.globalMakingCharge.findUnique({
-        where: { id: globalMakingChargesId },
-      }),
-      prisma.product.findUnique({ where: { id: productId } }),
-      prisma.occasion.findUnique({ where: { id: occasionId } }),
-      prisma.gemstoneVariant.findUnique({ where: { id: gemstoneVariantId } }),
-      prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
-    ]);
+    const [product, metalVariant, gemstoneVariant, chargeRange, discount] =
+      await Promise.all([
+        prisma.product.findUnique({
+          where: { id: productId },
+          include: {
+            jewelryType: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        }),
+        prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
+        gemstoneVariantId
+          ? prisma.gemstoneVariant.findUnique({
+              where: { id: gemstoneVariantId },
+            })
+          : null,
+        prisma.makingChargeWeightRange.findUnique({
+          where: { id: makingChargeWeightRangeId },
+        }),
+        globalDiscountId
+          ? prisma.globalDiscount.findUnique({
+              where: { id: globalDiscountId },
+            })
+          : null,
+      ]);
 
-    if (!globalMakingCharge)
-      throw { message: "Global Making Charge does not exist" };
-    if (!product) throw { message: "Product does not exist" };
-    if (!occasion) throw { message: "Occasion does not exist" };
-    if (!gemstoneVariant) throw { message: "Gemstone Variant does not exist" };
-    if (!metalVariant) throw { message: "Metal Variant does not exist" };
-
-    console.log(
-      globalMakingCharge,
-      product,
-      occasion,
-      gemstoneVariant,
-      metalVariant
-    );
-
-    const slug = generateSlug(
-      `${product.name} ${gemstoneVariant.name} ${metalVariant.name}-${occasion.name}`
-    );
-
-    const existing = await prisma.productVariant.findUnique({
-      where: {
-        productVariantSlug: slug,
-      },
-    });
-
-    if (existing) {
-      throw { message: "Product variant already exists" };
+    if (!product || !metalVariant || !chargeRange) {
+      throw {
+        message: "Invalid references for product, metal, or charge range",
+      };
     }
-    console.log("existing", existing);
 
+    // SKU generation
+    const generateSkuCode = generateSku(
+      product.jewelryType.name,
+      metalVariant.purityLabel,
+      gemstoneVariant.clarity
+    );
+
+    // Slug
+    const variantSlug = generateSlug(
+      product.name,
+      metalVariant.purityLabel,
+      gemstoneVariant?.clarity || "",
+      Date.now().toString()
+    );
+
+    // Base cost
     const metalCost =
       (metalWeightInGram || 0) * (metalVariant.metalPriceInGram || 0);
     const gemstoneCost =
-      (gemstoneWeightInCarat || 0) * (gemstoneVariant.gemstonePrice || 0);
+      (gemstoneWeightInCarat || 0) * (gemstoneVariant?.gemstonePrice || 0);
+    const base = metalCost + gemstoneCost;
 
-    const baseAmount = metalCost + gemstoneCost;
+    // Making charge
+    const makingCharge = calculateCharge(base, {
+      type: chargeRange.chargeType,
+      chargeValue: chargeRange.chargeValue,
+      discountType: chargeRange.discountType,
+      discountValue: chargeRange.discountValue,
+    });
 
-    console.log("metalCost", metalCost);
-    console.log("gemstoneCost", gemstoneCost);
-    console.log("baseAmount", baseAmount);
+    // Final price before GST
+    let final = base + makingCharge;
 
-    const makingCharge = calculateCharge(
-      baseAmount, // Product ka basePrice use karo
-      globalMakingCharge,
-      metalWeightInGram,
-      gemstoneWeightInCarat
-    );
-
-    console.log("makingCharge", makingCharge);
-
-    const finalSellingPrice = baseAmount + makingCharge;
-
-    console.log("finalSellingPrice", finalSellingPrice);
+    // GST
+    const gstAmount = (final * gst) / 100;
+    const finalWithGst = final + gstAmount;
 
     const productVariant = await prisma.productVariant.create({
       data: {
-        productVariantSlug: slug,
+        productVariantSlug: variantSlug,
+        productVariantTitle: `${product.name} - ${metalVariant.purityLabel}${
+          gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
+        }`,
         metalVariantId,
         gemstoneVariantId,
         globalMakingChargesId,
+        makingChargeWeightRangeId,
+        karigarId,
+        globalDiscountId,
         metalWeightInGram,
         gemstoneWeightInCarat,
-        productSizeId,
         productId,
-        occasionId,
-        sellingPrice: finalSellingPrice,
-        finalPrice: finalSellingPrice,
+        productSizeId,
+        sellingPrice: Math.round(base + makingCharge),
+        finalPrice: Math.round(finalWithGst),
         stock,
+        sku: generateSkuCode,
+        gst,
+        isFeatured,
+        isNewArrival,
+        newArrivalUntil,
+        returnPolicyText,
       },
     });
-    console.log("productVariant", productVariant);
-    console.log("productVariant", productVariant.id);
 
     return {
       success: true,
       status: 201,
       message: "Product variant created successfully",
-      data: {
-        ...productVariant,
-        originalSellingPrice: product.basePrice,
-        makingCharge,
-      },
+      data: productVariant,
     };
   },
 
@@ -283,155 +266,220 @@ const productVariantService = {
     metalVariantId,
     gemstoneVariantId,
     globalMakingChargesId,
+    makingChargeWeightRangeId,
     metalWeightInGram,
     gemstoneWeightInCarat,
     productSizeId,
     productId,
-    occasionId,
-    couponId,
+    globalDiscountId,
+    karigarId,
+    gst,
     stock,
+    isFeatured,
+    isNewArrival,
+    newArrivalUntil,
+    returnPolicyText,
   }) {
-    if (
-      !id ||
-      !globalMakingChargesId ||
-      !productId ||
-      !occasionId ||
-      !metalWeightInGram ||
-      !gemstoneWeightInCarat ||
-      stock === undefined
-    ) {
-      throw { message: "Please provide all the required fields" };
-    }
-
-    const [
-      globalMakingCharge,
-      product,
-      occasion,
-      gemstoneVariant,
-      metalVariant,
-      coupon,
-    ] = await Promise.all([
-      prisma.globalMakingCharge.findUnique({
-        where: { id: globalMakingChargesId },
-      }),
-      prisma.product.findUnique({ where: { id: productId } }),
-      prisma.occasion.findUnique({ where: { id: occasionId } }),
-      prisma.gemstoneVariant.findUnique({ where: { id: gemstoneVariantId } }),
-      prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
-      couponId ? prisma.coupon.findUnique({ where: { id: couponId } }) : null,
-    ]);
-
-    if (!globalMakingCharge)
-      throw { message: "Global Making Charge does not exist" };
-    if (!product) throw { message: "Product does not exist" };
-    if (!occasion) throw { message: "Occasion does not exist" };
-    if (!gemstoneVariant) throw { message: "Gemstone Variant does not exist" };
-    if (!metalVariant) throw { message: "Metal Variant does not exist" };
-
-    // Recalculate sellingPrice and finalPrice dynamically
-    const metalCost =
-      (metalWeightInGram || 0) * (metalVariant?.metalPriceInGram || 0);
-    const gemstoneCost =
-      (gemstoneWeightInCarat || 0) * (gemstoneVariant?.gemstonePrice || 0);
-
-    const baseAmount = metalCost + gemstoneCost;
-
-    const makingCharge = calculateCharge(
-      baseAmount,
-      globalMakingCharge,
-      metalWeightInGram,
-      gemstoneWeightInCarat
-    );
-
-    const sellingPrice = baseAmount + makingCharge;
-
-    const slug = generateSlug(
-      `${product.name}-${gemstoneVariant.name}-${metalVariant.name}-${occasion.name}`
-    );
-
-    // Check for valid coupon
-    const existing = await prisma.productVariant.findFirst({
-      where: { id },
-      include: {
-        coupon: true,
-      },
-    });
-
-    if (!existing) {
-      throw { message: "Product variant does not exist" };
-    }
-
-    let finalPrice = sellingPrice;
-
-    const isCouponValid =
-      coupon?.isActive &&
-      (!coupon.validTo || new Date(coupon.validTo) > new Date());
-
-    if (coupon && isCouponValid) {
-      if (coupon.discountType === "PERCENTAGE") {
-        finalPrice = sellingPrice - (sellingPrice * coupon.discountValue) / 100;
-      } else if (coupon.discountType === "FIXED") {
-        finalPrice = sellingPrice - coupon.discountValue;
+    try {
+      if (
+        !id ||
+        !productId ||
+        !metalVariantId ||
+        !makingChargeWeightRangeId ||
+        metalWeightInGram === undefined ||
+        stock === undefined
+      ) {
+        throw { message: "Missing required fields" };
       }
+
+      const [product, metalVariant, gemstoneVariant, chargeRange, discount] =
+        await Promise.all([
+          prisma.product.findUnique({
+            where: { id: productId },
+            include: {
+              jewelryType: {
+                select: { name: true },
+              },
+            },
+          }),
+          prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
+          gemstoneVariantId
+            ? prisma.gemstoneVariant.findUnique({
+                where: { id: gemstoneVariantId },
+              })
+            : null,
+          prisma.makingChargeWeightRange.findUnique({
+            where: { id: makingChargeWeightRangeId },
+          }),
+          globalDiscountId
+            ? prisma.globalDiscount.findUnique({
+                where: { id: globalDiscountId },
+              })
+            : null,
+        ]);
+
+      if (!product || !metalVariant || !chargeRange) {
+        throw {
+          message: "Invalid references for product, metal, or charge range",
+        };
+      }
+
+      // SKU and Slug Regeneration
+      const generateSkuCode = generateSku(
+        product.jewelryType.name,
+        metalVariant.purityLabel,
+        gemstoneVariant?.clarity
+      );
+
+      const variantSlug = generateSlug(
+        product.name,
+        metalVariant.purityLabel,
+        gemstoneVariant?.clarity || "",
+        Date.now().toString()
+      );
+
+      // Price Calculations
+      const metalCost =
+        (metalWeightInGram || 0) * (metalVariant.metalPriceInGram || 0);
+      const gemstoneCost =
+        (gemstoneWeightInCarat || 0) * (gemstoneVariant?.gemstonePrice || 0);
+      const base = metalCost + gemstoneCost;
+
+      const makingCharge = calculateCharge(base, {
+        type: chargeRange.chargeType,
+        chargeValue: chargeRange.chargeValue,
+        discountType: chargeRange.discountType,
+        discountValue: chargeRange.discountValue,
+      });
+
+      let final = base + makingCharge;
+      const gstAmount = (final * gst) / 100;
+      const finalWithGst = final + gstAmount;
+
+      const updated = await prisma.productVariant.update({
+        where: { id },
+        data: {
+          productVariantSlug: variantSlug,
+          productVariantTitle: `${product.name} - ${metalVariant.purityLabel}${
+            gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
+          }`,
+          metalVariantId,
+          gemstoneVariantId,
+          globalMakingChargesId,
+          makingChargeWeightRangeId,
+          metalWeightInGram,
+          gemstoneWeightInCarat,
+          productSizeId,
+          productId,
+          globalDiscountId,
+          karigarId,
+          sellingPrice: Math.round(base + makingCharge),
+          finalPrice: Math.round(finalWithGst),
+          gst,
+          stock,
+          sku: generateSkuCode,
+          isFeatured,
+          isNewArrival,
+          newArrivalUntil,
+          returnPolicyText,
+        },
+      });
+
+      return {
+        success: true,
+        status: 200,
+        message: "Product variant updated successfully",
+        data: updated,
+      };
+    } catch (error) {
+      console.log(error);
+      throw error;
     }
+  },
 
-    finalPrice = Math.round(finalPrice);
-
-    const productVariant = await prisma.productVariant.update({
-      where: { id },
-      data: {
-        productVariantSlug: slug,
-        metalVariantId,
-        gemstoneVariantId,
-        globalMakingChargesId,
-        metalWeightInGram,
-        gemstoneWeightInCarat,
-        productSizeId,
-        productId,
-        occasionId,
-        sellingPrice,
-        finalPrice,
-        couponId: couponId ?? null,
-        stock,
+  async getProductVariant() {
+    const result = await prisma.productVariant.findMany({
+      include: {
+        gemstoneVariant: true,
+        metalVariant: true,
+        MakingChargeWeightRange: true,
       },
     });
 
-    // console.log("Updated productVariant", productVariant);
-    console.log("coupon", coupon);
-    console.log("sellingPrice", sellingPrice);
-    console.log("finalPrice", finalPrice);
-    console.log("makingCharge", makingCharge);
+    if (!result) {
+      throw {
+        message: "ProductVariant not found",
+      };
+    }
+    return result;
+  },
 
-    return {
-      success: true,
-      status: 200,
-      message: "Product variant updated successfully",
-      data: {
-        ...productVariant,
-        sellingPrice,
-        finalPrice,
-        makingCharge,
-        stock,
-      },
-    };
+  async getProductVariantById(id) {
+    try {
+      if (!id) {
+        throw {
+          message: "ProductVariant id not exist",
+          statusCode: 400,
+        };
+      }
+
+      const productVariant = await prisma.productVariant.findFirst({
+        where: { id },
+        include: {
+          gemstoneVariant: true,
+          metalVariant: true,
+          MakingChargeWeightRange: true,
+        },
+      });
+
+      if (!productVariant) {
+        throw {
+          message: "ProductVariant not found",
+          statusCode: 404,
+        };
+      }
+
+      return productVariant;
+    } catch (error) {
+      throw error;
+    }
   },
 
   async deleteProductVariant(id) {
-    if (!id) {
-      throw { message: "ProductVariant id not exist" };
-    }
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "ProductVariant ID is required",
+        };
+      }
 
-    const existing = await prisma.productVariant.findFirst({
-      where: { id },
-    });
+      const existing = await prisma.productVariant.findFirst({
+        where: { id },
+      });
 
-    if (!existing) {
-      throw { message: "ProductVariant not found" };
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "ProductVariant not found",
+        };
+      }
+
+      const result = await prisma.productVariant.delete({
+        where: { id },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant deleted successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
     }
-    const result = await prisma.productVariant.delete({
-      where: { id },
-    });
-    return result;
   },
 };
 export default productVariantService;

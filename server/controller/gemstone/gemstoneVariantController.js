@@ -5,7 +5,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const gemstoneVariantController = {
   async getMetalVariant(request, response) {
     try {
-      const result = await gemstoneVariantService.getGemstoneVariant();
+      const result = await gemstoneVariantService.getGemstoneVariant(
+        request.query
+      );
       return successResponse(
         response,
         200,

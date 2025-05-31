@@ -29,6 +29,7 @@ import couponRouter from "./coupon/couponRoutes.js";
 import cartRouter from "./cart/cartRoutes.js";
 import cartItemRouter from "./cart/cartItemRoutes.js";
 import globalDiscountRouter from "./global-discount/globalDiscountRoutes.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -60,7 +61,11 @@ router.use("/metal-color-variant", metalColorVariantRouter);
 router.use("/gemstone-color", gemstoneColorRouter);
 
 //gemstoneColorVariant api
-router.use("/gemstone-color-variant", gemstoneColorVariantRouter);
+router.use(
+  "/gemstone-color-variant",
+
+  gemstoneColorVariantRouter
+);
 
 //jewelrytype api
 router.use("/jewelry-type", jewelryTypeRouter);
@@ -85,7 +90,11 @@ router.use("/product-variant", productVariantRouter);
 
 //global making charge api
 router.use("/global-making-charge", globalMakingChargesRouter);
-router.use("/global-making-weight-range", globalMakingWeightRange);
+router.use(
+  "/global-making-weight-range",
+
+  globalMakingWeightRange
+);
 
 //coupon & discount api
 router.use("/coupon", couponRouter);

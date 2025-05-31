@@ -4,7 +4,7 @@ Metal: 22K, 10g @ ₹5000/g = ₹50,000
 Gemstone: Sapphire, 5ct @ ₹3000/ct = ₹15,000
 Base Cost: ₹65,000
 
-Making Charge Type: 10% of Base = ₹6,500
+Making Charge Type: 10% of Base = ₹6,500 // Percent 2- Fixed
 Discount on Making: 5% = ₹325
 Net Making Charge = ₹6,175
 

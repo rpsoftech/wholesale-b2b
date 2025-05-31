@@ -1,23 +1,26 @@
-import prisma from "../config/prismaClient";
+import prisma from "../config/prismaClient.js";
 
 export async function authMiddleware(request, response, next) {
+  const userId = request.session?.user?.id;
+  const role = request.session?.user?.role;
+  console.log("user=>", request.session?.user);
   try {
-    if (!request.session || !request.session.userId) {
+    if (!request.session || !userId) {
       //check if the session exists and contains userId
       return response.status(401).json({ message: "User not authenticated" });
     }
 
-    //verify the usesr exist in the database
+    //verify the user exists in the database and has valid role
+    if (role !== "ADMIN" && role !== "CUSTOMER") {
+      return response.status(403).json({ message: "Invalid user role" });
+    }
 
     const user =
       (await prisma.customer.findUnique({
-        where: { id: request.session.userId },
-      })) ||
-      (await prisma.retailer.findUnique({
-        where: { id: request.session.userId },
+        where: { id: userId },
       })) ||
       (await prisma.admin.findUnique({
-        where: { id: request.session.userId },
+        where: { id: userId },
       }));
 
     if (!user) {
@@ -35,9 +38,11 @@ export async function authMiddleware(request, response, next) {
   }
 }
 
-export function authorizeRole(role) {
+export async function authorizeRole(roles) {
   return (req, res, next) => {
-    if (!req.user || req.user.role !== role) {
+    const userRole = req.session?.user?.role;
+    if (!userRole || !roles.includes(userRole)) {
+      console.log("Role check failed. User role:", userRole);
       return res.status(403).json({ message: "Unauthorized" });
     }
     next();

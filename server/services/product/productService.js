@@ -6,6 +6,7 @@ import {
 } from "../../utils/autogenerateSlug.js";
 import { generateSku } from "../../utils/generateSKU.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { paginate } from "../../utils/pagination.js";
 
 const productService = {
   // async createProduct({
@@ -336,121 +337,65 @@ const productService = {
       };
     }
   },
-  async getProduct() {
-    const products = await prisma.product.findMany({
-      include: {
-        jewelryType: true,
-        collection: true,
-        productStyle: true,
-        productVariant: {
+  async getProduct(query) {
+    try {
+      const { page, limit, skip } = paginate(query);
+      const { search } = query;
+      let whereFilter = {};
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ clarity: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const [products, totalCount] = await Promise.all([
+        prisma.product.findMany({
+          where: whereFilter,
+          skip,
+          take: limit,
           include: {
-            metalVariant: {
+            jewelryType: true,
+            collection: true,
+            productStyle: true,
+            productVariant: {
               include: {
-                MetalColorVariant: {
+                metalVariant: {
                   include: {
-                    metalColor: true,
+                    MetalColorVariant: { include: { metalColor: true } },
+                    metalType: true,
                   },
                 },
-                metalType: true,
-              },
-            },
-            gemstoneVariant: {
-              include: {
-                GemstoneColorVariant: {
+                gemstoneVariant: {
                   include: {
-                    gemstoneColor: true,
+                    GemstoneColorVariant: { include: { gemstoneColor: true } },
+                    gemstoneType: true,
                   },
                 },
-                gemstoneType: true,
+                MakingChargeWeightRange: true,
+                productVariantImage: true,
+                productSize: true,
               },
             },
-            MakingChargeWeightRange: true,
-            productVariantImage: true,
-            productSize: true,
           },
-        },
-      },
-    });
+          orderBy: {
+            createdAt: "desc",
+          },
+        }),
+        prisma.product.count({
+          where: whereFilter,
+        }),
+      ]);
 
-    if (!products) {
-      throw {
-        message: "Products not found",
-      };
+      if (!products) {
+        throw {
+          message: "Products not found",
+        };
+      }
+      return { products, pagination: { page, limit, skip, totalCount } };
+    } catch (error) {
+      throw error;
     }
-
-    // Recalculate sellingPrice and finalPrice dynamically for each productVariant
-
-    // const updatedProducts = await Promise.all(
-    //   products.map(async (product) => {
-    //     const updatedVariants = await Promise.all(
-    //       product.productVariant.map(async (variant) => {
-    //         const {
-    //           metalVariant,
-    //           gemstoneVariant,
-    //           metalWeightInGram,
-    //           gemstoneWeightInCarat,
-    //           coupon,
-    //         } = variant;
-
-    //         const metalCost =
-    //           (metalWeightInGram || 0) * (metalVariant?.metalPriceInGram || 0);
-    //         const gemstoneCost =
-    //           (gemstoneWeightInCarat || 0) *
-    //           (gemstoneVariant?.gemstonePrice || 0);
-
-    //         const baseAmount = metalCost + gemstoneCost;
-
-    //         const globalMakingCharge =
-    //           await prisma.globalMakingCharge.findUnique({
-    //             where: { id: variant.globalMakingChargesId },
-    //           });
-
-    //         // Dynamically calculate makingCharge
-    //         const makingCharge = calculateCharge(
-    //           baseAmount,
-    //           globalMakingCharge,
-    //           metalWeightInGram,
-    //           gemstoneWeightInCarat
-    //         );
-
-    //         const sellingPrice = baseAmount + makingCharge;
-
-    //         //calculationg final price
-    //         let finalPrice = sellingPrice;
-
-    //         const isCouponValid =
-    //           coupon?.isActive &&
-    //           (!coupon.validTo || new Date(coupon.validTo) > new Date());
-
-    //         if (coupon && isCouponValid) {
-    //           if (coupon.discountType === "PERCENTAGE") {
-    //             finalPrice =
-    //               sellingPrice - (sellingPrice * coupon.discountValue) / 100;
-    //           } else if (coupon.discountType === "FIXED") {
-    //             finalPrice = sellingPrice - coupon.discountValue;
-    //           }
-
-    //           // Prevent negative pricing
-    //           if (finalPrice < 0) finalPrice = 0;
-    //         }
-    //         finalPrice = Math.round(finalPrice);
-
-    //         return {
-    //           ...variant,
-    //           sellingPrice,
-    //           finalPrice,
-    //         };
-    //       })
-    //     );
-
-    //     return {
-    //       ...product,
-    //       productVariant: updatedVariants,
-    //     };
-    //   })
-    // );
-
-    return products;
   },
 
   async getProductById(id) {

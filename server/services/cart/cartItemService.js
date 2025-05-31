@@ -1,115 +1,110 @@
 import prisma from "../../config/prismaClient.js";
+const MAX_QUANTITY = 10;
 const cartItemService = {
-  // This function adds an item to the cart
-  async addItemInCart(cartId, productVariantId, quantity) {
-    if (!cartId || !productVariantId || quantity === undefined) {
-      throw new Error("Missing fields are required");
-    }
-
-    console.log("cartId", cartId);
-    console.log("productVariantId", productVariantId);
-    console.log("quantity", quantity);
-
-    const productVariant = await prisma.productVariant.findUnique({
-      where: { id: productVariantId },
-      select: { finalPrice: true },
-    });
-
-    if (!productVariant || productVariant.stock < quantity) {
-      throw new Error(`Product variant is out of stock`);
-    }
-
-    if (productVariant.finalPrice === null) {
-      throw new Error(`Product variant ${productVariantId} has no price set`);
-    }
-
-    const existingCartItem = await prisma.cartItem.findFirst({
+  async addItem(cartId, productVariantId, quantity, finalPrice, stock) {
+    const existing = await prisma.cartItem.findUnique({
       where: {
-        cartId,
-        productVariantId,
+        cartId_productVariantId: {
+          cartId,
+          productVariantId,
+        },
       },
     });
 
-    // If item already exists in cart, update it
-    if (existingCartItem) {
-      const newQuantity = existingCartItem.quantity + quantity;
-      if (newQuantity < 1) {
-        await prisma.cartItem.delete({
-          where: { id: existingCartItem.id },
-        });
-        return { message: "Item removed from cart" };
-      }
+    const newQuantity = existing ? existing.quantity + quantity : quantity;
 
-      const updatedCartItem = await prisma.cartItem.update({
-        where: { id: existingCartItem.id },
-        data: {
-          quantity: newQuantity,
-          priceAtAddition: productVariant.finalPrice * newQuantity,
-        },
-      });
-      return updatedCartItem;
+    if (newQuantity > MAX_QUANTITY)
+      throw {
+        statusCode: 400,
+        message: `Cannot exceed ${MAX_QUANTITY} units per item.`,
+      };
+
+    if (stock < newQuantity)
+      throw {
+        statusCode: 400,
+        message: `Only ${stock} units available in stock.`,
+      };
+
+    if (newQuantity <= 0 && existing) {
+      await prisma.cartItem.delete({ where: { id: existing.id } });
+      return { message: "Item removed from cart" };
     }
 
-    // Create new cart item
-    const cartItem = await prisma.cartItem.create({
+    if (existing) {
+      return await prisma.cartItem.update({
+        where: { id: existing.id },
+        data: {
+          quantity: newQuantity,
+          priceAtAddition: finalPrice * newQuantity,
+        },
+      });
+    }
+
+    return await prisma.cartItem.create({
       data: {
         cartId,
         productVariantId,
         quantity,
-        priceAtAddition: productVariant.finalPrice * quantity,
+        priceAtAddition: finalPrice * quantity,
+        cartItemSlug: `item-${Date.now()}`,
       },
     });
-    return cartItem;
   },
+
   // This function checks if a cart exists for the user, and creates one if not
-  async createCart(customerId = null, retailerId = null, sessionId = null) {
-    if (!customerId && !retailerId && !sessionId) {
-      throw new Error(
-        "Either customerId or retailerId or sessionId is required"
-      );
-    }
-
-    // If cart exists for customer or retailer, return it
-    if (customerId) {
-      const existingCart = await prisma.cart.findUnique({
-        where: { customerId },
-      });
-      if (existingCart) {
-        return existingCart;
+  async createCart(customerId = null, sessionId = null) {
+    try {
+      if (!customerId && !sessionId) {
+        throw new Error(
+          "Either customerId or retailerId or sessionId is required"
+        );
       }
 
-      // If no cart exists, create a new one for the customer
-      return await prisma.cart.create({
-        data: { customerId },
-      });
-    }
+      // If cart exists for customer or retailer, return it
+      if (customerId) {
+        const existingCart = await prisma.cart.findUnique({
+          where: { customerId },
+        });
+        if (existingCart) {
+          return existingCart;
+        }
 
-    if (retailerId) {
-      const existingCart = await prisma.cart.findUnique({
-        where: { retailerId },
-      });
-      if (existingCart) {
-        return existingCart;
+        // If no cart exists, create a new one for the customer
+        return await prisma.cart.create({
+          data: { customerId },
+        });
       }
 
-      // If no cart exists, create a new one for the retailer
-      return await prisma.cart.create({
-        data: { retailerId },
-      });
-    }
+      // if (retailerId) {
+      //   const existingCart = await prisma.cart.findUnique({
+      //     where: { retailerId },
+      //   });
+      //   if (existingCart) {
+      //     return existingCart;
+      //   }
 
-    // If sessionId exists, create a cart for guest user
-    if (sessionId) {
-      const existingCart = await prisma.cart.findUnique({
-        where: { sessionId },
-      });
-      if (existingCart) {
-        return existingCart;
+      //   // If no cart exists, create a new one for the retailer
+      //   return await prisma.cart.create({
+      //     data: { retailerId },
+      //   });
+      // }
+
+      // If sessionId exists, create a cart for guest user
+      if (sessionId) {
+        const existingCart = await prisma.cart.findUnique({
+          where: { sessionId },
+        });
+        if (existingCart) {
+          return existingCart;
+        }
+
+        return await prisma.cart.create({
+          data: { sessionId },
+        });
       }
-
-      return await prisma.cart.create({
-        data: { sessionId },
-      });
+    } catch (error) {
+      console.log(error);
+      throw error;
     }
   },
 
