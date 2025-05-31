@@ -4,7 +4,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const metalVariantController = {
   async getMetalVariant(request, response) {
     try {
-      const result = await metalVariantService.getMetalVariant();
+      const result = await metalVariantService.getMetalVariant(request.query);
       response.status(200).json({
         success: true,
         message: "All metal Variant fetched successfully",
@@ -12,12 +12,12 @@ const metalVariantController = {
       });
     } catch (error) {
       console.error(`Error in getting metalVariant: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
@@ -94,9 +94,7 @@ const metalVariantController = {
       });
     } catch (error) {
       console.error(`Error in Updating metalVariant: ${error}`);
-   return response
-      .status(error.statusCode || 500)
-      .json({
+      return response.status(error.statusCode || 500).json({
         statusCode: error.statusCode || 500,
         message: error.message || "Internal Server Error",
         success: false,

@@ -1,13 +1,37 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const collectionService = {
-  async getCollection() {
-    const collection = await prisma.collection.findMany();
-    if (!collection) {
-      throw { message: "Collection Not found" };
+  async getCollection(query) {
+    try {
+      const { page, limit, skip } = paginate(query);
+      const { search } = query;
+      let whereFilter = {};
+
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ name: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const [collection, totalCount] = await Promise.all([
+        prisma.collection.findMany({
+          where: whereFilter,
+          skip,
+          take: limit,
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.collection.count({ where: whereFilter }),
+      ]);
+      if (!collection) {
+        throw { message: "Collection Not found" };
+      }
+      return { collection, pagination: { page, limit, totalCount } };
+    } catch (error) {
+      throw error;
     }
-    return collection;
   },
 
   async getCollectionById(id) {

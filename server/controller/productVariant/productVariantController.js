@@ -5,7 +5,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const productVariantController = {
   async getProductVariant(request, response) {
     try {
-      const result = await productVariantService.getProductVariant();
+      const result = await productVariantService.getProductVariant(
+        request.query
+      );
       return response.status(200).json({
         success: true,
         message: "ProductVariant fetched successfully",

@@ -1,14 +1,42 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
+import { paginate } from "../../utils/pagination.js";
 
 const metalVariantService = {
-  async getMetalVariant() {
-    const metalVariant = await prisma.metalVariant.findMany();
-    if (!metalVariant) {
-      throw { statusCode: 404, message: "Metal Variant not found" };
+  async getMetalVariant(query) {
+    try {
+      const { page, limit, skip } = paginate(query);
+      const { search } = query;
+      let whereFilter = {};
+
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ purityLabel: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const [metalVariant, totalCount] = await Promise.all([
+        prisma.metalVariant.findMany({
+          where: whereFilter,
+          skip,
+          take: limit,
+          orderBy: {
+            createdAt: "desc",
+          },
+        }),
+        prisma.metalVariant.count({
+          where: whereFilter,
+        }),
+      ]);
+      if (!metalVariant) {
+        throw { statusCode: 404, message: "Metal Variant not found" };
+      }
+      return { metalVariant, pagination: { page, limit, totalCount } };
+    } catch (error) {
+      throw error;
     }
-    return metalVariant;
   },
 
   async getMetalVariantById(id) {

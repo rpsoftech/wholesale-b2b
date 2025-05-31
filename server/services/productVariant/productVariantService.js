@@ -2,6 +2,7 @@ import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import calculateCharge from "../../utils/calculatingMakingPrice.js";
 import { generateSku } from "../../utils/generateSKU.js";
+import { paginate } from "../../utils/pagination.js";
 
 const productVariantService = {
   // async createProductVariant({
@@ -397,21 +398,49 @@ const productVariantService = {
     }
   },
 
-  async getProductVariant() {
-    const result = await prisma.productVariant.findMany({
-      include: {
-        gemstoneVariant: true,
-        metalVariant: true,
-        MakingChargeWeightRange: true,
-      },
-    });
+  async getProductVariant(query) {
+    try {
+      let productVariant = null,
+        totalCount = 0;
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+      console.log(page, limit, skip, totalPages, currentPage);
+      const { search } = query;
+      let whereFilter = {};
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ productTitle: { contains: search, mode: "insensitive" } }],
+        };
+      }
+      [productVariant, totalCount] = await Promise.all([
+        prisma.productVariant.findMany({
+          skip,
+          take: limit,
+          include: {
+            gemstoneVariant: true,
+            metalVariant: true,
+            MakingChargeWeightRange: true,
+          },
+        }),
+        prisma.productVariant.count({ where: whereFilter }),
+      ]);
 
-    if (!result) {
-      throw {
-        message: "ProductVariant not found",
+      if (!productVariant) {
+        throw {
+          message: "ProductVariant not found",
+        };
+      }
+      return {
+        productVariant,
+        pagination: { page, limit, totalCount, currentPage },
       };
+    } catch (error) {
+      console.log(error);
+      throw error;
     }
-    return result;
   },
 
   async getProductVariantById(id) {

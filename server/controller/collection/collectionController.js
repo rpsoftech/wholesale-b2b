@@ -5,7 +5,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const collectionController = {
   async getCollection(request, response) {
     try {
-      const result = await collectionService.getCollection();
+      const result = await collectionService.getCollection(request.query);
       return successResponse(
         response,
         200,
