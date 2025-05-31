@@ -119,6 +119,17 @@
   }
 }
 
+body {
+  margin: 0;
+  padding: 0; 
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+
+
 .brown {
   background-color: #ce967e;
 }
@@ -539,8 +550,6 @@
 .addButton:hover {
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
-
-
 
 .dataloader {
   width: fit-content;

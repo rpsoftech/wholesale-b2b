@@ -48,6 +48,9 @@ import DraftProducts from "./Pages/Admin/Product/DraftProducts";
 import OutOfStock from "./Pages/Admin/Product/OutOfStock";
 import AdminLogin from "./Pages/Admin/AdminLogin/AdminLogin";
 import Orders from "./Pages/Admin/Orders/Orders";
+import CustomOrder from "./Pages/Admin/CustomOrder/CustomOrder";
+import UserManagement from "./Pages/Admin/UserManagement/UserManagement";
+import Coupon from "./Pages/Admin/Coupon/Coupon";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -175,6 +178,18 @@ function App() {
                  <Route
                   path="orders"
                   element={<Orders />}
+                />
+                 <Route
+                  path="custom-orders"
+                  element={<CustomOrder />}
+                />
+                <Route
+                  path="user-management"
+                  element={<UserManagement />}
+                />
+                 <Route
+                  path="coupon"
+                  element={<Coupon />}
                 />
               </Route>
 

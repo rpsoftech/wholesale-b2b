@@ -79,13 +79,16 @@ const menuItems = [
         label: "Low & Out of Stock",
         link: "/admin/product/low-and-out-of-stock-products",
       },
-            
     ],
   },
   { icon: <FiPackage />, label: "Orders", link: "/admin/orders" },
-  { icon: <FiGift />, label: "Custom", link: "/admin/custom" },
-  { icon: <FiUsers />, label: "User Management", link: "/admin/users" },
-  { icon: <FiTag />, label: "Coupons", link: "/admin/coupons" },
+  { icon: <FiGift />, label: "Custom", link: "/admin/custom-orders" },
+  {
+    icon: <FiUsers />,
+    label: "User Management",
+    link: "/admin/user-management",
+  },
+  { icon: <FiTag />, label: "Coupons", link: "/admin/coupon" },
   { icon: <FiGift />, label: "Promotions", link: "/admin/promotions" },
   {
     icon: <FiMessageCircle />,
@@ -165,7 +168,7 @@ const Sidebar = () => {
                       {item.icon}
                       <span className="truncate">{item.label}</span>
                     </div>
-                    <span className="text-xl">
+                    <span className="text-xl transition-transform duration-500 ease-in-out">
                       {openDropdown === index ? (
                         <FiChevronUp />
                       ) : (
@@ -174,7 +177,11 @@ const Sidebar = () => {
                     </span>
                   </button>
 
-                  {openDropdown === index && (
+                  <div
+                    className={`overflow-hidden transition-all duration-500 ease-in-out ${
+                      openDropdown === index ? "max-h-96" : "max-h-0"
+                    }`}
+                  >
                     <ul className="ml-4 mt-1 space-y-1">
                       {item.subItems.map((subItem, subIndex) => (
                         <li key={subIndex}>
@@ -186,7 +193,7 @@ const Sidebar = () => {
                                 : "text-gray-600 hover:bg-gray-100"
                             }`}
                           >
-                            <div className="flex items-center space-x-2 ">
+                            <div className="flex items-center space-x-2">
                               {subItem.icon}
                               <span className="truncate">{subItem.label}</span>
                             </div>
@@ -194,7 +201,7 @@ const Sidebar = () => {
                         </li>
                       ))}
                     </ul>
-                  )}
+                  </div>
                 </>
               ) : (
                 <Link

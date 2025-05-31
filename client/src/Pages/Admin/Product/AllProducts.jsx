@@ -204,7 +204,7 @@ const AllProducts = () => {
                 Bulk Upload
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
                 <DialogTitle>Bulk Upload Products</DialogTitle>
                 <DialogDescription>
