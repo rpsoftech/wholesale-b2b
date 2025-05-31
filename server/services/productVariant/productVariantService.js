@@ -400,13 +400,6 @@ const productVariantService = {
 
   async getProductVariant(query) {
     try {
-      let productVariant = null,
-        totalCount = 0;
-      const { page, limit, skip, totalPages, currentPage } = paginate(
-        query,
-        totalCount
-      );
-      console.log(page, limit, skip, totalPages, currentPage);
       const { search } = query;
       let whereFilter = {};
       if (search !== null && search !== undefined && search !== "") {
@@ -415,18 +408,31 @@ const productVariantService = {
           OR: [{ productTitle: { contains: search, mode: "insensitive" } }],
         };
       }
-      [productVariant, totalCount] = await Promise.all([
-        prisma.productVariant.findMany({
-          skip,
-          take: limit,
-          include: {
-            gemstoneVariant: true,
-            metalVariant: true,
-            MakingChargeWeightRange: true,
-          },
-        }),
-        prisma.productVariant.count({ where: whereFilter }),
-      ]);
+
+      const totalCount = await prisma.productVariant.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+      console.log(page, limit, skip, totalPages, currentPage);
+
+      const productVariant = await prisma.productVariant.findMany({
+        skip,
+        take: limit,
+        include: {
+          gemstoneVariant: true,
+          metalVariant: true,
+          MakingChargeWeightRange: true,
+          Karigar: true,
+          products: true,
+          GlobalDiscount: true,
+          productVariantImage: true,
+          productSize: true,
+        },
+      });
 
       if (!productVariant) {
         throw {
@@ -435,7 +441,7 @@ const productVariantService = {
       }
       return {
         productVariant,
-        pagination: { page, limit, totalCount, currentPage },
+        pagination: { page, limit, skip, totalPages, currentPage },
       };
     } catch (error) {
       console.log(error);
