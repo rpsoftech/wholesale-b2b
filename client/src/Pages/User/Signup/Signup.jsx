@@ -243,13 +243,13 @@ export default function Signup() {
                     />
                     <button
                       type="button"
-                      className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 focus:outline-none"
+                      className="absolute right-3 top-2 text-gray-400 hover:text-gray-600 focus:outline-none"
                       onClick={togglePasswordVisibility}
                     >
                       {showPassword ? (
-                        <FaEyeSlash  className="h-5 w-5" />
+                        <FaEyeSlash  className="size-4 md:size-5" />
                       ) : (
-                        <FaEye  className="h-5 w-5" />
+                        <FaEye  className="size-4 md:size-5" />
                       )}
                     </button>
                   </div>
@@ -277,13 +277,13 @@ export default function Signup() {
                     />
                     <button
                       type="button"
-                      className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 focus:outline-none"
+                      className="absolute right-3 top-2 text-gray-400 hover:text-gray-600 focus:outline-none"
                       onClick={toggleConfirmPasswordVisibility}
                     >
                       {showConfirmPassword ? (
-                        <FaEyeSlash  className="h-5 w-5" />
+                        <FaEyeSlash  className="size-4 md:size-5" />
                       ) : (
-                        <FaEye  className="h-5 w-5" />
+                        <FaEye  className="size-4 md:size-5" />
                       )}
                     </button>
                   </div>

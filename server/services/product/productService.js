@@ -915,6 +915,7 @@ const productService = {
     console.log("newVariant", newVariant);
     return newVariant;
   },
+  
   async bulkCreateProductAndProductVariant(products) {
     try {
       return await prisma.$transaction(async (prisma) => {
