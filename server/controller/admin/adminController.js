@@ -43,7 +43,7 @@ const adminController = {
 
   async checkSession(req, res) {
     try {
-      const adminId = req.session?.user?.id;
+      const adminId = req.session?.admin?.id;
       const session = await adminService.checkAdminSession(adminId);
 
       return res.status(200).json({
