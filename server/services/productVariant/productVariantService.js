@@ -420,8 +420,9 @@ const productVariantService = {
       console.log(page, limit, skip, totalPages, currentPage);
 
       const productVariant = await prisma.productVariant.findMany({
+        where: whereFilter,
         skip,
-        take: limit,
+        take: limit, 
         include: {
           gemstoneVariant: true,
           metalVariant: true,
@@ -464,6 +465,11 @@ const productVariantService = {
           gemstoneVariant: true,
           metalVariant: true,
           MakingChargeWeightRange: true,
+          GlobalDiscount: true,
+          Karigar: true,
+          products: true,
+          productVariantImage: true,
+          productSize: true,
         },
       });
 

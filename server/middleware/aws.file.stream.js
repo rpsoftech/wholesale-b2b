@@ -19,7 +19,7 @@ export const uploadFilesToS3 = async (files) => {
       client: s3,
       params: {
         Bucket: process.env.AWS_BUCKET_NAME,
-        Key: `wirewings-crm/${file.originalname}`,
+        Key: `jupi-files/${file.originalname}`,
         Body: pass,
         ContentType: file.mimetype,
         ContentDisposition: "inline",
