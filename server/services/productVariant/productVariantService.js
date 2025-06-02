@@ -422,7 +422,7 @@ const productVariantService = {
       const productVariant = await prisma.productVariant.findMany({
         where: whereFilter,
         skip,
-        take: limit, 
+        take: limit,
         include: {
           gemstoneVariant: true,
           metalVariant: true,

@@ -93,7 +93,7 @@ const menuItems = [
   {
     icon: <FiMessageCircle />,
     label: "Reviews & Ratings",
-    link: "/admin/reviews",
+    link: "/admin/reviews-and-ratings",
   },
   { icon: <FiSettings />, label: "Support", link: "/admin/support" },
   { icon: <FiSettings />, label: "CMS", link: "/admin/cms" },

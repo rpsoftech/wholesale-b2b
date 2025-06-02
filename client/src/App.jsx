@@ -51,6 +51,8 @@ import Orders from "./Pages/Admin/Orders/Orders";
 import CustomOrder from "./Pages/Admin/CustomOrder/CustomOrder";
 import UserManagement from "./Pages/Admin/UserManagement/UserManagement";
 import Coupon from "./Pages/Admin/Coupon/Coupon";
+import Promotion from "./Pages/Admin/Promotion/Promotion";
+import Reviews from "./Pages/Admin/Reviews/Reviews";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -191,6 +193,11 @@ function App() {
                   path="coupon"
                   element={<Coupon />}
                 />
+                <Route
+                  path="promotions"
+                  element={<Promotion />}
+                />
+                <Route path="reviews-and-ratings" element={<Reviews />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

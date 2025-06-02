@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -8,19 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { Switch } from "../../../components/ui/switch";
 import {
   bulkUploadProductsFromExcel,
-  getProduct,
+  deleteProductVariant,
+  getProductVariant,
+  getProductVariantById,
 } from "../../../api/Admin/ProductApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
@@ -36,29 +30,18 @@ import {
 import { BsFillCloudArrowUpFill } from "react-icons/bs";
 import { toast } from "sonner";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
-
-const sampleData = Array.from({ length: 10 }, (_, i) => ({
-  products: "AFC Jewel",
-  image: "/home/Related.png",
-  description: "Lab Jewel...",
-  variants: "White",
-  stock: "12",
-  category: "Round Cut",
-  collection: "Cut Collection",
-  rating: "4.5 Star",
-  price: "₹35000",
-  // orders: "2",
-  // discount: "5-10%",
-  status: "true",
-  featured: "true",
-  sale: "true",
-}));
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
+import useFiltration from "../../../Hooks/useFilteration";
+import ProductDetailsDialog from "./ProductDetailsDialog";
 
 const AllProducts = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
@@ -66,6 +49,17 @@ const AllProducts = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef();
+
+  const [pagination, setPagination] = useState({});
+  // State for product details dialog
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
+  const totalCount = pagination.totalCount;
+  const page = pagination.page;
 
   const handleFileClick = () => {
     fileInputRef.current.click();
@@ -117,11 +111,18 @@ const AllProducts = () => {
     }
   };
 
-  const fetchProductData = async () => {
+  const fetchProductData = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await getProduct();
-      setProduct(response.data.data);
+      const response = await getProductVariant({
+        page,
+        search: debouncedSearch,
+      });
+      setProduct(response.data.data.productVariant);
+
+      console.log("response", response.data.data.productVariant);
+
+      setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch products");
@@ -131,65 +132,61 @@ const AllProducts = () => {
   };
 
   useEffect(() => {
-    fetchProductData();
-  }, []);
+    fetchProductData(filters.page);
+  }, [debouncedSearch, filters.page]);
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setProductToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (productToDelete) {
+      await handleDeleteProductVariant(productToDelete);
+      setDeleteConfirmOpen(false);
+      setProductToDelete(null);
+    }
+  };
+
+  const handleDeleteProductVariant = async (id) => {
+    try {
+      const response = await deleteProductVariant(id);
+      if (response.data.success) {
+        toast.success("Product variant deleted successfully");
+        fetchProductData(currentPage);
+      } else {
+        toast.error(
+          response.data.message || "Failed to delete product variant"
+        );
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to delete product variant"
+      );
+    }
+  };
+
+  const handleProductClick = async (productId) => {
+    setDetailsLoading(true);
+    try {
+      const response = await getProductVariantById(productId);
+      setSelectedProduct(response.data.data);
+      setDetailsDialogOpen(true);
+    } catch (error) {
+      toast.error("Failed to fetch product details");
+      console.error("Error fetching product details:", error);
+    } finally {
+      setDetailsLoading(false);
+    }
   };
 
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
-    }
-
-    return pages;
+    handlePaginationChange(page);
+    fetchProductData(page);
   };
 
   return (
@@ -198,80 +195,107 @@ const AllProducts = () => {
         <h2 className="text-2xl font-semibold mb-4">Products</h2>
         <div className="flex flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="edit" className="rounded-full px-8" onClick={() => setIsDialogOpen(true)}>
-                Bulk Upload
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px]">
-              <DialogHeader>
-                <DialogTitle>Bulk Upload Products</DialogTitle>
-                <DialogDescription>
-                  Upload an Excel file with product data. Ensure the format
-                  matches the required structure.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="flex flex-col items-start p-6">
-                <div
-                  onClick={handleFileClick}
-                  className={`mx-auto border-4 border-dashed rounded-xl flex flex-col items-center justify-center w-full max-w-md h-64 cursor-pointer transition ${
-                    selectedFile
-                      ? "border-green-500 bg-green-50"
-                      : "border-black bg-lightBlue hover:bg-gray-50"
-                  }`}
+          <div className="flex items-center gap-2">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="edit"
+                  className="rounded-full px-8"
+                  onClick={() => setIsDialogOpen(true)}
                 >
-                  {selectedFile ? (
-                    <div className="text-center p-4">
-                      <p className="text-lg font-medium text-black">
-                        {selectedFile.name}
-                      </p>
-                      <p className="text-sm text-gray-500 mt-2">
-                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <BsFillCloudArrowUpFill className="h-16 w-16 text-gray-700" />
-                      <p className="mt-4 text-lg font-medium text-black">
-                        Browse Files to upload
-                      </p>
-                      <p className="text-sm text-gray-500 mt-2">
-                        Supports .xls, .xlsx, .csv
-                      </p>
-                    </>
-                  )}
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    className="hidden"
-                    onChange={handleFileChange}
-                    accept=".xls,.xlsx,.csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                  />
+                  Bulk Upload
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Bulk Upload Products</DialogTitle>
+                  <DialogDescription>
+                    Upload an Excel file with product data. Ensure the format
+                    matches the required structure.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-col items-start p-6">
+                  <div
+                    onClick={handleFileClick}
+                    className={`mx-auto border-4 border-dashed rounded-xl flex flex-col items-center justify-center w-full max-w-md h-64 cursor-pointer transition ${
+                      selectedFile
+                        ? "border-green-500 bg-green-50"
+                        : "border-black bg-lightBlue hover:bg-gray-50"
+                    }`}
+                  >
+                    {selectedFile ? (
+                      <div className="text-center p-4">
+                        <p className="text-lg font-medium text-black">
+                          {selectedFile.name}
+                        </p>
+                        <p className="text-sm text-gray-500 mt-2">
+                          {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <BsFillCloudArrowUpFill className="h-16 w-16 text-gray-700" />
+                        <p className="mt-4 text-lg font-medium text-black">
+                          Browse Files to upload
+                        </p>
+                        <p className="text-sm text-gray-500 mt-2">
+                          Supports .xls, .xlsx, .csv
+                        </p>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      className="hidden"
+                      onChange={handleFileChange}
+                      accept=".xls,.xlsx,.csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    />
+                  </div>
                 </div>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedFile(null);
+                      document.getElementById("closeDialog").click();
+                    }}
+                    id="closeDialog"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleBulkUpload}
+                    disabled={!selectedFile || isUploading}
+                  >
+                    {isUploading ? <ButtonLoading /> : "Upload Products"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            <div className="relative flex items-center w-full max-w-md mx-auto">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
               </div>
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    document.getElementById("closeDialog").click();
-                  }}
-                  id="closeDialog"
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search..."
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
                 >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  onClick={handleBulkUpload}
-                  disabled={!selectedFile || isUploading}
-                >
-                  {isUploading ? <ButtonLoading /> : "Upload Products"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -286,12 +310,12 @@ const AllProducts = () => {
                   "Description",
                   "Varients",
                   "Stock",
-                  "Category",
+                  // "Category",
                   // "Collection",
-                  "Rating",
+                  // "Rating",
                   "Price",
                   // "Orders",
-                  // "Discount",
+                  "Discount",
                   "Status",
                   "Featured",
                   "On Sale",
@@ -316,64 +340,112 @@ const AllProducts = () => {
               ) : product?.length > 0 ? (
                 product.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] text-left px-4">
+                      <span
+                        onClick={() => handleProductClick(item.id)}
+                        className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
+                      >
+                        {item.products?.name}
+                      </span>
+                    </TableCell>
                     <TableCell className="min-w-[80px]">
                       <img
-                        src={item.productImage}
-                        alt={item.name}
+                        src={item.products?.productImage}
+                        alt={item.products?.name}
                         className="size-12 rounded"
                       />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.description}
+                      {item.products?.description}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.productVariant[0].productVariantTitle}
+                      {item.productVariantTitle}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.productVariant[0].stock}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.category}
-                    </TableCell>
+                    <TableCell className="min-w-[80px]">{item.stock}</TableCell>
+                    {/* <TableCell className="min-w-[80px]">
+                      {item.products?.metaKeywords.map((keyword, index) => (
+                        <span
+                          key={index}
+                          className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs mr-1 mb-1" 
+                        >
+                          {keyword}
+                        </span>
+                      ))}
+                    </TableCell> */}
                     {/* <TableCell className="min-w-[80px]">
                     {item.collection}
                   </TableCell> */}
-                    <TableCell className="min-w-[80px]">
+                    {/* <TableCell className="min-w-[80px]">
                       {item.rating}
+                    </TableCell> */}
+                    <TableCell className="min-w-[80px]">
+                      ₹ {item.sellingPrice}
+                    </TableCell>
+                    {/* <TableCell className="min-w-[80px]">{item.orders}</TableCell> */}
+                    <TableCell className="min-w-[80px]">
+                      {item.MakingChargeWeightRange?.discountValue}
+
+                      {item.MakingChargeWeightRange?.discountType ===
+                      "PERCENTAGE"
+                        ? "%"
+                        : ""}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.productVariant[0].finalPrice}
-                    </TableCell>
-                    {/* <TableCell className="min-w-[80px]">{item.orders}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.discount}
-                  </TableCell> */}
-                    <TableCell className="min-w-[80px]">
-                      <Switch checked={item.status} />
+                      <Switch checked={item.isActive} />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.featured} />
+                      <Switch checked={item.isFeatured} />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.sale} />
+                      <Switch checked={item.isNewArrival} />
                     </TableCell>
 
-                    <TableCell className="min-w-[80px] flex items-center pt-6 justify-center gap-2">
-                      <Button
-                        variant="edit"
-                        size="sm"
-                        className="text-[10px] md:text-sm px-6"
+                    <TableCell className="min-w-[80px] text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-6"
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+                      </div>
+                      <Dialog
+                        open={deleteConfirmOpen}
+                        onOpenChange={setDeleteConfirmOpen}
                       >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-md"
-                      >
-                        Delete
-                      </Button>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Confirm Deletion</DialogTitle>
+                            <DialogDescription>
+                              Are you sure you want to delete this product
+                              variant? This action cannot be undone.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter>
+                            <Button
+                              variant="outline"
+                              onClick={() => setDeleteConfirmOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={confirmDelete}
+                            >
+                              Delete
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
                 ))
@@ -391,43 +463,18 @@ const AllProducts = () => {
         </div>
 
         <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
 
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+          <ProductDetailsDialog
+            product={selectedProduct}
+            open={detailsDialogOpen}
+            onOpenChange={setDetailsDialogOpen}
+          />
         </div>
       </div>
     </div>
