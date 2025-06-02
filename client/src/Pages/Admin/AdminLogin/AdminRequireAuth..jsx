@@ -5,9 +5,11 @@ import useAuth from '../../../Hooks/useAuth';
 const AdminRequireAuth = () => {
   const { isAdmin } = useAuth();
   const location = useLocation();
+  console.log('AdminRequireAuth isAdmin:', isAdmin);
   
   
-  if (!isAdmin?.role === 'ADMIN') {
+  
+  if (!isAdmin?.role === 'ADMIN' || !isAdmin) {
     return <PersistLoader path={'/admin/login'} state={{ from: location }} />;
   }
   

@@ -6,7 +6,7 @@ const UserRequireAuth = () => {
   const { user } = useAuth();
   const location = useLocation();
   
-  if (!user?.role === 'CUSTOMER') {
+  if (!user?.role === 'CUSTOMER' ) {
     return <PersistLoader path={'/login'} state={{ from: location }} />;
   }
   

@@ -17,18 +17,25 @@ export const AuthContextProvider = ({ children }) => {
     setLoading(true);
     try {
       const response = await axiosPrivate.get("/auth/customer/check/session");
+      console.log("session = ", response);
       if (response.status === 200 && response.data.data?.user) {
         const user = response.data.data.user;
         setUser(user);
+        // sessionStorage.setItem('user', JSON.stringify(response.data.user));
         setIsAuthenticated(true);
         setName(user.firstName);
-        setLoading(false);
-        return;
       }
     } catch (error) {
-      console.log("Customer session not found, checking admin session...");
+      console.error("Session Validation failed.", error);
+      setUser(null);
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
     }
+  };
 
+  const checkAdminSessionAuth = async () => {
+    setLoading(true);
     try {
       const adminResponse = await checkAdminSession();
       if (adminResponse.status === 200 && adminResponse.data.data?.admin) {
@@ -38,10 +45,9 @@ export const AuthContextProvider = ({ children }) => {
         setLoading(false);
       }
     } catch (error) {
-      console.log("Admin session not found either.", error);
-      setUser(null);
-      setIsAuthenticated(false);
+      console.error("Session Validation failed.", error);
       setIsAdmin(null);
+      setIsAuthenticated(false);
     } finally {
       setLoading(false);
     }
@@ -49,6 +55,7 @@ export const AuthContextProvider = ({ children }) => {
 
   useEffect(() => {
     checkSessionAuth();
+    checkAdminSessionAuth();
   }, []);
 
   return (
