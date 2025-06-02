@@ -74,7 +74,7 @@ const adminService = {
         throw { statusCode: 500, message: "Session not initialized" };
       }
 
-      session.user = {
+      session.admin = {
         id: existingAdmin.id,
         email: existingAdmin.email,
         role: existingAdmin.role,
