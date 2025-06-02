@@ -7,7 +7,7 @@ const LoggedInRedirect = () => {
   const { user } = useAuth();
   const location = useLocation();
 
-  if (user?.id) {
+  if (user?.role === 'CUSTOMER') {
     // If user is logged in, redirect to home page
     return <PersistLoader path="/" />;
   }
