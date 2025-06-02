@@ -1,0 +1,319 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+
+const useFiltration = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
+  const initialCreatedAtStart = searchParams.get("createAtStartDate");
+  const initialSources = searchParams.getAll("leadSourceId") || [];
+  const initialDashboardTab = searchParams.get("dashboardTab");
+  const initialCreatedAtEnd = searchParams.get("createAtEndDate");
+  const initialUser = searchParams.get("user") || "";
+  const clientProjectId = searchParams.get("clientProjectId") || "";
+  const initialDepartmentId = searchParams.get("departmentId") || "";
+  const initialClientId = searchParams.get("clientId") || "";
+  const milestoneId = searchParams.get("milestoneId") || "";
+  const initialSearch = searchParams.get("search") || "";
+  const initialStatus = searchParams.get("status") || "";
+  const initialStartDate = searchParams.get("startDate") || "";
+  const initialEndDate = searchParams.get("endDate") || "";
+  const initialPeriod = searchParams.get("period") || "";
+  const initialLeadTagPeriod = searchParams.get("leadTagPeriod") || "";
+  const initialConversionRatePeriod =
+    searchParams.get("conversionRatePeriod") || "";
+  const initialTopClientSort = searchParams.get("topClientsSort") || "";
+
+  const initialSalesIndustryPeriod =
+    searchParams.get("salesIndustryPeriod") || "";
+  const initialStaff = searchParams.get("allStaff") || "";
+  const initialStage = searchParams.get("stage") || "";
+  const initialStageIds = searchParams.getAll("stageId") || [];
+  const initialDispositionIds = searchParams.getAll("dispositionId") || [];
+  const initialLead = searchParams.get("lead") || "";
+  const initialProject = searchParams.get("project") || "";
+  const initialDisposition = searchParams.get("disposition") || "";
+  const initialTag = searchParams.get("tag") || "";
+  const initialTagIds = searchParams.getAll("tagId") || [];
+  const initialPage = searchParams.get("page") || 1;
+  const initialDeadLead = searchParams.get("isDeadLead") || "";
+  const initialPageSize = searchParams.get("pageSize") || 10;
+  const initialRoleId = searchParams.get("roleId") || "";
+  const initialFinalDisposition =
+    searchParams.getAll("finalDispositionId") || [];
+  const initialPermissionId = searchParams.get("permissionId") || "";
+  const initialClientStatus = searchParams.get("clientStatus") || "";
+  const initialTaskPriority = searchParams.get("taskPriority") || "";
+  const initialCategory = searchParams.get("category") || "";
+  const initialRequestStatus = searchParams.get("requestStatus") || "";
+  const initialFacebookAccount = searchParams.get("accountId") || "";
+  const initialFacebookCampaignId = searchParams.get("campaignId") || "";
+  const initialFacebookAdSetId = searchParams.get("adSetId") || "";
+  const initialFacebookAdId = searchParams.get("adId") || "";
+  const initialMyLeads = searchParams.get("myLeads") === "true";
+
+  const [filters, setFilters] = useState({
+    clientStatus: initialClientStatus,
+    createdAtStart: initialCreatedAtStart,
+    dashboardTab: initialDashboardTab,
+    createdAtEnd: initialCreatedAtEnd,
+    taskPriority: initialTaskPriority,
+    category: initialCategory,
+    requestStatus: initialRequestStatus,
+    tagIds: initialTagIds,
+    search: initialSearch,
+    departmentId: initialDepartmentId,
+    leadSourceIds: initialSources,
+    isDeadLead: initialDeadLead,
+    user: initialUser,
+    taskStatus: initialStatus,
+    clientProjectId: clientProjectId,
+    clientId: initialClientId,
+    finalDisposition: initialFinalDisposition,
+    milestoneId: milestoneId,
+    startDate: initialStartDate,
+    endDate: initialEndDate,
+    allStaff: initialStaff,
+    stage: initialStage,
+    stageIds: initialStageIds,
+    lead: initialLead,
+    project: initialProject,
+    disposition: initialDisposition,
+    dispositionIds: initialDispositionIds,
+    tag: initialTag,
+    page: initialPage,
+    pageSize: initialPageSize,
+    period: initialPeriod,
+    leadTagPeriod: initialLeadTagPeriod,
+    conversionRatePeriod: initialConversionRatePeriod,
+    topClientsSort: initialTopClientSort,
+    salesIndustryPeriod: initialSalesIndustryPeriod,
+    roleId: initialRoleId,
+    permissionId: initialPermissionId,
+    finalDisposition: initialFinalDisposition,
+    accountId: initialFacebookAccount,
+    campaignId: initialFacebookCampaignId,
+    adSetId: initialFacebookAdSetId,
+    adId: initialFacebookAdId,
+    myLeads: initialMyLeads,
+  });
+
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  // console.log("current page = ", currentPage);
+  // Update debounced search with a delay
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters.search]);
+
+  const handlePaginationChange = (page, pageSize) => {
+    setFilters((prev) => ({
+      ...prev,
+      page, // Keep it 1-based (as expected by Ant Design)
+      pageSize,
+    }));
+  };
+  // Update URL query string when filters change
+
+  useEffect(() => {
+    // console.log("Filters Called === > ",filters);
+    const params = new URLSearchParams();
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    if (filters.clientStatus) params.set("clientStatus", filters.clientStatus);
+    if (filters.taskStatus) params.set("status", filters.taskStatus);
+    if (filters.startDate) params.set("startDate", filters.startDate);
+    if (filters.endDate) params.set("endDate", filters.endDate);
+    if (filters.period) params.set("period", filters.period);
+    if (filters.departmentId) params.set("departmentId", filters.departmentId);
+    if (filters.leadTagPeriod)
+      params.set("leadTagPeriod", filters.leadTagPeriod);
+    if (filters.salesIndustryPeriod)
+      params.set("salesIndustryPeriod", filters.salesIndustryPeriod);
+    if (filters.conversionRatePeriod)
+      params.set("conversionRatePeriod", filters.conversionRatePeriod);
+    if (filters.topClientsSort)
+      params.set("topClientsSort", filters.topClientsSort);
+
+    if (filters.allStaff) params.set("allStaff", filters.allStaff);
+    if (filters.stage) params.set("stage", filters.stage);
+    if (filters.milestoneId) params.set("milestoneId", filters.milestoneId);
+    if (filters.lead) params.set("lead", filters.lead);
+    if (filters.createdAtStart)
+      params.set("createAtStartDate", filters.createdAtStart);
+    if (filters.createdAtEnd)
+      params.set("createAtEndDate", filters.createdAtEnd);
+    if (filters.project) params.set("project", filters.project);
+    if (filters.isDeadLead) params.set("isDeadLead", filters.isDeadLead);
+    if (filters.disposition) params.set("disposition", filters.disposition);
+    if (filters.dashboardTab) params.set("dashboardTab", filters.dashboardTab);
+    if (filters.tag) params.set("tag", filters.tag);
+    if (filters.taskPriority) params.set("taskPriority", filters.taskPriority);
+    if (filters.category) params.set("category", filters.category);
+    if (filters.requestStatus)
+      params.set("requestStatus", filters.requestStatus);
+    if (filters.clientProjectId)
+      params.set("clientProjectId", filters.clientProjectId);
+    if (filters.roleId) params.set("roleId", filters.roleId);
+    if (filters.permissionId) params.set("permissionId", filters.permissionId);
+    if (filters.user) params.set("user", filters.user);
+    if (filters.accountId) params.set("accountId", filters.accountId);
+    if (filters.campaignId) params.set("campaignId", filters.campaignId);
+    if (filters.adSetId) params.set("adSetId", filters.adSetId);
+    if (filters.adId) params.set("adId", filters.adId);
+    if (filters.clientId) params.set("clientId", filters.clientId);
+    if (filters.myLeads) params.set("myLeads", filters.myLeads);
+
+    if (filters.dispositionIds && filters.dispositionIds.length > 0) {
+      // Clear any existing dispositionId parameters
+      params.delete("dispositionId");
+      // Add each dispositionId as a separate parameter
+      filters.dispositionIds.forEach((id) => {
+        params.append("dispositionId", id);
+      });
+    }
+    if (filters.finalDisposition && filters.finalDisposition.length > 0) {
+      // Clear any existing dispositionId parameters
+      params.delete("finalDispositionId");
+      // Add each dispositionId as a separate parameter
+      filters.finalDisposition.forEach((id) => {
+        params.append("finalDispositionId", id);
+      });
+    }
+    if (filters.stageIds && filters.stageIds.length > 0) {
+      // Clear any existing stageId parameters
+      params.delete("stageId");
+      // Add each stageId as a separate parameter
+      filters.stageIds.forEach((id) => {
+        params.append("stageId", id);
+      });
+    }
+    if (filters.leadSourceIds && filters.leadSourceIds.length > 0) {
+      // Clear any existing leadSourceId parameters
+      params.delete("leadSourceId");
+      // Add each leadSourceId as a separate parameter
+      filters.leadSourceIds.forEach((id) => {
+        params.append("leadSourceId", id);
+      });
+    }
+    if (filters.tagIds && filters.tagIds.length > 0) {
+      // Clear any existing leadSourceId parameters
+      params.delete("tagId");
+      // Add each leadSourceId as a separate parameter
+      filters.tagIds.forEach((id) => {
+        params.append("tagId", id);
+      });
+    }
+    if (filters.page) params.set("page", filters.page);
+    if (filters.pageSize) params.set("pageSize", filters.pageSize);
+
+    // Replace current URL with new query string
+    navigate({ search: params.toString() }, { replace: true });
+  }, [filters, debouncedSearch, navigate]);
+
+  const handleFilterChangeHook = (event) => {
+    let { name, value } = event.target;
+    console.log("in filter", name, value);
+    if (value === "nullOptions") value = "";
+    if (name === "myLeads") {
+      value = value === "true" || value === true;
+    }
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      [name]: value,
+    }));
+  };
+  const handleMultipleStageIds = (selectedIds) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      stageIds: selectedIds,
+    }));
+  };
+  const handleMultipleDispositionIds = (selectedIds) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      dispositionIds: selectedIds,
+    }));
+  };
+  const handleMultipleFinalDispositionIds = (selectedIds) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      finalDisposition: selectedIds,
+    }));
+  };
+  const handleMultipleLeadSourceIds = (selectedIds) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      leadSourceIds: selectedIds,
+    }));
+  };
+  const handleMultipleTagIds = (selectedIds) => {
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      tagIds: selectedIds,
+    }));
+  };
+
+  const clearFilters = (page = "") => {
+    setFilters({
+      search: "",
+      category: "",
+      clientStatus: "",
+      taskStatus: "",
+      startDate: "",
+      endDate: "",
+      period: "",
+      department: "",
+      allStaff: "",
+      stage: page === "dead" ? filters.stage : "",
+      lead: "",
+      project: "",
+      disposition: "",
+      clientProjectId: "",
+      departmentId: "",
+      clientId: "",
+      milestoneId: "",
+      types: "",
+      tag: "",
+      page: 1,
+      createdAtStart: "",
+      createdAtEnd: "",
+      taskPriority: "",
+      dashboardTab: "",
+      requestStatus: "",
+      pageSize: 10,
+      roleId: "",
+      permissionId: "",
+      isDeadLead: "",
+      finalDisposition: [],
+      stageIds: [],
+      user: "",
+      accountId: "",
+      campaignId: "",
+      leadSourceIds: [],
+      adSetId: "",
+      adId: "",
+      dispositionIds: [],
+      myLeads: "",
+    });
+  };
+
+  return {
+    filters,
+    debouncedSearch,
+    handleFilterChangeHook,
+    handleMultipleStageIds,
+    handlePaginationChange,
+    handleMultipleDispositionIds,
+    handleMultipleFinalDispositionIds,
+    handleMultipleLeadSourceIds,
+    handleMultipleTagIds,
+    clearFilters,
+  };
+};
+export default useFiltration;
