@@ -67,7 +67,12 @@ const metalVariantService = {
     return metalVariantById;
   },
 
-  async createMetalVariant({ metalTypeId, purityLabel, metalPriceInGram }) {
+  async createMetalVariant({
+    metalTypeId,
+    purityLabel,
+    metalPriceInGram,
+    byBackPrice,
+  }) {
     if (
       !metalTypeId ||
       !purityLabel?.trim() ||
@@ -113,7 +118,8 @@ const metalVariantService = {
         metalVariantSlug: generateMetalVariantSlug,
         metalTypeId,
         purityLabel: normalizedPurityLabel,
-        metalPriceInGram,
+        metalPriceInGram: Number.parseFloat(metalPriceInGram),
+        byBackPrice: Number.parseFloat(byBackPrice),
       },
     });
 
@@ -126,19 +132,13 @@ const metalVariantService = {
     purityLabel,
     metalPriceInGram,
     metalVariantSlug,
+    byBackPrice,
   }) {
     try {
       if (!metalTypeId || !purityLabel || !metalPriceInGram) {
         throw { statusCode: 400, message: "Provide all required fields" };
       }
-      console.log(
-        " id, metalTypeId, purityLabel, metalPriceInGram=",
-        id,
-        metalTypeId,
-        purityLabel,
-        metalPriceInGram,
-        metalVariantSlug
-      );
+
       const [metalTypeExists, findMetalVariant] = await Promise.all([
         prisma.metalType.findUnique({ where: { id: metalTypeId } }),
         prisma.metalVariant.findUnique({ where: { id } }),
@@ -163,6 +163,7 @@ const metalVariantService = {
           purityLabel,
           metalPriceInGram,
           metalVariantSlug: updatedSlug,
+          byBackPrice: Number.parseFloat(byBackPrice),
         },
       });
 

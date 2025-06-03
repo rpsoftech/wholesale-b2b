@@ -20,6 +20,18 @@ const gemstoneVariantService = {
         where: whereFilter,
         skip,
         take: limit,
+        include: {
+          gemstoneType: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              description: true,
+              image: true,
+            },
+          },
+          GemstoneColorVariant: true,
+        },
         orderBy: {
           createdAt: "desc",
         },
@@ -43,6 +55,11 @@ const gemstoneVariantService = {
 
     const gemstoneVariantById = await prisma.gemstoneVariant.findFirst({
       where: { id },
+      include: {
+        GemstoneColorVariant: true,
+        MakingChargeWeightRange: true,
+        gemstoneType: true,
+      },
     });
 
     if (!gemstoneVariantById) {

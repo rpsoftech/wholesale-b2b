@@ -1,5 +1,6 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const makingWeightServices = {
   async createMakingChargeWeightRange(data) {
@@ -80,9 +81,60 @@ const makingWeightServices = {
     }
   },
 
-  async getAllMakingChargeWeightRanges() {
+  async getAllMakingChargeWeightRanges(query) {
     try {
+      const { search, minWeight, maxWeight } = query;
+      let whereFilter = {};
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { productVariantTitle: { contains: search, mode: "insensitive" } },
+          ],
+        };
+      }
+
+      if (
+        minWeight !== null &&
+        minWeight !== undefined &&
+        maxWeight !== null &&
+        maxWeight !== undefined
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { minWeight: { gte: minWeight } },
+            { maxWeight: { lte: maxWeight } },
+          ],
+        };
+      } else if (minWeight !== undefined && minWeight !== null) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ minWeight: { gte: minWeight } }],
+        };
+      } else if (maxWeight !== null && maxWeight !== null) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ maxWeight: { lte: maxWeight } }],
+        };
+      }
+
+      const totalCount = await prisma.productVariant.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
       const makingCharges = await prisma.makingChargeWeightRange.findMany({
+        where: {
+          minWeight: { gte: minWeight },
+          maxWeight: { lte: maxWeight },
+        },
+        skip,
+        take: limit,
         include: {
           metalVariant: true,
           gemstoneVariant: true,
@@ -94,7 +146,10 @@ const makingWeightServices = {
         throw new Error("No making charge weight ranges found");
       }
 
-      return makingCharges;
+      return {
+        makingCharges,
+        pagination: { page, limit, skip, totalPages, currentPage },
+      };
     } catch (error) {
       console.log(error);
       throw new Error(

@@ -45,8 +45,13 @@ const metalVariantController = {
   },
 
   async createMetalVariant(request, response) {
-    const { metalTypeId, purityLabel, metalPriceInGram, metalVariantSlug } =
-      request.body;
+    const {
+      metalTypeId,
+      purityLabel,
+      metalPriceInGram,
+      metalVariantSlug,
+      byBackPrice,
+    } = request.body;
 
     try {
       const result = await metalVariantService.createMetalVariant({
@@ -54,6 +59,7 @@ const metalVariantController = {
         purityLabel,
         metalPriceInGram,
         metalVariantSlug,
+        byBackPrice,
       });
 
       return response.status(200).json({
@@ -75,8 +81,13 @@ const metalVariantController = {
 
   async updateMetalVariant(request, response) {
     const { id } = request.params;
-    const { metalTypeId, purityLabel, metalPriceInGram, metalVariantSlug } =
-      request.body;
+    const {
+      metalTypeId,
+      purityLabel,
+      metalPriceInGram,
+      metalVariantSlug,
+      byBackPrice,
+    } = request.body;
 
     try {
       const result = await metalVariantService.updateMetalVariant({
@@ -85,6 +96,7 @@ const metalVariantController = {
         purityLabel,
         metalPriceInGram,
         metalVariantSlug,
+        byBackPrice,
       });
 
       return response.status(201).json({
