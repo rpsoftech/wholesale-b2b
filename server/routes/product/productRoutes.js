@@ -1,10 +1,11 @@
 import { Router } from "express";
 import productController from "../../controller/product/productController.js";
 import { uploadExcel } from "../../middleware/uploadExcel.js";
+import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 
-router.post("/create", productController.createProduct);
+router.post("/create", upload.any(), productController.createProduct);
 router.get("/fetch", productController.getProduct);
 router.get("/fetch/:id", productController.getProduct);
 router.patch("/update/:id", productController.updateProduct);

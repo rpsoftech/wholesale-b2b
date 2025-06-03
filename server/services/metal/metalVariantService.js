@@ -21,7 +21,15 @@ const metalVariantService = {
         prisma.metalVariant.findMany({
           where: whereFilter,
           include: {
-            MetalColorVariant: true,
+            MetalColorVariant: {
+              select: {
+                metalColor: {
+                  select: {
+                    name: true,
+                  },
+                },
+              },
+            },
             metalType: true,
             productVariants: true,
           },
