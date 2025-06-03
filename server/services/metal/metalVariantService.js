@@ -20,6 +20,11 @@ const metalVariantService = {
       const [metalVariant, totalCount] = await Promise.all([
         prisma.metalVariant.findMany({
           where: whereFilter,
+          include: {
+            MetalColorVariant: true,
+            metalType: true,
+            productVariants: true,
+          },
           skip,
           take: limit,
           orderBy: {

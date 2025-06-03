@@ -201,6 +201,7 @@ model MetalVariant {
   metalTypeId       String
   purityLabel       String // 24K, 950 etc.x
   metalPriceInGram  Float
+  byBackPrice       Float               @default(0)
   // globalMakingCharges GlobalMakingCharge[]
   productVariants   ProductVariant[]
   MetalColorVariant MetalColorVariant[]
