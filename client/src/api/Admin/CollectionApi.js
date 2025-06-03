@@ -1,7 +1,7 @@
 import { axiosPrivate } from "../axios";
 
-export const getCollection = () => {
-  return axiosPrivate.get(`/collection/fetch`);
+export const getCollection = (params= {}) => {
+  return axiosPrivate.get(`/collection/fetch`, { params });
 }
 export const getCollectionById = (id) => {
   return axiosPrivate.get(`/collection/fetch/${id}`);

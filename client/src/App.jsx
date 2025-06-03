@@ -53,6 +53,8 @@ import UserManagement from "./Pages/Admin/UserManagement/UserManagement";
 import Coupon from "./Pages/Admin/Coupon/Coupon";
 import Promotion from "./Pages/Admin/Promotion/Promotion";
 import Reviews from "./Pages/Admin/Reviews/Reviews";
+import AdminRequireAuth from "./Pages/Admin/AdminLogin/AdminRequireAuth.";
+import AdminPersist from "./Pages/Admin/AdminLogin/AdminPersist";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -136,68 +138,57 @@ function App() {
                   />
                 </Route>
               </Route>
-
-              <Route path="/admin/login" element={<AdminLogin />} />
-
-              <Route path="/admin" element={<AdminDashboard />}>
-                <Route index element={<MainContent />} />{" "}
-                <Route path="dashboard" element={<MainContent />} />{" "}
-                <Route
-                  path="master-panel/metal-master"
-                  element={<MetalMaster />}
-                />
-                <Route
-                  path="master-panel/gemstone-master"
-                  element={<GemstoneMaster />}
-                />
-                <Route
-                  path="master-panel/making-charge-master"
-                  element={<MakingCharge />}
-                />
-                <Route
-                  path="master-panel/categories"
-                  element={<Categories />}
-                />
-                <Route
-                  path="master-panel/collections"
-                  element={<Collection />}
-                />
-                <Route path="master-panel/tags" element={<Tags />} />
-                <Route
-                  path="master-panel/attributes"
-                  element={<Attributes />}
-                />
-                <Route path="product/all-products" element={<AllProducts />} />
-                <Route
-                  path="product/draft-products"
-                  element={<DraftProducts />}
-                />
-                <Route
-                  path="product/low-and-out-of-stock-products"
-                  element={<OutOfStock />}
-                />
-
-                 <Route
-                  path="orders"
-                  element={<Orders />}
-                />
-                 <Route
-                  path="custom-orders"
-                  element={<CustomOrder />}
-                />
-                <Route
-                  path="user-management"
-                  element={<UserManagement />}
-                />
-                 <Route
-                  path="coupon"
-                  element={<Coupon />}
-                />
-                <Route
-                  path="promotions"
-                  element={<Promotion />}
-                />
-                <Route path="reviews-and-ratings" element={<Reviews />} />
+              <Route element={<AdminPersist />}>
+                <Route path="/admin/login" element={<AdminLogin />} />
+              </Route>
+              <Route element={<AdminRequireAuth />}>
+                <Route path="/admin" element={<AdminDashboard />}>
+                  <Route index element={<MainContent />} />{" "}
+                  <Route path="dashboard" element={<MainContent />} />{" "}
+                  <Route
+                    path="master-panel/metal-master"
+                    element={<MetalMaster />}
+                  />
+                  <Route
+                    path="master-panel/gemstone-master"
+                    element={<GemstoneMaster />}
+                  />
+                  <Route
+                    path="master-panel/making-charge-master"
+                    element={<MakingCharge />}
+                  />
+                  <Route
+                    path="master-panel/categories"
+                    element={<Categories />}
+                  />
+                  <Route
+                    path="master-panel/collections"
+                    element={<Collection />}
+                  />
+                  <Route path="master-panel/tags" element={<Tags />} />
+                  <Route
+                    path="master-panel/attributes"
+                    element={<Attributes />}
+                  />
+                  <Route
+                    path="product/all-products"
+                    element={<AllProducts />}
+                  />
+                  <Route
+                    path="product/draft-products"
+                    element={<DraftProducts />}
+                  />
+                  <Route
+                    path="product/low-and-out-of-stock-products"
+                    element={<OutOfStock />}
+                  />
+                  <Route path="orders" element={<Orders />} />
+                  <Route path="custom-orders" element={<CustomOrder />} />
+                  <Route path="user-management" element={<UserManagement />} />
+                  <Route path="coupon" element={<Coupon />} />
+                  <Route path="promotions" element={<Promotion />} />
+                  <Route path="reviews-and-ratings" element={<Reviews />} />
+                </Route>
               </Route>
 
               <Route path="*" element={<NotFound />} />

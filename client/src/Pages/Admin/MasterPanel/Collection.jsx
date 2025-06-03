@@ -21,96 +21,61 @@ import { Switch } from "../../../components/ui/switch";
 import { getCollection } from "../../../api/Admin/CollectionApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
-
-const sampleData = Array.from({ length: 50 }, (_, i) => ({
-  name: "Gold",
-  image: "/home/Related1.png",
-  bannerImage: "/home/Related2.png",
-  deatils: "18kt Pure Gold",
-  slug: "gold-ring-18k-vvs",
-  status: "true",
-}));
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
+import useFiltration from "../../../Hooks/useFilteration";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { toast } from "sonner";
 
 const Collection = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
   const [collection, setCollection] = useState([]);
   const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const response = await getCollection();
-        setCollection(response.data.data);
-      } catch (err) {
-        console.log(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const [pagination, setPagination] = useState({});
+  // State for product details dialog
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
-    fetchData();
-  }, []);
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
+  const totalCount = pagination.totalCount;
+  const page = pagination.page;
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
+  const fetchData = async (page = 1) => {
+    setLoading(true);
+    try {
+      const response = await getCollection({
+        page,
+        search: debouncedSearch,
+      });
+      setCollection(response.data.data.collection);
+
+      // console.log("response", response.data.data.collection);
+
+      setPagination(response.data.data.pagination);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch products");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page]); 
+ 
 
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
-    }
-
-    return pages;
+    handlePaginationChange(page);
+    fetchProductData(page);
   };
 
   return (
@@ -119,6 +84,29 @@ const Collection = () => {
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">Collections</p>
+          <div className="relative flex items-center w-full max-w-[250px] ">
+            <div className="absolute left-3 text-gray-400">
+              <FiSearch className="w-5 h-5" />
+            </div>
+            <input
+              type="text"
+              name="search"
+              value={filters.search}
+              onChange={handleFilterChangeHook}
+              placeholder="Search..."
+              autoComplete="off"
+              autoFocus
+              className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+            />
+            {filters.search && (
+              <button
+                onClick={clearFilters}
+                className="absolute right-3 text-gray-400 hover:text-gray-600"
+              >
+                <FiX className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -174,7 +162,7 @@ const Collection = () => {
                     <TableCell className="min-w-[80px]">
                       {item.description}
                     </TableCell>
-                     <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[80px]">
                       {item.gender}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
@@ -209,43 +197,12 @@ const Collection = () => {
         </div>
 
         <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
     </div>

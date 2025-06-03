@@ -12,7 +12,7 @@ export const PersistLoader = ({ path }) => {
       navigate(`${path}`, {
         state: { from: location.pathname },
       });
-    }, 3000);
+    }, 2000);
 
     return () => clearInterval(interval);
   }, [navigate, location]);
