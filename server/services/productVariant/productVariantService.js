@@ -405,7 +405,9 @@ const productVariantService = {
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {
           ...whereFilter,
-          OR: [{ productTitle: { contains: search, mode: "insensitive" } }],
+          OR: [
+            { productVariantTitle: { contains: search, mode: "insensitive" } },
+          ],
         };
       }
 
