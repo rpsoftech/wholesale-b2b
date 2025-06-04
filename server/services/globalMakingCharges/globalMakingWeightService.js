@@ -49,7 +49,11 @@ const makingWeightServices = {
       );
 
       const existing = await prisma.makingChargeWeightRange.findUnique({
-        where: { globalMakingChargeSlug: slug, minWeight, maxWeight },
+        where: {
+          globalMakingChargeSlug: slug,
+          minWeight: Number.parseFloat(minWeight),
+          maxWeight: Number.parseFloat(maxWeight),
+        },
       });
 
       if (existing) {
