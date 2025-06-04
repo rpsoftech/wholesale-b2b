@@ -64,8 +64,8 @@ const makingWeightServices = {
           chargeType,
           metalVariantId,
           gemstoneVariantId,
-          minWeight,
-          maxWeight,
+          minWeight: Number.parseFloat(minWeight),
+          maxWeight: Number.parseFloat(maxWeight),
           chargeValue,
           discountType,
           discountValue,
@@ -83,8 +83,19 @@ const makingWeightServices = {
 
   async getAllMakingChargeWeightRanges(query) {
     try {
-      const { search, minWeight, maxWeight } = query;
+      const {
+        search,
+        minWeight,
+        maxWeight,
+        chargeType,
+        chargeCategory,
+        metalVariantId,
+        gemstoneVariantId,
+        makingChargeCategorySetId,
+      } = query;
       let whereFilter = {};
+
+      //search.............................................
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {
           ...whereFilter,
@@ -93,7 +104,7 @@ const makingWeightServices = {
           ],
         };
       }
-
+      //weight range filter......................................
       if (
         minWeight !== null &&
         minWeight !== undefined &&
@@ -119,7 +130,50 @@ const makingWeightServices = {
         };
       }
 
-      const totalCount = await prisma.productVariant.count({
+      //chargeType wise filter.......................
+      if (chargeType !== null && chargeType !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          chargeType: chargeType,
+        };
+      }
+
+      //chargeCategory wise filter.......................
+      if (chargeCategory !== null && chargeCategory !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          chargeCategory: chargeCategory,
+        };
+      }
+
+      //metalVariantId wise filter.......................
+      if (metalVariantId !== null && metalVariantId !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          metalVariantId: metalVariantId,
+        };
+      }
+
+      //gemstoneVariantId wise filter.......................
+      if (gemstoneVariantId !== null && gemstoneVariantId !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          gemstoneVariantId: gemstoneVariantId,
+        };
+      }
+
+      //makingChargeCategorySetId wise filter.......................
+      if (
+        makingChargeCategorySetId !== null &&
+        makingChargeCategorySetId !== undefined
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          makingChargeCategorySetId: makingChargeCategorySetId,
+        };
+      }
+
+      const totalCount = await prisma.makingChargeWeightRange.count({
         where: whereFilter,
       });
 

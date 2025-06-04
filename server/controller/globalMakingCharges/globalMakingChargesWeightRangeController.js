@@ -15,8 +15,9 @@ const makingWeightController = {
 
   async getAllMakingChargeWeightRanges(req, res, next) {
     try {
-      const result =
-        await makingWeightServices.getAllMakingChargeWeightRanges();
+      const result = await makingWeightServices.getAllMakingChargeWeightRanges(
+        req.query
+      );
       res.json({ success: true, data: result });
     } catch (err) {
       next(err);
