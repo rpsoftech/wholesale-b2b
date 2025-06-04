@@ -83,6 +83,7 @@ const globalMakingChargesService = {
       where: { id },
       data: {
         category,
+        description,
       },
     });
 

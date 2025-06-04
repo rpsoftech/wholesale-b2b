@@ -408,7 +408,6 @@ const productVariantService = {
         maxWeight,
         minPrice,
         maxPrice,
-        sku,
         isActive,
         isFeatured,
         isNewArrival,
@@ -570,7 +569,11 @@ const productVariantService = {
         };
       }
 
-      console.log(whereFilter);
+      //sortBy.............................................
+      let orderBy = {};
+      if (sortBy && sortOrder) {
+        orderBy[sortBy] = sortOrder;
+      }
 
       const totalCount = await prisma.productVariant.count({
         where: whereFilter,
@@ -596,6 +599,7 @@ const productVariantService = {
           productVariantImage: true,
           productSize: true,
         },
+        orderBy,
       });
 
       if (!productVariant) {

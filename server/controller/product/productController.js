@@ -18,7 +18,9 @@ const productController = {
       tags,
     } = request.body;
     try {
-      const fileUrls = req.files ? await uploadFilesToS3(req.files) : [];
+      const fileUrls = request.files
+        ? await uploadFilesToS3(request.files)
+        : [];
 
       const result = await productService.createProduct({
         name,
