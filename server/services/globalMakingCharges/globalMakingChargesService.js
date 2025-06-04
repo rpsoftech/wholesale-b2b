@@ -64,7 +64,7 @@ const globalMakingChargesService = {
     }
   },
 
-  async updateGlobalMakingCharges({ id, category }) {
+  async updateGlobalMakingCharges({ id, category,description }) {
     if (!id || !category) {
       throw {
         message: "Please provide all the required fields",

@@ -94,6 +94,7 @@ const globalMakingChargesController = {
         {
           id,
           category,
+          description,
         }
       );
       response.status(201).json({
@@ -118,9 +119,8 @@ const globalMakingChargesController = {
     const { id } = request.params;
 
     try {
-      const result = await globalMakingChargesService.deleteGlobalMakingCharges(
-        id
-      );
+      const result =
+        await globalMakingChargesService.deleteGlobalMakingCharges(id);
       response.status(200).json({
         success: true,
         message: "Global Making charges deleted successfully",
