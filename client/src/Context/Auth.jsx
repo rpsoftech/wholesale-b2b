@@ -1,61 +1,57 @@
 import { createContext, useEffect, useState } from "react";
 import { axiosPrivate } from "../api/axios";
 import { checkAdminSession } from "../api/Admin/AuthApi";
+
 export const AuthContext = createContext();
 
 export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(null);
+  const [name, setName] = useState("Anonymous");
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [navbar, setNavbar] = useState(false);
   const [notification, setNotification] = useState(false);
   const [sendNotification, setSendNotification] = useState(false);
-  const [name, setName] = useState("Anonymous");
-  const [isAdmin, setIsAdmin] = useState(false);
 
   const checkSessionAuth = async () => {
     setLoading(true);
-    try {
-      const response = await axiosPrivate.get("/auth/customer/check/session");
-      console.log("session = ", response);
-      if (response.status === 200 && response.data.data?.user) {
-        const user = response.data.data.user;
-        setUser(user);
-        // sessionStorage.setItem('user', JSON.stringify(response.data.user));
-        setIsAuthenticated(true);
-        setName(user.firstName);
-      }
-    } catch (error) {
-      console.error("Session Validation failed.", error);
-      setUser(null);
-      setIsAuthenticated(false);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const checkAdminSessionAuth = async () => {
-    setLoading(true);
-    try {
-      const adminResponse = await checkAdminSession();
-      if (adminResponse.status === 200 && adminResponse.data.data?.admin) {
-        const admin = adminResponse.data.data.admin;
-        setIsAdmin(admin);
-        setIsAuthenticated(true);
-        setLoading(false);
-      }
-    } catch (error) {
-      console.error("Session Validation failed.", error);
-      setIsAdmin(null);
-      setIsAuthenticated(false);
-    } finally {
-      setLoading(false);
-    }
+    const checkCustomer = axiosPrivate
+      .get("/auth/customer/check/session")
+      .then((res) => {
+        if (res.status === 200 && res.data.data?.user) {
+          const userData = res.data.data.user;
+          setUser(userData);
+          setName(userData.firstName);
+          setIsAuthenticated(true);
+        }
+      })
+      .catch((err) => {
+        console.log("Customer session check failed", err.message);
+        setUser(null);
+      });
+
+    const checkAdmin = checkAdminSession()
+      .then((res) => {
+        if (res.status === 200 && res.data.data?.admin) {
+          const adminData = res.data.data.admin;
+          setIsAdmin(adminData);
+          setIsAuthenticated(true);
+        }
+      })
+      .catch((err) => {
+        console.log("Admin session check failed", err.message);
+        setIsAdmin(null);
+      });
+
+    await Promise.allSettled([checkCustomer, checkAdmin]);
+
+    setLoading(false);
   };
 
   useEffect(() => {
     checkSessionAuth();
-    checkAdminSessionAuth();
   }, []);
 
   return (

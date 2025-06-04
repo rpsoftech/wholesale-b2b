@@ -1,9 +1,24 @@
 import { axiosPrivate } from "../axios";
 
-export const getMetalType = () => {
-  return axiosPrivate.get(`/metal-type/fetch}`);
+export const getMetalType = (params = {}) => {
+  return axiosPrivate.get(`/metal-type/fetch`, { params });
 };
-
+export const getMetalTypeById = (id) => {
+  return axiosPrivate.get(`/metal-type/fetch/ById/${id}`);
+};
+export const createMetalType = async (formData) => {
+  return axiosPrivate.post("/metal-type/create", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+export const deleteMetalType = (id) => {
+  return axiosPrivate.delete(`/metal-type/delete/${id}`);
+};
+export const updateMetalType = (id, data) => {
+  return axiosPrivate.patch(`/metal-type/update/${id}`, data);
+};
 
 export const getMetalColor = () => {
   return axiosPrivate.get(`/metal-color/fetch`);
@@ -21,9 +36,8 @@ export const updateMetalColor = (id, data) => {
   return axiosPrivate.patch(`/metal-color/update/${id}`, data);
 };
 
-
-export const getMetalVariant = () => {
-  return axiosPrivate.get(`/metal-variant/fetch`);
+export const getMetalVariant = (params = {}) => {
+  return axiosPrivate.get(`/metal-variant/fetch`, { params });
 };
 export const getMetalVariantById = (id) => {
   return axiosPrivate.get(`/metal-variant/fetch/${id}`);
@@ -37,7 +51,6 @@ export const deleteMetalVariant = (id) => {
 export const updateMetalVariant = (id, data) => {
   return axiosPrivate.patch(`/metal-variant/update/${id}`, data);
 };
-
 
 export const getMetalColorVariant = () => {
   return axiosPrivate.get(`/metal-color-variant/fetch`);

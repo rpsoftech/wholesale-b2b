@@ -127,7 +127,7 @@ function App() {
               <Route path="/diamonds-4cs" element={<FourCDiamonds />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
-
+            
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
                   <Route path="/user/profile" element={<Profile />} />

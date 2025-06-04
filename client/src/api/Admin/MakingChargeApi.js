@@ -22,8 +22,8 @@ export const deleteGlobalMakingCharges = (id) => {
 export const createMakingChargeWeightRange = (data) => {
   return axiosPrivate.post('/global-making-weight-range/create', data);
 };
-export const fetchAllMakingChargeWeightRanges = () => {
-  return axiosPrivate.get('/global-making-weight-range/fetch');
+export const fetchAllMakingChargeWeightRanges = (params = {}) => {
+  return axiosPrivate.get('/global-making-weight-range/fetch',{params});
 };
 export const fetchSingleMakingChargeWeightRange = (id) => {
   return axiosPrivate.get(`/global-making-weight-range/fetch/${id}`);

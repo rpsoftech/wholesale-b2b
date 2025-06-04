@@ -193,9 +193,9 @@ const AllProducts = () => {
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Products</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full md:w-auto">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -308,7 +308,7 @@ const AllProducts = () => {
                   "Product",
                   "Image",
                   "Description",
-                  "Varients",
+                  // "Product Name",
                   "Stock",
                   // "Category",
                   // "Collection",
@@ -345,7 +345,7 @@ const AllProducts = () => {
                         onClick={() => handleProductClick(item.id)}
                         className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
                       >
-                        {item.products?.name}
+                        {item.productVariantTitle}
                       </span>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
@@ -358,9 +358,9 @@ const AllProducts = () => {
                     <TableCell className="min-w-[80px]">
                       {item.products?.description}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.productVariantTitle}
-                    </TableCell>
+                    {/* <TableCell className="min-w-[80px]">
+                      {item.products?.name}
+                    </TableCell> */}
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
                     {/* <TableCell className="min-w-[80px]">
                       {item.products?.metaKeywords.map((keyword, index) => (

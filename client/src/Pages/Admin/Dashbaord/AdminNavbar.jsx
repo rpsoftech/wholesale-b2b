@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { RiMenu2Fill } from "react-icons/ri";
-import { GoBellFill } from "react-icons/go";
+import { GoBellFill, GoDotFill } from "react-icons/go";
 import Calendar from "./Calendar";
+import useAuth from "../../../Hooks/useAuth";
+import { Link } from "react-router-dom";
+import { FaUserLarge } from "react-icons/fa6";
+import useLogout from "../../../Hooks/useLogout";
 
 const DashboardHeader = ({ toggleSidebar }) => {
   const [showCalendar, setShowCalendar] = useState(false);
@@ -15,8 +19,36 @@ const DashboardHeader = ({ toggleSidebar }) => {
     return date.toLocaleString("default", { month: "long", year: "numeric" });
   };
 
+  const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
+  const { isAdmin } = useAuth();
+
+  const logout = useLogout();
+
+  const handleLogout = async () => {
+    await logout();
+  };
+
+  const toggleLoginDropdown = () => {
+    setIsLoginDropdownOpen(!isLoginDropdownOpen);
+  };
+
+  const handleClickOutside = (e) => {
+    if (
+      !e.target.closest(".login-dropdown-trigger") &&
+      !e.target.closest(".login-dropdown-content")
+    ) {
+      setIsLoginDropdownOpen(false);
+    }
+  };
+  React.useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   return (
-    <div className="flex justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
+    <div className="flex sticky top-0  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
       <button
         onClick={toggleSidebar}
         className="md:hidden text-gray-700 focus:outline-none text-xl"
@@ -26,7 +58,8 @@ const DashboardHeader = ({ toggleSidebar }) => {
 
       <div className="flex-1 mx-3 md:mx-0">
         <h1 className="text-md md:text-2xl font-semibold text-gray-900 truncate">
-          Welcome Back, Aman! <span className="inline-block">👋</span>
+          Welcome Back, {isAdmin?.name || "Sir"}!{" "}
+          <span className="inline-block">👋</span>
         </h1>
         <p className="text-xs md:text-sm text-gray-500 mt-1 truncate">
           Let's see how your Dashboard looks today.
@@ -76,10 +109,53 @@ const DashboardHeader = ({ toggleSidebar }) => {
             </svg>
             <span className="hidden sm:block">{formatDate(currentDate)}</span>
           </button>
+
+          <div className="relative">
+            <button
+              onClick={toggleLoginDropdown}
+              className="login-dropdown-trigger bg-Lime rounded-full p-2 relative flex cp items-center gap-1 hover:text-black transition"
+            >
+              <GoDotFill className="absolute top-0 text-emerald-500 right-0 size-3 animate-ping" />
+              <FaUserLarge className="cursor-pointer w-4 h-4 " />
+            </button>
+            {isLoginDropdownOpen && (
+              <div className="login-dropdown-content font-medium  absolute right-0 mt-2 w-32 md:w-28 xl:w-32  bg-white rounded-sm shadow-xl py-0 z-50 ">
+                {isAdmin ? (
+                  <>
+                    <Link
+                      to="/admin/profile"
+                      className="block  px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                      onClick={() => setIsLoginDropdownOpen(false)}
+                    >
+                      My Profile
+                    </Link>
+
+                    <div className="border-t border-gray-200"></div>
+                    <button
+                      className="w-full text-left px-4 py-2 text-xs xl:text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
+                      onClick={handleLogout}
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/admin/login"
+                      className="block px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                      onClick={() => setIsLoginDropdownOpen(false)}
+                    >
+                      Login
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {showCalendar && (
-          <div className="absolute w-[380%] sm:w-[210%] right-0 mt-2 z-50">
+          <div className="absolute w-[250%] sm:w-[180%] right-0 mt-2 z-50">
             <Calendar
               currentDate={currentDate}
               onClose={() => setShowCalendar(false)}
