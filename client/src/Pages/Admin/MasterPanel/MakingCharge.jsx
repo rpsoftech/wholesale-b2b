@@ -43,6 +43,7 @@ import {
 } from "../../../components/ui/select";
 import { Input } from "../../../components/ui/input";
 import EditMakingChargeDialog from "./EditMakingChargeDialog";
+import MakingChargeCategory from "./MakingChargeCategory";
 
 const MakingCharge = () => {
   const {
@@ -56,7 +57,7 @@ const MakingCharge = () => {
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(false);
   const [charge, setCharge] = useState([]);
-
+  const [activeTab, setActiveTab] = useState(0);
   const currentPage = pagination.page;
   const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
   const totalCount = pagination.totalCount;
@@ -69,7 +70,6 @@ const MakingCharge = () => {
         page,
         search: debouncedSearch,
       });
-      console.log("response", response.data.data.makingCharges);
 
       setCharge(response.data.data.makingCharges);
       setPagination(response.data.data.pagination);
@@ -99,8 +99,8 @@ const MakingCharge = () => {
       setMetalVariant(responseThree.data.data.metalVariant);
 
       const response = await fetchGlobalMakingCharges();
-      console.log("Global Making Charges:", response.data.data);
       setMakingCharge(response.data.data);
+
     } catch (error) {
       console.error("Error fetching global making charges:", error);
       toast.error("Failed to fetch global making charges");
@@ -217,10 +217,42 @@ const MakingCharge = () => {
   };
 
   return (
-    <div className=" w-full ">
-      <div className="mb-4">
-        <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full">
+    <>
+      <div className=" w-full ">
+        <div className="mb-4">
+          <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
+
+          <nav className="flex gap-x-1">
+            <button
+              className={`py-2 px-1 cp inline-flex items-center gap-x-2 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                activeTab === 0
+                  ? "font-semibold border-black text-black"
+                  : "border-transparent text-gray-500"
+              }`}
+              onClick={() => setActiveTab(0)}
+              aria-selected={activeTab === 0}
+            >
+              Making Charge Category
+            </button>
+            <button
+              className={`py-2 px-1 cp inline-flex items-center gap-x-2 ml-5 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                activeTab === 1
+                  ? "font-semibold border-black text-black"
+                  : "border-transparent text-gray-500"
+              }`}
+              onClick={() => setActiveTab(1)}
+              aria-selected={activeTab === 1}
+            >
+              Making Charge
+            </button>
+          </nav>
+        </div>
+        <div className={`${activeTab === 0 ? "" : "hidden"}`}>
+          <MakingChargeCategory />
+        </div>
+      </div>
+      <div className={`${activeTab === 1 ? "" : "hidden"}`}>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full mb-4">
           <p className="text-md font-semibold ">Making Charge Master</p>
 
           <div className="flex flex-row items-center gap-4 w-full md:w-auto">
@@ -347,7 +379,6 @@ const MakingCharge = () => {
                       />
                     </div>
 
-                    {/* Max Weight */}
                     <div className="space-y-2">
                       <Label htmlFor="maxWeight">Max Weight</Label>
                       <Input
@@ -466,172 +497,172 @@ const MakingCharge = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="rounded-xl border ">
-        <div className="relative mb-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {[
-                  "Name",
-                  "Metal Type",
-                  "Gemstone",
-                  "Charge Category",
-                  "Weight",
-                  "Charge",
-                  "Discount",
-                  "Status",
-                  "Action",
-                ].map((header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
+        <div className="rounded-xl border ">
+          <div className="relative mb-4">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={9} className="h-20 text-center">
-                    <DataLoading />
-                  </TableCell>
+                  {[
+                    "Name",
+                    "Metal Type",
+                    "Gemstone",
+                    "Charge Category",
+                    "Weight",
+                    "Charge",
+                    "Discount",
+                    "Status",
+                    "Action",
+                  ].map((header) => (
+                    <TableHead
+                      key={header}
+                      className="whitespace-nowrap text-center"
+                    >
+                      {header}
+                    </TableHead>
+                  ))}
                 </TableRow>
-              ) : charge?.length > 0 ? (
-                charge.map((item, index) => (
-                  <TableRow key={index + 1} className="text-center">
-                    <TableCell className="min-w-[100px]">
-                      {item.MakingChargeCategorySet?.category || "N/A"}
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {item.metalVariant?.metalType?.name || "N/A"} -{" "}
-                      {item.metalVariant?.purityLabel || "N/A"}
-                    </TableCell>
-
-                    <TableCell className="min-w-[120px]">
-                      {item.gemstoneVariant?.gemstoneType?.name || "N/A"} -{" "}
-                      {item.gemstoneVariant?.clarity || "N/A"}
-                    </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      {item.chargeCategory || "N/A"}
-                    </TableCell>
-                    <TableCell className="min-w-[100px] flex flex-col justify-center truncate">
-                      <span>
-                        <span className="font-medium text-black">
-                          Min Weight:
-                        </span>{" "}
-                        {item.minWeight || "N/A"}
-                      </span>
-                      <span>
-                        <span className="font-medium text-black">
-                          Max Weight:
-                        </span>{" "}
-                        {item.maxWeight || "N/A"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {item.chargeValue !== undefined ? (
-                        <>
-                          {item.chargeType === "FIXED" && "₹ "}
-                          {item.chargeValue}
-                          {item.chargeType === "PERCENTAGE" && " %"}
-                          {item.chargeType === "PER_GRAM_WEIGHT" && " /gm"}
-                        </>
-                      ) : (
-                        "N/A"
-                      )}
-                    </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      {item.discountValue !== undefined ? (
-                        <>
-                          {item.discountType === "FIXED" && "₹ "}
-                          {item.discountValue}
-                          {item.discountType === "PERCENTAGE" && " %"}
-                        </>
-                      ) : (
-                        "N/A"
-                      )}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} />
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <div className="flex items-center justify-center gap-2">
-                        <EditMakingChargeDialog
-                          id={item.id}
-                          metalVariant={metalVariant}
-                          gemstoneVariant={gemstoneVariant}
-                          makingCharge={makingCharge}
-                          fetchData={fetchData}
-                          currentPage={currentPage}
-                        />
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
-                          onClick={() => handleDeleteClick(item.id)}
-                        >
-                          <FiTrash2 />
-                        </Button>
-                      </div>
-
-                      <Dialog
-                        open={deleteConfirmOpen}
-                        onOpenChange={setDeleteConfirmOpen}
-                      >
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Confirm Deletion</DialogTitle>
-                            <DialogDescription>
-                              Are you sure you want to delete this making change
-                              master? This action cannot be undone.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <DialogFooter>
-                            <Button
-                              variant="outline"
-                              onClick={() => setDeleteConfirmOpen(false)}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              onClick={confirmDelete}
-                            >
-                              Delete
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={9} className="h-20 text-center">
+                      <DataLoading />
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={9} className="h-24 text-center">
-                    <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No Data Available</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                ) : charge?.length > 0 ? (
+                  charge.map((item, index) => (
+                    <TableRow key={index + 1} className="text-center">
+                      <TableCell className="min-w-[100px]">
+                        {item.MakingChargeCategorySet?.category || "N/A"}
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        {item.metalVariant?.metalType?.name || "N/A"} -{" "}
+                        {item.metalVariant?.purityLabel || "N/A"}
+                      </TableCell>
 
-        <div className="p-2 md:p-4 border-t">
-          <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
-            onPageChange={handlePageChange}
-          />
+                      <TableCell className="min-w-[120px]">
+                        {item.gemstoneVariant?.gemstoneType?.name || "N/A"} -{" "}
+                        {item.gemstoneVariant?.clarity || "N/A"}
+                      </TableCell>
+                      <TableCell className="min-w-[120px]">
+                        {item.chargeCategory || "N/A"}
+                      </TableCell>
+                      <TableCell className="min-w-[100px] flex flex-col justify-center truncate">
+                        <span>
+                          <span className="font-medium text-black">
+                            Min Weight:
+                          </span>{" "}
+                          {item.minWeight || "N/A"}
+                        </span>
+                        <span>
+                          <span className="font-medium text-black">
+                            Max Weight:
+                          </span>{" "}
+                          {item.maxWeight || "N/A"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        {item.chargeValue !== undefined ? (
+                          <>
+                            {item.chargeType === "FIXED" && "₹ "}
+                            {item.chargeValue}
+                            {item.chargeType === "PERCENTAGE" && " %"}
+                            {item.chargeType === "PER_GRAM_WEIGHT" && " /gm"}
+                          </>
+                        ) : (
+                          "N/A"
+                        )}
+                      </TableCell>
+                      <TableCell className="min-w-[120px]">
+                        {item.discountValue !== undefined ? (
+                          <>
+                            {item.discountType === "FIXED" && "₹ "}
+                            {item.discountValue}
+                            {item.discountType === "PERCENTAGE" && " %"}
+                          </>
+                        ) : (
+                          "N/A"
+                        )}
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        <Switch checked={item.isActive} />
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        <div className="flex items-center justify-center gap-2">
+                          <EditMakingChargeDialog
+                            id={item.id}
+                            metalVariant={metalVariant}
+                            gemstoneVariant={gemstoneVariant}
+                            makingCharge={makingCharge}
+                            fetchData={fetchData}
+                            currentPage={currentPage}
+                          />
+                          <Button
+                            variant="edit"
+                            size="sm"
+                            className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                            onClick={() => handleDeleteClick(item.id)}
+                          >
+                            <FiTrash2 />
+                          </Button>
+                        </div>
+
+                        <Dialog
+                          open={deleteConfirmOpen}
+                          onOpenChange={setDeleteConfirmOpen}
+                        >
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Confirm Deletion</DialogTitle>
+                              <DialogDescription>
+                                Are you sure you want to delete this making
+                                change master? This action cannot be undone.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                              <Button
+                                variant="outline"
+                                onClick={() => setDeleteConfirmOpen(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                onClick={confirmDelete}
+                              >
+                                Delete
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={9} className="h-24 text-center">
+                      <div className="flex justify-center items-center">
+                        <span className="text-gray-500">No Data Available</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          <div className="p-2 md:p-4 border-t">
+            <PaginationComponent
+              currentPage={Number(pagination.page) || 1}
+              totalPages={pagination.totalPages || 1}
+              totalCount={pagination.totalCount || 0}
+              onPageChange={handlePageChange}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

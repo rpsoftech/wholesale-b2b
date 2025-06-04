@@ -1,8 +1,8 @@
 import { axiosPrivate } from "../axios";
 
 // Global Making Charges API
-export const fetchGlobalMakingCharges = () => {
-  return axiosPrivate.get('/global-making-charge/fetch');
+export const fetchGlobalMakingCharges = (params={}) => {
+  return axiosPrivate.get('/global-making-charge/fetch',{params});
 };
 export const fetchGlobalMakingChargesById = (id) => {
   return axiosPrivate.get(`/global-making-charge/fetch/${id}`);
