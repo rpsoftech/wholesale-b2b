@@ -109,9 +109,11 @@ const makingWeightServices = {
       //weight range filter......................................
       if (
         minWeight !== null &&
+        minWeight !== "" &&
         minWeight !== undefined &&
         maxWeight !== null &&
-        maxWeight !== undefined
+        maxWeight !== undefined &&
+        maxWeight !== ""
       ) {
         whereFilter = {
           ...whereFilter,
@@ -120,12 +122,20 @@ const makingWeightServices = {
             { maxWeight: { lte: Number.parseFloat(maxWeight) } },
           ],
         };
-      } else if (minWeight !== undefined && minWeight !== null) {
+      } else if (
+        minWeight !== undefined &&
+        minWeight !== null &&
+        minWeight !== ""
+      ) {
         whereFilter = {
           ...whereFilter,
           OR: [{ minWeight: { gte: Number.parseFloat(minWeight) } }],
         };
-      } else if (maxWeight !== null && maxWeight !== undefined) {
+      } else if (
+        maxWeight !== null &&
+        maxWeight !== undefined &&
+        maxWeight !== ""
+      ) {
         whereFilter = {
           ...whereFilter,
           OR: [{ maxWeight: { lte: Number.parseFloat(maxWeight) } }],
@@ -134,9 +144,11 @@ const makingWeightServices = {
 
       //chargeType wise filter.......................
       if (
-        chargeType === "FIXED" ||
-        chargeType === "PERCENTAGE" ||
-        chargeType === "PER_GRAM_WEIGHT"
+        (chargeType === "FIXED" ||
+          chargeType === "PERCENTAGE" ||
+          chargeType === "PER_GRAM_WEIGHT") &&
+        chargeType !== undefined &&
+        chargeType !== ""
       ) {
         whereFilter = {
           ...whereFilter,
@@ -144,7 +156,11 @@ const makingWeightServices = {
         };
       }
       //chargeCategory wise filter.......................
-      if (chargeCategory !== null && chargeCategory !== undefined) {
+      if (
+        chargeCategory !== null &&
+        chargeCategory !== undefined &&
+        chargeCategory !== ""
+      ) {
         whereFilter = {
           ...whereFilter,
           chargeCategory: chargeCategory,
@@ -152,7 +168,11 @@ const makingWeightServices = {
       }
 
       //metalVariantId wise filter.......................
-      if (metalVariantId !== null && metalVariantId !== undefined) {
+      if (
+        metalVariantId !== null &&
+        metalVariantId !== undefined &&
+        metalVariantId !== ""
+      ) {
         whereFilter = {
           ...whereFilter,
           metalVariantId: metalVariantId,
@@ -160,7 +180,11 @@ const makingWeightServices = {
       }
 
       //gemstoneVariantId wise filter.......................
-      if (gemstoneVariantId !== null && gemstoneVariantId !== undefined) {
+      if (
+        gemstoneVariantId !== null &&
+        gemstoneVariantId !== undefined &&
+        gemstoneVariantId !== ""
+      ) {
         whereFilter = {
           ...whereFilter,
           gemstoneVariantId: gemstoneVariantId,
@@ -170,7 +194,8 @@ const makingWeightServices = {
       //makingChargeCategorySetId wise filter.......................
       if (
         makingChargeCategorySetId !== null &&
-        makingChargeCategorySetId !== undefined
+        makingChargeCategorySetId !== undefined &&
+        makingChargeCategorySetId !== ""
       ) {
         whereFilter = {
           ...whereFilter,
