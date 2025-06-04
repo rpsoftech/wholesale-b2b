@@ -87,7 +87,7 @@ const globalMakingChargesController = {
 
   async updateGlobalMakingCharges(request, response) {
     const { id } = request.params;
-    const { category } = request.body;
+    const { category, description } = request.body;
 
     try {
       const result = await globalMakingChargesService.updateGlobalMakingCharges(

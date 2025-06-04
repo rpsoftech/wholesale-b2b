@@ -64,30 +64,35 @@ const globalMakingChargesService = {
     }
   },
 
-  async updateGlobalMakingCharges({ id, category,description }) {
-    if (!id || !category) {
-      throw {
-        message: "Please provide all the required fields",
-      };
+  async updateGlobalMakingCharges({ id, category, description }) {
+    try {
+      if (!id || !category) {
+        throw {
+          message: "Please provide all the required fields",
+        };
+      }
+
+      const existingCategory = await prisma.makingChargeCategorySet.findUnique({
+        where: { id },
+      });
+
+      if (!existingCategory) {
+        throw new Error("Making charge category not found");
+      }
+
+      const updateCategory = await prisma.makingChargeCategorySet.update({
+        where: { id },
+        data: {
+          category,
+          description,
+        },
+      });
+
+      return updateCategory;
+    } catch (error) {
+      console.log(error);
+      throw error;
     }
-
-    const existingCategory = await prisma.makingChargeCategorySet.findUnique({
-      where: { id },
-    });
-
-    if (!existingCategory) {
-      throw new Error("Making charge category not found");
-    }
-
-    const updateCategory = await prisma.makingChargeCategorySet.update({
-      where: { id },
-      data: {
-        category,
-        description,
-      },
-    });
-
-    return updateCategory;
   },
 
   async deleteGlobalMakingCharges(id) {
