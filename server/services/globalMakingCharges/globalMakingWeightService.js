@@ -127,7 +127,7 @@ const makingWeightServices = {
           ...whereFilter,
           OR: [{ minWeight: { gte: Number.parseFloat(minWeight) } }],
         };
-      } else if (maxWeight !== null && maxWeight !== null) {
+      } else if (maxWeight !== null && maxWeight !== undefined) {
         whereFilter = {
           ...whereFilter,
           OR: [{ maxWeight: { lte: Number.parseFloat(maxWeight) } }],
