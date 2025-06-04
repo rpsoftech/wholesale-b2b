@@ -52,6 +52,15 @@ const useFiltration = () => {
   const initialFacebookAdId = searchParams.get("adId") || "";
   const initialMyLeads = searchParams.get("myLeads") === "true";
 
+  const initialMinWeight = searchParams.get("minWeight") || "";
+  const initialMaxWeight = searchParams.get("maxWeight") || "";
+  const initialChargeType = searchParams.get("chargeType") || "";
+  const initialChargeCategory = searchParams.get("chargeCategory") || "";
+  const initialMetalVariantId = searchParams.get("metalVariantId") || "";
+  const initialGemstoneVariantId = searchParams.get("gemstoneVariantId") || "";
+  const initialMakingChargeCategorySetId =
+    searchParams.get("makingChargeCategorySetId") || "";
+
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
     createdAtStart: initialCreatedAtStart,
@@ -96,6 +105,14 @@ const useFiltration = () => {
     adSetId: initialFacebookAdSetId,
     adId: initialFacebookAdId,
     myLeads: initialMyLeads,
+
+    minWeight: initialMinWeight,
+    maxWeight: initialMaxWeight,
+    chargeType: initialChargeType,
+    chargeCategory: initialChargeCategory,
+    metalVariantId: initialMetalVariantId,
+    gemstoneVariantId: initialGemstoneVariantId,
+    makingChargeCategorySetId: initialMakingChargeCategorySetId,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -168,6 +185,20 @@ const useFiltration = () => {
     if (filters.adId) params.set("adId", filters.adId);
     if (filters.clientId) params.set("clientId", filters.clientId);
     if (filters.myLeads) params.set("myLeads", filters.myLeads);
+    if (filters.minWeight) params.set("minWeight", filters.minWeight);
+    if (filters.maxWeight) params.set("maxWeight", filters.maxWeight);
+    if (filters.chargeType) params.set("chargeType", filters.chargeType);
+    if (filters.chargeCategory)
+      params.set("chargeCategory", filters.chargeCategory);
+    if (filters.metalVariantId)
+      params.set("metalVariantId", filters.metalVariantId);
+    if (filters.gemstoneVariantId)
+      params.set("gemstoneVariantId", filters.gemstoneVariantId);
+    if (filters.makingChargeCategorySetId)
+      params.set(
+        "makingChargeCategorySetId",
+        filters.makingChargeCategorySetId
+      );
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -300,6 +331,14 @@ const useFiltration = () => {
       adId: "",
       dispositionIds: [],
       myLeads: "",
+
+      minWeight: "",
+      maxWeight: "",
+      chargeType: "",
+      chargeCategory: "",
+      metalVariantId: "",
+      gemstoneVariantId: "",
+      makingChargeCategorySetId: "",
     });
   };
 
