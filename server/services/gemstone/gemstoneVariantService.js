@@ -25,12 +25,15 @@ const gemstoneVariantService = {
             select: {
               id: true,
               name: true,
-              slug: true,
-              description: true,
-              image: true,
+              gemstoneTypeSlug: true,
             },
           },
-          GemstoneColorVariant: true,
+          GemstoneColorVariant: {
+            select: {
+              id: true,
+              gemstoneColor: true,
+            },
+          },
         },
         orderBy: {
           createdAt: "desc",
