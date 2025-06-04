@@ -70,9 +70,9 @@ const makingWeightServices = {
           gemstoneVariantId,
           minWeight: Number.parseFloat(minWeight),
           maxWeight: Number.parseFloat(maxWeight),
-          chargeValue,
+          chargeValue: Number.parseFloat(chargeValue),
           discountType,
-          discountValue,
+          discountValue: Number.parseFloat(discountValue),
         },
       });
 
@@ -295,13 +295,13 @@ const makingWeightServices = {
         metalVariantId,
         globalMakingChargeSlug,
         gemstoneVariantId,
-        minWeight,
-        maxWeight,
-        chargeValue,
         chargeCategory,
         chargeType,
+        minWeight: Number.parseFloat(minWeight),
+        maxWeight: Number.parseFloat(maxWeight),
+        chargeValue: Number.parseFloat(chargeValue),
         discountType,
-        discountValue,
+        discountValue: Number.parseFloat(discountValue),
       },
     });
 
