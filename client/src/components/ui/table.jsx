@@ -6,10 +6,10 @@ function Table({
   ...props
 }) {
   return (
-    <div data-slot="table-container" className="relative  bg-white w-96 md:w-full  scrollbarWidthThinAdmin overflow-x-auto rounded-lg shadow-sm">
+    <div data-slot="table-container" className="relative  bg-white w-[462px] sm:w-[506px] md:w-full  scrollbarWidthThinAdmin overflow-x-auto rounded-lg shadow-sm">
       <table
         data-slot="table"
-        className={cn("w-full table-auto caption-bottom text-sm min-w-[800px]", className)}
+        className={cn("w-full table-auto caption-bottom text-sm max-w-full", className)}
         {...props} />
     </div>
   );

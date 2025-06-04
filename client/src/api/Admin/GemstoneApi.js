@@ -18,8 +18,8 @@ export const deleteGemstoneType = (id) => {
 };
 
 // Gemstone Variant API
-export const getGemstoneVariant = () => {
-  return axiosPrivate.get(`/gemstone-variant/fetch`);
+export const getGemstoneVariant = (params = {}) => {
+  return axiosPrivate.get(`/gemstone-variant/fetch`,{params});
 };
 export const getGemstoneVariantById = (id) => {
   return axiosPrivate.get(`/gemstone-variant/fetch/${id}`);

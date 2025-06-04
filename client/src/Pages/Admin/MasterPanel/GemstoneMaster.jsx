@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -17,93 +17,450 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "../../../components/ui/pagination";
-
-const sampleData = Array.from({ length: 50 }, (_, i) => ({
-  type: "Diamond",
-  name: "Emerald",
-  originType: "Lab Grown",
-  color: "White",
-  shape: "Round",
-  cut: "Pie Cut",
-  clarity: "18kt",
-  image: "/home/Related2.png",
-  weight: "0.11ct",
-  quantity: "2",
-}));
+import {
+  getGemstoneType,
+  getGemstoneVariant,
+  createGemstoneVariant,
+  deleteGemstoneVariant,
+} from "../../../api/Admin/GemstoneApi";
+import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import DataLoading from "../../../components/Loaders/DataLoading";
+import { toast } from "react-toastify";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
+import EditDialog from "./EditDialog";
 
 const GemstoneMaster = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
+  const [pagination, setPagination] = useState({});
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedGemstoneId, setSelectedGemstoneId] = useState(null);
+  const [gemstone, setGemstone] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [gemstoneType, setGemstoneType] = useState([]);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    gemstoneTypeId: "",
+    origin: "",
+    clarity: "",
+    cut: "",
+    shape: "",
+    gemstonePrice: "",
+    height: "",
+    width: "",
+    depth: "",
+    certification: "",
+    certificateNumber: "",
+  });
+
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
+  const totalCount = pagination.totalCount;
+  const page = pagination.page;
+
+  const fetchData = async (page = 1) => {
+    setLoading(true);
+    try {
+      const response = await getGemstoneVariant({
+        page,
+        search: debouncedSearch,
+      });
+      setGemstone(response.data.data.gemstoneVariant);
+      setPagination(response.data.data.pagination);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch products");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const fetchGemstoneType = async () => {
+    setLoading(true);
+    try {
+      const response = await getGemstoneType();
+      setGemstoneType(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch gemstone types");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData(filters.page);
+    fetchGemstoneType();
+  }, [debouncedSearch, filters.page]);
 
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+    handlePaginationChange(page);
+    fetchData(page);
   };
 
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
 
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
+    setFormData({ ...formData, [name]: value });
+  };
 
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
+  const handleSelectChange = (name, value) => {
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const formDataToSend = {
+        gemstoneTypeId: formData.gemstoneTypeId,
+        origin: formData.origin,
+        clarity: formData.clarity,
+        cut: formData.cut,
+        shape: formData.shape,
+        gemstonePrice: Number(formData.gemstonePrice),
+        height: Number(formData.height),
+        width: Number(formData.width),
+        depth: Number(formData.depth),
+        certification: formData.certification,
+        certificateNumber: formData.certificateNumber,
+      };
+
+      // console.log("Submitting data:", formDataToSend); // This will show the exact format you requested
+
+      const res = await createGemstoneVariant(formDataToSend);
+      // console.log("Gemstone variant created:", res);
+      if (res.status === 201) {
+        toast.success("Gemstone variant added successfully");
+        setIsDialogOpen(false);
+        setFormData({
+          gemstoneTypeId: "",
+          origin: "",
+          clarity: "",
+          cut: "",
+          shape: "",
+          gemstonePrice: "",
+          height: "",
+          width: "",
+          depth: "",
+          certification: "",
+          certificateNumber: "",
+        });
+        fetchData(filters.page);
+      } else {
+        toast.error(res.data.message || "Failed to add gemstone variant");
       }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
+    } catch (error) {
+      console.log("Error creating gemstone variant:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to add gemstone variant"
+      );
+    } finally {
+      setLoading(false);
     }
+  };
 
-    return pages;
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [gemstoneToDelete, setGemstoneToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setGemstoneToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (gemstoneToDelete) {
+      await handleDeleteProductVariant(gemstoneToDelete);
+      setDeleteConfirmOpen(false);
+      setGemstoneToDelete(null);
+    }
+  };
+
+  const handleDeleteProductVariant = async (id) => {
+    try {
+      const response = await deleteGemstoneVariant(id);
+      if (response.data.success) {
+        toast.success("Product variant deleted successfully");
+        fetchData(currentPage);
+      } else {
+        toast.error(
+          response.data.message || "Failed to delete product variant"
+        );
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to delete product variant"
+      );
+    }
   };
 
   return (
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
-          <p className="text-md font-semibold ">Gemstone Master</p>
-          <div className="flex gap-2 items-center">
-            <button className="addButton">CSV Upload</button>
-            <button className="addButton">Add More</button>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-md font-semibold w-full md:w-auto text-center md:text-left">
+            Gemstone Master
+          </p>
+
+          <div className="flex flex-col-reverse sm:flex-row gap-2 items-center w-full md:w-auto">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button className="addButton truncate text-xs w-full sm:w-auto">
+                CSV Upload
+              </button>
+
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <button className="addButton truncate text-xs w-full sm:w-auto">
+                    Add More
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Add New Gemstone Variant</DialogTitle>
+                  </DialogHeader>
+                  <form
+                    onSubmit={handleSubmit}
+                    autoComplete="off"
+                    className="grid gap-4 py-4"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="gemstoneTypeId">Gemstone Type</Label>
+                        <Select
+                          value={formData.gemstoneTypeId}
+                          onValueChange={(value) =>
+                            handleSelectChange("gemstoneTypeId", value)
+                          }
+                          required
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select gemstone type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {gemstoneType.map((type) => (
+                              <SelectItem key={type.id} value={type.id}>
+                                {type.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Origin */}
+                      <div className="space-y-2">
+                        <Label htmlFor="origin">Origin Type</Label>
+                        <Select
+                          value={formData.origin}
+                          onValueChange={(value) =>
+                            handleSelectChange("origin", value)
+                          }
+                          required
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select origin type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="NATURAL">Natural</SelectItem>
+                            <SelectItem value="LAB_GROWN">Lab Grown</SelectItem>
+                            <SelectItem value="TREATED">Treated</SelectItem>
+                            <SelectItem value="SYNTHETIC">Synthetic</SelectItem>
+                            <SelectItem value="MOISSANITE">
+                              Moissanite
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Clarity */}
+                      <div className="space-y-2">
+                        <Label htmlFor="clarity">Clarity</Label>
+                        <Input
+                          id="clarity"
+                          name="clarity"
+                          value={formData.clarity}
+                          onChange={handleInputChange}
+                          placeholder="e.g. VVS1, VS2"
+                          required
+                        />
+                      </div>
+
+                      {/* Cut */}
+                      <div className="space-y-2">
+                        <Label htmlFor="cut">Cut</Label>
+                        <Input
+                          id="cut"
+                          name="cut"
+                          value={formData.cut}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Excellent, Very Good, Good"
+                          required
+                        />
+                      </div>
+
+                      {/* Shape */}
+                      <div className="space-y-2">
+                        <Label htmlFor="shape">Shape</Label>
+                        <Input
+                          id="shape"
+                          name="shape"
+                          value={formData.shape}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Round, Oval"
+                          required
+                        />
+                      </div>
+
+                      {/* Price */}
+                      <div className="space-y-2">
+                        <Label htmlFor="gemstonePrice">
+                          Gemstone Price (₹)
+                        </Label>
+                        <Input
+                          id="gemstonePrice"
+                          name="gemstonePrice"
+                          type="number"
+                          value={formData.gemstonePrice}
+                          onChange={handleInputChange}
+                          placeholder="Enter gemstone price"
+                          required
+                        />
+                      </div>
+
+                      {/* Dimensions */}
+                      <div className="space-y-2">
+                        <Label>Dimensions (mm)</Label>
+                        <div className="grid grid-cols-3 gap-2">
+                          <Input
+                            placeholder="Height"
+                            name="height"
+                            type="number"
+                            step="0.1"
+                            value={formData.height}
+                            onChange={handleInputChange}
+                            required
+                          />
+                          <Input
+                            placeholder="Width"
+                            name="width"
+                            type="number"
+                            step="0.1"
+                            value={formData.width}
+                            onChange={handleInputChange}
+                            required
+                          />
+                          <Input
+                            placeholder="Depth"
+                            name="depth"
+                            type="number"
+                            step="0.1"
+                            value={formData.depth}
+                            onChange={handleInputChange}
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {/* Certification */}
+                      <div className="space-y-2">
+                        <Label htmlFor="certification">Certification</Label>
+                        <Input
+                          id="certification"
+                          name="certification"
+                          value={formData.certification}
+                          onChange={handleInputChange}
+                          placeholder="e.g. GIA, IGI"
+                          required
+                        />
+                      </div>
+
+                      {/* Certificate Number */}
+                      <div className="space-y-2">
+                        <Label htmlFor="certificateNumber">
+                          Certificate Number
+                        </Label>
+                        <Input
+                          id="certificateNumber"
+                          name="certificateNumber"
+                          value={formData.certificateNumber}
+                          onChange={handleInputChange}
+                          placeholder="Enter certificate number"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row justify-end gap-2 mt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsDialogOpen(false)}
+                        className="w-full sm:w-auto"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full sm:w-auto"
+                      >
+                        {loading ? "Adding..." : "Add Gemstone"}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="relative flex items-center w-full sm:max-w-[250px]">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search Clarity..."
+                autoComplete="off"
+                autoFocus
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -115,15 +472,17 @@ const GemstoneMaster = () => {
               <TableRow>
                 {[
                   "Type",
-                  "Name",
+                  // "Name",
                   "Origin Type",
                   "Color",
                   "Shape",
                   "Cut",
                   "Clarity",
-                  "Image",
-                  "Weight",
-                  "Quantity",
+                  "Gemstone Price",
+                  " Dimensions",
+                  "Certification",
+                  "Certificate No.",
+                  "Actions",
                 ].map((header) => (
                   <TableHead
                     key={header}
@@ -135,74 +494,146 @@ const GemstoneMaster = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">{item.type}</TableCell>
-                  <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.originType}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">{item.color}</TableCell>
-                  <TableCell className="min-w-[120px]">{item.shape}</TableCell>
-                  <TableCell className="min-w-[100px]">{item.cut}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.clarity}
-                  </TableCell>
-                  <TableCell className="min-w-[100px]">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-11 h-11 mx-auto"
-                    />
-                  </TableCell>
-                  <TableCell className="min-w-[120px]">{item.weight}</TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.quantity}
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={10} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : gemstone?.length > 0 ? (
+                gemstone.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">
+                      {item.gemstoneType.name}
+                    </TableCell>
+                    {/* <TableCell className="min-w-[100px]">{item.name}</TableCell> */}
+                    <TableCell className="min-w-[80px]">
+                      {item.origin}
+                    </TableCell>
+                    <TableCell className="min-w-[80px] ">
+                      <div className="flex flex-wrap gap-1">
+                        {item.GemstoneColorVariant.map((variant, index) => (
+                          <span
+                            key={variant.id}
+                            className="text-sm text-gray-700 px-0.5 py-0.5 "
+                          >
+                            {variant?.gemstoneColor.name || "N/A"}
+                            {index < item.GemstoneColorVariant.length - 1 &&
+                              ","}
+                          </span>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
+                      {item.shape}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">{item.cut}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.clarity}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      ₹ {item.gemstonePrice}
+                    </TableCell>
+                    <TableCell className="min-w-[120px] flex flex-col">
+                      <span>
+                        {" "}
+                        <span className="font-medium text-black">Height:</span> {item.height}
+                      </span>
+                      <span>
+                        <span className="font-medium text-black"> Width:</span> {item.width}
+                      </span>
+                      <span>
+                        {" "}
+                        <span className="font-medium text-black"> Depth:</span> {item.depth}
+                      </span>
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.certification}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.certificateNumber}
+                    </TableCell>
+                    <TableCell className="min-w-[150px]">
+                      <div className="flex justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedGemstoneId(item.id);
+                            setIsEditDialogOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+
+                        <Dialog
+                          open={deleteConfirmOpen}
+                          onOpenChange={setDeleteConfirmOpen}
+                        >
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Confirm Deletion</DialogTitle>
+                              <DialogDescription>
+                                Are you sure you want to delete this gemstone ?
+                                This action cannot be undone.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                              <Button
+                                variant="outline"
+                                onClick={() => setDeleteConfirmOpen(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                onClick={confirmDelete}
+                              >
+                                Delete
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={10} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
 
         <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
 
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+          <EditDialog
+            isOpen={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            gemstoneId={selectedGemstoneId}
+            gemstoneType={gemstoneType}
+            onSuccess={() => fetchData(currentPage)}
+          />
         </div>
       </div>
     </div>
