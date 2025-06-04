@@ -118,19 +118,19 @@ const makingWeightServices = {
         whereFilter = {
           ...whereFilter,
           OR: [
-            { minWeight: { gte: minWeight } },
-            { maxWeight: { lte: maxWeight } },
+            { minWeight: { gte: Number.parseFloat(minWeight) } },
+            { maxWeight: { lte: Number.parseFloat(maxWeight) } },
           ],
         };
       } else if (minWeight !== undefined && minWeight !== null) {
         whereFilter = {
           ...whereFilter,
-          OR: [{ minWeight: { gte: minWeight } }],
+          OR: [{ minWeight: { gte: Number.parseFloat(minWeight) } }],
         };
       } else if (maxWeight !== null && maxWeight !== null) {
         whereFilter = {
           ...whereFilter,
-          OR: [{ maxWeight: { lte: maxWeight } }],
+          OR: [{ maxWeight: { lte: Number.parseFloat(maxWeight) } }],
         };
       }
 
@@ -194,8 +194,26 @@ const makingWeightServices = {
         skip,
         take: limit,
         include: {
-          metalVariant: true,
-          gemstoneVariant: true,
+          metalVariant: {
+            include: {
+              metalType: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+          gemstoneVariant: {
+            include: {
+              gemstoneType: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
           MakingChargeCategorySet: true,
         },
       });
