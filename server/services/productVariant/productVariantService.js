@@ -420,7 +420,7 @@ const productVariantService = {
         sortOrder = "desc",
         occasionId,
         productStyleId,
-        tag,
+        collectionId,
         startDate,
         endDate,
         jewelryTypeId,
@@ -434,15 +434,6 @@ const productVariantService = {
           OR: [
             { productVariantTitle: { contains: search, mode: "insensitive" } },
             { sku: { contains: search, mode: "insensitive" } },
-            // {
-            //   product: {
-            //     tags: {
-            //       some: {
-            //         value: { contains: search, mode: "insensitive" },
-            //       },
-            //     },
-            //   },
-            // },
           ],
         };
       }
@@ -578,7 +569,15 @@ const productVariantService = {
         productStyleId !== undefined &&
         productStyleId !== ""
       ) {
-        whereFilter = { ...whereFilter, productStyleId };
+        whereFilter = { ...whereFilter, products: { productStyleId } };
+      }
+      //filter by collection.......................................................
+      if (
+        collectionId !== null &&
+        collectionId !== undefined &&
+        collectionId !== ""
+      ) {
+        whereFilter = { ...whereFilter, products: { collectionId } };
       }
 
       //filter by productStyle.......................................................
@@ -744,5 +743,122 @@ const productVariantService = {
       throw error;
     }
   },
+
+  async activeInactiveProductVariant(id) {
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "ProductVariant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      const result = await prisma.productVariant.update({
+        where: { id },
+        data: { isActive: !existing.isActive },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant updated successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  //isFeatured..................
+  async featuredProductVariant(id) {
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "ProductVariant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      const result = await prisma.productVariant.update({
+        where: { id },
+        data: { isFeatured: !existing.isFeatured },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant updated successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  //isNewArrival..................
+  async newArrivalProductVariant(id) {
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "ProductVariant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      const result = await prisma.productVariant.update({
+        where: { id },
+        data: { isNewArrival: !existing.isNewArrival },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant updated successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
 };
+
 export default productVariantService;

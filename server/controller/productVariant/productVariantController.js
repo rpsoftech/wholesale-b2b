@@ -174,5 +174,72 @@ const productVariantController = {
       });
     }
   },
+
+  async toggleProductVariant(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result =
+        await productVariantService.activeInactiveProductVariant(id);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  async featuredProductVariant(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await productVariantService.featuredProductVariant(id);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  async newArrivalProductVariant(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await productVariantService.newArrivalProductVariant(id);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
 };
 export default productVariantController;
