@@ -53,6 +53,7 @@ const globalMakingChargesService = {
       const makingCharge = await prisma.makingChargeCategorySet.create({
         data: {
           category,
+          description,
         },
       });
 

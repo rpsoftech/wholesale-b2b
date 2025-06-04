@@ -549,6 +549,8 @@ model MakingChargeCategorySet {
   category                String                    @unique //MakingChargeCategory // METAL or GEMSTONE
   description             String?
   makingChargeWeightRange MakingChargeWeightRange[]
+  createdAt               DateTime?                 @default(now())
+  updatedAt               DateTime?                 @updatedAt
 }
 
 model MakingChargeWeightRange {
@@ -569,6 +571,8 @@ model MakingChargeWeightRange {
   productVariant            ProductVariant[]
   MakingChargeCategorySet   MakingChargeCategorySet?   @relation(fields: [makingChargeCategorySetId], references: [id])
   makingChargeCategorySetId String?
+  createdAt                 DateTime?                  @default(now())
+  updatedAt                 DateTime?                  @updatedAt
 }
 
 enum DiscountType {
@@ -602,8 +606,8 @@ model Coupon {
   validTo       DateTime?
   isActive      Boolean?                   @default(true)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
 
   @@index([code, discountType, discountValue])
 }

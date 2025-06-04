@@ -100,14 +100,12 @@ const makingWeightServices = {
       let whereFilter = {};
 
       //search.............................................
-      if (search !== null && search !== undefined && search !== "") {
-        whereFilter = {
-          ...whereFilter,
-          OR: [
-            { productVariantTitle: { contains: search, mode: "insensitive" } },
-          ],
-        };
-      }
+      // if (search !== null && search !== undefined && search !== "") {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     OR: [{ chargeCategory: { contains: search, mode: "insensitive" } }],
+      //   };
+      // }
       //weight range filter......................................
       if (
         minWeight !== null &&

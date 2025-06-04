@@ -400,16 +400,177 @@ const productVariantService = {
 
   async getProductVariant(query) {
     try {
-      const { search } = query;
+      const {
+        search,
+        metalVariantId,
+        gemstoneVariantId,
+        minWeight,
+        maxWeight,
+        minPrice,
+        maxPrice,
+        sku,
+        isActive,
+        isFeatured,
+        isNewArrival,
+        karigarId,
+        productSizeId,
+        globalDiscountId,
+        makingChargeWeightRangeId,
+        globalMakingChargesId,
+        sortBy = "createdAt",
+        sortOrder = "desc",
+        occasionId,
+        productStyleId,
+        tag,
+        startDate,
+        endDate,
+        jewelryTypeId,
+      } = query;
       let whereFilter = {};
+
+      //product variant searching..............................................
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {
           ...whereFilter,
           OR: [
             { productVariantTitle: { contains: search, mode: "insensitive" } },
+            { sku: { contains: search, mode: "insensitive" } },
           ],
         };
       }
+
+      //filter by metal variant...............................................
+      if (metalVariantId !== null && metalVariantId !== undefined) {
+        whereFilter = { ...whereFilter, metalVariantId };
+      }
+      //filter by gemstone variant...............................................
+      if (gemstoneVariantId !== null && gemstoneVariantId !== undefined) {
+        whereFilter = { ...whereFilter, gemstoneVariantId };
+      }
+
+      //filter by weight.......................................................
+      if (minWeight !== undefined && maxWeight !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          metalWeightInGram: {
+            gte: Number.parseFloat(minWeight),
+            lte: Number.parseFloat(maxWeight),
+          },
+        };
+      } else if (minWeight !== null && minWeight !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          metalWeightInGram: { gte: Number.parseFloat(minWeight) },
+        };
+      } else if (maxWeight !== null && maxWeight !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          metalWeightInGram: { lte: Number.parseFloat(maxWeight) },
+        };
+      }
+
+      //minPrice & maxPrice filter.................................
+      if (minPrice !== null && minPrice !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          sellingPrice: { gte: Number.parseFloat(minPrice) },
+        };
+      }
+      if (maxPrice !== null && maxPrice !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          sellingPrice: { lte: Number.parseFloat(maxPrice) },
+        };
+      }
+
+      //filter by isActive.........................................................
+      if (isActive !== null && isActive !== undefined) {
+        whereFilter = { ...whereFilter, isActive };
+      }
+
+      //filter by isFeatured.......................................................
+      if (isFeatured !== null && isFeatured !== undefined) {
+        whereFilter = { ...whereFilter, isFeatured };
+      }
+
+      //filter by isNewArrival.......................................................
+      if (isNewArrival !== null && isNewArrival !== undefined) {
+        whereFilter = { ...whereFilter, isNewArrival };
+      }
+
+      //filter by karigar.......................................................
+      if (karigarId !== null && karigarId !== undefined) {
+        whereFilter = { ...whereFilter, karigarId };
+      }
+
+      //filter by productSize.......................................................
+      if (productSizeId !== null && productSizeId !== undefined) {
+        whereFilter = { ...whereFilter, productSizeId };
+      }
+
+      //filter by globalDiscount.......................................................
+      if (globalDiscountId !== null && globalDiscountId !== undefined) {
+        whereFilter = { ...whereFilter, globalDiscountId };
+      }
+
+      //filter by makingChargeWeightRange.......................................................
+      if (
+        makingChargeWeightRangeId !== null &&
+        makingChargeWeightRangeId !== undefined
+      ) {
+        whereFilter = { ...whereFilter, makingChargeWeightRangeId };
+      }
+
+      //filter by globalMakingCharges.......................................................
+      if (
+        globalMakingChargesId !== null &&
+        globalMakingChargesId !== undefined
+      ) {
+        whereFilter = { ...whereFilter, globalMakingChargesId };
+      }
+
+      //filter by productStyle.......................................................
+      if (productStyleId !== null && productStyleId !== undefined) {
+        whereFilter = { ...whereFilter, productStyleId };
+      }
+
+      //filter by productStyle.......................................................
+      if (jewelryTypeId !== null && jewelryTypeId !== undefined) {
+        whereFilter = { ...whereFilter, jewelryTypeId };
+      }
+
+      //filter by occasion.......................................................
+      if (occasionId !== null && occasionId !== undefined) {
+        whereFilter = { ...whereFilter, occasionId };
+      }
+
+      //filter by tag.......................................................
+      if (tag !== null && tag !== undefined && tag !== "") {
+        whereFilter = { ...whereFilter, tag };
+      }
+
+      //filter by date.......................................................
+      if (startDate !== undefined && endDate !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: {
+            gte: new Date(startDate),
+            lte: new Date(endDate),
+          },
+        };
+      } else if (startDate !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: { gte: new Date(startDate) },
+        };
+      } else if (endDate !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: { lte: new Date(endDate) },
+        };
+      }
+
+      console.log(whereFilter);
 
       const totalCount = await prisma.productVariant.count({
         where: whereFilter,
