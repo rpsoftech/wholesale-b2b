@@ -135,13 +135,16 @@ const makingWeightServices = {
       }
 
       //chargeType wise filter.......................
-      if (chargeType !== null && chargeType !== undefined) {
+      if (
+        chargeType === "FIXED" ||
+        chargeType === "PERCENTAGE" ||
+        chargeType === "PER_GRAM_WEIGHT"
+      ) {
         whereFilter = {
           ...whereFilter,
           chargeType: chargeType,
         };
       }
-
       //chargeCategory wise filter.......................
       if (chargeCategory !== null && chargeCategory !== undefined) {
         whereFilter = {
@@ -187,10 +190,7 @@ const makingWeightServices = {
       );
 
       const makingCharges = await prisma.makingChargeWeightRange.findMany({
-        where: {
-          minWeight: { gte: minWeight },
-          maxWeight: { lte: maxWeight },
-        },
+        where: whereFilter,
         skip,
         take: limit,
         include: {
