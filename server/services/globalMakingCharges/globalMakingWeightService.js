@@ -117,10 +117,8 @@ const makingWeightServices = {
       ) {
         whereFilter = {
           ...whereFilter,
-          OR: [
-            { minWeight: { gte: Number.parseFloat(minWeight) } },
-            { maxWeight: { lte: Number.parseFloat(maxWeight) } },
-          ],
+          minWeight: { gte: Number.parseFloat(minWeight) },
+          maxWeight: { lte: Number.parseFloat(maxWeight) },
         };
       } else if (
         minWeight !== undefined &&
@@ -129,7 +127,7 @@ const makingWeightServices = {
       ) {
         whereFilter = {
           ...whereFilter,
-          OR: [{ minWeight: { gte: Number.parseFloat(minWeight) } }],
+          minWeight: { gte: Number.parseFloat(minWeight) },
         };
       } else if (
         maxWeight !== null &&
@@ -138,7 +136,7 @@ const makingWeightServices = {
       ) {
         whereFilter = {
           ...whereFilter,
-          OR: [{ maxWeight: { lte: Number.parseFloat(maxWeight) } }],
+          maxWeight: { lte: Number.parseFloat(maxWeight) },
         };
       }
 

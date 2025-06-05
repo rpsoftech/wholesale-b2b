@@ -18,9 +18,27 @@ const productController = {
       tags,
     } = request.body;
     try {
-      const fileUrls = request.files
-        ? await uploadFilesToS3(request.files)
-        : [];
+      const parsedVariants = JSON.parse(productVariantData); // Expect JSON string from frontend
+      const files = request.files || {}; // { variant_0: [file, file], variant_1: [...] }
+
+      // Map uploaded images to the correct variant index
+      const enrichedVariants = await Promise.all(
+        parsedVariants.map(async (variant, index) => {
+          const fieldName = `variant_${index}`;
+          const variantFiles = files[fieldName] || [];
+
+          const uploaded = variantFiles.length
+            ? await uploadFilesToS3(variantFiles)
+            : [];
+
+          const imageUrls = uploaded.map((f) => f.url);
+
+          return {
+            ...variant,
+            images: imageUrls,
+          };
+        })
+      );
 
       const result = await productService.createProduct({
         name,
@@ -28,7 +46,7 @@ const productController = {
         jewelryTypeId,
         collectionId,
         productStyleId,
-        productVariantData,
+        productVariantData: enrichedVariants,
         metaTitle,
         metaDescription,
         metaKeywords,
