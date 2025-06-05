@@ -447,7 +447,11 @@ const productVariantService = {
         whereFilter = { ...whereFilter, metalVariantId };
       }
       //filter by gemstone variant...............................................
-      if (gemstoneVariantId !== null && gemstoneVariantId !== undefined&&gemstoneVariantId) {
+      if (
+        gemstoneVariantId !== null &&
+        gemstoneVariantId !== undefined &&
+        gemstoneVariantId !== ""
+      ) {
         whereFilter = { ...whereFilter, gemstoneVariantId };
       }
 
