@@ -2,6 +2,7 @@ import productService from "../../services/product/productService.js";
 import fs from "fs";
 import { parseExcelToProductPayload } from "../../utils/excelParser.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const productController = {
   async createProduct(request, response) {
@@ -18,14 +19,20 @@ const productController = {
       tags,
     } = request.body;
     try {
-      const parsedVariants = JSON.parse(productVariantData); // Expect JSON string from frontend
-      const files = request.files || {}; // { variant_0: [file, file], variant_1: [...] }
+      const parsedVariants = JSON.parse(productVariantData);
+      const rawFiles = request.files || [];
+      // Step 2: Group files by fieldname: 'variant_0', 'variant_1', etc.
+      const filesGroupedByField = rawFiles.reduce((acc, file) => {
+        if (!acc[file.fieldname]) acc[file.fieldname] = [];
+        acc[file.fieldname].push(file);
+        return acc;
+      }, {});
 
-      // Map uploaded images to the correct variant index
+      // Step 3: Attach image URLs to each variant
       const enrichedVariants = await Promise.all(
         parsedVariants.map(async (variant, index) => {
           const fieldName = `variant_${index}`;
-          const variantFiles = files[fieldName] || [];
+          const variantFiles = filesGroupedByField[fieldName] || [];
 
           const uploaded = variantFiles.length
             ? await uploadFilesToS3(variantFiles)
@@ -39,6 +46,8 @@ const productController = {
           };
         })
       );
+
+      console.log("enrichedVariants=", enrichedVariants);
 
       const result = await productService.createProduct({
         name,

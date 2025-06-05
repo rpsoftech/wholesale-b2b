@@ -9,7 +9,9 @@ export const getProductById = (id) => {
 };
 
 export const createProduct = (data) => {
-  return axiosPrivate.post(`/product/create`, data);
+  return axiosPrivate.post(`/product/create`, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 
 export const updateProduct = (id, data) => {
@@ -38,7 +40,7 @@ export const addProductVariant = (productId, data) => {
 // Product Variant APIs
 export const getProductVariant = (params = {}) => {
   return axiosPrivate.get(`/product-variant/fetch`, {
-    params
+    params,
   });
 };
 export const getProductVariantById = (id) => {

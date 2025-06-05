@@ -321,6 +321,14 @@ const productService = {
                 isNewArrival: variant.isNewArrival ?? false,
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
+
+                productVariantImage: {
+                  createMany: {
+                    data: (variant.images || []).map((url) => ({
+                      imageUrl: url,
+                    })),
+                  },
+                },
               },
             });
           })
@@ -330,7 +338,6 @@ const productService = {
       });
     } catch (error) {
       console.error("Login error:", error);
-      // if (error.code) throw handlePrismaError(error);
       throw {
         statusCode: error.statusCode || 500,
         message: error.message || "Unexpected server error",
@@ -915,7 +922,7 @@ const productService = {
     console.log("newVariant", newVariant);
     return newVariant;
   },
-  
+
   async bulkCreateProductAndProductVariant(products) {
     try {
       return await prisma.$transaction(async (prisma) => {
