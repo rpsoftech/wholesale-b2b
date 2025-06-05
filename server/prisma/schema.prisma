@@ -385,14 +385,14 @@ model Occasion {
 
 //schema for product image
 model ProductVariantImage {
-  id                     String               @id @default(uuid())
+  id                     String                @id @default(uuid())
   imageUrl               Json
-  productVariantId       String
-  productVariant         ProductVariant       @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  metalColorVariantId    String
-  metalColorVariant      MetalColorVariant    @relation(fields: [metalColorVariantId], references: [id], onDelete: Cascade)
-  gemstoneColorVariantId String
-  gemstoneColorVariant   GemstoneColorVariant @relation(fields: [gemstoneColorVariantId], references: [id], onDelete: Cascade)
+  productVariantId       String?
+  productVariant         ProductVariant?       @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  metalColorVariantId    String?
+  metalColorVariant      MetalColorVariant?    @relation(fields: [metalColorVariantId], references: [id], onDelete: Cascade)
+  gemstoneColorVariantId String?
+  gemstoneColorVariant   GemstoneColorVariant? @relation(fields: [gemstoneColorVariantId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -469,7 +469,7 @@ model Product {
   id              String           @id @default(uuid())
   name            String           @unique
   productSlug     String           @unique
-  productImage    String?
+  // productImage    String?
   description     String?
   jewelryType     JewelryType      @relation(fields: [jewelryTypeId], references: [id], onDelete: Cascade)
   jewelryTypeId   String
