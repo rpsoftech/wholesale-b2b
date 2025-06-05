@@ -648,8 +648,24 @@ const productVariantService = {
         skip,
         take: limit,
         include: {
-          gemstoneVariant: true,
-          metalVariant: true,
+          gemstoneVariant: {
+            include: {
+              gemstoneType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+          metalVariant: {
+            include: {
+              metalType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           MakingChargeWeightRange: true,
           Karigar: true,
           products: true,
