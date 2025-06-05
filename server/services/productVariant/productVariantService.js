@@ -859,6 +859,97 @@ const productVariantService = {
       throw error;
     }
   },
+
+  //remove product variant image......................
+  async removeProductVariantImage(id) {
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "Product Variant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariantImage.findFirst({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      const result = await prisma.productVariantImage.delete({
+        where: { id },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant image deleted successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  //add new  product variant image.........................
+  async addProductVariantImage(id, images) {
+    try {
+      if (!id) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "Product Variant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      let result;
+      if (Array.isArray(images)) {
+        // Handle multiple images
+        result = await prisma.productVariantImage.createMany({
+          data: images.map((image) => ({
+            productVariantId: id,
+            imageUrl: image,
+          })),
+        });
+      } else {
+        // Handle single image
+        result = await prisma.productVariantImage.create({
+          data: {
+            productVariantId: id,
+            imageUrl: images,
+          },
+        });
+      }
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant image(s) added successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
 };
 
 export default productVariantService;

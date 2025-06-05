@@ -1,6 +1,7 @@
 import productVariantService from "../../services/productVariant/productVariantService.js";
 import { successResponse } from "../../utils/responseHandler.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const productVariantController = {
   async getProductVariant(request, response) {
@@ -225,6 +226,62 @@ const productVariantController = {
 
     try {
       const result = await productVariantService.newArrivalProductVariant(id);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  //remove product variant image.........................
+  async removeProductVariantImage(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await productVariantService.removeProductVariantImage(id);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  //add product variant image..................................
+  async addProductVariantImage(request, response) {
+    const { id } = request.params;
+    try {
+      const uploaded = request.files
+        ? await uploadFilesToS3(request.files)
+        : [];
+
+      console.log("uploaded=", uploaded);
+
+      const images = uploaded.map((f) => f.url);
+
+      const result = await productVariantService.addProductVariantImage(
+        id,
+        images
+      );
 
       return response.status(200).json({
         success: true,

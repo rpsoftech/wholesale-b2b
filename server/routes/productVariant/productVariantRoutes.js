@@ -1,5 +1,6 @@
 import { Router } from "express";
 import productVariantController from "../../controller/productVariant/productVariantController.js";
+import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 router.get("/fetch", productVariantController.getProductVariant);
@@ -7,6 +8,17 @@ router.get("/fetch/:id", productVariantController.getProductVariantById);
 router.post("/create", productVariantController.createProductVariant);
 router.patch("/update/:id", productVariantController.updateProductVariant);
 router.delete("/delete/:id", productVariantController.deleteProductVariant);
+
+router.post(
+  "/add/image/:id",
+  upload.any(),
+  productVariantController.addProductVariantImage
+);
+router.delete(
+  "/remove/image/:id",
+  productVariantController.removeProductVariantImage
+);
+
 router.patch(
   "/update/activeInactive/:id",
   productVariantController.toggleProductVariant
