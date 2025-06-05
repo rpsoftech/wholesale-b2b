@@ -302,7 +302,7 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity", "color", "unitPrice", "buyBackPrice", "action"].map(
+              {["purity",  "unitPrice", "buyBackPrice", "action"].map(
                 (field) => (
                   <TableHead
                     key={field}
@@ -329,18 +329,7 @@ const MetalMaster = () => {
               filteredMetalVariants.map((item) => (
                 <TableRow key={item.id} className="text-center">
                   <TableCell>{item.purityLabel}</TableCell>
-                  <TableCell>
-                    {item.MetalColorVariant.length > 0
-                      ? item.MetalColorVariant.map((color, index) => (
-                          <span key={index}>
-                            {color.metalColor.name}
-                            {index < item.MetalColorVariant.length - 1
-                              ? ", "
-                              : ""}
-                          </span>
-                        ))
-                      : "N/A"}
-                  </TableCell>
+                 
                   <TableCell>₹{item.metalPriceInGram}</TableCell>
                   <TableCell>₹{item.byBackPrice || "0"}</TableCell>
                   <TableCell>

@@ -123,7 +123,7 @@ const ProductFilters = ({
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="relative"
+        className="relative rounded-full"
       >
         <Filter className="mr-2 h-4 w-4" />
         Filters

@@ -61,6 +61,25 @@ const useFiltration = () => {
   const initialMakingChargeCategorySetId =
     searchParams.get("makingChargeCategorySetId") || "";
 
+  const initialMinPrice = searchParams.get("minPrice") || "";
+  const initialMaxPrice = searchParams.get("maxPrice") || "";
+  const initialIsActive = searchParams.get("isActive") || "";
+  const initialIsFeatured = searchParams.get("isFeatured") || "";
+  const initialIsNewArrival = searchParams.get("isNewArrival") || "";
+  const initialKarigarId = searchParams.get("karigarId") || "";
+  const initialProductSizeId = searchParams.get("productSizeId") || "";
+  const initialGlobalDiscountId = searchParams.get("globalDiscountId") || "";
+  const initialMakingChargeWeightRangeId =
+    searchParams.get("makingChargeWeightRangeId") || "";
+  const initialGlobalMakingChargesId =
+    searchParams.get("globalMakingChargesId") || "";
+  const initialSortBy = searchParams.get("sortBy") || "createdAt";
+  const initialSortOrder = searchParams.get("sortOrder") || "desc";
+  const initialOccasionId = searchParams.get("occasionId") || "";
+  const initialProductStyleId = searchParams.get("productStyleId") || "";
+  const initialCollectionId = searchParams.get("collectionId") || "";
+  const initialJewelryTypeId = searchParams.get("jewelryTypeId") || "";
+
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
     createdAtStart: initialCreatedAtStart,
@@ -113,6 +132,23 @@ const useFiltration = () => {
     metalVariantId: initialMetalVariantId,
     gemstoneVariantId: initialGemstoneVariantId,
     makingChargeCategorySetId: initialMakingChargeCategorySetId,
+
+    minPrice: initialMinPrice,
+    maxPrice: initialMaxPrice,
+    isActive: initialIsActive,
+    isFeatured: initialIsFeatured,
+    isNewArrival: initialIsNewArrival,
+    karigarId: initialKarigarId,
+    productSizeId: initialProductSizeId,
+    globalDiscountId: initialGlobalDiscountId,
+    makingChargeWeightRangeId: initialMakingChargeWeightRangeId,
+    globalMakingChargesId: initialGlobalMakingChargesId,
+    sortBy: initialSortBy,
+    sortOrder: initialSortOrder,
+    occasionId: initialOccasionId,
+    productStyleId: initialProductStyleId,
+    collectionId: initialCollectionId,
+    jewelryTypeId: initialJewelryTypeId,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -199,6 +235,32 @@ const useFiltration = () => {
         "makingChargeCategorySetId",
         filters.makingChargeCategorySetId
       );
+
+    if (filters.minPrice) params.set("minPrice", filters.minPrice);
+    if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+    if (filters.isActive) params.set("isActive", filters.isActive);
+    if (filters.isFeatured) params.set("isFeatured", filters.isFeatured);
+    if (filters.isNewArrival) params.set("isNewArrival", filters.isNewArrival);
+    if (filters.karigarId) params.set("karigarId", filters.karigarId);
+    if (filters.productSizeId)
+      params.set("productSizeId", filters.productSizeId);
+    if (filters.globalDiscountId)
+      params.set("globalDiscountId", filters.globalDiscountId);
+    if (filters.makingChargeWeightRangeId)
+      params.set(
+        "makingChargeWeightRangeId",
+        filters.makingChargeWeightRangeId
+      );
+    if (filters.globalMakingChargesId)
+      params.set("globalMakingChargesId", filters.globalMakingChargesId);
+    if (filters.sortBy) params.set("sortBy", filters.sortBy);
+    if (filters.sortOrder) params.set("sortOrder", filters.sortOrder);
+    if (filters.occasionId) params.set("occasionId", filters.occasionId);
+    if (filters.productStyleId)
+      params.set("productStyleId", filters.productStyleId);
+    if (filters.collectionId) params.set("collectionId", filters.collectionId);
+    if (filters.jewelryTypeId)
+      params.set("jewelryTypeId", filters.jewelryTypeId);
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -339,6 +401,23 @@ const useFiltration = () => {
       metalVariantId: "",
       gemstoneVariantId: "",
       makingChargeCategorySetId: "",
+
+      minPrice: "",
+      maxPrice: "",
+      isActive: "",
+      isFeatured: "",
+      isNewArrival: "",
+      karigarId: "",
+      productSizeId: "",
+      globalDiscountId: "",
+      makingChargeWeightRangeId: "",
+      globalMakingChargesId: "",
+      sortBy: "createdAt",
+      sortOrder: "desc",
+      occasionId: "",
+      productStyleId: "",
+      collectionId: "",
+      jewelryTypeId: "",
     });
   };
 
