@@ -13,6 +13,8 @@ import { Switch } from "../../../components/ui/switch";
 import {
   bulkUploadProductsFromExcel,
   deleteProductVariant,
+  getProductSize,
+  getProductStyle,
   getProductVariant,
   getProductVariantById,
 } from "../../../api/Admin/ProductApi";
@@ -33,6 +35,8 @@ import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import useFiltration from "../../../Hooks/useFilteration";
 import ProductDetailsDialog from "./ProductDetailsDialog";
+import ProductVariantFilters from "../../../components/ProductVariantFilters/ProductVariantFilters";
+
 
 const AllProducts = () => {
   const {
@@ -117,11 +121,31 @@ const AllProducts = () => {
       const response = await getProductVariant({
         page,
         search: debouncedSearch,
+        minWeight: filters.minWeight,
+        maxWeight: filters.maxWeight,
+        metalVariantId: filters.metalVariantId,
+        gemstoneVariantId: filters.gemstoneVariantId,
+        sortBy: filters.sortBy || "createdAt",
+        sortOrder: filters.sortOrder || "desc",
+        isActive: filters.isActive,
+        isFeatured: filters.isFeatured,
+        isNewArrival: filters.isNewArrival,
+        minPrice: filters.minPrice,
+        maxPrice: filters.maxPrice,
+        occasionId: filters.occasionId,
+        productStyleId: filters.productStyleId,
+        collectionId: filters.collectionId,
+        jewelryTypeId: filters.jewelryTypeId,
+        startDate: filters.startDate,
+        endDate: filters.endDate,
+        globalDiscountId: filters.globalDiscountId,
+        globalMakingChargesId: filters.globalMakingChargesId,
+        karigarId: filters.karigarId,
+        productSizeId: filters.productSizeId,
+        makingChargeWeightRangeId: filters.makingChargeWeightRangeId,
+        makingChargeCategorySetId: filters.makingChargeCategorySetId,
       });
       setProduct(response.data.data.productVariant);
-
-      console.log("response", response.data.data.productVariant);
-
       setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
@@ -133,7 +157,33 @@ const AllProducts = () => {
 
   useEffect(() => {
     fetchProductData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [
+    debouncedSearch,
+    filters.page,
+    filters.minWeight,
+    filters.maxWeight,
+    filters.metalVariantId,
+    filters.gemstoneVariantId,
+    filters.sortBy,
+    filters.sortOrder,
+    filters.isActive,
+    filters.isFeatured,
+    filters.isNewArrival,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.occasionId,
+    filters.productStyleId,
+    filters.collectionId,
+    filters.jewelryTypeId,
+    filters.startDate,
+    filters.endDate,
+    filters.globalDiscountId,
+    filters.globalMakingChargesId,
+    filters.karigarId,
+    filters.productSizeId,
+    filters.makingChargeWeightRangeId,
+    filters.makingChargeCategorySetId,
+  ]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
@@ -188,6 +238,8 @@ const AllProducts = () => {
     handlePaginationChange(page);
     fetchProductData(page);
   };
+
+
 
   return (
     <div className=" w-full ">
@@ -295,6 +347,11 @@ const AllProducts = () => {
                 </button>
               )}
             </div>
+
+            <ProductVariantFilters
+              filters={filters}
+              handleFilterChangeHook={handleFilterChangeHook}              
+            />
           </div>
         </div>
       </div>
