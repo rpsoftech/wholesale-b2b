@@ -364,6 +364,24 @@ const makingWeightServices = {
       where: { id },
     });
   },
+
+  //fetch making weight by categoryset id.................
+  async fetchMakingWeightByCategoryId(categoryId) {
+    try {
+      const result = await prisma.makingChargeWeightRange.findMany({
+        where: {
+          makingChargeCategorySetId: categoryId,
+        },
+        include: {
+          metalVariant: true,
+          gemstoneVariant: true,
+        },
+      });
+      return result;
+    } catch (err) {
+      throw new Error("Error fetching making charge weight ranges");
+    }
+  },
 };
 
 export default makingWeightServices;

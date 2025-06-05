@@ -1,13 +1,50 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const jewelryTypeService = {
-  async getJewelryTypeService() {
-    const jewelryType = await prisma.jewelryType.findMany();
+  async getJewelryTypeService(query) {
+    const { search } = query;
+    let whereFilter = {};
+    //searching................
+    if (search !== undefined && search !== "") {
+      whereFilter = {
+        ...whereFilter,
+        OR: [
+          {
+            name: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      };
+    }
+
+    const totalCount = await prisma.jewelryType.count({
+      where: whereFilter,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const jewelryType = await prisma.jewelryType.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
     if (!jewelryType) {
       throw new Error({ status: 404, message: "JwelryType not found" });
     }
-    return jewelryType;
+    return {
+      jewelryType,
+      pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+    };
   },
 
   async jewelryTypeGetByIdService(id) {
@@ -30,7 +67,7 @@ const jewelryTypeService = {
     return jewelryTypeFindById;
   },
 
-  async createJewelry({ name }) {
+  async createJewelry({ name, image }) {
     console.log(name);
     if (!name) {
       throw new Error("Name field is required");
@@ -49,12 +86,13 @@ const jewelryTypeService = {
       data: {
         name,
         jewelryTypeSlug: slug,
+        imageUrl: image[0]?.url,
       },
     });
     return create;
   },
 
-  async jewlryTypeUpdateService({ id, name }) {
+  async jewlryTypeUpdateService({ id, name, image }) {
     console.log(name);
     console.log(id);
 
@@ -78,8 +116,12 @@ const jewelryTypeService = {
 
     const slug = generateSlug(name);
     const newJewelryType = await prisma.jewelryType.update({
-      where: { id, },
-      data: { name, jewelryTypeSlug: slug },
+      where: { id },
+      data: { 
+        name, 
+        jewelryTypeSlug: slug,
+        imageUrl: image[0]?.url
+      },
     });
 
     return newJewelryType;

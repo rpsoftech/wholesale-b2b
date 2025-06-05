@@ -9,6 +9,10 @@ router.get(
   "/fetch/:id",
   makingWeightController.getSingleMakingChargeWeightRange
 );
+router.get(
+  "/fetch/makingweightBy/:categoryId",
+  makingWeightController.fetchMakingWeightByCategoryId
+);
 router.patch(
   "/update/:id",
   makingWeightController.updateMakingChargeWeightRange

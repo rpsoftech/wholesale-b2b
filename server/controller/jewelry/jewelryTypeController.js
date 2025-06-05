@@ -1,3 +1,4 @@
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import jewelryTypeService from "../../services/jewelry/jewelryTypeService.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
@@ -5,7 +6,9 @@ const jewelryTypeConroller = {
   //controller for fetching metal type
   async jewelryTypeGetController(request, response) {
     try {
-      const result = await jewelryTypeService.getJewelryTypeService();
+      const result = await jewelryTypeService.getJewelryTypeService(
+        request.query
+      );
       return response.json({
         success: true,
         status: 200,
@@ -51,10 +54,13 @@ const jewelryTypeConroller = {
   //controller for creating metal Type
   async jewelryTypePostController(request, response) {
     const { name, jewelryTypeSlug } = request.body;
+    const image = request.files && (await uploadFilesToS3(request.files));
+
     try {
       const result = await jewelryTypeService.createJewelry({
         name,
         jewelryTypeSlug,
+        image,
       });
       return response.status(201).json({
         message: "jewelryType created successfully",
@@ -77,10 +83,13 @@ const jewelryTypeConroller = {
   async jewelryTypeUpdateController(request, response) {
     const { id } = request.params;
     const { name } = request.body;
+    const image = request.files && (await uploadFilesToS3(request.files));
+    console.log("image=", image);
     try {
       const result = await jewelryTypeService.jewlryTypeUpdateService({
         id,
         name,
+        image,
       });
       return response.status(201).json({
         success: true,

@@ -60,6 +60,18 @@ const makingWeightController = {
       next(err);
     }
   },
+
+  //fetch making weight by categoryset id.................
+  async fetchMakingWeightByCategoryId(req, res, next) {
+    try {
+      const result = await makingWeightServices.fetchMakingWeightByCategoryId(
+        req.params.categoryId
+      );
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
 };
 
 export default makingWeightController;

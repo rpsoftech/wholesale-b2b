@@ -3,7 +3,7 @@ import { generateSlug } from "../../utils/autogenerateSlug.js";
 
 const productSizeService = {
   async getProductSize() {
-    const result = await prisma.productSize.findMany();
+    const result = await prisma.productVariantSize.findMany();
     if (!result) {
       throw { success: false, status: 404, message: "Product Size not found" };
     }
@@ -15,7 +15,7 @@ const productSizeService = {
       throw { message: "Please provide ProductSize id," };
     }
 
-    const existing = await prisma.productSize.findUnique({
+    const existing = await prisma.productVariantSize.findUnique({
       where: { id },
     });
 
@@ -95,7 +95,7 @@ const productSizeService = {
       };
     }
 
-    const existing = await prisma.productSize.findUnique({
+    const existing = await prisma.productVariantSize.findUnique({
       where: { id },
     });
 
@@ -105,7 +105,7 @@ const productSizeService = {
       };
     }
 
-    const result = await prisma.productSize.delete({
+    const result = await prisma.productVariantSize.delete({
       where: { id },
     });
 
