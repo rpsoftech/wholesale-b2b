@@ -52,13 +52,7 @@ const collectionService = {
     return colletionById;
   },
 
-  async createCollectionService({
-    name,
-    gender,
-    description,
-    bannerImage,
-    thumbnailImage,
-  }) {
+  async createCollectionService({ name, gender, description, thumbnailImage }) {
     if (!name) {
       throw { statusCode: 400, message: "Please provide a collection name" };
     }
@@ -83,22 +77,14 @@ const collectionService = {
         collectionSlug: formattedSlug,
         gender: gender || null,
         description: description || null,
-        bannerImage: bannerImage || null,
-        thumbnailImage: thumbnailImage || null,
+        thumbnailImage: thumbnailImage[0]?.url || null,
       },
     });
 
     return newCollection;
   },
 
-  async updateCollection({
-    id,
-    name,
-    gender,
-    description,
-    bannerImage,
-    thumbnailImage,
-  }) {
+  async updateCollection({ id, name, gender, description, thumbnailImage }) {
     if (!name) {
       throw { message: "Please provide all the required Fields" };
     }
@@ -121,8 +107,7 @@ const collectionService = {
         collectionSlug: slug,
         gender: gender || existing.gender,
         description: description || existing.description,
-        bannerImage: bannerImage || existing.bannerImage,
-        thumbnailImage: thumbnailImage || existing.thumbnailImage,
+        thumbnailImage: thumbnailImage[0]?.url,
       },
     });
 

@@ -247,6 +247,26 @@ const productController = {
       });
     }
   },
+
+  //fetch karigar................
+  async getKarigar(request, response) {
+    try {
+      const result = await productService.fetchKarigar();
+      return response.status(201).json({
+        message: "Karigar fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting Karigar: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default productController;

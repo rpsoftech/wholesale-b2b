@@ -18,5 +18,6 @@ router.post(
 );
 
 router.post("/add-variant/:productId", productController.addProductVariant);
+router.get("/karigar/details", productController.getKarigar);
 
 export default router;

@@ -1,6 +1,7 @@
 import collectionService from "../../services/collection/collectionService.js";
 import { successResponse } from "../../utils/responseHandler.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const collectionController = {
   async getCollection(request, response) {
@@ -26,15 +27,14 @@ const collectionController = {
   },
 
   async createCollection(request, response) {
-    const { name, gender, description, bannerImage, thumbnailImage } =
-      request.body;
-
+    const { name, gender, description } = request.body;
+    const thumbnailImage =
+      request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await collectionService.createCollectionService({
         name,
         gender,
         description,
-        bannerImage,
         thumbnailImage,
       });
 
@@ -82,15 +82,15 @@ const collectionController = {
 
   async updateCollection(request, response) {
     const { id } = request.params;
-    const { name, gender, description, bannerImage, thumbnailImage } =
-      request.body;
+    const { name, gender, description } = request.body;
+    const thumbnailImage =
+      request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await collectionService.updateCollection({
         id,
         name,
         gender,
         description,
-        bannerImage,
         thumbnailImage,
       });
       return successResponse(

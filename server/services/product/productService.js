@@ -1122,5 +1122,16 @@ const productService = {
       throw new Error("Failed to create products and variants");
     }
   },
+
+  //fetch karigar
+  async fetchKarigar() {
+    try {
+      const result = await prisma.KarigarDetails.findMany();
+      return result;
+    } catch (error) {
+      console.error(`Error in fetching Karigar: ${error}`);
+      throw error;
+    }
+  },
 };
 export default productService;

@@ -1,3 +1,4 @@
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import productStyleService from "../../services/productStyle/productStyleService.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
@@ -43,11 +44,12 @@ const productStyleController = {
   },
   async createProductStyle(request, response) {
     const { name, description } = request.body;
-
+    const image = request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await productStyleService.createProductStyle({
         name,
         description,
+        image,
       });
       return response.status(200).json({
         success: true,
@@ -68,12 +70,13 @@ const productStyleController = {
   async updateProductStyle(request, response) {
     const { id } = request.params;
     const { name, description } = request.body;
-
+    const image = request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await productStyleService.updateProductStyle({
         id,
         name,
         description,
+        image,
       });
       return response.status(200).json({
         success: true,

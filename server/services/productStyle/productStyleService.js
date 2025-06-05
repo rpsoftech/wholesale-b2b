@@ -33,7 +33,7 @@ const productStyleService = {
     return existing;
   },
 
-  async createProductStyle({ name, description }) {
+  async createProductStyle({ name, description, image }) {
     if (!name) {
       throw {
         message: "Please provide all the required field",
@@ -55,13 +55,14 @@ const productStyleService = {
         name,
         description,
         productStyleSlug: slug,
+        imageUrl: image[0]?.url,
       },
     });
 
     return result;
   },
 
-  async updateProductStyle({ id, name, description }) {
+  async updateProductStyle({ id, name, description, image }) {
     if (!id || !name) {
       throw {
         message: "Please provide all the required field",
@@ -82,7 +83,12 @@ const productStyleService = {
 
     const result = await prisma.productStyle.update({
       where: { id },
-      data: { name, description, productStyleSlug: slug },
+      data: {
+        name,
+        description,
+        productStyleSlug: slug,
+        imageUrl: image[0]?.url,
+      },
     });
 
     return result;
