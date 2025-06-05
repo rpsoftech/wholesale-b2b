@@ -134,6 +134,8 @@ const MetalMaster = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      console.log("Submitting form data:", formData);
+      
       const res = await createMetalVariant(formData);
       console.log("Metal variant created successfully", res);
       if (res.status === 201) {

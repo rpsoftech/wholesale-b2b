@@ -119,7 +119,7 @@ const metalVariantService = {
         metalTypeId,
         purityLabel: normalizedPurityLabel,
         metalPriceInGram: Number.parseFloat(metalPriceInGram),
-        byBackPrice: Number.parseFloat(byBackPrice),
+        byBackPrice: Number.parseFloat(byBackPrice || 0),
       },
     });
 

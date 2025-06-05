@@ -45,24 +45,18 @@ const metalVariantController = {
   },
 
   async createMetalVariant(request, response) {
-    const {
-      metalTypeId,
-      purityLabel,
-      metalPriceInGram,
-      metalVariantSlug,
-      byBackPrice,
-    } = request.body;
+    const { metalTypeId, purityLabel, metalPriceInGram, byBackPrice } =
+      request.body;
 
     try {
       const result = await metalVariantService.createMetalVariant({
         metalTypeId,
         purityLabel,
-        metalPriceInGram,
-        metalVariantSlug,
-        byBackPrice,
+        metalPriceInGram: Number(metalPriceInGram),
+        byBackPrice: Number(byBackPrice || 0), // Convert to number and provide default
       });
 
-      return response.status(200).json({
+      return response.status(201).json({
         success: true,
         message: "Metal Variant Created Successfully",
         data: result,
@@ -70,7 +64,7 @@ const metalVariantController = {
     } catch (error) {
       console.error(`Error in Creating metalVariant: ${error}`);
       const prismaError = handlePrismaError(error);
-      return response.json({
+      return response.status(prismaError.statusCode || 500).json({
         statusCode: prismaError.statusCode,
         message: prismaError.message,
         success: false,
