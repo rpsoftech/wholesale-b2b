@@ -744,7 +744,7 @@ const productVariantService = {
     }
   },
 
-  async activeInactiveProductVariant(id) {
+  async activeInactiveProductVariant(id, status) {
     try {
       if (!id) {
         throw {
@@ -765,89 +765,23 @@ const productVariantService = {
           message: "Product not found",
         };
       }
-
-      const result = await prisma.productVariant.update({
-        where: { id },
-        data: { isActive: !existing.isActive },
-      });
-
-      return {
-        success: true,
-        statusCode: 200,
-        message: "Product variant updated successfully",
-        data: result,
-      };
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  //isFeatured..................
-  async featuredProductVariant(id) {
-    try {
-      if (!id) {
-        throw {
-          success: false,
-          statusCode: 400,
-          message: "ProductVariant ID is required",
-        };
+      let result;
+      if (status === "isActive") {
+        result = await prisma.productVariant.update({
+          where: { id },
+          data: { isActive: !existing.isActive },
+        });
+      } else if (status === "isFeatured") {
+        result = await prisma.productVariant.update({
+          where: { id },
+          data: { isFeatured: !existing.isFeatured },
+        });
+      } else if (status === "isNewArrival") {
+        result = await prisma.productVariant.update({
+          where: { id },
+          data: { isNewArrival: !existing.isNewArrival },
+        });
       }
-
-      const existing = await prisma.productVariant.findFirst({
-        where: { id },
-      });
-
-      if (!existing) {
-        throw {
-          success: false,
-          statusCode: 404,
-          message: "Product not found",
-        };
-      }
-
-      const result = await prisma.productVariant.update({
-        where: { id },
-        data: { isFeatured: !existing.isFeatured },
-      });
-
-      return {
-        success: true,
-        statusCode: 200,
-        message: "Product variant updated successfully",
-        data: result,
-      };
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  //isNewArrival..................
-  async newArrivalProductVariant(id) {
-    try {
-      if (!id) {
-        throw {
-          success: false,
-          statusCode: 400,
-          message: "ProductVariant ID is required",
-        };
-      }
-
-      const existing = await prisma.productVariant.findFirst({
-        where: { id },
-      });
-
-      if (!existing) {
-        throw {
-          success: false,
-          statusCode: 404,
-          message: "Product not found",
-        };
-      }
-
-      const result = await prisma.productVariant.update({
-        where: { id },
-        data: { isNewArrival: !existing.isNewArrival },
-      });
 
       return {
         success: true,

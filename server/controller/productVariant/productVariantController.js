@@ -177,55 +177,13 @@ const productVariantController = {
   },
 
   async toggleProductVariant(request, response) {
-    const { id } = request.params;
+    const { id, status } = request.params;
 
     try {
-      const result =
-        await productVariantService.activeInactiveProductVariant(id);
-
-      return response.status(200).json({
-        success: true,
-        message: result.message,
-        data: result.data,
-      });
-    } catch (error) {
-      console.error(`Error in deleting ProductVariant:`, error);
-
-      return response.status(error.statusCode || 500).json({
-        success: false,
-        message: error.message || "Internal Server Error",
-        statusCode: error.statusCode || 500,
-      });
-    }
-  },
-
-  async featuredProductVariant(request, response) {
-    const { id } = request.params;
-
-    try {
-      const result = await productVariantService.featuredProductVariant(id);
-
-      return response.status(200).json({
-        success: true,
-        message: result.message,
-        data: result.data,
-      });
-    } catch (error) {
-      console.error(`Error in deleting ProductVariant:`, error);
-
-      return response.status(error.statusCode || 500).json({
-        success: false,
-        message: error.message || "Internal Server Error",
-        statusCode: error.statusCode || 500,
-      });
-    }
-  },
-
-  async newArrivalProductVariant(request, response) {
-    const { id } = request.params;
-
-    try {
-      const result = await productVariantService.newArrivalProductVariant(id);
+      const result = await productVariantService.activeInactiveProductVariant(
+        id,
+        status
+      );
 
       return response.status(200).json({
         success: true,
