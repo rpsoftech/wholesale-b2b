@@ -386,7 +386,7 @@ model Occasion {
 //schema for product image
 model ProductVariantImage {
   id                     String                @id @default(uuid())
-  imageUrl               Json
+  imageUrl               String
   productVariantId       String?
   productVariant         ProductVariant?       @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
   metalColorVariantId    String?

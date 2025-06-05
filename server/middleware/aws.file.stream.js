@@ -14,12 +14,12 @@ export const uploadFilesToS3 = async (files) => {
     const pass = new PassThrough();
 
     const encodedFileName = encodeURIComponent(file.originalname);
-
+    const key = `jupi-files/${encodedFileName}`;
     const upload = new Upload({
       client: s3,
       params: {
         Bucket: process.env.AWS_BUCKET_NAME,
-        Key: `jupi-files/${file.originalname}`,
+        Key: key,
         Body: pass,
         ContentType: file.mimetype,
         ContentDisposition: "inline",
@@ -31,7 +31,7 @@ export const uploadFilesToS3 = async (files) => {
     // Convert S3 URL to CloudFront URL
     const s3Url = `${
       process.env.AWS_S3_BUCKET_URL
-    }/purplebricks/${encodeURIComponent(file.originalname)}`;
+    }/jupi-files/${encodeURIComponent(file.originalname)}`;
     const cloudFrontUrl = convertS3ToCloudFrontUrl(s3Url); // Convert to CloudFront URL
 
     uploadedFiles.push({
