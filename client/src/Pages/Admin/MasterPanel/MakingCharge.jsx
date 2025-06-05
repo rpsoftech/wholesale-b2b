@@ -44,6 +44,7 @@ import {
 import { Input } from "../../../components/ui/input";
 import EditMakingChargeDialog from "./EditMakingChargeDialog";
 import MakingChargeCategory from "./MakingChargeCategory";
+import ProductFilters from "../../../components/ProductFilters/ProductFilters";
 
 const MakingCharge = () => {
   const {
@@ -69,6 +70,13 @@ const MakingCharge = () => {
       const response = await fetchAllMakingChargeWeightRanges({
         page,
         search: debouncedSearch,
+        minWeight: filters.minWeight,
+        maxWeight: filters.maxWeight,
+        chargeType: filters.chargeType,
+        chargeCategory: filters.chargeCategory,
+        metalVariantId: filters.metalVariantId,
+        gemstoneVariantId: filters.gemstoneVariantId,
+        makingChargeCategorySetId: filters.makingChargeCategorySetId,
       });
 
       setCharge(response.data.data.makingCharges);
@@ -83,7 +91,17 @@ const MakingCharge = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [
+    debouncedSearch,
+    filters.page,
+    filters.minWeight,
+    filters.maxWeight,
+    filters.chargeType,
+    filters.chargeCategory,
+    filters.metalVariantId,
+    filters.gemstoneVariantId,
+    filters.makingChargeCategorySetId,
+  ]);
 
   const [gemstoneVariant, setGemstoneVariant] = useState([]);
   const [metalVariant, setMetalVariant] = useState([]);
@@ -100,7 +118,6 @@ const MakingCharge = () => {
 
       const response = await fetchGlobalMakingCharges();
       setMakingCharge(response.data.data);
-
     } catch (error) {
       console.error("Error fetching global making charges:", error);
       toast.error("Failed to fetch global making charges");
@@ -216,6 +233,7 @@ const MakingCharge = () => {
     }
   };
 
+  
   return (
     <>
       <div className=" w-full ">
@@ -252,7 +270,7 @@ const MakingCharge = () => {
         </div>
       </div>
       <div className={`${activeTab === 1 ? "" : "hidden"}`}>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full mb-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full mb-4 ">
           <p className="text-md font-semibold ">Making Charge Master</p>
 
           <div className="flex flex-row items-center gap-4 w-full md:w-auto">
@@ -495,6 +513,14 @@ const MakingCharge = () => {
                 </button>
               )}
             </div>
+
+            <ProductFilters
+              filters={filters}
+              handleFilterChangeHook={handleFilterChangeHook}
+              metalVariant={metalVariant}
+              gemstoneVariant={gemstoneVariant}
+              makingCharge={makingCharge}             
+            />
           </div>
         </div>
 
