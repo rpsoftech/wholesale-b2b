@@ -16,19 +16,24 @@ import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import {
   createJewelleryType,
+  deleteJewelleryType,
   getJewelleryType,
+  toggleJewelleryType,
 } from "../../../api/Admin/JewelleryApi";
 import { toast } from "sonner";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "../../../components/ui/dialog";
 import { Label } from "../../../components/ui/label";
 import { Input } from "../../../components/ui/input";
+import EditJewelleryTypeForm from "./EditJewelleryTypeForm";
 
 const JewelleryType = () => {
   const {
@@ -70,36 +75,34 @@ const JewelleryType = () => {
   }, [debouncedSearch, filters.page]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [productToDelete, setProductToDelete] = useState(null);
+  const [jewelToDelete, setJewelToDelete] = useState(null);
 
   const handleDeleteClick = (id) => {
-    setProductToDelete(id);
+    setJewelToDelete(id);
     setDeleteConfirmOpen(true);
   };
 
   const confirmDelete = async () => {
-    if (productToDelete) {
-      await handleDeleteProductVariant(productToDelete);
+    if (jewelToDelete) {
+      await handleDelete(jewelToDelete);
       setDeleteConfirmOpen(false);
-      setProductToDelete(null);
+      setJewelToDelete(null);
     }
   };
 
-  const handleDeleteProductVariant = async (id) => {
+  const handleDelete = async (id) => {
     try {
-      const response = await deleteProductVariant(id);
+      const response = await deleteJewelleryType(id);
       if (response.data.success) {
-        toast.success("Product variant deleted successfully");
+        toast.success("Jewellery Type deleted successfully");
         fetchData(currentPage);
       } else {
-        toast.error(
-          response.data.message || "Failed to delete product variant"
-        );
+        toast.error(response.data.message || "Failed to delete jewellery type");
       }
     } catch (error) {
       console.error("Delete error:", error);
       toast.error(
-        error.response?.data?.message || "Failed to delete product variant"
+        error.response?.data?.message || "Failed to delete jewellery type"
       );
     }
   };
@@ -174,6 +177,27 @@ const JewelleryType = () => {
 
   const triggerFileInput = () => {
     fileInputRef.current.click();
+  };
+
+  const [togglingIds, setTogglingIds] = useState({});
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    setTogglingIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await toggleJewelleryType(id);
+      toast.success(res.data.message || "Status updated");
+      setJewelType((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: !currentStatus } : item
+        )
+      );
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [id]: false }));
+    }
   };
 
   return (
@@ -291,10 +315,7 @@ const JewelleryType = () => {
                       className="px-6"
                     >
                       {isSubmitting ? (
-                        <span className="flex items-center">
-                         
-                          Creating...
-                        </span>
+                        <span className="flex items-center">Creating...</span>
                       ) : (
                         "Create"
                       )}
@@ -370,17 +391,57 @@ const JewelleryType = () => {
                       {item.jewelryTypeSlug}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} />
+                      <Switch
+                        checked={item.isActive}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, item.isActive)
+                        }
+                        disabled={togglingIds[item.id]}
+                      />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Button
-                        variant="edit"
-                        size="sm"
-                        onClick={() => handleEdit(index)}
-                        className="text-xs md:text-sm px-6"
+                      <div className="flex items-center justify-center gap-2">
+                        <EditJewelleryTypeForm
+                          jewelId={item.id}
+                          fetchData={fetchData}
+                        />
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+                      </div>
+                      <Dialog
+                        open={deleteConfirmOpen}
+                        onOpenChange={setDeleteConfirmOpen}
                       >
-                        Edit
-                      </Button>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Confirm Deletion</DialogTitle>
+                            <DialogDescription>
+                              Are you sure you want to delete this jewellery
+                              type? This action cannot be undone.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter>
+                            <Button
+                              variant="outline"
+                              onClick={() => setDeleteConfirmOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={confirmDelete}
+                            >
+                              Delete
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
                 ))
