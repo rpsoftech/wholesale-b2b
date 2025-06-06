@@ -54,8 +54,8 @@ import Promotion from "./Pages/Admin/Promotion/Promotion";
 import Reviews from "./Pages/Admin/Reviews/Reviews";
 import AdminRequireAuth from "./Pages/Admin/AdminLogin/AdminRequireAuth.";
 import AdminPersist from "./Pages/Admin/AdminLogin/AdminPersist";
-import JewellaryType from "./Pages/Admin/MasterPanel/JewellaryType";
 import CreateProductForm from "./Pages/TestingProuductUpload/CreateProduct";
+import JewelleryType from "./Pages/Admin/MasterPanel/JewelleryType";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -167,7 +167,7 @@ function App() {
                     path="master-panel/collections"
                     element={<Collection />}
                   />
-                  <Route path="master-panel/jewellery-type" element={<JewellaryType />} />
+                  <Route path="master-panel/jewellery-type" element={<JewelleryType />} />
                   <Route
                     path="master-panel/attributes"
                     element={<Attributes />}

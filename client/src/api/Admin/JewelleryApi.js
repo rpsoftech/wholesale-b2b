@@ -1,7 +1,7 @@
 import { axiosPrivate } from "../axios";
 
-export const getJewelleryType = () => {
-  return axiosPrivate.get(`/jewelry-type/fetch`);
+export const getJewelleryType = (params={}) => {
+  return axiosPrivate.get(`/jewelry-type/fetch`,{params});
 };
 export const getJewelleryTypeById = (id) => {
   return axiosPrivate.get(`/jewelry-type/fetch/${id}`);

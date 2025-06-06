@@ -50,8 +50,8 @@ const menuItems = [
       },
       {
         icon: <FiBox />,
-        label: "Tags",
-        link: "/admin/master-panel/tags",
+        label: "Jewellery Type",
+        link: "/admin/master-panel/jewellery-type",
       },
       {
         icon: <FiBox />,
