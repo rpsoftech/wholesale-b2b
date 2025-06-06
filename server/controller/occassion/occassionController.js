@@ -4,7 +4,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const occassionController = {
   async getOccassion(request, response) {
     try {
-      const result = await occassionService.getOccassion();
+      const result = await occassionService.getOccassion(request.query);
       return response.status(200).json({
         message: "Occassion fetched successfully",
         data: result,

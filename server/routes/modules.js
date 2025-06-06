@@ -30,6 +30,7 @@ import cartRouter from "./cart/cartRoutes.js";
 import cartItemRouter from "./cart/cartItemRoutes.js";
 import globalDiscountRouter from "./global-discount/globalDiscountRoutes.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import bannerRoutes from "./banner/bannerRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -87,6 +88,7 @@ router.use("/product-variant-image", productVariantImageRouter);
 
 //productvariant api
 router.use("/product-variant", productVariantRouter);
+router.use("/banner", bannerRoutes);
 
 //global making charge api
 router.use("/global-making-charge", globalMakingChargesRouter);

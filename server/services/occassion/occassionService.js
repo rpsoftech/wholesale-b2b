@@ -1,9 +1,39 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const occassionService = {
-  async getOccassion() {
-    const result = await prisma.occasion.findMany();
+  async getOccassion(query) {
+    const { search } = query;
+    let whereFilter = {};
+    if (search !== undefined && search !== "") {
+      whereFilter = {
+        OR: [
+          {
+            name: {
+              contains: query.search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      };
+    }
+    const totalCount = await prisma.occasion.count({
+      where: whereFilter,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+    const result = await prisma.occasion.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
     if (!result) {
       return {
         success: false,
@@ -11,7 +41,10 @@ const occassionService = {
         message: "Occassion not found",
       };
     }
-    return result;
+    return {
+      result,
+      pagination: { page, limit, skip, totalPages, currentPage },
+    };
   },
 
   async getOccassionById(id) {

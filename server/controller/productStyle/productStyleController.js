@@ -5,7 +5,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const productStyleController = {
   async getProductStyle(request, response) {
     try {
-      const result = await productStyleService.getProductStyle();
+      const result = await productStyleService.getProductStyle(request.query);
       return response.status(200).json({
         success: true,
         message: "Product style fetched successfully",

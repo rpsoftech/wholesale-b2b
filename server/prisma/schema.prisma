@@ -96,6 +96,17 @@ model Customer {
 //   SHIPPING
 //   BILLING
 // }
+model Banner {
+  id          String   @id @default(uuid())
+  title       String
+  subtitle    String?
+  imageUrl    String
+  redirectUrl String?
+  position    Int      @default(autoincrement())
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
 
 //shipping address for customer and retailer
 model Address {

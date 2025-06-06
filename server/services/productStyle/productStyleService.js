@@ -1,9 +1,39 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const productStyleService = {
-  async getProductStyle() {
-    const result = await prisma.productStyle.findMany();
+  async getProductStyle(query) {
+    const { search } = query;
+    let whereFilter = {};
+    if (search !== undefined && search !== "") {
+      whereFilter = {
+        OR: [
+          {
+            name: {
+              contains: query.search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      };
+    }
+    const totalCount = await prisma.productStyle.count({
+      where: whereFilter,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const result = await prisma.productStyle.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
+      orderBy: { createdAt: "desc" },
+    });
+
     if (!result) {
       throw {
         success: false,
@@ -11,7 +41,10 @@ const productStyleService = {
         message: "ProductStyle Size not found",
       };
     }
-    return result;
+    return {
+      result,
+      pagination: { page, limit, skip, totalPages, totalCount, currentPage },
+    };
   },
 
   async getProductStyleById(id) {
