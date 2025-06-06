@@ -24,7 +24,7 @@ const occassionController = {
   async getOccassionById(request, response) {
     const { id } = request.params;
     try {
-      const result = await occassionService.getOccassion(id);
+      const result = await occassionService.getOccassionById(id);
       return response.status(200).json({
         message: "Occassion fetched successfully",
         data: result,

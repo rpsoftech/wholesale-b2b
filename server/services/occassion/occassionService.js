@@ -50,18 +50,24 @@ const occassionService = {
   async getOccassionById(id) {
     if (!id) {
       throw {
-        message: "Id not found",
+        status: 400,
+        message: "Id is required",
       };
     }
-    const existing = await prisma.occasion.findUnique({
+    const occasion = await prisma.occasion.findUnique({
       where: { id },
     });
-    if (!existing) {
+    if (!occasion) {
       throw {
-        message: "Occassion not found",
+        status: 404,
+        message: "Occasion not found",
       };
     }
-    return existing;
+    return {
+      success: true,
+      status: 200,
+      data: occasion,
+    };
   },
 
   async createOccassion({ name, description }) {
