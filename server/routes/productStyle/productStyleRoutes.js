@@ -13,4 +13,5 @@ router.patch(
   productStyleController.updateProductStyle
 );
 router.delete("/delete/:id", productStyleController.deleteProductStyle);
+router.patch("/toggle/:id", productStyleController.toggleProductStyle);
 export default router;

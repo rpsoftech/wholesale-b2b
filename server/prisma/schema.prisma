@@ -391,6 +391,7 @@ model Occasion {
   product      Product[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  isActive     Boolean   @default(true)
 
   @@index([name])
 }

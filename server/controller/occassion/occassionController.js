@@ -109,6 +109,26 @@ const occassionController = {
       });
     }
   },
+  //active/inactive.................
+  async toggleOccassion(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await occassionService.toggleOccassion(id);
+      return response.status(200).json({
+        message: "Occassion status updated successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in updating Occassion status: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default occassionController;

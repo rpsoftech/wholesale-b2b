@@ -2,8 +2,21 @@ import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 
 const productSizeService = {
-  async getProductSize() {
-    const result = await prisma.productVariantSize.findMany();
+  async getProductSize(query) {
+    const { search } = query;
+    let whereFilter = {};
+    if (search) {
+      whereFilter = {
+        OR: [
+          { label: { contains: search, mode: "insensitive" } },
+          { unit: { contains: search, mode: "insensitive" } },
+        ],
+      };
+    }
+    const result = await prisma.productVariantSize.findMany({
+      where: whereFilter,
+      orderBy: { createdAt: "desc" },
+    });
     if (!result) {
       throw { success: false, status: 404, message: "Product Size not found" };
     }

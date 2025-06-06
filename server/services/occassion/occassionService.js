@@ -137,5 +137,29 @@ const occassionService = {
 
     return result;
   },
+
+  //active/inactive..................
+
+  async toggleOccassion(id) {
+    if (!id) {
+      throw {
+        message: "Please provide all the required fields",
+      };
+    }
+    const existing = await prisma.occasion.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw {
+        message: "Occassion not exist",
+      };
+    }
+    const result = await prisma.occasion.update({
+      where: { id },
+      data: { isActive: !existing.isActive },
+    });
+
+    return result;
+  },
 };
 export default occassionService;

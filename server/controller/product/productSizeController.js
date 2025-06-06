@@ -4,7 +4,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const productSizeController = {
   async getProductSize(request, response) {
     try {
-      const result = await productSizeService.getProductSize();
+      const result = await productSizeService.getProductSize(request.query);
       return response.status(200).json({
         success: true,
         message: "Product size fetched successfully",

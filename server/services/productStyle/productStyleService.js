@@ -151,6 +151,34 @@ const productStyleService = {
 
     return result;
   },
+
+  async toggleProductStyle(id) {
+    if (!id) {
+      throw {
+        status: 404,
+        message: "Please provide the required Fields",
+      };
+    }
+
+    const existing = await prisma.productStyle.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw {
+        message: "Product style not Found",
+      };
+    }
+
+    const result = await prisma.productStyle.update({
+      where: { id },
+      data: {
+        isActive: !existing.isActive,
+      },
+    });
+
+    return result;
+  },
 };
 
 export default productStyleService;

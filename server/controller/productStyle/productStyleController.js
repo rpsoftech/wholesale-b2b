@@ -114,6 +114,28 @@ const productStyleController = {
       });
     }
   },
+
+  //active/inactive............................
+  async toggleProductStyle(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await productStyleService.toggleProductStyle(id);
+      return response.status(200).json({
+        success: true,
+        message: "Product style toggled successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in toggling ProductStyle: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default productStyleController;
