@@ -8,8 +8,8 @@ const router = Router();
 router.post("/create", upload.any(), bannerController.createBanner);
 router.get("/fetch", bannerController.getAllBanners);
 router.patch("/update/:id", upload.any(), bannerController.updateBanner);
-router.patch("/update/status/:id", bannerController.toggleBanner);
-router.delete("'delete/:id", bannerController.deleteBanner);
+router.patch("/update/toggle/:id", bannerController.toggleBanner);
+router.delete("/delete/:id", bannerController.deleteBanner);
 
 // Public
 router.get("/public/list", bannerController.getPublicBanners);
