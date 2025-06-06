@@ -34,3 +34,8 @@ export const updateMakingChargeWeightRange = (id, data) => {
 export const deleteMakingChargeWeightRange = (id) => {
   return axiosPrivate.delete(`/global-making-weight-range/delete/${id}`);
 };
+
+
+export const fetchMakingWeightByCategoryId = (categoryId) => {
+  return axiosPrivate.get(`/global-making-weight-range/fetch/makingweightBy/${categoryId}`);
+};

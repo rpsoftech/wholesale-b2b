@@ -33,14 +33,70 @@ export const bulkUploadProductsFromExcel = (file) => {
   });
 };
 
+
+export const getKarigarDetails = () => {
+  return axiosPrivate.get(`/product/karigar/details`);
+};
+
 export const addProductVariant = (productId, data) => {
   return axiosPrivate.post(`/product/add-variant/${productId}`, data);
 };
 
 // Product Variant APIs
-export const getProductVariant = (params = {}) => {
+export const getProductVariant = (filters) => {
+  const {
+    minWeight,
+    maxWeight,
+    metalVariantId,
+    gemstoneVariantId,
+    sortBy,
+    sortOrder,
+    isActive,
+    isFeatured,
+    isNewArrival,
+    minPrice,
+    maxPrice,
+    occasionId,
+    productStyleId,
+    collectionId,
+    jewelryTypeId,
+    startDate,
+    endDate,
+    globalDiscountId,
+    globalMakingChargesId,
+    karigarId,
+    productSizeId,
+    makingChargeWeightRangeId,
+    makingChargeCategorySetId,
+    debounceSearch,
+  } = filters;
   return axiosPrivate.get(`/product-variant/fetch`, {
-    params,
+    params: {
+      search: debounceSearch,
+      minWeight: minWeight,
+      maxWeight: maxWeight && maxWeight,
+      metalVariantId: metalVariantId,
+      gemstoneVariantId: gemstoneVariantId,
+      sortBy: sortBy || "",
+      sortOrder: sortOrder || "",
+      isActive: isActive,
+      isFeatured: isFeatured,
+      isNewArrival: isNewArrival,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      occasionId: occasionId,
+      productStyleId: productStyleId,
+      collectionId: collectionId,
+      jewelryTypeId: jewelryTypeId,
+      startDate: startDate,
+      endDate: endDate,
+      globalDiscountId: globalDiscountId,
+      globalMakingChargesId: globalMakingChargesId,
+      karigarId: karigarId,
+      productSizeId: productSizeId,
+      makingChargeWeightRangeId: makingChargeWeightRangeId,
+      makingChargeCategorySetId: makingChargeCategorySetId,
+    },
   });
 };
 export const getProductVariantById = (id) => {
@@ -56,7 +112,19 @@ export const deleteProductVariant = (id) => {
   return axiosPrivate.delete(`/product-variant/delete/${id}`);
 };
 
+export const toggleProductVariantStatus = (id, status) => {
+  return axiosPrivate.patch(`/product-variant/update/status/${status}/${id}`);
+};
 
+export const addProductVariantImage = (id, data) => {
+  return axiosPrivate.post(`/product-variant/add/image/${id}`, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};
+
+export const removeProductVariantImage = (imageId) => {
+  return axiosPrivate.delete(`/product-variant/remove/image/${imageId}`);
+};
 
 // Product Size APIs
 export const getProductSize = () => {
@@ -74,7 +142,6 @@ export const updateProductSize = (id, data) => {
 export const deleteProductSize = (id) => {
   return axiosPrivate.delete(`/product-size/delete/${id}`);
 };
-
 
 // Product Style APIs
 export const getProductStyle = () => {

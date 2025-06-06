@@ -18,13 +18,20 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { Switch } from "../ui/switch";
 import { getMetalVariant } from "../../api/Admin/MetalApi";
 import { getGemstoneVariant } from "../../api/Admin/GemstoneApi";
-import { fetchGlobalMakingCharges } from "../../api/Admin/MakingChargeApi";
+import {
+  fetchGlobalMakingCharges,
+  fetchMakingWeightByCategoryId,
+} from "../../api/Admin/MakingChargeApi";
 import { getJewelleryType } from "../../api/Admin/JewelleryApi";
 import { getGlobalDiscounts } from "../../api/Admin/GlobalDiscount";
 import { getOccassion } from "../../api/Admin/OccationAPi";
-import { getProductSize, getProductStyle } from "../../api/Admin/ProductApi";
+import {
+  getKarigarDetails,
+  getProductSize,
+  getProductStyle,
+} from "../../api/Admin/ProductApi";
 import { getCollection } from "../../api/Admin/CollectionApi";
-
+import { Skeleton } from "../ui/skeleton";
 
 const disableBodyScroll = (disable) => {
   if (disable) {
@@ -48,7 +55,7 @@ const ProductVariantFilters = ({
   const [weightSliderValues, setWeightSliderValues] = React.useState([0, 500]);
   const [priceSliderValues, setPriceSliderValues] = React.useState([0, 100000]);
   const [loading, setLoading] = React.useState(false);
-  
+
   // State for all filter options
   const [filterOptions, setFilterOptions] = React.useState({
     metalVariant: [],
@@ -79,6 +86,7 @@ const ProductVariantFilters = ({
           occasionRes,
           productStyleRes,
           collectionRes,
+          karigarDetailsRes,
         ] = await Promise.all([
           getMetalVariant(),
           getGemstoneVariant(),
@@ -89,25 +97,26 @@ const ProductVariantFilters = ({
           getOccassion(),
           getProductStyle(),
           getCollection(),
+          getKarigarDetails(),
         ]);
 
         setFilterOptions({
           metalVariant: metalVariantRes.data?.data?.metalVariant || [],
           gemstoneVariant: gemstoneVariantRes.data?.data?.gemstoneVariant || [],
           makingCharge: makingChargeRes.data?.data || [],
-          jewelleryType: jewelleryTypeRes.data?.data || [],
+          jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
           productSize: productSizeRes.data?.data || [],
           globalDiscounts: globalDiscountsRes.data?.data || [],
           occasion: occasionRes.data?.data || [],
           productStyle: productStyleRes.data?.data || [],
           collection: collectionRes.data?.data?.collection || [],
+          karigarOptions: karigarDetailsRes.data.data || [],
           // These would need their own API calls if available
           makingChargeWeightRangeOptions: [],
           globalMakingChargesOptions: [],
-          karigarOptions: [],
         });
       } catch (error) {
-        console.error("Error fetching filter options:", error);
+        console.log("Error fetching filter options:", error);
       } finally {
         setLoading(false);
       }
@@ -183,7 +192,9 @@ const ProductVariantFilters = ({
       productSizeId: "",
       globalDiscountId: "",
       makingChargeWeightRangeId: "",
+      makingChargeCategorySetId: "",
       globalMakingChargesId: "",
+      karigarId: "",
       sortBy: "",
       sortOrder: "",
       occasionId: "",
@@ -204,7 +215,7 @@ const ProductVariantFilters = ({
 
   const sortOptions = [
     { value: "createdAt", label: "Creation Date" },
-    { value: "updatedAt", label: "Updated Date" },    
+    { value: "updatedAt", label: "Updated Date" },
   ];
 
   const sortOrderOptions = [
@@ -217,8 +228,47 @@ const ProductVariantFilters = ({
       filter && filter !== "" && filter !== "createdAt" && filter !== "desc"
   );
 
+  const handleMakingChargeCategoryChange = async (categoryId) => {
+    handleFilterChange("makingChargeCategorySetId", categoryId || "");
+
+    if (categoryId) {
+      try {
+        const response = await fetchMakingWeightByCategoryId(categoryId);
+        setFilterOptions((prev) => ({
+          ...prev,
+          makingChargeWeightRangeOptions: response.data?.data || [],
+        }));
+      } catch (error) {
+        console.log("Error fetching making charge weight ranges:", error);
+        setFilterOptions((prev) => ({
+          ...prev,
+          makingChargeWeightRangeOptions: [],
+        }));
+      }
+    } else {
+      setFilterOptions((prev) => ({
+        ...prev,
+        makingChargeWeightRangeOptions: [],
+      }));
+    }
+  };
+
   if (loading) {
-    return <div>Loading filters...</div>;
+    return (
+      <div>
+        <Skeleton className="relative h-10 rounded-full">
+          <div className="flex items-center px-4 py-2 opacity-0">
+            <div className="mr-2 h-4 w-4" />
+            Filters
+            {hasActiveFilters && (
+              <div className="ml-2 flex h-5 w-5 items-center justify-center rounded-full p-0">
+                !
+              </div>
+            )}
+          </div>
+        </Skeleton>
+      </div>
+    );
   }
 
   return (
@@ -315,10 +365,8 @@ const ProductVariantFilters = ({
               <div className="space-y-2">
                 <Label>Making Charge Category</Label>
                 <Select
-                  value={localFilters.makingChargeCategorySetId || ""}
-                  onValueChange={(value) =>
-                    handleFilterChange("makingChargeCategorySetId", value)
-                  }
+                  value={localFilters.makingChargeCategorySetId}
+                  onValueChange={handleMakingChargeCategoryChange}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select making charge category" />
@@ -340,16 +388,26 @@ const ProductVariantFilters = ({
                   onValueChange={(value) =>
                     handleFilterChange("makingChargeWeightRangeId", value)
                   }
+                  disabled={!localFilters.makingChargeCategorySetId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select weight range" />
+                    <SelectValue
+                      placeholder={
+                        localFilters.makingChargeCategorySetId
+                          ? "Select weight range"
+                          : "Select a category first"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    {filterOptions.makingChargeWeightRangeOptions.map((option) => (
-                      <SelectItem key={option.id} value={option.id}>
-                        {option.name}
-                      </SelectItem>
-                    ))}
+                    {filterOptions.makingChargeWeightRangeOptions.map(
+                      (option) => (
+                        <SelectItem key={option.id} value={option.id}>
+                          Weight Min-{option.minWeight} - Weight Max-
+                          {option.maxWeight}
+                        </SelectItem>
+                      )
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -532,7 +590,7 @@ const ProductVariantFilters = ({
                   <SelectContent>
                     {filterOptions.productSize.map((option) => (
                       <SelectItem key={option.id} value={option.id}>
-                        {option.name}
+                        {option.label} - {option.unit}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -670,7 +728,7 @@ const ProductVariantFilters = ({
               <div className="space-y-2">
                 <Label>Sort By</Label>
                 <Select
-                  value={localFilters.sortBy || "createdAt"}
+                  value={localFilters.sortBy}
                   onValueChange={(value) => handleFilterChange("sortBy", value)}
                 >
                   <SelectTrigger>
@@ -689,7 +747,7 @@ const ProductVariantFilters = ({
               <div className="space-y-2">
                 <Label>Sort Order</Label>
                 <Select
-                  value={localFilters.sortOrder || "desc"}
+                  value={localFilters.sortOrder}
                   onValueChange={(value) =>
                     handleFilterChange("sortOrder", value)
                   }
