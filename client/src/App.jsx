@@ -41,7 +41,6 @@ import MakingCharge from "./Pages/Admin/MasterPanel/MakingCharge";
 import GemstoneMaster from "./Pages/Admin/MasterPanel/GemstoneMaster";
 import Categories from "./Pages/Admin/MasterPanel/Categories";
 import Collection from "./Pages/Admin/MasterPanel/Collection";
-import Tags from "./Pages/Admin/MasterPanel/Tags";
 import Attributes from "./Pages/Admin/MasterPanel/Attributes";
 import AllProducts from "./Pages/Admin/Product/AllProducts";
 import DraftProducts from "./Pages/Admin/Product/DraftProducts";
@@ -55,6 +54,8 @@ import Promotion from "./Pages/Admin/Promotion/Promotion";
 import Reviews from "./Pages/Admin/Reviews/Reviews";
 import AdminRequireAuth from "./Pages/Admin/AdminLogin/AdminRequireAuth.";
 import AdminPersist from "./Pages/Admin/AdminLogin/AdminPersist";
+import JewellaryType from "./Pages/Admin/MasterPanel/JewellaryType";
+import CreateProductForm from "./Pages/TestingProuductUpload/CreateProduct";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -104,6 +105,7 @@ function App() {
               <Route path="/test" element={<Test />} />
               <Route path="/about-us" element={<About />} />
               <Route path="/contact-us" element={<Contact />} />
+              <Route path="/create" element={<CreateProductForm />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route
                 path="/terms-and-conditions"
@@ -165,7 +167,7 @@ function App() {
                     path="master-panel/collections"
                     element={<Collection />}
                   />
-                  <Route path="master-panel/tags" element={<Tags />} />
+                  <Route path="master-panel/jewellery-type" element={<JewellaryType />} />
                   <Route
                     path="master-panel/attributes"
                     element={<Attributes />}
