@@ -66,6 +66,7 @@ const productVariantController = {
         isNewArrival,
         newArrivalUntil,
         returnPolicyText,
+        screwOptions,
       } = req.body;
 
       const result = await productVariantService.createProductVariant({
@@ -85,6 +86,7 @@ const productVariantController = {
         isNewArrival,
         newArrivalUntil,
         returnPolicyText,
+        screwOptions,
       });
 
       return res.status(result.status).json({
@@ -120,6 +122,7 @@ const productVariantController = {
       isFeatured,
       isNewArrival,
       newArrivalUntil,
+      screwOptions,
     } = request.body;
     console.log("body=>", request.body);
     try {
@@ -141,6 +144,7 @@ const productVariantController = {
         isNewArrival,
         newArrivalUntil,
         returnPolicyText,
+        screwOptions,
       });
 
       return successResponse(response, 200, "Product Variant updated", result);
@@ -248,6 +252,48 @@ const productVariantController = {
       });
     } catch (error) {
       console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  //add screw..............................................
+  async addScrew(request, response) {
+    try {
+      const result = await productVariantService.addScrew(request.body);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in deleting ProductVariant:`, error);
+
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+        statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  //remove screw..............................................
+  async removeScrew(request, response) {
+    try {
+      const result = await productVariantService.removeScrew(request.params);
+
+      return response.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } catch (error) {
+      console.error(`Error in removing screw:`, error);
 
       return response.status(error.statusCode || 500).json({
         success: false,

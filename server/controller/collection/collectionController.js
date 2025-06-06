@@ -134,6 +134,30 @@ const collectionController = {
       });
     }
   },
+
+  // toggle collection...................
+  async toggleCollection(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await collectionService.toggleCollectionStatusService(id);
+      return successResponse(
+        response,
+        200,
+        "collection toggled successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in toggling collection: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default collectionController;

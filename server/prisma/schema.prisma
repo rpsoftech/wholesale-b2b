@@ -326,6 +326,7 @@ model Collection {
   thumbnailImage String?
   displayOrder   Int?        @default(autoincrement())
   products       Product[]
+  status         Boolean     @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

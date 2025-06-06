@@ -137,6 +137,32 @@ const collectionService = {
 
     return deletedCollection;
   },
+  //toggle collection status................................
+  async toggleCollectionStatusService({ id }) {
+    if (!id) {
+      throw { message: "Provide all the fields" };
+    }
+
+    const existing = await prisma.collection.findFirst({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw {
+        status: 404,
+        message: "Collection not exist",
+      };
+    }
+
+    const toggleCollectionStatus = await prisma.collection.update({
+      where: { id },
+      data: {
+        status: !existing.status,
+      },
+    });
+
+    return toggleCollectionStatus;
+  },
 };
 
 export default collectionService;

@@ -13,5 +13,6 @@ router.patch(
   collectionController.updateCollection
 );
 router.delete("/delete/:id", collectionController.deleteCollection);
+router.patch("/toggle/:id", collectionController.toggleCollection);
 
 export default router;

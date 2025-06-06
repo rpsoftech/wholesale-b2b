@@ -9,6 +9,13 @@ router.post("/create", productVariantController.createProductVariant);
 router.patch("/update/:id", productVariantController.updateProductVariant);
 router.delete("/delete/:id", productVariantController.deleteProductVariant);
 
+//add crew on variant..................................................
+router.post("/add/crew", productVariantController.addScrew);
+router.delete(
+  "/remove/crew/:variantId/:screwId",
+  productVariantController.removeScrew
+);
+
 router.post(
   "/add/image/:id",
   upload.any(),

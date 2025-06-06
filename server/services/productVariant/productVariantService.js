@@ -144,6 +144,7 @@ const productVariantService = {
     isNewArrival = false,
     newArrivalUntil = null,
     returnPolicyText = null,
+    screwOptions = [],
   }) {
     if (
       !productId ||
@@ -254,6 +255,19 @@ const productVariantService = {
       },
     });
 
+    // ✅ Step 6: Create screw options if provided
+    if (screwOptions?.length > 0) {
+      const screwData = screwOptions.map((opt) => ({
+        productVariantId: productVariant.id,
+        screwType: opt.screwType,
+        screwMaterial: opt.screwMaterial || null,
+        isDetachable: opt.isDetachable ?? null,
+        notes: opt.notes || null,
+      }));
+
+      await prisma.screwOption.createMany({ data: screwData });
+    }
+
     return {
       success: true,
       status: 201,
@@ -280,6 +294,7 @@ const productVariantService = {
     isNewArrival,
     newArrivalUntil,
     returnPolicyText,
+    screwOptions,
   }) {
     try {
       if (
@@ -385,6 +400,25 @@ const productVariantService = {
           returnPolicyText,
         },
       });
+
+      // ✅ Replace Screw Options
+      if (Array.isArray(screwOptions)) {
+        await prisma.screwOption.deleteMany({
+          where: { productVariantId: id },
+        });
+
+        if (screwOptions.length > 0) {
+          const screwData = screwOptions.map((opt) => ({
+            productVariantId: id,
+            screwType: opt.screwType,
+            screwMaterial: opt.screwMaterial || null,
+            isDetachable: opt.isDetachable ?? null,
+            notes: opt.notes || null,
+          }));
+
+          await prisma.screwOption.createMany({ data: screwData });
+        }
+      }
 
       return {
         success: true,
@@ -672,6 +706,7 @@ const productVariantService = {
           GlobalDiscount: true,
           productVariantImage: true,
           productSize: true,
+          ScrewOption: true,
         },
         orderBy,
       });
@@ -943,6 +978,112 @@ const productVariantService = {
         success: true,
         statusCode: 200,
         message: "Product variant image(s) added successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  //add screw..................................................
+  async addScrew(data) {
+    const { productVariantId, screwType, screwMaterial, notes } = data;
+    try {
+      if (!productVariantId) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "Product Variant ID is required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id: productVariantId },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product not found",
+        };
+      }
+
+      const result = await prisma.productVariant.update({
+        where: { id: productVariantId },
+        data: {
+          ScrewOption: {
+            create: {
+              screwType: screwType,
+              screwMaterial: screwMaterial || null,
+              notes: notes || null,
+            },
+          },
+        },
+        include: {
+          ScrewOption: true,
+        },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Screw option added successfully",
+        data: result,
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  //remove screw..................................................
+  async removeScrew(data) {
+    const { variantId, screwId } = data;
+    console.log("data=>",data);
+    try {
+      if (!variantId || !screwId) {
+        throw {
+          success: false,
+          statusCode: 400,
+          message: "Product Variant ID and Screw ID are required",
+        };
+      }
+
+      const existing = await prisma.productVariant.findFirst({
+        where: { id: variantId },
+        include: {
+          ScrewOption: true,
+        },
+      });
+
+      if (!existing) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Product variant not found",
+        };
+      }
+
+      const existingScrew = existing.ScrewOption.find(
+        (screw) => screw.id === screwId
+      );
+
+      if (!existingScrew) {
+        throw {
+          success: false,
+          statusCode: 404,
+          message: "Screw option not found for this variant",
+        };
+      }
+
+      const result = await prisma.screwOption.delete({
+        where: { id: screwId },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Screw option removed successfully",
         data: result,
       };
     } catch (error) {

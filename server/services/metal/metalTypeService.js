@@ -3,7 +3,11 @@ import { generateSlug } from "../../utils/autogenerateSlug.js";
 
 const metalService = {
   async metalTypeGetService() {
-    const metalType = await prisma.metalType.findMany();
+    const metalType = await prisma.metalType.findMany({
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
     if (!metalType) {
       throw new Error({ status: 404, message: "MetalType not found" });
     }
