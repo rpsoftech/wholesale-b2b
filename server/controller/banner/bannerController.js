@@ -7,7 +7,7 @@ const bannerController = {
   // Get all banners (Admin)
   async getAllBanners(request, response) {
     try {
-      const result = await bannerService.getAllBanners();
+      const result = await bannerService.getAllBanners(request.query);
       return successResponse(
         response,
         200,
@@ -16,12 +16,12 @@ const bannerController = {
       );
     } catch (error) {
       console.error(`Error in fetching banners: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },

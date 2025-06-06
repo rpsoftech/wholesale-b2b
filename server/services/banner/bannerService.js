@@ -5,12 +5,25 @@ import { paginate } from "../../utils/pagination.js";
 const bannerService = {
   async getAllBanners(query) {
     try {
-      const totalCount = await prisma.banner.count();
+      const { search } = query;
+      let whereFilter = {};
+      if (search !== undefined && search !== "") {
+        whereFilter = {
+          OR: [
+            { title: { contains: search, mode: "insensitive" } },
+            { subtitle: { contains: search, mode: "insensitive" } },
+          ],
+        };
+      }
+
+      const totalCount = await prisma.banner.count({ where: whereFilter });
       const { page, limit, skip, totalPages, currentPage } = paginate(
         query,
         totalCount
       );
+
       const banners = await prisma.banner.findMany({
+        where: whereFilter,
         orderBy: { position: "desc" },
         skip,
         take: limit,
@@ -18,10 +31,9 @@ const bannerService = {
 
       return {
         banners,
-        pagination: { page, limit, skip, totalPages, currentPage },
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
       };
     } catch (error) {
-      
       throw error;
     }
   },
