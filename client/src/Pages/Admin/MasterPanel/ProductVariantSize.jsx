@@ -1,0 +1,404 @@
+import { useEffect, useState } from "react";
+import { Button } from "../../../components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../../components/ui/table";
+import { Label } from "../../../components/ui/label";
+import DataLoading from "../../../components/Loaders/DataLoading";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+import { FiSearch, FiTrash2, FiX, FiEdit } from "react-icons/fi";
+import { useForm } from "react-hook-form";
+import useFiltration from "../../../Hooks/useFilteration";
+import { Input } from "../../../components/ui/input";
+import {
+  createProductSize,
+  deleteProductSize,
+  getProductSize,
+  getProductSizeById,
+  updateProductSize,
+} from "../../../api/Admin/ProductApi";
+import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
+
+
+
+const ProductVariantSize = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    debouncedSearch,
+  } = useFiltration();
+
+  const [productSize, setProductSize] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [currentEditId, setCurrentEditId] = useState(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm();
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await getProductSize({
+        search: debouncedSearch,
+      });
+      setProductSize(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch product size");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [debouncedSearch]);
+
+  const handleDeleteClick = (id) => {
+    setProductToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (productToDelete) {
+      await handleDeleteProductSize(productToDelete);
+      setDeleteConfirmOpen(false);
+      setProductToDelete(null);
+    }
+  };
+
+  const handleDeleteProductSize = async (id) => {
+    try {
+      const response = await deleteProductSize(id);
+      if (response.data.success) {
+        toast.success("Product Size deleted successfully");
+        fetchData();
+      } else {
+        toast.error(response.data.message || "Failed to delete product Size");
+      }
+    } catch (error) {
+      console.log("Delete error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to delete product Size"
+      );
+    }
+  };
+
+  const handleEdit = async (id) => {
+    try {
+      setLoading(true);
+      const response = await getProductSizeById(id);
+      const productData = response.data.data;
+
+      setValue("label", productData.label);
+      setValue("unit", productData.unit);
+
+      setCurrentEditId(id);
+      setIsEditMode(true);
+      setIsDialogOpen(true);
+    } catch (error) {
+      console.log("Error fetching product size:", error);
+      toast.error("Failed to load product size for editing");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onSubmit = async (data) => {
+    setIsSubmitting(true);
+    try {
+      const sizeData = {
+        label: data.label,
+        unit: data.unit
+      };
+
+      let response;
+      if (isEditMode) {
+        response = await updateProductSize(currentEditId, sizeData);
+      } else {
+        response = await createProductSize(sizeData);
+      }
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success(
+          `Product size ${isEditMode ? "updated" : "created"} successfully`
+        );
+        resetForm();
+        fetchData();
+      } else {
+        toast.error(
+          response.data.message ||
+            `Failed to ${isEditMode ? "update" : "create"} product size`
+        );
+      }
+    } catch (error) {
+      console.log("Submit error:", error);
+      toast.error(
+        error.response?.data?.message ||
+          `Failed to ${isEditMode ? "update" : "create"} product size`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const resetForm = () => {
+    reset();
+    setIsDialogOpen(false);
+    setIsEditMode(false);
+    setCurrentEditId(null);
+  };
+
+  const openAddDialog = () => {
+    resetForm();
+    setIsDialogOpen(true);
+  };
+
+  return (
+    <div className="w-full p-2 md:p-4">
+      <div className="mb-4">
+        <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <p className="text-md font-semibold">Product Variant Size</p>
+          <div className="flex flex-col-reverse md:flex-row-reverse items-end md:items-center gap-2 w-full md:w-auto">
+            <div className="relative flex items-center w-full md:max-w-[250px]">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search..."
+                autoComplete="off"
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  className="addButton truncate w-full md:w-[220px] flex items-center gap-2"
+                  onClick={openAddDialog}
+                >
+                  Add Product Size
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>
+                    {isEditMode ? "Edit" : "Add"} Product Size
+                  </DialogTitle>
+                  <DialogDescription>
+                    {isEditMode
+                      ? "Update the product size details below."
+                      : "Fill in the details to create a new product size."}
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
+                  <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="label">Label</Label>
+                      <Input
+                        id="label"
+                        {...register("label", { required: "Label is required" })}
+                        placeholder="Enter size label (e.g., 9)"
+                      />
+                      {errors.label && (
+                        <p className="text-sm text-red-500">
+                          {errors.label.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="unit">Unit</Label>
+                      <Select
+                        onValueChange={(value) => setValue("unit", value)}
+                        value={watch("unit")}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select unit" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="MM">MM</SelectItem>
+                            <SelectItem value="CM">CM</SelectItem>
+                            <SelectItem value="INCH">INCH</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {errors.unit && (
+                        <p className="text-sm text-red-500">
+                          {errors.unit.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting
+                        ? isEditMode
+                          ? "Updating..."
+                          : "Saving..."
+                        : isEditMode
+                        ? "Update"
+                        : "Save"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border overflow-x-auto">
+        <Table className="min-w-full">
+          <TableHeader>
+            <TableRow>
+              {["S.No.", "Label", "Unit", "Slug", "Created At", "Action"].map(
+                (header) => (
+                  <TableHead
+                    key={header}
+                    className="whitespace-nowrap text-center"
+                  >
+                    {header}
+                  </TableHead>
+                )
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-20 text-center">
+                  <DataLoading />
+                </TableCell>
+              </TableRow>
+            ) : productSize?.length > 0 ? (
+              productSize.map((item, index) => (
+                <TableRow key={item.id} className="text-center">
+                  <TableCell className="min-w-[50px]">
+                    {index + 1}.
+                  </TableCell>
+                  <TableCell className="min-w-[100px]">{item.label}</TableCell>
+                  <TableCell className="min-w-[80px]">
+                    {item.unit}
+                  </TableCell>
+                  <TableCell className="min-w-[80px]">
+                    {item.productSizeSlug}
+                  </TableCell>
+                  <TableCell className="min-w-[100px]">
+                    {new Date(item.createdAt)
+                      .toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                      .replace(/ /g, "-")}
+                  </TableCell>
+                  <TableCell className="min-w-[120px]">
+                    <div className="flex items-center justify-center gap-2">
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        onClick={() => handleEdit(item.id)}
+                        className="text-xs px-2 md:px-6"
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-xs px-2 md:px-3"
+                        onClick={() => handleDeleteClick(item.id)}
+                      >
+                        <FiTrash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  <div className="flex justify-center items-center">
+                    <span className="text-gray-500">No Data Available</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <Dialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this product size? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default ProductVariantSize;

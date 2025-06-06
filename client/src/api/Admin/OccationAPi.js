@@ -16,3 +16,7 @@ export const updateOccassion = (id, data) => {
 export const deleteOccassion = (id) => {
   return axiosPrivate.delete(`/occassion/delete/${id}`);
 };
+
+export const toggleOccassionStatus = (id) => {
+  return axiosPrivate.patch(`/occassion/toggle/${id}`);
+}

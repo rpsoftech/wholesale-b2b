@@ -127,8 +127,8 @@ export const removeProductVariantImage = (imageId) => {
 };
 
 // Product Size APIs
-export const getProductSize = () => {
-  return axiosPrivate.get(`/product-size/fetch`);
+export const getProductSize = (params={}) => {
+  return axiosPrivate.get(`/product-size/fetch`,{ params });
 };
 export const getProductSizeById = (id) => {
   return axiosPrivate.get(`/product-size/fetch/${id}`);

@@ -56,6 +56,8 @@ import AdminPersist from "./Pages/Admin/AdminLogin/AdminPersist";
 import CreateProductForm from "./Pages/TestingProuductUpload/CreateProduct";
 import JewelleryType from "./Pages/Admin/MasterPanel/JewelleryType";
 import ProductStyle from "./Pages/Admin/MasterPanel/ProductStyle";
+import ProductVariantSize from "./Pages/Admin/MasterPanel/ProductVariantSize";
+import Occasion from "./Pages/Admin/MasterPanel/Occasion";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -171,6 +173,14 @@ function App() {
                   <Route
                     path="master-panel/product-style"
                     element={<ProductStyle />}
+                  />
+                   <Route
+                    path="master-panel/product-variant-size"
+                    element={<ProductVariantSize />}
+                  />
+                   <Route
+                    path="master-panel/occasion"
+                    element={<Occasion />}
                   />
                   <Route
                     path="product/all-products"

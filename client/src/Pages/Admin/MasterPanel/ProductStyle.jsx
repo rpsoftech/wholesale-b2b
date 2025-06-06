@@ -234,9 +234,9 @@ const ProductStyle = () => {
     try {
       const res = await toggleProductStyle(id);
       toast.success(res.data.message || "Status updated");
-      setCollection((prev) =>
+      setProductStyle((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, status: !currentStatus } : item
+          item.id === id ? { ...item, isActive: !currentStatus } : item
         )
       );
     } catch (error) {

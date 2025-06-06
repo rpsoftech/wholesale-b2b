@@ -58,6 +58,16 @@ const menuItems = [
         label: "Product Style",
         link: "/admin/master-panel/product-style",
       },
+      {
+        icon: <FiBox />,
+        label: "Product Variant Size",
+        link: "/admin/master-panel/product-variant-size",
+      },
+      {
+        icon: <FiBox />,
+        label: "Occasion",
+        link: "/admin/master-panel/occasion",
+      },
     ],
   },
   {

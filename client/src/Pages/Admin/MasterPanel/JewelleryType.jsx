@@ -189,7 +189,7 @@ const JewelleryType = () => {
       toast.success(res.data.message || "Status updated");
       setJewelType((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, status: !currentStatus } : item
+          item.id === id ? { ...item, isActive: !currentStatus } : item
         )
       );
     } catch (error) {
