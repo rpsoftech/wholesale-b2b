@@ -18,13 +18,40 @@ import {
   PaginationPrevious,
 } from "../../../components/ui/pagination";
 import { Switch } from "../../../components/ui/switch";
-import { getCollection } from "../../../api/Admin/CollectionApi";
+import {
+  createCollection,
+  deleteCollection,
+  getCollection,
+  getCollectionById,
+  toggleCollection,
+  updateCollection,
+} from "../../../api/Admin/CollectionApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import useFiltration from "../../../Hooks/useFilteration";
 import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+import { Label } from "../../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
+import { Textarea } from "../../../components/ui/textarea";
+import { Input } from "../../../components/ui/input";
+import { UploadIcon } from "lucide-react";
 
 const Collection = () => {
   const {
@@ -42,6 +69,8 @@ const Collection = () => {
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   const currentPage = pagination.page;
   const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
@@ -70,12 +99,171 @@ const Collection = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]); 
- 
+  }, [debouncedSearch, filters.page]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
     fetchProductData(page);
+  };
+
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    gender: "UNISEX",
+    description: "",
+    thumbnailImage: "",
+  });
+  const [preview, setPreview] = useState({
+    thumbnailImage: null,
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleImageChange = (e) => {
+    const { name, files } = e.target;
+    if (files && files[0]) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview((prev) => ({
+          ...prev,
+          [name]: reader.result,
+        }));
+      };
+      reader.readAsDataURL(files[0]);
+      setFormData((prev) => ({
+        ...prev,
+        [name]: files[0],
+      }));
+    }
+  };
+
+  const handleEdit = async (id) => {
+    setEditMode(true);
+    setOpen(true);
+    setEditingId(id);
+    setLoading(true);
+    try {
+      const { data } = await getCollectionById(id);
+      const collection = data.data;
+
+      setFormData({
+        name: collection.name || "",
+        gender: collection.gender || "UNISEX",
+        description: collection.description || "",
+        thumbnailImage: "", // we'll handle preview only
+      });
+
+      setPreview({
+        thumbnailImage: collection.thumbnailImage || null,
+      });
+    } catch (error) {
+      console.error("Error fetching collection by ID:", error);
+      toast.error("Failed to fetch collection");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("gender", formData.gender);
+      formDataToSend.append("description", formData.description);
+
+      if (formData.thumbnailImage) {
+        formDataToSend.append("thumbnailImage", formData.thumbnailImage);
+      }
+
+      if (editMode) {
+        await updateCollection(editingId, formDataToSend);
+        toast.success("Collection updated successfully");
+      } else {
+        await createCollection(formDataToSend);
+        toast.success("Collection created successfully");
+      }
+
+      setOpen(false);
+      fetchData();
+      resetForm();
+    } catch (err) {
+      console.error(err);
+      toast.error(
+        editMode ? "Failed to update collection" : "Failed to create collection"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      gender: "UNISEX",
+      description: "",
+      thumbnailImage: "",
+    });
+    setPreview({
+      thumbnailImage: null,
+    });
+    setEditMode(false);
+    setEditingId(null);
+  };
+
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [collectionToDelete, setCollectionToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setCollectionToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (collectionToDelete) {
+      await handleDeleteCollection(collectionToDelete);
+      setDeleteConfirmOpen(false);
+      setCollectionToDelete(null);
+    }
+  };
+
+  const handleDeleteCollection = async (id) => {
+    try {
+      const response = await deleteCollection(id);
+      if (response.data.success) {
+        toast.success("Collection deleted successfully");
+        fetchData(currentPage);
+      } else {
+        toast.error(response.data.message || "Failed to delete collection");
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to delete collection"
+      );
+    }
+  };
+
+  const handleToggleStatus = async (id) => {
+    try {
+      await toggleCollection(id);
+      toast.success("Status updated");
+      setCollection((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isActive: !item.isActive } : item
+        )
+      );
+    } catch (error) {
+      console.error("Toggle failed:", error);
+      toast.error("Failed to update status");
+    }
   };
 
   return (
@@ -84,28 +272,145 @@ const Collection = () => {
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">Collections</p>
-          <div className="relative flex items-center w-full max-w-[250px] ">
-            <div className="absolute left-3 text-gray-400">
-              <FiSearch className="w-5 h-5" />
+          <div className="flex items-center gap-2">
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button className="addButton">Add Collection</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-3xl">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-semibold">
+                    {editMode ? "Edit Collection" : "Create New Collection"}
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="grid grid-cols-1 gap-6 py-4">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">Collection Name *</Label>
+                        <Input
+                          id="name"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          placeholder="e.g. Summer Collection"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Gender *</Label>
+                        <Select
+                          name="gender"
+                          value={formData.gender}
+                          onValueChange={(value) =>
+                            setFormData({ ...formData, gender: value })
+                          }
+                        >
+                          <SelectTrigger className="w-full focus:ring-primary">
+                            <SelectValue placeholder="Select gender" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="UNISEX">Unisex</SelectItem>
+                            <SelectItem value="MEN">Men</SelectItem>
+                            <SelectItem value="WOMEN">Women</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Description</Label>
+                      <Textarea
+                        id="description"
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                        placeholder="Describe the collection..."
+                        rows={3}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="thumbnailImage">Thumbnail Image *</Label>
+                      <div className="flex flex-col gap-3">
+                        <Input
+                          id="thumbnailImage"
+                          name="thumbnailImage"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                          className="focus-visible:ring-primary"
+                        />
+                        <div className="relative w-24 h-24 border-2 border-dashed rounded-lg overflow-hidden">
+                          {preview.thumbnailImage ? (
+                            <img
+                              src={preview.thumbnailImage}
+                              alt="Thumbnail preview"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 bg-gray-50 flex flex-col items-center justify-center text-gray-400">
+                              <UploadIcon className="w-6 h-6 mb-1" />
+                              <span className="text-xs">Thumbnail</span>
+                              <span className="text-[10px]">300x300px</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setOpen(false)}
+                    className="hover:bg-gray-100"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={loading}
+                    className="bg-primary hover:bg-primary-dark"
+                  >
+                    {loading ? (
+                      <span className="flex items-center gap-2">
+                        {editMode ? "Updating..." : "Creating..."}
+                      </span>
+                    ) : editMode ? (
+                      "Update Collection"
+                    ) : (
+                      "Create Collection"
+                    )}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <div className="relative flex items-center w-full max-w-[250px] ">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search..."
+                autoComplete="off"
+                autoFocus
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
             </div>
-            <input
-              type="text"
-              name="search"
-              value={filters.search}
-              onChange={handleFilterChangeHook}
-              placeholder="Search..."
-              autoComplete="off"
-              autoFocus
-              className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
-            />
-            {filters.search && (
-              <button
-                onClick={clearFilters}
-                className="absolute right-3 text-gray-400 hover:text-gray-600"
-              >
-                <FiX className="w-5 h-5" />
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -117,8 +422,7 @@ const Collection = () => {
               <TableRow>
                 {[
                   "Name",
-                  "Image (Thumbnail)",
-                  "Banner Image",
+                  "Image ",
                   "Details",
                   "Gender",
                   "Slug",
@@ -152,13 +456,7 @@ const Collection = () => {
                         className="w-11 h-11 mx-auto"
                       />
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <img
-                        src={item.bannerImage}
-                        alt={item.name}
-                        className="w-16 h-11 mx-auto"
-                      />
-                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       {item.description}
                     </TableCell>
@@ -169,17 +467,58 @@ const Collection = () => {
                       {item.collectionSlug}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={true} />
+                      <Switch
+                        checked={item.isActive}
+                        onCheckedChange={() => handleToggleStatus(item.id)}
+                      />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Button
-                        variant="edit"
-                        size="sm"
-                        onClick={() => handleEdit(item.id)}
-                        className="text-xs md:text-sm px-6"
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          onClick={() => handleEdit(item.id)}
+                          className="text-xs md:text-sm px-6"
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+                      </div>
+                      <Dialog
+                        open={deleteConfirmOpen}
+                        onOpenChange={setDeleteConfirmOpen}
                       >
-                        Edit
-                      </Button>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Confirm Deletion</DialogTitle>
+                            <DialogDescription>
+                              Are you sure you want to delete this collection ?
+                              This action cannot be undone.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter>
+                            <Button
+                              variant="outline"
+                              onClick={() => setDeleteConfirmOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={confirmDelete}
+                            >
+                              Delete
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
                 ))

@@ -17,6 +17,7 @@ import {
   getProductStyle,
   getProductVariant,
   getProductVariantById,
+  toggleProductVariantStatus,
 } from "../../../api/Admin/ProductApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
@@ -36,7 +37,7 @@ import PaginationComponent from "../../../components/PaginationComponent/Paginat
 import useFiltration from "../../../Hooks/useFilteration";
 import ProductDetailsDialog from "./ProductDetailsDialog";
 import ProductVariantFilters from "../../../components/ProductVariantFilters/ProductVariantFilters";
-
+import ProductImageCell from "../../../components/ProductImageCell/ProductImageCell";
 
 const AllProducts = () => {
   const {
@@ -120,30 +121,8 @@ const AllProducts = () => {
     try {
       const response = await getProductVariant({
         page,
-        search: debouncedSearch,
-        minWeight: filters.minWeight,
-        maxWeight: filters.maxWeight,
-        metalVariantId: filters.metalVariantId,
-        gemstoneVariantId: filters.gemstoneVariantId,
-        sortBy: filters.sortBy || "createdAt",
-        sortOrder: filters.sortOrder || "desc",
-        isActive: filters.isActive,
-        isFeatured: filters.isFeatured,
-        isNewArrival: filters.isNewArrival,
-        minPrice: filters.minPrice,
-        maxPrice: filters.maxPrice,
-        occasionId: filters.occasionId,
-        productStyleId: filters.productStyleId,
-        collectionId: filters.collectionId,
-        jewelryTypeId: filters.jewelryTypeId,
-        startDate: filters.startDate,
-        endDate: filters.endDate,
-        globalDiscountId: filters.globalDiscountId,
-        globalMakingChargesId: filters.globalMakingChargesId,
-        karigarId: filters.karigarId,
-        productSizeId: filters.productSizeId,
-        makingChargeWeightRangeId: filters.makingChargeWeightRangeId,
-        makingChargeCategorySetId: filters.makingChargeCategorySetId,
+        debouncedSearch,
+        ...filters,
       });
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
@@ -239,7 +218,48 @@ const AllProducts = () => {
     fetchProductData(page);
   };
 
+  const refreshProductData = () => {
+    fetchProductData(currentPage);
+  };
+  const handleToggleStatus = async (id, statusType, currentValue) => {
+    // Optimistically update the UI
+    setProduct((prevProducts) =>
+      prevProducts.map((item) =>
+        item.id === id ? { ...item, [statusType]: !item[statusType] } : item
+      )
+    );
 
+    try {
+      const response = await toggleProductVariantStatus(id, statusType);
+
+      if (!response.data.success) {
+        // Revert if API fails
+        setProduct((prevProducts) =>
+          prevProducts.map((item) =>
+            item.id === id ? { ...item, [statusType]: !item[statusType] } : item
+          )
+        );
+        toast.error(response.data.message || `Failed to update ${statusType}`);
+      } else {
+        toast.success(`Product variant ${statusType} updated successfully`);
+        // Still refresh data after delay to ensure sync with server
+        setTimeout(() => {
+          fetchProductData(currentPage);
+        }, 1000);
+      }
+    } catch (error) {
+      console.error(`Toggle ${statusType} error:`, error);
+      // Revert on error
+      setProduct((prevProducts) =>
+        prevProducts.map((item) =>
+          item.id === id ? { ...item, [statusType]: !item[statusType] } : item
+        )
+      );
+      toast.error(
+        error.response?.data?.message || `Failed to update ${statusType}`
+      );
+    }
+  };
 
   return (
     <div className=" w-full ">
@@ -350,7 +370,7 @@ const AllProducts = () => {
 
             <ProductVariantFilters
               filters={filters}
-              handleFilterChangeHook={handleFilterChangeHook}              
+              handleFilterChangeHook={handleFilterChangeHook}
             />
           </div>
         </div>
@@ -362,16 +382,13 @@ const AllProducts = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Product",
                   "Image",
+                  "Product",
                   "Description",
-                  // "Product Name",
                   "Stock",
-                  // "Category",
-                  // "Collection",
-                  // "Rating",
+                  "Metal Variant",
+                  "Gemstone Variant",
                   "Price",
-                  // "Orders",
                   "Discount",
                   "Status",
                   "Featured",
@@ -397,64 +414,77 @@ const AllProducts = () => {
               ) : product?.length > 0 ? (
                 product.map((item) => (
                   <TableRow key={item.id} className="text-center">
+                    <ProductImageCell
+                      item={item}
+                      refreshData={refreshProductData}
+                    />
                     <TableCell className="min-w-[100px] text-left px-4">
                       <span
                         onClick={() => handleProductClick(item.id)}
                         className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
                       >
-                        {item.productVariantTitle}
+                        {item.products?.name} - {item.gemstoneVariant?.clarity}
                       </span>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <img
-                        src={item.products?.productImage}
-                        alt={item.products?.name}
-                        className="size-12 rounded"
-                      />
-                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       {item.products?.description}
                     </TableCell>
-                    {/* <TableCell className="min-w-[80px]">
-                      {item.products?.name}
-                    </TableCell> */}
+                   
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
-                    {/* <TableCell className="min-w-[80px]">
-                      {item.products?.metaKeywords.map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs mr-1 mb-1" 
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                    </TableCell> */}
-                    {/* <TableCell className="min-w-[80px]">
-                    {item.collection}
-                  </TableCell> */}
-                    {/* <TableCell className="min-w-[80px]">
-                      {item.rating}
-                    </TableCell> */}
+                    <TableCell className="min-w-[80px]">
+                      {item.metalVariant?.metalType?.name} -{" "}
+                      {item.metalVariant?.purityLabel}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.gemstoneVariant?.gemstoneType?.name} -{" "}
+                      {item.gemstoneVariant?.clarity}
+                    </TableCell>                 
+                  
                     <TableCell className="min-w-[80px]">
                       ₹ {item.sellingPrice}
                     </TableCell>
-                    {/* <TableCell className="min-w-[80px]">{item.orders}</TableCell> */}
                     <TableCell className="min-w-[80px]">
+                      {item.MakingChargeWeightRange?.discountType === "FIXED"
+                        ? "₹ "
+                        : ""}
                       {item.MakingChargeWeightRange?.discountValue}
-
                       {item.MakingChargeWeightRange?.discountType ===
                       "PERCENTAGE"
                         ? "%"
                         : ""}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} />
+                      <Switch
+                        checked={item.isActive}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, "isActive", item.isActive)
+                        }
+                      />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isFeatured} />
+                      <Switch
+                        checked={item.isFeatured}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isFeatured",
+                            item.isFeatured
+                          )
+                        }
+                      />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isNewArrival} />
+                      <Switch
+                        checked={item.isNewArrival}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isNewArrival",
+                            item.isNewArrival
+                          )
+                        }
+                      />
                     </TableCell>
 
                     <TableCell className="min-w-[80px] text-center">
@@ -531,6 +561,7 @@ const AllProducts = () => {
             product={selectedProduct}
             open={detailsDialogOpen}
             onOpenChange={setDetailsDialogOpen}
+            refreshData={refreshProductData}
           />
         </div>
       </div>

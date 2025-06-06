@@ -6,12 +6,8 @@ export const getMetalType = (params = {}) => {
 export const getMetalTypeById = (id) => {
   return axiosPrivate.get(`/metal-type/fetch/ById/${id}`);
 };
-export const createMetalType = async (formData) => {
-  return axiosPrivate.post("/metal-type/create", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+export const createMetalType = async (data) => {
+  return axiosPrivate.post("/metal-type/create", data);
 };
 export const deleteMetalType = (id) => {
   return axiosPrivate.delete(`/metal-type/delete/${id}`);

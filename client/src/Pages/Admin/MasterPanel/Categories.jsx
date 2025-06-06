@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -15,10 +15,10 @@ import {
   deleteMetalType,
   getMetalType,
   getMetalTypeById,
-  updateMetalType,  
+  updateMetalType,
 } from "../../../api/Admin/MetalApi";
 import DataLoading from "../../../components/Loaders/DataLoading";
-import { FiSearch, FiTrash, FiTrash2, FiUpload, FiX } from "react-icons/fi";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import {
   Dialog,
   DialogContent,
@@ -96,9 +96,6 @@ const Categories = () => {
   };
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [previewImage, setPreviewImage] = useState("");
-  const [selectedFile, setSelectedFile] = useState(null);
-  const fileInputRef = useRef(null);
   const {
     register,
     handleSubmit,
@@ -107,36 +104,15 @@ const Categories = () => {
     formState: { errors },
   } = useForm();
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewImage(reader.result);
-      };
-      reader.readAsDataURL(file);
-      setSelectedFile(file);
-    }
-  };
-
-  const removeImage = () => {
-    setPreviewImage("");
-    setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   const handleEditClick = async (id) => {
     try {
       setLoading(true);
       const response = await getMetalTypeById(id);
       const data = response.data.data;
-      
+
       setCurrentItemId(id);
       setIsEditMode(true);
       setValue("name", data.name);
-      setPreviewImage(data.imageUrl);
       setIsAddDialogOpen(true);
     } catch (error) {
       console.log("Error fetching item:", error);
@@ -149,42 +125,38 @@ const Categories = () => {
   const onSubmit = async (data) => {
     try {
       setLoading(true);
-      const formData = new FormData();
-      formData.append("name", data.name);
-      if (selectedFile) {
-        formData.append("image", selectedFile);
-      }
 
       let response;
       if (isEditMode) {
-        response = await updateMetalType(currentItemId, formData);
+        response = await updateMetalType(currentItemId, data);
       } else {
-        response = await createMetalType(formData);
+        response = await createMetalType(data);
       }
 
       if (response.data.success) {
         toast.success(
-          isEditMode 
-            ? "Metal type updated successfully" 
+          isEditMode
+            ? "Metal type updated successfully"
             : "Metal type created successfully"
         );
         setIsAddDialogOpen(false);
         resetForm();
         fetchData(filters.page);
       } else {
-        toast.error(response.data.message || 
-          (isEditMode 
-            ? "Failed to update metal type" 
-            : "Failed to create metal type")
+        toast.error(
+          response.data.message ||
+            (isEditMode
+              ? "Failed to update metal type"
+              : "Failed to create metal type")
         );
       }
     } catch (error) {
       console.log("Submit error:", error);
       toast.error(
-        error.response?.data?.message || 
-        (isEditMode 
-          ? "Failed to update metal type" 
-          : "Failed to create metal type")
+        error.response?.data?.message ||
+          (isEditMode
+            ? "Failed to update metal type"
+            : "Failed to create metal type")
       );
     } finally {
       setLoading(false);
@@ -193,13 +165,8 @@ const Categories = () => {
 
   const resetForm = () => {
     reset();
-    setPreviewImage("");
-    setSelectedFile(null);
     setIsEditMode(false);
     setCurrentItemId(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
   };
 
   const handleDialogClose = () => {
@@ -215,12 +182,12 @@ const Categories = () => {
           <p className="text-md font-semibold ">Categories</p>
 
           <div className="flex items-center gap-4">
-            <Button
+            {/* <Button
               onClick={() => setIsAddDialogOpen(true)}
               className="addButton "
             >
               Add Category
-            </Button>
+            </Button> */}
             <div className="relative flex items-center w-full max-w-[250px] ">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
@@ -249,78 +216,93 @@ const Categories = () => {
       </div>
 
       <div className="rounded-xl border ">
-        <div className="relative mb-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {["Name", "Image", "Slug", "Status", "Action"].map((header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={12} className="h-20 text-center">
-                    <DataLoading />
-                  </TableCell>
-                </TableRow>
-              ) : metalType?.length > 0 ? (
-                metalType.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="w-11 h-11 mx-auto"
-                      />
-                    </TableCell>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-4">
+          {loading ? (
+            <div className="col-span-full flex justify-center items-center h-20">
+              <DataLoading />
+            </div>
+          ) : metalType?.length > 0 ? (
+            metalType.map((item) => (
+              <div
+                key={item.id}
+                className="group relative cp bg-white rounded-lg shadow-md px-4 py-6 border border-gray-200 
+             hover:shadow-xl transition-all duration-300 ease-in-out transform hover:-translate-y-1
+             overflow-hidden"
+              >
+                <div
+                  className={`absolute bottom-0 left-0 h-1 w-full 
+                  ${
+                    item.name.toLowerCase() === "gold"
+                      ? "bg-amber-400"
+                      : item.name.toLowerCase() === "silver"
+                      ? "bg-gray-300"
+                      : "bg-gray-400"
+                  } 
+                  transition-all duration-500 ease-in-out 
+                  group-hover:h-2`}
+                ></div>
 
-                    <TableCell className="min-w-[80px]">
-                      {item.metalTypeSlug}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} />
-                    </TableCell>
-                    <TableCell className="min-w-[80px] text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          className="text-[10px] md:text-sm px-6"
-                          onClick={() => handleEditClick(item.id)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
-                          onClick={() => handleDeleteClick(item.id)}
-                        >
-                          <FiTrash2 />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
-                    <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No Data Available</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="space-y-2">
+                    <h3
+                      className={`font-semibold text-lg 
+                     ${
+                       item.name.toLowerCase() === "gold"
+                         ? "text-amber-600"
+                         : item.name.toLowerCase() === "silver"
+                         ? "text-gray-600"
+                         : "text-gray-700"
+                     }`}
+                    >
+                      {item.name}
+                    </h3>
+                    
+                  </div>
+                  <div className="ml-4 transition-all duration-300 group-hover:scale-110">
+                    {item.name.toLowerCase() === "gold" && (
+                      <img
+                        src="/admin/Gold.png"
+                        alt="Gold"
+                        className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
+                      />
+                    )}
+                    {item.name.toLowerCase() === "silver" && (
+                      <img
+                        src="/admin/Silver.jpg"
+                        alt="Silver"
+                        className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
+                      />
+                    )}
+                    {item.name.toLowerCase() === "platinum" && (
+                      <img
+                        src="/admin/Platinum.png"
+                        alt="Platinum"
+                        className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500">
+                  <div
+                    className={`absolute top-0 left-0 w-full h-full 
+                    ${
+                      item.name.toLowerCase() === "gold"
+                        ? "bg-amber-200"
+                        : item.name.toLowerCase() === "silver"
+                        ? "bg-gray-200"
+                        : "bg-gray-300"
+                    } 
+                    animate-pulse`}
+                  ></div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="col-span-full flex justify-center items-center h-24">
+              <span className="text-gray-500">No Data Available</span>
+            </div>
+          )}
         </div>
 
         <div className="p-2 md:p-4 border-t">
@@ -336,7 +318,11 @@ const Categories = () => {
                     : "Fill in the details to create a new metal type."}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                autoComplete="off"
+                className="space-y-4"
+              >
                 <div>
                   <label
                     htmlFor="name"
@@ -356,52 +342,6 @@ const Categories = () => {
                       {errors.name.message}
                     </p>
                   )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">
-                    Image{!isEditMode && "*"}
-                  </label>
-                  <div className="mt-1 flex flex-col sm:flex-row gap-4 items-start">
-                    <div className="relative w-full ">
-                      <input
-                        id="image"
-                        type="file"
-                        accept="image/*"
-                        ref={fileInputRef}
-                        onChange={handleImageChange}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-lime-500 transition-colors">
-                        {previewImage ? (
-                          <div className="relative">
-                            <img
-                              src={previewImage}
-                              alt="Preview"
-                              className="max-h-56 mx-auto rounded-md"
-                            />
-                            <button
-                              type="button"
-                              onClick={removeImage}
-                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                            >
-                              <FiX className="w-4 h-4" />
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <FiUpload className="mx-auto h-10 w-8 text-gray-400" />
-                            <p className="mt-2 text-sm text-gray-600">
-                              Click to upload or drag and drop
-                            </p>
-                            <p className="mt-1 text-xs text-gray-500">
-                              PNG, JPG up to 2MB
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 <DialogFooter>
@@ -443,8 +383,10 @@ const Categories = () => {
                           </svg>
                           {isEditMode ? "Updating..." : "Creating..."}
                         </span>
+                      ) : isEditMode ? (
+                        "Update"
                       ) : (
-                        isEditMode ? "Update" : "Create"
+                        "Create"
                       )}
                     </Button>
                   </div>
@@ -453,15 +395,13 @@ const Categories = () => {
             </DialogContent>
           </Dialog>
 
-          <Dialog
-            open={deleteConfirmOpen}
-            onOpenChange={setDeleteConfirmOpen}
-          >
+          <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Confirm Deletion</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to delete this category? This action cannot be undone.
+                  Are you sure you want to delete this category? This action
+                  cannot be undone.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -471,10 +411,7 @@ const Categories = () => {
                 >
                   Cancel
                 </Button>
-                <Button
-                  variant="destructive"
-                  onClick={confirmDelete}
-                >
+                <Button variant="destructive" onClick={confirmDelete}>
                   Delete
                 </Button>
               </DialogFooter>

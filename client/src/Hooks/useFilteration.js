@@ -73,8 +73,8 @@ const useFiltration = () => {
     searchParams.get("makingChargeWeightRangeId") || "";
   const initialGlobalMakingChargesId =
     searchParams.get("globalMakingChargesId") || "";
-  const initialSortBy = searchParams.get("sortBy") || "createdAt";
-  const initialSortOrder = searchParams.get("sortOrder") || "desc";
+  const initialSortBy = searchParams.get("sortBy") || "";
+  const initialSortOrder = searchParams.get("sortOrder") || "";
   const initialOccasionId = searchParams.get("occasionId") || "";
   const initialProductStyleId = searchParams.get("productStyleId") || "";
   const initialCollectionId = searchParams.get("collectionId") || "";
@@ -412,8 +412,8 @@ const useFiltration = () => {
       globalDiscountId: "",
       makingChargeWeightRangeId: "",
       globalMakingChargesId: "",
-      sortBy: "createdAt",
-      sortOrder: "desc",
+      sortBy: "",
+      sortOrder: "",
       occasionId: "",
       productStyleId: "",
       collectionId: "",
