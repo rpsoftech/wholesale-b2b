@@ -703,14 +703,59 @@ const productVariantService = {
       const productVariant = await prisma.productVariant.findFirst({
         where: { id },
         include: {
-          gemstoneVariant: true,
-          metalVariant: true,
-          MakingChargeWeightRange: true,
+          gemstoneVariant: {
+            include: {
+              gemstoneType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+          metalVariant: {
+            include: {
+              metalType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           GlobalDiscount: true,
           Karigar: true,
-          products: true,
+          products: {
+            include: {
+              collection: true,
+              occasion: true,
+              productStyle: true,
+              jewelryType: true,
+            },
+          },
           productVariantImage: true,
           productSize: true,
+          MakingChargeWeightRange: {
+            include: {
+              metalVariant: {
+                include: {
+                  metalType: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+              gemstoneVariant: {
+                include: {
+                  gemstoneType: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+              MakingChargeCategorySet: true,
+            },
+          },
         },
       });
 
