@@ -144,18 +144,21 @@ export const deleteProductSize = (id) => {
 };
 
 // Product Style APIs
-export const getProductStyle = () => {
-  return axiosPrivate.get(`/product-style/fetch`);
-};
-export const getProductStyleById = (id) => {
-  return axiosPrivate.get(`/product-style/fetch/${id}`);
+export const getProductStyle = (params={}) => {
+  return axiosPrivate.get(`/product-style/fetch`,{params});
 };
 export const createProductStyle = (data) => {
   return axiosPrivate.post(`/product-style/create`, data);
+};
+export const getProductStyleById = (id) => {
+  return axiosPrivate.get(`/product-style/fetch/${id}`);
 };
 export const updateProductStyle = (id, data) => {
   return axiosPrivate.patch(`/product-style/update/${id}`, data);
 };
 export const deleteProductStyle = (id) => {
   return axiosPrivate.delete(`/product-style/delete/${id}`);
+};
+export const toggleProductStyle = (id) => {
+  return axiosPrivate.patch(`/product-style/toggle/${id}`);
 };

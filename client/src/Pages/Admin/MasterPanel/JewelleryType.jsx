@@ -356,7 +356,14 @@ const JewelleryType = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                {["Image", "Name", "Slug", "Status", "Action"].map((header) => (
+                {[
+                  "Image",
+                  "Name",
+                  "Slug",
+                  "Created At",
+                  "Status",
+                  "Action",
+                ].map((header) => (
                   <TableHead
                     key={header}
                     className="whitespace-nowrap text-center"
@@ -389,6 +396,15 @@ const JewelleryType = () => {
 
                     <TableCell className="min-w-[80px]">
                       {item.jewelryTypeSlug}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.createdAt)
+                        .toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        .replace(/ /g, "-")}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch
