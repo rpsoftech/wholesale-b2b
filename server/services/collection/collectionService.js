@@ -138,7 +138,7 @@ const collectionService = {
     return deletedCollection;
   },
   //toggle collection status................................
-  async toggleCollectionStatusService({ id }) {
+  async toggleCollectionStatusService(id) {
     if (!id) {
       throw { message: "Provide all the fields" };
     }
