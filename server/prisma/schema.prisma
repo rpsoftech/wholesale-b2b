@@ -421,7 +421,7 @@ model KarigarDetails {
 model ProductVariant {
   id                        String                   @id @default(uuid())
   productVariantSlug        String                   @unique
-  productVariantTitle       String                   @unique
+  productVariantTitle       String?
   numberOfDiamonds          Int?                     @default(0)
   numberOfgemStones         Int?                     @default(0)
   metalVariantId            String?
@@ -460,6 +460,7 @@ model ProductVariant {
   OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id])
   globalDiscountId          String?
+  ScrewOption               ScrewOption[]
 
   @@index([productId, metalVariantId, gemstoneVariantId, productSizeId])
 }
@@ -489,6 +490,22 @@ model Product {
   occasionId String?
 
   @@index([name, collectionId, jewelryTypeId, productStyleId, productSlug])
+}
+
+model ScrewOption {
+  id               String   @id @default(uuid())
+  productVariantId String
+  screwType        String // e.g., "Push-back", "Screw-back"
+  screwMaterial    String?
+  isDetachable     Boolean?
+  notes            String?
+
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productVariantId, screwType])
 }
 
 // model Tag {
