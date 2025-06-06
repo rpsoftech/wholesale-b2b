@@ -251,21 +251,28 @@ const Collection = () => {
     }
   };
 
-  const handleToggleStatus = async (id) => {
+  const [togglingIds, setTogglingIds] = useState({});
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    setTogglingIds((prev) => ({ ...prev, [id]: true }));
+
     try {
-      await toggleCollection(id);
-      toast.success("Status updated");
+      const res = await toggleCollection(id);
+      toast.success(res.data.message || "Status updated");
       setCollection((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, isActive: !item.isActive } : item
+          item.id === id ? { ...item, status: !currentStatus } : item
         )
       );
     } catch (error) {
-      console.error("Toggle failed:", error);
-      toast.error("Failed to update status");
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");     
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
+  
   return (
     <div className=" w-full ">
       <div className="mb-4">
@@ -468,8 +475,11 @@ const Collection = () => {
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch
-                        checked={item.isActive}
-                        onCheckedChange={() => handleToggleStatus(item.id)}
+                        checked={item.status}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, item.status)
+                        }
+                        disabled={togglingIds[item.id]}
                       />
                     </TableCell>
                     <TableCell className="min-w-[80px]">

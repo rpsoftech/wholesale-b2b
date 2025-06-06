@@ -4,7 +4,7 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 
 const WindowHeader = () => {
   return (
-    <div className="flex items-center h-7 bg-white  shadow-sm px-4">
+    <div className="flex items-center h-7 bg-white  shadow-sm px-4 z-50">
       <div className="flex items-center px-2">
         <div className="flex space-x-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>

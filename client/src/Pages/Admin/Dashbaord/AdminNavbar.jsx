@@ -48,7 +48,7 @@ const DashboardHeader = ({ toggleSidebar }) => {
   }, []);
 
   return (
-    <div className="flex sticky top-0  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
+    <div className="flex sticky top-0 z-50  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
       <button
         onClick={toggleSidebar}
         className="md:hidden text-gray-700 focus:outline-none text-xl"
