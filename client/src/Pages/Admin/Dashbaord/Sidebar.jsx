@@ -55,8 +55,8 @@ const menuItems = [
       },
       {
         icon: <FiBox />,
-        label: "Attributes",
-        link: "/admin/master-panel/attributes",
+        label: "Product Style",
+        link: "/admin/master-panel/product-style",
       },
     ],
   },

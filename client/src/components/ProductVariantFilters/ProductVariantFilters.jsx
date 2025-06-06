@@ -71,6 +71,7 @@ const ProductVariantFilters = ({
     globalMakingChargesOptions: [],
     karigarOptions: [],
   });
+console.log("filterOptions", filterOptions);
 
   React.useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -99,6 +100,7 @@ const ProductVariantFilters = ({
           getCollection(),
           getKarigarDetails(),
         ]);
+        
 
         setFilterOptions({
           metalVariant: metalVariantRes.data?.data?.metalVariant || [],
@@ -107,8 +109,8 @@ const ProductVariantFilters = ({
           jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
           productSize: productSizeRes.data?.data || [],
           globalDiscounts: globalDiscountsRes.data?.data || [],
-          occasion: occasionRes.data?.data || [],
-          productStyle: productStyleRes.data?.data || [],
+          occasion: occasionRes.data?.data.result || [],
+          productStyle: productStyleRes.data?.data.result || [],
           collection: collectionRes.data?.data?.collection || [],
           karigarOptions: karigarDetailsRes.data.data || [],
           // These would need their own API calls if available

@@ -41,7 +41,6 @@ import MakingCharge from "./Pages/Admin/MasterPanel/MakingCharge";
 import GemstoneMaster from "./Pages/Admin/MasterPanel/GemstoneMaster";
 import Categories from "./Pages/Admin/MasterPanel/Categories";
 import Collection from "./Pages/Admin/MasterPanel/Collection";
-import Attributes from "./Pages/Admin/MasterPanel/Attributes";
 import AllProducts from "./Pages/Admin/Product/AllProducts";
 import DraftProducts from "./Pages/Admin/Product/DraftProducts";
 import OutOfStock from "./Pages/Admin/Product/OutOfStock";
@@ -56,6 +55,7 @@ import AdminRequireAuth from "./Pages/Admin/AdminLogin/AdminRequireAuth.";
 import AdminPersist from "./Pages/Admin/AdminLogin/AdminPersist";
 import CreateProductForm from "./Pages/TestingProuductUpload/CreateProduct";
 import JewelleryType from "./Pages/Admin/MasterPanel/JewelleryType";
+import ProductStyle from "./Pages/Admin/MasterPanel/ProductStyle";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -169,8 +169,8 @@ function App() {
                   />
                   <Route path="master-panel/jewellery-type" element={<JewelleryType />} />
                   <Route
-                    path="master-panel/attributes"
-                    element={<Attributes />}
+                    path="master-panel/product-style"
+                    element={<ProductStyle />}
                   />
                   <Route
                     path="product/all-products"
