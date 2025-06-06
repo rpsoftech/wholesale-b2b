@@ -136,6 +136,28 @@ const jewelryTypeConroller = {
       });
     }
   },
+  async jewelryTypeToggleController(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await jewelryTypeService.jewelryTypeToggleService({ id });
+      return response.status(200).json({
+        success: true,
+        status: 200,
+        message: "JewelryType toggled Successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in toggling JewelaryType: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default jewelryTypeConroller;

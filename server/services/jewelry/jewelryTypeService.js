@@ -117,10 +117,10 @@ const jewelryTypeService = {
     const slug = generateSlug(name);
     const newJewelryType = await prisma.jewelryType.update({
       where: { id },
-      data: { 
-        name, 
+      data: {
+        name,
         jewelryTypeSlug: slug,
-        imageUrl: image[0]?.url
+        imageUrl: image[0]?.url,
       },
     });
 
@@ -149,6 +149,28 @@ const jewelryTypeService = {
     console.log(deletedJewelryType);
 
     return deletedJewelryType;
+  },
+
+  async jewelryTypeToggleService({ id }) {
+    const existing = await prisma.jewelryType.findFirst({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw {
+        status: 404,
+        message: "Jewelry type not exist",
+      };
+    }
+
+    const toggleStatus = await prisma.jewelryType.update({
+      where: { id },
+      data: {
+        isActive: !existing.isActive,
+      },
+    });
+
+    return toggleStatus;
   },
 };
 

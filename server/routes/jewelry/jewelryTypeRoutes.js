@@ -12,6 +12,7 @@ router.post(
   jewelryTypeConroller.jewelryTypePostController
 );
 router.delete("/delete/:id", jewelryTypeConroller.JewelryTypeDeleteController);
+router.patch("/toggle/:id", jewelryTypeConroller.jewelryTypeToggleController);
 router.patch(
   "/update/:id",
   upload.any(),
