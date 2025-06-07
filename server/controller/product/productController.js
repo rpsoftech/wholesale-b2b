@@ -19,7 +19,12 @@ const productController = {
       tags,
     } = request.body;
     try {
-      const parsedVariants = JSON.parse(productVariantData);
+      // const parsedVariants = JSON.parse(productVariantData);
+      const parsedVariants =
+        typeof productVariantData === "string"
+          ? JSON.parse(productVariantData)
+          : productVariantData;
+
       const rawFiles = request.files || [];
       // Step 2: Group files by fieldname: 'variant_0', 'variant_1', etc.
       const filesGroupedByField = rawFiles.reduce((acc, file) => {
