@@ -233,7 +233,7 @@ const ProductStyle = () => {
 
     try {
       const res = await toggleProductStyle(id);
-      toast.success(res.data.message || "Status updated");
+      toast.success("Product Style Status Updated !!");
       setProductStyle((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, isActive: !currentStatus } : item

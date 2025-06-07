@@ -258,7 +258,7 @@ const Collection = () => {
 
     try {
       const res = await toggleCollection(id);
-      toast.success(res.data.message || "Status updated");
+      toast.success("Collection Status Updated !!");
       setCollection((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, status: !currentStatus } : item

@@ -215,7 +215,7 @@ const Categories = () => {
         </div>
       </div>
 
-      <div className="rounded-xl border ">
+      <div className="rounded-xl  ">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-4">
           {loading ? (
             <div className="col-span-full flex justify-center items-center h-20">
@@ -305,7 +305,7 @@ const Categories = () => {
           )}
         </div>
 
-        <div className="p-2 md:p-4 border-t">
+        <div className="p-2 md:p-4 ">
           <Dialog open={isAddDialogOpen} onOpenChange={handleDialogClose}>
             <DialogContent className="max-w-[95vw] sm:max-w-md">
               <DialogHeader>

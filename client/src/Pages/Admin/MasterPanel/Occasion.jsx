@@ -195,7 +195,7 @@ const Occasion = () => {
 
     try {
       const res = await toggleOccassionStatus(id);
-      toast.success(res.data.message || "Status updated");
+      toast.success("Occasion Status Updated !!");
       setOccasions((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, isActive: !currentStatus } : item

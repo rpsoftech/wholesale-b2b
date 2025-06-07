@@ -186,7 +186,7 @@ const JewelleryType = () => {
 
     try {
       const res = await toggleJewelleryType(id);
-      toast.success(res.data.message || "Status updated");
+      toast.success("Jewellery Type Status Updated !!");
       setJewelType((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, isActive: !currentStatus } : item
