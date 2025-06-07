@@ -38,6 +38,24 @@ const bannerService = {
     }
   },
 
+  async getAllBannerById(id) {
+    try {
+      if (!id) {
+        throw {
+          statusCode: 400,
+          message: "Banner ID is required",
+        };
+      }
+      const banners = await prisma.banner.findFirst({
+        where: { id },
+      });
+
+      return banners;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   async getPublicBanners() {
     try {
       const banners = await prisma.banner.findMany({
@@ -51,7 +69,7 @@ const bannerService = {
     }
   },
 
-  async createBanner({ title, subtitle, imageUrl, redirectUrl }) {
+  async createBanner({ title, subtitle, imageUrl, mobileFiles, redirectUrl }) {
     try {
       if (!title || !imageUrl) {
         throw {
@@ -63,8 +81,9 @@ const bannerService = {
         data: {
           title,
           subtitle,
-          imageUrl: imageUrl[0].url,
+          imageUrl,
           redirectUrl,
+          mobileFiles,
         },
       });
     } catch (error) {
@@ -72,7 +91,15 @@ const bannerService = {
     }
   },
 
-  async updateBanner({ id, title, subtitle, imageUrl, redirectUrl }) {
+  async updateBanner({
+    id,
+    title,
+    subtitle,
+    imageUrl,
+    redirectUrl,
+    buttonName,
+    mobileFiles,
+  }) {
     try {
       if (!id) {
         throw {
@@ -97,7 +124,9 @@ const bannerService = {
         data: {
           title,
           subtitle,
-          imageUrl: imageUrl[0]?.url,
+          imageUrl,
+          buttonName,
+          mobileFiles,
           redirectUrl,
         },
       });

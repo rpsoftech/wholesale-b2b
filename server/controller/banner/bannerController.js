@@ -26,6 +26,29 @@ const bannerController = {
     }
   },
 
+  // Get all banners (Admin)
+  async getAllBannerById(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await bannerService.getAllBannerById(id);
+      return successResponse(
+        response,
+        200,
+        "Banners fetched successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in fetching banners: ${error}`);
+      // const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
+
   // Get public banners (active only)
   async getPublicBanners(request, response) {
     try {
@@ -50,16 +73,23 @@ const bannerController = {
 
   // Create new banner
   async createBanner(request, response) {
-    const { title, subtitle, redirectUrl } = request.body;
+    const { title, subtitle, redirectUrl, buttonName } = request.body;
 
-    const imageUrl = request.files && (await uploadFilesToS3(request.files));
+    const fileUrls = request.files && (await uploadFilesToS3(request.files));
+
+    const desktopImg =
+      fileUrls.find((file) => file.fieldname === "desktopImg") || "";
+    const mobileImg =
+      fileUrls.find((file) => file.fieldname === "mobileImg") || "";
 
     try {
       const result = await bannerService.createBanner({
         title,
         subtitle,
-        imageUrl,
+        imageUrl: desktopImg?.url,
+        mobileFiles: mobileImg?.url,
         redirectUrl,
+        buttonName,
       });
 
       return successResponse(
@@ -83,17 +113,24 @@ const bannerController = {
   // Update banner by ID
   async updateBanner(request, response) {
     const { id } = request.params;
-    const { title, subtitle, redirectUrl } = request.body;
+    const { title, subtitle, redirectUrl, buttonName } = request.body;
 
-    const imageUrl = request.files && (await uploadFilesToS3(request.files));
+    const fileUrls = request.files && (await uploadFilesToS3(request.files));
+
+    const desktopImg =
+      fileUrls.find((file) => file.fieldname === "desktopImg") || "";
+    const mobileImg =
+      fileUrls.find((file) => file.fieldname === "mobileImg") || "";
 
     try {
       const result = await bannerService.updateBanner({
         id,
         title,
         subtitle,
-        imageUrl,
+        imageUrl: desktopImg?.url,
         redirectUrl,
+        buttonName,
+        mobileFiles: mobileImg?.url,
       });
 
       return successResponse(
