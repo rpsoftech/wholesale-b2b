@@ -190,7 +190,6 @@ console.log("filterOptions", filterOptions);
       isActive: "",
       isFeatured: "",
       isNewArrival: "",
-      karigarId: "",
       productSizeId: "",
       globalDiscountId: "",
       makingChargeWeightRangeId: "",

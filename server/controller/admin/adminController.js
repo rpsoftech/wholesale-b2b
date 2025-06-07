@@ -33,8 +33,7 @@ const adminController = {
       console.error("Error in adminLogin:", error);
 
       // const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: error.statusCode,
+      return response.status(error.statusCode || 500).json({
         message: error.message,
         code: error.code,
       });

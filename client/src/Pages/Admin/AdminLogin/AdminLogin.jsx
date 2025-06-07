@@ -27,6 +27,50 @@ export default function AdminLogin() {
     }));
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   if (!formData.email) {
+  //     toast.error("Email is required");
+  //     return;
+  //   }
+
+  //   if (!formData.password) {
+  //     toast.error("Password is required");
+  //     return;
+  //   }
+
+  //   setLoading(true);
+
+  //   try {
+  //     const response = await adminLogin(formData);
+
+  //     if (response.status == 200) {
+  //       toast.success("Login successful!", {
+  //         description: "You are now being redirected...",
+  //       });
+  //       debugger;
+  //       setTimeout(() => {
+  //         window.location.href = "/admin/dashboard";
+  //       }, 2000);
+  //     } else {
+  //       toast.error(response.data.message || "Login failed. Please try again.");
+  //     }
+  //   } catch (err) {
+  //     console.log("Login error:", err);
+  //     if (err.response && err.response.data) {
+  //       toast.error(
+  //         err.response.data.message || "Login failed. Please try again."
+  //       );
+  //     } else {
+  //       toast.error("An unexpected error occurred. Please try again.");
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email) {
@@ -43,23 +87,21 @@ export default function AdminLogin() {
 
     try {
       const response = await adminLogin(formData);
-
-      if (response.status == 200) {
-        toast.success("Login successful!", {
-          description: "You are now being redirected...",
-        });
-        setTimeout(() => {
-          window.location.href = "/admin/dashboard";
-        }, 2000);
-      } else {
-        toast.error(response.data.message || "Login failed. Please try again.");
-      }
+      
+      // Successful login (status 200)
+      toast.success("Login successful!", {
+        description: "You are now being redirected...",
+      });
+      setTimeout(() => {
+        window.location.href = "/admin/dashboard";
+      }, 2000);
+      
     } catch (err) {
       console.log("Login error:", err);
-      if (err.response && err.response.data) {
-        toast.error(
-          err.response.data.message || "Login failed. Please try again."
-        );
+      if (err.response) {
+        // Now this will properly catch 404, 401, etc. statuses
+        const errorMessage = err.response.data?.message || "Login failed. Please try again.";
+        toast.error(errorMessage);
       } else {
         toast.error("An unexpected error occurred. Please try again.");
       }
@@ -68,6 +110,7 @@ export default function AdminLogin() {
     }
   };
 
+  
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
