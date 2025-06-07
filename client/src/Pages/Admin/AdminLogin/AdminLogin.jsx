@@ -121,6 +121,7 @@ export default function AdminLogin() {
         <img
           src="/Jupi_Logo.png"
           alt="Jupi Logo"
+          loading="lazy"
           className="h-10 sm:h-12 lg:h-14"
         />
       </Link>

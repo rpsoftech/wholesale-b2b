@@ -336,6 +336,7 @@ const ProductStyle = () => {
                             <img
                               src={filePreview}
                               alt="Preview"
+                              loading="lazy"
                               className="w-full h-48 object-contain bg-gray-100"
                             />
                           </div>
@@ -431,6 +432,7 @@ const ProductStyle = () => {
                         <img
                           src={item.imageUrl}
                           alt={item.name}
+                          loading="lazy"
                           className="rounded size-14 object-cover"
                         />
                       </div>

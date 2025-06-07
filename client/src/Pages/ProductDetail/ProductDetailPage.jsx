@@ -51,6 +51,7 @@ export default function ProductDetailPage() {
                 <img
                   src={selectedImage}
                   alt="Ring"
+                  loading="lazy"
                   className="object-cover w-full h-auto max-h-[500px] md:max-h-[600px]"
                 />
               </div>
@@ -59,6 +60,7 @@ export default function ProductDetailPage() {
                 {images.map((img, idx) => (
                   <img
                     key={idx}
+                    loading="lazy"
                     src={img}
                     alt="Thumbnail"
                     onClick={() => setSelectedImage(img)}

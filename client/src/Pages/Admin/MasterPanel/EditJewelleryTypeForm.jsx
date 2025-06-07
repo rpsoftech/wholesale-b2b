@@ -168,6 +168,7 @@ const EditJewelleryTypeForm = ({ jewelId, fetchData }) => {
                     <img
                       src={preview}
                       alt="Preview"
+                      loading="lazy"
                       className="w-full h-48 object-contain bg-gray-100"
                     />
                   </div>
@@ -188,6 +189,7 @@ const EditJewelleryTypeForm = ({ jewelId, fetchData }) => {
                     <img
                       src={existingImage}
                       alt="Existing"
+                      loading="lazy"
                       className="w-full h-48 object-contain bg-gray-100"
                     />
                   </div>

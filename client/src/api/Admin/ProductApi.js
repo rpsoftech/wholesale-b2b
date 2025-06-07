@@ -33,7 +33,6 @@ export const bulkUploadProductsFromExcel = (file) => {
   });
 };
 
-
 export const getKarigarDetails = () => {
   return axiosPrivate.get(`/product/karigar/details`);
 };
@@ -70,35 +69,41 @@ export const getProductVariant = (filters) => {
     makingChargeCategorySetId,
     debounceSearch,
   } = filters;
-  return axiosPrivate.get(`/product-variant/fetch`, {
-    params: {
-      search: debounceSearch,
-      minWeight: minWeight,
-      maxWeight: maxWeight && maxWeight,
-      metalVariantId: metalVariantId,
-      gemstoneVariantId: gemstoneVariantId,
-      sortBy: sortBy || "",
-      sortOrder: sortOrder || "",
-      isActive: isActive,
-      isFeatured: isFeatured,
-      isNewArrival: isNewArrival,
-      minPrice: minPrice,
-      maxPrice: maxPrice,
-      occasionId: occasionId,
-      productStyleId: productStyleId,
-      collectionId: collectionId,
-      jewelryTypeId: jewelryTypeId,
-      startDate: startDate,
-      endDate: endDate,
-      globalDiscountId: globalDiscountId,
-      globalMakingChargesId: globalMakingChargesId,
-      karigarId: karigarId,
-      productSizeId: productSizeId,
-      makingChargeWeightRangeId: makingChargeWeightRangeId,
-      makingChargeCategorySetId: makingChargeCategorySetId,
-    },
-  });
+
+  // Create params object and only add properties that have truthy values
+  const params = {};
+
+  if (debounceSearch) params.search = debounceSearch;
+  if (minWeight) params.minWeight = minWeight;
+  if (maxWeight) params.maxWeight = maxWeight;
+  if (metalVariantId) params.metalVariantId = metalVariantId;
+  if (gemstoneVariantId) params.gemstoneVariantId = gemstoneVariantId;
+  if (sortBy) params.sortBy = sortBy;
+  if (sortOrder) params.sortOrder = sortOrder;
+  if (isActive !== undefined) params.isActive = isActive;
+  if (isFeatured !== undefined) params.isFeatured = isFeatured;
+  if (isNewArrival !== undefined) params.isNewArrival = isNewArrival;
+  if (minPrice) params.minPrice = minPrice;
+  if (maxPrice) params.maxPrice = maxPrice;
+  if (occasionId) params.occasionId = occasionId;
+  if (productStyleId) params.productStyleId = productStyleId;
+  if (collectionId) params.collectionId = collectionId;
+  if (jewelryTypeId) params.jewelryTypeId = jewelryTypeId;
+  if (startDate) params.startDate = startDate;
+  if (endDate) params.endDate = endDate;
+  if (globalDiscountId) params.globalDiscountId = globalDiscountId;
+  if (globalMakingChargesId)
+    params.globalMakingChargesId = globalMakingChargesId;
+  if (karigarId) params.karigarId = karigarId;
+  if (productSizeId) params.productSizeId = productSizeId;
+  if (makingChargeWeightRangeId)
+    params.makingChargeWeightRangeId = makingChargeWeightRangeId;
+  if (makingChargeCategorySetId)
+    params.makingChargeCategorySetId = makingChargeCategorySetId;
+
+  return axiosPrivate.get(`/product-variant/fetch`, { params });
 };
+
 export const getProductVariantById = (id) => {
   return axiosPrivate.get(`/product-variant/fetch/${id}`);
 };
@@ -127,8 +132,8 @@ export const removeProductVariantImage = (imageId) => {
 };
 
 // Product Size APIs
-export const getProductSize = (params={}) => {
-  return axiosPrivate.get(`/product-size/fetch`,{ params });
+export const getProductSize = (params = {}) => {
+  return axiosPrivate.get(`/product-size/fetch`, { params });
 };
 export const getProductSizeById = (id) => {
   return axiosPrivate.get(`/product-size/fetch/${id}`);
@@ -144,8 +149,8 @@ export const deleteProductSize = (id) => {
 };
 
 // Product Style APIs
-export const getProductStyle = (params={}) => {
-  return axiosPrivate.get(`/product-style/fetch`,{params});
+export const getProductStyle = (params = {}) => {
+  return axiosPrivate.get(`/product-style/fetch`, { params });
 };
 export const createProductStyle = (data) => {
   return axiosPrivate.post(`/product-style/create`, data);

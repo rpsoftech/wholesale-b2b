@@ -73,6 +73,7 @@ const ProductInsights = () => {
               <img
                 src={item.img}
                 alt={item.name}
+                loading="lazy"
                 className="w-14 h-14  rounded-md"
               />
               <p className="text-[12px] max-w-sm md:text-sm font-semibold text-[#242424]">{item.name}</p>
@@ -92,6 +93,7 @@ const ProductInsights = () => {
             <div className="flex items-center gap-4">
               <img
                 src={item.img}
+                loading="lazy"
                 alt=""
                 className="w-14 h-14 rounded-md object-cover"
               />
@@ -112,6 +114,7 @@ const ProductInsights = () => {
             <div className="flex items-center gap-4">
               <img
                 src={cat.img}
+                loading="lazy"
                 alt=""
                 className="w-14 h-14 rounded-md object-cover"
               />

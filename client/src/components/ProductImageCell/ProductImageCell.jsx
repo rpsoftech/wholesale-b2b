@@ -158,6 +158,7 @@ const ImageGalleryDialog = ({
                 <img
                   src={url}
                   alt={`Preview ${index + 1}`}
+                  loading="lazy"
                   className="w-full h-full object-fit rounded-lg bg-gray-100"
                 />
                 <Button
@@ -204,6 +205,7 @@ const ImageGalleryDialog = ({
               <img
                 src={image.imageUrl}
                 alt={`${productName} - ${index + 1}`}
+                loading="lazy"
                 className="w-full h-full object-fit rounded-lg cursor-pointer bg-gray-100"
                 onClick={() => setCurrentIndex(index)}
               />
@@ -241,6 +243,7 @@ const ProductImageCell = ({ item, refreshData }) => {
             <img
               src={item.productVariantImage[0].imageUrl}
               alt={item.products?.name}
+              loading="lazy"
               className="w-full h-full object-fit rounded bg-gray-100"
             />
             {item.productVariantImage.length > 0 && (

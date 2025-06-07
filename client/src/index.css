@@ -121,14 +121,12 @@
 
 body {
   margin: 0;
-  padding: 0; 
+  padding: 0;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
 }
-
-
 
 .brown {
   background-color: #ce967e;
@@ -571,4 +569,25 @@ body {
   to {
     background-position: 0;
   }
+}
+
+/* Custom pagination styles */
+.swiper-pagination-bullet-custom {
+  width: 8px;
+  height: 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.5);
+  opacity: 1;
+  transition: all 0.3s;
+}
+
+.swiper-pagination-bullet-active-custom {
+  background: white;
+  width: 32px;
+  border-radius: 7px;
+}
+
+.swiper-button-prev-custom:hover,
+.swiper-button-next-custom:hover {
+  transform: scale(1.1) !important;
 }

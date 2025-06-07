@@ -37,7 +37,7 @@ export default function ForgotPassword() {
     <>
       <div className="relative ">
         <Link to="/" className="absolute top-4 md:top-8 left-2 md:left-8  ">
-          <img src="/jupi-logo.webp" alt="Jupi Logo" className="h-14  " />
+          <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14  " />
         </Link>
         <div className="min-h-screen text-xs sm:text-sm flex justify-between">
           <div className="sm:pt-10 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 ">

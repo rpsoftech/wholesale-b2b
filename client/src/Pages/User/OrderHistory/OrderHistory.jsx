@@ -12,7 +12,7 @@ const OrderCard = ({ status, date, image, title, total, payment }) => {
       </div>
 
       <div className="flex gap-4">
-        <img src={image} alt="product" className="w-24 h-24 object-contain" />
+        <img src={image} loading="lazy" alt="product" className="w-24 h-24 object-contain" />
         <div className="flex flex-col justify-between">
           <p className="text-sm text-gray-800 max-w-md" >
             {title}

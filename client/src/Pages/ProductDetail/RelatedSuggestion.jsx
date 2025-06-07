@@ -93,6 +93,7 @@ const RelatedSuggestions = React.memo(() => {
                   <img
                     src={product.image}
                     alt={product.title}
+                    loading="lazy"
                     className="w-full h-48 object-fill border"
                   />
                   <h3 className="mt-2 text-base font-normal h-16 leading-snug text-gray-700 text-wrap">

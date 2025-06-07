@@ -46,6 +46,7 @@ const Wishlist = ({ onClose }) => {
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
                   className="w-16 h-16 object-contain"
                 />
                 <div>
@@ -90,6 +91,7 @@ const Wishlist = ({ onClose }) => {
                     <img
                       src={item.image}
                       alt={item.title}
+                      loading="lazy"
                       className="w-16 h-16 object-contain"
                     />
                   </div>

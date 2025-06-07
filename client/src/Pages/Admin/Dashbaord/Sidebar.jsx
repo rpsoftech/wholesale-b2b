@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { IoChevronForward } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
+import { SlSettings } from "react-icons/sl";
 
 const menuItems = [
   { icon: <FiHome />, label: "Dashboard", link: "/admin/dashboard" },
@@ -106,7 +107,17 @@ const menuItems = [
     link: "/admin/reviews-and-ratings",
   },
   { icon: <FiSettings />, label: "Support", link: "/admin/support" },
-  { icon: <FiSettings />, label: "CMS", link: "/admin/cms" },
+  {
+    icon: <SlSettings />,
+    label: "CMS",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "Banners",
+        link: "/admin/cms/banners",
+      },     
+    ],
+  },
   { icon: <FiSettings />, label: "RBAC", link: "/admin/rbac" },
   {
     icon: <FiBarChart2 />,
@@ -155,6 +166,7 @@ const Sidebar = () => {
           <img
             src="/admin/admin-logo.png"
             alt="Admin Logo"
+            loading="lazy"
             className="size-8"
           />
           <span className="font-semibold text-lg">Admin Panel</span>

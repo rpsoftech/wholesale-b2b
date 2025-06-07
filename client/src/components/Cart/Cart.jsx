@@ -57,6 +57,7 @@ const Cart = ({ onClose }) => {
             <img
               src={item.image}
               alt="Product"
+              loading="lazy"
               className="w-20 h-20 md:w-36 md:h-36 object-contain"
             />
             <div className="flex-1 overflow-hidden">

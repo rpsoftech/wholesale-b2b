@@ -263,6 +263,7 @@ const Categories = () => {
                       <img
                         src="/admin/Gold.png"
                         alt="Gold"
+                        loading="lazy"
                         className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
                       />
                     )}
@@ -270,6 +271,7 @@ const Categories = () => {
                       <img
                         src="/admin/Silver.jpg"
                         alt="Silver"
+                        loading="lazy"
                         className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
                       />
                     )}
@@ -277,6 +279,7 @@ const Categories = () => {
                       <img
                         src="/admin/Platinum.png"
                         alt="Platinum"
+                        loading="lazy"
                         className="h-16 w-16 object-contain drop-shadow-lg transition-all duration-500 group-hover:rotate-6"
                       />
                     )}

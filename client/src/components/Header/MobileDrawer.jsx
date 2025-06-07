@@ -91,7 +91,10 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                         <div key={catIndex} className="mb-4">
                           <h3 className="font-medium text-gray-900 mb-2">
                             <Link
-                              to={category.links[0].path.replace(/\/[^/]+$/, "")}
+                              to={category.links[0].path.replace(
+                                /\/[^/]+$/,
+                                ""
+                              )}
                               className="block py-2 hover:bg-gray-100 px-2 rounded"
                               onClick={() => setIsOpen(false)}
                             >
@@ -124,6 +127,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                             <img
                               src={image.src}
                               alt={image.alt}
+                              loading="lazy"
                               className="w-full h-[140px]"
                             />
                           </Link>

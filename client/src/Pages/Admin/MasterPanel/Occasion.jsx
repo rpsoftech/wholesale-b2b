@@ -27,7 +27,14 @@ import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import { toast } from "sonner";
-import { getOccassion, toggleOccassionStatus, createOccassion, updateOccassion, deleteOccassion, getOccassionById } from "../../../api/Admin/OccationAPi";
+import {
+  getOccassion,
+  toggleOccassionStatus,
+  createOccassion,
+  updateOccassion,
+  deleteOccassion,
+  getOccassionById,
+} from "../../../api/Admin/OccationAPi";
 
 const Occasion = () => {
   const {
@@ -45,6 +52,7 @@ const Occasion = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentEditId, setCurrentEditId] = useState(null);
+  const [expandedRows, setExpandedRows] = useState({});
 
   const {
     register,
@@ -105,9 +113,7 @@ const Occasion = () => {
       }
     } catch (error) {
       console.log("Delete error:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to delete occasion"
-      );
+      toast.error(error.response?.data?.message || "Failed to delete occasion");
     }
   };
 
@@ -116,18 +122,15 @@ const Occasion = () => {
     fetchData(page);
   };
 
-
-
   const handleEdit = async (id) => {
     try {
       setLoading(true);
       const response = await getOccassionById(id);
-      
+
       const occasionData = response.data.data.data;
 
       setValue("name", occasionData.name);
       setValue("description", occasionData.description);
-      
 
       setCurrentEditId(id);
       setIsEditMode(true);
@@ -142,7 +145,7 @@ const Occasion = () => {
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
-    try {    
+    try {
       let response;
       if (isEditMode) {
         response = await updateOccassion(currentEditId, data);
@@ -151,13 +154,12 @@ const Occasion = () => {
       }
 
       console.log("Submit response:", response);
-      
 
-      if (response.status === 200 ) {
+      if (response.status === 200) {
         toast.success(
           `Occasion ${isEditMode ? "updated" : "created"} successfully`
         );
-        resetForm();       
+        resetForm();
         fetchData();
       } else {
         toast.error(
@@ -203,7 +205,7 @@ const Occasion = () => {
       );
     } catch (error) {
       console.log("Toggle failed:", error);
-      toast.error("Failed to update status");     
+      toast.error("Failed to update status");
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
@@ -243,16 +245,16 @@ const Occasion = () => {
                       <Input
                         id="name"
                         name="name"
-                        {...register("name", { 
+                        {...register("name", {
                           required: "Name is required",
                           minLength: {
                             value: 2,
-                            message: "Name must be at least 2 characters"
+                            message: "Name must be at least 2 characters",
                           },
                           maxLength: {
                             value: 50,
-                            message: "Name must be less than 50 characters"
-                          }
+                            message: "Name must be less than 50 characters",
+                          },
                         })}
                         placeholder="Enter occasion name (e.g., New Year)"
                       />
@@ -271,12 +273,14 @@ const Occasion = () => {
                           required: "Description is required",
                           minLength: {
                             value: 10,
-                            message: "Description must be at least 10 characters"
+                            message:
+                              "Description must be at least 10 characters",
                           },
                           maxLength: {
                             value: 500,
-                            message: "Description must be less than 500 characters"
-                          }
+                            message:
+                              "Description must be less than 500 characters",
+                          },
                         })}
                         placeholder="Enter occasion description (e.g., This ring for new year occasion)"
                         rows={3}
@@ -287,19 +291,18 @@ const Occasion = () => {
                         </p>
                       )}
                     </div>
-                  
                   </div>
                   <DialogFooter>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
+                    <Button
+                      type="button"
+                      variant="outline"
                       onClick={resetForm}
                       disabled={isSubmitting}
                     >
                       Cancel
                     </Button>
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       disabled={isSubmitting}
                       className="min-w-[100px]"
                     >
@@ -378,8 +381,25 @@ const Occasion = () => {
                       {(currentPage - 1) * pagination.limit + index + 1}.
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[80px] max-w-[200px] truncate">
-                      {item.description}
+                    <TableCell className="min-w-[80px] max-w-[200px] text-left">
+                      <div
+                        className={expandedRows[item.id] ? "" : "line-clamp-2"}
+                      >
+                        {item.description}
+                      </div>
+                      {item.description.split(/\s+/).length > 20 && ( 
+                        <button
+                          className="text-lime-500 font-medium cp text-xs mt-1"
+                          onClick={() =>
+                            setExpandedRows((prev) => ({
+                              ...prev,
+                              [item.id]: !prev[item.id],
+                            }))
+                          }
+                        >
+                          {expandedRows[item.id] ? "Show less" : "Show more"}
+                        </button>
+                      )}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.occasionSlug}
@@ -448,15 +468,13 @@ const Occasion = () => {
       </div>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-      >
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this occasion? This action cannot be undone.
+              Are you sure you want to delete this occasion? This action cannot
+              be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -466,10 +484,7 @@ const Occasion = () => {
             >
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-            >
+            <Button variant="destructive" onClick={confirmDelete}>
               Delete Occasion
             </Button>
           </DialogFooter>

@@ -317,6 +317,7 @@ const Navbar = () => {
             <img
               src="/jupi-logo.webp"
               alt="Jupi Logo"
+              loading="lazy"
               className="w-full h-12 xl:h-14"
             />
           </Link>
@@ -388,6 +389,7 @@ const Navbar = () => {
                               <img
                                 src={image.src}
                                 alt={image.alt}
+                                loading="lazy"
                                 className="w-auto h-[200px] xl:h-[240px] object-cover "
                               />
                             </Link>
@@ -413,6 +415,7 @@ const Navbar = () => {
                 <img
                   src="/jupi-logo.webp"
                   alt="Jupi Logo"
+                  loading="lazy"
                   className="h-12 sm:h-16 w-auto max-w-[100%]"
                 />
               </Link>

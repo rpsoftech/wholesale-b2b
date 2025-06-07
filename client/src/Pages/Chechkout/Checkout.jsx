@@ -149,6 +149,7 @@ const Checkout = () => {
               <img
                 src="/home/Related1.png"
                 alt="Product"
+                loading="lazy"
                 className="w-16 h-16 object-cover"
               />
               <div className="flex justify-between items-center">

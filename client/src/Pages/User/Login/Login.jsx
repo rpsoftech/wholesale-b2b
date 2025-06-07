@@ -72,7 +72,7 @@ export default function Login() {
   return (
     <div className="relative">
       <Link to="/" className="absolute top-4 md:top-8 left-1 md:left-8 z-10">
-        <img src="/jupi-logo.webp" alt="Jupi Logo" className="h-14" />
+        <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14" />
       </Link>
 
       <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
@@ -155,6 +155,7 @@ export default function Login() {
             <img
               src="/home/LoginBanner.jpg"
               alt="Jewelry"
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </div>

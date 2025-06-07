@@ -13,6 +13,7 @@ const AboutBanner = () => {
           <img
             src="/home/AbBanner.jpg"
             alt="Diamonds"
+            loading="lazy"
             className="mx-auto h-[200px] sm:h-[350px] md:h-[500px] object-cover w-full max-w-full shadow-md"
           />
         </div>

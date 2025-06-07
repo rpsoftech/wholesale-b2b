@@ -133,6 +133,7 @@ const Reviews = () => {
                       <img
                         src=""
                         alt={item.products}
+                        loading="lazy"
                         className="size-8 rounded bg-gray-200"
                       />
 

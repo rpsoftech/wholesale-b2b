@@ -354,6 +354,7 @@ const Collection = () => {
                             <img
                               src={preview.thumbnailImage}
                               alt="Thumbnail preview"
+                              loading="lazy"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -460,6 +461,7 @@ const Collection = () => {
                       <img
                         src={item.thumbnailImage}
                         alt={item.name}
+                        loading="lazy"
                         className="w-11 h-11 mx-auto"
                       />
                     </TableCell>

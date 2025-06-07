@@ -401,6 +401,7 @@ export default function ProductDetailsDialog({ product, open, onOpenChange }) {
                     <img
                       src={image.imageUrl}
                       alt={`Product variant ${index + 1}`}
+                      loading="lazy"
                       className="w-full h-full object-fit bg-gray-50"
                     />
                     <div className="p-2 text-xs truncate text-center">

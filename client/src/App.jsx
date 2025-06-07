@@ -58,6 +58,7 @@ import JewelleryType from "./Pages/Admin/MasterPanel/JewelleryType";
 import ProductStyle from "./Pages/Admin/MasterPanel/ProductStyle";
 import ProductVariantSize from "./Pages/Admin/MasterPanel/ProductVariantSize";
 import Occasion from "./Pages/Admin/MasterPanel/Occasion";
+import Banners from "./Pages/Admin/CMS/Banners/Banners";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -181,6 +182,10 @@ function App() {
                    <Route
                     path="master-panel/occasion"
                     element={<Occasion />}
+                  />
+                   <Route
+                    path="cms/banners"
+                    element={<Banners />}
                   />
                   <Route
                     path="product/all-products"

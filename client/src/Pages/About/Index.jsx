@@ -26,6 +26,7 @@ const About = () => {
               <img
                 src="/home/Rectangle.png"
                 alt="Diamond Ring"
+                loading="lazy"
                 className="w-full h-full object-cover "
               />
             </div>
@@ -47,6 +48,7 @@ const About = () => {
               <img
                 src="/home/Subtract.png"
                 alt="Diamond Ring"
+                loading="lazy"
                 className="w-full h-full object-cover "
               />
             </div>

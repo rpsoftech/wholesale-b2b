@@ -181,6 +181,7 @@ const RecentOrdersTable = () => {
                   <img
                     src={order.image}
                     alt={order.product}
+                    loading="lazy"
                     className="w-12 h-12 rounded object-cover"
                   />
                   {order.product}
@@ -224,6 +225,7 @@ const RecentOrdersTable = () => {
                 <img
                   src={order.image}
                   alt="Product Image"
+                  loading="lazy"
                   className="rounded w-full h-full object-cover"
                 />
               </span>

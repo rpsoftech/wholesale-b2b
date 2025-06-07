@@ -121,6 +121,7 @@ export default function TestimonialCarousel() {
                   <img
                     src={testimonial.image}
                     alt={testimonial.name}
+                    loading="lazy"
                     className="w-14 h-14 rounded-full object-fill"
                   />
                   <div>
@@ -135,6 +136,7 @@ export default function TestimonialCarousel() {
                   <img
                     src="/home/Quote.png"
                     alt="Quote Icon"
+                    loading="lazy"
                     className="size-12"
                   />
                 </div>

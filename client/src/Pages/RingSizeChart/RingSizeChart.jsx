@@ -34,11 +34,13 @@ const RingSizeGuide = () => {
           <img
             src="/home/RingChart1.png"
             alt="Ring Measurement Side View"
+            loading="lazy"
             className="max-w-[180px] sm:max-w-xs rounded shadow"
           />
           <img
             src="/home/RingChart2.png"
             alt="Ring Measurement Top View"
+            loading="lazy"
             className="max-w-[180px] sm:max-w-xs rounded shadow"
           />
         </div>

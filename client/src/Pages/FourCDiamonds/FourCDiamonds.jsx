@@ -200,6 +200,7 @@ const FourCDiamonds = () => {
             <img
               src="/home/Proportions.png"
               alt="Diamond proportions diagram"
+              loading="lazy"
               className="max-w-[300px] h-auto"
             />
           </div>
@@ -211,11 +212,13 @@ const FourCDiamonds = () => {
               <img
                 src="/home/LightReturn1.png"
                 alt="Ideal Light Return 1"
+                loading="lazy"
                 className="w-40 h-40"
               />
               <img
                 src="/home/LightReturn2.png"
                 alt="Ideal Light Return 2"
+                loading="lazy"
                 className="w-36 h-36"
               />
             </div>
@@ -232,6 +235,7 @@ const FourCDiamonds = () => {
                 <img
                   src="/home/LightReturn3.png"
                   alt="Too Shallow"
+                  loading="lazy"
                   className="w-40 h-40"
                 />
                 <p className="text-sm mt-1">Too Shallow</p>
@@ -240,6 +244,7 @@ const FourCDiamonds = () => {
                 <img
                   src="/home/LightReturn4.png"
                   alt="Too Deep"
+                  loading="lazy"
                   className="w-40 h-40"
                 />
                 <p className="text-sm mt-1">Too Deep</p>
@@ -248,6 +253,7 @@ const FourCDiamonds = () => {
                 <img
                   src="/home/LightReturn5.png"
                   alt="Excellent to Good"
+                  loading="lazy"
                   className="w-40 h-40"
                 />
                 <p className="text-sm mt-1">Excellent to Good</p>
@@ -295,6 +301,7 @@ const FourCDiamonds = () => {
                 <img
                   src={grade.image}
                   alt={grade.description}
+                  loading="lazy"
                   className="w-20 h-16 mb-3"
                 />
                 <p className="font-semibold">{grade.range}</p>
@@ -441,6 +448,7 @@ const FourCDiamonds = () => {
           <img
             src="/home/ClarityOfDIamond.png"
             alt="ClarityOfDIamond"
+            loading="lazy"
             className="w-full sm:max-w-3xl  mx-auto mb-1 sm:mb-2"
           />
           <table className="min-w-full border border-gray-200">

@@ -49,6 +49,7 @@ const LowStockProduct = () => {
               <img
                 src={product.image}
                 alt={product.name}
+                loading="lazy"
                 className="w-12 h-12 rounded-lg object-cover"
               />
               <div>
