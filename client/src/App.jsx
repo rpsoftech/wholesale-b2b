@@ -59,6 +59,7 @@ import ProductStyle from "./Pages/Admin/MasterPanel/ProductStyle";
 import ProductVariantSize from "./Pages/Admin/MasterPanel/ProductVariantSize";
 import Occasion from "./Pages/Admin/MasterPanel/Occasion";
 import Banners from "./Pages/Admin/CMS/Banners/Banners";
+import AddProduct from "./Pages/Admin/Product/AddProduct";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -190,6 +191,10 @@ function App() {
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}
+                  />
+                   <Route
+                    path="product/add-product"
+                    element={<AddProduct />}
                   />
                   <Route
                     path="product/draft-products"
