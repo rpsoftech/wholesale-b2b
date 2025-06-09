@@ -75,6 +75,7 @@ const gemstoneVariantService = {
     gemstoneTypeId,
     clarity,
     cut,
+    color,
     shape,
     gemstonePrice,
     height,
@@ -102,6 +103,7 @@ const gemstoneVariantService = {
         where: {
           gemstoneTypeId,
           clarity,
+          color,
           origin,
           gemstonePrice,
         },
@@ -110,12 +112,12 @@ const gemstoneVariantService = {
       if (existingGemstoneVariant) {
         throw {
           status: 409,
-          message: `Gemstone variant with clarity ${clarity}, origin ${origin} and price ${gemstonePrice} already exists for this gemstone type`,
+          message: `Gemstone variant with clarity ${clarity}, origin ${origin}, color ${color} and price ${gemstonePrice} already exists for this gemstone type`,
         };
       }
 
       const slug = generateSlug(
-        `${existing.name}-${clarity}-${cut}-${gemstonePrice}`
+        `${existing.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
       );
 
       const newGemstoneVariant = await prisma.gemstoneVariant.create({
@@ -123,6 +125,7 @@ const gemstoneVariantService = {
           gemstoneTypeId,
           clarity,
           cut,
+          color,
           shape,
           gemstonePrice,
           gemstoneVariantSlug: slug,
@@ -144,6 +147,7 @@ const gemstoneVariantService = {
     gemstoneTypeId,
     clarity,
     cut,
+    color,
     shape,
     gemstonePrice,
     height,
@@ -172,7 +176,7 @@ const gemstoneVariantService = {
         Number(gemstonePrice) !== Number(existingVariant.gemstonePrice);
 
       const slug = generateSlug(
-        `${gemstoneType.name}-${clarity}-${cut}-${gemstonePrice}`
+        `${gemstoneType.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
       );
 
       const updatedGemstoneVariant = await prisma.gemstoneVariant.update({
@@ -181,6 +185,7 @@ const gemstoneVariantService = {
           gemstoneTypeId,
           clarity,
           cut,
+          color,
           shape,
           gemstonePrice,
           gemstoneVariantSlug: slug,
