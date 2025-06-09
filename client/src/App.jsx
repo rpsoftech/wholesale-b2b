@@ -60,6 +60,7 @@ import ProductVariantSize from "./Pages/Admin/MasterPanel/ProductVariantSize";
 import Occasion from "./Pages/Admin/MasterPanel/Occasion";
 import Banners from "./Pages/Admin/CMS/Banners/Banners";
 import AddProduct from "./Pages/Admin/Product/AddProduct";
+import EditProduct from "./Pages/Admin/Product/EditProduct";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -133,7 +134,7 @@ function App() {
               <Route path="/diamonds-4cs" element={<FourCDiamonds />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
-            
+
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
                   <Route path="/user/profile" element={<Profile />} />
@@ -171,30 +172,28 @@ function App() {
                     path="master-panel/collections"
                     element={<Collection />}
                   />
-                  <Route path="master-panel/jewellery-type" element={<JewelleryType />} />
+                  <Route
+                    path="master-panel/jewellery-type"
+                    element={<JewelleryType />}
+                  />
                   <Route
                     path="master-panel/product-style"
                     element={<ProductStyle />}
                   />
-                   <Route
+                  <Route
                     path="master-panel/product-variant-size"
                     element={<ProductVariantSize />}
                   />
-                   <Route
-                    path="master-panel/occasion"
-                    element={<Occasion />}
-                  />
-                   <Route
-                    path="cms/banners"
-                    element={<Banners />}
-                  />
+                  <Route path="master-panel/occasion" element={<Occasion />} />
+                  <Route path="cms/banners" element={<Banners />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}
                   />
-                   <Route
-                    path="product/add-product"
-                    element={<AddProduct />}
+                  <Route path="product/add-product" element={<AddProduct />} />
+                  <Route
+                    path="product/edit-product/:id"
+                    element={<EditProduct />}
                   />
                   <Route
                     path="product/draft-products"

@@ -185,17 +185,17 @@ const AllProducts = () => {
     try {
       const response = await deleteProductVariant(id);
       if (response.data.success) {
-        toast.success("Product variant deleted successfully");
+        toast.success("Product deleted successfully");
         fetchProductData(currentPage);
       } else {
         toast.error(
-          response.data.message || "Failed to delete product variant"
+          response.data.message || "Failed to delete product"
         );
       }
     } catch (error) {
       console.error("Delete error:", error);
       toast.error(
-        error.response?.data?.message || "Failed to delete product variant"
+        error.response?.data?.message || "Failed to delete product"
       );
     }
   };
@@ -502,6 +502,7 @@ const AllProducts = () => {
                         >
                           Edit
                         </Button>
+                        
                         <Button
                           variant="edit"
                           size="sm"
@@ -520,7 +521,7 @@ const AllProducts = () => {
                             <DialogTitle>Confirm Deletion</DialogTitle>
                             <DialogDescription>
                               Are you sure you want to delete this product
-                              variant? This action cannot be undone.
+                            ? This action cannot be undone.
                             </DialogDescription>
                           </DialogHeader>
                           <DialogFooter>

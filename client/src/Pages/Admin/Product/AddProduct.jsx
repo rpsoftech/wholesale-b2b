@@ -85,10 +85,9 @@ const AddProduct = () => {
         isNewArrival: false,
         newArrivalUntil: "",
         returnPolicy: "",
-        quantity: "",
         continueSelling: false,
-        image: null,
-        imagePreview: null,
+        images: [], // Changed from single image to array
+        imagePreviews: [], // Changed from single preview to array
       },
     ],
   });
@@ -186,31 +185,6 @@ const AddProduct = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleMakingChargeCategoryChange = async (categoryId) => {
-    handleSelectChange("makingChargeCategorySetId", categoryId || "");
-
-    if (categoryId) {
-      try {
-        const response = await fetchMakingWeightByCategoryId(categoryId);
-        setFilterOptions((prev) => ({
-          ...prev,
-          makingChargeWeightRangeOptions: response.data?.data || [],
-        }));
-      } catch (error) {
-        console.log("Error fetching making charge weight ranges:", error);
-        setFilterOptions((prev) => ({
-          ...prev,
-          makingChargeWeightRangeOptions: [],
-        }));
-      }
-    } else {
-      setFilterOptions((prev) => ({
-        ...prev,
-        makingChargeWeightRangeOptions: [],
-      }));
-    }
-  };
-
   // Array field handlers
   const handleArrayFieldChange = (fieldName, index, value) => {
     setFormData((prev) => {
@@ -244,15 +218,48 @@ const AddProduct = () => {
   };
 
   const handleVariantImageChange = (index, e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      handleVariantChange(index, "image", file);
-      handleVariantChange(index, "imagePreview", reader.result);
-    };
-    reader.readAsDataURL(file);
+    const newPreviews = [];
+    const fileReaders = files.map((file) => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          newPreviews.push(reader.result);
+          resolve();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(fileReaders).then(() => {
+      setFormData((prev) => {
+        const newVariants = [...prev.productVariantData];
+        newVariants[index] = {
+          ...newVariants[index],
+          images: [...newVariants[index].images, ...files],
+          imagePreviews: [...newVariants[index].imagePreviews, ...newPreviews],
+        };
+        return { ...prev, productVariantData: newVariants };
+      });
+    });
+  };
+
+  const removeVariantImage = (variantIndex, imageIndex) => {
+    setFormData((prev) => {
+      const newVariants = [...prev.productVariantData];
+      newVariants[variantIndex] = {
+        ...newVariants[variantIndex],
+        images: newVariants[variantIndex].images.filter(
+          (_, i) => i !== imageIndex
+        ),
+        imagePreviews: newVariants[variantIndex].imagePreviews.filter(
+          (_, i) => i !== imageIndex
+        ),
+      };
+      return { ...prev, productVariantData: newVariants };
+    });
   };
 
   const addVariant = () => {
@@ -277,118 +284,106 @@ const AddProduct = () => {
           isNewArrival: false,
           newArrivalUntil: "",
           returnPolicy: "",
-          quantity: "",
           continueSelling: false,
-          image: null,
-          imagePreview: null,
+          images: [], // Changed to array
+          imagePreviews: [], // Changed to array
         },
       ],
     }));
   };
 
-  const removeVariant = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      productVariantData: prev.productVariantData.filter((_, i) => i !== index),
-    }));
-  };
-
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  e.preventDefault();
+  setLoading(true);
 
-    try {
-      // Prepare FormData
-      const formDataToSend = new FormData();
+  try {
+    const formDataToSend = new FormData();
 
-      // Only append required fields
-      formDataToSend.append("name", formData.title);
-      formDataToSend.append("description", formData.description);
-      formDataToSend.append("jewelryTypeId", formData.jewelleryType);
-      formDataToSend.append("collectionId", formData.collection);
-      formDataToSend.append("productStyleId", formData.productStyle);
-      formDataToSend.append("metaTitle", formData.metaTitle);
-      formDataToSend.append("metaDescription", formData.metaDescription);
+    // Append all the required fields as before
+    formDataToSend.append("name", formData.title);
+    formDataToSend.append("description", formData.description);
+    formDataToSend.append("jewelryTypeId", formData.jewelleryType);
+    formDataToSend.append("collectionId", formData.collection);
+    formDataToSend.append("productStyleId", formData.productStyle);
+    formDataToSend.append("metaTitle", formData.metaTitle);
+    formDataToSend.append("metaDescription", formData.metaDescription);
 
-      // Append metaKeywords array
-      formData.metaKeywords.forEach((keyword, index) => {
-        if (keyword) {
-          formDataToSend.append(`metaKeywords[${index}]`, keyword);
-        }
-      });
-
-      // Append tags array
-      formData.tags.forEach((tag, index) => {
-        if (tag) {
-          formDataToSend.append(`tags[${index}]`, tag);
-        }
-      });
-
-      // Handle product variants - only required fields
-      formData.productVariantData.forEach((variant, index) => {
-        formDataToSend.append(
-          `productVariantData[${index}][metalVariantId]`,
-          variant.metal
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][gemstoneVariantId]`,
-          variant.gemstone
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][makingChargeWeightRangeId]`,
-          variant.makingChargeWeightRangeId
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][metalWeightInGram]`,
-          variant.metalWeightGram
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][gemstoneWeightInCarat]`,
-          variant.gemstoneWeightCarat
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][productSizeId]`,
-          variant.productSize
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][occasionId]`,
-          formData.occasion
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][stock]`,
-          variant.stock
-        );
-        formDataToSend.append(`productVariantData[${index}][gst]`, variant.gst);
-        formDataToSend.append(
-          `productVariantData[${index}][returnPolicyText]`,
-          variant.returnPolicy
-        );
-
-        // Append image if exists
-        if (variant.image) {
-          formDataToSend.append(
-            `productVariantData[${index}][image]`,
-            variant.image
-          );
-        }
-      });
-
-      // Make API call
-      const response = await createProduct(formDataToSend);
-
-      if (response.status === 201) {
-        toast.success("Product created successfully!");
-        navigate("/admin/products");
-      } else {
-        toast.error(response.data?.message || "Failed to create product");
+    // Append metaKeywords array
+    formData.metaKeywords.forEach((keyword, index) => {
+      if (keyword) {
+        formDataToSend.append(`metaKeywords[]`, keyword);
       }
-    } catch (error) {
-      console.error("Error creating product:", error);
-      toast.error(error.response?.data?.message || "An error occurred");
-    } finally {
-      setLoading(false);
+    });
+
+    // Append tags array
+    formData.tags.forEach((tag, index) => {
+      if (tag) {
+        formDataToSend.append(`tags[]`, tag);
+      }
+    });
+
+    // Handle product variants - only required fields
+    formData.productVariantData.forEach((variant, index) => {
+      formDataToSend.append(
+        `productVariantData[${index}][metalVariantId]`,
+        variant.metal
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][gemstoneVariantId]`,
+        variant.gemstone
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][makingChargeWeightRangeId]`,
+        variant.makingChargeWeightRangeId
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][metalWeightInGram]`,
+        variant.metalWeightGram
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][gemstoneWeightInCarat]`,
+        variant.gemstoneWeightCarat
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][productSizeId]`,
+        variant.productSize
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][occasionId]`,
+        formData.occasion
+      );
+      formDataToSend.append(
+        `productVariantData[${index}][stock]`,
+        variant.stock
+      );
+      formDataToSend.append(`productVariantData[${index}][gst]`, variant.gst);
+      formDataToSend.append(
+        `productVariantData[${index}][returnPolicyText]`,
+        variant.returnPolicy
+      );
+
+      // Append all images for this variant with the correct field name
+      variant.images.forEach((image, imgIndex) => {
+        formDataToSend.append(`variant_${index}`, image);
+      });
+    });
+
+    // Make API call
+    const response = await createProduct(formDataToSend);
+
+    if (response.status === 201) {
+      toast.success("Product created successfully!");
+      navigate("/admin/product/all-products");
+    } else {
+      toast.error(response.data?.message || "Failed to create product");
     }
-  };
+  } catch (error) {
+    console.error("Error creating product:", error);
+    toast.error(error.response?.data?.message || "An error occurred");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <>
@@ -873,19 +868,6 @@ const AddProduct = () => {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Quantity</Label>
-                  <Input
-                    type="number"
-                    value={variant.quantity}
-                    onChange={(e) =>
-                      handleVariantChange(index, "quantity", e.target.value)
-                    }
-                    placeholder="Enter quantity"
-                    className="w-full"
-                  />
-                </div>
-
                 {/* Checkbox */}
                 <div className="md:col-span-2 flex items-center gap-3">
                   <Checkbox
@@ -908,27 +890,41 @@ const AddProduct = () => {
                   <Label className="text-gray-700 block mb-2">
                     Upload Media
                   </Label>
-                  <div className="w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors">
-                    {variant.imagePreview ? (
-                      <>
-                        <img
-                          src={variant.imagePreview}
-                          alt="Variant preview"
-                          className="h-full w-full object-cover rounded-md"
-                        />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          className="absolute top-2 right-2 p-1 rounded-full shadow-md"
-                          onClick={() => {
-                            handleVariantChange(index, "image", null);
-                            handleVariantChange(index, "imagePreview", null);
-                          }}
+                  <div className="w-full border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors p-4">
+                    {variant.imagePreviews.length > 0 ? (
+                      <div className="w-full">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-4">
+                          {variant.imagePreviews.map((preview, imgIndex) => (
+                            <div
+                              key={imgIndex}
+                              className="relative h-32 rounded-md overflow-hidden"
+                            >
+                              <img
+                                src={preview}
+                                alt={`Variant preview ${imgIndex + 1}`}
+                                className="h-full w-full object-cover"
+                              />
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                className="absolute top-1 right-1 p-1 rounded-full shadow-md h-6 w-6"
+                                onClick={() =>
+                                  removeVariantImage(index, imgIndex)
+                                }
+                              >
+                                <FiTrash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                        <Label
+                          htmlFor={`variant-image-${index}`}
+                          className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
                         >
-                          <FiTrash2 className="h-3 w-3" />
-                        </Button>
-                      </>
+                          Add More Images
+                        </Label>
+                      </div>
                     ) : (
                       <>
                         <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
@@ -949,6 +945,7 @@ const AddProduct = () => {
                       onChange={(e) => handleVariantImageChange(index, e)}
                       className="hidden"
                       id={`variant-image-${index}`}
+                      multiple
                     />
                   </div>
                 </div>
@@ -1226,7 +1223,6 @@ const AddProduct = () => {
                       isNewArrival: false,
                       newArrivalUntil: "",
                       returnPolicy: "",
-                      quantity: "",
                       continueSelling: false,
                       image: null,
                       imagePreview: null,
