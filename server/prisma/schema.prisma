@@ -261,7 +261,7 @@ model GemstoneColor {
 model GemstoneColorVariant {
   id                  String                @id @default(uuid())
   gemstoneVariantId   String
-  gemstoneVariant     GemstoneVariant       @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
+  // gemstoneVariant     GemstoneVariant       @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
   gemstoneColorId     String
   gemstoneColor       GemstoneColor         @relation(fields: [gemstoneColorId], references: [id], onDelete: Cascade)
   ProductVariantImage ProductVariantImage[]
@@ -280,23 +280,24 @@ enum GemstoneOrigin {
 
 //schema for gemstoneVariant
 model GemstoneVariant {
-  id                   String                 @id @default(uuid())
-  gemstoneVariantSlug  String                 @unique
-  gemstoneType         GemstoneType           @relation(fields: [gemstoneTypeId], references: [id], onDelete: Cascade)
-  origin               GemstoneOrigin?
-  gemstoneTypeId       String
-  clarity              String // VVS1, VVS2, VS1 etc.
-  cut                  String // Excellent, Very Good, Good (used in diamond grading)
-  gemstonePrice        Float
-  shape                String? // Round, Oval, Cushion
-  height               Float?
-  width                Float?
-  depth                Float?
-  certification        String? // GIA, IGI, BIS, None
-  certificateNumber    String?
+  id                  String           @id @default(uuid())
+  gemstoneVariantSlug String           @unique
+  gemstoneType        GemstoneType     @relation(fields: [gemstoneTypeId], references: [id], onDelete: Cascade)
+  origin              GemstoneOrigin?
+  gemstoneTypeId      String
+  clarity             String // VVS1, VVS2, VS1 etc.
+  cut                 String // Excellent, Very Good, Good (used in diamond grading)
+  color               String?
+  gemstonePrice       Float
+  shape               String? // Round, Oval, Cushion
+  height              Float?
+  width               Float?
+  depth               Float?
+  certification       String? // GIA, IGI, BIS, None
+  certificateNumber   String?
   // globalMakingCharge   GlobalMakingCharge[]
-  productVariant       ProductVariant[]
-  GemstoneColorVariant GemstoneColorVariant[]
+  productVariant      ProductVariant[]
+  // GemstoneColorVariant GemstoneColorVariant[]
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
