@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import {
@@ -15,8 +15,13 @@ import { UploadCloud } from "lucide-react";
 import { Checkbox } from "../../../components/ui/checkbox";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 import { Button } from "../../../components/ui/button";
-import { getMetalType, getMetalVariant } from "../../../api/Admin/MetalApi";
+import {
+  getMetalColor,
+  getMetalType,
+  getMetalVariant,
+} from "../../../api/Admin/MetalApi";
 import { getGemstoneVariant } from "../../../api/Admin/GemstoneApi";
+import { FaArrowLeftLong } from "react-icons/fa6";
 import {
   fetchAllMakingChargeWeightRanges,
   fetchGlobalMakingCharges,
@@ -33,6 +38,7 @@ import { getOccassion } from "../../../api/Admin/OccationAPi";
 import { getCollection } from "../../../api/Admin/CollectionApi";
 import { createProduct } from "../../../api/Admin/ProductApi";
 import { toast } from "sonner";
+import AddMetalColorDialog from "./AddMetalColorDialog";
 
 const AddProduct = () => {
   const navigate = useNavigate();
@@ -101,6 +107,7 @@ const AddProduct = () => {
     globalMakingChargesOptions: [],
     karigarOptions: [],
     metalTypeOptions: [],
+    metalColor: [],
   });
 
   console.log("filterOptions:", filterOptions);
@@ -122,6 +129,7 @@ const AddProduct = () => {
           makingChargeWeightRangesRes,
           metalTypeRes,
           karigarDetailsRes,
+          metalColorRes,
         ] = await Promise.all([
           getMetalVariant(),
           getGemstoneVariant(),
@@ -135,6 +143,7 @@ const AddProduct = () => {
           fetchAllMakingChargeWeightRanges(),
           getMetalType(), // as category options
           getKarigarDetails(),
+          getMetalColor(),
         ]);
 
         setFilterOptions({
@@ -151,6 +160,7 @@ const AddProduct = () => {
             makingChargeWeightRangesRes.data?.data.makingCharges || [],
           metalTypeOptions: metalTypeRes.data?.data || [],
           karigarOptions: karigarDetailsRes.data?.data || [],
+          metalColor: metalColorRes.data?.data || [],
         });
       } catch (error) {
         console.log("Error fetching data :", error);
@@ -294,7 +304,7 @@ const AddProduct = () => {
       // Only append required fields
       formDataToSend.append("name", formData.title);
       formDataToSend.append("description", formData.description);
-      formDataToSend.append("jewelryTypeId", formData.category);
+      formDataToSend.append("jewelryTypeId", formData.jewelleryType);
       formDataToSend.append("collectionId", formData.collection);
       formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
@@ -366,7 +376,7 @@ const AddProduct = () => {
       // Make API call
       const response = await createProduct(formDataToSend);
 
-      if (response.data?.success) {
+      if (response.status === 201) {
         toast.success("Product created successfully!");
         navigate("/admin/products");
       } else {
@@ -388,6 +398,11 @@ const AddProduct = () => {
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Products</h2>
           <div className="flex flex-col md:flex-row items-center justify-between gap-2">
             <p className="text-md font-medium text-gray-600">Product Listing</p>
+            <Link to={"/admin/product/all-products"} className="group">
+              <button className="addButton text-md font-medium text-gray-600 flex items-center gap-2 group-hover:gap-4 transition-all duration-300">
+                <FaArrowLeftLong /> Back
+              </button>
+            </Link>
           </div>
         </div>
 
@@ -449,6 +464,30 @@ const AddProduct = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {filterOptions.metalTypeOptions.map((type) => (
+                      <SelectItem key={type.id} value={type.id}>
+                        {type.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Jewellery Type */}
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Jewellery Type
+                </label>
+                <Select
+                  value={formData.jewelleryType}
+                  onValueChange={(value) =>
+                    handleSelectChange("jewelleryType", value)
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select jewellery type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filterOptions.jewelleryType.map((type) => (
                       <SelectItem key={type.id} value={type.id}>
                         {type.name}
                       </SelectItem>
@@ -589,7 +628,19 @@ const AddProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Metal Color</Label>
+                  <div className="flex items-center justify-between mb-1">
+                    <Label className="text-gray-700">Metal Color</Label>
+                    <AddMetalColorDialog
+                      onSuccess={() => {
+                        getMetalColor().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            metalColor: res.data?.data || [],
+                          }));
+                        });
+                      }}
+                    />
+                  </div>
                   <Select
                     value={variant.metalColor}
                     onValueChange={(value) =>
@@ -600,8 +651,11 @@ const AddProduct = () => {
                       <SelectValue placeholder="Select color" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="yellow">Yellow</SelectItem>
-                      <SelectItem value="white">White</SelectItem>
+                      {filterOptions.metalColor.map((metal) => (
+                        <SelectItem key={metal.id} value={metal.id}>
+                          {metal?.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

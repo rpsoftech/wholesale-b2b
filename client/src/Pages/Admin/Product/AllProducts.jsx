@@ -38,6 +38,7 @@ import useFiltration from "../../../Hooks/useFilteration";
 import ProductDetailsDialog from "./ProductDetailsDialog";
 import ProductVariantFilters from "../../../components/ProductVariantFilters/ProductVariantFilters";
 import ProductImageCell from "../../../components/ProductImageCell/ProductImageCell";
+import { Link } from "react-router-dom";
 
 const AllProducts = () => {
   const {
@@ -268,11 +269,11 @@ const AllProducts = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <a href="/admin/product/add-product" title="Add Product" aria-label="Add Product">
+            <Link to="/admin/product/add-product" title="Add Product" aria-label="Add Product">
               <Button variant="edit" className="text-xs rounded-full px-8">
                 Add Product
               </Button>
-            </a>
+            </Link>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button

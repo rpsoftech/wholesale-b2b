@@ -33,12 +33,8 @@ import {
 import useFiltration from "../../../Hooks/useFilteration";
 
 const MakingChargeCategory = () => {
-  const {
-    clearFilters,
-    filters,
-    handleFilterChangeHook,
-    debouncedSearch,
-  } = useFiltration();
+  const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
+    useFiltration();
 
   const [loading, setLoading] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
@@ -131,13 +127,14 @@ const MakingChargeCategory = () => {
     }));
   };
 
- 
-
   const handleEditSubmit = async (e) => {
     e.preventDefault();
     setFormSubmitting(true);
     try {
-      const response = await updateGlobalMakingCharges(currentEditItem, editFormData);
+      const response = await updateGlobalMakingCharges(
+        currentEditItem,
+        editFormData
+      );
       if (response.data.success) {
         toast.success("Category updated successfully");
         setEditDialogOpen(false);
@@ -210,7 +207,11 @@ const MakingChargeCategory = () => {
                   Fill in the details to create a new making charge category.
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit} autoComplete="off" className="grid gap-4 py-4">
+              <form
+                onSubmit={handleSubmit}
+                autoComplete="off"
+                className="grid gap-4 py-4"
+              >
                 <div className="space-y-2">
                   <Label htmlFor="category">Category Name</Label>
                   <Input
@@ -273,14 +274,16 @@ const MakingChargeCategory = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                {["Name", "Description", "Status", "Action"].map((header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                ))}
+                {["Name", "Description", "Created At", "Action"].map(
+                  (header) => (
+                    <TableHead
+                      key={header}
+                      className="whitespace-nowrap text-center"
+                    >
+                      {header}
+                    </TableHead>
+                  )
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -299,21 +302,14 @@ const MakingChargeCategory = () => {
                     <TableCell className="min-w-[200px]">
                       {item.description || "N/A"}
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <Switch
-                        checked={item.isActive}
-                        onCheckedChange={(checked) => {
-                          updateGlobalMakingCharges(item.id, { isActive: checked })
-                            .then(() => {
-                              toast.success("Status updated successfully");
-                              fetchData();
-                            })
-                            .catch((error) => {
-                              console.error("Status update error:", error);
-                              toast.error("Failed to update status");
-                            });
-                        }}
-                      />
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.createdAt)
+                        .toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        .replace(/ /g, "-")}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center gap-2">
@@ -365,7 +361,11 @@ const MakingChargeCategory = () => {
               Update the details of this making charge category.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleEditSubmit} autoComplete="off" className="grid gap-4 py-4">
+          <form
+            onSubmit={handleEditSubmit}
+            autoComplete="off"
+            className="grid gap-4 py-4"
+          >
             <div className="space-y-2">
               <Label htmlFor="edit-category">Category Name</Label>
               <Input
@@ -388,8 +388,6 @@ const MakingChargeCategory = () => {
                 placeholder="Enter description"
               />
             </div>
-
-           
 
             <DialogFooter>
               <Button disabled={formSubmitting} type="submit">

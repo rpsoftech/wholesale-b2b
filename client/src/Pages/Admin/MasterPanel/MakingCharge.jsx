@@ -15,6 +15,7 @@ import {
   deleteMakingChargeWeightRange,
   fetchAllMakingChargeWeightRanges,
   fetchGlobalMakingCharges,
+  updateMakingChargeWeightRangeStatus,
 } from "../../../api/Admin/MakingChargeApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
@@ -233,7 +234,27 @@ const MakingCharge = () => {
     }
   };
 
-  
+  const [togglingIds, setTogglingIds] = useState({});
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    setTogglingIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await updateMakingChargeWeightRangeStatus(id);
+      toast.success(res.data.message || "Status updated");
+      setCharge((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isActive: !currentStatus } : item
+        )
+      );
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");     
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
   return (
     <>
       <div className=" w-full ">
@@ -490,36 +511,14 @@ const MakingCharge = () => {
                 </form>
               </DialogContent>
             </Dialog>
-            <div className="relative flex items-center w-full md:max-w-[250px] ">
-              <div className="absolute left-3 text-gray-400">
-                <FiSearch className="w-5 h-5" />
-              </div>
-              <input
-                type="text"
-                name="search"
-                value={filters.search}
-                onChange={handleFilterChangeHook}
-                placeholder="Search..."
-                autoComplete="off"
-                autoFocus
-                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
-              />
-              {filters.search && (
-                <button
-                  onClick={clearFilters}
-                  className="absolute right-3 text-gray-400 hover:text-gray-600"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              )}
-            </div>
+            
 
             <ProductFilters
               filters={filters}
               handleFilterChangeHook={handleFilterChangeHook}
               metalVariant={metalVariant}
               gemstoneVariant={gemstoneVariant}
-              makingCharge={makingCharge}             
+              makingCharge={makingCharge}
             />
           </div>
         </div>
@@ -612,7 +611,13 @@ const MakingCharge = () => {
                         )}
                       </TableCell>
                       <TableCell className="min-w-[80px]">
-                        <Switch checked={item.isActive} />
+                        <Switch
+                          checked={item.isActive}
+                          onCheckedChange={() =>
+                            handleToggleStatus(item.id, item.isActive)
+                          }
+                          disabled={togglingIds[item.id]}
+                        />
                       </TableCell>
                       <TableCell className="min-w-[80px]">
                         <div className="flex items-center justify-center gap-2">

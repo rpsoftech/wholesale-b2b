@@ -9,9 +9,7 @@ export const getProductById = (id) => {
 };
 
 export const createProduct = (data) => {
-  return axiosPrivate.post(`/product/create`, data, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  return axiosPrivate.post(`/product/create`, data);
 };
 
 export const updateProduct = (id, data) => {
