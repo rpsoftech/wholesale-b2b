@@ -6,7 +6,7 @@ function calculateCharge(baseAmount, charge = {}) {
   const discountValue = Number(charge.discountValue || 0);
   console.log("charge=", charge);
   // Validate type
-  const validTypes = ["FIXED", "PERCENTAGE", "PER_GRAM_CARAT"];
+  const validTypes = ["FIXED", "PERCENTAGE", "PER_GRAM_WEIGHT"];
   const chargeType = validTypes.includes(type) ? type : "FIXED";
 
   let makingCharge = 0;
@@ -16,10 +16,9 @@ function calculateCharge(baseAmount, charge = {}) {
     makingCharge = chargeValue;
   } else if (chargeType === "PERCENTAGE") {
     makingCharge = (baseAmount * chargeValue) / 100;
+  } else if (chargeType === "PER_GRAM_WEIGHT") {
+    makingCharge = Number.parseFloat(charge.metalWeight) * chargeValue; // Assume baseAmount is total weight
   }
-  // else if (chargeType === "PER_GRAM_CARAT") {
-  //   makingCharge = chargeValue * baseAmount; // Assume baseAmount is total weight
-  // }
 
   // Apply discount only if making charge is calculated
   if (makingCharge > 0) {
