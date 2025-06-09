@@ -268,6 +268,11 @@ const AllProducts = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
           <div className="flex items-center gap-2 w-full md:w-auto">
+            <a href="/admin/product/add-product" title="Add Product" aria-label="Add Product">
+              <Button variant="edit" className="text-xs rounded-full px-8">
+                Add Product
+              </Button>
+            </a>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -430,7 +435,7 @@ const AllProducts = () => {
                     <TableCell className="min-w-[80px]">
                       {item.products?.description}
                     </TableCell>
-                   
+
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.metalVariant?.metalType?.name} -{" "}
@@ -439,8 +444,8 @@ const AllProducts = () => {
                     <TableCell className="min-w-[80px]">
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
                       {item.gemstoneVariant?.clarity}
-                    </TableCell>                 
-                  
+                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       ₹ {item.sellingPrice}
                     </TableCell>

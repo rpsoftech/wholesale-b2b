@@ -185,8 +185,8 @@ const Banners = () => {
       if (bannerData.imageUrl) {
         setFilePreview(bannerData.imageUrl);
       }
-      if (bannerData.mobileImageUrl) {
-        setMobileFilePreview(bannerData.mobileImageUrl);
+      if (bannerData.mobileFiles) {
+        setMobileFilePreview(bannerData.mobileFiles);
       }
 
       setCurrentEditId(id);
@@ -210,10 +210,10 @@ const Banners = () => {
       formData.append("buttonName", data.buttonName); // Added for button name
 
       if (selectedFile) {
-        formData.append("files", selectedFile);
+        formData.append("desktopImg", selectedFile);
       }
       if (selectedMobileFile) {
-        formData.append("mobileFiles", selectedMobileFile);
+        formData.append("mobileImg", selectedMobileFile);
       }
 
       let response;
@@ -310,7 +310,7 @@ const Banners = () => {
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
-                  <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-2 gap-4 py-4">
                     <div className="grid gap-2">
                       <Label htmlFor="title">Title</Label>
                       <Input
@@ -372,111 +372,105 @@ const Banners = () => {
                         </p>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <Label className="block mb-2 font-medium">
-                          Desktop Image{" "}
-                          {!isEditMode && (
-                            <span className="text-red-500">*</span>
-                          )}
-                        </Label>
-                        <input
-                          type="file"
-                          ref={fileInputRef}
-                          onChange={handleFileChange}
-                          accept="image/*"
-                          className="hidden"
-                        />
 
-                        {!filePreview ? (
-                          <div
-                            onClick={triggerFileInput}
-                            className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                    <div className="grid gap-2">
+                      <Label className="block mb-2 font-medium">
+                        Desktop Image{" "}
+                        {!isEditMode && <span className="text-red-500">*</span>}
+                      </Label>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className="hidden"
+                      />
+
+                      {!filePreview ? (
+                        <div
+                          onClick={triggerFileInput}
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                        >
+                          <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                          <p className="text-xs text-gray-500 mb-1 text-center">
+                            Click to upload or drag and drop
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            PNG, JPG (Max. 5MB)
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative group">
+                          <div className="border rounded-lg overflow-hidden">
+                            <img
+                              src={filePreview}
+                              alt="Preview"
+                              loading="lazy"
+                              className="w-full h-48 object-contain bg-gray-100"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={removeFile}
+                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
                           >
-                            <FiImage className="h-10 w-10 text-gray-400 mb-3" />
-                            <p className="text-xs text-gray-500 mb-1 text-center">
-                              Click to upload or drag and drop
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              PNG, JPG (Max. 5MB)
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="relative group">
-                            <div className="border rounded-lg overflow-hidden">
-                              <img
-                                src={filePreview}
-                                alt="Preview"
-                                loading="lazy"
-                                className="w-full h-48 object-contain bg-gray-100"
-                              />
-                            </div>
-                            <button
-                              type="button"
-                              onClick={removeFile}
-                              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
-                            >
-                              <FiX className="h-4 w-4" />
-                            </button>
-                            <p className="text-xs text-gray-500 mt-1 truncate">
-                              {selectedFile?.name || "Current image"}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                            <FiX className="h-4 w-4" />
+                          </button>
+                          <p className="text-xs text-gray-500 mt-1 truncate">
+                            {selectedFile?.name || "Current image"}
+                          </p>
+                        </div>
+                      )}
+                    </div>
 
-                      <div>
-                        <Label className="block mb-2 font-medium">
-                          Mobile Image{" "}
-                          {!isEditMode && (
-                            <span className="text-red-500">*</span>
-                          )}
-                        </Label>
-                        <input
-                          type="file"
-                          ref={mobileFileInputRef}
-                          onChange={handleMobileFileChange}
-                          accept="image/*"
-                          className="hidden"
-                        />
+                    <div className="grid gap-2">
+                      <Label className="block mb-2 font-medium">
+                        Mobile Image{" "}
+                        {!isEditMode && <span className="text-red-500">*</span>}
+                      </Label>
+                      <input
+                        type="file"
+                        ref={mobileFileInputRef}
+                        onChange={handleMobileFileChange}
+                        accept="image/*"
+                        className="hidden"
+                      />
 
-                        {!mobileFilePreview ? (
-                          <div
-                            onClick={triggerMobileFileInput}
-                            className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                      {!mobileFilePreview ? (
+                        <div
+                          onClick={triggerMobileFileInput}
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                        >
+                          <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                          <p className="text-xs text-gray-500 mb-1">
+                            Click to upload or drag and drop
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            PNG, JPG (Max. 5MB)
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative group">
+                          <div className="border rounded-lg overflow-hidden">
+                            <img
+                              src={mobileFilePreview}
+                              alt="Mobile Preview"
+                              loading="lazy"
+                              className="w-full h-48 object-contain bg-gray-100"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={removeMobileFile}
+                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
                           >
-                            <FiImage className="h-10 w-10 text-gray-400 mb-3" />
-                            <p className="text-xs text-gray-500 mb-1">
-                              Click to upload or drag and drop
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              PNG, JPG (Max. 5MB)
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="relative group">
-                            <div className="border rounded-lg overflow-hidden">
-                              <img
-                                src={mobileFilePreview}
-                                alt="Mobile Preview"
-                                loading="lazy"
-                                className="w-full h-48 object-contain bg-gray-100"
-                              />
-                            </div>
-                            <button
-                              type="button"
-                              onClick={removeMobileFile}
-                              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
-                            >
-                              <FiX className="h-4 w-4" />
-                            </button>
-                            <p className="text-xs text-gray-500 mt-1 truncate">
-                              {selectedMobileFile?.name ||
-                                "Current mobile image"}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                            <FiX className="h-4 w-4" />
+                          </button>
+                          <p className="text-xs text-gray-500 mt-1 truncate">
+                            {selectedMobileFile?.name || "Current mobile image"}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                   <DialogFooter>
@@ -567,7 +561,7 @@ const Banners = () => {
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center">
                         <img
-                          src={item.mobileImageUrl}
+                          src={item.mobileFiles}
                           alt={item.title}
                           loading="lazy"
                           className="rounded size-14 object-cover"
