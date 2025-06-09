@@ -47,6 +47,15 @@ const jewelryTypeService = {
     };
   },
 
+  //Public api service.....................................
+  async getJewelryTypePublicService() {
+    const jewelryType = await prisma.jewelryType.findMany();
+    if (!jewelryType) {
+      throw new Error({ status: 404, message: "Jewelry Type not found" });
+    }
+    return jewelryType;
+  },
+
   async jewelryTypeGetByIdService(id) {
     if (!id) {
       throw new Error({ status: 404, message: "JwelryType not found" });

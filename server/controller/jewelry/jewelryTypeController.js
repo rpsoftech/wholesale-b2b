@@ -2,8 +2,8 @@ import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import jewelryTypeService from "../../services/jewelry/jewelryTypeService.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
-const jewelryTypeConroller = {
-  //controller for fetching metal type
+const jewelryTypeController = {
+  //controller for fetching metal type.........................
   async jewelryTypeGetController(request, response) {
     try {
       const result = await jewelryTypeService.getJewelryTypeService(
@@ -13,6 +13,29 @@ const jewelryTypeConroller = {
         success: true,
         status: 200,
         message: "JewelryType fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting JewelaryType: ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  //jewelry type public controller..................................
+  async jewelryTypeGetPublicController(request, response) {
+    try {
+      const result = await jewelryTypeService.getJewelryTypePublicService();
+      return response.json({
+        success: true,
+        status: 200,
+        message: "Jewelry Type fetched successfully",
         data: result,
       });
     } catch (error) {
@@ -160,4 +183,4 @@ const jewelryTypeConroller = {
   },
 };
 
-export default jewelryTypeConroller;
+export default jewelryTypeController;

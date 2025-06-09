@@ -365,7 +365,7 @@ const makingWeightServices = {
     });
   },
 
-  //fetch making weight by categoryset id.................
+  //fetch making weight by category set id.................
   async fetchMakingWeightByCategoryId(categoryId) {
     try {
       const result = await prisma.makingChargeWeightRange.findMany({
@@ -381,6 +381,31 @@ const makingWeightServices = {
     } catch (err) {
       throw new Error("Error fetching making charge weight ranges");
     }
+  },
+
+  async updateMakingChargeWeightRangeStatus(id) {
+    if (!id) {
+      throw {
+        message: "Please provide a valid ID",
+      };
+    }
+
+    const existingCharge = await prisma.makingChargeWeightRange.findFirst({
+      where: { id },
+    });
+
+    if (!existingCharge) {
+      throw new Error("Making charge not exists");
+    }
+
+    const updateCharge = await prisma.makingChargeWeightRange.update({
+      where: { id },
+      data: {
+        isActive: !existingCharge.isActive,
+      },
+    });
+
+    return updateCharge;
   },
 };
 

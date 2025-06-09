@@ -26,6 +26,29 @@ const productVariantController = {
     }
   },
 
+  //fetch product variant public.........................................
+  async getPublicProductVariant(request, response) {
+    try {
+      const result = await productVariantService.getPublicProductVariant(
+        request.query
+      );
+      return response.status(200).json({
+        success: true,
+        message: "ProductVariant fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting ProductVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
   async getProductVariantById(request, response) {
     const { id } = request.params;
     try {
@@ -201,6 +224,25 @@ const productVariantController = {
         success: false,
         message: error.message || "Internal Server Error",
         statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  async getTrendingProducts(request, response) {
+    try {
+      const products = await productVariantService.getTrendingProducts();
+      return response.status(200).json({
+        success: true,
+        message: "Trending products fetched successfully",
+        data: products,
+      });
+    } catch (error) {
+      console.error("Error fetching trending products:", error);
+      const prismaError = handlePrismaError(error);
+      return response.status(500).json({
+        success: false,
+        message: prismaError.message,
+        code: prismaError.code,
       });
     }
   },

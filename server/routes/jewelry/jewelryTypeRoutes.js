@@ -1,22 +1,28 @@
 import { Router } from "express";
-import jewelryTypeConroller from "../../controller/jewelry/jewelryTypeController.js";
+import jewelryTypeController from "../../controller/jewelry/jewelryTypeController.js";
 import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 
-router.get("/fetch", jewelryTypeConroller.jewelryTypeGetController);
-router.get("/fetch/:id", jewelryTypeConroller.jewelryTypeGetByIdController);
+router.get("/fetch", jewelryTypeController.jewelryTypeGetController);
+router.get("/fetch/:id", jewelryTypeController.jewelryTypeGetByIdController);
 router.post(
   "/create",
   upload.any(),
-  jewelryTypeConroller.jewelryTypePostController
+  jewelryTypeController.jewelryTypePostController
 );
-router.delete("/delete/:id", jewelryTypeConroller.JewelryTypeDeleteController);
-router.patch("/toggle/:id", jewelryTypeConroller.jewelryTypeToggleController);
+router.delete("/delete/:id", jewelryTypeController.JewelryTypeDeleteController);
+router.patch("/toggle/:id", jewelryTypeController.jewelryTypeToggleController);
 router.patch(
   "/update/:id",
   upload.any(),
-  jewelryTypeConroller.jewelryTypeUpdateController
+  jewelryTypeController.jewelryTypeUpdateController
+);
+
+//public api................................................................
+router.get(
+  "/public/fetch",
+  jewelryTypeController.jewelryTypeGetPublicController
 );
 
 export default router;

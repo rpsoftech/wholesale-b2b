@@ -46,6 +46,19 @@ const makingWeightController = {
     }
   },
 
+  //update making weight status.....................................
+  async updateMakingChargeWeightRangeStatus(req, res, next) {
+    try {
+      const result =
+        await makingWeightServices.updateMakingChargeWeightRangeStatus(
+          req.params.id
+        );
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async deleteMakingChargeWeightRange(req, res, next) {
     try {
       const result = await makingWeightServices.deleteMakingChargeWeightRange(

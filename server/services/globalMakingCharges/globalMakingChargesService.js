@@ -2,8 +2,17 @@ import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 
 const globalMakingChargesService = {
-  async getGlobalMakingCharges() {
+  async getGlobalMakingCharges(query) {
+    const { search } = query;
+    let whereFilter = {};
+
+    if (search !== undefined && search !== "") {
+      whereFilter = {
+        OR: [{ category: { contains: search, mode: "insensitive" } }],
+      };
+    }
     const result = await prisma.makingChargeCategorySet.findMany({
+      where: whereFilter,
       include: {
         makingChargeWeightRange: {
           include: {
@@ -13,9 +22,11 @@ const globalMakingChargesService = {
         },
       },
     });
+
     if (!result) {
       throw { status: 404, message: "globalMakingCharge not found" };
     }
+
     return result;
   },
 

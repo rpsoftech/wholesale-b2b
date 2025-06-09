@@ -21,5 +21,9 @@ router.delete(
   "/delete/:id",
   makingWeightController.deleteMakingChargeWeightRange
 );
+router.patch(
+  "/update/status/:id",
+  makingWeightController.updateMakingChargeWeightRangeStatus
+);
 
 export default router;

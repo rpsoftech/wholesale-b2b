@@ -4,7 +4,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const globalMakingChargesController = {
   async getGlobalMakingCharges(request, response) {
     try {
-      const result = await globalMakingChargesService.getGlobalMakingCharges();
+      const result = await globalMakingChargesService.getGlobalMakingCharges(
+        request.query
+      );
       response.status(200).json({
         success: true,
         message: "All metal Variant fetched successfully",

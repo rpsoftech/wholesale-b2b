@@ -30,5 +30,7 @@ router.patch(
   "/update/status/:status/:id",
   productVariantController.toggleProductVariant
 );
+router.get("/trending/fetch", productVariantController.getTrendingProducts);
+router.get("/public/fetch/all", productVariantController.getPublicProductVariant);
 
 export default router;

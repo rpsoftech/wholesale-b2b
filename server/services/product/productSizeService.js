@@ -5,12 +5,9 @@ const productSizeService = {
   async getProductSize(query) {
     const { search } = query;
     let whereFilter = {};
-    if (search) {
+    if (search !== undefined && search !== "") {
       whereFilter = {
-        OR: [
-          { label: { contains: search, mode: "insensitive" } },
-          { unit: { contains: search, mode: "insensitive" } },
-        ],
+        OR: [{ label: { contains: search, mode: "insensitive" } }],
       };
     }
     const result = await prisma.productVariantSize.findMany({
