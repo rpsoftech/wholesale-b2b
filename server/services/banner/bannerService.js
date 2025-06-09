@@ -69,7 +69,7 @@ const bannerService = {
     }
   },
 
-  async createBanner({ title, subtitle, imageUrl, mobileFiles, redirectUrl }) {
+  async createBanner({ title, subtitle, imageUrl, mobileFiles, redirectUrl,buttonName }) {
     try {
       if (!title || !imageUrl) {
         throw {
@@ -84,6 +84,7 @@ const bannerService = {
           imageUrl,
           redirectUrl,
           mobileFiles,
+          buttonName
         },
       });
     } catch (error) {
