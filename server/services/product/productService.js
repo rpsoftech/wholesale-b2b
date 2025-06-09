@@ -198,8 +198,16 @@ const productService = {
         prisma.productStyle.findUnique({ where: { id: productStyleId } }),
       ]);
 
-      if (!jewelryType || !collection || !productStyle) {
-        throw { statusCode: 404, message: "Invalid reference ID(s) provided." };
+      if (!jewelryType) {
+        throw { statusCode: 404, message: "Jewelry type not found" };
+      }
+
+      if (!collection) {
+        throw { statusCode: 404, message: "Collection not found" };
+      }
+
+      if (!productStyle) {
+        throw { statusCode: 404, message: "Product style not found" };
       }
 
       const productSlug = generateSlug(name);
@@ -231,25 +239,68 @@ const productService = {
 
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
-            const [metalVariant, gemstoneVariant, chargeRange, discount] =
-              await Promise.all([
-                tx.metalVariant.findUnique({
-                  where: { id: variant.metalVariantId },
-                }),
-                variant.gemstoneVariantId
-                  ? tx.gemstoneVariant.findUnique({
-                      where: { id: variant.gemstoneVariantId },
-                    })
-                  : null,
-                tx.makingChargeWeightRange.findUnique({
-                  where: { id: variant.makingChargeWeightRangeId },
-                }),
-                variant.globalDiscountId
-                  ? tx.globalDiscount.findUnique({
-                      where: { id: variant.globalDiscountId },
-                    })
-                  : null,
-              ]);
+            const [
+              metalVariant,
+              gemstoneVariant,
+              chargeRange,
+              discount,
+              productSize,
+            ] = await Promise.all([
+              tx.metalVariant.findUnique({
+                where: { id: variant.metalVariantId },
+              }),
+              variant.gemstoneVariantId
+                ? tx.gemstoneVariant.findUnique({
+                    where: { id: variant.gemstoneVariantId },
+                  })
+                : null,
+              tx.makingChargeWeightRange.findUnique({
+                where: { id: variant.makingChargeWeightRangeId },
+              }),
+              variant.globalDiscountId
+                ? tx.globalDiscount.findUnique({
+                    where: { id: variant.globalDiscountId },
+                  })
+                : null,
+              tx.productVariantSize.findUnique({
+                where: { id: variant.productSizeId },
+              }),
+            ]);
+
+            //if not found unique please return error.......................
+            if (!metalVariant) {
+              throw {
+                statusCode: 404,
+                message: "Metal variant not found",
+              };
+            }
+
+            if (variant.gemstoneVariantId && !gemstoneVariant) {
+              throw {
+                statusCode: 404,
+                message: "Gemstone variant not found",
+              };
+            }
+
+            if (!chargeRange) {
+              throw {
+                statusCode: 404,
+                message: "Making charge weight range not found",
+              };
+            }
+            if (!productSize) {
+              throw {
+                statusCode: 404,
+                message: "Product size not found",
+              };
+            }
+
+            // if (variant.globalDiscountId && !discount) {
+            //   throw {
+            //     statusCode: 404,
+            //     message: "Global discount not found",
+            //   };
+            // }
 
             if (!metalVariant || !chargeRange)
               throw {
