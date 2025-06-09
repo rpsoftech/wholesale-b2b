@@ -490,8 +490,8 @@ model Product {
   description     String?
   jewelryType     JewelryType      @relation(fields: [jewelryTypeId], references: [id], onDelete: Cascade)
   jewelryTypeId   String
-  collection      Collection       @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  collectionId    String
+  collection      Collection?       @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId    String?
   productVariant  ProductVariant[]
   productStyle    ProductStyle     @relation(fields: [productStyleId], references: [id], onDelete: Cascade)
   productStyleId  String
