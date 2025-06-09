@@ -15,4 +15,7 @@ router.patch(
 router.delete("/delete/:id", collectionController.deleteCollection);
 router.patch("/toggle/:id", collectionController.toggleCollection);
 
+// public api......................................................
+router.get("/public/fetch", collectionController.getPublicCollection);
+
 export default router;

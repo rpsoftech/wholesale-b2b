@@ -163,6 +163,32 @@ const collectionService = {
 
     return toggleCollectionStatus;
   },
+
+  async getPublicCollection(query) {
+    const { search } = query;
+    try {
+      let whereFilter = {};
+
+      if (search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ name: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const collection = await prisma.collection.findMany({
+        where: whereFilter,
+        orderBy: { createdAt: "desc" },
+      });
+
+      if (!collection) {
+        throw { message: "Collection Not found" };
+      }
+      return collection;
+    } catch (error) {
+      throw error;
+    }
+  },
 };
 
 export default collectionService;

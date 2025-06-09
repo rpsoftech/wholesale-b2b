@@ -20,4 +20,7 @@ router.post(
 router.post("/add-variant/:productId", productController.addProductVariant);
 router.get("/karigar/details", productController.getKarigar);
 
+//public api fetch by product slug name..............................................
+router.get("/public/fetch/:productSlug", productController.getProductBySlug);
+
 export default router;

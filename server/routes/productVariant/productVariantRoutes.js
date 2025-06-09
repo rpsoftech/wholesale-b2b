@@ -31,6 +31,11 @@ router.patch(
   productVariantController.toggleProductVariant
 );
 router.get("/trending/fetch", productVariantController.getTrendingProducts);
-router.get("/public/fetch/all", productVariantController.getPublicProductVariant);
+
+// public fetch all product variants........................................................
+router.get(
+  "/public/fetch/all",
+  productVariantController.getPublicProductVariant
+);
 
 export default router;

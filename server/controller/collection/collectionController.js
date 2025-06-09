@@ -158,6 +158,29 @@ const collectionController = {
       });
     }
   },
+
+  //public api collection....................................
+  async getPublicCollection(request, response) {
+    try {
+      const result = await collectionService.getPublicCollection(request.query);
+      return successResponse(
+        response,
+        200,
+        "collection fetched successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in FetchingCollection ${error}`);
+
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 };
 
 export default collectionController;
