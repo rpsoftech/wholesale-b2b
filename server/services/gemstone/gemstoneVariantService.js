@@ -28,12 +28,12 @@ const gemstoneVariantService = {
               gemstoneTypeSlug: true,
             },
           },
-          GemstoneColorVariant: {
-            select: {
-              id: true,
-              gemstoneColor: true,
-            },
-          },
+          // GemstoneColorVariant: {
+          //   select: {
+          //     id: true,
+          //     gemstoneColor: true,
+          //   },
+          // },
         },
         orderBy: {
           createdAt: "desc",
@@ -59,7 +59,7 @@ const gemstoneVariantService = {
     const gemstoneVariantById = await prisma.gemstoneVariant.findFirst({
       where: { id },
       include: {
-        GemstoneColorVariant: true,
+        // GemstoneColorVariant: true,
         MakingChargeWeightRange: true,
         gemstoneType: true,
       },

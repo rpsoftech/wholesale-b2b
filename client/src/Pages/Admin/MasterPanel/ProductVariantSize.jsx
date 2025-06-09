@@ -218,10 +218,10 @@ const ProductVariantSize = () => {
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="addButton truncate w-full md:w-[220px] flex items-center gap-2"
+                  className="addButton truncate "
                   onClick={openAddDialog}
                 >
-                  Add Product Size
+                  Add More
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">

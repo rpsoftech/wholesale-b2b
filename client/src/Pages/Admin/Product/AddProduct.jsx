@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Card } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import {
@@ -30,8 +30,10 @@ import {
 import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
 import {
   getKarigarDetails,
+  getProductById,
   getProductSize,
   getProductStyle,
+  updateProduct,
 } from "../../../api/Admin/ProductApi";
 import { getGlobalDiscounts } from "../../../api/Admin/GlobalDiscount";
 import { getOccassion } from "../../../api/Admin/OccationAPi";
@@ -41,8 +43,10 @@ import { toast } from "sonner";
 import AddMetalColorDialog from "./AddMetalColorDialog";
 
 const AddProduct = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     productStyle: "",
@@ -109,7 +113,7 @@ const AddProduct = () => {
     metalColor: [],
   });
 
-  console.log("filterOptions:", filterOptions);
+  // console.log("filterOptions:", filterOptions);
 
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -170,6 +174,79 @@ const AddProduct = () => {
 
     fetchAllFilterOptions();
   }, []);
+
+  useEffect(() => {
+    if (id) {
+      setIsEditMode(true);
+      fetchProductData();
+    }
+  }, [id]);
+
+  const fetchProductData = async () => {
+    setLoading(true);
+    try {
+      const response = await getProductById(id);
+      const productData = response.data.data.products[0]; // Get the first product from the array
+      console.log("Fetched product data:", productData);
+
+      // Transform the API response to match your form structure
+      setFormData({
+        title: productData.name,
+        productStyle: productData.productStyleId,
+        category: productData.productVariant?.metalVariant?.metalType?.id,
+        jewelleryType: productData.jewelryTypeId,
+        collection: productData.collectionId,
+        description: productData.description,
+        occasion: productData.occasionId || "",
+        // Shipping
+        length: productData.length || "",
+        weight: productData.weight || "",
+        height: productData.height || "",
+        // Karigar
+        karigarName: productData.karigarName || "",
+        karigarEmail: productData.karigarEmail || "",
+        karigarPhone: productData.karigarPhone || "",
+        karigarLocation: productData.karigarLocation || "",
+        karigarExpertise: productData.karigarExpertise || "",
+        karigarBio: productData.karigarBio || "",
+        // SEO
+        metaTitle: productData.metaTitle || "",
+        metaDescription: productData.metaDescription || "",
+        // Arrays
+        metaKeywords: productData.metaKeywords || [""],
+        tags: productData.tags || [""],
+
+        // Transform variants
+        productVariantData: productData.productVariant.map((variant) => ({
+          metal: variant.metalVariantId,
+          gemstone: variant.gemstoneVariantId,
+          metalColor: variant.metalColorId || "",
+          gemstoneColor: variant.gemstoneColor || "",
+          productSize: variant.productSizeId,
+          makingChargeCategorySetId: variant.makingChargeCategorySetId || "",
+          makingChargeWeightRangeId: variant.makingChargeWeightRangeId,
+          karigar: variant.karigarId || "",
+          metalWeightGram: variant.metalWeightInGram || "",
+          gemstoneWeightCarat: variant.gemstoneWeightInCarat || "",
+          stock: variant.stock || "",
+          gst: variant.gst || "",
+          isFeatured: variant.isFeatured || false,
+          isNewArrival: variant.isNewArrival || false,
+          newArrivalUntil: variant.newArrivalUntil || "",
+          returnPolicy: variant.returnPolicyText || "",
+          continueSelling: variant.continueSelling || false,
+          images: variant.productVariantImage || [],
+          imagePreviews:
+            variant.productVariantImage.map((img) => img.imageUrl) || [],
+        })),
+      });
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      toast.error("Failed to load product data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -293,104 +370,120 @@ const AddProduct = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
+    e.preventDefault();
+    setLoading(true);
 
-  try {
-    const formDataToSend = new FormData();
+    try {
+      const formDataToSend = new FormData();
 
-    // Append all the required fields as before
-    formDataToSend.append("name", formData.title);
-    formDataToSend.append("description", formData.description);
-    formDataToSend.append("jewelryTypeId", formData.jewelleryType);
-    formDataToSend.append("collectionId", formData.collection);
-    formDataToSend.append("productStyleId", formData.productStyle);
-    formDataToSend.append("metaTitle", formData.metaTitle);
-    formDataToSend.append("metaDescription", formData.metaDescription);
+      // Append all the required fields as before
+      formDataToSend.append("name", formData.title);
+      formDataToSend.append("description", formData.description);
+      formDataToSend.append("jewelryTypeId", formData.jewelleryType);
+      formDataToSend.append("collectionId", formData.collection);
+      formDataToSend.append("productStyleId", formData.productStyle);
+      formDataToSend.append("metaTitle", formData.metaTitle);
+      formDataToSend.append("metaDescription", formData.metaDescription);
 
-    // Append metaKeywords array
-    formData.metaKeywords.forEach((keyword, index) => {
-      if (keyword) {
-        formDataToSend.append(`metaKeywords[]`, keyword);
-      }
-    });
-
-    // Append tags array
-    formData.tags.forEach((tag, index) => {
-      if (tag) {
-        formDataToSend.append(`tags[]`, tag);
-      }
-    });
-
-    // Handle product variants - only required fields
-    formData.productVariantData.forEach((variant, index) => {
-      formDataToSend.append(
-        `productVariantData[${index}][metalVariantId]`,
-        variant.metal
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][gemstoneVariantId]`,
-        variant.gemstone
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][makingChargeWeightRangeId]`,
-        variant.makingChargeWeightRangeId
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][metalWeightInGram]`,
-        variant.metalWeightGram
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][gemstoneWeightInCarat]`,
-        variant.gemstoneWeightCarat
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][productSizeId]`,
-        variant.productSize
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][occasionId]`,
-        formData.occasion
-      );
-      formDataToSend.append(
-        `productVariantData[${index}][stock]`,
-        variant.stock
-      );
-      formDataToSend.append(`productVariantData[${index}][gst]`, variant.gst);
-      formDataToSend.append(
-        `productVariantData[${index}][returnPolicyText]`,
-        variant.returnPolicy
-      );
-
-      // Append all images for this variant with the correct field name
-      variant.images.forEach((image, imgIndex) => {
-        formDataToSend.append(`variant_${index}`, image);
+      // Append metaKeywords array
+      formData.metaKeywords.forEach((keyword, index) => {
+        if (keyword) {
+          formDataToSend.append(`metaKeywords[]`, keyword);
+        }
       });
-    });
 
-    // Make API call
-    const response = await createProduct(formDataToSend);
+      // Append tags array
+      formData.tags.forEach((tag, index) => {
+        if (tag) {
+          formDataToSend.append(`tags[]`, tag);
+        }
+      });
 
-    if (response.status === 201) {
-      toast.success("Product created successfully!");
-      navigate("/admin/product/all-products");
-    } else {
-      toast.error(response.data?.message || "Failed to create product");
+      // Handle product variants - only required fields
+      formData.productVariantData.forEach((variant, index) => {
+        formDataToSend.append(
+          `productVariantData[${index}][metalVariantId]`,
+          variant.metal
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][gemstoneVariantId]`,
+          variant.gemstone
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][makingChargeWeightRangeId]`,
+          variant.makingChargeWeightRangeId
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][metalWeightInGram]`,
+          variant.metalWeightGram
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][gemstoneWeightInCarat]`,
+          variant.gemstoneWeightCarat
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][productSizeId]`,
+          variant.productSize
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][occasionId]`,
+          formData.occasion
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][stock]`,
+          variant.stock
+        );
+        formDataToSend.append(`productVariantData[${index}][gst]`, variant.gst);
+        formDataToSend.append(
+          `productVariantData[${index}][returnPolicyText]`,
+          variant.returnPolicy
+        );
+
+        // Append all images for this variant with the correct field name
+        variant.images.forEach((image, imgIndex) => {
+          formDataToSend.append(`variant_${index}`, image);
+        });
+      });
+
+      // Make API call
+      if (isEditMode) {
+        // For update
+        const response = await updateProduct(id, formDataToSend);
+        if (response.status === 200) {
+          toast.success("Product updated successfully!");
+          navigate("/admin/product/all-products");
+        }
+      } else {
+        // For create (existing code)
+        const response = await createProduct(formDataToSend);
+        if (response.status === 201) {
+          toast.success("Product created successfully!");
+          navigate("/admin/product/all-products");
+        }
+      }
+      if (response.status === 201) {
+        toast.success("Product created successfully!");
+        navigate("/admin/product/all-products");
+      } else {
+        toast.error(response.data?.message || "Failed to create product");
+      }
+    } catch (error) {
+      console.error("Error creating product:", error);
+      toast.error(error.response?.data?.message || "An error occurred");
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    console.error("Error creating product:", error);
-    toast.error(error.response?.data?.message || "An error occurred");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <>
       <div className="w-full  mx-auto ">
         {/* Header Section */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Products</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">
+            {" "}
+            {isEditMode ? "Edit Product" : "Add Product"}
+          </h2>
           <div className="flex flex-col md:flex-row items-center justify-between gap-2">
             <p className="text-md font-medium text-gray-600">Product Listing</p>
             <Link to={"/admin/product/all-products"} className="group">
@@ -805,36 +898,54 @@ const AddProduct = () => {
                   />
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id={`isFeatured-${index}`}
-                    checked={variant.isFeatured}
-                    onCheckedChange={(checked) =>
-                      handleVariantChange(index, "isFeatured", checked)
-                    }
-                  />
+                <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}
-                    className="text-gray-700 cursor-pointer"
+                    className="text-gray-700"
                   >
                     Is Featured
                   </Label>
+                  <Select
+                    value={variant.isFeatured ? "true" : "false"}
+                    onValueChange={(value) =>
+                      handleVariantChange(index, "isFeatured", value === "true")
+                    }
+                  >
+                    <SelectTrigger className="">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">True</SelectItem>
+                      <SelectItem value="false">False</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id={`isNewArrival-${index}`}
-                    checked={variant.isNewArrival}
-                    onCheckedChange={(checked) =>
-                      handleVariantChange(index, "isNewArrival", checked)
-                    }
-                  />
+                <div className="space-y-2">
                   <Label
                     htmlFor={`isNewArrival-${index}`}
-                    className="text-gray-700 cursor-pointer"
+                    className="text-gray-700"
                   >
                     Is New Arrival
                   </Label>
+                  <Select
+                    value={variant.isNewArrival ? "true" : "false"}
+                    onValueChange={(value) =>
+                      handleVariantChange(
+                        index,
+                        "isNewArrival",
+                        value === "true"
+                      )
+                    }
+                  >
+                    <SelectTrigger className="">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">True</SelectItem>
+                      <SelectItem value="false">False</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {variant.isNewArrival && (
@@ -1099,41 +1210,44 @@ const AddProduct = () => {
               {/* Meta Keywords (array) */}
               <div className="space-y-2">
                 <Label className="text-gray-700">Meta Keywords</Label>
-                {formData.metaKeywords.map((keyword, index) => (
-                  <div key={index} className="flex gap-2 mb-2">
-                    <Input
-                      value={keyword}
-                      onChange={(e) =>
-                        handleArrayFieldChange(
-                          "metaKeywords",
-                          index,
-                          e.target.value
-                        )
-                      }
-                      placeholder="Mention keyword"
-                      className="flex-1"
-                    />
-                    {index > 0 && (
+                <div className="space-y-2">
+                  {formData.metaKeywords.map((keyword, index) => (
+                    <div key={index} className="flex gap-2 items-center">
+                      <Input
+                        value={keyword}
+                        onChange={(e) =>
+                          handleArrayFieldChange(
+                            "metaKeywords",
+                            index,
+                            e.target.value
+                          )
+                        }
+                        placeholder="Enter keyword"
+                        className="flex-1"
+                      />
                       <Button
                         type="button"
-                        variant="destructive"
+                        variant="ghost"
                         size="sm"
                         onClick={() =>
                           removeArrayFieldItem("metaKeywords", index)
                         }
-                        className={"!rounded-md"}
+                        className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
+                        disabled={
+                          formData.metaKeywords.length <= 1 && index === 0
+                        }
                       >
                         <FiTrash2 className="w-4 h-4" />
                       </Button>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  ))}
+                </div>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => addArrayFieldItem("metaKeywords")}
-                  className="gap-2 rounded-md"
+                  onClick={() => addArrayFieldItem("metaKeywords", "")}
+                  className="gap-2 rounded-md mt-2"
                 >
                   <FiPlus className="w-4 h-4" /> Add Keyword
                 </Button>
@@ -1142,35 +1256,36 @@ const AddProduct = () => {
               {/* Tags (array) */}
               <div className="space-y-2">
                 <Label className="text-gray-700">Tags</Label>
-                {formData.tags.map((tag, index) => (
-                  <div key={index} className="flex gap-2 mb-2">
-                    <Input
-                      value={tag}
-                      onChange={(e) =>
-                        handleArrayFieldChange("tags", index, e.target.value)
-                      }
-                      placeholder="Type tag"
-                      className="flex-1"
-                    />
-                    {index > 0 && (
+                <div className="space-y-2">
+                  {formData.tags.map((tag, index) => (
+                    <div key={index} className="flex gap-2 items-center">
+                      <Input
+                        value={tag}
+                        onChange={(e) =>
+                          handleArrayFieldChange("tags", index, e.target.value)
+                        }
+                        placeholder="Enter tag"
+                        className="flex-1"
+                      />
                       <Button
                         type="button"
-                        variant="destructive"
+                        variant="ghost"
                         size="sm"
-                        className={"!rounded-md"}
                         onClick={() => removeArrayFieldItem("tags", index)}
+                        className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
+                        disabled={formData.tags.length <= 1 && index === 0}
                       >
                         <FiTrash2 className="w-4 h-4" />
                       </Button>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  ))}
+                </div>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => addArrayFieldItem("tags")}
-                  className="gap-2 rounded-md"
+                  onClick={() => addArrayFieldItem("tags", "")}
+                  className="gap-2 rounded-md mt-2"
                 >
                   <FiPlus className="w-4 h-4" /> Add Tag
                 </Button>
@@ -1239,7 +1354,11 @@ const AddProduct = () => {
               disabled={loading}
             >
               {loading ? (
-                <span className="flex items-center gap-2">Creating...</span>
+                <span className="flex items-center gap-2">
+                  {isEditMode ? "Updating..." : "Creating..."}
+                </span>
+              ) : isEditMode ? (
+                "Update"
               ) : (
                 "Create"
               )}

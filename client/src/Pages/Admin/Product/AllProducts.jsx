@@ -188,15 +188,11 @@ const AllProducts = () => {
         toast.success("Product deleted successfully");
         fetchProductData(currentPage);
       } else {
-        toast.error(
-          response.data.message || "Failed to delete product"
-        );
+        toast.error(response.data.message || "Failed to delete product");
       }
     } catch (error) {
       console.error("Delete error:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to delete product"
-      );
+      toast.error(error.response?.data?.message || "Failed to delete product");
     }
   };
 
@@ -269,7 +265,11 @@ const AllProducts = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <Link to="/admin/product/add-product" title="Add Product" aria-label="Add Product">
+            <Link
+              to="/admin/product/add-product"
+              title="Add Product"
+              aria-label="Add Product"
+            >
               <Button variant="edit" className="text-xs rounded-full px-8">
                 Add Product
               </Button>
@@ -495,14 +495,15 @@ const AllProducts = () => {
 
                     <TableCell className="min-w-[80px] text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          className="text-[10px] md:text-sm px-6"
-                        >
-                          Edit
-                        </Button>
-                        
+                        <Link to={`/admin/product/add-product/${item.products?.id}`}>
+                          <Button
+                            variant="edit"
+                            size="sm"
+                            className="text-[10px] md:text-sm px-6"
+                          >
+                            Edit
+                          </Button>
+                        </Link>
                         <Button
                           variant="edit"
                           size="sm"
@@ -520,8 +521,8 @@ const AllProducts = () => {
                           <DialogHeader>
                             <DialogTitle>Confirm Deletion</DialogTitle>
                             <DialogDescription>
-                              Are you sure you want to delete this product
-                            ? This action cannot be undone.
+                              Are you sure you want to delete this product ?
+                              This action cannot be undone.
                             </DialogDescription>
                           </DialogHeader>
                           <DialogFooter>

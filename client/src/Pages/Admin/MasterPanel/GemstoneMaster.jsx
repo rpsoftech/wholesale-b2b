@@ -8,15 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
+
 import {
   getGemstoneType,
   getGemstoneVariant,
@@ -143,6 +135,7 @@ const GemstoneMaster = () => {
         clarity: formData.clarity,
         cut: formData.cut,
         shape: formData.shape,
+        color: formData.color,
         gemstonePrice: Number(formData.gemstonePrice),
         height: Number(formData.height),
         width: Number(formData.width),
@@ -164,6 +157,7 @@ const GemstoneMaster = () => {
           clarity: "",
           cut: "",
           shape: "",
+          color: "",
           gemstonePrice: "",
           height: "",
           width: "",
@@ -231,9 +225,9 @@ const GemstoneMaster = () => {
 
           <div className="flex flex-col-reverse sm:flex-row gap-2 items-center w-full md:w-auto">
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <button className="addButton truncate text-xs w-full sm:w-auto">
+              {/* <button className="addButton truncate text-xs w-full sm:w-auto">
                 CSV Upload
-              </button>
+              </button> */}
 
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
@@ -333,6 +327,18 @@ const GemstoneMaster = () => {
                           value={formData.shape}
                           onChange={handleInputChange}
                           placeholder="e.g. Round, Oval"
+                          required
+                        />
+                      </div>
+
+                       <div className="space-y-2">
+                        <Label htmlFor="color">Color</Label>
+                        <Input
+                          id="color"
+                          name="color"
+                          value={formData.color}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Red, Blue"
                           required
                         />
                       </div>
@@ -511,18 +517,7 @@ const GemstoneMaster = () => {
                       {item.origin}
                     </TableCell>
                     <TableCell className="min-w-[80px] ">
-                      <div className="flex flex-wrap gap-1">
-                        {item.GemstoneColorVariant.map((variant, index) => (
-                          <span
-                            key={variant.id}
-                            className="text-sm text-gray-700 px-0.5 py-0.5 "
-                          >
-                            {variant?.gemstoneColor.name || "N/A"}
-                            {index < item.GemstoneColorVariant.length - 1 &&
-                              ","}
-                          </span>
-                        ))}
-                      </div>
+                     {item.color || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       {item.shape}

@@ -282,7 +282,7 @@ const Collection = () => {
           <div className="flex items-center gap-2">
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button className="addButton">Add Collection</Button>
+                <Button className="addButton">Add More</Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>

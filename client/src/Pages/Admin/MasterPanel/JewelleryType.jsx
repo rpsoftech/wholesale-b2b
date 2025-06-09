@@ -210,8 +210,8 @@ const JewelleryType = () => {
           <div className="flex items-center gap-2">
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button className="addButton truncate md:w-[230px]">
-                  Create Jewellery Type
+                <Button className="addButton truncate ">
+                  Add More
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px]">

@@ -295,7 +295,7 @@ const Banners = () => {
                   className="addButton truncate  flex items-center gap-2"
                   onClick={openAddDialog}
                 >
-                  Add Banner
+                  Add More
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[625px]">

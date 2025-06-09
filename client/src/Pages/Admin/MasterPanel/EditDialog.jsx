@@ -35,6 +35,7 @@ const EditDialog = ({
     clarity: "",
     cut: "",
     shape: "",
+    color: "",
     gemstonePrice: "",
     height: "",
     width: "",
@@ -61,6 +62,7 @@ const EditDialog = ({
         clarity: data.clarity,
         cut: data.cut,
         shape: data.shape,
+        color: data.color,
         gemstonePrice: data.gemstonePrice,
         height: data.height,
         width: data.width,
@@ -95,6 +97,7 @@ const EditDialog = ({
         clarity: formData.clarity,
         cut: formData.cut,
         shape: formData.shape,
+        color: formData.color,
         gemstonePrice: Number(formData.gemstonePrice),
         height: Number(formData.height),
         width: Number(formData.width),
@@ -206,6 +209,18 @@ const EditDialog = ({
                 value={formData.shape}
                 onChange={handleInputChange}
                 placeholder="e.g. Round, Oval"
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="color">Color</Label>
+              <Input
+                id="color"
+                name="color"
+                value={formData.color}
+                onChange={handleInputChange}
+                placeholder="e.g. Red, Blue"
                 required
               />
             </div>

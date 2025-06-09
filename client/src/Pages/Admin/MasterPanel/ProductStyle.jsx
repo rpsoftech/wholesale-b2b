@@ -257,10 +257,10 @@ const ProductStyle = () => {
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="addButton truncate md:w-[220px] flex items-center gap-2"
+                  className="addButton truncate "
                   onClick={openAddDialog}
                 >
-                  Add Product Style
+                  Add More
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">

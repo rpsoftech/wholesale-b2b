@@ -297,7 +297,7 @@ const MakingCharge = () => {
           <div className="flex flex-row items-center gap-4 w-full md:w-auto">
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <button className="addButton truncate w-full md:w-[140px]">
+                <button className="addButton truncate ">
                   Add More
                 </button>
               </DialogTrigger>
