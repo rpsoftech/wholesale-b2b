@@ -48,6 +48,29 @@ const productVariantController = {
       });
     }
   },
+  //fetch product variant new arrival public.........................................
+  async getPublicNewArrivalProductVariant(request, response) {
+    try {
+      const result =
+        await productVariantService.getPublicNewArrivalProductVariant(
+          request.query
+        );
+      return response.status(200).json({
+        success: true,
+        message: "ProductVariant fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting ProductVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
 
   async getProductVariantById(request, response) {
     const { id } = request.params;

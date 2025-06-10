@@ -41,7 +41,7 @@ router.get(
 // public new arrival fetch variants........................................................
 router.get(
   "/public/new/arrival",
-  productVariantController.getPublicProductVariant
+  productVariantController.getPublicNewArrivalProductVariant
 );
 
 export default router;
