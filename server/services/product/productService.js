@@ -917,6 +917,7 @@ const productService = {
               }),
             ]);
 
+            console.log("metal===>", metalVariant);
             if (!metalVariant)
               throw { statusCode: 404, message: "Metal variant not found" };
             if (variant.gemstoneVariantId && !gemstoneVariant)
@@ -1000,32 +1001,32 @@ const productService = {
             });
 
             // ✅ Overwrite nested images
-            await tx.productVariantImage.deleteMany({
-              where: { productVariantId: variant.productVariantId },
-            });
-            if (variant.images?.length) {
-              await tx.productVariantImage.createMany({
-                data: variant.images.map((url) => ({
-                  productVariantId: variant.productVariantId,
-                  imageUrl: url,
-                })),
-              });
-            }
+            // await tx.productVariantImage.deleteMany({
+            //   where: { productVariantId: variant.productVariantId },
+            // });
+            // if (variant.images?.length) {
+            //   await tx.productVariantImage.createMany({
+            //     data: variant.images.map((url) => ({
+            //       productVariantId: variant.productVariantId,
+            //       imageUrl: url,
+            //     })),
+            //   });
+            // }
 
             // ✅ Overwrite screw options
-            await tx.screwOption.deleteMany({
-              where: { productVariantId: variant.productVariantId },
-            });
-            if (variant.screwOption?.length) {
-              await tx.screwOption.createMany({
-                data: variant.screwOption.map((screw) => ({
-                  productVariantId: variant.productVariantId,
-                  screwMaterial: screw.screwMaterial,
-                  screwType: screw.screwType,
-                  notes: screw.notes,
-                })),
-              });
-            }
+            // await tx.screwOption.deleteMany({
+            //   where: { productVariantId: variant.productVariantId },
+            // });
+            // if (variant.screwOption?.length) {
+            //   await tx.screwOption.createMany({
+            //     data: variant.screwOption.map((screw) => ({
+            //       productVariantId: variant.productVariantId,
+            //       screwMaterial: screw.screwMaterial,
+            //       screwType: screw.screwType,
+            //       notes: screw.notes,
+            //     })),
+            //   });
+            // }
 
             return updated;
           })
