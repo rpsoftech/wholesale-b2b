@@ -225,7 +225,6 @@ const ProductStyle = () => {
     setIsDialogOpen(true);
   };
 
-
   const [togglingIds, setTogglingIds] = useState({});
 
   const handleToggleStatus = async (id, currentStatus) => {
@@ -241,7 +240,7 @@ const ProductStyle = () => {
       );
     } catch (error) {
       console.log("Toggle failed:", error);
-      toast.error("Failed to update status");     
+      toast.error("Failed to update status");
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
@@ -256,10 +255,7 @@ const ProductStyle = () => {
           <div className="flex items-center gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button
-                  className="addButton truncate "
-                  onClick={openAddDialog}
-                >
+                <Button className="addButton truncate " onClick={openAddDialog}>
                   Add More
                 </Button>
               </DialogTrigger>
@@ -442,7 +438,41 @@ const ProductStyle = () => {
                       {item.description}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.productStyleSlug}
+                      <div className="flex items-center justify-center gap-1">
+                        {item.productStyleSlug}
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(
+                              item.productStyleSlug
+                            );
+                            toast("Copied to clipboard !!");
+                          }}
+                          className="p-1 rounded hover:bg-gray-100 cp"
+                          title="Copy to clipboard"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <rect
+                              x="9"
+                              y="9"
+                              width="13"
+                              height="13"
+                              rx="2"
+                              ry="2"
+                            ></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                          </svg>
+                        </button>
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {new Date(item.createdAt)
@@ -454,7 +484,7 @@ const ProductStyle = () => {
                         .replace(/ /g, "-")}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                       <Switch
+                      <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
                           handleToggleStatus(item.id, item.isActive)

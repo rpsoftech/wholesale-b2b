@@ -258,6 +258,21 @@ const AllProducts = () => {
     }
   };
 
+  const extractTextFromHTML = (html) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || doc.body.innerText || "";
+  };
+
+  const truncatedDescription = (html) => {
+    const plainText = extractTextFromHTML(html);
+    return (
+      plainText
+        .split(" ") // Split the text into words
+        .slice(0, 10) // Slice the first 20 words
+        .join(" ") + (plainText.split(" ").length > 10 ? "..." : "")
+    );
+  };
+
   return (
     <div className=" w-full ">
       <div className="mb-4">
@@ -390,7 +405,8 @@ const AllProducts = () => {
                 {[
                   "Image",
                   "Product",
-                  "Description",
+                  // "Description",
+                  "Jewellary Type",
                   "Stock",
                   "Metal Variant",
                   "Gemstone Variant",
@@ -433,8 +449,16 @@ const AllProducts = () => {
                       </span>
                     </TableCell>
 
+                    {/* <TableCell className="min-w-[80px]">
+                    
+                       <div
+                          dangerouslySetInnerHTML={{
+                            __html: truncatedDescription(item.products?.description),
+                          }}
+                        />
+                    </TableCell> */}
                     <TableCell className="min-w-[80px]">
-                      {item.products?.description}
+                      {item.products?.jewelryType?.name}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
@@ -495,7 +519,9 @@ const AllProducts = () => {
 
                     <TableCell className="min-w-[80px] text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <Link to={`/admin/product/add-product/${item.products?.id}`}>
+                        <Link
+                          to={`/admin/product/edit-product/${item.products?.id}`}
+                        >
                           <Button
                             variant="edit"
                             size="sm"

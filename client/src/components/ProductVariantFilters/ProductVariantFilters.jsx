@@ -71,7 +71,7 @@ const ProductVariantFilters = ({
     globalMakingChargesOptions: [],
     karigarOptions: [],
   });
-console.log("filterOptions", filterOptions);
+// console.log("filterOptions", filterOptions);
 
   React.useEffect(() => {
     const fetchAllFilterOptions = async () => {

@@ -99,6 +99,15 @@ const MetalMaster = () => {
     }
   }, [debouncedSearch, activeTab]);
 
+  useEffect(() => {
+    if (activeTab) {
+      setFormData((prev) => ({
+        ...prev,
+        metalTypeId: activeTab,
+      }));
+    }
+  }, [activeTab]);
+
   const handlePageChange = (page) => {
     handlePaginationChange(page);
     fetchData(page, activeTab);
@@ -135,7 +144,7 @@ const MetalMaster = () => {
     e.preventDefault();
     try {
       console.log("Submitting form data:", formData);
-      
+
       const res = await createMetalVariant(formData);
       console.log("Metal variant created successfully", res);
       if (res.status === 201) {
@@ -183,7 +192,19 @@ const MetalMaster = () => {
         <div className="flex items-center gap-2 w-full ">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <button className="md:ml-auto w-full md:w-auto addButton truncate">Add More</button>
+              <button
+                onClick={() => {
+                  setFormData({
+                    metalTypeId: activeTab || "",
+                    purityLabel: "",
+                    metalPriceInGram: "",
+                    byBackPrice: "",
+                  });
+                }}
+                className="md:ml-auto w-full md:w-auto addButton truncate"
+              >
+                Add More
+              </button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
@@ -198,6 +219,7 @@ const MetalMaster = () => {
                     value={formData.metalTypeId}
                     onValueChange={handleSelectChange}
                     required
+                    disabled={!!activeTab} 
                   >
                     <SelectTrigger className="col-span-3">
                       <SelectValue placeholder="Select metal type" />
@@ -302,7 +324,7 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity",  "unitPrice", "buyBackPrice", "action"].map(
+              {["purity", "unitPrice", "buyBackPrice", "action"].map(
                 (field) => (
                   <TableHead
                     key={field}
@@ -329,7 +351,7 @@ const MetalMaster = () => {
               filteredMetalVariants.map((item) => (
                 <TableRow key={item.id} className="text-center">
                   <TableCell>{item.purityLabel}</TableCell>
-                 
+
                   <TableCell>₹{item.metalPriceInGram}</TableCell>
                   <TableCell>₹{item.byBackPrice || "0"}</TableCell>
                   <TableCell>
