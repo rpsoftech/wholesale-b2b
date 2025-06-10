@@ -463,75 +463,80 @@ const productService = {
   },
 
   async getProductById(id) {
-    if (!id) {
-      throw {
-        message: "Provide all the required fields",
-      };
-    }
-    const existing = await prisma.product.findUnique({
-      where: { id },
-      include: {
-        jewelryType: {
-          select: {
-            name: true,
+    try {
+      if (!id) {
+        throw {
+          message: "Provide all the required fields",
+        };
+      }
+      const existing = await prisma.product.findUnique({
+        where: { id },
+        include: {
+          jewelryType: {
+            select: {
+              name: true,
+            },
           },
-        },
-        occasion: {
-          select: {
-            name: true,
-            description: true,
+          occasion: {
+            select: {
+              name: true,
+              description: true,
+            },
           },
-        },
-        collection: {
-          select: {
-            name: true,
-            description: true,
+          collection: {
+            select: {
+              name: true,
+              description: true,
+            },
           },
-        },
-        productStyle: {
-          select: {
-            name: true,
-            description: true,
+          productStyle: {
+            select: {
+              name: true,
+              description: true,
+            },
           },
-        },
-        productVariant: {
-          include: {
-            metalVariant: {
-              include: {
-                MetalColorVariant: { include: { metalColor: true } },
-                metalType: {
-                  select: {
-                    id: true,
-                    name: true,
+          productVariant: {
+            include: {
+              metalVariant: {
+                include: {
+                  MetalColorVariant: { include: { metalColor: true } },
+                  metalType: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
                   },
                 },
               },
-            },
-            gemstoneVariant: {
-              include: {
-                // GemstoneColorVariant: { include: { gemstoneColor: true } },
-                gemstoneType: {
-                  select: {
-                    id: true,
-                    name: true,
+              gemstoneVariant: {
+                include: {
+                  // GemstoneColorVariant: { include: { gemstoneColor: true } },
+                  gemstoneType: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
                   },
                 },
               },
+              MakingChargeWeightRange: true,
+              productVariantImage: true,
+              productSize: true,
             },
-            MakingChargeWeightRange: true,
-            productVariantImage: true,
-            productSize: true,
           },
         },
-      },
-    });
+      });
 
-    if (!existing) {
-      throw {
-        message: "Product not found",
-      };
+      if (!existing) {
+        throw {
+          message: "Product not found",
+        };
+      }
+      return existing;
+    } catch (error) {
+      console.log(error);
+      throw error;
     }
-    return existing;
   },
 
   //fetch public product by slug name.......................

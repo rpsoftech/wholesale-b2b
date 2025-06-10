@@ -103,19 +103,19 @@ const productController = {
   async getProductById(request, response) {
     const { id } = request.params;
     try {
-      const result = await productService.getProduct(id);
+      const result = await productService.getProductById(id);
       return response.status(201).json({
         message: "Product fetched successfully",
         data: result,
       });
     } catch (error) {
       console.error(`Error in getting Product: ${error}`);
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
