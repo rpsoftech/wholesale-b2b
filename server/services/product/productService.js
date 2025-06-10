@@ -378,7 +378,7 @@ const productService = {
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
                 ScrewOption: {
-                  create: variant.screwOption?.map((screw) => ({
+                  create: JSON.parse(variant.screwOption)?.map((screw) => ({
                     productVariantId: variant.id,
                     screwMaterial: screw.screwMaterial,
                     screwType: screw.screwType,
