@@ -377,7 +377,14 @@ const productService = {
                 isNewArrival: variant.isNewArrival ?? false,
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
-
+                ScrewOption: {
+                  create: variant.screwOption?.map((screw) => ({
+                    productVariantId: variant.id,
+                    screwMaterial: screw.screwMaterial,
+                    screwType: screw.screwType,
+                    notes:screw.notes
+                  })),
+                },
                 productVariantImage: {
                   createMany: {
                     data: (variant.images || []).map((url) => ({
