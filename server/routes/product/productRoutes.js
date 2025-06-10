@@ -8,7 +8,7 @@ const router = Router();
 router.post("/create", upload.any(), productController.createProduct);
 router.get("/fetch", productController.getProduct);
 router.get("/fetch/:id", productController.getProductById);
-router.patch("/update/:id", productController.updateProduct);
+router.patch("/update/product/:id", productController.updateProduct);
 router.delete("/delete/:id", productController.deleteProduct);
 
 router.post(

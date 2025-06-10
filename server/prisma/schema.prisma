@@ -441,16 +441,16 @@ model ProductVariant {
   numberOfDiamonds          Int?                     @default(0)
   numberOfgemStones         Int?                     @default(0)
   metalVariantId            String?
-  metalVariant              MetalVariant?            @relation(fields: [metalVariantId], references: [id], onDelete: SetNull)
+  metalVariant              MetalVariant?            @relation(fields: [metalVariantId], references: [id])
   gemstoneVariantId         String?
-  gemstoneVariant           GemstoneVariant?         @relation(fields: [gemstoneVariantId], references: [id], onDelete: SetNull)
+  gemstoneVariant           GemstoneVariant?         @relation(fields: [gemstoneVariantId], references: [id])
   // globalMakingChargesId     String
   // globalMakingCharges   GlobalMakingCharge    @relation(fields: [globalMakingChargesId], references: [id], onDelete: Cascade)
   metalWeightInGram         Float?
   gemstoneWeightInCarat     Float?
   products                  Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
   productSizeId             String?
-  productSize               ProductVariantSize?      @relation(fields: [productSizeId], references: [id], onDelete: SetNull)
+  productSize               ProductVariantSize?      @relation(fields: [productSizeId], references: [id])
   productId                 String
   sellingPrice              Float                    @default(0)
   finalPrice                Float?
@@ -465,16 +465,16 @@ model ProductVariant {
   updatedAt                 DateTime                 @updatedAt
   CartItem                  CartItem[]
   Wishlist                  Wishlist[]
-  MakingChargeWeightRange   MakingChargeWeightRange? @relation(fields: [makingChargeWeightRangeId], references: [id], onDelete: SetNull)
+  MakingChargeWeightRange   MakingChargeWeightRange? @relation(fields: [makingChargeWeightRangeId], references: [id])
   makingChargeWeightRangeId String?
-  Karigar                   KarigarDetails?          @relation(fields: [karigarId], references: [id], onDelete: SetNull)
+  Karigar                   KarigarDetails?          @relation(fields: [karigarId], references: [id])
   karigarId                 String?
   isFeatured                Boolean                  @default(false)
   isNewArrival              Boolean                  @default(false)
   newArrivalUntil           DateTime?
   returnPolicyText          String?
   OrderItem                 OrderItem[]
-  GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: SetNull)
+  GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id])
   globalDiscountId          String?
   ScrewOption               ScrewOption[]
 
