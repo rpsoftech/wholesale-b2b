@@ -22,7 +22,6 @@ import {
   DialogFooter,
 } from "../../../components/ui/dialog";
 import DataLoading from "../../../components/Loaders/DataLoading";
-import { Switch } from "../../../components/ui/switch";
 import {
   createGlobalMakingCharges,
   deleteGlobalMakingCharges,
@@ -31,6 +30,8 @@ import {
   updateGlobalMakingCharges,
 } from "../../../api/Admin/MakingChargeApi";
 import useFiltration from "../../../Hooks/useFilteration";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 const MakingChargeCategory = () => {
   const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
@@ -38,8 +39,13 @@ const MakingChargeCategory = () => {
 
   const [loading, setLoading] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
-  const [editLoading, setEditLoading] = useState(false); // Separate loading state for edit operations
+  const [editLoading, setEditLoading] = useState(false);
   const [categories, setCategories] = useState([]);
+
+  const categorySchema = Yup.object().shape({
+    category: Yup.string().required("Category name is required"),
+    description: Yup.string(),
+  });
 
   const fetchData = async () => {
     setLoading(true);
@@ -95,20 +101,16 @@ const MakingChargeCategory = () => {
   // Edit functionality
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [currentEditItem, setCurrentEditItem] = useState(null);
-  const [editFormData, setEditFormData] = useState({
-    category: "",
-    description: "",
-  });
 
   const handleEditClick = async (id) => {
     setEditLoading(true);
     try {
       const response = await fetchGlobalMakingChargesById(id);
-      const categoryData = response.data.data;
+      const data = response.data.data;
       setCurrentEditItem(id);
-      setEditFormData({
-        category: categoryData.category,
-        description: categoryData.description,
+      editFormik.setValues({
+        category: data.category || "",
+        description: data.description || "",
       });
       setEditDialogOpen(true);
     } catch (error) {
@@ -119,74 +121,68 @@ const MakingChargeCategory = () => {
     }
   };
 
-  const handleEditChange = (e) => {
-    const { name, value } = e.target;
-    setEditFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleEditSubmit = async (e) => {
-    e.preventDefault();
-    setFormSubmitting(true);
-    try {
-      const response = await updateGlobalMakingCharges(
-        currentEditItem,
-        editFormData
-      );
-      if (response.data.success) {
-        toast.success("Category updated successfully");
-        setEditDialogOpen(false);
-        fetchData();
-      } else {
-        toast.error(response.data.message || "Failed to update category");
+  const editFormik = useFormik({
+    initialValues: {
+      category: "",
+      description: "",
+    },
+    validationSchema: categorySchema,
+    enableReinitialize: true,
+    onSubmit: async (values) => {
+      setFormSubmitting(true);
+      try {
+        const response = await updateGlobalMakingCharges(
+          currentEditItem,
+          values
+        );
+        if (response.data.success) {
+          toast.success("Category updated successfully");
+          setEditDialogOpen(false);
+          fetchData();
+        } else {
+          toast.error(response.data.message || "Failed to update category");
+        }
+      } catch (error) {
+        console.error("Update error:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to update category"
+        );
+      } finally {
+        setFormSubmitting(false);
       }
-    } catch (error) {
-      console.error("Update error:", error);
-      toast.error(error.response?.data?.message || "Failed to update category");
-    } finally {
-      setFormSubmitting(false);
-    }
-  };
+    },
+  });
 
   // Create functionality
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    category: "",
-    description: "",
-  });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      setFormSubmitting(true);
-      const response = await createGlobalMakingCharges(formData);
-      if (response.status === 201) {
-        toast.success("Category created successfully");
-        setOpen(false);
-        fetchData();
-        setFormData({
-          category: "",
-          description: "",
-        });
-      } else {
-        toast.error(response.data.message || "Failed to create category");
+  const createFormik = useFormik({
+    initialValues: {
+      category: "",
+      description: "",
+    },
+    validationSchema: categorySchema,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        setFormSubmitting(true);
+        const response = await createGlobalMakingCharges(values);
+        if (response.status === 201) {
+          toast.success("Category created successfully");
+          setOpen(false);
+          fetchData();
+          resetForm();
+        } else {
+          toast.error(response.data.message || "Failed to create category");
+        }
+      } catch (error) {
+        console.error("Create error:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to create category"
+        );
       }
-    } catch (error) {
-      console.error("Create error:", error);
-      toast.error(error.response?.data?.message || "Failed to create category");
-    }
-    setFormSubmitting(false);
-  };
+      setFormSubmitting(false);
+    },
+  });
 
   return (
     <div className="w-full">
@@ -196,9 +192,7 @@ const MakingChargeCategory = () => {
         <div className="flex flex-row items-center gap-4 w-full md:w-auto">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <button className="addButton truncate ">
-                Add More
-              </button>
+              <button className="addButton truncate ">Add More</button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
@@ -208,7 +202,7 @@ const MakingChargeCategory = () => {
                 </DialogDescription>
               </DialogHeader>
               <form
-                onSubmit={handleSubmit}
+                onSubmit={createFormik.handleSubmit}
                 autoComplete="off"
                 className="grid gap-4 py-4"
               >
@@ -217,11 +211,17 @@ const MakingChargeCategory = () => {
                   <Input
                     id="category"
                     name="category"
-                    value={formData.category}
-                    onChange={handleChange}
+                    value={createFormik.values.category}
+                    onChange={createFormik.handleChange}
+                    onBlur={createFormik.handleBlur}
                     placeholder="Enter category name"
-                    required
                   />
+                  {createFormik.touched.category &&
+                    createFormik.errors.category && (
+                      <div className="text-red-500 text-xs -mt-1">
+                        {createFormik.errors.category}
+                      </div>
+                    )}
                 </div>
 
                 <div className="space-y-2">
@@ -229,8 +229,9 @@ const MakingChargeCategory = () => {
                   <Input
                     id="description"
                     name="description"
-                    value={formData.description}
-                    onChange={handleChange}
+                    value={createFormik.values.description}
+                    onChange={createFormik.handleChange}
+                    onBlur={createFormik.handleBlur}
                     placeholder="Enter description (optional)"
                   />
                 </div>
@@ -362,7 +363,7 @@ const MakingChargeCategory = () => {
             </DialogDescription>
           </DialogHeader>
           <form
-            onSubmit={handleEditSubmit}
+            onSubmit={editFormik.handleSubmit}
             autoComplete="off"
             className="grid gap-4 py-4"
           >
@@ -371,11 +372,16 @@ const MakingChargeCategory = () => {
               <Input
                 id="edit-category"
                 name="category"
-                value={editFormData.category}
-                onChange={handleEditChange}
+                value={editFormik.values.category}
+                onChange={editFormik.handleChange}
+                onBlur={editFormik.handleBlur}
                 placeholder="Enter category name"
-                required
               />
+              {editFormik.touched.category && editFormik.errors.category && (
+                <div className="text-red-500 text-xs -mt-1">
+                  {editFormik.errors.category}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -383,8 +389,9 @@ const MakingChargeCategory = () => {
               <Input
                 id="edit-description"
                 name="description"
-                value={editFormData.description}
-                onChange={handleEditChange}
+                value={editFormik.values.description}
+                onChange={editFormik.handleChange}
+                onBlur={editFormik.handleBlur}
                 placeholder="Enter description"
               />
             </div>
