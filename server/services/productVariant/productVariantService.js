@@ -702,7 +702,15 @@ const productVariantService = {
           },
           MakingChargeWeightRange: true,
           Karigar: true,
-          products: true,
+          products: {
+            include: {
+              jewelryType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           GlobalDiscount: true,
           productVariantImage: true,
           productSize: true,
@@ -1591,7 +1599,6 @@ const productVariantService = {
           data: images.map((image) => ({
             productVariantId: id,
             imageUrl: image,
-            
           })),
         });
         // Handle single image

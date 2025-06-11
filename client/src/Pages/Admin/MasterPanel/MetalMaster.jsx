@@ -99,6 +99,15 @@ const MetalMaster = () => {
     }
   }, [debouncedSearch, activeTab]);
 
+  useEffect(() => {
+    if (activeTab) {
+      setFormData((prev) => ({
+        ...prev,
+        metalTypeId: activeTab,
+      }));
+    }
+  }, [activeTab]);
+
   const handlePageChange = (page) => {
     handlePaginationChange(page);
     fetchData(page, activeTab);
@@ -135,7 +144,7 @@ const MetalMaster = () => {
     e.preventDefault();
     try {
       console.log("Submitting form data:", formData);
-      
+
       const res = await createMetalVariant(formData);
       console.log("Metal variant created successfully", res);
       if (res.status === 201) {
@@ -183,7 +192,19 @@ const MetalMaster = () => {
         <div className="flex items-center gap-2 w-full ">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <button className="md:ml-auto w-full md:w-auto addButton truncate">Add More</button>
+              <button
+                onClick={() => {
+                  setFormData({
+                    metalTypeId: activeTab || "",
+                    purityLabel: "",
+                    metalPriceInGram: "",
+                    byBackPrice: "",
+                  });
+                }}
+                className="md:ml-auto w-full md:w-auto addButton truncate"
+              >
+                Add More
+              </button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
@@ -198,6 +219,7 @@ const MetalMaster = () => {
                     value={formData.metalTypeId}
                     onValueChange={handleSelectChange}
                     required
+                    disabled={!!activeTab}
                   >
                     <SelectTrigger className="col-span-3">
                       <SelectValue placeholder="Select metal type" />
@@ -255,7 +277,6 @@ const MetalMaster = () => {
                     placeholder="Enter buy back price in ₹"
                     onChange={handleChange}
                     className="col-span-3"
-                    required
                   />
                 </div>
 
@@ -302,7 +323,7 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity",  "unitPrice", "buyBackPrice", "action"].map(
+              {["purity", "unitPrice", "buyBackPrice", "Slug", "action"].map(
                 (field) => (
                   <TableHead
                     key={field}
@@ -329,9 +350,44 @@ const MetalMaster = () => {
               filteredMetalVariants.map((item) => (
                 <TableRow key={item.id} className="text-center">
                   <TableCell>{item.purityLabel}</TableCell>
-                 
+
                   <TableCell>₹{item.metalPriceInGram}</TableCell>
-                  <TableCell>₹{item.byBackPrice || "0"}</TableCell>
+                  <TableCell>₹{item.byBackPrice || "N/A"}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-center gap-1">
+                      {item.metalVariantSlug}
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(item.metalVariantSlug);
+                          toast("Copied to clipboard !!");
+                        }}
+                        className="p-1 rounded hover:bg-gray-100 cp"
+                        title="Copy to clipboard"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect
+                            x="9"
+                            y="9"
+                            width="13"
+                            height="13"
+                            rx="2"
+                            ry="2"
+                          ></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <EditMetalVariantDialog
                       variantId={item.id}

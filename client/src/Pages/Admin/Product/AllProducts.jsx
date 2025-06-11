@@ -218,6 +218,7 @@ const AllProducts = () => {
   const refreshProductData = () => {
     fetchProductData(currentPage);
   };
+
   const handleToggleStatus = async (id, statusType, currentValue) => {
     // Optimistically update the UI
     setProduct((prevProducts) =>
@@ -228,9 +229,7 @@ const AllProducts = () => {
 
     try {
       const response = await toggleProductVariantStatus(id, statusType);
-
       if (!response.data.success) {
-        // Revert if API fails
         setProduct((prevProducts) =>
           prevProducts.map((item) =>
             item.id === id ? { ...item, [statusType]: !item[statusType] } : item
@@ -239,14 +238,9 @@ const AllProducts = () => {
         toast.error(response.data.message || `Failed to update ${statusType}`);
       } else {
         toast.success(`Product variant ${statusType} updated successfully`);
-        // Still refresh data after delay to ensure sync with server
-        setTimeout(() => {
-          fetchProductData(currentPage);
-        }, 1000);
       }
     } catch (error) {
       console.error(`Toggle ${statusType} error:`, error);
-      // Revert on error
       setProduct((prevProducts) =>
         prevProducts.map((item) =>
           item.id === id ? { ...item, [statusType]: !item[statusType] } : item
@@ -390,7 +384,8 @@ const AllProducts = () => {
                 {[
                   "Image",
                   "Product",
-                  "Description",
+                  // "Description",
+                  "Jewellery Type",
                   "Stock",
                   "Metal Variant",
                   "Gemstone Variant",
@@ -433,8 +428,16 @@ const AllProducts = () => {
                       </span>
                     </TableCell>
 
+                    {/* <TableCell className="min-w-[80px]">
+                    
+                       <div
+                          dangerouslySetInnerHTML={{
+                            __html: truncatedDescription(item.products?.description),
+                          }}
+                        />
+                    </TableCell> */}
                     <TableCell className="min-w-[80px]">
-                      {item.products?.description}
+                      {item.products?.jewelryType?.name}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
@@ -495,7 +498,9 @@ const AllProducts = () => {
 
                     <TableCell className="min-w-[80px] text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <Link to={`/admin/product/add-product/${item.products?.id}`}>
+                        <Link
+                          to={`/admin/product/edit-product/${item.products?.id}`}
+                        >
                           <Button
                             variant="edit"
                             size="sm"

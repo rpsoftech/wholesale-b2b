@@ -13,7 +13,11 @@ export const createProduct = (data) => {
 };
 
 export const updateProduct = (id, data) => {
-  return axiosPrivate.patch(`/product/update/${id}`, data);
+  return axiosPrivate.patch(`/product/update/${id}`, data, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 };
 
 export const deleteProduct = (id) => {
@@ -127,6 +131,15 @@ export const addProductVariantImage = (id, data) => {
 
 export const removeProductVariantImage = (imageId) => {
   return axiosPrivate.delete(`/product-variant/remove/image/${imageId}`);
+};
+
+export const addScrewToVariant = (data) => {
+  return axiosPrivate.post(`/product-variant/add/crew`, data);
+};
+export const removeScrewFromVariant = (variantId, screwId) => {
+  return axiosPrivate.delete(
+    `/product-variant/remove/crew/${variantId}/${screwId}`
+  );
 };
 
 // Product Size APIs

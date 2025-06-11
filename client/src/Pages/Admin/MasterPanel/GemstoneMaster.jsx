@@ -483,11 +483,12 @@ const GemstoneMaster = () => {
                   "Color",
                   "Shape",
                   "Cut",
-                  "Clarity",
-                  "Gemstone Price",
-                  " Dimensions",
+                  // "Clarity",
+                  "Price",
+                  "Dimensions",
                   "Certification",
                   "Certificate No.",
+                  "Slug",
                   "Actions",
                 ].map((header) => (
                   <TableHead
@@ -510,7 +511,7 @@ const GemstoneMaster = () => {
                 gemstone.map((item) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
-                      {item.gemstoneType.name}
+                      {item.gemstoneType.name} -  {item.clarity}
                     </TableCell>
                     {/* <TableCell className="min-w-[100px]">{item.name}</TableCell> */}
                     <TableCell className="min-w-[80px]">
@@ -523,14 +524,13 @@ const GemstoneMaster = () => {
                       {item.shape}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.cut}</TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {item.clarity}
-                    </TableCell>
+                    
                     <TableCell className="min-w-[100px]">
                       ₹ {item.gemstonePrice}
                     </TableCell>
-                    <TableCell className="min-w-[120px] flex flex-col">
-                      <span>
+                    <TableCell className="min-w-[120px]">
+                     <div className="flex flex-col justify-center text-left">
+                       <span>
                         {" "}
                         <span className="font-medium text-black">Height:</span> {item.height}
                       </span>
@@ -541,12 +541,48 @@ const GemstoneMaster = () => {
                         {" "}
                         <span className="font-medium text-black"> Depth:</span> {item.depth}
                       </span>
+                     </div>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.certification}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.certificateNumber}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      <div className="flex items-center justify-center gap-1">
+                        {item.gemstoneVariantSlug}
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(item.gemstoneVariantSlug);
+                            toast('Copied to clipboard !!');
+                          }}
+                          className="p-1 rounded hover:bg-gray-100 cp"
+                          title="Copy to clipboard"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <rect
+                              x="9"
+                              y="9"
+                              width="13"
+                              height="13"
+                              rx="2"
+                              ry="2"
+                            ></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                          </svg>
+                        </button>
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[150px]">
                       <div className="flex justify-center gap-2">
