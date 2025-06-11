@@ -218,6 +218,7 @@ const AllProducts = () => {
   const refreshProductData = () => {
     fetchProductData(currentPage);
   };
+
   const handleToggleStatus = async (id, statusType, currentValue) => {
     // Optimistically update the UI
     setProduct((prevProducts) =>
@@ -228,9 +229,7 @@ const AllProducts = () => {
 
     try {
       const response = await toggleProductVariantStatus(id, statusType);
-
       if (!response.data.success) {
-        // Revert if API fails
         setProduct((prevProducts) =>
           prevProducts.map((item) =>
             item.id === id ? { ...item, [statusType]: !item[statusType] } : item
@@ -239,14 +238,9 @@ const AllProducts = () => {
         toast.error(response.data.message || `Failed to update ${statusType}`);
       } else {
         toast.success(`Product variant ${statusType} updated successfully`);
-        // Still refresh data after delay to ensure sync with server
-        setTimeout(() => {
-          fetchProductData(currentPage);
-        }, 1000);
       }
     } catch (error) {
       console.error(`Toggle ${statusType} error:`, error);
-      // Revert on error
       setProduct((prevProducts) =>
         prevProducts.map((item) =>
           item.id === id ? { ...item, [statusType]: !item[statusType] } : item
@@ -256,21 +250,6 @@ const AllProducts = () => {
         error.response?.data?.message || `Failed to update ${statusType}`
       );
     }
-  };
-
-  const extractTextFromHTML = (html) => {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.body.textContent || doc.body.innerText || "";
-  };
-
-  const truncatedDescription = (html) => {
-    const plainText = extractTextFromHTML(html);
-    return (
-      plainText
-        .split(" ") // Split the text into words
-        .slice(0, 10) // Slice the first 20 words
-        .join(" ") + (plainText.split(" ").length > 10 ? "..." : "")
-    );
   };
 
   return (
@@ -406,7 +385,7 @@ const AllProducts = () => {
                   "Image",
                   "Product",
                   // "Description",
-                  "Jewellary Type",
+                  "Jewellery Type",
                   "Stock",
                   "Metal Variant",
                   "Gemstone Variant",

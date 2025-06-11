@@ -428,8 +428,8 @@ const Collection = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Name",
                   "Image ",
+                  "Name",
                   "Details",
                   "Gender",
                   "Slug",
@@ -455,8 +455,7 @@ const Collection = () => {
               ) : collection?.length > 0 ? (
                 collection.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[100px]">
+                     <TableCell className="min-w-[100px]">
                       <img
                         src={item.thumbnailImage}
                         alt={item.name}
@@ -464,6 +463,8 @@ const Collection = () => {
                         className="w-11 h-11 mx-auto"
                       />
                     </TableCell>
+                    <TableCell className="min-w-[100px] text-left">{item.name}</TableCell>
+                   
 
                     <TableCell className="min-w-[80px]">
                       {item.description}
@@ -472,7 +473,7 @@ const Collection = () => {
                       {item.gender}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <div className="flex items-center justify-center gap-1">
+                      <div className="flex items-center justify-center gap-1 ">
                         {item.collectionSlug}
                         <button
                           onClick={() => {

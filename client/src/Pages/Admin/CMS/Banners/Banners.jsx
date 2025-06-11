@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../../components/ui/dialog";
-import { FiSearch, FiTrash2, FiX, FiImage, FiEdit } from "react-icons/fi";
+import { FiSearch, FiTrash2, FiX, FiImage, FiEdit, FiPlus } from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import useFiltration from "../../../../Hooks/useFilteration";
 import { Switch } from "../../../../components/ui/switch";
@@ -292,10 +292,10 @@ const Banners = () => {
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="addButton truncate  flex items-center gap-2"
+                  className="addButton truncate bg-Lime  flex items-center gap-2"
                   onClick={openAddDialog}
                 >
-                  Add More
+               <FiPlus/>   Create Banner
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[625px]">
@@ -519,8 +519,8 @@ const Banners = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Desktop Image",
-                  "Mobile Image",
+                  "Desktop",
+                  "Mobile",
                   "Title",
                   "Sub Title",
                   "Button Name",
@@ -549,17 +549,17 @@ const Banners = () => {
                 banner.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
-                      <div className="flex items-center justify-center">
+                      <div className="flex items-center justify-center aspect-video">
                         <img
                           src={item.imageUrl}
                           alt={item.title}
                           loading="lazy"
-                          className="rounded size-14 object-cover"
+                          className="rounded h-14 w-auto object-cover"
                         />
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">
-                      <div className="flex items-center justify-center">
+                      <div className="flex items-center justify-center aspect-square">
                         <img
                           src={item.mobileFiles}
                           alt={item.title}
