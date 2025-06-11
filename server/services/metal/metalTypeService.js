@@ -5,7 +5,7 @@ const metalService = {
   async metalTypeGetService() {
     const metalType = await prisma.metalType.findMany({
       orderBy: {
-        createdAt: "desc",
+        createdAt: "asc",
       },
     });
     if (!metalType) {

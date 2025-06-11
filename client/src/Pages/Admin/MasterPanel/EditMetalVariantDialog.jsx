@@ -1,21 +1,78 @@
 import { useEffect, useState } from "react";
-import { getMetalVariantById, updateMetalVariant, } from "../../../api/Admin/MetalApi";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../../components/ui/dialog";
+import {
+  getMetalVariantById,
+  updateMetalVariant,
+} from "../../../api/Admin/MetalApi";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
 import { Button } from "../../../components/ui/button";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { Label } from "../../../components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 import { Input } from "../../../components/ui/input";
 import { toast } from "sonner";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
-const EditMetalVariantDialog = ({ variantId, metalTypes, fetchData, activeTab }) => {
+const validationSchema = Yup.object().shape({
+  metalTypeId: Yup.string().required("Metal type is required"),
+  purityLabel: Yup.string().required("Purity label is required"),
+  metalPriceInGram: Yup.number()
+    .required("Unit price is required")
+    .positive("Price must be positive"),
+  byBackPrice: Yup.number().positive("Buy back price must be positive"),
+});
+
+const EditMetalVariantDialog = ({
+  variantId,
+  metalTypes,
+  fetchData,
+  activeTab,
+}) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    metalTypeId: "",
-    purityLabel: "",
-    metalPriceInGram: "",
-    byBackPrice: ""
+
+  const formik = useFormik({
+    initialValues: {
+      metalTypeId: "",
+      purityLabel: "",
+      metalPriceInGram: "",
+      byBackPrice: "",
+    },
+    validationSchema,
+    onSubmit: async (values) => {
+      setLoading(true);
+      try {
+        const response = await updateMetalVariant(variantId, values);
+        if (response.data.success) {
+          toast.success("Metal variant updated successfully");
+          fetchData(1, activeTab);
+          setOpen(false);
+        } else {
+          toast.error(
+            response.data.message || "Failed to update metal variant"
+          );
+        }
+      } catch (error) {
+        console.error("Update error:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to update metal variant"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
   });
 
   useEffect(() => {
@@ -26,18 +83,22 @@ const EditMetalVariantDialog = ({ variantId, metalTypes, fetchData, activeTab })
           const response = await getMetalVariantById(variantId);
           if (response.data.success) {
             const variant = response.data.data;
-            setFormData({
+            formik.setValues({
               metalTypeId: variant.metalTypeId,
               purityLabel: variant.purityLabel,
               metalPriceInGram: variant.metalPriceInGram,
-              byBackPrice: variant.byBackPrice || ""
+              byBackPrice: variant.byBackPrice || "",
             });
           } else {
-            toast.error(response.data.message || "Failed to fetch variant data");
+            toast.error(
+              response.data.message || "Failed to fetch variant data"
+            );
           }
         } catch (error) {
           console.error("Fetch error:", error);
-          toast.error(error.response?.data?.message || "Failed to fetch variant data");
+          toast.error(
+            error.response?.data?.message || "Failed to fetch variant data"
+          );
         } finally {
           setLoading(false);
         }
@@ -45,41 +106,6 @@ const EditMetalVariantDialog = ({ variantId, metalTypes, fetchData, activeTab })
       fetchVariantData();
     }
   }, [open, variantId]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSelectChange = (value) => {
-    setFormData(prev => ({
-      ...prev,
-      metalTypeId: value
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const response = await updateMetalVariant(variantId, formData);
-      if (response.data.success) {
-        toast.success("Metal variant updated successfully");
-        fetchData(1, activeTab);
-        setOpen(false);
-      } else {
-        toast.error(response.data.message || "Failed to update metal variant");
-      }
-    } catch (error) {
-      console.error("Update error:", error);
-      toast.error(error.response?.data?.message || "Failed to update metal variant");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -100,80 +126,108 @@ const EditMetalVariantDialog = ({ variantId, metalTypes, fetchData, activeTab })
         {loading ? (
           <DataLoading />
         ) : (
-          <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
+          <form onSubmit={formik.handleSubmit} className="grid gap-4 py-4">
+            <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
               <Label htmlFor="metalTypeId" className="text-left">
                 Metal Type
               </Label>
-              <Select
-                value={formData.metalTypeId}
-                onValueChange={handleSelectChange}
-                required
-              >
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select metal type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {metalTypes.map((metal) => (
-                    <SelectItem key={metal.id} value={metal.id}>
-                      {metal.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="col-span-3">
+                <Select
+                  value={formik.values.metalTypeId}
+                  onValueChange={(value) =>
+                    formik.setFieldValue("metalTypeId", value)
+                  }
+                  onBlur={formik.handleBlur}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select metal type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {metalTypes.map((metal) => (
+                      <SelectItem key={metal.id} value={metal.id}>
+                        {metal.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formik.touched.metalTypeId && formik.errors.metalTypeId ? (
+                  <div className="mt-1 text-red-500 text-sm text-left">
+                    {formik.errors.metalTypeId}
+                  </div>
+                ) : null}
+              </div>
             </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
+
+            <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
               <Label htmlFor="purityLabel" className="text-left">
                 Purity Label
               </Label>
-              <Input
-                id="purityLabel"
-                name="purityLabel"
-                value={formData.purityLabel}
-                onChange={handleChange}
-                placeholder="e.g. 22k, 24k"
-                className="col-span-3"
-                required
-              />
+              <div className="col-span-3">
+                <Input
+                  id="purityLabel"
+                  name="purityLabel"
+                  value={formik.values.purityLabel}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="e.g. 22k, 24k"
+                />
+                {formik.touched.purityLabel && formik.errors.purityLabel ? (
+                  <div className="mt-1 text-red-500 text-xs text-left">
+                    {formik.errors.purityLabel}
+                  </div>
+                ) : null}
+              </div>
             </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
+
+            <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
               <Label htmlFor="metalPriceInGram" className="text-left">
                 Unit Price/gm
               </Label>
-              <Input
-                id="metalPriceInGram"
-                name="metalPriceInGram"
-                type="number"
-                value={formData.metalPriceInGram}
-                onChange={handleChange}
-                placeholder="Enter price in ₹"
-                className="col-span-3"
-                required
-              />
+              <div className="col-span-3">
+                <Input
+                  id="metalPriceInGram"
+                  name="metalPriceInGram"
+                  type="number"
+                  value={formik.values.metalPriceInGram}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="Enter price in ₹"
+                />
+                {formik.touched.metalPriceInGram &&
+                formik.errors.metalPriceInGram ? (
+                  <div className="mt-1 text-red-500 text-xs text-left">
+                    {formik.errors.metalPriceInGram}
+                  </div>
+                ) : null}
+              </div>
             </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
+
+            <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
               <Label htmlFor="byBackPrice" className="text-left">
                 Buy Back Price/gm
               </Label>
-              <Input
-                id="byBackPrice"
-                name="byBackPrice"
-                type="number"
-                value={formData.byBackPrice}
-                onChange={handleChange}
-                placeholder="Enter buy back price in ₹"
-                className="col-span-3"
-                required
-              />
+              <div className="col-span-3">
+                <Input
+                  id="byBackPrice"
+                  name="byBackPrice"
+                  type="number"
+                  value={formik.values.byBackPrice}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="Enter buy back price in ₹"
+                />
+                {formik.touched.byBackPrice && formik.errors.byBackPrice ? (
+                  <div className="mt-1 text-red-500 text-xs text-left">
+                    {formik.errors.byBackPrice}
+                  </div>
+                ) : null}
+              </div>
             </div>
-            
+
             <div className="flex justify-end gap-2 mt-4">
-              <Button 
-                type="button" 
-                variant="outline" 
+              <Button
+                type="button"
+                variant="outline"
                 onClick={() => setOpen(false)}
                 disabled={loading}
               >

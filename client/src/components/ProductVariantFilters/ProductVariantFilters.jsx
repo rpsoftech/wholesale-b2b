@@ -56,7 +56,6 @@ const ProductVariantFilters = ({
   const [priceSliderValues, setPriceSliderValues] = React.useState([0, 100000]);
   const [loading, setLoading] = React.useState(false);
 
-  // State for all filter options
   const [filterOptions, setFilterOptions] = React.useState({
     metalVariant: [],
     gemstoneVariant: [],
@@ -71,7 +70,6 @@ const ProductVariantFilters = ({
     globalMakingChargesOptions: [],
     karigarOptions: [],
   });
-// console.log("filterOptions", filterOptions);
 
   React.useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -100,7 +98,6 @@ const ProductVariantFilters = ({
           getCollection(),
           getKarigarDetails(),
         ]);
-        
 
         setFilterOptions({
           metalVariant: metalVariantRes.data?.data?.metalVariant || [],
@@ -129,7 +126,6 @@ const ProductVariantFilters = ({
 
   React.useEffect(() => {
     setLocalFilters(filters);
-    // Initialize slider values from filters if they exist
     if (filters.minWeight || filters.maxWeight) {
       setWeightSliderValues([
         Number(filters.minWeight) || 0,
