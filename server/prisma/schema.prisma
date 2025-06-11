@@ -53,7 +53,6 @@ model Retailer {
   updatedAt DateTime @updatedAt
   // Cart      Cart[]
   // Order     Order[]
-  Order     Order[]
 }
 
 //model for customer
@@ -687,15 +686,10 @@ model Wishlist {
 }
 
 model Order {
-  id          String    @id @default(uuid())
-  orderNumber String    @unique
-  userId      String?
-  userType    Role
-  customerId  String?
-  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  retailerId  String?
-  retailer    Retailer? @relation(fields: [retailerId], references: [id], onDelete: Cascade)
-
+  id              String            @id @default(uuid())
+  orderNumber     String            @unique
+  customerId      String?
+  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: Cascade)
   addressId       String?
   address         Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
   status          OrderStatusEnum   @default(PENDING)
@@ -720,7 +714,7 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  @@index([userId, status, paymentMethod, paymentStatus])
+  @@index([status, paymentMethod, paymentStatus])
 }
 
 model OrderItem {
@@ -730,11 +724,11 @@ model OrderItem {
 
   productVariantId String
   productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-
-  quantity        Int   @default(1)
-  priceAtPurchase Float
-  gst             Int   @default(0)
-  total           Float
+  quantity         Int            @default(1)
+  priceAtPurchase  Float
+  discountValue    Int            @default(0)
+  gst              Int            @default(0)
+  total            Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
