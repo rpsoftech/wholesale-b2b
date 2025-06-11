@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { FiTrash2 } from "react-icons/fi";
 
 import {
   createMakingChargeWeightRange,
@@ -46,6 +46,8 @@ import { Input } from "../../../components/ui/input";
 import EditMakingChargeDialog from "./EditMakingChargeDialog";
 import MakingChargeCategory from "./MakingChargeCategory";
 import ProductFilters from "../../../components/ProductFilters/ProductFilters";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 const MakingCharge = () => {
   const {
@@ -61,9 +63,6 @@ const MakingCharge = () => {
   const [charge, setCharge] = useState([]);
   const [activeTab, setActiveTab] = useState(0);
   const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
-  const totalCount = pagination.totalCount;
-  const page = pagination.page;
 
   const fetchData = async (page = 1) => {
     setLoading(true);
@@ -171,68 +170,64 @@ const MakingCharge = () => {
     fetchData(page);
   };
 
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    makingChargeCategorySetId: "",
-    chargeCategory: "COMBINED",
-    chargeType: "FIXED",
-    metalVariantId: "",
-    gemstoneVariantId: "",
-    minWeight: "",
-    maxWeight: "",
-    chargeValue: "",
-    discountType: "PERCENTAGE",
-    discountValue: "",
+  const makingChargeSchema = Yup.object().shape({
+    makingChargeCategorySetId: Yup.string().required("Category is required"),
+    chargeCategory: Yup.string().required("Charge Category is required"),
+    chargeType: Yup.string().required("Charge Type is required"),
+    metalVariantId: Yup.string().required("Metal Variant is required"),
+    gemstoneVariantId: Yup.string().required("Gemstone Variant is required"),
+    minWeight: Yup.number()
+      .typeError("Min Weight must be a number")
+      .required("Min Weight is required")
+      .min(0, "Must be greater than or equal to 0"),
+    maxWeight: Yup.number()
+      .typeError("Max Weight must be a number")
+      .required("Max Weight is required")
+      .moreThan(Yup.ref("minWeight"), "Must be greater than Min Weight"),
+    chargeValue: Yup.number()
+      .typeError("Charge Value must be a number")
+      .required("Charge Value is required")
+      .min(0, "Must be at least 0"),
+    discountType: Yup.string().required("Discount Type is required"),
+    discountValue: Yup.number()
+      .typeError("Discount Value must be a number")
+      .required("Discount Value is required")
+      .min(0, "Must be at least 0"),
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const [open, setOpen] = useState(false);
 
-  const handleSelectChange = (name, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await createMakingChargeWeightRange(formData);
-      if (response.status === 201) {
-        toast.success("Making charge weight range created successfully");
-        setOpen(false);
-        fetchData(currentPage);
-        setFormData({
-          makingChargeCategorySetId: "",
-          chargeCategory: "COMBINED",
-          chargeType: "FIXED",
-          metalVariantId: "",
-          gemstoneVariantId: "",
-          minWeight: "",
-          maxWeight: "",
-          chargeValue: "",
-          discountType: "PERCENTAGE",
-          discountValue: "",
-        });
-      } else {
-        toast.error(
-          response.data.message || "Failed to create making charge weight range"
-        );
+  const formik = useFormik({
+    initialValues: {
+      makingChargeCategorySetId: "",
+      chargeCategory: "COMBINED",
+      chargeType: "FIXED",
+      metalVariantId: "",
+      gemstoneVariantId: "",
+      minWeight: "",
+      maxWeight: "",
+      chargeValue: "",
+      discountType: "PERCENTAGE",
+      discountValue: "",
+    },
+    validationSchema: makingChargeSchema,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        const response = await createMakingChargeWeightRange(values);
+        if (response.status === 201) {
+          toast.success("Making charge weight range created successfully");
+          setOpen(false);
+          fetchData(currentPage);
+          resetForm();
+        } else {
+          toast.error(response.data.message || "Failed to create weight range");
+        }
+      } catch (error) {
+        console.error("Create error:", error);
+        toast.error(error.response?.data?.message || "Creation failed");
       }
-    } catch (error) {
-      console.error("Create error:", error);
-      toast.error(
-        error.response?.data?.message ||
-          "Failed to create making charge weight range"
-      );
-    }
-  };
+    },
+  });
 
   const [togglingIds, setTogglingIds] = useState({});
 
@@ -249,7 +244,7 @@ const MakingCharge = () => {
       );
     } catch (error) {
       console.log("Toggle failed:", error);
-      toast.error("Failed to update status");     
+      toast.error("Failed to update status");
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
@@ -297,11 +292,9 @@ const MakingCharge = () => {
           <div className="flex flex-row items-center gap-4 w-full md:w-auto">
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <button className="addButton truncate ">
-                  Add More
-                </button>
+                <button className="addButton truncate ">Add More</button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
+              <DialogContent className="sm:max-w-[600px] max-h-[500px] overflow-x-auto">
                 <DialogHeader>
                   <DialogTitle>
                     Create New Making Charge Weight Range
@@ -311,18 +304,24 @@ const MakingCharge = () => {
                     range.
                   </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+                <form
+                  onSubmit={formik.handleSubmit}
+                  autoComplete="off"
+                  className="grid gap-4 py-4"
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="makingChargeCategorySetId">
                         Making Charge Category
                       </Label>
                       <Select
-                        value={formData.makingChargeCategorySetId}
+                        value={formik.values.makingChargeCategorySetId}
                         onValueChange={(value) =>
-                          handleSelectChange("makingChargeCategorySetId", value)
+                          formik.setFieldValue(
+                            "makingChargeCategorySetId",
+                            value
+                          )
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select category" />
@@ -335,16 +334,21 @@ const MakingCharge = () => {
                           ))}
                         </SelectContent>
                       </Select>
+                      {formik.touched.makingChargeCategorySetId &&
+                        formik.errors.makingChargeCategorySetId && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.makingChargeCategorySetId}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="chargeCategory">Charge Category</Label>
                       <Select
-                        value={formData.chargeCategory}
+                        value={formik.values.chargeCategory}
                         onValueChange={(value) =>
-                          handleSelectChange("chargeCategory", value)
+                          formik.setFieldValue("chargeCategory", value)
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select charge category" />
@@ -355,16 +359,21 @@ const MakingCharge = () => {
                           <SelectItem value="GEMSTONE">Gemstone</SelectItem>
                         </SelectContent>
                       </Select>
+                      {formik.touched.chargeCategory &&
+                        formik.errors.chargeCategory && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.chargeCategory}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="metalVariantId">Metal Variant</Label>
                       <Select
-                        value={formData.metalVariantId}
+                        value={formik.values.metalVariantId}
                         onValueChange={(value) =>
-                          handleSelectChange("metalVariantId", value)
+                          formik.setFieldValue("metalVariantId", value)
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select metal variant" />
@@ -377,6 +386,12 @@ const MakingCharge = () => {
                           ))}
                         </SelectContent>
                       </Select>
+                      {formik.touched.metalVariantId &&
+                        formik.errors.metalVariantId && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.metalVariantId}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
@@ -384,11 +399,10 @@ const MakingCharge = () => {
                         Gemstone Variant
                       </Label>
                       <Select
-                        value={formData.gemstoneVariantId}
+                        value={formik.values.gemstoneVariantId}
                         onValueChange={(value) =>
-                          handleSelectChange("gemstoneVariantId", value)
+                          formik.setFieldValue("gemstoneVariantId", value)
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select gemstone variant" />
@@ -401,6 +415,12 @@ const MakingCharge = () => {
                           ))}
                         </SelectContent>
                       </Select>
+                      {formik.touched.gemstoneVariantId &&
+                        formik.errors.gemstoneVariantId && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.gemstoneVariantId}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
@@ -409,13 +429,18 @@ const MakingCharge = () => {
                         id="minWeight"
                         name="minWeight"
                         type="number"
-                        value={formData.minWeight}
-                        onChange={handleChange}
+                        value={formik.values.minWeight}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                         placeholder="Enter minimum weight"
-                        required
                         min="0"
                         step="0.01"
                       />
+                      {formik.touched.minWeight && formik.errors.minWeight && (
+                        <p className="text-red-500 text-xs -mt-1">
+                          {formik.errors.minWeight}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
@@ -424,23 +449,27 @@ const MakingCharge = () => {
                         id="maxWeight"
                         name="maxWeight"
                         type="number"
-                        value={formData.maxWeight}
-                        onChange={handleChange}
+                        value={formik.values.maxWeight}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                         placeholder="Enter maximum weight"
-                        required
                         min="0"
                         step="0.01"
                       />
+                      {formik.touched.maxWeight && formik.errors.maxWeight && (
+                        <p className="text-red-500 text-xs -mt-1">
+                          {formik.errors.maxWeight}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="chargeType">Charge Type</Label>
                       <Select
-                        value={formData.chargeType}
+                        value={formik.values.chargeType}
                         onValueChange={(value) =>
-                          handleSelectChange("chargeType", value)
+                          formik.setFieldValue("chargeType", value)
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select charge type" />
@@ -453,6 +482,12 @@ const MakingCharge = () => {
                           </SelectItem>
                         </SelectContent>
                       </Select>
+                      {formik.touched.chargeType &&
+                        formik.errors.chargeType && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.chargeType}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
@@ -461,23 +496,28 @@ const MakingCharge = () => {
                         id="chargeValue"
                         name="chargeValue"
                         type="number"
-                        value={formData.chargeValue}
-                        onChange={handleChange}
+                        value={formik.values.chargeValue}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                         placeholder="Enter charge value"
-                        required
                         min="0"
                         step="0.01"
                       />
+                      {formik.touched.chargeValue &&
+                        formik.errors.chargeValue && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.chargeValue}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="discountType">Discount Type</Label>
                       <Select
-                        value={formData.discountType}
+                        value={formik.values.discountType}
                         onValueChange={(value) =>
-                          handleSelectChange("discountType", value)
+                          formik.setFieldValue("discountType", value)
                         }
-                        required
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select discount type" />
@@ -487,6 +527,12 @@ const MakingCharge = () => {
                           <SelectItem value="FIXED">Fixed</SelectItem>
                         </SelectContent>
                       </Select>
+                      {formik.touched.discountType &&
+                        formik.errors.discountType && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.discountType}
+                          </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">
@@ -495,13 +541,19 @@ const MakingCharge = () => {
                         id="discountValue"
                         name="discountValue"
                         type="number"
-                        value={formData.discountValue}
-                        onChange={handleChange}
+                        value={formik.values.discountValue}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                         placeholder="Enter discount value"
-                        required
                         min="0"
                         step="0.01"
                       />
+                      {formik.touched.discountValue &&
+                        formik.errors.discountValue && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.discountValue}
+                          </p>
+                        )}
                     </div>
                   </div>
 
@@ -511,7 +563,6 @@ const MakingCharge = () => {
                 </form>
               </DialogContent>
             </Dialog>
-            
 
             <ProductFilters
               filters={filters}
@@ -613,38 +664,40 @@ const MakingCharge = () => {
                       </TableCell>
                       <TableCell className="min-w-[120px]">
                         <div className="flex items-center justify-center gap-1">
-                        {item.globalMakingChargeSlug}
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(item.globalMakingChargeSlug);
-                            toast('Copied to clipboard !!');
-                          }}
-                          className="p-1 rounded hover:bg-gray-100 cp"
-                          title="Copy to clipboard"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                          {item.globalMakingChargeSlug}
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(
+                                item.globalMakingChargeSlug
+                              );
+                              toast("Copied to clipboard !!");
+                            }}
+                            className="p-1 rounded hover:bg-gray-100 cp"
+                            title="Copy to clipboard"
                           >
-                            <rect
-                              x="9"
-                              y="9"
-                              width="13"
-                              height="13"
-                              rx="2"
-                              ry="2"
-                            ></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                          </svg>
-                        </button>
-                      </div>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <rect
+                                x="9"
+                                y="9"
+                                width="13"
+                                height="13"
+                                rx="2"
+                                ry="2"
+                              ></rect>
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                          </button>
+                        </div>
                       </TableCell>
                       <TableCell className="min-w-[80px]">
                         <Switch

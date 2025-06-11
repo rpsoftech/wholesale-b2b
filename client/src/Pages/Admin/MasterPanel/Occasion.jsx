@@ -259,7 +259,7 @@ const Occasion = () => {
                         placeholder="Enter occasion name (e.g., New Year)"
                       />
                       {errors.name && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-xs -mt-1 text-red-500">
                           {errors.name.message}
                         </p>
                       )}
@@ -286,7 +286,7 @@ const Occasion = () => {
                         rows={3}
                       />
                       {errors.description && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-xs -mt-1 text-red-500">
                           {errors.description.message}
                         </p>
                       )}

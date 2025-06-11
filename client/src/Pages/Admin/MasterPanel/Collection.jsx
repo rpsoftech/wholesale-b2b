@@ -8,15 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
+
 import { Switch } from "../../../components/ui/switch";
 import {
   createCollection,
@@ -52,6 +44,8 @@ import {
 import { Textarea } from "../../../components/ui/textarea";
 import { Input } from "../../../components/ui/input";
 import { UploadIcon } from "lucide-react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 const Collection = () => {
   const {
@@ -65,17 +59,11 @@ const Collection = () => {
   const [collection, setCollection] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({});
-  // State for product details dialog
-  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [detailsLoading, setDetailsLoading] = useState(false);
+
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
   const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
-  const totalCount = pagination.totalCount;
-  const page = pagination.page;
 
   const fetchData = async (page = 1) => {
     setLoading(true);
@@ -106,42 +94,24 @@ const Collection = () => {
     fetchProductData(page);
   };
 
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    gender: "UNISEX",
-    description: "",
-    thumbnailImage: "",
+  const collectionSchema = Yup.object().shape({
+    name: Yup.string().required("Collection name is required"),
+    gender: Yup.string().required("Gender is required"),
+    description: Yup.string(),
+    thumbnailImage: Yup.mixed().test(
+      "fileRequired",
+      "Thumbnail is required",
+      function (value) {
+        return this.parent.editMode || value instanceof File;
+      }
+    ),
   });
+
+  const [open, setOpen] = useState(false);
+
   const [preview, setPreview] = useState({
     thumbnailImage: null,
   });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleImageChange = (e) => {
-    const { name, files } = e.target;
-    if (files && files[0]) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview((prev) => ({
-          ...prev,
-          [name]: reader.result,
-        }));
-      };
-      reader.readAsDataURL(files[0]);
-      setFormData((prev) => ({
-        ...prev,
-        [name]: files[0],
-      }));
-    }
-  };
 
   const handleEdit = async (id) => {
     setEditMode(true);
@@ -152,16 +122,17 @@ const Collection = () => {
       const { data } = await getCollectionById(id);
       const collection = data.data;
 
-      setFormData({
+      formik.setValues({
         name: collection.name || "",
         gender: collection.gender || "UNISEX",
         description: collection.description || "",
-        thumbnailImage: "", // we'll handle preview only
+        thumbnailImage: null,
+        editMode: true,
       });
-
-      setPreview({
-        thumbnailImage: collection.thumbnailImage || null,
-      });
+      setPreview({ thumbnailImage: collection.thumbnailImage || null });
+      setEditMode(true);
+      setEditingId(id);
+      setOpen(true);
     } catch (error) {
       console.error("Error fetching collection by ID:", error);
       toast.error("Failed to fetch collection");
@@ -170,39 +141,52 @@ const Collection = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("name", formData.name);
-      formDataToSend.append("gender", formData.gender);
-      formDataToSend.append("description", formData.description);
+  const formik = useFormik({
+    initialValues: {
+      name: "",
+      gender: "UNISEX",
+      description: "",
+      thumbnailImage: null,
+      editMode: false,
+    },
+    validationSchema: collectionSchema,
+    enableReinitialize: true,
+    onSubmit: async (values, { resetForm }) => {
+      setLoading(true);
+      try {
+        const formDataToSend = new FormData();
+        formDataToSend.append("name", values.name);
+        formDataToSend.append("gender", values.gender);
+        formDataToSend.append("description", values.description || "");
+        if (values.thumbnailImage instanceof File) {
+          formDataToSend.append("thumbnailImage", values.thumbnailImage);
+        }
 
-      if (formData.thumbnailImage) {
-        formDataToSend.append("thumbnailImage", formData.thumbnailImage);
+        if (values.editMode) {
+          await updateCollection(editingId, formDataToSend);
+          toast.success("Collection updated successfully");
+        } else {
+          await createCollection(formDataToSend);
+          toast.success("Collection created successfully");
+        }
+
+        setOpen(false);
+        fetchData();
+        resetForm();
+        setPreview({ thumbnailImage: null });
+        setEditMode(false);
+      } catch (err) {
+        console.error(err);
+        toast.error(
+          values.editMode
+            ? "Failed to update collection"
+            : "Failed to create collection"
+        );
+      } finally {
+        setLoading(false);
       }
-
-      if (editMode) {
-        await updateCollection(editingId, formDataToSend);
-        toast.success("Collection updated successfully");
-      } else {
-        await createCollection(formDataToSend);
-        toast.success("Collection created successfully");
-      }
-
-      setOpen(false);
-      fetchData();
-      resetForm();
-    } catch (err) {
-      console.error(err);
-      toast.error(
-        editMode ? "Failed to update collection" : "Failed to create collection"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
 
   const resetForm = () => {
     setFormData({
@@ -290,27 +274,35 @@ const Collection = () => {
                   </DialogTitle>
                 </DialogHeader>
 
-                <div className="grid grid-cols-1 gap-6 py-4">
+                <form
+                  onSubmit={formik.handleSubmit}
+                  className="grid grid-cols-1 gap-6 py-4"
+                >
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">Collection Name *</Label>
+                        <Label htmlFor="name">Collection Name</Label>
                         <Input
                           id="name"
                           name="name"
-                          value={formData.name}
-                          onChange={handleChange}
+                          value={formik.values.name}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. Summer Collection"
                         />
+                        {formik.touched.name && formik.errors.name && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.name}
+                          </p>
+                        )}
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Gender *</Label>
+                        <Label>Gender</Label>
                         <Select
-                          name="gender"
-                          value={formData.gender}
-                          onValueChange={(value) =>
-                            setFormData({ ...formData, gender: value })
+                          value={formik.values.gender}
+                          onValueChange={(val) =>
+                            formik.setFieldValue("gender", val)
                           }
                         >
                           <SelectTrigger className="w-full focus:ring-primary">
@@ -322,6 +314,11 @@ const Collection = () => {
                             <SelectItem value="WOMEN">Women</SelectItem>
                           </SelectContent>
                         </Select>
+                        {formik.touched.gender && formik.errors.gender && (
+                          <p className="text-red-500 text-xs -mt-1">
+                            {formik.errors.gender}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -330,24 +327,39 @@ const Collection = () => {
                       <Textarea
                         id="description"
                         name="description"
-                        value={formData.description}
-                        onChange={handleChange}
+                        value={formik.values.description}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                         placeholder="Describe the collection..."
                         rows={3}
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="thumbnailImage">Thumbnail Image *</Label>
+                      <Label htmlFor="thumbnailImage">Thumbnail Image</Label>
                       <div className="flex flex-col gap-3">
                         <Input
                           id="thumbnailImage"
                           name="thumbnailImage"
                           type="file"
                           accept="image/*"
-                          onChange={handleImageChange}
+                          onChange={(e) => {
+                            const file = e.currentTarget.files[0];
+                            formik.setFieldValue("thumbnailImage", file);
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setPreview({ thumbnailImage: reader.result });
+                            };
+                            if (file) reader.readAsDataURL(file);
+                          }}
                           className="focus-visible:ring-primary"
                         />
+                        {formik.touched.thumbnailImage &&
+                          formik.errors.thumbnailImage && (
+                            <p className="text-red-500 text-xs -mt-1">
+                              {formik.errors.thumbnailImage}
+                            </p>
+                          )}
                         <div className="relative w-24 h-24 border-2 border-dashed rounded-lg overflow-hidden">
                           {preview.thumbnailImage ? (
                             <img
@@ -367,32 +379,25 @@ const Collection = () => {
                       </div>
                     </div>
                   </div>
-                </div>
-
-                <div className="flex justify-end gap-3 pt-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setOpen(false)}
-                    className="hover:bg-gray-100"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={loading}
-                    className="bg-primary hover:bg-primary-dark"
-                  >
-                    {loading ? (
-                      <span className="flex items-center gap-2">
-                        {editMode ? "Updating..." : "Creating..."}
-                      </span>
-                    ) : editMode ? (
-                      "Update Collection"
-                    ) : (
-                      "Create Collection"
-                    )}
-                  </Button>
-                </div>
+                  <div className="flex justify-end gap-3 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setOpen(false)}
+                      className="hover:bg-gray-100"
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={loading}>
+                      {loading
+                        ? formik.values.editMode
+                          ? "Updating..."
+                          : "Creating..."
+                        : formik.values.editMode
+                        ? "Update Collection"
+                        : "Create Collection"}
+                    </Button>
+                  </div>
+                </form>
               </DialogContent>
             </Dialog>
             <div className="relative flex items-center w-full max-w-[250px] ">
@@ -455,7 +460,7 @@ const Collection = () => {
               ) : collection?.length > 0 ? (
                 collection.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                     <TableCell className="min-w-[100px]">
+                    <TableCell className="min-w-[100px]">
                       <img
                         src={item.thumbnailImage}
                         alt={item.name}
@@ -463,8 +468,9 @@ const Collection = () => {
                         className="w-11 h-11 mx-auto"
                       />
                     </TableCell>
-                    <TableCell className="min-w-[100px] text-left">{item.name}</TableCell>
-                   
+                    <TableCell className="min-w-[100px] text-left">
+                      {item.name}
+                    </TableCell>
 
                     <TableCell className="min-w-[80px]">
                       {item.description}
@@ -478,7 +484,7 @@ const Collection = () => {
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(item.collectionSlug);
-                            toast('Copied to clipboard !!');
+                            toast("Copied to clipboard !!");
                           }}
                           className="p-1 rounded hover:bg-gray-100 cp"
                           title="Copy to clipboard"

@@ -20,7 +20,6 @@ import {
   DialogTrigger,
 } from "../../../components/ui/dialog";
 import { FiSearch, FiTrash2, FiX, FiEdit } from "react-icons/fi";
-import { useForm } from "react-hook-form";
 import useFiltration from "../../../Hooks/useFilteration";
 import { Input } from "../../../components/ui/input";
 import {
@@ -38,16 +37,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-
-
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 const ProductVariantSize = () => {
-  const {
-    clearFilters,
-    filters,
-    handleFilterChangeHook,
-    debouncedSearch,
-  } = useFiltration();
+  const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
+    useFiltration();
 
   const [productSize, setProductSize] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -57,15 +52,6 @@ const ProductVariantSize = () => {
   const [currentEditId, setCurrentEditId] = useState(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    watch,
-    formState: { errors },
-  } = useForm();
 
   const fetchData = async () => {
     setLoading(true);
@@ -116,14 +102,21 @@ const ProductVariantSize = () => {
     }
   };
 
+  const sizeValidationSchema = Yup.object().shape({
+    label: Yup.string().required("Label is required"),
+    unit: Yup.string().required("Unit is required"),
+  });
+
   const handleEdit = async (id) => {
     try {
       setLoading(true);
       const response = await getProductSizeById(id);
       const productData = response.data.data;
 
-      setValue("label", productData.label);
-      setValue("unit", productData.unit);
+      formik.setValues({
+        label: productData.label,
+        unit: productData.unit,
+      });
 
       setCurrentEditId(id);
       setIsEditMode(true);
@@ -136,50 +129,59 @@ const ProductVariantSize = () => {
     }
   };
 
-  const onSubmit = async (data) => {
-    setIsSubmitting(true);
-    try {
-      const sizeData = {
-        label: data.label,
-        unit: data.unit
-      };
-
-      let response;
-      if (isEditMode) {
-        response = await updateProductSize(currentEditId, sizeData);
-      } else {
-        response = await createProductSize(sizeData);
-      }
-
-      if (response.status === 200 || response.status === 201) {
-        toast.success(
-          `Product size ${isEditMode ? "updated" : "created"} successfully`
-        );
-        resetForm();
-        fetchData();
-      } else {
-        toast.error(
-          response.data.message ||
-            `Failed to ${isEditMode ? "update" : "create"} product size`
-        );
-      }
-    } catch (error) {
-      console.log("Submit error:", error);
-      toast.error(
-        error.response?.data?.message ||
-          `Failed to ${isEditMode ? "update" : "create"} product size`
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const resetForm = () => {
-    reset();
     setIsDialogOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
   };
+
+  const resetDialogForm = () => {
+    formik.resetForm();
+    setIsDialogOpen(false);
+    setIsEditMode(false);
+    setCurrentEditId(null);
+  };
+
+  const formik = useFormik({
+    initialValues: {
+      label: "",
+      unit: "",
+    },
+    validationSchema: sizeValidationSchema,
+    onSubmit: async (values, { resetForm }) => {
+      setIsSubmitting(true);
+      try {
+        let response;
+        if (isEditMode) {
+          response = await updateProductSize(currentEditId, values);
+        } else {
+          response = await createProductSize(values);
+        }
+
+        if (response.status === 200 || response.status === 201) {
+          toast.success(
+            `Product size ${isEditMode ? "updated" : "created"} successfully`
+          );
+          resetForm();
+          resetDialogForm();
+          fetchData();
+        } else {
+          toast.error(
+            response.data.message ||
+              `Failed to ${isEditMode ? "update" : "create"} product size`
+          );
+        }
+      } catch (error) {
+        console.log("Submit error:", error);
+        toast.error(
+          error.response?.data?.message ||
+            `Failed to ${isEditMode ? "update" : "create"} product size`
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+  });
 
   const openAddDialog = () => {
     resetForm();
@@ -217,10 +219,7 @@ const ProductVariantSize = () => {
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button
-                  className="addButton truncate "
-                  onClick={openAddDialog}
-                >
+                <Button className="addButton truncate " onClick={openAddDialog}>
                   Add More
                 </Button>
               </DialogTrigger>
@@ -235,43 +234,50 @@ const ProductVariantSize = () => {
                       : "Fill in the details to create a new product size."}
                   </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
+                <form onSubmit={formik.handleSubmit} autoComplete="off">
                   <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
                       <Label htmlFor="label">Label</Label>
                       <Input
                         id="label"
-                        {...register("label", { required: "Label is required" })}
+                        name="label"
                         placeholder="Enter size label (e.g., 9)"
+                        value={formik.values.label}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
                       />
-                      {errors.label && (
-                        <p className="text-sm text-red-500">
-                          {errors.label.message}
+                      {formik.touched.label && formik.errors.label && (
+                        <p className="text-xs text-red-500 -mt-1">
+                          {formik.errors.label}
                         </p>
                       )}
                     </div>
+
                     <div className="grid gap-2">
                       <Label htmlFor="unit">Unit</Label>
                       <Select
-                        onValueChange={(value) => setValue("unit", value)}
-                        value={watch("unit")}
+                        value={formik.values.unit}
+                        onValueChange={(value) =>
+                          formik.setFieldValue("unit", value)
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select unit" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="MM">MM</SelectItem>
-                            <SelectItem value="CM">CM</SelectItem>
-                            <SelectItem value="INCH">INCH</SelectItem>
+                          <SelectItem value="MM">MM</SelectItem>
+                          <SelectItem value="CM">CM</SelectItem>
+                          <SelectItem value="INCH">INCH</SelectItem>
                         </SelectContent>
                       </Select>
-                      {errors.unit && (
-                        <p className="text-sm text-red-500">
-                          {errors.unit.message}
+                      {formik.touched.unit && formik.errors.unit && (
+                        <p className="text-xs text-red-500 -mt-1">
+                          {formik.errors.unit}
                         </p>
                       )}
                     </div>
                   </div>
+
                   <DialogFooter>
                     <Button type="submit" disabled={isSubmitting}>
                       {isSubmitting
@@ -316,47 +322,43 @@ const ProductVariantSize = () => {
             ) : productSize?.length > 0 ? (
               productSize.map((item, index) => (
                 <TableRow key={item.id} className="text-center">
-                  <TableCell className="min-w-[50px]">
-                    {index + 1}.
-                  </TableCell>
+                  <TableCell className="min-w-[50px]">{index + 1}.</TableCell>
                   <TableCell className="min-w-[100px]">{item.label}</TableCell>
+                  <TableCell className="min-w-[80px]">{item.unit}</TableCell>
                   <TableCell className="min-w-[80px]">
-                    {item.unit}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                     <div className="flex items-center justify-center gap-1">
-                        {item.productSizeSlug}
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(item.productSizeSlug);
-                            toast('Copied to clipboard !!');
-                          }}
-                          className="p-1 rounded hover:bg-gray-100 cp"
-                          title="Copy to clipboard"
+                    <div className="flex items-center justify-center gap-1">
+                      {item.productSizeSlug}
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(item.productSizeSlug);
+                          toast("Copied to clipboard !!");
+                        }}
+                        className="p-1 rounded hover:bg-gray-100 cp"
+                        title="Copy to clipboard"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <rect
-                              x="9"
-                              y="9"
-                              width="13"
-                              height="13"
-                              rx="2"
-                              ry="2"
-                            ></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                          </svg>
-                        </button>
-                      </div>
+                          <rect
+                            x="9"
+                            y="9"
+                            width="13"
+                            height="13"
+                            rx="2"
+                            ry="2"
+                          ></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      </button>
+                    </div>
                   </TableCell>
                   <TableCell className="min-w-[100px]">
                     {new Date(item.createdAt)
@@ -402,15 +404,13 @@ const ProductVariantSize = () => {
         </Table>
       </div>
 
-      <Dialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-      >
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this product size? This action cannot be undone.
+              Are you sure you want to delete this product size? This action
+              cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -420,10 +420,7 @@ const ProductVariantSize = () => {
             >
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-            >
+            <Button variant="destructive" onClick={confirmDelete}>
               Delete
             </Button>
           </DialogFooter>

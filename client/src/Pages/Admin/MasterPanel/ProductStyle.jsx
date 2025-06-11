@@ -280,7 +280,7 @@ const ProductStyle = () => {
                         placeholder="Enter product style name"
                       />
                       {errors.name && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-xs text-red-500 -mt-1">
                           {errors.name.message}
                         </p>
                       )}
@@ -295,7 +295,7 @@ const ProductStyle = () => {
                         placeholder="Enter description"
                       />
                       {errors.description && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-xs text-red-500 -mt-1">
                           {errors.description.message}
                         </p>
                       )}

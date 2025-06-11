@@ -240,7 +240,7 @@ const JewelleryType = () => {
                       })}
                     />
                     {errors.name && (
-                      <p className="text-sm text-red-500 mt-1">
+                      <p className="text-xs text-red-500 mt-1">
                         {errors.name.message}
                       </p>
                     )}
