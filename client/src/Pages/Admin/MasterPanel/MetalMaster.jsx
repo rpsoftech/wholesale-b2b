@@ -1,6 +1,8 @@
-import { FiSearch, FiX } from "react-icons/fi";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import {
   createMetalVariant,
+  deleteMetalType,
+  deleteMetalVariant,
   getMetalType,
   getMetalVariant,
 } from "../../../api/Admin/MetalApi";
@@ -21,6 +23,8 @@ import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -35,6 +39,17 @@ import {
 } from "../../../components/ui/select";
 import { Input } from "../../../components/ui/input";
 import EditMetalVariantDialog from "./EditMetalVariantDialog";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+
+const validationSchema = Yup.object().shape({
+  metalTypeId: Yup.string().required("Metal type is required"),
+  purityLabel: Yup.string().required("Purity label is required"),
+  metalPriceInGram: Yup.number()
+    .required("Unit price is required")
+    .positive("Price must be positive"),
+  byBackPrice: Yup.number().positive("Buy back price must be positive"),
+});
 
 const MetalMaster = () => {
   const [activeTab, setActiveTab] = useState(null);
@@ -63,7 +78,7 @@ const MetalMaster = () => {
       setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch products");
+      toast.error("Failed to fetch metal variants");
     } finally {
       setLoading(false);
     }
@@ -74,7 +89,6 @@ const MetalMaster = () => {
       const response = await getMetalType();
       if (response.data.success) {
         setMetalTypes(response.data.data);
-        // Set the first metal type as active tab by default
         if (response.data.data.length > 0 && !activeTab) {
           setActiveTab(response.data.data[0].id);
         }
@@ -99,15 +113,6 @@ const MetalMaster = () => {
     }
   }, [debouncedSearch, activeTab]);
 
-  useEffect(() => {
-    if (activeTab) {
-      setFormData((prev) => ({
-        ...prev,
-        metalTypeId: activeTab,
-      }));
-    }
-  }, [activeTab]);
-
   const handlePageChange = (page) => {
     handlePaginationChange(page);
     fetchData(page, activeTab);
@@ -118,53 +123,70 @@ const MetalMaster = () => {
   );
 
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    metalTypeId: activeTab || "",
-    purityLabel: "",
-    metalPriceInGram: "",
-    byBackPrice: "",
+
+  const formik = useFormik({
+    initialValues: {
+      metalTypeId: activeTab || "",
+      purityLabel: "",
+      metalPriceInGram: "",
+      byBackPrice: "",
+    },
+    validationSchema,
+    onSubmit: async (values) => {
+      try {
+        const res = await createMetalVariant(values);
+        if (res.status === 201) {
+          toast.success("Metal variant created successfully");
+          fetchData(1, activeTab);
+          setOpen(false);
+          formik.resetForm();
+        } else {
+          toast.error(res.data.message || "Failed to create metal variant");
+        }
+      } catch (error) {
+        console.error("Error creating metal variant:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to create metal variant"
+        );
+      }
+    },
+    enableReinitialize: true,
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  useEffect(() => {
+    if (activeTab) {
+      formik.setFieldValue("metalTypeId", activeTab);
+    }
+  }, [activeTab]);
+
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setProductToDelete(id);
+    setDeleteConfirmOpen(true);
   };
 
-  const handleSelectChange = (value) => {
-    setFormData((prev) => ({
-      ...prev,
-      metalTypeId: value,
-    }));
+  const confirmDelete = async () => {
+    if (productToDelete) {
+      await handleDeleteProductVariant(productToDelete);
+      setDeleteConfirmOpen(false);
+      setProductToDelete(null);
+    }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleDeleteProductVariant = async (id) => {
     try {
-      console.log("Submitting form data:", formData);
-
-      const res = await createMetalVariant(formData);
-      console.log("Metal variant created successfully", res);
-      if (res.status === 201) {
-        toast.success("Metal variant created successfully");
-        fetchData(1, activeTab);
-        setOpen(false);
-        setFormData({
-          metalTypeId: activeTab || "",
-          purityLabel: "",
-          metalPriceInGram: "",
-          byBackPrice: "",
-        });
+      const response = await deleteMetalVariant(id);
+      if (response.data.success) {
+        toast.success("Metal deleted successfully");
+        fetchData();
       } else {
-        toast.error(res.data.message || "Failed to create metal variant");
+        toast.error(response.data.message || "Failed to delete metal");
       }
     } catch (error) {
-      console.error("Error creating metal variant:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to create metal variant"
-      );
+      console.error("Delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete metal");
     }
   };
 
@@ -174,12 +196,12 @@ const MetalMaster = () => {
       <p className="text-md font-semibold mb-4">Metal Master</p>
 
       <div className="flex flex-col-reverse md:flex-row justify-between items-center gap-4 mb-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between gap-4  w-full">
           {metalTypes.map((metal) => (
             <button
               key={metal.id}
               onClick={() => setActiveTab(metal.id)}
-              className={`px-10 md:px-16 py-2 text-xs md:text-sm cp rounded-full font-semibold ${
+              className={`px-8 md:px-16 py-2 text-xs md:text-sm cp rounded-full font-semibold ${
                 activeTab === metal.id
                   ? "bg-Lime text-black"
                   : "bg-white text-black "
@@ -194,12 +216,7 @@ const MetalMaster = () => {
             <DialogTrigger asChild>
               <button
                 onClick={() => {
-                  setFormData({
-                    metalTypeId: activeTab || "",
-                    purityLabel: "",
-                    metalPriceInGram: "",
-                    byBackPrice: "",
-                  });
+                  formik.resetForm();
                 }}
                 className="md:ml-auto w-full md:w-auto addButton truncate"
               >
@@ -210,15 +227,16 @@ const MetalMaster = () => {
               <DialogHeader>
                 <DialogTitle>Add New Metal Variant</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
+              <form onSubmit={formik.handleSubmit} className="grid gap-4 py-4">
+                <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                   <Label htmlFor="metalTypeId" className="text-left">
                     Metal Type
                   </Label>
                   <Select
-                    value={formData.metalTypeId}
-                    onValueChange={handleSelectChange}
-                    required
+                    value={formik.values.metalTypeId}
+                    onValueChange={(value) =>
+                      formik.setFieldValue("metalTypeId", value)
+                    }
                     disabled={!!activeTab}
                   >
                     <SelectTrigger className="col-span-3">
@@ -232,52 +250,77 @@ const MetalMaster = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                  {formik.touched.metalTypeId && formik.errors.metalTypeId ? (
+                    <div className="col-span-4 text-red-500 text-sm text-right">
+                      {formik.errors.metalTypeId}
+                    </div>
+                  ) : null}
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
+                <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                   <Label htmlFor="purityLabel" className="text-left">
                     Purity Label
                   </Label>
-                  <Input
-                    id="purityLabel"
-                    name="purityLabel"
-                    value={formData.purityLabel}
-                    onChange={handleChange}
-                    placeholder="e.g. 22k, 24k"
-                    className="col-span-3"
-                    required
-                  />
+                  <div className="col-span-3">
+                    <Input
+                      id="purityLabel"
+                      name="purityLabel"
+                      value={formik.values.purityLabel}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      placeholder="e.g. 22k, 24k"
+                    />
+                    {formik.touched.purityLabel && formik.errors.purityLabel ? (
+                      <div className=" text-red-500 text-xs text-left mt-1">
+                        {formik.errors.purityLabel}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
+                <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                   <Label htmlFor="metalPriceInGram" className="text-left">
                     Unit Price/gm
                   </Label>
-                  <Input
-                    id="metalPriceInGram"
-                    name="metalPriceInGram"
-                    type="number"
-                    value={formData.metalPriceInGram}
-                    placeholder="Enter price in ₹"
-                    onChange={handleChange}
-                    className="col-span-3"
-                    required
-                  />
+                  <div className="col-span-3">
+                    <Input
+                      id="metalPriceInGram"
+                      name="metalPriceInGram"
+                      type="number"
+                      value={formik.values.metalPriceInGram}
+                      placeholder="Enter price in ₹"
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                    />
+                    {formik.touched.metalPriceInGram &&
+                    formik.errors.metalPriceInGram ? (
+                      <div className="mt-1 text-red-500 text-xs text-left">
+                        {formik.errors.metalPriceInGram}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
+                <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                   <Label htmlFor="byBackPrice" className="text-left">
                     Buy Back Price/gm
                   </Label>
-                  <Input
-                    id="byBackPrice"
-                    name="byBackPrice"
-                    type="number"
-                    value={formData.byBackPrice}
-                    placeholder="Enter buy back price in ₹"
-                    onChange={handleChange}
-                    className="col-span-3"
-                  />
+                  <div className="col-span-3">
+                    <Input
+                      id="byBackPrice"
+                      name="byBackPrice"
+                      type="number"
+                      value={formik.values.byBackPrice}
+                      placeholder="Enter buy back price in ₹"
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                    />
+                    {formik.touched.byBackPrice && formik.errors.byBackPrice ? (
+                      <div className="mt-1 text-red-500 text-xs text-left">
+                        {formik.errors.byBackPrice}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-2 mt-4">
@@ -389,18 +432,53 @@ const MetalMaster = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <EditMetalVariantDialog
-                      variantId={item.id}
-                      metalTypes={metalTypes}
-                      fetchData={fetchData}
-                      activeTab={activeTab}
-                    />
+                    <div className="flex items-center justify-center gap-2">
+                      <EditMetalVariantDialog
+                        variantId={item.id}
+                        metalTypes={metalTypes}
+                        fetchData={fetchData}
+                        activeTab={activeTab}
+                      />
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                        onClick={() => handleDeleteClick(item.id)}
+                      >
+                        <FiTrash2 />
+                      </Button>
+                    </div>
+                    <Dialog
+                      open={deleteConfirmOpen}
+                      onOpenChange={setDeleteConfirmOpen}
+                    >
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Confirm Deletion</DialogTitle>
+                          <DialogDescription>
+                            Are you sure you want to delete this metal ? This
+                            action cannot be undone.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                          <Button
+                            variant="outline"
+                            onClick={() => setDeleteConfirmOpen(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button variant="destructive" onClick={confirmDelete}>
+                            Delete
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
+                <TableCell colSpan={5} className="h-20 text-center">
                   <div className="flex justify-center items-center">
                     <span className="text-gray-500">No Data Available</span>
                   </div>

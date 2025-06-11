@@ -13,8 +13,6 @@ import { Switch } from "../../../components/ui/switch";
 import {
   bulkUploadProductsFromExcel,
   deleteProductVariant,
-  getProductSize,
-  getProductStyle,
   getProductVariant,
   getProductVariantById,
   toggleProductVariantStatus,
