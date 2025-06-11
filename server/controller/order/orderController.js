@@ -1,0 +1,71 @@
+import orderService from "../../services/order/orderService.js";
+
+const orderController = {
+  async createOrder(req, res) {
+    try {
+      const result = await orderService.createOrder(req.body);
+      res
+        .status(201)
+        .json({ success: true, message: "Order created", data: result });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async getOrderById(req, res) {
+    try {
+      const result = await orderService.getOrderById(req.params.orderId);
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      res.status(404).json({ success: false, message: err.message });
+    }
+  },
+
+  async getOrdersByUser(req, res) {
+    try {
+      const result = await orderService.getOrdersByUser(req.params.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
+
+  async updateOrderStatus(req, res) {
+    try {
+      const result = await orderService.updateOrderStatus(
+        req.params.orderId,
+        req.body.status
+      );
+      res
+        .status(200)
+        .json({ success: true, message: "Status updated", data: result });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
+
+  async addPayment(req, res) {
+    try {
+      const result = await orderService.addPayment(
+        req.params.orderId,
+        req.body
+      );
+      res
+        .status(200)
+        .json({ success: true, message: "Payment recorded", data: result });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
+
+  async getPayments(req, res) {
+    try {
+      const result = await orderService.getPayments(req.params.orderId);
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
+};
+
+export default orderController;

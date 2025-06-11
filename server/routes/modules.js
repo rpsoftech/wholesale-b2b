@@ -31,6 +31,7 @@ import cartItemRouter from "./cart/cartItemRoutes.js";
 import globalDiscountRouter from "./global-discount/globalDiscountRoutes.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import bannerRoutes from "./banner/bannerRoute.js";
+import orderRoutes from "./order/orderRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -109,6 +110,6 @@ router.use("/cart", cartRouter);
 router.use("/cart-item", cartItemRouter);
 
 //order creation...................
-// router.use("/create-order", createOrder);
+router.use("/order", orderRoutes);
 
 export default router;
