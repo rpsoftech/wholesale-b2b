@@ -9,7 +9,7 @@ function Table({
     <div data-slot="table-container" className="relative  bg-white w-[462px] sm:w-[506px] md:w-full  scrollbarWidthThinAdmin overflow-x-auto rounded-lg shadow-sm">
       <table
         data-slot="table"
-        className={cn("w-full table-auto caption-bottom text-sm max-w-full", className)}
+        className={cn("w-full table-auto caption-bottom text-sm ", className)}
         {...props} />
     </div>
   );

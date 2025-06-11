@@ -258,120 +258,125 @@ const AllProducts = () => {
         <h2 className="text-2xl font-semibold mb-4">Products</h2>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold ">All Products</p>{" "}
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            <Link
-              to="/admin/product/add-product"
-              title="Add Product"
-              aria-label="Add Product"
-            >
-              <Button variant="edit" className="text-xs rounded-full px-8">
-                Add Product
-              </Button>
-            </Link>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button
-                  variant="edit"
-                  className="rounded-full px-8"
-                  onClick={() => setIsDialogOpen(true)}
-                >
-                  Bulk Upload
+          <div className="flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+            <div className="flex items-center gap-2">
+              <Link
+                to="/admin/product/add-product"
+                title="Add Product"
+                aria-label="Add Product"
+              >
+                <Button variant="edit" className="text-xs rounded-full px-8">
+                  Add Product
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Bulk Upload Products</DialogTitle>
-                  <DialogDescription>
-                    Upload an Excel file with product data. Ensure the format
-                    matches the required structure.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="flex flex-col items-start p-6">
-                  <div
-                    onClick={handleFileClick}
-                    className={`mx-auto border-4 border-dashed rounded-xl flex flex-col items-center justify-center w-full max-w-md h-64 cursor-pointer transition ${
-                      selectedFile
-                        ? "border-green-500 bg-green-50"
-                        : "border-black bg-lightBlue hover:bg-gray-50"
-                    }`}
+              </Link>
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="edit"
+                    className="rounded-full px-8"
+                    onClick={() => setIsDialogOpen(true)}
                   >
-                    {selectedFile ? (
-                      <div className="text-center p-4">
-                        <p className="text-lg font-medium text-black">
-                          {selectedFile.name}
-                        </p>
-                        <p className="text-sm text-gray-500 mt-2">
-                          {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <BsFillCloudArrowUpFill className="h-16 w-16 text-gray-700" />
-                        <p className="mt-4 text-lg font-medium text-black">
-                          Browse Files to upload
-                        </p>
-                        <p className="text-sm text-gray-500 mt-2">
-                          Supports .xls, .xlsx, .csv
-                        </p>
-                      </>
-                    )}
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      className="hidden"
-                      onChange={handleFileChange}
-                      accept=".xls,.xlsx,.csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    />
+                    Bulk Upload
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px]">
+                  <DialogHeader>
+                    <DialogTitle>Bulk Upload Products</DialogTitle>
+                    <DialogDescription>
+                      Upload an Excel file with product data. Ensure the format
+                      matches the required structure.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="flex flex-col items-start p-6">
+                    <div
+                      onClick={handleFileClick}
+                      className={`mx-auto border-4 border-dashed rounded-xl flex flex-col items-center justify-center w-full max-w-md h-64 cursor-pointer transition ${
+                        selectedFile
+                          ? "border-green-500 bg-green-50"
+                          : "border-black bg-lightBlue hover:bg-gray-50"
+                      }`}
+                    >
+                      {selectedFile ? (
+                        <div className="text-center p-4">
+                          <p className="text-lg font-medium text-black">
+                            {selectedFile.name}
+                          </p>
+                          <p className="text-sm text-gray-500 mt-2">
+                            {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <BsFillCloudArrowUpFill className="h-16 w-16 text-gray-700" />
+                          <p className="mt-4 text-lg font-medium text-black">
+                            Browse Files to upload
+                          </p>
+                          <p className="text-sm text-gray-500 mt-2">
+                            Supports .xls, .xlsx, .csv
+                          </p>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        className="hidden"
+                        onChange={handleFileChange}
+                        accept=".xls,.xlsx,.csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      />
+                    </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setSelectedFile(null);
-                      document.getElementById("closeDialog").click();
-                    }}
-                    id="closeDialog"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={handleBulkUpload}
-                    disabled={!selectedFile || isUploading}
-                  >
-                    {isUploading ? <ButtonLoading /> : "Upload Products"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-            <div className="relative flex items-center w-full max-w-md mx-auto">
-              <div className="absolute left-3 text-gray-400">
-                <FiSearch className="w-5 h-5" />
-              </div>
-              <input
-                type="text"
-                name="search"
-                value={filters.search}
-                onChange={handleFilterChangeHook}
-                placeholder="Search..."
-                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
-              />
-              {filters.search && (
-                <button
-                  onClick={clearFilters}
-                  className="absolute right-3 text-gray-400 hover:text-gray-600"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              )}
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedFile(null);
+                        document.getElementById("closeDialog").click();
+                      }}
+                      id="closeDialog"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleBulkUpload}
+                      disabled={!selectedFile || isUploading}
+                    >
+                      {isUploading ? <ButtonLoading /> : "Upload Products"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
 
-            <ProductVariantFilters
-              filters={filters}
-              handleFilterChangeHook={handleFilterChangeHook}
-            />
+            <div className="flex items-center gap-2 w-full max-w-md">
+              <div className="relative flex items-center w-full max-w-md mx-auto">
+                <div className="absolute left-3 text-gray-400">
+                  <FiSearch className="w-5 h-5" />
+                </div>
+                <input
+                  type="text"
+                  name="search"
+                  value={filters.search}
+                  onChange={handleFilterChangeHook}
+                  placeholder="Search..."
+                  className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+                />
+                {filters.search && (
+                  <button
+                    onClick={clearFilters}
+                    className="absolute right-3 text-gray-400 hover:text-gray-600"
+                  >
+                    <FiX className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+
+              <ProductVariantFilters
+                filters={filters}
+                handleFilterChangeHook={handleFilterChangeHook}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -387,10 +392,10 @@ const AllProducts = () => {
                   // "Description",
                   "Jewellery Type",
                   "Stock",
-                  "Metal Variant",
-                  "Gemstone Variant",
+                  "Metal ",
+                  "Gemstone ",
                   "Price",
-                  "Discount",
+                  // "Discount",
                   "Status",
                   "Featured",
                   "On Sale",
@@ -419,7 +424,7 @@ const AllProducts = () => {
                       item={item}
                       refreshData={refreshProductData}
                     />
-                    <TableCell className="min-w-[100px] text-left px-4">
+                    <TableCell className="min-w-[200px] text-left px-4">
                       <span
                         onClick={() => handleProductClick(item.id)}
                         className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
@@ -428,15 +433,8 @@ const AllProducts = () => {
                       </span>
                     </TableCell>
 
-                    {/* <TableCell className="min-w-[80px]">
                     
-                       <div
-                          dangerouslySetInnerHTML={{
-                            __html: truncatedDescription(item.products?.description),
-                          }}
-                        />
-                    </TableCell> */}
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[40px]">
                       {item.products?.jewelryType?.name}
                     </TableCell>
 
@@ -453,7 +451,7 @@ const AllProducts = () => {
                     <TableCell className="min-w-[80px]">
                       ₹ {item.sellingPrice}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    {/* <TableCell className="min-w-[80px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"
                         ? "₹ "
                         : ""}
@@ -462,7 +460,7 @@ const AllProducts = () => {
                       "PERCENTAGE"
                         ? "%"
                         : ""}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}

@@ -425,12 +425,18 @@ const ProductStyle = () => {
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          loading="lazy"
-                          className="rounded size-14 object-cover"
-                        />
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            loading="lazy"
+                            className="rounded size-14 object-cover"
+                          />
+                        ) : (
+                          <div className="relative aspect-square w-16 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-50">
+                            <FiImage className="h-6 w-6 text-gray-400" />
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
