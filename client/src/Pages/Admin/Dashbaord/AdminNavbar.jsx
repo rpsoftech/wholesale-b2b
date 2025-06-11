@@ -48,7 +48,7 @@ const DashboardHeader = ({ toggleSidebar }) => {
   }, []);
 
   return (
-    <div className="flex sticky top-0 z-50  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
+    <div className="flex sticky top-0 z-40  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
       <button
         onClick={toggleSidebar}
         className="md:hidden text-gray-700 focus:outline-none text-xl"
@@ -57,11 +57,11 @@ const DashboardHeader = ({ toggleSidebar }) => {
       </button>
 
       <div className="flex-1 mx-3 md:mx-0">
-        <h1 className="text-md md:text-2xl font-semibold text-gray-900 truncate">
+        <h1 className="text-md md:text-2xl font-semibold text-gray-900 md:truncate">
           Welcome Back, {isAdmin?.name || "Sir"}!{" "}
           <span className="inline-block">👋</span>
         </h1>
-        <p className="text-xs md:text-sm text-gray-500 mt-1 truncate">
+        <p className="text-xs md:text-sm text-gray-500 mt-1 hidden md:block md:truncate">
           Let's see how your Dashboard looks today.
         </p>
       </div>

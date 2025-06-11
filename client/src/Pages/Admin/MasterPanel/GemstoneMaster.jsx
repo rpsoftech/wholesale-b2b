@@ -397,7 +397,7 @@ const GemstoneMaster = () => {
                               onBlur={formik.handleBlur}
                             />
                             {formik.touched.height && formik.errors.height && (
-                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                              <div className="text-red-500 text-xs  mt-1">
                                 {formik.errors.height}
                               </div>
                             )}
@@ -414,7 +414,7 @@ const GemstoneMaster = () => {
                               onBlur={formik.handleBlur}
                             />
                             {formik.touched.width && formik.errors.width && (
-                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                              <div className="text-red-500 text-xs  mt-1">
                                 {formik.errors.width}
                               </div>
                             )}
@@ -431,7 +431,7 @@ const GemstoneMaster = () => {
                               onBlur={formik.handleBlur}
                             />
                             {formik.touched.depth && formik.errors.depth && (
-                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                              <div className="text-red-500 text-xs  mt-1">
                                 {formik.errors.depth}
                               </div>
                             )}

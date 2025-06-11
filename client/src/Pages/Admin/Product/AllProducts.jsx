@@ -52,6 +52,7 @@ const AllProducts = () => {
     debouncedSearch,
   } = useFiltration();
 
+  const [activeTab, setActiveTab] = useState(filters.gridView ? 1 : 0);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -73,6 +74,9 @@ const AllProducts = () => {
   const handleFileClick = () => {
     fileInputRef.current.click();
   };
+  useEffect(() => {
+    setActiveTab(filters.gridView ? 1 : 0);
+  }, [filters.gridView]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -260,8 +264,44 @@ const AllProducts = () => {
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Products</h2>
+        <p className="text-md font-semibold mb-2">All Products</p>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-md font-semibold ">All Products</p>{" "}
+          <div>
+            <nav className="flex gap-x-1">
+              <button
+                className={`py-2 px-1 cp inline-flex items-center gap-x-2 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                  activeTab === 0
+                    ? "font-semibold border-black text-black"
+                    : "border-transparent text-gray-500"
+                }`}
+                onClick={() => {
+                  setActiveTab(0);
+                  handleFilterChangeHook({
+                    target: { name: "gridView", value: false },
+                  });
+                }}
+                aria-selected={activeTab === 0}
+              >
+                Tabel View
+              </button>
+              <button
+                className={`py-2 px-1 cp inline-flex items-center gap-x-2 ml-5 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                  activeTab === 1
+                    ? "font-semibold border-black text-black"
+                    : "border-transparent text-gray-500"
+                }`}
+                onClick={() => {
+                  setActiveTab(1);
+                  handleFilterChangeHook({
+                    target: { name: "gridView", value: true },
+                  });
+                }}
+                aria-selected={activeTab === 1}
+              >
+                Grid View
+              </button>
+            </nav>
+          </div>
           <div className="flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
             <div className="flex items-center gap-2">
               <Link
@@ -386,206 +426,210 @@ const AllProducts = () => {
       </div>
 
       <div className="rounded-xl border ">
-        {filters.gridView === "true" ? (
-          <div className=" grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4  gap-4">
-            {loading ? (
-              <div className="col-span-full flex justify-center items-center h-64">
-                <DataLoading />
-              </div>
-            ) : product?.length > 0 ? (
-              product.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white hover:shadow-md transition duration-200 overflow-hidden relative"
-                >
-                  <div className="h-72 sm:h-56 w-full overflow-hidden flex items-center justify-center aspect-square">
-                    {item.productVariantImage.length > 0 ? (
-                      <Swiper
-                        loop={true}
-                        autoplay={{
-                          delay: 3000,
-                          disableOnInteraction: false,
-                        }}
-                        pagination={{
-                          clickable: true,
-                        }}
-                        modules={[Pagination, Autoplay]}
-                        className="h-full w-full aspect-square"
-                      >
-                        {item.productVariantImage.map((image, index) => (
-                          <SwiperSlide key={index}>
-                            <img
-                              src={image.imageUrl}
-                              alt={`${item.products?.name} - ${index + 1}`}
-                              className="w-full h-full "
-                            />
-                          </SwiperSlide>
-                        ))}
-                      </Swiper>
-                    ) : (
-                      <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center">
-                        <FiImage className="h-6 w-6 text-gray-400" />
-                        <span className="text-gray-400">No Image</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-3 space-y-2">
-                    <Link
-                      to={`/admin/product/edit-product/${item.products?.id}`}
-                      className="block"
+        <div
+          className={`${
+            filters.gridView ? "" : "hidden"
+          } grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4  gap-4`}
+        >
+          {loading ? (
+            <div className="col-span-full flex justify-center items-center h-64">
+              <DataLoading />
+            </div>
+          ) : product?.length > 0 ? (
+            product.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white hover:shadow-md transition duration-200 overflow-hidden relative"
+              >
+                <div className="h-72 sm:h-56 w-full overflow-hidden flex items-center justify-center aspect-square">
+                  {item.productVariantImage.length > 0 ? (
+                    <Swiper
+                      loop={true}
+                      autoplay={{
+                        delay: 3000,
+                        disableOnInteraction: false,
+                      }}
+                      pagination={{
+                        clickable: true,
+                      }}
+                      modules={[Pagination, Autoplay]}
+                      className="h-full w-full aspect-square"
                     >
-                      {/* Product Name */}
-                      <div className="mb-2">
-                        <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
-                          {item.products?.name}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {item.gemstoneVariant?.clarity}
-                        </p>
+                      {item.productVariantImage.map((image, index) => (
+                        <SwiperSlide key={index}>
+                          <img
+                            src={image.imageUrl}
+                            alt={`${item.products?.name} - ${index + 1}`}
+                            className="w-full h-full "
+                          />
+                        </SwiperSlide>
+                      ))}
+                    </Swiper>
+                  ) : (
+                    <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center">
+                      <FiImage className="h-6 w-6 text-gray-400" />
+                      <span className="text-gray-400">No Image</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 space-y-2">
+                  <Link
+                    to={`/admin/product/edit-product/${item.products?.id}`}
+                    className="block"
+                  >
+                    {/* Product Name */}
+                    <div className="mb-2">
+                      <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
+                        {item.products?.name}
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {item.gemstoneVariant?.clarity}
+                      </p>
+                    </div>
+
+                    {/* Specifications Grid */}
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="flex items-center space-x-1">
+                        <span className="text-gray-500">Purity:</span>
+                        <span className="font-medium text-gray-700">
+                          {item.metalVariant?.metalType?.name}{" "}
+                          {item.metalVariant?.purityLabel}
+                        </span>
                       </div>
 
-                      {/* Specifications Grid */}
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="flex items-center space-x-1">
-                          <span className="text-gray-500">Purity:</span>
-                          <span className="font-medium text-gray-700">
-                            {item.metalVariant?.metalType?.name}{" "}
-                            {item.metalVariant?.purityLabel}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center space-x-1">
-                          <span className="text-gray-500">Clarity:</span>
-                          <span className="font-medium text-gray-700">
-                            {item.gemstoneVariant?.gemstoneType?.name}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center space-x-1">
-                          <span className="text-gray-500">Size:</span>
-                          <span className="font-medium text-gray-700">
-                            {item.productSize?.label} {item.productSize?.unit}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center space-x-1">
-                          <span className="text-gray-500">Stock:</span>
-                          <span
-                            className={`font-medium ${
-                              item.stock > 0 ? "text-green-600" : "text-red-600"
-                            }`}
-                          >
-                            {item.stock}
-                          </span>
-                        </div>
+                      <div className="flex items-center space-x-1">
+                        <span className="text-gray-500">Clarity:</span>
+                        <span className="font-medium text-gray-700">
+                          {item.gemstoneVariant?.gemstoneType?.name}
+                        </span>
                       </div>
 
-                      {/* Price Section */}
-                      <div className="mt-3 flex items-center justify-between">
-                        <div>
-                          <span className="text-lg font-bold text-gray-900">
-                            ₹{item.sellingPrice?.toLocaleString()}
-                          </span>
-                          {item.finalPrice && (
-                            <span className="ml-2 text-sm text-gray-400 line-through">
-                              ₹{item.finalPrice?.toLocaleString()}
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className={`px-2 py-1 text-xs rounded-full ${
-                            item.isActive
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
+                      <div className="flex items-center space-x-1">
+                        <span className="text-gray-500">Size:</span>
+                        <span className="font-medium text-gray-700">
+                          {item.productSize?.label} {item.productSize?.unit}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center space-x-1">
+                        <span className="text-gray-500">Stock:</span>
+                        <span
+                          className={`font-medium ${
+                            item.stock > 0 ? "text-green-600" : "text-red-600"
                           }`}
                         >
-                          {item.isActive ? "Active" : "Inactive"}
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full flex justify-center items-center h-24">
-                <span className="text-gray-500">No Data Available</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="relative mb-4  ">
-            <Table className="">
-              <TableHeader>
-                <TableRow>
-                  {[
-                    "Image",
-                    "Product",
-                    // "Description",
-                    "Jewellery Type",
-                    "Stock",
-                    "Metal ",
-                    "Gemstone ",
-                    "Price",
-                    // "Discount",
-                    "Status",
-                    "Featured",
-                    "On Sale",
-                    "Actions",
-                  ].map((header) => (
-                    <TableHead
-                      key={header}
-                      className="whitespace-nowrap text-center"
-                    >
-                      {header}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  <TableRow>
-                    <TableCell colSpan={12} className="h-20 text-center">
-                      <DataLoading />
-                    </TableCell>
-                  </TableRow>
-                ) : product?.length > 0 ? (
-                  product.map((item) => (
-                    <TableRow key={item.id} className="text-center">
-                      <ProductImageCell
-                        item={item}
-                        refreshData={refreshProductData}
-                      />
-                      <TableCell className="min-w-[200px] text-left px-4">
-                        <span
-                          onClick={() => handleProductClick(item.id)}
-                          className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
-                        >
-                          {item.products?.name} -{" "}
-                          {item.gemstoneVariant?.clarity}
+                          {item.stock}
                         </span>
-                      </TableCell>
+                      </div>
+                    </div>
 
-                      <TableCell className="min-w-[40px]">
-                        {item.products?.jewelryType?.name}
-                      </TableCell>
+                    {/* Price Section */}
+                    <div className="mt-3 flex items-center justify-between">
+                      <div>
+                        <span className="text-lg font-bold text-gray-900">
+                          ₹{item.sellingPrice?.toLocaleString()}
+                        </span>
+                        {item.finalPrice && (
+                          <span className="ml-2 text-sm text-gray-400 line-through">
+                            ₹{item.finalPrice?.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={`px-2 py-1 text-xs rounded-full ${
+                          item.isActive
+                            ? "bg-green-100 text-green-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {item.isActive ? "Active" : "Inactive"}
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="col-span-full flex justify-center items-center h-24">
+              <span className="text-gray-500">No Data Available</span>
+            </div>
+          )}
+        </div>
 
-                      <TableCell className="min-w-[80px]">
-                        {item.stock}
-                      </TableCell>
-                      <TableCell className="min-w-[80px]">
-                        {item.metalVariant?.metalType?.name} -{" "}
-                        {item.metalVariant?.purityLabel}
-                      </TableCell>
-                      <TableCell className="min-w-[80px]">
-                        {item.gemstoneVariant?.gemstoneType?.name} -{" "}
-                        {item.gemstoneVariant?.clarity}
-                      </TableCell>
+        <div
+          className={`${
+            filters.gridView ? "hidden" : ""
+          } relative mb-4  `}
+        >
+          <Table className="">
+            <TableHeader>
+              <TableRow>
+                {[
+                  "Image",
+                  "Product",
+                  // "Description",
+                  "Jewellery Type",
+                  "Stock",
+                  "Metal ",
+                  "Gemstone ",
+                  "Price",
+                  // "Discount",
+                  "Status",
+                  "Featured",
+                  "On Sale",
+                  "Actions",
+                ].map((header) => (
+                  <TableHead
+                    key={header}
+                    className="whitespace-nowrap text-center"
+                  >
+                    {header}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={12} className="h-20 text-center">
+                    <DataLoading />
+                  </TableCell>
+                </TableRow>
+              ) : product?.length > 0 ? (
+                product.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <ProductImageCell
+                      item={item}
+                      refreshData={refreshProductData}
+                    />
+                    <TableCell className="min-w-[200px] text-left px-4">
+                      <span
+                        onClick={() => handleProductClick(item.id)}
+                        className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
+                      >
+                        {item.products?.name} - {item.gemstoneVariant?.clarity}
+                      </span>
+                    </TableCell>
 
-                      <TableCell className="min-w-[80px]">
-                        ₹ {item.sellingPrice}
-                      </TableCell>
-                      {/* <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[40px]">
+                      {item.products?.jewelryType?.name}
+                    </TableCell>
+
+                    <TableCell className="min-w-[80px]">{item.stock}</TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.metalVariant?.metalType?.name} -{" "}
+                      {item.metalVariant?.purityLabel}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {item.gemstoneVariant?.gemstoneType?.name} -{" "}
+                      {item.gemstoneVariant?.clarity}
+                    </TableCell>
+
+                    <TableCell className="min-w-[80px]">
+                      ₹ {item.sellingPrice}
+                    </TableCell>
+                    {/* <TableCell className="min-w-[80px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"
                         ? "₹ "
                         : ""}
@@ -595,109 +639,104 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
-                      <TableCell className="min-w-[80px]">
-                        <Switch
-                          checked={item.isActive}
-                          onCheckedChange={() =>
-                            handleToggleStatus(
-                              item.id,
-                              "isActive",
-                              item.isActive
-                            )
-                          }
-                        />
-                      </TableCell>
-                      <TableCell className="min-w-[80px]">
-                        <Switch
-                          checked={item.isFeatured}
-                          onCheckedChange={() =>
-                            handleToggleStatus(
-                              item.id,
-                              "isFeatured",
-                              item.isFeatured
-                            )
-                          }
-                        />
-                      </TableCell>
-                      <TableCell className="min-w-[80px]">
-                        <Switch
-                          checked={item.isNewArrival}
-                          onCheckedChange={() =>
-                            handleToggleStatus(
-                              item.id,
-                              "isNewArrival",
-                              item.isNewArrival
-                            )
-                          }
-                        />
-                      </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch
+                        checked={item.isActive}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, "isActive", item.isActive)
+                        }
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch
+                        checked={item.isFeatured}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isFeatured",
+                            item.isFeatured
+                          )
+                        }
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch
+                        checked={item.isNewArrival}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isNewArrival",
+                            item.isNewArrival
+                          )
+                        }
+                      />
+                    </TableCell>
 
-                      <TableCell className="min-w-[80px] text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <Link
-                            to={`/admin/product/edit-product/${item.products?.id}`}
-                          >
-                            <Button
-                              variant="edit"
-                              size="sm"
-                              className="text-[10px] md:text-sm px-6"
-                            >
-                              Edit
-                            </Button>
-                          </Link>
+                    <TableCell className="min-w-[80px] text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <Link
+                          to={`/admin/product/edit-product/${item.products?.id}`}
+                        >
                           <Button
                             variant="edit"
                             size="sm"
-                            className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
-                            onClick={() => handleDeleteClick(item.id)}
+                            className="text-[10px] md:text-sm px-6"
                           >
-                            <FiTrash2 />
+                            Edit
                           </Button>
-                        </div>
-                        <Dialog
-                          open={deleteConfirmOpen}
-                          onOpenChange={setDeleteConfirmOpen}
+                        </Link>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
                         >
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>Confirm Deletion</DialogTitle>
-                              <DialogDescription>
-                                Are you sure you want to delete this product ?
-                                This action cannot be undone.
-                              </DialogDescription>
-                            </DialogHeader>
-                            <DialogFooter>
-                              <Button
-                                variant="outline"
-                                onClick={() => setDeleteConfirmOpen(false)}
-                              >
-                                Cancel
-                              </Button>
-                              <Button
-                                variant="destructive"
-                                onClick={confirmDelete}
-                              >
-                                Delete
-                              </Button>
-                            </DialogFooter>
-                          </DialogContent>
-                        </Dialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={12} className="h-24 text-center">
-                      <div className="flex justify-center items-center">
-                        <span className="text-gray-500">No Data Available</span>
+                          <FiTrash2 />
+                        </Button>
                       </div>
+                      <Dialog
+                        open={deleteConfirmOpen}
+                        onOpenChange={setDeleteConfirmOpen}
+                      >
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Confirm Deletion</DialogTitle>
+                            <DialogDescription>
+                              Are you sure you want to delete this product ?
+                              This action cannot be undone.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <DialogFooter>
+                            <Button
+                              variant="outline"
+                              onClick={() => setDeleteConfirmOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={confirmDelete}
+                            >
+                              Delete
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={12} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
