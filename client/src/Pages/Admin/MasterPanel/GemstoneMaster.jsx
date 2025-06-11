@@ -39,6 +39,8 @@ import {
   SelectValue,
 } from "../../../components/ui/select";
 import EditDialog from "./EditDialog";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 const GemstoneMaster = () => {
   const {
@@ -56,24 +58,26 @@ const GemstoneMaster = () => {
   const [loading, setLoading] = useState(false);
   const [gemstoneType, setGemstoneType] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    gemstoneTypeId: "",
-    origin: "",
-    clarity: "",
-    cut: "",
-    shape: "",
-    gemstonePrice: "",
-    height: "",
-    width: "",
-    depth: "",
-    certification: "",
-    certificateNumber: "",
+
+  const validationSchema = Yup.object().shape({
+    gemstoneTypeId: Yup.string().required("Gemstone Type is required"),
+    origin: Yup.string().required("Origin is required"),
+    clarity: Yup.string().required("Clarity is required"),
+    cut: Yup.string().required("Cut is required"),
+    shape: Yup.string().required("Shape is required"),
+    color: Yup.string().required("Color is required"),
+    gemstonePrice: Yup.number()
+      .typeError("Price must be a number")
+      .required("Price is required")
+      .positive("Must be greater than zero"),
+    height: Yup.number().required("Height is required").positive(),
+    width: Yup.number().required("Width is required").positive(),
+    depth: Yup.number().required("Depth is required").positive(),
+    certification: Yup.string().required("Certification is required"),
+    certificateNumber: Yup.string().required("Certificate number is required"),
   });
 
   const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
-  const totalCount = pagination.totalCount;
-  const page = pagination.page;
 
   const fetchData = async (page = 1) => {
     setLoading(true);
@@ -115,69 +119,52 @@ const GemstoneMaster = () => {
     fetchData(page);
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
+  const formik = useFormik({
+    initialValues: {
+      gemstoneTypeId: "",
+      origin: "",
+      clarity: "",
+      cut: "",
+      shape: "",
+      color: "",
+      gemstonePrice: "",
+      height: "",
+      width: "",
+      depth: "",
+      certification: "",
+      certificateNumber: "",
+    },
+    validationSchema,
+    onSubmit: async (values, { resetForm }) => {
+      setLoading(true);
+      try {
+        const payload = {
+          ...values,
+          gemstonePrice: Number(values.gemstonePrice),
+          height: Number(values.height),
+          width: Number(values.width),
+          depth: Number(values.depth),
+        };
 
-    setFormData({ ...formData, [name]: value });
-  };
-
-  const handleSelectChange = (name, value) => {
-    setFormData({ ...formData, [name]: value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const formDataToSend = {
-        gemstoneTypeId: formData.gemstoneTypeId,
-        origin: formData.origin,
-        clarity: formData.clarity,
-        cut: formData.cut,
-        shape: formData.shape,
-        color: formData.color,
-        gemstonePrice: Number(formData.gemstonePrice),
-        height: Number(formData.height),
-        width: Number(formData.width),
-        depth: Number(formData.depth),
-        certification: formData.certification,
-        certificateNumber: formData.certificateNumber,
-      };
-
-      // console.log("Submitting data:", formDataToSend); // This will show the exact format you requested
-
-      const res = await createGemstoneVariant(formDataToSend);
-      // console.log("Gemstone variant created:", res);
-      if (res.status === 201) {
-        toast.success("Gemstone variant added successfully");
-        setIsDialogOpen(false);
-        setFormData({
-          gemstoneTypeId: "",
-          origin: "",
-          clarity: "",
-          cut: "",
-          shape: "",
-          color: "",
-          gemstonePrice: "",
-          height: "",
-          width: "",
-          depth: "",
-          certification: "",
-          certificateNumber: "",
-        });
-        fetchData(filters.page);
-      } else {
-        toast.error(res.data.message || "Failed to add gemstone variant");
+        const res = await createGemstoneVariant(payload);
+        if (res.status === 201) {
+          toast.success("Gemstone variant added successfully");
+          setIsDialogOpen(false);
+          resetForm();
+          fetchData(filters.page);
+        } else {
+          toast.error(res.data.message || "Failed to add gemstone variant");
+        }
+      } catch (error) {
+        console.error("Error creating gemstone variant:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to add gemstone variant"
+        );
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.log("Error creating gemstone variant:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to add gemstone variant"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [gemstoneToDelete, setGemstoneToDelete] = useState(null);
@@ -240,7 +227,7 @@ const GemstoneMaster = () => {
                     <DialogTitle>Add New Gemstone Variant</DialogTitle>
                   </DialogHeader>
                   <form
-                    onSubmit={handleSubmit}
+                    onSubmit={formik.handleSubmit}
                     autoComplete="off"
                     className="grid gap-4 py-4"
                   >
@@ -248,11 +235,10 @@ const GemstoneMaster = () => {
                       <div className="space-y-2">
                         <Label htmlFor="gemstoneTypeId">Gemstone Type</Label>
                         <Select
-                          value={formData.gemstoneTypeId}
+                          value={formik.values.gemstoneTypeId}
                           onValueChange={(value) =>
-                            handleSelectChange("gemstoneTypeId", value)
+                            formik.setFieldValue("gemstoneTypeId", value)
                           }
-                          required
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select gemstone type" />
@@ -265,17 +251,22 @@ const GemstoneMaster = () => {
                             ))}
                           </SelectContent>
                         </Select>
+                        {formik.touched.gemstoneTypeId &&
+                          formik.errors.gemstoneTypeId && (
+                            <div className="text-red-500 text-xs -mt-1">
+                              {formik.errors.gemstoneTypeId}
+                            </div>
+                          )}
                       </div>
 
                       {/* Origin */}
                       <div className="space-y-2">
                         <Label htmlFor="origin">Origin Type</Label>
                         <Select
-                          value={formData.origin}
+                          value={formik.values.origin}
                           onValueChange={(value) =>
-                            handleSelectChange("origin", value)
+                            formik.setFieldValue("origin", value)
                           }
-                          required
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select origin type" />
@@ -290,6 +281,11 @@ const GemstoneMaster = () => {
                             </SelectItem>
                           </SelectContent>
                         </Select>
+                        {formik.touched.origin && formik.errors.origin && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.origin}
+                          </div>
+                        )}
                       </div>
 
                       {/* Clarity */}
@@ -298,11 +294,16 @@ const GemstoneMaster = () => {
                         <Input
                           id="clarity"
                           name="clarity"
-                          value={formData.clarity}
-                          onChange={handleInputChange}
+                          value={formik.values.clarity}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. VVS1, VS2"
-                          required
                         />
+                        {formik.touched.clarity && formik.errors.clarity && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.clarity}
+                          </div>
+                        )}
                       </div>
 
                       {/* Cut */}
@@ -311,11 +312,16 @@ const GemstoneMaster = () => {
                         <Input
                           id="cut"
                           name="cut"
-                          value={formData.cut}
-                          onChange={handleInputChange}
+                          value={formik.values.cut}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. Excellent, Very Good, Good"
-                          required
                         />
+                        {formik.touched.cut && formik.errors.cut && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.cut}
+                          </div>
+                        )}
                       </div>
 
                       {/* Shape */}
@@ -324,23 +330,33 @@ const GemstoneMaster = () => {
                         <Input
                           id="shape"
                           name="shape"
-                          value={formData.shape}
-                          onChange={handleInputChange}
+                          value={formik.values.shape}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. Round, Oval"
-                          required
                         />
+                        {formik.touched.shape && formik.errors.shape && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.shape}
+                          </div>
+                        )}
                       </div>
 
-                       <div className="space-y-2">
+                      <div className="space-y-2">
                         <Label htmlFor="color">Color</Label>
                         <Input
                           id="color"
                           name="color"
-                          value={formData.color}
-                          onChange={handleInputChange}
+                          value={formik.values.color}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. Red, Blue"
-                          required
                         />
+                        {formik.touched.color && formik.errors.color && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.color}
+                          </div>
+                        )}
                       </div>
 
                       {/* Price */}
@@ -352,44 +368,74 @@ const GemstoneMaster = () => {
                           id="gemstonePrice"
                           name="gemstonePrice"
                           type="number"
-                          value={formData.gemstonePrice}
-                          onChange={handleInputChange}
+                          step="0.01"
+                          value={formik.values.gemstonePrice}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="Enter gemstone price"
-                          required
                         />
+                        {formik.touched.gemstonePrice &&
+                          formik.errors.gemstonePrice && (
+                            <div className="text-red-500 text-xs -mt-1">
+                              {formik.errors.gemstonePrice}
+                            </div>
+                          )}
                       </div>
 
                       {/* Dimensions */}
                       <div className="space-y-2">
                         <Label>Dimensions (mm)</Label>
                         <div className="grid grid-cols-3 gap-2">
-                          <Input
-                            placeholder="Height"
-                            name="height"
-                            type="number"
-                            step="0.1"
-                            value={formData.height}
-                            onChange={handleInputChange}
-                            required
-                          />
-                          <Input
-                            placeholder="Width"
-                            name="width"
-                            type="number"
-                            step="0.1"
-                            value={formData.width}
-                            onChange={handleInputChange}
-                            required
-                          />
-                          <Input
-                            placeholder="Depth"
-                            name="depth"
-                            type="number"
-                            step="0.1"
-                            value={formData.depth}
-                            onChange={handleInputChange}
-                            required
-                          />
+                          <div>
+                            <Input
+                              placeholder="Height"
+                              name="height"
+                              type="number"
+                              step="0.1"
+                              value={formik.values.height}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.height && formik.errors.height && (
+                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                                {formik.errors.height}
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <Input
+                              placeholder="Width"
+                              name="width"
+                              type="number"
+                              step="0.1"
+                              value={formik.values.width}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.width && formik.errors.width && (
+                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                                {formik.errors.width}
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <Input
+                              placeholder="Depth"
+                              name="depth"
+                              type="number"
+                              step="0.1"
+                              value={formik.values.depth}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.depth && formik.errors.depth && (
+                              <div className="text-red-500 text-xs -mt-1 mt-1">
+                                {formik.errors.depth}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -399,11 +445,17 @@ const GemstoneMaster = () => {
                         <Input
                           id="certification"
                           name="certification"
-                          value={formData.certification}
-                          onChange={handleInputChange}
+                          value={formik.values.certification}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="e.g. GIA, IGI"
-                          required
                         />
+                        {formik.touched.certification &&
+                          formik.errors.certification && (
+                            <div className="text-red-500 text-xs -mt-1">
+                              {formik.errors.certification}
+                            </div>
+                          )}
                       </div>
 
                       {/* Certificate Number */}
@@ -414,11 +466,17 @@ const GemstoneMaster = () => {
                         <Input
                           id="certificateNumber"
                           name="certificateNumber"
-                          value={formData.certificateNumber}
-                          onChange={handleInputChange}
+                          value={formik.values.certificateNumber}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
                           placeholder="Enter certificate number"
-                          required
                         />
+                        {formik.touched.certificateNumber &&
+                          formik.errors.certificateNumber && (
+                            <div className="text-red-500 text-xs -mt-1">
+                              {formik.errors.certificateNumber}
+                            </div>
+                          )}
                       </div>
                     </div>
 
@@ -511,37 +569,48 @@ const GemstoneMaster = () => {
                 gemstone.map((item) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
-                      {item.gemstoneType.name} -  {item.clarity}
+                      {item.gemstoneType.name} - {item.clarity}
                     </TableCell>
                     {/* <TableCell className="min-w-[100px]">{item.name}</TableCell> */}
                     <TableCell className="min-w-[80px]">
                       {item.origin}
                     </TableCell>
                     <TableCell className="min-w-[80px] ">
-                     {item.color || "N/A"}
+                      {item.color || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       {item.shape}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.cut}</TableCell>
-                    
+
                     <TableCell className="min-w-[100px]">
                       ₹ {item.gemstonePrice}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                     <div className="flex flex-col justify-center text-left">
-                       <span>
-                        {" "}
-                        <span className="font-medium text-black">Height:</span> {item.height}
-                      </span>
-                      <span>
-                        <span className="font-medium text-black"> Width:</span> {item.width}
-                      </span>
-                      <span>
-                        {" "}
-                        <span className="font-medium text-black"> Depth:</span> {item.depth}
-                      </span>
-                     </div>
+                      <div className="flex flex-col justify-center text-left">
+                        <span>
+                          {" "}
+                          <span className="font-medium text-black">
+                            Height:
+                          </span>{" "}
+                          {item.height}
+                        </span>
+                        <span>
+                          <span className="font-medium text-black">
+                            {" "}
+                            Width:
+                          </span>{" "}
+                          {item.width}
+                        </span>
+                        <span>
+                          {" "}
+                          <span className="font-medium text-black">
+                            {" "}
+                            Depth:
+                          </span>{" "}
+                          {item.depth}
+                        </span>
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.certification}
@@ -554,8 +623,10 @@ const GemstoneMaster = () => {
                         {item.gemstoneVariantSlug}
                         <button
                           onClick={() => {
-                            navigator.clipboard.writeText(item.gemstoneVariantSlug);
-                            toast('Copied to clipboard !!');
+                            navigator.clipboard.writeText(
+                              item.gemstoneVariantSlug
+                            );
+                            toast("Copied to clipboard !!");
                           }}
                           className="p-1 rounded hover:bg-gray-100 cp"
                           title="Copy to clipboard"
