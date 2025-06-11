@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { v4 as uuidv4 } from "uuid";
 import transporter from "../../utils/nodeMailer.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { paginate } from "../../utils/pagination.js";
 
 export const registerCustomer = async (data, session) => {
   try {
@@ -165,6 +166,106 @@ export const getCustomer = async (customerId) => {
       throw { status: 404, message: "Customer not found" };
     }
     return customer;
+  } catch (error) {
+    console.error("Error fetching customer:", error);
+    throw error;
+  }
+};
+//fetch all customer
+export const getAllCustomer = async (query) => {
+  const { search, startDate, endDate, sortBy, sortOrder, status, role } = query;
+  try {
+    let whereFilter = {};
+    if (search !== null && search !== undefined && search !== "") {
+      whereFilter = {
+        ...whereFilter,
+        OR: [
+          { firstName: { contains: search, mode: "insensitive" } },
+          { lastName: { contains: search, mode: "insensitive" } },
+          { phone: { contains: search, mode: "insensitive" } },
+          { email: { contains: search, mode: "insensitive" } },
+        ],
+      };
+    }
+
+    //filter by status.......................................................
+    if (status !== null && status !== undefined && status !== "") {
+      whereFilter = { ...whereFilter, status: status };
+    }
+
+    //role wise filter.......................................................
+    if (role !== null && role !== undefined && role !== "") {
+      whereFilter = { ...whereFilter, role: role };
+    }
+
+    //filter by date.......................................................
+    if (
+      startDate !== undefined &&
+      startDate !== "" &&
+      endDate !== undefined &&
+      endDate !== ""
+    ) {
+      whereFilter = {
+        ...whereFilter,
+        createdAt: {
+          gte: new Date(startDate),
+          lte: new Date(endDate),
+        },
+      };
+    } else if (startDate !== undefined && startDate !== "") {
+      whereFilter = {
+        ...whereFilter,
+        createdAt: { gte: new Date(startDate) },
+      };
+    } else if (endDate !== undefined && endDate !== "") {
+      whereFilter = {
+        ...whereFilter,
+        createdAt: { lte: new Date(endDate) },
+      };
+    }
+
+    //sortBy.............................................
+    let orderBy = {};
+    if (sortBy && sortOrder) {
+      orderBy[sortBy] = sortOrder;
+    }
+
+    const totalCount = await prisma.customer.count({
+      where: whereFilter,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const customer = await prisma.customer.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
+      orderBy,
+      select: {
+        firstName: true,
+        lastName: true,
+        phone: true,
+        alternatePhone: true,
+        bio: true,
+        gender: true,
+        status: true,
+        dob: true,
+        email: true,
+        role: true,
+        profileImage: true,
+        address: true,
+      },
+    });
+    if (!customer) {
+      throw { status: 404, message: "Customer not found" };
+    }
+    return {
+      customer,
+      pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+    };
   } catch (error) {
     console.error("Error fetching customer:", error);
     throw error;

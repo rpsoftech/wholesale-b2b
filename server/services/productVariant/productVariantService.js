@@ -1594,7 +1594,6 @@ const productVariantService = {
             
           })),
         });
-      } else {
         // Handle single image
         result = await prisma.productVariantImage.create({
           data: {
