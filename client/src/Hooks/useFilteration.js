@@ -74,6 +74,7 @@ const useFiltration = () => {
   const initialGlobalMakingChargesId =
     searchParams.get("globalMakingChargesId") || "";
   const initialSortBy = searchParams.get("sortBy") || "";
+  const initialGridView = searchParams.get("gridView") || "";
   const initialSortOrder = searchParams.get("sortOrder") || "";
   const initialOccasionId = searchParams.get("occasionId") || "";
   const initialProductStyleId = searchParams.get("productStyleId") || "";
@@ -144,6 +145,7 @@ const useFiltration = () => {
     makingChargeWeightRangeId: initialMakingChargeWeightRangeId,
     globalMakingChargesId: initialGlobalMakingChargesId,
     sortBy: initialSortBy,
+    gridView: initialGridView,
     sortOrder: initialSortOrder,
     occasionId: initialOccasionId,
     productStyleId: initialProductStyleId,
@@ -254,6 +256,7 @@ const useFiltration = () => {
     if (filters.globalMakingChargesId)
       params.set("globalMakingChargesId", filters.globalMakingChargesId);
     if (filters.sortBy) params.set("sortBy", filters.sortBy);
+    if (filters.gridView) params.set("gridView", filters.gridView);
     if (filters.sortOrder) params.set("sortOrder", filters.sortOrder);
     if (filters.occasionId) params.set("occasionId", filters.occasionId);
     if (filters.productStyleId)
@@ -413,6 +416,7 @@ const useFiltration = () => {
       makingChargeWeightRangeId: "",
       globalMakingChargesId: "",
       sortBy: "",
+      gridView: "",
       sortOrder: "",
       occasionId: "",
       productStyleId: "",

@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { Switch } from "../../../components/ui/switch";
 import {
   bulkUploadProductsFromExcel,
@@ -37,6 +37,11 @@ import ProductDetailsDialog from "./ProductDetailsDialog";
 import ProductVariantFilters from "../../../components/ProductVariantFilters/ProductVariantFilters";
 import ProductImageCell from "../../../components/ProductImageCell/ProductImageCell";
 import { Link } from "react-router-dom";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+import { Pagination, Navigation, Autoplay } from "swiper/modules";
 
 const AllProducts = () => {
   const {
@@ -143,6 +148,7 @@ const AllProducts = () => {
     filters.metalVariantId,
     filters.gemstoneVariantId,
     filters.sortBy,
+    filters.gridView,
     filters.sortOrder,
     filters.isActive,
     filters.isFeatured,
@@ -380,76 +386,206 @@ const AllProducts = () => {
       </div>
 
       <div className="rounded-xl border ">
-        <div className="relative mb-4  ">
-          <Table className="">
-            <TableHeader>
-              <TableRow>
-                {[
-                  "Image",
-                  "Product",
-                  // "Description",
-                  "Jewellery Type",
-                  "Stock",
-                  "Metal ",
-                  "Gemstone ",
-                  "Price",
-                  // "Discount",
-                  "Status",
-                  "Featured",
-                  "On Sale",
-                  "Actions",
-                ].map((header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={12} className="h-20 text-center">
-                    <DataLoading />
-                  </TableCell>
-                </TableRow>
-              ) : product?.length > 0 ? (
-                product.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <ProductImageCell
-                      item={item}
-                      refreshData={refreshProductData}
-                    />
-                    <TableCell className="min-w-[200px] text-left px-4">
-                      <span
-                        onClick={() => handleProductClick(item.id)}
-                        className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
+        {filters.gridView === "true" ? (
+          <div className=" grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4  gap-4">
+            {loading ? (
+              <div className="col-span-full flex justify-center items-center h-64">
+                <DataLoading />
+              </div>
+            ) : product?.length > 0 ? (
+              product.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-white hover:shadow-md transition duration-200 overflow-hidden relative"
+                >
+                  <div className="h-72 sm:h-56 w-full overflow-hidden flex items-center justify-center aspect-square">
+                    {item.productVariantImage.length > 0 ? (
+                      <Swiper
+                        loop={true}
+                        autoplay={{
+                          delay: 3000,
+                          disableOnInteraction: false,
+                        }}
+                        pagination={{
+                          clickable: true,
+                        }}
+                        modules={[Pagination, Autoplay]}
+                        className="h-full w-full aspect-square"
                       >
-                        {item.products?.name} - {item.gemstoneVariant?.clarity}
-                      </span>
-                    </TableCell>
+                        {item.productVariantImage.map((image, index) => (
+                          <SwiperSlide key={index}>
+                            <img
+                              src={image.imageUrl}
+                              alt={`${item.products?.name} - ${index + 1}`}
+                              className="w-full h-full "
+                            />
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+                    ) : (
+                      <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center">
+                        <FiImage className="h-6 w-6 text-gray-400" />
+                        <span className="text-gray-400">No Image</span>
+                      </div>
+                    )}
+                  </div>
 
-                    
-                    <TableCell className="min-w-[40px]">
-                      {item.products?.jewelryType?.name}
-                    </TableCell>
+                  <div className="p-3 space-y-2">
+                    <Link
+                      to={`/admin/product/edit-product/${item.products?.id}`}
+                      className="block"
+                    >
+                      {/* Product Name */}
+                      <div className="mb-2">
+                        <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
+                          {item.products?.name}
+                        </h3>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {item.gemstoneVariant?.clarity}
+                        </p>
+                      </div>
 
-                    <TableCell className="min-w-[80px]">{item.stock}</TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.metalVariant?.metalType?.name} -{" "}
-                      {item.metalVariant?.purityLabel}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.gemstoneVariant?.gemstoneType?.name} -{" "}
-                      {item.gemstoneVariant?.clarity}
-                    </TableCell>
+                      {/* Specifications Grid */}
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="flex items-center space-x-1">
+                          <span className="text-gray-500">Purity:</span>
+                          <span className="font-medium text-gray-700">
+                            {item.metalVariant?.metalType?.name}{" "}
+                            {item.metalVariant?.purityLabel}
+                          </span>
+                        </div>
 
-                    <TableCell className="min-w-[80px]">
-                      ₹ {item.sellingPrice}
+                        <div className="flex items-center space-x-1">
+                          <span className="text-gray-500">Clarity:</span>
+                          <span className="font-medium text-gray-700">
+                            {item.gemstoneVariant?.gemstoneType?.name}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center space-x-1">
+                          <span className="text-gray-500">Size:</span>
+                          <span className="font-medium text-gray-700">
+                            {item.productSize?.label} {item.productSize?.unit}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center space-x-1">
+                          <span className="text-gray-500">Stock:</span>
+                          <span
+                            className={`font-medium ${
+                              item.stock > 0 ? "text-green-600" : "text-red-600"
+                            }`}
+                          >
+                            {item.stock}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Price Section */}
+                      <div className="mt-3 flex items-center justify-between">
+                        <div>
+                          <span className="text-lg font-bold text-gray-900">
+                            ₹{item.sellingPrice?.toLocaleString()}
+                          </span>
+                          {item.finalPrice && (
+                            <span className="ml-2 text-sm text-gray-400 line-through">
+                              ₹{item.finalPrice?.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`px-2 py-1 text-xs rounded-full ${
+                            item.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {item.isActive ? "Active" : "Inactive"}
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-full flex justify-center items-center h-24">
+                <span className="text-gray-500">No Data Available</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="relative mb-4  ">
+            <Table className="">
+              <TableHeader>
+                <TableRow>
+                  {[
+                    "Image",
+                    "Product",
+                    // "Description",
+                    "Jewellery Type",
+                    "Stock",
+                    "Metal ",
+                    "Gemstone ",
+                    "Price",
+                    // "Discount",
+                    "Status",
+                    "Featured",
+                    "On Sale",
+                    "Actions",
+                  ].map((header) => (
+                    <TableHead
+                      key={header}
+                      className="whitespace-nowrap text-center"
+                    >
+                      {header}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={12} className="h-20 text-center">
+                      <DataLoading />
                     </TableCell>
-                    {/* <TableCell className="min-w-[80px]">
+                  </TableRow>
+                ) : product?.length > 0 ? (
+                  product.map((item) => (
+                    <TableRow key={item.id} className="text-center">
+                      <ProductImageCell
+                        item={item}
+                        refreshData={refreshProductData}
+                      />
+                      <TableCell className="min-w-[200px] text-left px-4">
+                        <span
+                          onClick={() => handleProductClick(item.id)}
+                          className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
+                        >
+                          {item.products?.name} -{" "}
+                          {item.gemstoneVariant?.clarity}
+                        </span>
+                      </TableCell>
+
+                      <TableCell className="min-w-[40px]">
+                        {item.products?.jewelryType?.name}
+                      </TableCell>
+
+                      <TableCell className="min-w-[80px]">
+                        {item.stock}
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        {item.metalVariant?.metalType?.name} -{" "}
+                        {item.metalVariant?.purityLabel}
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        {item.gemstoneVariant?.gemstoneType?.name} -{" "}
+                        {item.gemstoneVariant?.clarity}
+                      </TableCell>
+
+                      <TableCell className="min-w-[80px]">
+                        ₹ {item.sellingPrice}
+                      </TableCell>
+                      {/* <TableCell className="min-w-[80px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"
                         ? "₹ "
                         : ""}
@@ -459,104 +595,109 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
-                    <TableCell className="min-w-[80px]">
-                      <Switch
-                        checked={item.isActive}
-                        onCheckedChange={() =>
-                          handleToggleStatus(item.id, "isActive", item.isActive)
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <Switch
-                        checked={item.isFeatured}
-                        onCheckedChange={() =>
-                          handleToggleStatus(
-                            item.id,
-                            "isFeatured",
-                            item.isFeatured
-                          )
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <Switch
-                        checked={item.isNewArrival}
-                        onCheckedChange={() =>
-                          handleToggleStatus(
-                            item.id,
-                            "isNewArrival",
-                            item.isNewArrival
-                          )
-                        }
-                      />
-                    </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        <Switch
+                          checked={item.isActive}
+                          onCheckedChange={() =>
+                            handleToggleStatus(
+                              item.id,
+                              "isActive",
+                              item.isActive
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        <Switch
+                          checked={item.isFeatured}
+                          onCheckedChange={() =>
+                            handleToggleStatus(
+                              item.id,
+                              "isFeatured",
+                              item.isFeatured
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell className="min-w-[80px]">
+                        <Switch
+                          checked={item.isNewArrival}
+                          onCheckedChange={() =>
+                            handleToggleStatus(
+                              item.id,
+                              "isNewArrival",
+                              item.isNewArrival
+                            )
+                          }
+                        />
+                      </TableCell>
 
-                    <TableCell className="min-w-[80px] text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <Link
-                          to={`/admin/product/edit-product/${item.products?.id}`}
-                        >
+                      <TableCell className="min-w-[80px] text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <Link
+                            to={`/admin/product/edit-product/${item.products?.id}`}
+                          >
+                            <Button
+                              variant="edit"
+                              size="sm"
+                              className="text-[10px] md:text-sm px-6"
+                            >
+                              Edit
+                            </Button>
+                          </Link>
                           <Button
                             variant="edit"
                             size="sm"
-                            className="text-[10px] md:text-sm px-6"
+                            className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                            onClick={() => handleDeleteClick(item.id)}
                           >
-                            Edit
+                            <FiTrash2 />
                           </Button>
-                        </Link>
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
-                          onClick={() => handleDeleteClick(item.id)}
+                        </div>
+                        <Dialog
+                          open={deleteConfirmOpen}
+                          onOpenChange={setDeleteConfirmOpen}
                         >
-                          <FiTrash2 />
-                        </Button>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Confirm Deletion</DialogTitle>
+                              <DialogDescription>
+                                Are you sure you want to delete this product ?
+                                This action cannot be undone.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                              <Button
+                                variant="outline"
+                                onClick={() => setDeleteConfirmOpen(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                onClick={confirmDelete}
+                              >
+                                Delete
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={12} className="h-24 text-center">
+                      <div className="flex justify-center items-center">
+                        <span className="text-gray-500">No Data Available</span>
                       </div>
-                      <Dialog
-                        open={deleteConfirmOpen}
-                        onOpenChange={setDeleteConfirmOpen}
-                      >
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Confirm Deletion</DialogTitle>
-                            <DialogDescription>
-                              Are you sure you want to delete this product ?
-                              This action cannot be undone.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <DialogFooter>
-                            <Button
-                              variant="outline"
-                              onClick={() => setDeleteConfirmOpen(false)}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              onClick={confirmDelete}
-                            >
-                              Delete
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={12} className="h-24 text-center">
-                    <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No Data Available</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
