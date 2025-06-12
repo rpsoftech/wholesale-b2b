@@ -5,8 +5,10 @@ import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import { adminLogin } from "../../../api/Admin/AuthApi";
 import Slider from "../../../components/Slider/Slider";
+import useAuth from "../../../Hooks/useAuth";
 
 export default function AdminLogin() {
+  const { setIsAdmin } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -70,7 +72,6 @@ export default function AdminLogin() {
   // };
 
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email) {
@@ -87,15 +88,19 @@ export default function AdminLogin() {
 
     try {
       const response = await adminLogin(formData);
-      
+      console.log("response=", response.data);
       // Successful login (status 200)
       toast.success("Login successful!", {
         description: "You are now being redirected...",
       });
-      setTimeout(() => {
-        window.location.href = "/admin/dashboard";
-      }, 2000);
-      
+      if (response.status === 200) {
+        setIsAdmin(response.data.data);
+        navigate("/admin/dashboard")
+      }
+      // setTimeout(() => {
+      //   window.location.href = "/admin/dashboard";
+      // }, 2000);
+
     } catch (err) {
       console.log("Login error:", err);
       if (err.response) {
@@ -110,7 +115,7 @@ export default function AdminLogin() {
     }
   };
 
-  
+
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
@@ -223,9 +228,8 @@ export default function AdminLogin() {
 
               <button
                 type="submit"
-                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-lime-500 hover:bg-lime-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-400 transition ${
-                  loading ? "opacity-70 cursor-not-allowed" : ""
-                }`}
+                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-lime-500 hover:bg-lime-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-400 transition ${loading ? "opacity-70 cursor-not-allowed" : ""
+                  }`}
                 disabled={loading}
               >
                 {loading ? <ButtonLoading /> : "Sign in"}

@@ -6,8 +6,8 @@ const AdminRequireAuth = () => {
   const { isAdmin } = useAuth();
   const location = useLocation();
 
-  if (!isAdmin || isAdmin.role !== "ADMIN") {
-    return <PersistLoader path={"/admin/login"} state={{ from: location }} replace/>;
+  if (!isAdmin || isAdmin.role !== "admin") {
+    return <PersistLoader path={"/admin/login"} state={{ from: location }} replace />;
   }
 
   return <Outlet />;
