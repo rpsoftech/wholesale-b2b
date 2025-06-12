@@ -159,12 +159,11 @@ model Admin {
   verifyTokenExpiry DateTime?
   resetToken        String?
   resetTokenExpiry  DateTime?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
-  role              Roles?      @relation(fields: [rolesId], references: [id])
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  role              Roles?       @relation(fields: [rolesId], references: [id])
   rolesId           String?
-  Permission        Permission? @relation(fields: [permissionId], references: [id])
-  permissionId      String?
+  extraPermissions  Permission[]
 }
 
 model Roles {

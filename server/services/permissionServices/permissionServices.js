@@ -12,15 +12,23 @@ export const PermissionService = {
   },
 
   async assignExtraPermissions(adminId, permissionIds = []) {
-    return prisma.admin.update({
-      where: { id: adminId },
-      data: {
-        extraPermissions: {
-          connect: permissionIds.map((id) => ({ id })),
+    try {
+      return prisma.admin.update({
+        where: { id: adminId },
+        data: {
+          extraPermissions: {
+            connect: permissionIds.map((id) => ({ id })),
+          },
         },
-      },
-      include: { extraPermissions: true },
-    });
+        include: { extraPermissions: true },
+      });
+    } catch (error) {
+      console.log(error);
+      throw new Error(
+        "Something went wrong while assign permission",
+        error.message
+      );
+    }
   },
 
   async unassignExtraPermissions(adminId, permissionIds = []) {
