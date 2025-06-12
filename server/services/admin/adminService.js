@@ -52,12 +52,16 @@ const adminService = {
       const existingAdmin = await prisma.admin.findFirst({
         where: {
           email,
+        },
+        include: {
           role: {
-            name: "admin",
+            select: {
+              name: true,
+            },
           },
         },
       });
-
+      console.log("existingAdmin==", existingAdmin);
       if (!existingAdmin) {
         throw { statusCode: 404, message: "Admin not found" };
       }
@@ -79,17 +83,21 @@ const adminService = {
       session.admin = {
         id: existingAdmin.id,
         email: existingAdmin.email,
-        role: existingAdmin?.role?.name,
+        phone: existingAdmin.phone,
         name: existingAdmin.name,
+        role: existingAdmin?.role?.name,
+        status: existingAdmin.isActive,
       };
 
       return {
         message: "Admin login successfully",
         data: {
           id: existingAdmin.id,
-          name: existingAdmin.name,
           email: existingAdmin.email,
+          phone: existingAdmin.phone,
+          name: existingAdmin.name,
           role: existingAdmin?.role?.name,
+          status: existingAdmin.isActive,
         },
       };
     } catch (error) {
