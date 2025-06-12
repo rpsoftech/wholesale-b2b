@@ -111,6 +111,13 @@ const adminService = {
         where: {
           id: adminId,
         },
+        include: {
+          role: {
+            select: {
+              name: true,
+            },
+          },
+        },
       });
 
       if (!admin) {
