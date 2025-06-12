@@ -16,6 +16,8 @@ const orderService = {
         couponId = null,
       } = data;
 
+      console.log("data=", data);
+
       if (
         !customerId ||
         !paymentMethod ||
@@ -42,8 +44,8 @@ const orderService = {
               productVariantId: item.productVariantId,
               quantity: Number.parseInt(item.quantity) || 1,
               priceAtPurchase: Number.parseFloat(item.priceAtPurchase),
-              discountValue: Number.parseInt(item.discountValue),
-              gst: Number.parseInt(item.gst) || 0,
+              discountValue: Number.parseFloat(item.discountValue) || 0,
+              gst: Number.parseFloat(item.gst) || 0,
               total: Number.parseFloat(item.total),
             })),
           },
@@ -52,7 +54,7 @@ const orderService = {
           orderItems: {
             select: {
               id: true,
-              productVariantId: true,
+              productVariant: true,
               quantity: true,
               gst: true,
               total: true,
@@ -141,50 +143,67 @@ const orderService = {
   },
 
   async addPayment(orderId, payment) {
-    const {
-      paymentMethod,
-      transactionId,
-      amountPaid,
-      status,
-      gatewayResponse = null,
-      paidAt = new Date(),
-      currency = "INR",
-      attemptNumber = 1,
-      refunded = false,
-    } = payment;
-
-    if (!orderId || !amountPaid || !paymentMethod || !status) {
-      throw new Error("Missing required payment fields.");
-    }
-
-    const createdPayment = await prisma.paymentHistory.create({
-      data: {
-        orderId,
+    try {
+      const {
         paymentMethod,
         transactionId,
         amountPaid,
-        currency,
         status,
-        gatewayResponse,
-        attemptNumber,
-        refunded,
-        paidAt,
-      },
-    });
+        gatewayResponse = null,
+        paidAt = new Date(),
+        currency = "INR",
+        refunded = false,
+      } = payment;
 
-    if (status === "SUCCESS") {
-      await prisma.order.update({
-        where: { id: orderId },
+      if (!orderId) throw new Error("Order ID is required");
+      if (!paymentMethod) throw new Error("Payment method is required");
+      if (!status) throw new Error("Payment status is required");
+
+      const previousAttempts = await prisma.paymentHistory.count({
+        where: { orderId },
+      });
+
+      const attemptNumber = previousAttempts + 1;
+
+      const createdPayment = await prisma.paymentHistory.create({
         data: {
-          isPaid: true,
-          paymentStatus: "SUCCESS",
+          orderId,
+          paymentMethod,
+          transactionId:
+            transactionId ||
+            `TXN-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 14)}-${Math.random()
+              .toString(36)
+              .substring(2, 8)
+              .toUpperCase()}`,
+          amountPaid: Number.parseFloat(amountPaid),
+          currency,
+          status,
+          gatewayResponse,
+          attemptNumber,
+          refunded,
           paidAt,
-          transactionId,
         },
       });
-    }
 
-    return createdPayment;
+      if (status.toUpperCase() === "SUCCESS") {
+        await prisma.order.update({
+          where: { id: orderId },
+          data: {
+            isPaid: true,
+            paymentStatus: "SUCCESS",
+            paidAt,
+            transactionId: transactionId || null,
+          },
+        });
+      }
+
+      return createdPayment;
+    } catch (error) {
+      console.error("Payment error:", error);
+      throw new Error(
+        error.message || "Something went wrong while processing the payment."
+      );
+    }
   },
 
   async getPayments(orderId) {

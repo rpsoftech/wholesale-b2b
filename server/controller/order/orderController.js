@@ -23,7 +23,7 @@ const orderController = {
 
   async getOrdersByUser(req, res) {
     try {
-      const result = await orderService.getOrdersByUser(req.params.userId);
+      const result = await orderService.getOrdersByCustomer(req.params.userId);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
@@ -46,6 +46,7 @@ const orderController = {
 
   async addPayment(req, res) {
     try {
+      console.log("body data = ", req.body);
       const result = await orderService.addPayment(
         req.params.orderId,
         req.body

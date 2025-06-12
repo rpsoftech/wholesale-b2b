@@ -83,10 +83,12 @@ model Customer {
   Session           Session[]
   address           Address[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  Cart      Cart[]
-  Order     Order[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  Cart          Cart[]
+  Order         Order[]
+  ProductReview ProductReview[]
+  ReviewComment ReviewComment[]
 
   @@index([firstName, phone, lastName, email])
 }
@@ -473,9 +475,10 @@ model ProductVariant {
   newArrivalUntil           DateTime?
   returnPolicyText          String?
   OrderItem                 OrderItem[]
-  GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id])
+  GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
   ScrewOption               ScrewOption[]
+  ProductReview             ProductReview[]
 
   @@index([productId, metalVariantId, gemstoneVariantId, productSizeId])
 }
@@ -614,7 +617,7 @@ enum DiscountType {
 
 model GlobalDiscount {
   id             String           @id @default(uuid())
-  title          String // Name of the discount like "Festive Offer", "Summer Sale"
+  title          String           @unique // Name of the discount like "Festive Offer", "Summer Sale"
   description    String?
   discountType   DiscountType
   discountValue  Float
@@ -730,8 +733,53 @@ model OrderItem {
   gst              Int            @default(0)
   total            Float
 
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+  ProductReview ProductReview?
+}
+
+model ProductReview {
+  id String @id @default(uuid())
+
+  productVariantId String
+  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  orderItemId String    @unique
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  rating          Int // 1 to 5 stars
+  reviewTitle     String?
+  reviewBody      String?
+  images          String[] // optional image URLs
+  isVerifiedBuyer Boolean  @default(true)
+  isApproved      Boolean  @default(true)
+  helpfulCount    Int      @default(0)
+  reported        Boolean  @default(false)
+
+  reviewComments ReviewComment[]
+
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
+
+  @@index([productVariantId, isApproved])
+}
+
+model ReviewComment {
+  id       String        @id @default(uuid())
+  reviewId String
+  review   ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  commenterId String
+  commenter   Customer @relation(fields: [commenterId], references: [id], onDelete: Cascade)
+
+  comment      String
+  isAdminReply Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model PaymentHistory {

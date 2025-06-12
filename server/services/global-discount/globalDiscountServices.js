@@ -44,6 +44,17 @@ const globalDiscountService = {
         };
       }
 
+      //find unique & validate.............................
+      const findDiscount = await prisma.globalDiscount.findFirst({
+        where: {
+          title,
+        },
+      });
+
+      if (findDiscount) {
+        throw new Error("Discount is already created!");
+      }
+
       return await prisma.globalDiscount.create({
         data: {
           title,
@@ -56,7 +67,9 @@ const globalDiscountService = {
       });
     } catch (error) {
       console.log(error);
-      throw error;
+      throw new Error(
+        "Something went wrong while creating discount: " + error.message
+      );
     }
   },
 

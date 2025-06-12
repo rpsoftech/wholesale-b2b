@@ -1601,6 +1601,7 @@ const productVariantService = {
             imageUrl: image,
           })),
         });
+      } else {
         // Handle single image
         result = await prisma.productVariantImage.create({
           data: {
@@ -1616,7 +1617,6 @@ const productVariantService = {
           },
         });
       }
-
       return {
         success: true,
         statusCode: 200,
@@ -1624,7 +1624,7 @@ const productVariantService = {
         data: result,
       };
     } catch (error) {
-      throw error;
+      throw new Error("Something went wrong uploading image: ", error.message);
     }
   },
 
