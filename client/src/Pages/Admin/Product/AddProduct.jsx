@@ -221,33 +221,72 @@ const AddProduct = () => {
     if (!files.length) return;
 
     const newPreviews = [];
-    const fileReaders = files.map((file) => {
-      return new Promise((resolve) => {
+    const newFiles = [];
+
+    files.forEach((file) => {
+      const fileType = file.type;
+      const isVideo = fileType.startsWith("video/");
+
+      if (isVideo) {
+        newPreviews.push({
+          url: URL.createObjectURL(file),
+          type: fileType,
+        });
+        newFiles.push(file);
+      } else {
         const reader = new FileReader();
         reader.onloadend = () => {
-          newPreviews.push(reader.result);
-          resolve();
+          newPreviews.push({
+            url: reader.result,
+            type: fileType,
+          });
+          newFiles.push(file);
+
+          // Update state when all files are processed
+          if (newPreviews.length === files.length) {
+            setFormData((prev) => {
+              const newVariants = [...prev.productVariantData];
+              newVariants[index] = {
+                ...newVariants[index],
+                images: [...newVariants[index].images, ...newFiles],
+                imagePreviews: [
+                  ...newVariants[index].imagePreviews,
+                  ...newPreviews,
+                ],
+              };
+              return { ...prev, productVariantData: newVariants };
+            });
+          }
         };
         reader.readAsDataURL(file);
-      });
+      }
     });
 
-    Promise.all(fileReaders).then(() => {
+    // For videos, we need to update state immediately
+    if (files.some((file) => file.type.startsWith("video/"))) {
       setFormData((prev) => {
         const newVariants = [...prev.productVariantData];
         newVariants[index] = {
           ...newVariants[index],
-          images: [...newVariants[index].images, ...files],
+          images: [...newVariants[index].images, ...newFiles],
           imagePreviews: [...newVariants[index].imagePreviews, ...newPreviews],
         };
         return { ...prev, productVariantData: newVariants };
       });
-    });
+    }
   };
 
   const removeVariantImage = (variantIndex, imageIndex) => {
     setFormData((prev) => {
       const newVariants = [...prev.productVariantData];
+      const previewToRemove =
+        newVariants[variantIndex].imagePreviews[imageIndex];
+
+      // Revoke object URL if it's a video
+      if (previewToRemove.type?.startsWith("video/")) {
+        URL.revokeObjectURL(previewToRemove.url);
+      }
+
       newVariants[variantIndex] = {
         ...newVariants[variantIndex],
         images: newVariants[variantIndex].images.filter(
@@ -1171,28 +1210,44 @@ const AddProduct = () => {
                 </div>
 
                 {/* Image Upload */}
+                {/* Image Upload */}
                 <div className="md:col-span-2 space-y-2">
                   <Label className="text-gray-700 block mb-2">
-                    Upload Media
+                    Upload Media (Images & Videos)
                   </Label>
                   <div className="w-full border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors p-4">
                     {variant.imagePreviews.length > 0 ? (
                       <div className="w-full">
-                        <div className={`flex flex-wrap ${
+                        <div
+                          className={`flex flex-wrap ${
                             variant.imagePreviews.length > 4
                               ? "justify-between gap-4"
                               : "justify-start gap-10"
-                          } items-center  mb-4`}>
+                          } items-center  mb-4`}
+                        >
                           {variant.imagePreviews.map((preview, imgIndex) => (
                             <div
                               key={imgIndex}
                               className="relative h-40 w-40 rounded-md overflow-hidden aspect-square bg-gray-200 shadow-md"
                             >
-                              <img
-                                src={preview}
-                                alt={`Variant preview ${imgIndex + 1}`}
-                                className="h-full w-full object-fit"
-                              />
+                              {preview.type?.startsWith("video/") ? (
+                                <video
+                                  controls
+                                  className="h-full w-full object-cover"
+                                >
+                                  <source
+                                    src={preview.url}
+                                    type={preview.type}
+                                  />
+                                  Your browser does not support the video tag.
+                                </video>
+                              ) : (
+                                <img
+                                  src={preview.url}
+                                  alt={`Variant preview ${imgIndex + 1}`}
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
                               <Button
                                 type="button"
                                 variant="destructive"
@@ -1211,14 +1266,14 @@ const AddProduct = () => {
                           htmlFor={`variant-image-${index}`}
                           className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
                         >
-                          Add More Images
+                          Add More Media
                         </Label>
                       </div>
                     ) : (
                       <>
                         <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
                         <p className="text-gray-500 text-sm mb-3">
-                          Drag & drop images or click to browse
+                          Drag & drop images/videos or click to browse
                         </p>
                         <Label
                           htmlFor={`variant-image-${index}`}
@@ -1235,7 +1290,7 @@ const AddProduct = () => {
                     )}
                     <Input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,video/*"
                       onChange={(e) => handleVariantImageChange(index, e)}
                       className="hidden"
                       id={`variant-image-${index}`}

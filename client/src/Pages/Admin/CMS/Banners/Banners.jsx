@@ -23,7 +23,6 @@ import { useForm } from "react-hook-form";
 import useFiltration from "../../../../Hooks/useFilteration";
 import { Switch } from "../../../../components/ui/switch";
 import { Input } from "../../../../components/ui/input";
-
 import PaginationComponent from "../../../../components/PaginationComponent/PaginationComponent";
 import { toast } from "sonner";
 import {
@@ -139,23 +138,64 @@ const Banners = () => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
+    if (!file) return;
+
+    const fileType = file.type;
+    const isVideo = fileType.startsWith("video/");
+
+    if (isVideo) {
       setSelectedFile(file);
-      const previewUrl = URL.createObjectURL(file);
-      setFilePreview(previewUrl);
+      setFilePreview({
+        url: URL.createObjectURL(file),
+        type: fileType,
+        isNew: true
+      });
+    } else {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedFile(file);
+        setFilePreview({
+          url: reader.result,
+          type: fileType,
+          isNew: true
+        });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
   const handleMobileFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
+    if (!file) return;
+
+    const fileType = file.type;
+    const isVideo = fileType.startsWith("video/");
+
+    if (isVideo) {
       setSelectedMobileFile(file);
-      const previewUrl = URL.createObjectURL(file);
-      setMobileFilePreview(previewUrl);
+      setMobileFilePreview({
+        url: URL.createObjectURL(file),
+        type: fileType,
+        isNew: true
+      });
+    } else {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedMobileFile(file);
+        setMobileFilePreview({
+          url: reader.result,
+          type: fileType,
+          isNew: true
+        });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
   const removeFile = () => {
+    if (filePreview?.type?.startsWith("video/")) {
+      URL.revokeObjectURL(filePreview.url);
+    }
     setSelectedFile(null);
     setFilePreview(null);
     if (fileInputRef.current) {
@@ -164,6 +204,9 @@ const Banners = () => {
   };
 
   const removeMobileFile = () => {
+    if (mobileFilePreview?.type?.startsWith("video/")) {
+      URL.revokeObjectURL(mobileFilePreview.url);
+    }
     setSelectedMobileFile(null);
     setMobileFilePreview(null);
     if (mobileFileInputRef.current) {
@@ -180,13 +223,26 @@ const Banners = () => {
       setValue("title", bannerData.title);
       setValue("subtitle", bannerData.subtitle);
       setValue("redirectUrl", bannerData.redirectUrl);
-      setValue("buttonName", bannerData.buttonName); // Added for button name
+      setValue("buttonName", bannerData.buttonName);
 
+      // Set previews for existing files
       if (bannerData.imageUrl) {
-        setFilePreview(bannerData.imageUrl);
+        setFilePreview({
+          url: bannerData.imageUrl,
+          type: bannerData.imageUrl.match(/\.(mp4|mov|avi)$/i) 
+            ? "video/mp4" 
+            : "image/jpeg",
+          isNew: false
+        });
       }
       if (bannerData.mobileFiles) {
-        setMobileFilePreview(bannerData.mobileFiles);
+        setMobileFilePreview({
+          url: bannerData.mobileFiles,
+          type: bannerData.mobileFiles.match(/\.(mp4|mov|avi)$/i) 
+            ? "video/mp4" 
+            : "image/jpeg",
+          isNew: false
+        });
       }
 
       setCurrentEditId(id);
@@ -207,7 +263,7 @@ const Banners = () => {
       formData.append("title", data.title);
       formData.append("subtitle", data.subtitle);
       formData.append("redirectUrl", data.redirectUrl);
-      formData.append("buttonName", data.buttonName); // Added for button name
+      formData.append("buttonName", data.buttonName);
 
       if (selectedFile) {
         formData.append("desktopImg", selectedFile);
@@ -247,6 +303,12 @@ const Banners = () => {
 
   const resetForm = () => {
     reset();
+    if (filePreview?.isNew && filePreview?.type?.startsWith("video/")) {
+      URL.revokeObjectURL(filePreview.url);
+    }
+    if (mobileFilePreview?.isNew && mobileFilePreview?.type?.startsWith("video/")) {
+      URL.revokeObjectURL(mobileFilePreview.url);
+    }
     setSelectedFile(null);
     setSelectedMobileFile(null);
     setFilePreview(null);
@@ -279,6 +341,58 @@ const Banners = () => {
       toast.error("Failed to update status");
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  // Render media preview (image or video)
+  const renderMediaPreview = (preview, alt) => {
+    if (!preview) return null;
+    
+    if (preview.type?.startsWith("video/")) {
+      return (
+        <video 
+          controls 
+          className="w-full h-48 object-contain bg-gray-100"
+        >
+          <source src={preview.url} type={preview.type} />
+          Your browser does not support the video tag.
+        </video>
+      );
+    } else {
+      return (
+        <img
+          src={preview.url}
+          alt={alt}
+          loading="lazy"
+          className="w-full h-48 object-contain bg-gray-100"
+        />
+      );
+    }
+  };
+
+  // Render table media (image or video)
+  const renderTableMedia = (url, alt) => {
+    if (!url) return null;
+    
+    if (url.match(/\.(mp4|mov|avi)$/i)) {
+      return (
+        <video 
+          controls 
+          className="rounded h-14 w-auto object-cover"
+        >
+          <source src={url} type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      );
+    } else {
+      return (
+        <img
+          src={url}
+          alt={alt}
+          loading="lazy"
+          className="rounded h-14 w-auto object-cover"
+        />
+      );
     }
   };
 
@@ -375,14 +489,14 @@ const Banners = () => {
 
                     <div className="grid gap-2">
                       <Label className="block mb-2 font-medium">
-                        Desktop Image{" "}
+                        Desktop Media{" "}
                         {!isEditMode && <span className="text-red-500">*</span>}
                       </Label>
                       <input
                         type="file"
                         ref={fileInputRef}
                         onChange={handleFileChange}
-                        accept="image/*"
+                        accept="image/*,video/*"
                         className="hidden"
                       />
 
@@ -396,18 +510,13 @@ const Banners = () => {
                             Click to upload or drag and drop
                           </p>
                           <p className="text-xs text-gray-400">
-                            PNG, JPG (Max. 5MB)
+                            PNG, JPG, MP4 (Max. 5MB)
                           </p>
                         </div>
                       ) : (
                         <div className="relative group">
                           <div className="border rounded-lg overflow-hidden">
-                            <img
-                              src={filePreview}
-                              alt="Preview"
-                              loading="lazy"
-                              className="w-full h-48 object-contain bg-gray-100"
-                            />
+                            {renderMediaPreview(filePreview, "Desktop Preview")}
                           </div>
                           <button
                             type="button"
@@ -417,7 +526,7 @@ const Banners = () => {
                             <FiX className="h-4 w-4" />
                           </button>
                           <p className="text-xs text-gray-500 mt-1 truncate">
-                            {selectedFile?.name || "Current image"}
+                            {selectedFile?.name || "Current media"}
                           </p>
                         </div>
                       )}
@@ -425,14 +534,14 @@ const Banners = () => {
 
                     <div className="grid gap-2">
                       <Label className="block mb-2 font-medium">
-                        Mobile Image{" "}
+                        Mobile Media{" "}
                         {!isEditMode && <span className="text-red-500">*</span>}
                       </Label>
                       <input
                         type="file"
                         ref={mobileFileInputRef}
                         onChange={handleMobileFileChange}
-                        accept="image/*"
+                        accept="image/*,video/*"
                         className="hidden"
                       />
 
@@ -446,18 +555,13 @@ const Banners = () => {
                             Click to upload or drag and drop
                           </p>
                           <p className="text-xs text-gray-400">
-                            PNG, JPG (Max. 5MB)
+                            PNG, JPG, MP4 (Max. 5MB)
                           </p>
                         </div>
                       ) : (
                         <div className="relative group">
                           <div className="border rounded-lg overflow-hidden">
-                            <img
-                              src={mobileFilePreview}
-                              alt="Mobile Preview"
-                              loading="lazy"
-                              className="w-full h-48 object-contain bg-gray-100"
-                            />
+                            {renderMediaPreview(mobileFilePreview, "Mobile Preview")}
                           </div>
                           <button
                             type="button"
@@ -467,7 +571,7 @@ const Banners = () => {
                             <FiX className="h-4 w-4" />
                           </button>
                           <p className="text-xs text-gray-500 mt-1 truncate">
-                            {selectedMobileFile?.name || "Current mobile image"}
+                            {selectedMobileFile?.name || "Current mobile media"}
                           </p>
                         </div>
                       )}
@@ -525,7 +629,6 @@ const Banners = () => {
                   "Sub Title",
                   "Button Name",
                   "Redirect URL",
-                  // "Created At",
                   "Status",
                   "Action",
                 ].map((header) => (
@@ -550,22 +653,12 @@ const Banners = () => {
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center aspect-video">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          loading="lazy"
-                          className="rounded h-14 w-auto object-cover"
-                        />
+                        {renderTableMedia(item.imageUrl, item.title)}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center aspect-square">
-                        <img
-                          src={item.mobileFiles}
-                          alt={item.title}
-                          loading="lazy"
-                          className="rounded size-14 object-cover"
-                        />
+                        {renderTableMedia(item.mobileFiles, item.title)}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px] text-balance">
@@ -598,15 +691,6 @@ const Banners = () => {
                     <TableCell className="min-w-[80px]">
                       {item.redirectUrl}
                     </TableCell>
-                    {/* <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
-                    </TableCell> */}
                     <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}

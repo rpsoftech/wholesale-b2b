@@ -121,7 +121,6 @@ const EditProduct = () => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        // First fetch all filter options
         const [
           metalVariantRes,
           gemstoneVariantRes,
@@ -166,7 +165,6 @@ const EditProduct = () => {
           metalColor: metalColorRes.data?.data || [],
         });
 
-        // Then fetch the product data
         await fetchProductData();
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -248,6 +246,9 @@ const EditProduct = () => {
             variant.productVariantImage?.map((img) => ({
               id: img.id,
               url: img.imageUrl,
+              type: img.imageUrl.match(/\.(mp4|mov|avi)$/i)
+                ? "video/mp4"
+                : "image/jpeg",
             })) || [],
         })),
       });
@@ -273,7 +274,6 @@ const EditProduct = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Array field handlers
   const handleArrayFieldChange = (fieldName, index, value) => {
     setFormData((prev) => {
       const newArray = [...prev[fieldName]];
@@ -296,7 +296,6 @@ const EditProduct = () => {
     }));
   };
 
-  // Variant handlers
   const handleVariantChange = (index, field, value) => {
     setFormData((prev) => {
       const newVariants = [...prev.productVariantData];
@@ -312,6 +311,62 @@ const EditProduct = () => {
     const variant = formData.productVariantData[variantIndex];
     const variantId = variant.productVariantId;
 
+    const newPreviews = [];
+    const newFiles = [];
+
+    files.forEach((file) => {
+      const fileType = file.type;
+      const isVideo = fileType.startsWith("video/");
+
+      if (isVideo) {
+        newPreviews.push({
+          url: URL.createObjectURL(file),
+          type: fileType,
+          isNew: true, 
+        });
+        newFiles.push(file);
+      } else {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          newPreviews.push({
+            url: reader.result,
+            type: fileType,
+            isNew: true, 
+          });
+          newFiles.push(file);
+
+          setFormData((prev) => {
+            const newVariants = [...prev.productVariantData];
+            newVariants[variantIndex] = {
+              ...newVariants[variantIndex],
+              images: [...newVariants[variantIndex].images, ...newFiles],
+              imagePreviews: [
+                ...newVariants[variantIndex].imagePreviews,
+                ...newPreviews,
+              ],
+            };
+            return { ...prev, productVariantData: newVariants };
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    if (files.some((file) => file.type.startsWith("video/"))) {
+      setFormData((prev) => {
+        const newVariants = [...prev.productVariantData];
+        newVariants[variantIndex] = {
+          ...newVariants[variantIndex],
+          images: [...newVariants[variantIndex].images, ...newFiles],
+          imagePreviews: [
+            ...newVariants[variantIndex].imagePreviews,
+            ...newPreviews,
+          ],
+        };
+        return { ...prev, productVariantData: newVariants };
+      });
+    }
+
     for (const file of files) {
       const formDataImage = new FormData();
       formDataImage.append("image", file);
@@ -319,8 +374,8 @@ const EditProduct = () => {
       try {
         const response = await addProductVariantImage(variantId, formDataImage);
         if (response.status === 200) {
-          toast.success("Image uploaded");
-          fetchProductData();
+          toast.success("Media uploaded");
+          fetchProductData(); 
         }
       } catch (err) {
         console.error(err);
@@ -332,37 +387,13 @@ const EditProduct = () => {
   const removeVariantImage = async (variantIndex, imageIndex) => {
     const variant = formData.productVariantData[variantIndex];
     const imageToDelete = variant.images[imageIndex];
+    const previewToDelete = variant.imagePreviews[imageIndex];
 
-    // If the image is an object with an id (existing image)
-    if (typeof imageToDelete === "object" && imageToDelete?.id) {
-      try {
-        const response = await removeProductVariantImage(imageToDelete.id);
-        if (response.status === 200) {
-          toast.success("Image removed successfully!");
-
-          // Update local state by removing the image
-          setFormData((prev) => {
-            const newVariants = [...prev.productVariantData];
-            newVariants[variantIndex] = {
-              ...newVariants[variantIndex],
-              images: newVariants[variantIndex].images.filter(
-                (_, i) => i !== imageIndex
-              ),
-              imagePreviews: newVariants[variantIndex].imagePreviews.filter(
-                (_, i) => i !== imageIndex
-              ),
-            };
-            return { ...prev, productVariantData: newVariants };
-          });
-        } else {
-          toast.error("Failed to delete image");
-        }
-      } catch (err) {
-        console.error("Delete error:", err);
-        toast.error("Error deleting image");
+    if (previewToDelete?.isNew) {
+      if (previewToDelete.type?.startsWith("video/")) {
+        URL.revokeObjectURL(previewToDelete.url);
       }
-    } else {
-      // For newly added preview images (not yet uploaded)
+
       setFormData((prev) => {
         const newVariants = [...prev.productVariantData];
         newVariants[variantIndex] = {
@@ -376,6 +407,23 @@ const EditProduct = () => {
         };
         return { ...prev, productVariantData: newVariants };
       });
+      return;
+    }
+
+    // If the image is an object with an id (existing image)
+    if (typeof imageToDelete === "object" && imageToDelete?.id) {
+      try {
+        const response = await removeProductVariantImage(imageToDelete.id);
+        if (response.status === 200) {
+          toast.success("Media removed successfully!");
+          fetchProductData(); // Refresh the data
+        } else {
+          toast.error("Failed to delete media");
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        toast.error("Error deleting media");
+      }
     }
   };
 
@@ -1369,7 +1417,7 @@ const EditProduct = () => {
                 {/* Image Upload */}
                 <div className="md:col-span-2 space-y-2">
                   <Label className="text-gray-700 block mb-2">
-                    Upload Media
+                    Upload Media (Images & Videos)
                   </Label>
                   <div className="w-full border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors p-4">
                     {variant.imagePreviews.length > 0 ? (
@@ -1379,18 +1427,31 @@ const EditProduct = () => {
                             variant.imagePreviews.length > 4
                               ? "justify-between gap-4"
                               : "justify-start gap-10"
-                          } items-center  mb-4`}
+                          } items-center mb-4`}
                         >
                           {variant.imagePreviews.map((preview, imgIndex) => (
                             <div
                               key={imgIndex}
                               className="relative h-40 w-40 rounded-md overflow-hidden aspect-square bg-gray-200 shadow-md"
                             >
-                              <img
-                                src={preview.url || preview}
-                                alt={`Variant preview ${imgIndex + 1}`}
-                                className="h-full w-full object-fit"
-                              />
+                              {preview.type?.startsWith("video/") ? (
+                                <video
+                                  controls
+                                  className="h-full w-full object-cover"
+                                >
+                                  <source
+                                    src={preview.url}
+                                    type={preview.type}
+                                  />
+                                  Your browser does not support the video tag.
+                                </video>
+                              ) : (
+                                <img
+                                  src={preview.url}
+                                  alt={`Variant preview ${imgIndex + 1}`}
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
                               <Button
                                 type="button"
                                 variant="destructive"
@@ -1409,14 +1470,14 @@ const EditProduct = () => {
                           htmlFor={`variant-image-${index}`}
                           className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
                         >
-                          Add More Images
+                          Add More Media
                         </Label>
                       </div>
                     ) : (
                       <>
                         <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
                         <p className="text-gray-500 text-sm mb-3">
-                          Drag & drop images or click to browse
+                          Drag & drop images/videos or click to browse
                         </p>
                         <Label
                           htmlFor={`variant-image-${index}`}
@@ -1433,7 +1494,7 @@ const EditProduct = () => {
                     )}
                     <Input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,video/*"
                       onChange={(e) => handleVariantImageChange(index, e)}
                       className="hidden"
                       id={`variant-image-${index}`}

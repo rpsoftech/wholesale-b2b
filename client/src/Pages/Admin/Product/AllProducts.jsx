@@ -269,7 +269,7 @@ const AllProducts = () => {
           <div>
             <nav className="flex gap-x-1">
               <button
-                className={`py-2 px-1 cp inline-flex items-center gap-x-2 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
                   activeTab === 0
                     ? "font-semibold border-black text-black"
                     : "border-transparent text-gray-500"
@@ -285,7 +285,7 @@ const AllProducts = () => {
                 Tabel View
               </button>
               <button
-                className={`py-2 px-1 cp inline-flex items-center gap-x-2 ml-5 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 ml-5 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
                   activeTab === 1
                     ? "font-semibold border-black text-black"
                     : "border-transparent text-gray-500"
@@ -429,7 +429,7 @@ const AllProducts = () => {
         <div
           className={`${
             filters.gridView ? "" : "hidden"
-          } grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4  gap-4`}
+          } grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-4`}
         >
           {loading ? (
             <div className="col-span-full flex justify-center items-center h-64">
@@ -455,13 +455,27 @@ const AllProducts = () => {
                       modules={[Pagination, Autoplay]}
                       className="h-full w-full aspect-square"
                     >
-                      {item.productVariantImage.map((image, index) => (
+                      {item.productVariantImage.map((media, index) => (
                         <SwiperSlide key={index}>
-                          <img
-                            src={image.imageUrl}
-                            alt={`${item.products?.name} - ${index + 1}`}
-                            className="w-full h-full "
-                          />
+                          {media.imageUrl.endsWith(".mp4") ? (
+                            <video
+                              src={media.imageUrl}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              className="w-full h-full object-cover"
+                              alt={`${item.products?.name} - Video ${
+                                index + 1
+                              }`}
+                            />
+                          ) : (
+                            <img
+                              src={media.imageUrl}
+                              alt={`${item.products?.name} - ${index + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
                         </SwiperSlide>
                       ))}
                     </Swiper>
@@ -478,7 +492,6 @@ const AllProducts = () => {
                     to={`/admin/product/edit-product/${item.products?.id}`}
                     className="block"
                   >
-                    {/* Product Name */}
                     <div className="mb-2">
                       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
                         {item.products?.name}
@@ -488,7 +501,6 @@ const AllProducts = () => {
                       </p>
                     </div>
 
-                    {/* Specifications Grid */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="flex items-center space-x-1">
                         <span className="text-gray-500">Purity:</span>
@@ -524,7 +536,6 @@ const AllProducts = () => {
                       </div>
                     </div>
 
-                    {/* Price Section */}
                     <div className="mt-3 flex items-center justify-between">
                       <div>
                         <span className="text-lg font-bold text-gray-900">
@@ -557,18 +568,13 @@ const AllProducts = () => {
           )}
         </div>
 
-        <div
-          className={`${
-            filters.gridView ? "hidden" : ""
-          } relative mb-4  `}
-        >
+        <div className={`${filters.gridView ? "hidden" : ""} relative mb-4  `}>
           <Table className="">
             <TableHeader>
               <TableRow>
                 {[
                   "Image",
                   "Product",
-                  // "Description",
                   "Jewellery Type",
                   "Stock",
                   "Metal ",
