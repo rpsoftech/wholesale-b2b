@@ -28,7 +28,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../components/ui/dialog";
-import { BsFillCloudArrowUpFill } from "react-icons/bs";
+import {
+  BsCheckCircleFill,
+  BsDownload,
+  BsFillCloudArrowUpFill,
+  BsUpload,
+} from "react-icons/bs";
 import { toast } from "sonner";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
@@ -317,76 +322,126 @@ const AllProducts = () => {
                 <DialogTrigger asChild>
                   <Button
                     variant="edit"
-                    className="rounded-full px-8"
-                    onClick={() => setIsDialogOpen(true)}
+                    className="rounded-full px-6 py-2 bg-Lime  text-black font-medium"
                   >
+                    <BsFillCloudArrowUpFill className="mr-2 h-4 w-4" />
                     Bulk Upload
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[600px]">
+                <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
                   <DialogHeader>
-                    <DialogTitle>Bulk Upload Products</DialogTitle>
-                    <DialogDescription>
-                      Upload an Excel file with product data. Ensure the format
-                      matches the required structure.
+                    <DialogTitle className="text-xl font-semibold text-gray-900">
+                      Bulk Product Upload
+                    </DialogTitle>
+                    <DialogDescription className="text-gray-500 text-sm">
+                      Upload an Excel file with product data. Use our template
+                      for proper formatting.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="flex flex-col items-start p-6">
+
+                  <div className="space-y-4 py-4">
+                    <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-md">
+                      <BsDownload className="h-4 w-4 text-black" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">
+                          Template File
+                        </p>
+                        <a
+                          href="/admin/BulkProduct_Test_Template.xlsx"
+                          download="BulkProduct_Test_Template.xlsx"
+                          className="text-lime-600 hover:text-lime-800 text-xs underline"
+                        >
+                          Download BulkProduct_Test_Template.xlsx
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* File Upload Area */}
                     <div
                       onClick={handleFileClick}
-                      className={`mx-auto border-4 border-dashed rounded-xl flex flex-col items-center justify-center w-full max-w-md h-64 cursor-pointer transition ${
+                      className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
                         selectedFile
-                          ? "border-green-500 bg-green-50"
-                          : "border-black bg-lightBlue hover:bg-gray-50"
-                      }`}
+                          ? "border-lime-500 bg-lime-50"
+                          : "border-gray-300 bg-gray-50 hover:bg-gray-100"
+                      } cursor-pointer`}
                     >
                       {selectedFile ? (
                         <div className="text-center p-4">
-                          <p className="text-lg font-medium text-black">
+                          <BsCheckCircleFill className="h-8 w-8 text-lime-500 mx-auto mb-3" />
+                          <p className="text-sm font-medium text-gray-900">
                             {selectedFile.name}
                           </p>
-                          <p className="text-sm text-gray-500 mt-2">
+                          <p className="text-xs text-gray-500 mt-1">
                             {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                           </p>
+                          <Button
+                            variant="ghost"
+                            className="mt-2 text-xs text-lime-600 hover:text-lime-800"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedFile(null);
+                              fileInputRef.current.value = null;
+                            }}
+                          >
+                            Remove
+                          </Button>
                         </div>
                       ) : (
-                        <>
-                          <BsFillCloudArrowUpFill className="h-16 w-16 text-gray-700" />
-                          <p className="mt-4 text-lg font-medium text-black">
-                            Browse Files to upload
+                        <div className="text-center p-4">
+                          <BsFillCloudArrowUpFill className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+                          <p className="text-sm font-medium text-gray-900">
+                            Click to upload file
                           </p>
-                          <p className="text-sm text-gray-500 mt-2">
+                          <p className="text-xs text-gray-500 mt-1">
                             Supports .xls, .xlsx, .csv
                           </p>
-                        </>
+                        </div>
                       )}
                       <input
                         type="file"
                         ref={fileInputRef}
                         className="hidden"
                         onChange={handleFileChange}
-                        accept=".xls,.xlsx,.csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                       />
                     </div>
+
+                    <div className="text-xs text-gray-500">
+                      <p className="font-medium">Requirements:</p>
+                      <ul className="list-disc pl-4 mt-1 space-y-0.5">
+                        <li>Match template column structure</li>
+                        <li>Max file size: 5MB</li>
+                        <li>Formats: .xls, .xlsx, .csv</li>
+                      </ul>
+                    </div>
                   </div>
-                  <DialogFooter>
+
+                  <DialogFooter className="flex justify-end gap-3">
                     <Button
-                      type="button"
                       variant="outline"
+                      className="text-xs border-gray-300"
                       onClick={() => {
                         setSelectedFile(null);
-                        document.getElementById("closeDialog").click();
+                        setIsDialogOpen(false);
                       }}
-                      id="closeDialog"
                     >
                       Cancel
                     </Button>
                     <Button
-                      type="button"
+                      className="bg-black  text-white text-xs"
                       onClick={handleBulkUpload}
                       disabled={!selectedFile || isUploading}
                     >
-                      {isUploading ? <ButtonLoading /> : "Upload Products"}
+                      {isUploading ? (
+                        <span className="flex items-center gap-2">
+                          Uploading...
+                        </span>
+                      ) : (
+                        <>
+                          <BsUpload className="mr-2 h-4 w-4" />
+                          Upload
+                        </>
+                      )}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -429,7 +484,7 @@ const AllProducts = () => {
         <div
           className={`${
             filters.gridView ? "" : "hidden"
-          } grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-4`}
+          } grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  gap-4`}
         >
           {loading ? (
             <div className="col-span-full flex justify-center items-center h-64">
