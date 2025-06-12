@@ -35,6 +35,7 @@ export const bulkUploadProductsFromExcel = (file) => {
   });
 };
 
+
 export const getKarigarDetails = () => {
   return axiosPrivate.get(`/product/karigar/details`);
 };
