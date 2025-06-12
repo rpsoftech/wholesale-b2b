@@ -267,10 +267,10 @@ const productService = {
       });
     } catch (error) {
       console.error("Login error:", error);
-      throw {
-        statusCode: error.statusCode || 500,
-        message: error.message || "Unexpected server error",
-      };
+      throw new Error(
+        "Something went wrong while creating product: ",
+        error.message
+      );
     }
   },
 
@@ -332,7 +332,7 @@ const productService = {
       }
       return { products, pagination: { page, limit, skip, totalCount } };
     } catch (error) {
-      throw error;
+      throw new Error("Something went wrong while fetching ", error.message);
     }
   },
 
@@ -410,7 +410,7 @@ const productService = {
       return existing;
     } catch (error) {
       console.log(error);
-      throw error;
+      throw new Error("Something went wrong while fetching ", error.message);
     }
   },
 
@@ -710,10 +710,10 @@ const productService = {
       });
     } catch (error) {
       console.error("Update Product Error:", error);
-      throw {
-        statusCode: error.statusCode || 500,
-        message: error.message || "Unexpected server error",
-      };
+      throw new Error(
+        "Something went wrong while updating the product ",
+        error.message
+      );
     }
   },
   async addProductVariant(productId, variantData) {
@@ -1123,9 +1123,7 @@ const productService = {
       });
     } catch (error) {
       console.error("Bulk product creation failed:", error);
-      throw new Error(
-        error.message || "Failed to bulk create products and variants"
-      );
+      throw new Error("Bulk product creation failed ", error.message);
     }
   },
   // async bulkCreateProductAndProductVariant(products) {

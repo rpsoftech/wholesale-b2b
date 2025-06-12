@@ -151,7 +151,7 @@ model Admin {
   name     String
   email    String    @unique
   password String
-  role     String    @default("ADMIN")
+  // role     String    @default("ADMIN")
   isActive Boolean   @default(true)
   Session  Session[]
 
@@ -159,8 +159,46 @@ model Admin {
   verifyTokenExpiry DateTime?
   resetToken        String?
   resetTokenExpiry  DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  role              Roles?      @relation(fields: [rolesId], references: [id])
+  rolesId           String?
+  Permission        Permission? @relation(fields: [permissionId], references: [id])
+  permissionId      String?
+}
+
+model Roles {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  admins      Admin[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id        String   @id @default(uuid())
+  name      String   @unique // Example: "ADD_COURSE"
+  label     String // Example: "Add Course"
+  module    String // Example: "Course", "Student"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles  RolePermission[]
+  admins Admin[]
+}
+
+model RolePermission {
+  id           String @id @default(uuid())
+  roleId       String
+  permissionId String
+
+  role       Roles      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
 }
 
 //schema for metal type like gold, silver and platinum etc
@@ -216,7 +254,6 @@ model MetalVariant {
   purityLabel       String // 24K, 950 etc.x
   metalPriceInGram  Float
   byBackPrice       Float               @default(0)
-  // globalMakingCharges GlobalMakingCharge[]
   productVariants   ProductVariant[]
   MetalColorVariant MetalColorVariant[]
 
@@ -262,7 +299,6 @@ model GemstoneColor {
 model GemstoneColorVariant {
   id                  String                @id @default(uuid())
   gemstoneVariantId   String
-  // gemstoneVariant     GemstoneVariant       @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
   gemstoneColorId     String
   gemstoneColor       GemstoneColor         @relation(fields: [gemstoneColorId], references: [id], onDelete: Cascade)
   ProductVariantImage ProductVariantImage[]
@@ -296,9 +332,7 @@ model GemstoneVariant {
   depth               Float?
   certification       String? // GIA, IGI, BIS, None
   certificateNumber   String?
-  // globalMakingCharge   GlobalMakingCharge[]
   productVariant      ProductVariant[]
-  // GemstoneColorVariant GemstoneColorVariant[]
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
@@ -445,8 +479,6 @@ model ProductVariant {
   metalVariant              MetalVariant?            @relation(fields: [metalVariantId], references: [id])
   gemstoneVariantId         String?
   gemstoneVariant           GemstoneVariant?         @relation(fields: [gemstoneVariantId], references: [id])
-  // globalMakingChargesId     String
-  // globalMakingCharges   GlobalMakingCharge    @relation(fields: [globalMakingChargesId], references: [id], onDelete: Cascade)
   metalWeightInGram         Float?
   gemstoneWeightInCarat     Float?
   products                  Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -455,8 +487,6 @@ model ProductVariant {
   productId                 String
   sellingPrice              Float                    @default(0)
   finalPrice                Float?
-  // couponId                  String?
-  // coupon                    Coupon?                  @relation(fields: [couponId], references: [id], onDelete: Cascade)
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique
@@ -526,14 +556,6 @@ model ScrewOption {
   @@unique([productVariantId, screwType])
 }
 
-// model Tag {
-//   id        String    @id @default(uuid())
-//   name      String    @unique // e.g., "Wedding", "Bridal", "22K"
-//   slug      String    @unique // e.g., "wedding", "bridal", "22k"
-//   products  Product[] // For product-level tags
-//   createdAt DateTime  @default(now())
-// }
-
 //enum for making charges
 enum MakingChargesType {
   FIXED
@@ -553,31 +575,6 @@ enum MakingChargeCategory {
   GEMSTONE
   COMBINED
 }
-
-//schema for makcing charges
-// model GlobalMakingCharge {
-//   id                     String                     @id @default(uuid())
-//   globalMakingChargeSlug String                     @unique
-//   category               MakingChargeCategory // METAL or GEMSTONE
-//   type                   MakingChargesType // FIXED, PERCENTAGE, PER_WEIGHT
-//   description            String?
-//   metalVariant           MetalVariant               @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
-//   metalVariantId         String
-//   gemstoneVariantId      String?
-//   gemstoneVariant        GemstoneVariant?           @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade)
-//   minWeight              Float?                     @default(0)
-//   maxWeight              Float?                     @default(1000)
-//   chargeValue            Float // e.g., 300 per gram or 10% or fixed 1000
-//   discountType           MakingChargesDiscountType? // Optional discount
-//   discountValue          Float? // e.g., 10%, or ₹200 off
-//   isActive               Boolean                    @default(true) // For toggling old charges
-//   productVariant         ProductVariant[]
-
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-
-//   @@unique([metalVariantId, gemstoneVariantId, type, minWeight, maxWeight, chargeValue])
-// }
 
 model MakingChargeCategorySet {
   id                      String                    @unique @default(uuid())
