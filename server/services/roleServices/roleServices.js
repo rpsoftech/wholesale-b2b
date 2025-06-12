@@ -1,9 +1,9 @@
-import { prisma } from "../../config/prismaClient.js";
+import prisma from "../../config/prismaClient.js";
 
 export const RoleService = {
   async createRole(name, description) {
     try {
-      return await prisma.role.create({
+      return await prisma.roles.create({
         data: {
           name: name.trim().toLowerCase(),
           description: description.trim(),
@@ -21,12 +21,12 @@ export const RoleService = {
       const findAdmin = await prisma.admin.findFirst({
         where: {
           role: {
-            name: "Admin",
+            name: "admin",
           },
         },
       });
-      const adminRoleId = findAdmin.roleId;
-      return await prisma.role.findMany({
+      const adminRoleId = findAdmin.rolesId;
+      return await prisma.roles.findMany({
         where: {
           NOT: {
             id: adminRoleId,
@@ -41,7 +41,7 @@ export const RoleService = {
   //Get role by id.........................................
   async getRoleById(id) {
     try {
-      const findRole = await prisma.role.findUnique({ where: { id } });
+      const findRole = await prisma.roles.findUnique({ where: { id } });
       if (!findRole) {
         throw new Error("Role not found");
       }
@@ -67,7 +67,7 @@ export const RoleService = {
   async updateRole(data) {
     const { id, name, description } = data;
     try {
-      const findRole = await prisma.role.findUnique({
+      const findRole = await prisma.roles.findUnique({
         where: { id },
       });
 
@@ -75,7 +75,7 @@ export const RoleService = {
         throw new Error("This role was not found!");
       }
 
-      const roleUpdate = await prisma.role.update({
+      const roleUpdate = await prisma.roles.update({
         where: {
           id,
         },
@@ -96,7 +96,7 @@ export const RoleService = {
   //delete role.................................................................
   async deleteRole(id) {
     try {
-      const findRole = await prisma.role.findUnique({
+      const findRole = await prisma.roles.findUnique({
         where: { id },
       });
 
@@ -104,7 +104,7 @@ export const RoleService = {
         throw new Error("This role was not found!");
       }
 
-      const roleDelete = await prisma.role.delete({
+      const roleDelete = await prisma.roles.delete({
         where: {
           id,
         },

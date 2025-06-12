@@ -52,7 +52,9 @@ const adminService = {
       const existingAdmin = await prisma.admin.findFirst({
         where: {
           email,
-          role: "ADMIN",
+          role: {
+            name: "admin",
+          },
         },
       });
 
@@ -77,7 +79,7 @@ const adminService = {
       session.admin = {
         id: existingAdmin.id,
         email: existingAdmin.email,
-        role: existingAdmin.role,
+        role: existingAdmin?.role?.name,
         name: existingAdmin.name,
       };
 
@@ -87,12 +89,12 @@ const adminService = {
           id: existingAdmin.id,
           name: existingAdmin.name,
           email: existingAdmin.email,
-          role: existingAdmin.role,
+          role: existingAdmin?.role?.name,
         },
       };
     } catch (error) {
       console.error("Error in adminLoginFunction:", error);
-      throw error;
+      throw new Error("Something went wrong while login ", error.message);
     }
   },
 
@@ -125,7 +127,7 @@ const adminService = {
           email: admin.email,
           phone: admin.phone,
           name: admin.name,
-          role: admin.role,
+          role: admin?.role?.name,
           status: admin.isActive,
         },
         isAuthenticated: true,

@@ -1,5 +1,4 @@
 import { RoleService } from "../../services/roleServices/roleServices.js";
-import { responseHelper } from "../../utils/responseHelper.js";
 
 const roleController = {
   async createRole(req, res) {
@@ -29,9 +28,9 @@ const roleController = {
   async getRoleById(req, res) {
     try {
       const roles = await RoleService.getRoleById(req.params.id);
-      responseHelper(res, "Role Updated Successfully", 200, roles);
+      res.status(200).json(roles);
     } catch (error) {
-      responseHelper(res, error.message, 200);
+      res.status(500).json({ message: error.message });
     }
   },
 
@@ -55,22 +54,28 @@ const roleController = {
     const { id, name, description } = req.body;
     try {
       if (!id || !name) {
-        return responseHelper(res, "Role ID and name are required", 400);
+        return res
+          .status(400)
+          .json({ message: "Role ID and name are required" });
       }
 
       const roleUpdate = await RoleService.updateRole(req.body);
-      responseHelper(res, "Role Updated Successfully", 200, roleUpdate);
+      res
+        .status(200)
+        .json({ message: "Role Updated Successfully", data: roleUpdate });
     } catch (error) {
-      responseHelper(res, error.message, 200);
+      res.status(500).json({ message: error.message });
     }
   },
 
   async deleteRole(req, res) {
     try {
       const roleDelete = await RoleService.deleteRole(req.params.id);
-      responseHelper(res, "Role Deleted Successfully", 200, roleDelete);
+      res
+        .status(200)
+        .json({ message: "Role Deleted Successfully", data: roleDelete });
     } catch (error) {
-      responseHelper(res, error.message, 200);
+      res.status(200).json({ message: error.message });
     }
   },
 };

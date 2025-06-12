@@ -65,9 +65,8 @@ const permissionController = {
     const { adminId } = req.params;
 
     try {
-      const permissions = await PermissionService.fetchAdminPermissions(
-        adminId
-      );
+      const permissions =
+        await PermissionService.fetchAdminPermissions(adminId);
       res.status(200).json({ success: true, data: permissions });
     } catch (err) {
       res.status(500).json({ success: false, message: err.message });

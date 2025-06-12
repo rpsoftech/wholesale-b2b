@@ -33,11 +33,15 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import bannerRoutes from "./banner/bannerRoute.js";
 import orderRoutes from "./order/orderRoute.js";
 import productReviewRoutes from "./product-review/productReviewRoute.js";
+import permissionRoutes from "./permission/permissionRoutes.js";
+import roleRoutes from "./role/roleRoutes.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
 router.use("/auth/retailer", retailerRouter);
 router.use("/", adminRouter);
+router.use("/permission", permissionRoutes);
+router.use("/role", roleRoutes);
 router.use("/auth/password", userRouter);
 
 router.use("/address", addressRouter);

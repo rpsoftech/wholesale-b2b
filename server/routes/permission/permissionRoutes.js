@@ -1,6 +1,6 @@
 // routes/permission.routes.js
 import express from "express";
-import permissionController from "../../controllers/permissionController/permissionController.js";
+import permissionController from "../../controller/permissionController/permissionController.js";
 
 const router = express.Router();
 

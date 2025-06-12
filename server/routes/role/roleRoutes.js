@@ -1,6 +1,6 @@
 // routes/role.routes.js
 import express from "express";
-import roleController from "../../controllers/roleController/roleController.js";
+import roleController from "../../controller/roleController/roleController.js";
 
 const router = express.Router();
 

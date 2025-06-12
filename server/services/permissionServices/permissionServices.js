@@ -1,4 +1,4 @@
-import { prisma } from "../../config/prismaClient.js";
+import prisma from "../../config/prismaClient.js";
 
 export const PermissionService = {
   async createPermission(name, label, module) {
