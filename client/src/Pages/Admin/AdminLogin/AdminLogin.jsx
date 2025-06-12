@@ -29,49 +29,6 @@ export default function AdminLogin() {
     }));
   };
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   if (!formData.email) {
-  //     toast.error("Email is required");
-  //     return;
-  //   }
-
-  //   if (!formData.password) {
-  //     toast.error("Password is required");
-  //     return;
-  //   }
-
-  //   setLoading(true);
-
-  //   try {
-  //     const response = await adminLogin(formData);
-
-  //     if (response.status == 200) {
-  //       toast.success("Login successful!", {
-  //         description: "You are now being redirected...",
-  //       });
-  //       debugger;
-  //       setTimeout(() => {
-  //         window.location.href = "/admin/dashboard";
-  //       }, 2000);
-  //     } else {
-  //       toast.error(response.data.message || "Login failed. Please try again.");
-  //     }
-  //   } catch (err) {
-  //     console.log("Login error:", err);
-  //     if (err.response && err.response.data) {
-  //       toast.error(
-  //         err.response.data.message || "Login failed. Please try again."
-  //       );
-  //     } else {
-  //       toast.error("An unexpected error occurred. Please try again.");
-  //     }
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email) {
@@ -88,24 +45,20 @@ export default function AdminLogin() {
 
     try {
       const response = await adminLogin(formData);
-      console.log("response=", response.data);
-      // Successful login (status 200)
-      toast.success("Login successful!", {
-        description: "You are now being redirected...",
-      });
       if (response.status === 200) {
+        toast.success("Login successful!", {
+          description: "You are now being redirected...",
+        });
         setIsAdmin(response.data.data);
-        navigate("/admin/dashboard")
+        setTimeout(() => {
+          navigate("/admin/dashboard");
+        }, 2000);
       }
-      // setTimeout(() => {
-      //   window.location.href = "/admin/dashboard";
-      // }, 2000);
-
     } catch (err) {
       console.log("Login error:", err);
       if (err.response) {
-        // Now this will properly catch 404, 401, etc. statuses
-        const errorMessage = err.response.data?.message || "Login failed. Please try again.";
+        const errorMessage =
+          err.response.data?.message || "Login failed. Please try again.";
         toast.error(errorMessage);
       } else {
         toast.error("An unexpected error occurred. Please try again.");
@@ -114,7 +67,6 @@ export default function AdminLogin() {
       setLoading(false);
     }
   };
-
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
@@ -228,8 +180,9 @@ export default function AdminLogin() {
 
               <button
                 type="submit"
-                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-lime-500 hover:bg-lime-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-400 transition ${loading ? "opacity-70 cursor-not-allowed" : ""
-                  }`}
+                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-lime-500 hover:bg-lime-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-400 transition ${
+                  loading ? "opacity-70 cursor-not-allowed" : ""
+                }`}
                 disabled={loading}
               >
                 {loading ? <ButtonLoading /> : "Sign in"}

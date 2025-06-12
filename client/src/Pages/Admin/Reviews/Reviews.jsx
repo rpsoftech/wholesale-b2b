@@ -9,109 +9,124 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
-
-import { FiTrash2 } from "react-icons/fi";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
+import { FiTrash2, FiEye } from "react-icons/fi";
 import { FaStar } from "react-icons/fa6";
-
-const sampleData = Array.from({ length: 50 }, (_, i) => ({
-  id: "#2371",
-  products: "Anct Ring Diamond Round ...",
-  customer: "Book is good but...",
-  customerName: "Aman Singh",
-  ratings: "4.5",
-  reports: "0",
-  date: "07/06/2025",
-}));
+import { useEffect } from "react";
+import DataLoading from "../../../components/Loaders/DataLoading";
+import {
+  approveReview,
+  deleteReview,
+  getAllReviews,
+} from "../../../api/Admin/ReviewApi";
+import { toast } from "sonner";
+import { Switch } from "../../../components/ui/switch";
+import { Badge } from "../../../components/ui/badge";
+import { format } from "date-fns";
 
 const Reviews = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
-  };
-
-  const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await getAllReviews();
+      setReviews(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch reviews");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    return pages;
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [reviewToDelete, setReviewToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setReviewToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (reviewToDelete) {
+      await handleDelete(reviewToDelete);
+      setDeleteConfirmOpen(false);
+      setReviewToDelete(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      const response = await deleteReview(id);
+      if (response.data.success) {
+        toast.success("Review deleted successfully");
+        fetchData();
+      } else {
+        toast.error(response.data.message || "Failed to delete review");
+      }
+    } catch (error) {
+      console.log("Delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete review");
+    }
+  };
+
+  const [togglingIds, setTogglingIds] = useState({});
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    setTogglingIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await approveReview(id, !currentStatus);
+      toast.success(res.data.message || "Status updated");
+      setReviews((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isApproved: !currentStatus } : item
+        )
+      );
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const handleViewDetails = (review) => {
+    setSelectedReview(review);
+    setViewDialogOpen(true);
   };
 
   return (
-    <div className=" w-full ">
+    <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Reviews & Ratings</h2>
       </div>
 
-      <div className="rounded-xl border ">
+      <div className="rounded-xl border">
         <div className="relative mb-4">
           <Table>
             <TableHeader>
               <TableRow>
                 {[
-                  "Id",
-                  "Products",
-                  "Customer Review",
-                  "Ratings",
-                  "Reports",
+                  "Image",
+                  "Product",
+                  "Rating",
+                  "Customer",
+                  "Verified",
+                  "Helpfull Count",
+                  "Status",
                   "Date",
                   "Actions",
                 ].map((header) => (
@@ -125,93 +140,263 @@ const Reviews = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="">{item.id}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-2">
-                      <img
-                        src=""
-                        alt={item.products}
-                        loading="lazy"
-                        className="size-8 rounded bg-gray-200"
-                      />
-
-                      {item.products}
-                    </div>
-                  </TableCell>
-                  <TableCell className="flex flex-col text-center items-center">
-                    {item.customer}
-                    <span className="font-medium text-xs">
-                      By {item.customerName}
-                    </span>
-                  </TableCell>
-                  <TableCell className=" ">
-                    <span className="border-2 flex items-center justify-center gap-4 border-gray-200 rounded-full px-0 py-1 text-sm text-center bg-white">
-                      {" "}
-                      {item.ratings} <FaStar />
-                    </span>
-                  </TableCell>
-                  <TableCell className="min-w-[120px]">
-                    {item.reports}
-                  </TableCell>
-                  <TableCell className="min-w-[120px]">{item.date}</TableCell>
-
-                  <TableCell className=" flex items-center justify-center gap-2">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      className="text-[10px] md:text-sm px-6 rounded-sm hover:shadow-md"
-                    >
-                      <FiTrash2 />
-                    </Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : reviews?.length > 0 ? (
+                reviews.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="max-w-[200px] truncate">
+                      <div className="flex items-center    justify-center gap-2">
+                        {item.images?.[0] ? (
+                          <>
+                            <div className="relative">
+                              <img
+                                src={item.images[0]}
+                                alt="Review image"
+                                loading="lazy"
+                                className="size-14 rounded bg-gray-200 object-contain "
+                              />
+                              <span className="absolute bottom-0 right-0 bg-black text-white text-xs rounded px-1">
+                                +{item.images.length - 1}
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="size-14 rounded bg-gray-200" />
+                        )}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="max-w-[200px] truncate">
+                      {item.productVariant?.productVariantTitle || "N/A"}
+                    </TableCell>
+                    <TableCell>
+                      <span className="border-2 flex items-center justify-center gap-4 border-gray-200 rounded-full px-0 py-1 text-sm text-center bg-white">
+                        {item.rating || "N/A"} <FaStar />
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      {item.customer?.firstName
+                        ? `${item.customer.firstName} ${
+                            item.customer.lastName || ""
+                          }`
+                        : "N/A"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={item.isVerifiedBuyer ? "default" : "outline"}
+                      >
+                        {item.isVerifiedBuyer ? "Verified" : "Guest"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{item.helpfulCount || 0}</TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={item.isApproved}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, item.isApproved)
+                        }
+                        disabled={togglingIds[item.id]}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {format(new Date(item.createdAt), "MMM dd, yyyy")}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          onClick={() => handleViewDetails(item)}
+                          className="hover:bg-gray-100 px-4 py-2"
+                        >
+                          View
+                        </Button>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          onClick={() => handleDeleteClick(item.id)}
+                          className="hover:bg-gray-100"
+                        >
+                          <FiTrash2 className="text-red-500" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
-
-        <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
       </div>
+
+      {/* Review Details Dialog */}
+      <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+        <DialogContent className="max-w-3xl p-6 bg-white rounded-lg shadow-xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold text-gray-800">
+              Review Details
+            </DialogTitle>
+          </DialogHeader>
+          {selectedReview && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Product
+                    </h4>
+                    <p className="text-sm text-gray-700">
+                      {selectedReview.productVariant?.productVariantTitle}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Customer
+                    </h4>
+                    <p className="text-sm text-gray-700">
+                      {selectedReview.customer?.firstName
+                        ? `${selectedReview.customer.firstName} ${
+                            selectedReview.customer.lastName || ""
+                          }`
+                        : "Guest"}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Rating
+                    </h4>
+                    <div className="flex items-center gap-1.5">
+                      <div className="flex">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <FaStar
+                            key={star}
+                            className={`w-4 h-4 ${
+                              star <= selectedReview.rating
+                                ? "text-yellow-400"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">
+                        {selectedReview.rating}/5
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Date
+                    </h4>
+                    <p className="text-sm text-gray-700">
+                      {format(
+                        new Date(selectedReview.createdAt),
+                        "MMM dd, yyyy HH:mm"
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Verified Buyer
+                  </h4>
+                  <p className="text-sm text-gray-700">
+                    {selectedReview.isVerifiedBuyer ? "Yes" : "No"}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </h4>
+                  <Badge
+                    className={`px-3 py-1 text-xs font-medium rounded-full ${
+                      selectedReview.isApproved
+                        ? "bg-green-100 text-green-800"
+                        : "bg-gray-100 text-gray-800"
+                    }`}
+                  >
+                    {selectedReview.isApproved ? "Approved" : "Pending"}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 pt-2">
+                <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Review Title
+                </h4>
+                <p className="text-base font-medium text-gray-800 mt-1">
+                  {selectedReview.reviewTitle}
+                </p>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Review
+                </h4>
+                <p className="text-sm text-gray-700 leading-snug bg-gray-50 p-3 rounded mt-1">
+                  {selectedReview.reviewBody}
+                </p>
+              </div>
+
+              {selectedReview.images?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+                    Images ({selectedReview.images.length})
+                  </h4>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                    {selectedReview.images.map((img, index) => (
+                      <div key={index} className="relative aspect-square">
+                        <img
+                          src={img}
+                          alt={`Review ${index + 1}`}
+                          className="w-full h-full object-cover rounded border border-gray-200"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Delete</DialogTitle>
+          </DialogHeader>
+          <p>Are you sure you want to delete this review?</p>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

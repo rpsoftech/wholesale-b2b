@@ -8,6 +8,7 @@ import useAuth from "../../../Hooks/useAuth";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 
 export default function Login() {
+  const { setUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -44,14 +45,16 @@ export default function Login() {
 
     try {
       const response = await userLogin(formData);
-
-      if (response.status == 200) {
+       if (response.status == 200) {
         toast.success("Login successful!", {
           description: "You are now being redirected...",
         });
+        setUser(response.data.data);
+
         setTimeout(() => {
-          window.location.href = "/";
+          navigate("/");
         }, 2000);
+      } else if (response.status === 401) {
       } else {
         toast.error(response.data.message || "Login failed. Please try again.");
       }
@@ -72,7 +75,12 @@ export default function Login() {
   return (
     <div className="relative">
       <Link to="/" className="absolute top-4 md:top-8 left-1 md:left-8 z-10">
-        <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14" />
+        <img
+          src="/jupi-logo.webp"
+          loading="lazy"
+          alt="Jupi Logo"
+          className="h-14"
+        />
       </Link>
 
       <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
@@ -97,7 +105,7 @@ export default function Login() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                   Password
+                  Password
                 </label>
                 <div className="relative">
                   <input
@@ -113,9 +121,9 @@ export default function Login() {
                     onClick={togglePasswordVisibility}
                   >
                     {showPassword ? (
-                      <FaEyeSlash  className="size-4 md:size-5" />
+                      <FaEyeSlash className="size-4 md:size-5" />
                     ) : (
-                      <FaEye  className="size-4 md:size-5" />
+                      <FaEye className="size-4 md:size-5" />
                     )}
                   </span>
                 </div>
@@ -141,7 +149,7 @@ export default function Login() {
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
-                className="text-brown hover:underline font-medium"
+                  className="text-brown hover:underline font-medium"
                 >
                   Sign up
                 </Link>
