@@ -69,6 +69,11 @@ const menuItems = [
         label: "Occasion",
         link: "/admin/master-panel/occasion",
       },
+       {
+        icon: <FiBox />,
+        label: "Global Discount",
+        link: "/admin/master-panel/global-discount",
+      },
     ],
   },
   {
@@ -201,7 +206,7 @@ const Sidebar = () => {
 
                   <div
                     className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                      openDropdown === index ? "max-h-96" : "max-h-0"
+                      openDropdown === index ? "max-h-full" : "max-h-0"
                     }`}
                   >
                     <ul className="ml-4 mt-1 space-y-1">

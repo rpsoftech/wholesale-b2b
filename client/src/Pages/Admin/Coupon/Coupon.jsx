@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -9,184 +9,501 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
-import { LuTrash2 } from "react-icons/lu";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
+import {
+  createCoupon,
+  deleteCoupon,
+  getCoupons,
+  updateCoupon,
+  getCouponById,
+} from "../../../api/Admin/CouponApi";
+import DataLoading from "../../../components/Loaders/DataLoading";
+import { Switch } from "../../../components/ui/switch";
+import { FiTrash2 } from "react-icons/fi";
+import { toast } from "react-toastify";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
-const sampleData = Array.from({ length: 10 }, (_, i) => ({
-  title: "10% Off",
-  code: "54886",
-  discount: "10%",
-  status: "Restitute",
-}));
+// Validation schema
+const couponSchema = Yup.object().shape({
+  code: Yup.string()
+    .required("Code is required")
+    .max(20, "Code must be at most 20 characters"),
+  discountType: Yup.string()
+    .required("Discount type is required")
+    .oneOf(["PERCENTAGE", "FIXED"], "Invalid discount type"),
+  discountValue: Yup.number()
+    .required("Discount value is required")
+    .positive("Discount must be positive")
+    .test("max-percentage", "Percentage cannot exceed 100%", function (value) {
+      const { discountType } = this.parent;
+      if (discountType === "PERCENTAGE") {
+        return value <= 100;
+      }
+      return true;
+    }),
+  validFrom: Yup.date()
+    .required("Valid from date is required")
+    .min(new Date(), "Valid from date cannot be in the past"),
+  validTo: Yup.date()
+    .required("Valid to date is required")
+    .min(
+      Yup.ref("validFrom"),
+      "Valid to must be after valid from",
+      function (endDate) {
+        return endDate >= this.parent.validFrom;
+      }
+    ),
+});
 
 const Coupon = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const [loading, setLoading] = useState(false);
+  const [coupons, setCoupons] = useState([]);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [currentEditId, setCurrentEditId] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [couponToDelete, setCouponToDelete] = useState(null);
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
-  };
-
-  const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await getCoupons();
+      setCoupons(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch coupons");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    return pages;
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const formik = useFormik({
+    initialValues: {
+      code: "",
+      discountType: "FIXED",
+      discountValue: 0,
+      validFrom: "",
+      validTo: "",
+    },
+    validationSchema: couponSchema,
+    onSubmit: async (values) => {
+      setIsSubmitting(true);
+      try {
+        let response;
+        const formattedValues = {
+          ...values,
+          validFrom: new Date(values.validFrom).toISOString(),
+          validTo: new Date(values.validTo).toISOString(),
+        };
+
+        if (isEditMode) {
+          response = await updateCoupon(currentEditId, formattedValues);
+        } else {
+          response = await createCoupon(formattedValues);
+        }
+
+        if (response.data.success) {
+          toast.success(
+            `Coupon ${isEditMode ? "updated" : "created"} successfully`
+          );
+          resetForm();
+          fetchData();
+        } else {
+          toast.error(
+            response.data?.message ||
+              `Failed to ${isEditMode ? "update" : "create"} coupon`
+          );
+        }
+      } catch (error) {
+        console.log("Submit error:", error);
+        toast.error(
+          error.response?.data?.message ||
+            `Failed to ${isEditMode ? "update" : "create"} coupon`
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+  });
+
+  const handleEdit = async (id) => {
+    try {
+      setLoading(true);
+      const response = await getCouponById(id);
+      const couponData = response.data.data;
+
+      const formatDateForInput = (dateString) => {
+        const date = new Date(dateString);
+        const offset = date.getTimezoneOffset();
+        const adjustedDate = new Date(date.getTime() - offset * 60000);
+        return adjustedDate.toISOString().split("T")[0];
+      };
+
+      formik.setValues({
+        code: couponData.code,
+        discountType: couponData.discountType,
+        discountValue: couponData.discountValue,
+        validFrom: formatDateForInput(couponData.validFrom),
+        validTo: formatDateForInput(couponData.validTo),
+      });
+
+      setCurrentEditId(id);
+      setIsEditMode(true);
+      setIsDialogOpen(true);
+    } catch (error) {
+      console.log("Error fetching coupon:", error);
+      toast.error("Failed to load coupon for editing");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openAddDialog = () => {
+    resetForm();
+    setIsDialogOpen(true);
+  };
+
+  const resetForm = () => {
+    formik.resetForm();
+    setIsDialogOpen(false);
+    setIsEditMode(false);
+    setCurrentEditId(null);
+  };
+
+  const handleDeleteClick = (id) => {
+    setCouponToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (couponToDelete) {
+      await handleDelete(couponToDelete);
+      setDeleteConfirmOpen(false);
+      setCouponToDelete(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      const response = await deleteCoupon(id);
+      if (response.data.success) {
+        toast.success("Coupon deleted successfully");
+        fetchData();
+      } else {
+        toast.error(response.data.message || "Failed to delete coupon");
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete coupon");
+    }
   };
 
   return (
-    <div className=" w-full ">
-      <div className="mb-4">
-        <h2 className="text-2xl font-semibold mb-4">Coupons</h2>
-       
+    <div className="w-full">
+      <div className="mb-4 flex justify-between items-center">
+        <h2 className="text-2xl font-semibold">Coupons</h2>
+        <Button className="addButton truncate" onClick={openAddDialog}>
+          Add Coupon
+        </Button>
       </div>
 
-      <div className="rounded-xl border ">
+      <div className="rounded-xl border">
         <div className="relative mb-4">
           <Table>
             <TableHeader>
               <TableRow>
-                {["Title", "Code", "Discount", "Status", "Action"].map(
-                  (header) => (
-                    <TableHead
-                      key={header}
-                      className="whitespace-nowrap text-center"
-                    >
-                      {header}
-                    </TableHead>
-                  )
-                )}
+                {[
+                  "Code",
+                  "Discount",
+                  "Valid From",
+                  "Valid To",
+                  "Status",
+                  "Created At",
+                  "Action",
+                ].map((header) => (
+                  <TableHead
+                    key={header}
+                    className="whitespace-nowrap text-center"
+                  >
+                    {header}
+                  </TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">{item.title}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.code}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.discount}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    <button className="text-xs md:text-sm font-medium shadow-md px-4 py-2 rounded bg-red-200 text-red-500 ">
-                      {item.status}
-                    </button>
-                  </TableCell>
-
-                  <TableCell className="min-w-[80px] flex items-center justify-center gap-2">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      className="text-xs md:text-sm px-6"
-                    >
-                     Edit
-                    </Button>
-                    <Button  variant="edit"><LuTrash2 /></Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : coupons?.length > 0 ? (
+                coupons.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">{item.code}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.discountType === "PERCENTAGE"
+                        ? `${item.discountValue}%`
+                        : `₹${item.discountValue}`}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.validFrom).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.validTo).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch checked={item.isActive} readOnly />
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-xs md:text-sm px-6"
+                          onClick={() => handleEdit(item.id)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
-
-        <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
       </div>
+
+      {/* Add/Edit Coupon Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-[550px]">
+          <DialogHeader>
+            <DialogTitle>
+              {isEditMode ? "Edit Coupon" : "Create Coupon"}
+            </DialogTitle>
+            <DialogDescription>
+              {isEditMode
+                ? "Update the coupon details below."
+                : "Fill in the details to create a new coupon."}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={formik.handleSubmit}>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="code" className="text-left">
+                  Code
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="code"
+                    name="code"
+                    value={formik.values.code}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder="Enter coupon code"
+                  />
+                  {formik.touched.code && formik.errors.code ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.code}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="discountType" className="text-left">
+                  Discount Type
+                </Label>
+                <div className="col-span-3">
+                  <Select
+                    name="discountType"
+                    value={formik.values.discountType}
+                    onValueChange={(value) =>
+                      formik.setFieldValue("discountType", value)
+                    }
+                  >
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select discount type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="FIXED">Fixed Amount</SelectItem>
+                      <SelectItem value="PERCENTAGE">Percentage</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {formik.touched.discountType && formik.errors.discountType ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.discountType}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="discountValue" className="text-left">
+                  Discount Value
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="discountValue"
+                    name="discountValue"
+                    type="number"
+                    value={formik.values.discountValue}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder={
+                      formik.values.discountType === "PERCENTAGE"
+                        ? "Enter percentage value"
+                        : "Enter fixed amount"
+                    }
+                  />
+                  {formik.touched.discountValue &&
+                  formik.errors.discountValue ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.discountValue}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="validFrom" className="text-left">
+                  Valid From
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="validFrom"
+                    name="validFrom"
+                    type="date"
+                    value={formik.values.validFrom}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                  />
+                  {formik.touched.validFrom && formik.errors.validFrom ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.validFrom}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="validTo" className="text-left">
+                  Valid To
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="validTo"
+                    name="validTo"
+                    type="date"
+                    value={formik.values.validTo}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    className="col-span-3"
+                  />
+                  {formik.touched.validTo && formik.errors.validTo ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.validTo}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+             
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={resetForm}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting
+                  ? "Saving..."
+                  : isEditMode
+                  ? "Update Coupon"
+                  : "Create Coupon"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this coupon? This action cannot be
+              undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
