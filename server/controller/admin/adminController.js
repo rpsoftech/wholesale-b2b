@@ -44,7 +44,7 @@ const adminController = {
     try {
       const adminId = req.session?.admin?.id;
       const session = await adminService.checkAdminSession(adminId);
-
+      console.log("session=>", session);
       return res.status(200).json({
         message: "Active session found",
         isLoggedIn: true,

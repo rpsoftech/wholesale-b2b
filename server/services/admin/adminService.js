@@ -148,7 +148,11 @@ const adminService = {
         isAuthenticated: true,
       };
     } catch (error) {
-      throw error;
+      console.log("session error = ", error);
+      throw new Error(
+        "Something went wrong while checking session ",
+        error.message
+      );
     }
   },
 
