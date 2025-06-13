@@ -482,9 +482,10 @@ const AllProducts = () => {
 
       <div className="rounded-xl border ">
         <div
-          className={`${
-            filters.gridView ? "" : "hidden"
-          } grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  gap-4`}
+          className={`${filters.gridView ? "" : "hidden"} grid   gap-4`}
+          style={{
+            gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
+          }}
         >
           {loading ? (
             <div className="col-span-full flex justify-center items-center h-64">
@@ -519,7 +520,7 @@ const AllProducts = () => {
                               loop
                               muted
                               playsInline
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-fit"
                               alt={`${item.products?.name} - Video ${
                                 index + 1
                               }`}
@@ -528,7 +529,7 @@ const AllProducts = () => {
                             <img
                               src={media.imageUrl}
                               alt={`${item.products?.name} - ${index + 1}`}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-fit"
                             />
                           )}
                         </SwiperSlide>
@@ -547,7 +548,7 @@ const AllProducts = () => {
                     to={`/admin/product/edit-product/${item.products?.id}`}
                     className="block"
                   >
-                    <div className="mb-2">
+                    <div className="mb-2 h-16">
                       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
                         {item.products?.name}
                       </h3>
@@ -629,7 +630,7 @@ const AllProducts = () => {
               <TableRow>
                 {[
                   "Image",
-                  "Product",
+                  "Product Name",
                   "Jewellery Type",
                   "Stock",
                   "Metal ",

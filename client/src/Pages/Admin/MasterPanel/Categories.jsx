@@ -179,7 +179,7 @@ const Categories = () => {
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-row items-center justify-between gap-4">
-          <p className="text-md font-semibold ">Categories</p>
+          <p className="text-md font-semibold ">Material Type</p>
 
           <div className="flex items-center gap-4">
             {/* <Button

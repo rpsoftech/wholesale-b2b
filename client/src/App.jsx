@@ -61,6 +61,7 @@ import Occasion from "./Pages/Admin/MasterPanel/Occasion";
 import Banners from "./Pages/Admin/CMS/Banners/Banners";
 import AddProduct from "./Pages/Admin/Product/AddProduct";
 import EditProduct from "./Pages/Admin/Product/EditProduct";
+import GlobalDiscount from "./Pages/Admin/MasterPanel/GlobalDiscount";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -165,7 +166,7 @@ function App() {
                     element={<MakingCharge />}
                   />
                   <Route
-                    path="master-panel/categories"
+                    path="master-panel/material-type"
                     element={<Categories />}
                   />
                   <Route
@@ -179,6 +180,10 @@ function App() {
                   <Route
                     path="master-panel/product-style"
                     element={<ProductStyle />}
+                  />
+                  <Route
+                    path="master-panel/global-discount"
+                    element={<GlobalDiscount />}
                   />
                   <Route
                     path="master-panel/product-variant-size"

@@ -26,6 +26,16 @@ const menuItems = [
     subItems: [
       {
         icon: <FiBox />,
+        label: "Material Type",
+        link: "/admin/master-panel/material-type",
+      },
+      {
+        icon: <FiBox />,
+        label: "Jewellery Type",
+        link: "/admin/master-panel/jewellery-type",
+      },
+      {
+        icon: <FiBox />,
         label: "Metal Master",
         link: "/admin/master-panel/metal-master",
       },
@@ -39,25 +49,16 @@ const menuItems = [
         label: "Making Charge Master",
         link: "/admin/master-panel/making-charge-master",
       },
+
       {
         icon: <FiBox />,
-        label: "Categories",
-        link: "/admin/master-panel/categories",
+        label: "Product Style",
+        link: "/admin/master-panel/product-style",
       },
       {
         icon: <FiBox />,
         label: "Collections",
         link: "/admin/master-panel/collections",
-      },
-      {
-        icon: <FiBox />,
-        label: "Jewellery Type",
-        link: "/admin/master-panel/jewellery-type",
-      },
-      {
-        icon: <FiBox />,
-        label: "Product Style",
-        link: "/admin/master-panel/product-style",
       },
       {
         icon: <FiBox />,
@@ -68,6 +69,11 @@ const menuItems = [
         icon: <FiBox />,
         label: "Occasion",
         link: "/admin/master-panel/occasion",
+      },
+      {
+        icon: <FiBox />,
+        label: "Global Discount",
+        link: "/admin/master-panel/global-discount",
       },
     ],
   },
@@ -115,7 +121,7 @@ const menuItems = [
         icon: <FiBox />,
         label: "Banners",
         link: "/admin/cms/banners",
-      },     
+      },
     ],
   },
   { icon: <FiSettings />, label: "RBAC", link: "/admin/rbac" },
@@ -201,7 +207,7 @@ const Sidebar = () => {
 
                   <div
                     className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                      openDropdown === index ? "max-h-96" : "max-h-0"
+                      openDropdown === index ? "max-h-full" : "max-h-0"
                     }`}
                   >
                     <ul className="ml-4 mt-1 space-y-1">

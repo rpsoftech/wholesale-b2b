@@ -107,8 +107,7 @@ const UserManagement = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Profile",
-                  "Name",
+                  "Profile",                  
                   "Number",
                   "Email",
                   "Gender",
@@ -134,9 +133,10 @@ const UserManagement = () => {
                 </TableRow>
               ) : users?.length > 0 ? (
                 users.map((item, index) => (
-                  <TableRow key={index} className="text-center">
-                    <TableCell className="">
-                      {item.profileImage ? (
+                  <TableRow key={index} className="">
+                    <TableCell className="min-w-[140px] sm:max-w-[180px]">
+                     <div className="flex items-center gap-2">
+                       {item.profileImage ? (
                         <img
                           src={item.profileImage}
                           alt="Profile"
@@ -148,20 +148,20 @@ const UserManagement = () => {
                           <PiUserDuotone className="text-gray-500 w-6 h-6" />
                         </div>
                       )}
+                        {item.firstName} {item.lastName || ""}
+                     </div>
                     </TableCell>
-                    <TableCell className="">
-                      {item.firstName} {item.lastName || ""}
-                    </TableCell>
-                    <TableCell className="">{item.phone || "N/A"}</TableCell>
-                    <TableCell className="">{item.email || "N/A"}</TableCell>
-                    <TableCell className="min-w-[120px]">
+                    
+                    <TableCell className="text-center">{item.phone || "N/A"}</TableCell>
+                    <TableCell className="min-w-[140px] sm:max-w-[160px]">{item.email || "N/A"}</TableCell>
+                    <TableCell className="min-w-[120px] text-center">
                       {item.gender || "N/A"}
                     </TableCell>
                     <TableCell className=" flex flex-col items-center justify-center">
                       {item.role}
                     </TableCell>
 
-                    <TableCell className="">
+                    <TableCell className="text-center">
                       <Switch checked={item.status} />
                     </TableCell>
                     <TableCell className=" flex items-center justify-center gap-2">
@@ -175,7 +175,7 @@ const UserManagement = () => {
                           </Button>
                         </DialogTrigger>
 
-                        <DialogContent className="sm:max-w-[700px] p-4 bg-gradient-to-b from-gray-50 to-white rounded-xl shadow-lg">
+                        <DialogContent className="sm:max-w-[750px] p-4 bg-gradient-to-b from-gray-50 to-white rounded-xl shadow-lg">
                           <DialogHeader className="mb-4">
                             <DialogTitle className="text-lg font-semibold text-gray-800">
                               User Profile

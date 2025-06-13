@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { Switch } from "../../../components/ui/switch";
 import { Badge } from "../../../components/ui/badge";
 import { format } from "date-fns";
+import { LucideImage } from "lucide-react";
 
 const Reviews = () => {
   const [reviews, setReviews] = useState([]);
@@ -84,24 +85,29 @@ const Reviews = () => {
 
   const [togglingIds, setTogglingIds] = useState({});
 
-  const handleToggleStatus = async (id, currentStatus) => {
+ const handleToggleStatus = async (id, currentStatus) => {
     setTogglingIds((prev) => ({ ...prev, [id]: true }));
 
     try {
       const res = await approveReview(id, !currentStatus);
-      toast.success(res.data.message || "Status updated");
+      const newStatus = !currentStatus;
+      toast.success(
+        newStatus 
+          ? "Review has been approved !!" 
+          : "Review has been disapproved !!"
+      );
       setReviews((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, isApproved: !currentStatus } : item
+          item.id === id ? { ...item, isApproved: newStatus } : item
         )
       );
     } catch (error) {
       console.log("Toggle failed:", error);
-      toast.error("Failed to update status");
+      toast.error(`Failed to ${currentStatus ? "disapprove" : "approve"} review`);
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
-  };
+};
 
   const handleViewDetails = (review) => {
     setSelectedReview(review);
@@ -166,12 +172,14 @@ const Reviews = () => {
                             </div>
                           </>
                         ) : (
-                          <div className="size-14 rounded bg-gray-200" />
+                          <div className="size-14 rounded bg-gray-200 flex border border-dotted justify-center items-center">
+                            <LucideImage className="size-5 text-gray-400" />
+                          </div>
                         )}
                       </div>
                     </TableCell>
 
-                    <TableCell className="max-w-[200px] truncate">
+                    <TableCell className="max-w-[200px] text-left">
                       {item.productVariant?.productVariantTitle || "N/A"}
                     </TableCell>
                     <TableCell>
@@ -195,13 +203,20 @@ const Reviews = () => {
                     </TableCell>
                     <TableCell>{item.helpfulCount || 0}</TableCell>
                     <TableCell>
-                      <Switch
-                        checked={item.isApproved}
-                        onCheckedChange={() =>
+                      <button
+                        className="text-xs font-medium text-white border-none rounded-md cp px-4 py-2"
+                        style={{
+                          backgroundColor: item.isApproved
+                            ? "rgb(52 211 153 / var(--tw-text-opacity, 1))"
+                            : "#F44336",
+                        }}
+                        onClick={() =>
                           handleToggleStatus(item.id, item.isApproved)
                         }
                         disabled={togglingIds[item.id]}
-                      />
+                      >
+                        {item.isApproved ? "Approved" : "Disapproved"}
+                      </button>
                     </TableCell>
                     <TableCell>
                       {format(new Date(item.createdAt), "MMM dd, yyyy")}
