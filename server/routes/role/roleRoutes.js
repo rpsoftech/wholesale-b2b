@@ -1,12 +1,10 @@
-// routes/role.routes.js
 import express from "express";
 import roleController from "../../controller/roleController/roleController.js";
-
 const router = express.Router();
 
 router.post("/create", roleController.createRole);
 router.get("/fetch", roleController.getAllRoles);
-router.get("/by/:id", roleController.getRoleById);
+router.get("/fetch/single/:id", roleController.getRoleById);
 router.post(
   "/assign/:roleId/permissions",
   roleController.assignPermissionsToRole

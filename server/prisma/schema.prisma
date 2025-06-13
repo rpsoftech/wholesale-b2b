@@ -89,6 +89,7 @@ model Customer {
   Order         Order[]
   ProductReview ProductReview[]
   ReviewComment ReviewComment[]
+  CouponUsage   CouponUsage[]
 
   @@index([firstName, phone, lastName, email])
 }
@@ -443,9 +444,9 @@ model ProductVariantImage {
   metalColorVariant      MetalColorVariant?    @relation(fields: [metalColorVariantId], references: [id], onDelete: Cascade)
   gemstoneColorVariantId String?
   gemstoneColorVariant   GemstoneColorVariant? @relation(fields: [gemstoneColorVariantId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  displayOrder           Int                   @default(0)
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
 
   @@index([productVariantId, metalColorVariantId, gemstoneColorVariantId])
 }
@@ -474,6 +475,7 @@ model ProductVariant {
   productVariantTitle       String?
   numberOfDiamonds          Int?                     @default(0)
   numberOfgemStones         Int?                     @default(0)
+  isLockPrice               Boolean                  @default(false)
   metalVariantId            String?
   metalVariant              MetalVariant?            @relation(fields: [metalVariantId], references: [id])
   gemstoneVariantId         String?
@@ -637,10 +639,30 @@ model Coupon {
   validTo       DateTime?
   isActive      Boolean?                   @default(true)
 
-  createdAt DateTime? @default(now())
-  updatedAt DateTime? @updatedAt
+  usageLimit        Int?
+  usedCount         Int  @default(0)
+  usageLimitPerUser Int?
+
+  minCartValue Float?
+
+  createdAt   DateTime?     @default(now())
+  updatedAt   DateTime?     @updatedAt
+  Cart        Cart[]
+  CouponUsage CouponUsage[]
 
   @@index([code, discountType, discountValue])
+}
+
+model CouponUsage {
+  id       String   @id @default(uuid())
+  couponId String
+  userId   String
+  usedAt   DateTime @default(now())
+
+  coupon Coupon   @relation(fields: [couponId], references: [id])
+  user   Customer @relation(fields: [userId], references: [id])
+
+  @@unique([couponId, userId])
 }
 
 // Cart table
@@ -650,8 +672,15 @@ model Cart {
   customerId String?    @unique
   customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   cartItems  CartItem[]
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @default(now()) @updatedAt
+
+  appliedCouponId String?
+  appliedCoupon   Coupon? @relation(fields: [appliedCouponId], references: [id], onDelete: SetNull)
+  discountAmount  Float? // Discount amount from applied coupon
+  totalAmount     Float? // Sum of cart items
+  finalAmount     Float? // totalAmount - discountAmount
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 // CartItem table

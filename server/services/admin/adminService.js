@@ -55,15 +55,22 @@ const adminService = {
         },
         include: {
           role: {
-            select: {
-              name: true,
+            include: {
+              permissions: true,
             },
           },
+          extraPermissions: true,
         },
       });
       console.log("existingAdmin==", existingAdmin);
       if (!existingAdmin) {
         throw { statusCode: 404, message: "Admin not found" };
+      }
+
+      if (existingAdmin.isActive === false) {
+        throw new Error(
+          "Your account is currently inactive. Please contact support for verification."
+        );
       }
 
       const isPasswordCorrect = await bcrypt.compare(
@@ -80,6 +87,17 @@ const adminService = {
         throw { statusCode: 500, message: "Session not initialized" };
       }
 
+      const rolePermissions = existingAdmin?.role?.permissions?.map(
+        (rp) => rp.permission
+      );
+      const extraPermissions = existingAdmin.extraPermissions;
+      const permissions = [
+        ...rolePermissions,
+        ...extraPermissions.filter(
+          (ep) => !rolePermissions.some((rp) => rp.id === ep.id)
+        ),
+      ];
+
       session.admin = {
         id: existingAdmin.id,
         email: existingAdmin.email,
@@ -87,6 +105,7 @@ const adminService = {
         name: existingAdmin.name,
         role: existingAdmin?.role?.name,
         status: existingAdmin.isActive,
+        permissions,
       };
 
       return {
@@ -98,11 +117,12 @@ const adminService = {
           name: existingAdmin.name,
           role: existingAdmin?.role?.name,
           status: existingAdmin.isActive,
+          permissions,
         },
       };
     } catch (error) {
       console.error("Error in adminLoginFunction:", error);
-      throw new Error("Something went wrong while login ", error.message);
+      throw new Error("Something went wrong while login " + error.message);
     }
   },
 
@@ -121,10 +141,11 @@ const adminService = {
         },
         include: {
           role: {
-            select: {
-              name: true,
+            include: {
+              permissions: true,
             },
           },
+          extraPermissions: true,
         },
       });
 
@@ -135,6 +156,17 @@ const adminService = {
         };
       }
 
+      const rolePermissions = admin?.role?.permissions?.map(
+        (rp) => rp.permission
+      );
+      const extraPermissions = admin.extraPermissions;
+      const permissions = [
+        ...rolePermissions,
+        ...extraPermissions.filter(
+          (ep) => !rolePermissions.some((rp) => rp.id === ep.id)
+        ),
+      ];
+
       return {
         message: "User is authenticated",
         admin: {
@@ -144,6 +176,7 @@ const adminService = {
           name: admin.name,
           role: admin?.role?.name,
           status: admin.isActive,
+          permissions,
         },
         isAuthenticated: true,
       };

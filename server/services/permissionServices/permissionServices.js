@@ -10,6 +10,47 @@ export const PermissionService = {
   async getAllPermissions() {
     return await prisma.permission.findMany();
   },
+  //fetch permission by id.............................
+  async getPermissionById(id) {
+    try {
+      return await prisma.permission.findUnique({
+        where: { id },
+      });
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while fetching permission",
+        error.message
+      );
+    }
+  },
+
+  //update permission by id.............................
+  async updatePermission(id, name, label, module) {
+    return await prisma.permission.update({
+      where: { id },
+      data: { name, label, module },
+    });
+  },
+  //delete permission by id.............................
+  async deletePermission(id) {
+    try {
+      const permission = await prisma.permission.findUnique({
+        where: { id },
+      });
+      if (!permission) {
+        throw new Error("Permission not found");
+      }
+
+      return await prisma.permission.delete({
+        where: { id },
+      });
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while deleting permission",
+        error.message
+      );
+    }
+  },
 
   async assignExtraPermissions(adminId, permissionIds = []) {
     try {

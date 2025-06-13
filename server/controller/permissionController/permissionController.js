@@ -27,6 +27,48 @@ const permissionController = {
     }
   },
 
+  //fetch permission by id.............................
+  async getPermissionById(req, res) {
+    const { id } = req.params;
+    try {
+      const permission = await PermissionService.getPermissionById(id);
+      if (!permission) {
+        return res.status(404).json({ message: "Permission not found" });
+      }
+      res.json(permission);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  //update permission.................................
+  async updatePermission(req, res) {
+    const { id } = req.params;
+    const { name, label, module } = req.body;
+    try {
+      const updatedPermission = await PermissionService.updatePermission(
+        id,
+        name,
+        label,
+        module
+      );
+      res.json(updatedPermission);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  //delete permission.................................
+  async deletePermission(req, res) {
+    const { id } = req.params;
+    try {
+      await PermissionService.deletePermission(id);
+      res.json({ message: "Permission deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
   async addExtraPermissionsToAdmin(req, res) {
     const { adminId } = req.params;
     const { permissionIds } = req.body;

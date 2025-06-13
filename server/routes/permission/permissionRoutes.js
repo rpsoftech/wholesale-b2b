@@ -6,7 +6,9 @@ const router = express.Router();
 
 router.post("/create", permissionController.createPermission);
 router.get("/fetch", permissionController.getAllPermissions);
-// router.get("/by/:id", permissionController.getAllPermissions);
+router.get("/fetch/single/:id", permissionController.getPermissionById);
+router.patch("/update/:id", permissionController.updatePermission);
+router.delete("/delete/:id", permissionController.deletePermission);
 
 router.post(
   "/assign/:adminId/add",

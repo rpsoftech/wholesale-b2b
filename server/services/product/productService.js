@@ -233,10 +233,22 @@ const productService = {
                     notes: screw.notes,
                   })),
                 },
+                // productVariantImage: {
+                //   createMany: {
+                //     data: (variant.images || []).map((url) => ({
+                //       imageUrl: url,
+                //     })),
+                //   },
+                // },
                 productVariantImage: {
                   createMany: {
-                    data: (variant.images || []).map((url) => ({
-                      imageUrl: url,
+                    data: (variant.images || []).map((img, index) => ({
+                      imageUrl: typeof img === "string" ? img : img.imageUrl,
+                      displayOrder:
+                        typeof img === "object" &&
+                        img.displayOrder !== undefined
+                          ? img.displayOrder
+                          : index,
                     })),
                   },
                 },

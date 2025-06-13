@@ -35,6 +35,7 @@ import orderRoutes from "./order/orderRoute.js";
 import productReviewRoutes from "./product-review/productReviewRoute.js";
 import permissionRoutes from "./permission/permissionRoutes.js";
 import roleRoutes from "./role/roleRoutes.js";
+import publicRoutes from "./indexPagePublicAPI/publicAPI.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -45,6 +46,8 @@ router.use("/role", roleRoutes);
 router.use("/auth/password", userRouter);
 
 router.use("/address", addressRouter);
+// public all api api's
+router.use("/public", publicRoutes);
 // product api's
 router.use("/product", productRouter);
 

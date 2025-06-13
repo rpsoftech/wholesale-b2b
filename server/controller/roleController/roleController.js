@@ -1,4 +1,4 @@
-import { RoleService } from "../../services/roleServices/roleServices.js";
+import { rolesService } from "../../services/roleServices/roleServices.js";
 
 const roleController = {
   async createRole(req, res) {
@@ -7,7 +7,7 @@ const roleController = {
       return res.status(400).json({ message: "Role name is required" });
 
     try {
-      const role = await RoleService.createRole(name, description);
+      const role = await rolesService.createRole(name, description);
       res.status(201).json(role);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -16,7 +16,7 @@ const roleController = {
 
   async getAllRoles(req, res) {
     try {
-      const roles = await RoleService.getAllRoles();
+      const roles = await rolesService.getAllRoles();
       res.json(roles);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -27,8 +27,19 @@ const roleController = {
 
   async getRoleById(req, res) {
     try {
-      const roles = await RoleService.getRoleById(req.params.id);
+      const roles = await rolesService.getRoleById(req.params.id);
       res.status(200).json(roles);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  //update role.........................................................
+  async updateRole(req, res) {
+    const { id } = req.params;
+    try {
+      const roleUpdate = await rolesService.updateRole({ ...req.body, id });
+      res.status(200).json(roleUpdate);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
@@ -43,7 +54,10 @@ const roleController = {
         .json({ message: "permissionIds must be an array" });
 
     try {
-      const result = await RoleService.assignPermissions(roleId, permissionIds);
+      const result = await rolesService.assignPermissions(
+        roleId,
+        permissionIds
+      );
       res.json(result);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -59,7 +73,7 @@ const roleController = {
           .json({ message: "Role ID and name are required" });
       }
 
-      const roleUpdate = await RoleService.updateRole(req.body);
+      const roleUpdate = await rolesService.updateRole(req.body);
       res
         .status(200)
         .json({ message: "Role Updated Successfully", data: roleUpdate });
@@ -70,7 +84,7 @@ const roleController = {
 
   async deleteRole(req, res) {
     try {
-      const roleDelete = await RoleService.deleteRole(req.params.id);
+      const roleDelete = await rolesService.deleteRole(req.params.id);
       res
         .status(200)
         .json({ message: "Role Deleted Successfully", data: roleDelete });

@@ -1,8 +1,19 @@
 import prisma from "../../config/prismaClient.js";
 
-export const RoleService = {
+export const rolesService = {
   async createRole(name, description) {
     try {
+      // Check for existing role with same name
+      const existingRole = await prisma.roles.findFirst({
+        where: {
+          name: name.trim().toLowerCase(),
+        },
+      });
+
+      if (existingRole) {
+        throw new Error("This role already exists");
+      }
+
       return await prisma.roles.create({
         data: {
           name: name.trim().toLowerCase(),
@@ -53,19 +64,32 @@ export const RoleService = {
   },
 
   async assignPermissions(roleId, permissionIds) {
-    await prisma.rolePermission.deleteMany({ where: { roleId } });
+    try {
+      await prisma.rolePermission.deleteMany({ where: { roleId } });
 
-    const newPermissions = permissionIds.map((pid) => ({
-      roleId,
-      permissionId: pid,
-    }));
+      const newPermissions = permissionIds.map((pid) => ({
+        roleId,
+        permissionId: pid,
+      }));
 
-    return await prisma.rolePermission.createMany({ data: newPermissions });
+      await prisma.rolePermission.createMany({ data: newPermissions });
+
+      return {
+        success: true,
+        message: "Permissions assigned successfully",
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: `Error assigning permissions: ${error.message}`,
+      };
+    }
   },
 
   //update role ................................................................
   async updateRole(data) {
     const { id, name, description } = data;
+    console.log("data=", data);
     try {
       const findRole = await prisma.roles.findUnique({
         where: { id },
