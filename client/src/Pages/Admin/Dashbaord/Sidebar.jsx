@@ -26,6 +26,16 @@ const menuItems = [
     subItems: [
       {
         icon: <FiBox />,
+        label: "Material Type",
+        link: "/admin/master-panel/material-type",
+      },
+      {
+        icon: <FiBox />,
+        label: "Jewellery Type",
+        link: "/admin/master-panel/jewellery-type",
+      },
+      {
+        icon: <FiBox />,
         label: "Metal Master",
         link: "/admin/master-panel/metal-master",
       },
@@ -39,25 +49,16 @@ const menuItems = [
         label: "Making Charge Master",
         link: "/admin/master-panel/making-charge-master",
       },
+
       {
         icon: <FiBox />,
-        label: "Categories",
-        link: "/admin/master-panel/categories",
+        label: "Product Style",
+        link: "/admin/master-panel/product-style",
       },
       {
         icon: <FiBox />,
         label: "Collections",
         link: "/admin/master-panel/collections",
-      },
-      {
-        icon: <FiBox />,
-        label: "Jewellery Type",
-        link: "/admin/master-panel/jewellery-type",
-      },
-      {
-        icon: <FiBox />,
-        label: "Product Style",
-        link: "/admin/master-panel/product-style",
       },
       {
         icon: <FiBox />,
@@ -69,7 +70,7 @@ const menuItems = [
         label: "Occasion",
         link: "/admin/master-panel/occasion",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Global Discount",
         link: "/admin/master-panel/global-discount",
@@ -120,7 +121,7 @@ const menuItems = [
         icon: <FiBox />,
         label: "Banners",
         link: "/admin/cms/banners",
-      },     
+      },
     ],
   },
   { icon: <FiSettings />, label: "RBAC", link: "/admin/rbac" },

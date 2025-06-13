@@ -166,7 +166,7 @@ function App() {
                     element={<MakingCharge />}
                   />
                   <Route
-                    path="master-panel/categories"
+                    path="master-panel/material-type"
                     element={<Categories />}
                   />
                   <Route
