@@ -4,17 +4,8 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const couponController = {
   async createCoupon(request, response) {
-    const { code, discountValue, validFrom, validTo, discountType } =
-      request.body;
-
     try {
-      const result = await couponService.createCoupon({
-        code,
-        discountValue,
-        discountType,
-        validFrom,
-        validTo,
-      });
+      const result = await couponService.createCoupon(request.body);
       return successResponse(
         response,
         201,
@@ -36,7 +27,7 @@ const couponController = {
 
   async getCoupon(request, response) {
     try {
-      const result = await couponService.getCoupon();
+      const result = await couponService.getCoupon(request.query);
       return successResponse(
         response,
         200,
@@ -104,16 +95,11 @@ const couponController = {
 
   async updateCoupon(request, response) {
     const { id } = request.params;
-    const { code, discountValue, discountType, validFrom, validTo } =
-      request.body;
+
     try {
       const result = await couponService.updateCoupon({
+        ...request.body,
         id,
-        code,
-        discountValue,
-        discountType,
-        validFrom,
-        validTo,
       });
       return successResponse(
         response,

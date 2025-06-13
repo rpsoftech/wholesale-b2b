@@ -14,7 +14,9 @@ const globalDiscountController = {
 
   async getAllGlobalDiscountsController(req, res, next) {
     try {
-      const result = await globalDiscountService.getAllGlobalDiscountsService();
+      const result = await globalDiscountService.getAllGlobalDiscountsService(
+        req.query
+      );
       res.status(200).json({ message: "All Discounts", data: result });
     } catch (err) {
       next(err);

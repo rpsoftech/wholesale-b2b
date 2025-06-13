@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { paginate } from "../../utils/pagination.js";
 
 const productReviewService = {
   // Create a new product review (1 per order item)
@@ -58,30 +59,134 @@ const productReviewService = {
   },
 
   // Get all approved reviews for a specific product variant
-  async getReviewsByVariant(productVariantId) {
-    return await prisma.productReview.findMany({
-      where: {
-        productVariantId,
-        isApproved: true,
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        customer: { select: { firstName: true, lastName: true } },
-      },
-    });
+  async getReviewsByVariant(query) {
+    try {
+      const { productVariantId } = query;
+      let whereFilter = { productVariantId, isApproved: true };
+      const totalCount = await prisma.productReview.count({
+        where: { ...whereFilter },
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+      const reviews = await prisma.productReview.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        include: {
+          customer: { select: { firstName: true, lastName: true } },
+        },
+      });
+
+      return {
+        reviews,
+        pagination: {
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while fetching reviews: " + error.message
+      );
+    }
   },
   // Admin: List all reviews (optionally filtered)
-  async getAllReviews({ isApproved = undefined }) {
-    return await prisma.productReview.findMany({
-      where: {
-        ...(typeof isApproved === "boolean" && { isApproved }),
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        productVariant: { select: { productVariantTitle: true } },
-        customer: { select: { firstName: true, lastName: true } },
-      },
-    });
+  async getAllReviews(query) {
+    const { isApproved, search, minRating, maxRating } = query;
+    try {
+      let whereFilter = {};
+      //searching..........................
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { reviewTitle: { contains: search, mode: "insensitive" } },
+            {
+              customer: {
+                OR: [
+                  { firstName: { contains: search, mode: "insensitive" } },
+                  { lastName: { contains: search, mode: "insensitive" } },
+                ],
+              },
+            },
+          ],
+        };
+      }
+
+      //minRating & maxRating filter.................................
+      if (
+        minRating !== null &&
+        minRating !== undefined &&
+        minRating !== "" &&
+        maxRating !== null &&
+        maxRating !== undefined &&
+        maxRating !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          rating: {
+            gte: Number.parseInt(minRating),
+            lte: Number.parseInt(maxRating),
+          },
+        };
+      } else if (
+        minRating !== null &&
+        minRating !== undefined &&
+        minRating !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          rating: { gte: Number.parseInt(minRating) },
+        };
+      } else if (
+        maxRating !== null &&
+        maxRating !== undefined &&
+        maxRating !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          rating: { lte: Number.parseInt(maxRating) },
+        };
+      }
+
+      const totalCount = await prisma.productReview.count({
+        where: { ...whereFilter },
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const reviews = await prisma.productReview.findMany({
+        where: {
+          ...whereFilter,
+          ...(typeof isApproved === "boolean" && { isApproved }),
+        },
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        include: {
+          productVariant: { select: { productVariantTitle: true } },
+          customer: { select: { firstName: true, lastName: true } },
+        },
+      });
+
+      return {
+        reviews,
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while fetching reviews: " + error.message
+      );
+    }
   },
 
   // Admin: Approve/reject a review

@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { paginate } from "../../utils/pagination.js";
 
 const globalDiscountService = {
   async createGlobalDiscountService(data) {
@@ -73,14 +74,88 @@ const globalDiscountService = {
     }
   },
 
-  async getAllGlobalDiscountsService() {
+  async getAllGlobalDiscountsService(query) {
+    const { search, discountType, validFrom, validTo } = query;
     try {
+      let whereFilter = {};
       // Validate database connection
       if (!prisma) {
         throw { statusCode: 500, message: "Database connection error" };
       }
+      //searching..........................................
+      if (search !== "" && search !== undefined && search !== null) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            {
+              title: {
+                contains: search,
+                mode: "insensitive",
+              },
+            },
+          ],
+        };
+      }
+
+      //filter by discountType..........................................
+      if (discountType === "FIXED" || discountType === "PERCENTAGE") {
+        whereFilter = {
+          ...whereFilter,
+          discountType,
+        };
+      }
+
+      //filter by validFrom & ValidTo......................................
+      if (
+        validFrom !== "" &&
+        validFrom !== undefined &&
+        validFrom !== null &&
+        validTo !== "" &&
+        validTo !== undefined &&
+        validTo !== null
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          validFrom: {
+            gte: validFrom,
+          },
+          validTo: {
+            lte: validTo,
+          },
+        };
+      } else if (
+        validFrom !== "" &&
+        validFrom !== undefined &&
+        validFrom !== null
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          validFrom: {
+            gte: validFrom,
+          },
+        };
+      } else if (validTo !== "" && validTo !== undefined && validTo !== null) {
+        whereFilter = {
+          ...whereFilter,
+          validTo: {
+            lte: validTo,
+          },
+        };
+      }
+
+      const totalCount = await prisma.globalDiscount.count({
+        where: { ...whereFilter },
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
 
       const discounts = await prisma.globalDiscount.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
         include: {
           ProductVariant: true,
         },
@@ -94,9 +169,17 @@ const globalDiscountService = {
         throw { statusCode: 404, message: "Unable to retrieve discounts" };
       }
 
-      return discounts;
+      return {
+        discounts,
+        pagination: {
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
     } catch (error) {
-      throw error;
+      throw new Error("Something went wrong fetching " + error.message);
     }
   },
 

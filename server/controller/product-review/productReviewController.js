@@ -22,9 +22,10 @@ const productReviewController = {
   // Get Product Reviews public for a Variant
   async getReviewsByVariant(req, res) {
     try {
-      const reviews = await productReviewService.getReviewsByVariant(
-        req.params.variantId
-      );
+      const reviews = await productReviewService.getReviewsByVariant({
+        ...req.query,
+        productVariantId: req.params.variantId,
+      });
       res.status(200).json({ success: true, data: reviews });
     } catch (error) {
       res.status(400).json({ success: false, message: error.message });
@@ -40,7 +41,10 @@ const productReviewController = {
           : req.query.isApproved === "false"
             ? false
             : undefined;
-      const reviews = await productReviewService.getAllReviews({ isApproved });
+      const reviews = await productReviewService.getAllReviews({
+        ...req.query,
+        isApproved,
+      });
       res.status(200).json({ success: true, data: reviews });
     } catch (error) {
       res.status(400).json({ success: false, message: error.message });
