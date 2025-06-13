@@ -65,7 +65,7 @@ export const rolesService = {
 
   async assignPermissions(roleId, permissionIds) {
     try {
-      await prisma.rolePermission.deleteMany({ where: { roleId } });
+      // await prisma.rolePermission.deleteMany({ where: { roleId } });
 
       const newPermissions = permissionIds.map((pid) => ({
         roleId,
