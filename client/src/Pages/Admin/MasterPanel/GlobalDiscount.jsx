@@ -35,7 +35,6 @@ import {
 } from "../../../api/Admin/DiscountApi";
 
 const GlobalDiscount = () => {
-
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -137,7 +136,6 @@ const GlobalDiscount = () => {
     },
   });
 
-
   const fetchData = async (page = 1) => {
     setLoading(true);
     try {
@@ -185,8 +183,6 @@ const GlobalDiscount = () => {
       toast.error(error.response?.data?.message || "Failed to delete Discount");
     }
   };
-
-  
 
   const handleEdit = async (id) => {
     try {
@@ -418,6 +414,7 @@ const GlobalDiscount = () => {
                   "Title",
                   "Description",
                   "Discount",
+                  "Discount Type",
                   "Valid From",
                   "Valid To",
                   "Status",
@@ -426,7 +423,7 @@ const GlobalDiscount = () => {
                 ].map((header) => (
                   <TableHead
                     key={header}
-                    className="whitespace-nowrap text-center"
+                    className="whitespace-nowrap text-center px-2"
                   >
                     {header}
                   </TableHead>
@@ -436,29 +433,38 @@ const GlobalDiscount = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-20 text-center">
+                  <TableCell colSpan={9} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
               ) : discounts?.length > 0 ? (
                 discounts.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">
-                      {item.title || "No Title"}
+                    <TableCell className="min-w-[120px] max-w-[180px] px-2">
+                      <div className="truncate">{item.title || "No Title"}</div>
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {item.description || "N/A"}{" "}
+                    <TableCell className="min-w-[150px] max-w-[250px] px-2 text-left">
+                      <div className="truncate">
+                        {item.description || "N/A"}
+                      </div>
                     </TableCell>
-                    <TableCell className="min-w-[80px] max-w-[200px] text-left">
-                      <div>
+                    <TableCell className="min-w-[100px] max-w-[150px] px-2">
+                      <div className="truncate">
                         {item.discountType === "PERCENTAGE"
-                          ? `${item.discountValue} %`
+                          ? `${item.discountValue}%`
                           : item.discountType === "FIXED"
-                          ? `₹ ${item.discountValue}`
+                          ? `₹${item.discountValue}`
                           : "N/A"}
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px] max-w-[180px] px-2">
+                      {item.discountType === "PERCENTAGE"
+                        ? "Percentage"
+                        : item.discountType === "FIXED"
+                        ? "Fixed Amount"
+                        : "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[100px] max-w-[150px] px-2">
                       {new Date(item.validFrom)
                         .toLocaleDateString("en-GB", {
                           day: "2-digit",
@@ -467,7 +473,7 @@ const GlobalDiscount = () => {
                         })
                         .replace(/ /g, "-")}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[100px] max-w-[150px] px-2">
                       {new Date(item.validTo)
                         .toLocaleDateString("en-GB", {
                           day: "2-digit",
@@ -476,11 +482,12 @@ const GlobalDiscount = () => {
                         })
                         .replace(/ /g, "-")}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} />
+                    <TableCell className="min-w-[80px] max-w-[100px] px-2">
+                      <div className="flex justify-center">
+                        <Switch checked={item.isActive} />
+                      </div>
                     </TableCell>
-
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[100px] max-w-[150px] px-2">
                       {new Date(item.createdAt)
                         .toLocaleDateString("en-GB", {
                           day: "2-digit",
@@ -489,21 +496,20 @@ const GlobalDiscount = () => {
                         })
                         .replace(/ /g, "-")}
                     </TableCell>
-
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px] max-w-[180px] px-2">
                       <div className="flex items-center justify-center gap-2">
                         <Button
                           variant="edit"
                           size="sm"
                           onClick={() => handleEdit(item.id)}
-                          className="text-xs md:text-sm px-6"
+                          className="text-xs md:text-sm px-4"
                         >
                           Edit
                         </Button>
                         <Button
                           variant="edit"
                           size="sm"
-                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          className="text-xs md:text-sm p-2 rounded-sm hover:shadow-xl"
                           onClick={() => handleDeleteClick(item.id)}
                         >
                           <FiTrash2 />
@@ -514,7 +520,7 @@ const GlobalDiscount = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No discounts found</span>
                     </div>
@@ -526,7 +532,6 @@ const GlobalDiscount = () => {
         </div>
       </div>
 
-      {/* Delete Confirmation Dialog */}
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <DialogContent>
           <DialogHeader>

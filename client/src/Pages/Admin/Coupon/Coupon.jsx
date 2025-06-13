@@ -238,6 +238,7 @@ const Coupon = () => {
                 {[
                   "Code",
                   "Discount",
+                  "Discount Type",
                   "Valid From",
                   "Valid To",
                   "Status",
@@ -268,6 +269,11 @@ const Coupon = () => {
                       {item.discountType === "PERCENTAGE"
                         ? `${item.discountValue}%`
                         : `₹${item.discountValue}`}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.discountType === "PERCENTAGE"
+                        ? "Percentage"
+                        : "Fixed Amount"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {new Date(item.validFrom).toLocaleDateString("en-GB", {
@@ -462,8 +468,6 @@ const Coupon = () => {
                   ) : null}
                 </div>
               </div>
-
-             
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={resetForm}>
