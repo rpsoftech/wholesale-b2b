@@ -14,7 +14,6 @@ import {
   bulkUploadProductsFromExcel,
   deleteProductVariant,
   getProductVariant,
-  getProductVariantById,
   toggleProductVariantStatus,
 } from "../../../api/Admin/ProductApi";
 import { useEffect } from "react";
@@ -35,13 +34,11 @@ import {
   BsUpload,
 } from "react-icons/bs";
 import { toast } from "sonner";
-import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import useFiltration from "../../../Hooks/useFilteration";
-import ProductDetailsDialog from "./ProductDetailsDialog";
 import ProductVariantFilters from "../../../components/ProductVariantFilters/ProductVariantFilters";
 import ProductImageCell from "../../../components/ProductImageCell/ProductImageCell";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -66,15 +63,9 @@ const AllProducts = () => {
   const fileInputRef = useRef();
 
   const [pagination, setPagination] = useState({});
-  // State for product details dialog
-  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [detailsLoading, setDetailsLoading] = useState(false);
 
   const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
-  const totalCount = pagination.totalCount;
-  const page = pagination.page;
+  const navigate = useNavigate();
 
   const handleFileClick = () => {
     fileInputRef.current.click();
@@ -209,18 +200,8 @@ const AllProducts = () => {
     }
   };
 
-  const handleProductClick = async (productId) => {
-    setDetailsLoading(true);
-    try {
-      const response = await getProductVariantById(productId);
-      setSelectedProduct(response.data.data);
-      setDetailsDialogOpen(true);
-    } catch (error) {
-      toast.error("Failed to fetch product details");
-      console.error("Error fetching product details:", error);
-    } finally {
-      setDetailsLoading(false);
-    }
+  const handleProductClick = (productId) => {
+    navigate(`/admin/product/product-details/${productId}`);
   };
 
   const handlePageChange = (page) => {
@@ -806,13 +787,6 @@ const AllProducts = () => {
             totalPages={pagination.totalPages || 1}
             totalCount={pagination.totalCount || 0}
             onPageChange={handlePageChange}
-          />
-
-          <ProductDetailsDialog
-            product={selectedProduct}
-            open={detailsDialogOpen}
-            onOpenChange={setDetailsDialogOpen}
-            refreshData={refreshProductData}
           />
         </div>
       </div>

@@ -62,6 +62,7 @@ import Banners from "./Pages/Admin/CMS/Banners/Banners";
 import AddProduct from "./Pages/Admin/Product/AddProduct";
 import EditProduct from "./Pages/Admin/Product/EditProduct";
 import GlobalDiscount from "./Pages/Admin/MasterPanel/GlobalDiscount";
+import ProductDetailsPage from "./Pages/Admin/Product/ProductDetailsPage";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -199,6 +200,10 @@ function App() {
                   <Route
                     path="product/edit-product/:id"
                     element={<EditProduct />}
+                  />
+                    <Route
+                    path="product/product-details/:id"
+                    element={<ProductDetailsPage />}
                   />
                   <Route
                     path="product/draft-products"
