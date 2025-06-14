@@ -17,6 +17,7 @@ const port = process.env.PORT || 8000;
 
 const { Pool } = pkg;
 const app = express();
+app.set("trust proxy", 1);
 // PostgreSQL connection
 const pgPool = new Pool({
   connectionString: process.env.DATABASE_URL,
