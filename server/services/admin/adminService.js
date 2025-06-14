@@ -4,7 +4,7 @@ import { paginate } from "../../utils/pagination.js";
 
 const adminService = {
   async adminRegisteration(data) {
-    const { name, email, password } = data;
+    const { name, email, password, roleId } = data;
 
     if (!name || !email || !password) {
       throw { status: 400, message: "Provide all the required fields" };
@@ -14,7 +14,6 @@ const adminService = {
       const existingAdmin = await prisma.admin.findFirst({
         where: {
           email,
-          role: "ADMIN",
         },
       });
 
@@ -28,7 +27,11 @@ const adminService = {
           name,
           email,
           password: hashedPassword,
-          role: "ADMIN",
+          role: {
+            connect: {
+              id: roleId,
+            },
+          },
         },
       });
 
