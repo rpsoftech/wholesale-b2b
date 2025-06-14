@@ -61,6 +61,8 @@ const Role = () => {
 
       const res = await getAllPermissions();
       setPermissions(res.data);
+      console.log("Fetched permissions:", res.data);
+      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch data. Please try again later.");
@@ -146,7 +148,11 @@ const Role = () => {
         setIsEditMode(false);
         return;
       }
-
+      console.log("Assigning permissions:", {
+      roleId: selectedRoleId,
+      permissionIds: selectedPermissions,
+    });
+      
       const response = await assignPermissionsToRole(
         selectedRoleId,
         selectedPermissions
@@ -156,7 +162,7 @@ const Role = () => {
         return;
       }
 
-      if (response.status === 200) {
+      if (response.data.success) {
         toast.success("Permissions updated successfully");
         setCreateRoleDialogOpen(false);
         setCurrentStep(1);
@@ -189,10 +195,10 @@ const Role = () => {
         setSelectedRoleId(roleId);
 
         const rolePermissions = response.data.permissions;
-        setSelectedPermissions(rolePermissions.map((p) => p.id));
+        setSelectedPermissions(rolePermissions.map((p) => p.permissionId));
         setSelectedPermissionDetails(
           rolePermissions.map((p) => ({
-            id: p.id,
+            id: p.permissionId,
             label: p.permission?.label,
             module: p.permission?.module,
           }))

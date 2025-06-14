@@ -65,6 +65,7 @@ import GlobalDiscount from "./Pages/Admin/MasterPanel/GlobalDiscount";
 import ProductDetailsPage from "./Pages/Admin/Product/ProductDetailsPage";
 import Role from "./Pages/Admin/RBAC/Role/Role";
 import Permission from "./Pages/Admin/RBAC/Permission/Permission";
+import Staff from "./Pages/Admin/RBAC/Staff/Staff";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -219,6 +220,7 @@ function App() {
                     path="rbac/roles"
                     element={<Role />}
                   />
+                  <Route path="rbac/staff" element={<Staff/>}/>
                   <Route
                     path="rbac/permissions"
                     element={<Permission />}

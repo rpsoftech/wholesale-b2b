@@ -138,6 +138,11 @@ const menuItems = [
         label: "Permissions",
         link: "/admin/rbac/permissions",
       },
+       {
+        icon: <FiBox />,
+        label: "Staff",
+        link: "/admin/rbac/staff",
+      },
     ],
   },
   {
