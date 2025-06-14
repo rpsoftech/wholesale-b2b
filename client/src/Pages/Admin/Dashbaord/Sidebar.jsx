@@ -17,6 +17,7 @@ import {
 import { IoChevronForward } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
 import { SlSettings } from "react-icons/sl";
+import useAuth from "../../../Hooks/useAuth";
 
 const menuItems = [
   { icon: <FiHome />, label: "Dashboard", link: "/admin/dashboard" },
@@ -133,12 +134,12 @@ const menuItems = [
         label: "Roles",
         link: "/admin/rbac/roles",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Permissions",
         link: "/admin/rbac/permissions",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Staff",
         link: "/admin/rbac/staff",
@@ -156,8 +157,11 @@ const Sidebar = () => {
   const location = useLocation();
   const currentPath = location.pathname;
   const [openDropdown, setOpenDropdown] = useState(null);
-
-  // Initialize openDropdown based on current path
+  const {isAdmin, user} = useAuth();
+  console.log("user", user);
+  console.log("isAdmin", isAdmin);
+  
+  
   useEffect(() => {
     const activeIndex = menuItems.findIndex(
       (item) =>

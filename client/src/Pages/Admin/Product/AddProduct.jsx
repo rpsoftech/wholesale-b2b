@@ -785,7 +785,7 @@ const AddProduct = () => {
                     <SelectContent>
                       {filterOptions.metalVariant.map((metal) => (
                         <SelectItem key={metal.id} value={metal.id}>
-                          {metal?.metalType?.name} - {metal?.purityLabel}
+                          {metal?.metalType?.name} - {metal?.purityLabel} - ₹{metal?.metalPriceInGram}/gm
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -844,7 +844,7 @@ const AddProduct = () => {
                     <SelectContent>
                       {filterOptions.gemstoneVariant.map((gemstone) => (
                         <SelectItem key={gemstone.id} value={gemstone.id}>
-                          {gemstone?.gemstoneType?.name} - {gemstone?.clarity}
+                          {gemstone?.gemstoneType?.name} - {gemstone?.clarity} - ₹{gemstone?.gemstonePrice}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -922,7 +922,8 @@ const AddProduct = () => {
                         (option) => (
                           <SelectItem key={option.id} value={option.id}>
                             Weight Min-{option.minWeight} - Weight Max-
-                            {option.maxWeight}
+                            {option.maxWeight} - {option?.chargeType === "FIXED" ? "₹" : " "}
+                            {option.chargeValue}{option?.chargeType === "PERCENTAGE" ? "%" : " "}
                           </SelectItem>
                         )
                       )}
