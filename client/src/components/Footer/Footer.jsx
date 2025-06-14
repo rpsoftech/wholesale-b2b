@@ -145,8 +145,8 @@ const Footer = () => {
   return (
     <>
       <footer className="bg-gray-50 text-gray-800">
-        <div className="max-w-6xl xl:max-w-7xl mx-auto px-6 xl:px-0 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-          <div className="hidden sm:block">
+        <div className="max-w-6xl md:max-w-6xl lg:max-w-7xl mx-auto px-6  pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+          <div className="hidden md:block">
             <h3 className="font-semibold text-lg mb-4">Support Center</h3>
             <ul className="space-y-4 text-sm">
               <li>
@@ -179,7 +179,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <h3 className="font-semibold text-lg mb-4">Important as</h3>
             <ul className="space-y-4 text-sm">
               <li>
@@ -196,7 +196,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <h3 className="font-semibold text-lg mb-4">Shopping</h3>
             <ul className="space-y-4 text-sm">
               <li>
@@ -225,7 +225,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <h3 className="font-medium text-lg mb-4">Company Information</h3>
             <p className="font-medium mb-4">Jupi Diamonds</p>
             <p className="text-sm mb-8">
@@ -239,8 +239,8 @@ const Footer = () => {
 
           <MobileFooter />
         </div>
-        <div className="bg-white sm:bg-[#ce967e] px-4 py-4">
-          <div className="max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div className="bg-white sm:bg-[#ce967e]  py-4">
+          <div className="max-w-6xl md:max-w-6xl lg:max-w-7xl px-6 mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
             <h4 className="text-center text-black font-medium text-lg block sm:hidden mb-2">
               Follow Us On
             </h4>
