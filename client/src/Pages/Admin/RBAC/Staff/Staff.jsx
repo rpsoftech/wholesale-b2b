@@ -502,7 +502,7 @@ const Staff = () => {
               ) : staff?.length > 0 ? (
                 staff.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] text-left px-6">{item.name}</TableCell>
                     <TableCell className="min-w-[80px] max-w-[200px] text-left">
                       {item.email}
                     </TableCell>

@@ -8,6 +8,8 @@ import {
   updatePermission,
   createPermission,
   deletePermission,
+  assignPermissionsToAdmin,
+  removePermissionsFromAdmin,
 } from "../../../../api/Admin/PermissionApi";
 import { useState } from "react";
 import { useEffect } from "react";
@@ -31,7 +33,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../components/ui/select";
-import { assignPermissionsToRole } from "../../../../api/Admin/RoleApi";
 import { fetchStaff } from "../../../../api/Admin/AuthApi";
 
 const Permission = () => {
@@ -170,29 +171,26 @@ const Permission = () => {
     if (!selectedStaff) return;
 
     try {
-      let newSelectedPermissions;
-      if (selectedPermissions.includes(permissionId)) {
-        newSelectedPermissions = selectedPermissions.filter(
-          (id) => id !== permissionId
-        );
+      const isCurrentlyAssigned = selectedPermissions.includes(permissionId);
+      
+      if (isCurrentlyAssigned) {
+        // Remove permission
+        await removePermissionsFromAdmin(selectedStaff.id, [permissionId]);
+        setSelectedPermissions(selectedPermissions.filter(id => id !== permissionId));
+        toast.success("Permission removed successfully");
       } else {
-        newSelectedPermissions = [...selectedPermissions, permissionId];
+        // Add permission
+        await assignPermissionsToAdmin(selectedStaff.id, [permissionId]);
+        setSelectedPermissions([...selectedPermissions, permissionId]);
+        toast.success("Permission assigned successfully");
       }
-
-      setSelectedPermissions(newSelectedPermissions);
-
-      await assignPermissionsToRole(
-        selectedStaff.role.id,
-        newSelectedPermissions
-      );
-      toast.success("Permissions updated successfully");
+      
       setTimeout(() => {
         fetchData();
-      }, 2000);
+      }, 1000);
     } catch (error) {
       toast.error("Failed to update permissions");
       console.error(error);
-      setSelectedPermissions(selectedPermissions);
     }
   };
 
