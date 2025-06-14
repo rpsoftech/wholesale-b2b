@@ -9,8 +9,8 @@ export const getAllPermissions = () => {
 export const getPermissionById = (id) => {
   return axiosPrivate.get(`/permission/fetch/single/${id}`);
 }
-export const updatePermission = (data) => {
-  return axiosPrivate.patch('/permission/update', data);
+export const updatePermission = (id, data) => {
+  return axiosPrivate.patch(`/permission/update/${id}`, data);
 }
 export const deletePermission = (id) => {
   return axiosPrivate.delete(`/permission/delete/${id}`);

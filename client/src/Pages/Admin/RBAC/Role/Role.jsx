@@ -317,7 +317,7 @@ const Role = () => {
           {" "}
           {loading ? (
             <>
-              <div className="cardBG rounded-xl shadow-md p-5 w-full relative">
+              <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
                 <div className="absolute top-3 right-3 flex gap-2">
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
@@ -337,7 +337,7 @@ const Role = () => {
                 </div>
               </div>
 
-              <div className="cardBG rounded-xl shadow-md p-5 w-full relative">
+              <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
                 <div className="absolute top-3 right-3 flex gap-2">
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
@@ -356,7 +356,7 @@ const Role = () => {
                 </div>
               </div>
 
-              <div className="cardBG rounded-xl shadow-md p-5 w-full relative">
+              <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
                 <div className="absolute top-3 right-3 flex gap-2">
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
                   <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
@@ -378,7 +378,7 @@ const Role = () => {
             roles.map((role, index) => (
               <div
                 key={index}
-                className="cardBG rounded-xl shadow-md p-5 w-full relative"
+                className="cardBG rounded-3xl shadow-md p-5 w-full relative"
               >
                 <div className="absolute top-3 right-3 flex gap-2">
                   <Button
@@ -434,7 +434,6 @@ const Role = () => {
           )}
         </div>
 
-        {/* Create Role Dialog */}
         <Dialog
           open={createRoleDialogOpen}
           onOpenChange={(open) => {

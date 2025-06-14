@@ -8,7 +8,21 @@ export const PermissionService = {
   },
 
   async getAllPermissions() {
-    return await prisma.permission.findMany();
+    return await prisma.permission.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        roles: {
+          include: {
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
   },
   //fetch permission by id.............................
   async getPermissionById(id) {

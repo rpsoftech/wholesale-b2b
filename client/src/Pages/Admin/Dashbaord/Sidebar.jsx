@@ -130,8 +130,13 @@ const menuItems = [
     subItems: [
       {
         icon: <FiBox />,
-        label: "Role",
-        link: "/admin/rbac/role",
+        label: "Roles",
+        link: "/admin/rbac/roles",
+      },
+       {
+        icon: <FiBox />,
+        label: "Permissions",
+        link: "/admin/rbac/permissions",
       },
     ],
   },
