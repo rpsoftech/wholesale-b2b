@@ -20,6 +20,40 @@ const adminController = {
       });
     }
   },
+  async fetchStaff(request, response) {
+    try {
+      const result = await adminService.fetchStaff(request.body);
+      return response.status(201).json({
+        message: "Admin registration successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in adminRegister:", error);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+  async updateAdminStaff(request, response) {
+    try {
+      const result = await adminService.updateAdminStaff(request.body);
+      return response.status(201).json({
+        message: "Admin registration successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in adminRegister:", error);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
 
   async adminLogin(request, response) {
     try {

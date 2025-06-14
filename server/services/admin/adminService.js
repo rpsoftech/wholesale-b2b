@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import prisma from "../../config/prismaClient.js";
+import { paginate } from "../../utils/pagination.js";
 
 const adminService = {
   async adminRegisteration(data) {
@@ -38,6 +39,126 @@ const adminService = {
         throw { status: 409, message: "Email already in use" }; // Prisma unique constraint error
       }
       throw { status: 500, message: "Database error" };
+    }
+  },
+
+  async fetchStaff(query) {
+    try {
+      const { search } = query;
+      let whereFilter = {
+        role: {
+          NOT: {
+            name: {
+              equals: "admin",
+            },
+          },
+        },
+      };
+
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ purityLabel: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const totalCount = await prisma.admin.count({
+        where: { ...whereFilter },
+      });
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const staff = await prisma.admin.findMany({
+        where: whereFilter,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          extraPermissions: true,
+          isActive: true,
+          createdAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+        skip,
+        take: limit,
+      });
+
+      return {
+        staff,
+        pagination: { page, limit, totalCount, totalPages, currentPage },
+      };
+    } catch (error) {
+      console.error("Error in fetchStaff:", error);
+      throw { status: 500, message: "Error fetching staff" };
+    }
+  },
+
+  //update admin staff..................
+  async updateAdminStaff(data) {
+    const { id, name, email, role, isActive, extraPermissions, password } =
+      data;
+
+    if (!id || !name || !email) {
+      throw { status: 400, message: "Provide all the required fields" };
+    }
+
+    try {
+      const existingAdmin = await prisma.admin.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!existingAdmin) {
+        throw { status: 404, message: "Admin not found" };
+      }
+
+      const updateData = {};
+
+      if (name) updateData.name = name;
+      if (email) updateData.email = email;
+      if (role) {
+        updateData.role = {
+          connect: {
+            id: role,
+          },
+        };
+      }
+
+      if (extraPermissions) {
+        updateData.extraPermissions = {
+          set: extraPermissions.map((permissionId) => ({
+            id: permissionId,
+          })),
+        };
+      }
+      if (password) {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        updateData.password = hashedPassword;
+      }
+
+      console.log("update=", updateData);
+      const updatedAdmin = await prisma.admin.update({
+        where: {
+          id,
+        },
+        data: updateData,
+      });
+
+      return updatedAdmin;
+    } catch (error) {
+      console.error("Error in updateAdminStaff:", error);
+      throw { status: 500, message: "Error updating admin staff" };
     }
   },
 

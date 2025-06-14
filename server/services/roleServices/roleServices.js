@@ -68,24 +68,35 @@ export const rolesService = {
 
   async assignPermissions(roleId, permissionIds) {
     try {
-      // await prisma.rolePermission.deleteMany({ where: { roleId } });
+      // Get existing permissions and filter in a single query
+      const existingPermissions = await prisma.rolePermission.findMany({
+        where: {
+          roleId,
+          permissionId: {
+            notIn: permissionIds,
+          },
+        },
+      });
 
-      const newPermissions = permissionIds.map((pid) => ({
-        roleId,
-        permissionId: pid,
-      }));
-
-      await prisma.rolePermission.createMany({ data: newPermissions });
+      // Bulk create new permissions in a single operation
+      if (permissionIds.length > 0) {
+        await prisma.rolePermission.createMany({
+          data: permissionIds.map((pid) => ({
+            roleId,
+            permissionId: pid,
+          })),
+          skipDuplicates: true, // Skip any duplicate permission assignments
+        });
+      }
 
       return {
         success: true,
         message: "Permissions assigned successfully",
       };
     } catch (error) {
-      return {
-        success: false,
-        message: `Error assigning permissions: ${error.message}`,
-      };
+      throw new Error(
+        `Something went wrong while assigning permissions: ${error.message}`
+      );
     }
   },
 
