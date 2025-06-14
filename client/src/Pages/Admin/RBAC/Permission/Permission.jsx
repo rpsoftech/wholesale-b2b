@@ -88,7 +88,6 @@ const Permission = () => {
 
       const response = await fetchStaff();
       setStaff(response.data.data.staff || []);
-      console.log("Staff data:", response.data.data.staff);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch data. Please try again later.");
@@ -190,7 +189,7 @@ const Permission = () => {
       }, 1000);
     } catch (error) {
       toast.error("Failed to update permissions");
-      console.error(error);
+      console.log(error);
     }
   };
 

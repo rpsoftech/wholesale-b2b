@@ -67,14 +67,11 @@ const Staff = () => {
         page: page,
       });
       setStaff(response.data.data.staff);
-      console.log("Staff data:", response);
 
       const res = await getAllRoles();
       setRoles(res.data);
-      console.log("Roles data:", res.data);
 
       const per = await getAllPermissions();
-      console.log("Permissions data:", per.data);
       setPermissions(per.data);
       setPagination(response.data.data.pagination);
     } catch (err) {
@@ -210,7 +207,6 @@ const Staff = () => {
 
     try {
       const res = await toggleStatus(id);
-      console.log("Toggle response:", res);
 
       toast.success(res.data.data.message || "Staff Status Updated !!");
       setStaff((prev) =>
