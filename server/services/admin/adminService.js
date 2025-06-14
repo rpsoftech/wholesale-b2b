@@ -102,6 +102,42 @@ const adminService = {
       throw { status: 500, message: "Error fetching staff" };
     }
   },
+  async fetchStaffById(id) {
+    try {
+      if (!id) {
+        throw { status: 400, message: "Staff ID is required" };
+      }
+
+      const staff = await prisma.admin.findUnique({
+        where: {
+          id: id,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          extraPermissions: true,
+          isActive: true,
+          createdAt: true,
+        },
+      });
+
+      if (!staff) {
+        throw { status: 404, message: "Staff not found" };
+      }
+
+      return staff;
+    } catch (error) {
+      console.error("Error in fetchStaffById:", error);
+      throw { status: 500, message: "Error fetching staff" };
+    }
+  },
 
   //update admin staff..................
   async updateAdminStaff(data) {
@@ -311,22 +347,39 @@ const adminService = {
   },
 
   async isActiveUserService(id) {
-    const user = await prisma.retailer.findUnique({
-      where: {
-        id,
-      },
-    });
+    try {
+      if (!id) {
+        throw { status: 400, message: "User ID is required" };
+      }
 
-    if (!user) {
-      throw { status: 404, message: "User not found" };
+      const user = await prisma.admin.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!user) {
+        throw { status: 404, message: "User not found" };
+      }
+
+      const newIsActive = !user.isActive;
+
+      const updatedUser = await prisma.admin.update({
+        where: { id },
+        data: { isActive: newIsActive },
+      });
+
+      return {
+        message: `User ${newIsActive ? "activated" : "deactivated"} successfully`,
+        data: updatedUser,
+      };
+    } catch (error) {
+      console.error("Error in isActiveUserService:", error);
+      throw {
+        status: error.status || 500,
+        message: error.message || "Error updating user status",
+      };
     }
-
-    const newIsActive = !user.isActive;
-
-    return await prisma.retailer.update({
-      where: { id },
-      data: { isActive: newIsActive },
-    });
   },
 };
 

@@ -6,12 +6,13 @@ const router = Router();
 
 router.post("/admin/register", adminController.adminRegister);
 router.get("/admin/fetch", adminController.fetchStaff);
+router.get("/admin/fetch/by/:id", adminController.fetchStaffById);
 router.patch("/admin/update", adminController.updateAdminStaff);
 router.post("/admin/login", adminController.adminLogin);
 router.get("/admin/check/session", adminController.checkSession);
 //admin-only route to approve/reject retailer
 router.patch(
-  "/:id/toggle/isactive",
+  "/admin/toggle/status/:id",
   isAdmin,
   adminController.isActiveController
 );
