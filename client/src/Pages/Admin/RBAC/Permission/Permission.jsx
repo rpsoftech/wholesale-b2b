@@ -23,6 +23,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "../../../../components/ui/dialog";
+import { Checkbox } from "../../../../components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../../components/ui/select";
+import { assignPermissionsToRole } from "../../../../api/Admin/RoleApi";
+import { fetchStaff } from "../../../../api/Admin/AuthApi";
 
 const Permission = () => {
   const [permissions, setPermissions] = useState([]);
@@ -30,9 +40,11 @@ const Permission = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentPermissionId, setCurrentPermissionId] = useState(null);
-
+  const [staff, setStaff] = useState([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [permissionToDelete, setPermissionToDelete] = useState(null);
+  const [selectedStaff, setSelectedStaff] = useState(null);
+  const [selectedPermissions, setSelectedPermissions] = useState([]);
 
   const validationSchema = Yup.object({
     name: Yup.string()
@@ -52,7 +64,6 @@ const Permission = () => {
     onSubmit: async (values) => {
       try {
         if (isEditMode) {
-          // Updated to pass ID separately and data object
           await updatePermission(currentPermissionId, values);
           toast.success("Permission updated successfully");
         } else {
@@ -73,6 +84,10 @@ const Permission = () => {
     try {
       const res = await getAllPermissions();
       setPermissions(res.data);
+
+      const response = await fetchStaff();
+      setStaff(response.data.data.staff || []);
+      console.log("Staff data:", response.data.data.staff);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch data. Please try again later.");
@@ -138,6 +153,49 @@ const Permission = () => {
     }
   };
 
+  const handleStaffChange = (staffId) => {
+    const selected = staff.find((s) => s.id === staffId);
+    setSelectedStaff(selected);
+
+    // Get all permission IDs the staff has (from role and extraPermissions)
+    const staffPermissions = [
+      ...(selected?.role?.permissions || []).map((p) => p.id),
+      ...(selected?.extraPermissions || []).map((p) => p.id),
+    ];
+
+    setSelectedPermissions(staffPermissions);
+  };
+
+  const handlePermissionToggle = async (permissionId) => {
+    if (!selectedStaff) return;
+
+    try {
+      let newSelectedPermissions;
+      if (selectedPermissions.includes(permissionId)) {
+        newSelectedPermissions = selectedPermissions.filter(
+          (id) => id !== permissionId
+        );
+      } else {
+        newSelectedPermissions = [...selectedPermissions, permissionId];
+      }
+
+      setSelectedPermissions(newSelectedPermissions);
+
+      await assignPermissionsToRole(
+        selectedStaff.role.id,
+        newSelectedPermissions
+      );
+      toast.success("Permissions updated successfully");
+      setTimeout(() => {
+        fetchData();
+      }, 2000);
+    } catch (error) {
+      toast.error("Failed to update permissions");
+      console.error(error);
+      setSelectedPermissions(selectedPermissions);
+    }
+  };
+
   return (
     <>
       <div className="w-full poppins">
@@ -146,6 +204,20 @@ const Permission = () => {
           <div className="flex flex-row items-center justify-between gap-4">
             <p className="text-md font-semibold ">Permissions</p>
             <div className="flex items-center gap-2">
+              <div className="mr-4">
+                <Select onValueChange={handleStaffChange}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Select staff" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {staff.map((staffMember) => (
+                      <SelectItem key={staffMember.id} value={staffMember.id}>
+                        {staffMember.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <Button
                 className="addButton bg-Lime text-black"
                 onClick={handleAddPermission}
@@ -237,14 +309,22 @@ const Permission = () => {
                   </Button>
                 </div>
 
-                <h2 className="text-lg font-semibold mb-2">{item.label}</h2>
+                <div className="flex items-center gap-2">
+                  {selectedStaff && (
+                    <Checkbox
+                      checked={selectedPermissions.includes(item.id)}
+                      onCheckedChange={() => handlePermissionToggle(item.id)}
+                    />
+                  )}
+                  <h2 className="text-lg font-semibold ">{item.label}</h2>
+                </div>
 
                 <div className="mt-4">
                   <span className="font-medium text-black text-sm block mb-2">
                     Roles Assigned
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {item.roles.length > 0 ? (
+                    {item.roles?.length > 0 ? (
                       item.roles.map((ro, i) => (
                         <span
                           key={i}
