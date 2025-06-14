@@ -105,7 +105,7 @@ const ProductVariantFilters = ({
           makingCharge: makingChargeRes.data?.data || [],
           jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
           productSize: productSizeRes.data?.data || [],
-          globalDiscounts: globalDiscountsRes.data?.data || [],
+          globalDiscounts: globalDiscountsRes.data?.data.discounts || [],
           occasion: occasionRes.data?.data.result || [],
           productStyle: productStyleRes.data?.data.result || [],
           collection: collectionRes.data?.data?.collection || [],
