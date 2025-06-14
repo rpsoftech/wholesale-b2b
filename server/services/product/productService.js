@@ -205,6 +205,7 @@ const productService = {
                 numberOfDiamonds: Number.parseInt(variant.numberOfDiamonds),
                 numberOfgemStones: Number.parseInt(variant.numberOfgemStones),
                 metalVariantId: variant.metalVariantId,
+                metalColorId: variant.metalColorId,
                 gemstoneVariantId: variant.gemstoneVariantId,
                 globalMakingChargesId: variant.globalMakingChargesId,
                 makingChargeWeightRangeId: variant.makingChargeWeightRangeId,
@@ -671,6 +672,7 @@ const productService = {
                 numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
                 numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
                 metalVariant: { connect: { id: variant.metalVariantId } },
+                metalColorId: variant.metalColorId,
                 gemstoneVariant: variant.gemstoneVariantId
                   ? { connect: { id: variant.gemstoneVariantId } }
                   : undefined,

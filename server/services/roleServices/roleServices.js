@@ -118,8 +118,8 @@ export const rolesService = {
           id,
         },
         data: {
-          name,
-          description,
+          name: name.trim().toLowerCase(),
+          description: description.trim(),
         },
       });
 

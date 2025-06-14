@@ -225,6 +225,7 @@ model MetalColor {
   metalColorSlug String              @unique
   name           String              @unique // Rose Gold, Yellow, etc.
   colorVariant   MetalColorVariant[]
+  productVariant ProductVariant[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -510,6 +511,8 @@ model ProductVariant {
   globalDiscountId          String?
   ScrewOption               ScrewOption[]
   ProductReview             ProductReview[]
+  metalColor                MetalColor?              @relation(fields: [metalColorId], references: [id])
+  metalColorId              String?
 
   @@index([productId, metalVariantId, gemstoneVariantId, productSizeId])
 }
