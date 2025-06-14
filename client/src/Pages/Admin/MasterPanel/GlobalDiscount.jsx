@@ -33,14 +33,28 @@ import {
   getGlobalDiscounts,
   updateGlobalDiscount,
 } from "../../../api/Admin/DiscountApi";
+import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
 const GlobalDiscount = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
+
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentEditId, setCurrentEditId] = useState(null);
+  const [pagination, setPagination] = useState({});
+
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
 
   // Validation Schema
   const discountSchema = Yup.object().shape({
@@ -139,8 +153,13 @@ const GlobalDiscount = () => {
   const fetchData = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await getGlobalDiscounts();
-      setDiscounts(response.data.data);
+      const response = await getGlobalDiscounts({
+        page,
+        search: debouncedSearch,
+      });
+      setDiscounts(response.data.data.discounts);
+
+      setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch discounts");
@@ -150,8 +169,8 @@ const GlobalDiscount = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [discountToDelete, setDiscountToDelete] = useState(null);
@@ -226,7 +245,10 @@ const GlobalDiscount = () => {
     resetForm();
     setIsDialogOpen(true);
   };
-
+  const handlePageChange = (page) => {
+    handlePaginationChange(page);
+    fetchData(page);
+  };
   return (
     <div className="w-full">
       <div className="mb-4">
@@ -401,6 +423,29 @@ const GlobalDiscount = () => {
                 </form>
               </DialogContent>
             </Dialog>
+
+            <div className="relative flex items-center w-full max-w-[250px]">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search occasions..."
+                autoComplete="off"
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -529,6 +574,15 @@ const GlobalDiscount = () => {
               )}
             </TableBody>
           </Table>
+        </div>
+
+        <div className="p-2 md:p-4 border-t">
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
 

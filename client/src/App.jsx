@@ -63,6 +63,7 @@ import AddProduct from "./Pages/Admin/Product/AddProduct";
 import EditProduct from "./Pages/Admin/Product/EditProduct";
 import GlobalDiscount from "./Pages/Admin/MasterPanel/GlobalDiscount";
 import ProductDetailsPage from "./Pages/Admin/Product/ProductDetailsPage";
+import Role from "./Pages/Admin/RBAC/Role/Role";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -212,6 +213,10 @@ function App() {
                   <Route
                     path="product/low-and-out-of-stock-products"
                     element={<OutOfStock />}
+                  />
+                  <Route
+                    path="rbac/role"
+                    element={<Role />}
                   />
                   <Route path="orders" element={<Orders />} />
                   <Route path="custom-orders" element={<CustomOrder />} />

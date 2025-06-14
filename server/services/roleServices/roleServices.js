@@ -52,7 +52,10 @@ export const rolesService = {
   //Get role by id.........................................
   async getRoleById(id) {
     try {
-      const findRole = await prisma.roles.findUnique({ where: { id } });
+      const findRole = await prisma.roles.findUnique({
+        where: { id },
+        include: { permissions: { include: { permission: true } } },
+      });
       if (!findRole) {
         throw new Error("Role not found");
       }

@@ -29,7 +29,7 @@ import {
 } from "../../../api/Admin/CouponApi";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { Switch } from "../../../components/ui/switch";
-import { FiTrash2 } from "react-icons/fi";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "react-toastify";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
@@ -40,6 +40,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
+import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
 // Validation schema
 const couponSchema = Yup.object().shape({
@@ -74,6 +76,14 @@ const couponSchema = Yup.object().shape({
 });
 
 const Coupon = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
+
   const [loading, setLoading] = useState(false);
   const [coupons, setCoupons] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -82,12 +92,21 @@ const Coupon = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
+  const [pagination, setPagination] = useState({});
 
-  const fetchData = async () => {
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
+
+  const fetchData = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await getCoupons();
-      setCoupons(response.data.data);
+      const response = await getCoupons({
+        page,
+        search: debouncedSearch,
+      });
+      setCoupons(response.data.data.coupons);
+
+      setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch coupons");
@@ -97,8 +116,8 @@ const Coupon = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page]);
 
   const formik = useFormik({
     initialValues: {
@@ -221,13 +240,46 @@ const Coupon = () => {
     }
   };
 
+  const handlePageChange = (page) => {
+    handlePaginationChange(page);
+    fetchData(page);
+  };
+
   return (
     <div className="w-full">
-      <div className="mb-4 flex justify-between items-center">
+      <div className="mb-4 ">
         <h2 className="text-2xl font-semibold">Coupons</h2>
-        <Button className="addButton truncate" onClick={openAddDialog}>
-          Add Coupon
-        </Button>
+        <div className="flex items-center justify-between gap-2 mt-2">
+          <h2 className="text-md font-semibold">Coupons</h2>
+
+          <div className="flex items-center gap-2">
+            <Button className="addButton truncate" onClick={openAddDialog}>
+              Add Coupon
+            </Button>
+            <div className="relative flex items-center w-full max-w-[250px]">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search occasions..."
+                autoComplete="off"
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="rounded-xl border">
@@ -332,6 +384,15 @@ const Coupon = () => {
               )}
             </TableBody>
           </Table>
+        </div>
+
+        <div className="p-2 md:p-4 border-t">
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
 

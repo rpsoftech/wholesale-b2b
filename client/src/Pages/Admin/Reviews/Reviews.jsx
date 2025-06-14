@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import { FiTrash2, FiEye } from "react-icons/fi";
+import { FiTrash2, FiEye, FiSearch, FiX } from "react-icons/fi";
 import { FaStar } from "react-icons/fa6";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
@@ -28,18 +28,33 @@ import { Switch } from "../../../components/ui/switch";
 import { Badge } from "../../../components/ui/badge";
 import { format } from "date-fns";
 import { LucideImage } from "lucide-react";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
+import useFiltration from "../../../Hooks/useFilteration";
 
 const Reviews = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const [pagination, setPagination] = useState({});
 
-  const fetchData = async () => {
+  const currentPage = pagination.page;
+  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
+  const fetchData = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await getAllReviews();
-      setReviews(response.data.data);
+      const response = await getAllReviews({
+        page,
+        search: debouncedSearch,
+      });
+      setReviews(response.data.data.reviews);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch reviews");
@@ -49,8 +64,8 @@ const Reviews = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState(null);
@@ -85,15 +100,15 @@ const Reviews = () => {
 
   const [togglingIds, setTogglingIds] = useState({});
 
- const handleToggleStatus = async (id, currentStatus) => {
+  const handleToggleStatus = async (id, currentStatus) => {
     setTogglingIds((prev) => ({ ...prev, [id]: true }));
 
     try {
       const res = await approveReview(id, !currentStatus);
       const newStatus = !currentStatus;
       toast.success(
-        newStatus 
-          ? "Review has been approved !!" 
+        newStatus
+          ? "Review has been approved !!"
           : "Review has been disapproved !!"
       );
       setReviews((prev) =>
@@ -103,21 +118,50 @@ const Reviews = () => {
       );
     } catch (error) {
       console.log("Toggle failed:", error);
-      toast.error(`Failed to ${currentStatus ? "disapprove" : "approve"} review`);
+      toast.error(
+        `Failed to ${currentStatus ? "disapprove" : "approve"} review`
+      );
     } finally {
       setTogglingIds((prev) => ({ ...prev, [id]: false }));
     }
-};
+  };
 
   const handleViewDetails = (review) => {
     setSelectedReview(review);
     setViewDialogOpen(true);
   };
 
+  const handlePageChange = (page) => {
+    handlePaginationChange(page);
+    fetchData(page);
+  };
+
   return (
     <div className="w-full">
-      <div className="mb-4">
+      <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-semibold mb-4">Reviews & Ratings</h2>
+        <div className="relative flex items-center w-full max-w-[250px]">
+          <div className="absolute left-3 text-gray-400">
+            <FiSearch className="w-5 h-5" />
+          </div>
+          <input
+            type="text"
+            name="search"
+            value={filters.search}
+            onChange={handleFilterChangeHook}
+            placeholder="Search occasions..."
+            autoComplete="off"
+            className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+          />
+          {filters.search && (
+            <button
+              onClick={clearFilters}
+              className="absolute right-3 text-gray-400 hover:text-gray-600"
+            >
+              <FiX className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-xl border">
@@ -148,7 +192,7 @@ const Reviews = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-20 text-center">
+                  <TableCell colSpan={9} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -245,7 +289,7 @@ const Reviews = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -254,6 +298,15 @@ const Reviews = () => {
               )}
             </TableBody>
           </Table>
+        </div>
+
+        <div className="p-2 md:p-4 border-t">
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
 

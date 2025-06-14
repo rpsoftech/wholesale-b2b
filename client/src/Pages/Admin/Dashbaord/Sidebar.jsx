@@ -124,7 +124,17 @@ const menuItems = [
       },
     ],
   },
-  { icon: <FiSettings />, label: "RBAC", link: "/admin/rbac" },
+  {
+    icon: <FiSettings />,
+    label: "RBAC",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "Role",
+        link: "/admin/rbac/role",
+      },
+    ],
+  },
   {
     icon: <FiBarChart2 />,
     label: "Report & Analytics",

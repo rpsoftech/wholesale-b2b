@@ -1,7 +1,7 @@
 import { axiosPrivate } from "../axios";
 
-export const getAllReviews = () => {
-  return axiosPrivate.get(`/product-review/admin/reviews`);
+export const getAllReviews = (params={}) => {
+  return axiosPrivate.get(`/product-review/admin/reviews`,{params});
 };    
 
 export const approveReview = (id, status) => {

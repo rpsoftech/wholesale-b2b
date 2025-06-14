@@ -1,7 +1,7 @@
 import { axiosPrivate } from "../axios";
 
-export const getCoupons = () => {
-  return axiosPrivate.get(`/coupon/fetch`);
+export const getCoupons = (params={}) => {
+  return axiosPrivate.get(`/coupon/fetch`,{params});
 }
 export const createCoupon = (data) => {
   return axiosPrivate.post(`/coupon/create`, data);
