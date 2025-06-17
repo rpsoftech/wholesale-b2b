@@ -393,14 +393,15 @@ enum SizeUnit {
 
 //schema for product size
 model ProductVariantSize {
-  id              String           @id @default(uuid())
-  productSizeSlug String           @unique
+  id              String   @id @default(uuid())
+  productSizeSlug String   @unique
   label           String //"6", "7", "8" etc
   unit            SizeUnit //"MM", CM, INCH etc
-  productVariant  ProductVariant[]
+  circumference   String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  ProductVariant ProductVariant[] @relation("productSize")
 
   @@index([label, unit])
 }
@@ -484,8 +485,7 @@ model ProductVariant {
   metalWeightInGram         Float?
   gemstoneWeightInCarat     Float?
   products                  Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  productSizeId             String?
-  productSize               ProductVariantSize?      @relation(fields: [productSizeId], references: [id])
+  productSize               ProductVariantSize[]     @relation("productSize")
   productId                 String
   sellingPrice              Float                    @default(0)
   finalPrice                Float?
@@ -514,7 +514,7 @@ model ProductVariant {
   metalColor                MetalColor?              @relation(fields: [metalColorId], references: [id])
   metalColorId              String?
 
-  @@index([productId, metalVariantId, gemstoneVariantId, productSizeId])
+  @@index([productId, metalVariantId, gemstoneVariantId])
 }
 
 //schema for product

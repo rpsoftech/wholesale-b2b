@@ -12,13 +12,7 @@ const productSizeController = {
       });
     } catch (error) {
       console.error(`Error in getting ProductSize: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        success: false,
-        code: prismaError.code,
-      });
+      response.status(400).json({ success: false, message: error.message });
     }
   },
   async getProductSizeById(request, response) {
@@ -32,13 +26,7 @@ const productSizeController = {
       });
     } catch (error) {
       console.error(`Error in getting ProductSize: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        success: false,
-        code: prismaError.code,
-      });
+      response.status(400).json({ success: false, message: error.message });
     }
   },
 
@@ -57,13 +45,7 @@ const productSizeController = {
       });
     } catch (error) {
       console.error(`Error in creating ProductSize: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        success: false,
-        code: prismaError.code,
-      });
+      response.status(400).json({ success: false, message: error.message });
     }
   },
 
@@ -85,12 +67,7 @@ const productSizeController = {
     } catch (error) {
       console.error(`Error in Updating ProductSize: ${error}`);
       const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        success: false,
-        code: prismaError.code,
-      });
+      response.status(400).json({ success: false, message: error.message });
     }
   },
 
@@ -106,13 +83,7 @@ const productSizeController = {
       });
     } catch (error) {
       console.error(`Error in deleting ProductSize: ${error}`);
-      const prismaError = handlePrismaError(error);
-      return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
-        success: false,
-        code: prismaError.code,
-      });
+      response.status(400).json({ success: false, message: error.message });
     }
   },
 };

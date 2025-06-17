@@ -85,33 +85,25 @@ const productService = {
 
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
-            const [
-              metalVariant,
-              gemstoneVariant,
-              chargeRange,
-              discount,
-              productSize,
-            ] = await Promise.all([
-              tx.metalVariant.findUnique({
-                where: { id: variant.metalVariantId },
-              }),
-              variant.gemstoneVariantId
-                ? tx.gemstoneVariant.findUnique({
-                    where: { id: variant.gemstoneVariantId },
-                  })
-                : null,
-              tx.makingChargeWeightRange.findUnique({
-                where: { id: variant.makingChargeWeightRangeId },
-              }),
-              variant.globalDiscountId
-                ? tx.globalDiscount.findUnique({
-                    where: { id: variant.globalDiscountId },
-                  })
-                : null,
-              tx.productVariantSize.findUnique({
-                where: { id: variant.productSizeId },
-              }),
-            ]);
+            const [metalVariant, gemstoneVariant, chargeRange, discount] =
+              await Promise.all([
+                tx.metalVariant.findUnique({
+                  where: { id: variant.metalVariantId },
+                }),
+                variant.gemstoneVariantId
+                  ? tx.gemstoneVariant.findUnique({
+                      where: { id: variant.gemstoneVariantId },
+                    })
+                  : null,
+                tx.makingChargeWeightRange.findUnique({
+                  where: { id: variant.makingChargeWeightRangeId },
+                }),
+                variant.globalDiscountId
+                  ? tx.globalDiscount.findUnique({
+                      where: { id: variant.globalDiscountId },
+                    })
+                  : null,
+              ]);
 
             //if not found unique please return error.......................
             if (!metalVariant) {
@@ -132,12 +124,6 @@ const productService = {
               throw {
                 statusCode: 404,
                 message: "Making charge weight range not found",
-              };
-            }
-            if (!productSize) {
-              throw {
-                statusCode: 404,
-                message: "Product size not found",
               };
             }
 
@@ -202,8 +188,16 @@ const productService = {
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
                 }`,
-                numberOfDiamonds: Number.parseInt(variant.numberOfDiamonds),
-                numberOfgemStones: Number.parseInt(variant.numberOfgemStones),
+                numberOfDiamonds: Number.isNaN(
+                  parseInt(variant.numberOfDiamonds)
+                )
+                  ? 0
+                  : parseInt(variant.numberOfDiamonds),
+                numberOfgemStones: Number.isNaN(
+                  parseInt(variant.numberOfgemStones)
+                )
+                  ? 0
+                  : parseInt(variant.numberOfgemStones),
                 metalVariantId: variant.metalVariantId,
                 metalColorId: variant.metalColorId,
                 gemstoneVariantId: variant.gemstoneVariantId,
@@ -216,7 +210,11 @@ const productService = {
                   variant.gemstoneWeightInCarat
                 ),
                 productId: existingProduct ? existingProduct.id : product.id,
-                productSizeId: variant.productSizeId,
+                productSize: {
+                  connect: variant?.productSize?.map((sizeId) => ({
+                    id: sizeId,
+                  })),
+                },
                 sellingPrice: Math.round(base + makingCharge),
                 finalPrice: Math.round(finalWithGst),
                 stock: Number.parseInt(variant.stock) ?? 0,
@@ -226,14 +224,37 @@ const productService = {
                 isNewArrival: variant.isNewArrival ?? false,
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
-                ScrewOption: {
-                  create: JSON.parse(variant.screwOption)?.map((screw) => ({
-                    productVariantId: variant.id,
-                    screwMaterial: screw.screwMaterial,
-                    screwType: screw.screwType,
-                    notes: screw.notes,
-                  })),
-                },
+                // ScrewOption: {
+                //   create: JSON.parse(variant.screwOption)?.map((screw) => ({
+                //     productVariantId: variant.id,
+                //     screwMaterial: screw.screwMaterial,
+                //     screwType: screw.screwType,
+                //     notes: screw.notes,
+                //   })),
+                // },
+                ScrewOption: variant.screwOption
+                  ? {
+                      create: (() => {
+                        try {
+                          const parsed = JSON.parse(variant.screwOption);
+                          if (!Array.isArray(parsed)) return [];
+                          return parsed.map((screw) => ({
+                            productVariantId: variant.id,
+                            screwMaterial: screw.screwMaterial,
+                            screwType: screw.screwType,
+                            notes: screw.notes,
+                          }));
+                        } catch (err) {
+                          console.warn(
+                            "Invalid screwOption JSON",
+                            variant.screwOption
+                          );
+                          return [];
+                        }
+                      })(),
+                    }
+                  : undefined,
+
                 // productVariantImage: {
                 //   createMany: {
                 //     data: (variant.images || []).map((url) => ({
@@ -281,8 +302,7 @@ const productService = {
     } catch (error) {
       console.error("Login error:", error);
       throw new Error(
-        "Something went wrong while creating product: ",
-        error.message
+        "Something went wrong while creating product: " + error.message
       );
     }
   },
@@ -337,7 +357,7 @@ const productService = {
           where: whereFilter,
         }),
       ]);
-
+      console.log("products=", products);
       if (!products) {
         throw {
           message: "Products not found",
@@ -685,7 +705,11 @@ const productService = {
                 globalDiscount: variant.globalDiscountId
                   ? { connect: { id: variant.globalDiscountId } }
                   : undefined,
-                productSize: { connect: { id: variant.productSizeId } },
+                productSize: {
+                  connect: variant?.productSize?.map((sizeId) => ({
+                    id: sizeId,
+                  })),
+                },
                 metalWeightInGram: parseFloat(variant.metalWeightInGram),
                 gemstoneWeightInCarat: parseFloat(
                   variant.gemstoneWeightInCarat
