@@ -78,6 +78,7 @@ const productSizeService = {
           label,
           unit: formattedUnit,
           productSizeSlug: slug,
+          circumference,
         },
       });
 
@@ -116,7 +117,12 @@ const productSizeService = {
 
       const result = await prisma.productVariantSize.update({
         where: { id },
-        data: { label, unit: formattedUnit, productSizeSlug: slug },
+        data: {
+          label,
+          unit: formattedUnit,
+          productSizeSlug: slug,
+          circumference,
+        },
       });
 
       return result;
