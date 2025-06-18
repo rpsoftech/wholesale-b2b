@@ -254,7 +254,7 @@ model MetalVariant {
   metalTypeId       String
   purityLabel       String // 24K, 950 etc.x
   metalPriceInGram  Float
-  byBackPrice       Float               @default(0)
+  byBackPrice       Float?              @default(0)
   productVariants   ProductVariant[]
   MetalColorVariant MetalColorVariant[]
 

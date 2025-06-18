@@ -207,7 +207,7 @@ const metalVariantService = {
       return updatedMetalVariant;
     } catch (error) {
       console.log(error);
-      throw error;
+      throw new Error("Something went wrong " + error.message);
     }
   },
 
