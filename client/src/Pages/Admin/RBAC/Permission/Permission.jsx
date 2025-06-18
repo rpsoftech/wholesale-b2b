@@ -1,6 +1,6 @@
 import React from "react";
 import { Button } from "../../../../components/ui/button";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiBarChart2, FiBox, FiGift, FiHome, FiMessageCircle, FiPackage, FiPlus, FiSettings, FiShoppingCart, FiTag, FiTrash2, FiUsers } from "react-icons/fi";
 import { Skeleton } from "../../../../components/ui/skeleton";
 import {
   getAllPermissions,
@@ -34,6 +34,200 @@ import {
   SelectValue,
 } from "../../../../components/ui/select";
 import { fetchStaff } from "../../../../api/Admin/AuthApi";
+import { SlSettings } from "react-icons/sl";
+
+const menuItems = [
+  {
+    icon: <FiHome />,
+    label: "Dashboard",
+    link: "/admin/dashboard",
+    permission: "dashboard",
+  },
+  {
+    icon: <FiBox />,
+    label: "Master Panel",
+    permission: "master-panel",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "Material Type",
+        link: "/admin/master-panel/material-type",
+        permission: "material-type",
+      },
+      {
+        icon: <FiBox />,
+        label: "Jewellery Type",
+        link: "/admin/master-panel/jewellery-type",
+        permission: "jewellery-type",
+      },
+      {
+        icon: <FiBox />,
+        label: "Material Color",
+        link: "/admin/master-panel/material-color",
+        permission: "material-color",
+      },
+      {
+        icon: <FiBox />,
+        label: "Metal Master",
+        link: "/admin/master-panel/metal-master",
+        permission: "metal-master",
+      },
+      {
+        icon: <FiBox />,
+        label: "Gemstone Master",
+        link: "/admin/master-panel/gemstone-master",
+        permission: "gemstone-master",
+      },
+      {
+        icon: <FiBox />,
+        label: "Making Charge Master",
+        link: "/admin/master-panel/making-charge-master",
+        permission: "making-charge-master",
+      },
+      {
+        icon: <FiBox />,
+        label: "Product Style",
+        link: "/admin/master-panel/product-style",
+        permission: "product-style",
+      },
+      {
+        icon: <FiBox />,
+        label: "Collections",
+        link: "/admin/master-panel/collections",
+        permission: "collections",
+      },
+      {
+        icon: <FiBox />,
+        label: "Product Variant Size",
+        link: "/admin/master-panel/product-variant-size",
+        permission: "product-variant-size",
+      },
+      {
+        icon: <FiBox />,
+        label: "Occasion",
+        link: "/admin/master-panel/occasion",
+        permission: "occasion",
+      },
+      {
+        icon: <FiBox />,
+        label: "Global Discount",
+        link: "/admin/master-panel/global-discount",
+        permission: "global-discount",
+      },
+    ],
+  },
+  {
+    icon: <FiShoppingCart />,
+    label: "Products",
+    permission: "products",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "All Products",
+        link: "/admin/product/all-products",
+        permission: "all-products",
+      },
+      {
+        icon: <FiBox />,
+        label: "Draft Products",
+        link: "/admin/product/draft-products",
+        permission: "draft-products",
+      },
+      {
+        icon: <FiBox />,
+        label: "Low & Out of Stock",
+        link: "/admin/product/low-and-out-of-stock-products",
+        permission: "low-stock-products",
+      },
+    ],
+  },
+  {
+    icon: <FiPackage />,
+    label: "Orders",
+    link: "/admin/orders",
+    permission: "orders",
+  },
+  {
+    icon: <FiGift />,
+    label: "Custom",
+    link: "/admin/custom-orders",
+    permission: "custom-orders",
+  },
+  {
+    icon: <FiUsers />,
+    label: "Manage Customer",
+    link: "/admin/manage-customer",
+    permission: "manage-customer",
+  },
+  {
+    icon: <FiTag />,
+    label: "Coupons",
+    link: "/admin/coupon",
+    permission: "coupon",
+  },
+  {
+    icon: <FiGift />,
+    label: "Promotions",
+    link: "/admin/promotions",
+    permission: "promotions",
+  },
+  {
+    icon: <FiMessageCircle />,
+    label: "Reviews & Ratings",
+    link: "/admin/reviews-and-ratings",
+    permission: "reviews-and-ratings",
+  },
+  {
+    icon: <FiSettings />,
+    label: "Support",
+    link: "/admin/support",
+    permission: "support",
+  },
+  {
+    icon: <SlSettings />,
+    label: "CMS",
+    permission: "cms",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "Banners",
+        link: "/admin/cms/banners",
+        permission: "banners",
+      },
+    ],
+  },
+  {
+    icon: <FiSettings />,
+    label: "RBAC",
+    permission: "rbac",
+    subItems: [
+      {
+        icon: <FiBox />,
+        label: "Roles",
+        link: "/admin/rbac/roles",
+        permission: "roles",
+      },
+      {
+        icon: <FiBox />,
+        label: "Permissions",
+        link: "/admin/rbac/permissions",
+        permission: "permissions",
+      },
+      {
+        icon: <FiBox />,
+        label: "Staff",
+        link: "/admin/rbac/staff",
+        permission: "staff",
+      },
+    ],
+  },
+  {
+    icon: <FiBarChart2 />,
+    label: "Report & Analytics",
+    link: "/admin/analytics",
+    permission: "analytics",
+  },
+];
 
 const Permission = () => {
   const [permissions, setPermissions] = useState([]);
@@ -171,11 +365,13 @@ const Permission = () => {
 
     try {
       const isCurrentlyAssigned = selectedPermissions.includes(permissionId);
-      
+
       if (isCurrentlyAssigned) {
         // Remove permission
         await removePermissionsFromAdmin(selectedStaff.id, [permissionId]);
-        setSelectedPermissions(selectedPermissions.filter(id => id !== permissionId));
+        setSelectedPermissions(
+          selectedPermissions.filter((id) => id !== permissionId)
+        );
         toast.success("Permission removed successfully");
       } else {
         // Add permission
@@ -183,7 +379,7 @@ const Permission = () => {
         setSelectedPermissions([...selectedPermissions, permissionId]);
         toast.success("Permission assigned successfully");
       }
-      
+
       setTimeout(() => {
         fetchData();
       }, 1000);
@@ -191,6 +387,62 @@ const Permission = () => {
       toast.error("Failed to update permissions");
       console.log(error);
     }
+  };
+
+  const getAllPermissionItems = () => {
+    const allItems = [];
+
+    menuItems.forEach((item) => {
+      if (item.link) {
+        // It's a main menu item with direct permission
+        allItems.push({
+          module: item.label,
+          permission: item.permission,
+          label: item.label,
+        });
+      }
+
+      if (item.subItems) {
+        item.subItems.forEach((subItem) => {
+          allItems.push({
+            module: item.label,
+            permission: subItem.permission,
+            label: subItem.label,
+          });
+        });
+      }
+    });
+
+    return allItems;
+  };
+
+  const getPermissionsForModule = (moduleName) => {
+    if (!moduleName) return [];
+
+    const module = menuItems.find((item) => item.label === moduleName);
+    if (!module) return [];
+
+    const permissions = [];
+
+    // Add main permission if exists
+    if (module.link) {
+      permissions.push({
+        permission: module.permission,
+        label: module.label,
+      });
+    }
+
+    // Add sub items permissions
+    if (module.subItems) {
+      module.subItems.forEach((item) => {
+        permissions.push({
+          permission: item.permission,
+          label: item.label,
+        });
+      });
+    }
+
+    return permissions;
   };
 
   return (
@@ -366,15 +618,56 @@ const Permission = () => {
             className="space-y-4"
           >
             <div>
-              <input
-                type="text"
+              <Select
+                name="module"
+                value={formik.values.module}
+                onValueChange={(value) => formik.setFieldValue("module", value)}
+              >
+                <SelectTrigger className="w-full InputShadow">
+                  <SelectValue placeholder="Select module" />
+                </SelectTrigger>
+                <SelectContent>
+                  {menuItems.map((item) => (
+                    <SelectItem key={item.permission} value={item.label}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {formik.touched.module && formik.errors.module && (
+                <div className="text-red-500 text-xs mt-1">
+                  {formik.errors.module}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Select
                 name="name"
-                placeholder="Permission Name (e.g., 'create-user')"
-                className="w-full px-4 py-3 rounded-md InputShadow focus:outline-none"
                 value={formik.values.name}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-              />
+                onValueChange={(value) => {
+                  formik.setFieldValue("name", value);
+                  // Automatically set the label based on selected permission
+                  const selectedItem = getAllPermissionItems().find(
+                    (p) => p.permission === value
+                  );
+                  if (selectedItem) {
+                    formik.setFieldValue("label", selectedItem.label);
+                  }
+                }}
+                disabled={!formik.values.module}
+              >
+                <SelectTrigger className="w-full InputShadow">
+                  <SelectValue placeholder="Select permission" />
+                </SelectTrigger>
+                <SelectContent>
+                  {getPermissionsForModule(formik.values.module).map((item) => (
+                    <SelectItem key={item.permission} value={item.permission}>
+                      {item.label} ({item.permission})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {formik.touched.name && formik.errors.name && (
                 <div className="text-red-500 text-xs mt-1">
                   {formik.errors.name}
@@ -386,32 +679,16 @@ const Permission = () => {
               <input
                 type="text"
                 name="label"
-                placeholder="Display Label (e.g., 'Create User')"
-                className="w-full px-4 py-3 rounded-md InputShadow focus:outline-none"
+                placeholder="Display Label"
+                className="w-full px-4 py-2 rounded-md text-sm InputShadow focus:outline-none"
                 value={formik.values.label}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
+                readOnly 
               />
               {formik.touched.label && formik.errors.label && (
                 <div className="text-red-500 text-xs mt-1">
                   {formik.errors.label}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <input
-                type="text"
-                name="module"
-                placeholder="Module (e.g., 'User Management')"
-                className="w-full px-4 py-3 rounded-md InputShadow focus:outline-none"
-                value={formik.values.module}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-              />
-              {formik.touched.module && formik.errors.module && (
-                <div className="text-red-500 text-xs mt-1">
-                  {formik.errors.module}
                 </div>
               )}
             </div>

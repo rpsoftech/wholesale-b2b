@@ -45,16 +45,19 @@ export default function Login() {
 
     try {
       const response = await userLogin(formData);
-       if (response.status == 200) {
+       if (response.status === 200) {
+        console.log("Login response:", response);
+        
         toast.success("Login successful!", {
           description: "You are now being redirected...",
         });
-        setUser(response.data.data);
+        setUser(response.data.data.data);
 
         setTimeout(() => {
           navigate("/");
         }, 2000);
       } else if (response.status === 401) {
+        toast.error("Invalid email or password. Please try again.");
       } else {
         toast.error(response.data.message || "Login failed. Please try again.");
       }

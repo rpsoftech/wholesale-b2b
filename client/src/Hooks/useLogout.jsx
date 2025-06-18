@@ -16,7 +16,7 @@ const useLogout = () => {
         description: "You have been logged out.",
       });
 
-      if (isAdmin?.role === "ADMIN" || isAdmin) {
+      if (isAdmin?.role === "admin" || isAdmin) {
         setIsAdmin(null);
         navigate("/admin/login");
       } else {

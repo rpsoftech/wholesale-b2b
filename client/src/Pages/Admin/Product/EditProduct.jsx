@@ -1219,10 +1219,14 @@ const EditProduct = () => {
                         (option) => (
                           <SelectItem key={option.id} value={option.id}>
                             Weight Min-{option.minWeight} - Weight Max-
-                            {option.maxWeight} -{" "}
-                            {option?.chargeType === "FIXED" ? "₹" : " "}
+                            {option.maxWeight} -
+                            {option?.chargeType === "FIXED" ? "₹" : ""}
                             {option.chargeValue}
-                            {option?.chargeType === "PERCENTAGE" ? "%" : " "}
+                            {option?.chargeType === "PERCENTAGE" ? "%" : ""}
+                            (Discount:{" "}
+                            {option?.discountType === "FIXED" ? "₹" : ""}
+                            {option.discountValue}
+                            {option?.discountType === "PERCENTAGE" ? "%" : ""})
                           </SelectItem>
                         )
                       )}

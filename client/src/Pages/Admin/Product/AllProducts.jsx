@@ -623,10 +623,11 @@ const AllProducts = () => {
                   "Metal ",
                   "Gemstone ",
                   "Price",
-                  // "Discount",
+                  "Created At",
                   "Status",
                   "Featured",
                   "On Sale",
+
                   "Actions",
                 ].map((header) => (
                   <TableHead
@@ -688,6 +689,15 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
+                    <TableCell className="min-w-[100px]">
+                    {new Date(item.createdAt)
+                      .toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                      .replace(/ /g, "-")}
+                  </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}

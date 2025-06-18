@@ -138,9 +138,9 @@ const menuItems = [
   },
   {
     icon: <FiUsers />,
-    label: "User Management",
-    link: "/admin/user-management",
-    permission: "user-management",
+    label: "Manage Customer",
+    link: "/admin/manage-customer",
+    permission: "manage-customer",
   },
   {
     icon: <FiTag />,

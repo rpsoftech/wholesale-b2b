@@ -284,7 +284,7 @@ const MaterialColor = () => {
               metalColors.map((item, index) => (
                 <TableRow key={item.id} className="text-center">
                   <TableCell className="min-w-[50px]">{index + 1}.</TableCell>
-                  <TableCell className="min-w-[150px]">{item.name}</TableCell>
+                  <TableCell className="min-w-[150px] capitalize">{item.name}</TableCell>
                   <TableCell className="min-w-[150px]">
                     <div className="flex items-center justify-center gap-1">
                       {item.metalColorSlug}

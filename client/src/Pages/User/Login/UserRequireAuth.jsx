@@ -4,6 +4,8 @@ import { PersistLoader } from '../../../components/common/PersistLoader/PersistL
 
 const UserRequireAuth = () => {
   const { user } = useAuth();
+  console.log('userRequireAuth', user);
+  
   const location = useLocation();
   
   if (!user || user.role !== 'CUSTOMER') {

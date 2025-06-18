@@ -22,7 +22,7 @@ const adminController = {
   },
   async fetchStaff(request, response) {
     try {
-      const result = await adminService.fetchStaff(request.query);
+    const result = await adminService.fetchStaff(request.query);
       return response.status(201).json({
         message: "Admin registration successfully",
         data: result,

@@ -1,6 +1,15 @@
 import { axiosPrivate } from "../axios";
 
+export const fetchUser = (params = {}) => {
+  const formattedParams = {
+    ...params,
+    startDate: params.startDate ? new Date(params.startDate).toISOString() : undefined,
+    endDate: params.endDate ? new Date(params.endDate).toISOString() : undefined,
+  };
 
-export const fetchUser = (params={}) => {
-    return axiosPrivate.get(`/auth/customer/fetch/all`, {params});
-}
+  const cleanParams = Object.fromEntries(
+    Object.entries(formattedParams).filter(([_, value]) => value !== undefined)
+  );
+
+  return axiosPrivate.get(`/auth/customer/fetch/all`, { params: cleanParams });
+};

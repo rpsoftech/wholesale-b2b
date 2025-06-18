@@ -299,7 +299,7 @@ export default function ProductDetailsPage() {
     },
     {
       label: "Charge Value",
-      value: product.MakingChargeWeightRange?.chargeValue,
+      value: formatPrice(product.MakingChargeWeightRange?.chargeValue),
     },
     {
       label: "Discount Type",
@@ -307,7 +307,7 @@ export default function ProductDetailsPage() {
     },
     {
       label: "Discount Value",
-      value: product.MakingChargeWeightRange?.discountValue,
+      value: formatPrice(product.MakingChargeWeightRange?.discountValue),
     },
     {
       label: "Category Set",

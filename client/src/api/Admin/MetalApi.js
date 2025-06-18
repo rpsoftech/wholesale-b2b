@@ -16,8 +16,8 @@ export const updateMetalType = (id, data) => {
   return axiosPrivate.patch(`/metal-type/update/${id}`, data);
 };
 
-export const getMetalColor = () => {
-  return axiosPrivate.get(`/metal-color/fetch`);
+export const getMetalColor = (params={}) => {
+  return axiosPrivate.get(`/metal-color/fetch`,{ params });
 };
 export const getMetalColorById = (id) => {
   return axiosPrivate.get(`/metal-color/fetch/${id}`);

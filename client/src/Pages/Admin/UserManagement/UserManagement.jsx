@@ -25,6 +25,7 @@ import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
 import { fetchUser } from "../../../api/Admin/UserApi";
 import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import UserFilters from "../../../components/UserFilters/UserFilters";
 
 const UserManagement = () => {
   const {
@@ -46,6 +47,12 @@ const UserManagement = () => {
       const response = await fetchUser({
         page,
         search: debouncedSearch,
+        startDate: filters.startDate,
+        endDate: filters.endDate,
+        sortBy: filters.sortBy,
+        sortOrder: filters.sortOrder,
+        status: filters.status,
+        role: filters.role,
       });
       setUsers(response.data.customer || []);
       setPagination(response.data.pagination || {});
@@ -61,7 +68,16 @@ const UserManagement = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [
+    debouncedSearch,
+    filters.page,
+    filters.startDate,
+    filters.endDate,
+    filters.sortBy,
+    filters.sortOrder,
+    filters.status,
+    filters.role,
+  ]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
@@ -97,6 +113,12 @@ const UserManagement = () => {
                 </button>
               )}
             </div>
+
+            <UserFilters
+              filters={filters}
+              handleFilterChangeHook={handleFilterChangeHook}
+              onApplyFilters={() => fetchData(1)} // Reset to page 1 when applying new filters
+            />
           </div>
         </div>
       </div>
@@ -107,7 +129,7 @@ const UserManagement = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Profile",                  
+                  "Profile",
                   "Number",
                   "Email",
                   "Gender",
@@ -135,25 +157,29 @@ const UserManagement = () => {
                 users.map((item, index) => (
                   <TableRow key={index} className="">
                     <TableCell className="min-w-[140px] sm:max-w-[180px]">
-                     <div className="flex items-center gap-2">
-                       {item.profileImage ? (
-                        <img
-                          src={item.profileImage}
-                          alt="Profile"
-                          className="w-10 h-10 rounded-full object-cover"
-                          onError={(e) => (e.target.style.display = "none")} // Optional: Hide broken image
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                          <PiUserDuotone className="text-gray-500 w-6 h-6" />
-                        </div>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {item.profileImage ? (
+                          <img
+                            src={item.profileImage}
+                            alt="Profile"
+                            className="w-10 h-10 rounded-full object-cover"
+                            onError={(e) => (e.target.style.display = "none")} // Optional: Hide broken image
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                            <PiUserDuotone className="text-gray-500 w-6 h-6" />
+                          </div>
+                        )}
                         {item.firstName} {item.lastName || ""}
-                     </div>
+                      </div>
                     </TableCell>
-                    
-                    <TableCell className="text-center">{item.phone || "N/A"}</TableCell>
-                    <TableCell className="min-w-[140px] sm:max-w-[160px]">{item.email || "N/A"}</TableCell>
+
+                    <TableCell className="text-center">
+                      {item.phone || "N/A"}
+                    </TableCell>
+                    <TableCell className="min-w-[140px] sm:max-w-[160px]">
+                      {item.email || "N/A"}
+                    </TableCell>
                     <TableCell className="min-w-[120px] text-center">
                       {item.gender || "N/A"}
                     </TableCell>
