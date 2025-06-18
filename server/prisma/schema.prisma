@@ -388,6 +388,7 @@ model Collection {
 enum SizeUnit {
   MM
   CM
+  US
   INCH
 }
 

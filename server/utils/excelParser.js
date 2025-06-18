@@ -26,6 +26,14 @@ export const parseExcelToProductPayload = (filePath) => {
       };
     }
 
+    // Parse comma-separated sizes into array
+    const productSize = row["productSizeSlug"]
+      ? row["productSizeSlug"]
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
     grouped[productKey].productVariants.push({
       metalVariantSlug: row["metalVariantSlug"]?.trim() || null,
       gemstoneVariantSlug: row["gemstoneVariantSlug"]?.trim() || null,
@@ -36,6 +44,7 @@ export const parseExcelToProductPayload = (filePath) => {
       occasionSlug: row["occasionSlug"]?.trim() || null,
       couponSlug: row["couponSlug"]?.trim() || null,
       stock: parseInt(row["stock"], 10) || 0,
+      productSize,
     });
   }
 
