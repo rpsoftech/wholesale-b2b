@@ -45,6 +45,7 @@ export default function AdminLogin() {
 
     try {
       const response = await adminLogin(formData);
+      
       if (response.status === 200) {
         toast.success("Login successful!", {
           description: "You are now being redirected...",

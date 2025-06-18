@@ -66,6 +66,7 @@ import ProductDetailsPage from "./Pages/Admin/Product/ProductDetailsPage";
 import Role from "./Pages/Admin/RBAC/Role/Role";
 import Permission from "./Pages/Admin/RBAC/Permission/Permission";
 import Staff from "./Pages/Admin/RBAC/Staff/Staff";
+import MaterialColor from "./Pages/Admin/MasterPanel/MaterialColor";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -160,6 +161,10 @@ function App() {
                   <Route
                     path="master-panel/metal-master"
                     element={<MetalMaster />}
+                  />
+                  <Route
+                    path="master-panel/material-color"
+                    element={<MaterialColor />}
                   />
                   <Route
                     path="master-panel/gemstone-master"

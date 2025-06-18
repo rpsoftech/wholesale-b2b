@@ -1,4 +1,3 @@
-// src/pages/admin/product/product-details.jsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Badge } from "../../../components/ui/badge";
@@ -447,8 +446,6 @@ export default function ProductDetailsPage() {
                   </div>
                 </div>
               )}
-
-             
             </div>
 
             {/* RIGHT COLUMN */}
@@ -538,18 +535,45 @@ export default function ProductDetailsPage() {
                 </div>
               </div>
 
-              {product.productSize && (
+              {product.productSize && product.productSize.length > 0 && (
                 <div className="bg-white rounded-xl shadow p-6">
-                  <h2 className="text-xl font-semibold mb-4">Product Size</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 text-sm text-gray-800">
-                    {productSizeInfo.map((item, idx) => (
-                      <Info key={idx} label={item.label} value={item.value} />
+                  <h2 className="text-xl font-semibold mb-4">Product Sizes</h2>
+                  <div className="space-y-4">
+                    {product.productSize.map((size, index) => (
+                      <div
+                        key={size.id}
+                        className="grid grid-cols-1 md:grid-cols-2 gap-y-4 text-sm text-gray-800 "
+                      >
+                        <Info
+                          label="Size"
+                          value={`${size.label} ${size.unit}`}
+                        />
+                        <Info
+                          label="Product Size Slug"
+                          value={size.productSizeSlug}
+                        />
+                         <Info
+                          label="Circumference"
+                          value={size.circumference}
+                        />
+                        <Info
+                          label="Created At"
+                          value={formatDate(size.createdAt)}
+                        />
+                        <Info
+                          label="Updated At"
+                          value={formatDate(size.updatedAt)}
+                        />
+                        {index < product.productSize.length - 1 && (
+                          <div className="col-span-2 border-t border-gray-200 my-2"></div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
 
-               {product.MakingChargeWeightRange && (
+              {product.MakingChargeWeightRange && (
                 <div className="bg-white rounded-xl shadow p-6">
                   <h2 className="text-xl font-semibold mb-4">Making Charge</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 text-sm text-gray-800">

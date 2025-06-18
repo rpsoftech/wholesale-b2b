@@ -6,7 +6,7 @@ const AdminPersist = () => {
   const { isAdmin } = useAuth();
   const location = useLocation();  
 
-  if (isAdmin && isAdmin?.role === 'admin') {
+  if (isAdmin  ) {
     // If admin is logged in, redirect to dashboard page
     return <PersistLoader path="/admin/dashboard" />;
   }

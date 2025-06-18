@@ -128,6 +128,8 @@ const AllProducts = () => {
         debouncedSearch,
         ...filters,
       });
+      console.log("Product Data Response:", response.data);
+
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
     } catch (err) {
@@ -526,7 +528,7 @@ const AllProducts = () => {
 
                 <div className="p-3 space-y-2">
                   <Link
-                    to={`/admin/product/edit-product/${item.products?.id}`}
+                    to={`/admin/product/product-details/${item?.id}`}
                     className="block"
                   >
                     <div className="mb-2 h-16">
@@ -557,7 +559,11 @@ const AllProducts = () => {
                       <div className="flex items-center space-x-1">
                         <span className="text-gray-500">Size:</span>
                         <span className="font-medium text-gray-700">
-                          {item.productSize?.label} {item.productSize?.unit}
+                          {item.productSize && item.productSize.length > 0
+                            ? item.productSize
+                                .map((size) => `${size.label} ${size.unit}`)
+                                .join(", ")
+                            : "N/A"}
                         </span>
                       </div>
 

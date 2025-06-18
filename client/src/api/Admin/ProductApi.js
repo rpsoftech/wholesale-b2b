@@ -83,7 +83,7 @@ export const getProductVariant = (filters) => {
   if (metalVariantId) params.metalVariantId = metalVariantId;
   if (gemstoneVariantId) params.gemstoneVariantId = gemstoneVariantId;
   if (sortBy) params.sortBy = sortBy;
-  if (gridView !== undefined) params.gridView = gridView;
+  if (gridView) params.gridView = gridView;
   if (sortOrder) params.sortOrder = sortOrder;
   if (isActive !== undefined) params.isActive = isActive;
   if (isFeatured !== undefined) params.isFeatured = isFeatured;

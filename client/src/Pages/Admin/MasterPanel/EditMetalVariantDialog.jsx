@@ -31,7 +31,7 @@ const validationSchema = Yup.object().shape({
   metalPriceInGram: Yup.number()
     .required("Unit price is required")
     .positive("Price must be positive"),
-  byBackPrice: Yup.number().positive("Buy back price must be positive"),
+  // byBackPrice: Yup.number().positive("Buy back price must be positive"),
 });
 
 const EditMetalVariantDialog = ({
@@ -48,7 +48,7 @@ const EditMetalVariantDialog = ({
       metalTypeId: "",
       purityLabel: "",
       metalPriceInGram: "",
-      byBackPrice: "",
+      // byBackPrice: "",
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -87,7 +87,7 @@ const EditMetalVariantDialog = ({
               metalTypeId: variant.metalTypeId,
               purityLabel: variant.purityLabel,
               metalPriceInGram: variant.metalPriceInGram,
-              byBackPrice: variant.byBackPrice || "",
+              // byBackPrice: variant.byBackPrice || "",
             });
           } else {
             toast.error(
@@ -202,7 +202,7 @@ const EditMetalVariantDialog = ({
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
+            {/* <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
               <Label htmlFor="byBackPrice" className="text-left">
                 Buy Back Price/gm
               </Label>
@@ -222,7 +222,7 @@ const EditMetalVariantDialog = ({
                   </div>
                 ) : null}
               </div>
-            </div>
+            </div> */}
 
             <div className="flex justify-end gap-2 mt-4">
               <Button

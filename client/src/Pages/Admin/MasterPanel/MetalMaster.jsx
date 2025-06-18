@@ -48,7 +48,7 @@ const validationSchema = Yup.object().shape({
   metalPriceInGram: Yup.number()
     .required("Unit price is required")
     .positive("Price must be positive"),
-  byBackPrice: Yup.number().positive("Buy back price must be positive"),
+  // byBackPrice: Yup.number().positive("Buy back price must be positive"),
 });
 
 const MetalMaster = () => {
@@ -129,7 +129,7 @@ const MetalMaster = () => {
       metalTypeId: activeTab || "",
       purityLabel: "",
       metalPriceInGram: "",
-      byBackPrice: "",
+      // byBackPrice: "",
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -301,7 +301,7 @@ const MetalMaster = () => {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
+                {/* <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                   <Label htmlFor="byBackPrice" className="text-left">
                     Buy Back Price/gm
                   </Label>
@@ -321,7 +321,7 @@ const MetalMaster = () => {
                       </div>
                     ) : null}
                   </div>
-                </div>
+                </div> */}
 
                 <div className="flex justify-end gap-2 mt-4">
                   <Button
@@ -366,20 +366,16 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity", "unitPrice", "buyBackPrice", "Slug", "action"].map(
-                (field) => (
-                  <TableHead
-                    key={field}
-                    className="text-black cursor-pointer text-center"
-                  >
-                    {field === "unitPrice"
-                      ? "Unit Price/gm"
-                      : field === "buyBackPrice"
-                      ? "Buy Back price/gm"
-                      : field.charAt(0).toUpperCase() + field.slice(1)}
-                  </TableHead>
-                )
-              )}
+              {["purity", "unitPrice", "Slug", "action"].map((field) => (
+                <TableHead
+                  key={field}
+                  className="text-black cursor-pointer text-center"
+                >
+                  {field === "unitPrice"
+                    ? "Unit Price/gm"
+                    : field.charAt(0).toUpperCase() + field.slice(1)}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -395,7 +391,7 @@ const MetalMaster = () => {
                   <TableCell>{item.purityLabel}</TableCell>
 
                   <TableCell>₹{item.metalPriceInGram}</TableCell>
-                  <TableCell>₹{item.byBackPrice || "N/A"}</TableCell>
+                  {/* <TableCell>₹{item.byBackPrice || "N/A"}</TableCell> */}
                   <TableCell>
                     <div className="flex items-center justify-center gap-1">
                       {item.metalVariantSlug}

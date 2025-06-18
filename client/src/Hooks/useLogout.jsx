@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { userLogout } from "../api/User/AuthApi";
 
 const useLogout = () => {
+  const { setUser, setIsAdmin } = useAuth();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const logout = async () => {
@@ -16,10 +17,12 @@ const useLogout = () => {
       });
 
       if (isAdmin?.role === "ADMIN" || isAdmin) {
+        setIsAdmin(null);
         navigate("/admin/login");
       } else {
         setTimeout(() => {
           navigate("/login");
+          setUser(null);
         }, 1000);
       }
     } catch (err) {

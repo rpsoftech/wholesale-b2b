@@ -36,6 +36,19 @@ import { toast } from "sonner";
 import AddMetalColorDialog from "./AddMetalColorDialog";
 import JoditEditor from "jodit-react";
 import * as Yup from "yup";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../../../components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "../../../components/ui/command";
 
 const AddProduct = () => {
   const navigate = useNavigate();
@@ -72,7 +85,7 @@ const AddProduct = () => {
         gemstone: "",
         metalColor: "",
         gemstoneColor: "",
-        productSize: "",
+        productSize: [],
         makingChargeCategorySetId: "",
         makingChargeWeightRangeId: "",
         karigar: "",
@@ -530,7 +543,7 @@ const AddProduct = () => {
         );
         formDataToSend.append(
           `productVariantData[${index}][productSizeId]`,
-          variant.productSize
+          JSON.stringify(variant.productSize)
         );
         formDataToSend.append(
           `productVariantData[${index}][occasionId]`,
@@ -785,7 +798,8 @@ const AddProduct = () => {
                     <SelectContent>
                       {filterOptions.metalVariant.map((metal) => (
                         <SelectItem key={metal.id} value={metal.id}>
-                          {metal?.metalType?.name} - {metal?.purityLabel} - ₹{metal?.metalPriceInGram}/gm
+                          {metal?.metalType?.name} - {metal?.purityLabel} - ₹
+                          {metal?.metalPriceInGram}/gm
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -797,6 +811,29 @@ const AddProduct = () => {
                   )}
                 </div>
 
+                <div className="space-y-2">
+                  <Label className="text-gray-700">Metal Weight in Gram</Label>
+                  <Input
+                    type="number"
+                    value={variant.metalWeightGram}
+                    onChange={(e) =>
+                      handleVariantChange(
+                        index,
+                        "metalWeightGram",
+                        e.target.value
+                      )
+                    }
+                    placeholder="Metal weight"
+                    className="w-full"
+                  />
+                  {errors[`productVariantData[${index}].metalWeightGram`] && (
+                    <p className="text-red-500 text-sm">
+                      {errors[`productVariantData[${index}].metalWeightGram`]}
+                    </p>
+                  )}
+                </div>
+
+                {/* Metal Color */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between mb-1">
                     <Label className="text-gray-700">Metal Color</Label>
@@ -831,6 +868,82 @@ const AddProduct = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label className="text-gray-700">Product Size</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start rounded-md"
+                      >
+                        {variant.productSize?.length > 0
+                          ? `${variant.productSize.length} sizes selected`
+                          : "Select sizes"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[270px] sm:w-[570px] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search sizes..." />
+                        <CommandList>
+                          <CommandEmpty>No sizes found.</CommandEmpty>
+                          <CommandGroup>
+                            {filterOptions.productSize.map((size) => (
+                              <CommandItem key={size.id}>
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`size-${size.id}`}
+                                    checked={variant.productSize?.includes(
+                                      size.id
+                                    )}
+                                    onCheckedChange={(checked) => {
+                                      const currentSizes =
+                                        variant.productSize || [];
+                                      const newSizes = checked
+                                        ? [...currentSizes, size.id]
+                                        : currentSizes.filter(
+                                            (s) => s !== size.id
+                                          );
+                                      handleVariantChange(
+                                        index,
+                                        "productSize",
+                                        newSizes
+                                      );
+                                    }}
+                                  />
+                                  <label
+                                    htmlFor={`size-${size.id}`}
+                                    className="text-sm font-medium leading-none"
+                                  >
+                                    {size.label} - {size.unit}
+                                  </label>
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+
+                  {variant.productSize?.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {variant.productSize.map((sizeId) => {
+                        const size = filterOptions.productSize.find(
+                          (s) => s.id === sizeId
+                        );
+                        return size ? (
+                          <span
+                            key={sizeId}
+                            className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                          >
+                            {size.label} - {size.unit}
+                          </span>
+                        ) : null;
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
                   <Label className="text-gray-700">Gemstone</Label>
                   <Select
                     value={variant.gemstone}
@@ -844,7 +957,8 @@ const AddProduct = () => {
                     <SelectContent>
                       {filterOptions.gemstoneVariant.map((gemstone) => (
                         <SelectItem key={gemstone.id} value={gemstone.id}>
-                          {gemstone?.gemstoneType?.name} - {gemstone?.clarity} - ₹{gemstone?.gemstonePrice}
+                          {gemstone?.gemstoneType?.name} - {gemstone?.clarity} -
+                          ₹{gemstone?.gemstonePrice}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -857,24 +971,33 @@ const AddProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Product Size</Label>
-                  <Select
-                    value={variant.productSize}
-                    onValueChange={(value) =>
-                      handleVariantChange(index, "productSize", value)
+                  <Label className="text-gray-700">
+                    Gemstone Weight in Carat
+                  </Label>
+                  <Input
+                    type="number"
+                    value={variant.gemstoneWeightCarat}
+                    onChange={(e) =>
+                      handleVariantChange(
+                        index,
+                        "gemstoneWeightCarat",
+                        e.target.value
+                      )
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select size" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filterOptions.productSize.map((size) => (
-                        <SelectItem key={size.id} value={size.id}>
-                          {size.label} - {size.unit}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    placeholder="Gemstone weight"
+                    className="w-full"
+                  />
+                  {errors[
+                    `productVariantData[${index}].gemstoneWeightCarat`
+                  ] && (
+                    <p className="text-red-500 text-sm">
+                      {
+                        errors[
+                          `productVariantData[${index}].gemstoneWeightCarat`
+                        ]
+                      }
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -922,65 +1045,15 @@ const AddProduct = () => {
                         (option) => (
                           <SelectItem key={option.id} value={option.id}>
                             Weight Min-{option.minWeight} - Weight Max-
-                            {option.maxWeight} - {option?.chargeType === "FIXED" ? "₹" : " "}
-                            {option.chargeValue}{option?.chargeType === "PERCENTAGE" ? "%" : " "}
+                            {option.maxWeight} -{" "}
+                            {option?.chargeType === "FIXED" ? "₹" : " "}
+                            {option.chargeValue}
+                            {option?.chargeType === "PERCENTAGE" ? "%" : " "}
                           </SelectItem>
                         )
                       )}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Metal Weight in Gram</Label>
-                  <Input
-                    type="number"
-                    value={variant.metalWeightGram}
-                    onChange={(e) =>
-                      handleVariantChange(
-                        index,
-                        "metalWeightGram",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Metal weight"
-                    className="w-full"
-                  />
-                  {errors[`productVariantData[${index}].metalWeightGram`] && (
-                    <p className="text-red-500 text-sm">
-                      {errors[`productVariantData[${index}].metalWeightGram`]}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Gemstone Weight in Carat
-                  </Label>
-                  <Input
-                    type="number"
-                    value={variant.gemstoneWeightCarat}
-                    onChange={(e) =>
-                      handleVariantChange(
-                        index,
-                        "gemstoneWeightCarat",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Gemstone weight"
-                    className="w-full"
-                  />
-                  {errors[
-                    `productVariantData[${index}].gemstoneWeightCarat`
-                  ] && (
-                    <p className="text-red-500 text-sm">
-                      {
-                        errors[
-                          `productVariantData[${index}].gemstoneWeightCarat`
-                        ]
-                      }
-                    </p>
-                  )}
                 </div>
 
                 <div className="space-y-2">

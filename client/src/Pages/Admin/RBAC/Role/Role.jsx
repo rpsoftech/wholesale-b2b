@@ -404,7 +404,7 @@ const Role = () => {
                   </Button>
                 </div>
 
-                <h2 className="text-lg font-semibold mb-2">{role.name}</h2>
+                <h2 className="text-lg font-semibold mb-2 capitalize truncate text-wrap">{role.name}</h2>
 
                 <div className="mb-3">
                   <ExpandableDescription description={role.description} />

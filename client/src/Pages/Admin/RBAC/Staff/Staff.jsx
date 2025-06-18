@@ -363,7 +363,7 @@ const Staff = () => {
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
                           value={formik.values.roleId}
-                          className={`w-full p-2 border rounded-md ${
+                          className={`w-full p-2 border rounded-md capitalize ${
                             formik.touched.roleId && formik.errors.roleId
                               ? "border-red-500"
                               : "border-gray-300"
@@ -400,7 +400,7 @@ const Staff = () => {
                                     className="mr-2"
                                   />
                                   <label htmlFor={`perm-${permission.id}`}>
-                                    {permission.label} ({permission.module})
+                                    {permission.label} 
                                   </label>
                                 </div>
                               ))
@@ -499,10 +499,10 @@ const Staff = () => {
                 staff.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px] text-left px-6">{item.name}</TableCell>
-                    <TableCell className="min-w-[80px] max-w-[200px] text-left">
+                    <TableCell className="min-w-[80px] max-w-[220px] text-left">
                       {item.email}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[80px] capitalize">
                       {item.role?.name}
                     </TableCell>
                     <TableCell>
@@ -510,9 +510,9 @@ const Staff = () => {
                         {item.extraPermissions.length === 0 ? (
                           <span className="text-gray-500">No permissions</span>
                         ) : (
-                          item.extraPermissions.map((perm) => (
+                          item.extraPermissions.map((perm,index) => (
                             <span
-                              key={perm.value}
+                              key={index}
                               className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
                             >
                               {perm.label}

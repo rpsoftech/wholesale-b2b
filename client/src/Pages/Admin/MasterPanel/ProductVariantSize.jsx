@@ -105,6 +105,7 @@ const ProductVariantSize = () => {
   const sizeValidationSchema = Yup.object().shape({
     label: Yup.string().required("Label is required"),
     unit: Yup.string().required("Unit is required"),
+    circumference: Yup.number().nullable(),
   });
 
   const handleEdit = async (id) => {
@@ -116,6 +117,7 @@ const ProductVariantSize = () => {
       formik.setValues({
         label: productData.label,
         unit: productData.unit,
+        circumference: productData.circumference || "",
       });
 
       setCurrentEditId(id);
@@ -146,16 +148,24 @@ const ProductVariantSize = () => {
     initialValues: {
       label: "",
       unit: "",
+      circumference: "",
     },
     validationSchema: sizeValidationSchema,
     onSubmit: async (values, { resetForm }) => {
       setIsSubmitting(true);
       try {
+        // Convert empty circumference to null
+        const payload = {
+          ...values,
+          circumference:
+            values.circumference === "" ? null : values.circumference,
+        };
+
         let response;
         if (isEditMode) {
-          response = await updateProductSize(currentEditId, values);
+          response = await updateProductSize(currentEditId, payload);
         } else {
-          response = await createProductSize(values);
+          response = await createProductSize(payload);
         }
 
         if (response.status === 200 || response.status === 201) {
@@ -276,6 +286,27 @@ const ProductVariantSize = () => {
                         </p>
                       )}
                     </div>
+
+                    <div className="grid gap-2">
+                      <Label htmlFor="circumference">
+                        Circumference (optional)
+                      </Label>
+                      <Input
+                        id="circumference"
+                        name="circumference"
+                        type="number"
+                        placeholder="Enter circumference (e.g., 23.5)"
+                        value={formik.values.circumference}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                      />
+                      {formik.touched.circumference &&
+                        formik.errors.circumference && (
+                          <p className="text-xs text-red-500 -mt-1">
+                            {formik.errors.circumference}
+                          </p>
+                        )}
+                    </div>
                   </div>
 
                   <DialogFooter>
@@ -300,22 +331,28 @@ const ProductVariantSize = () => {
         <Table className="min-w-full">
           <TableHeader>
             <TableRow>
-              {["S.No.", "Label", "Unit", "Slug", "Created At", "Action"].map(
-                (header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                )
-              )}
+              {[
+                "S.No.",
+                "Label",
+                "Unit",
+                "Circumference",
+                "Slug",
+                "Created At",
+                "Action",
+              ].map((header) => (
+                <TableHead
+                  key={header}
+                  className="whitespace-nowrap text-center"
+                >
+                  {header}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-20 text-center">
+                <TableCell colSpan={7} className="h-20 text-center">
                   <DataLoading />
                 </TableCell>
               </TableRow>
@@ -325,6 +362,9 @@ const ProductVariantSize = () => {
                   <TableCell className="min-w-[50px]">{index + 1}.</TableCell>
                   <TableCell className="min-w-[100px]">{item.label}</TableCell>
                   <TableCell className="min-w-[80px]">{item.unit}</TableCell>
+                  <TableCell className="min-w-[100px]">
+                    {item.circumference || "-"}
+                  </TableCell>
                   <TableCell className="min-w-[80px]">
                     <div className="flex items-center justify-center gap-1">
                       {item.productSizeSlug}
@@ -393,7 +433,7 @@ const ProductVariantSize = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   <div className="flex justify-center items-center">
                     <span className="text-gray-500">No Data Available</span>
                   </div>

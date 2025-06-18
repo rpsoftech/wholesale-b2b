@@ -34,7 +34,7 @@ export const AuthContextProvider = ({ children }) => {
 
     const checkAdmin = checkAdminSession()
       .then((res) => {
-        if (res.status === 200 && res.data.data?.admin) {
+        if (res.status === 200) {
           const adminData = res.data.data.admin;
           setIsAdmin(adminData);
           setIsAuthenticated(true);
