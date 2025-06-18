@@ -12,16 +12,13 @@ import {
 } from "react-icons/fi";
 import { IoChevronForward } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
-import { SlSettings } from "react-icons/sl";
 import useAuth from "../../../Hooks/useAuth";
 import { HiOutlineShoppingCart } from "react-icons/hi";
-import { RiProductHuntLine } from "react-icons/ri";
-import { LuLayoutDashboard, LuPanelsRightBottom } from "react-icons/lu";
-import { BsPersonLock } from "react-icons/bs";
+import { LuPanelsRightBottom } from "react-icons/lu";
 
 const menuItems = [
   {
-    icon: <LuLayoutDashboard />,
+    image: "/admin/dashboard.png",
     label: "Dashboard",
     link: "/admin/dashboard",
     permission: "dashboard",
@@ -101,7 +98,6 @@ const menuItems = [
   },
   {
     image: "/admin/products.png",
-
     label: "Products",
     permission: "products",
     subItems: [
@@ -327,6 +323,7 @@ const Sidebar = () => {
                           <img
                             src={item.image}
                             alt={item.label}
+                            loading="lazy"
                             className="w-4 h-4"
                           />
                         ) : (
@@ -364,6 +361,7 @@ const Sidebar = () => {
                                   <img
                                     src={subItem.image}
                                     alt={subItem.label}
+                                    loading="lazy"
                                     className="w-4 h-4"
                                   />
                                 ) : (
@@ -393,6 +391,7 @@ const Sidebar = () => {
                         <img
                           src={item.image}
                           alt={item.label}
+                          loading="lazy"
                           className="w-4 h-4"
                         />
                       ) : (
