@@ -492,6 +492,9 @@ model ProductVariant {
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique
+  length                    String?
+  width                     String?
+  height                    String?
   gst                       Int                      @default(0)
   isActive                  Boolean                  @default(true)
   createdAt                 DateTime                 @default(now())
