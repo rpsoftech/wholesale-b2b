@@ -220,10 +220,7 @@ const Occasion = () => {
           <div className="flex items-center gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button
-                  className="addButton truncate "
-                  onClick={openAddDialog}
-                >
+                <Button className="addButton truncate " onClick={openAddDialog}>
                   Add More
                 </Button>
               </DialogTrigger>
@@ -271,16 +268,6 @@ const Occasion = () => {
                         name="description"
                         {...register("description", {
                           required: "Description is required",
-                          minLength: {
-                            value: 10,
-                            message:
-                              "Description must be at least 10 characters",
-                          },
-                          maxLength: {
-                            value: 500,
-                            message:
-                              "Description must be less than 500 characters",
-                          },
                         })}
                         placeholder="Enter occasion description (e.g., This ring for new year occasion)"
                         rows={3}
@@ -380,14 +367,14 @@ const Occasion = () => {
                     <TableCell className="min-w-[100px]">
                       {(currentPage - 1) * pagination.limit + index + 1}.
                     </TableCell>
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] max-w-[140px] text-left">{item.name}</TableCell>
                     <TableCell className="min-w-[80px] max-w-[200px] text-left">
                       <div
                         className={expandedRows[item.id] ? "" : "line-clamp-2"}
                       >
                         {item.description}
                       </div>
-                      {item.description.split(/\s+/).length > 20 && ( 
+                      {item.description.split(/\s+/).length > 20 && (
                         <button
                           className="text-lime-500 font-medium cp text-xs mt-1"
                           onClick={() =>
@@ -401,13 +388,13 @@ const Occasion = () => {
                         </button>
                       )}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      <div className="flex items-center justify-center gap-1">
+                    <TableCell className="min-w-[80px] max-w-[150px] ">
+                      <div className="flex items-center justify-start gap-1">
                         {item.occasionSlug}
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(item.occasionSlug);
-                            toast('Copied to clipboard !!');
+                            toast("Copied to clipboard !!");
                           }}
                           className="p-1 rounded hover:bg-gray-100 cp"
                           title="Copy to clipboard"

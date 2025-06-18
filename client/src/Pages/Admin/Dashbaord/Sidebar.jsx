@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { FaAngleRight } from "react-icons/fa";
 import {
-  FiHome,
   FiBox,
-  FiShoppingCart,
-  FiPackage,
   FiUsers,
   FiTag,
   FiGift,
@@ -18,16 +14,20 @@ import { IoChevronForward } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
 import { SlSettings } from "react-icons/sl";
 import useAuth from "../../../Hooks/useAuth";
+import { HiOutlineShoppingCart } from "react-icons/hi";
+import { RiProductHuntLine } from "react-icons/ri";
+import { LuLayoutDashboard, LuPanelsRightBottom } from "react-icons/lu";
+import { BsPersonLock } from "react-icons/bs";
 
 const menuItems = [
   {
-    icon: <FiHome />,
+    icon: <LuLayoutDashboard />,
     label: "Dashboard",
     link: "/admin/dashboard",
     permission: "dashboard",
   },
   {
-    icon: <FiBox />,
+    icon: <LuPanelsRightBottom />,
     label: "Master Panel",
     permission: "master-panel",
     subItems: [
@@ -43,7 +43,7 @@ const menuItems = [
         link: "/admin/master-panel/jewellery-type",
         permission: "jewellery-type",
       },
-       {
+      {
         icon: <FiBox />,
         label: "Material Color",
         link: "/admin/master-panel/material-color",
@@ -100,7 +100,8 @@ const menuItems = [
     ],
   },
   {
-    icon: <FiShoppingCart />,
+    image: "/admin/products.png",
+
     label: "Products",
     permission: "products",
     subItems: [
@@ -125,7 +126,7 @@ const menuItems = [
     ],
   },
   {
-    icon: <FiPackage />,
+    icon: <HiOutlineShoppingCart />,
     label: "Orders",
     link: "/admin/orders",
     permission: "orders",
@@ -167,7 +168,7 @@ const menuItems = [
     permission: "support",
   },
   {
-    icon: <SlSettings />,
+    image: "/admin/cms.png",
     label: "CMS",
     permission: "cms",
     subItems: [
@@ -180,7 +181,7 @@ const menuItems = [
     ],
   },
   {
-    icon: <FiSettings />,
+    image: "/admin/rbac.png",
     label: "RBAC",
     permission: "rbac",
     subItems: [
@@ -222,7 +223,7 @@ const Sidebar = () => {
     return typeof isAdmin === "object" ? isAdmin : null;
   };
 
-  const user  = getUserObject();
+  const user = getUserObject();
 
   const isUserAdmin = !user?.role || user?.role === "admin";
   // console.log("isUserAdmin in sidebar=", isUserAdmin);
@@ -322,7 +323,15 @@ const Sidebar = () => {
                       }`}
                     >
                       <div className="flex items-center space-x-3">
-                        {item.icon}
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.label}
+                            className="w-4 h-4"
+                          />
+                        ) : (
+                          item.icon
+                        )}
                         <span className="truncate">{item.label}</span>
                       </div>
                       <span className="text-xl transition-transform duration-500 ease-in-out">
@@ -351,7 +360,15 @@ const Sidebar = () => {
                               }`}
                             >
                               <div className="flex items-center space-x-2">
-                                {subItem.icon}
+                                {subItem.image ? (
+                                  <img
+                                    src={subItem.image}
+                                    alt={subItem.label}
+                                    className="w-4 h-4"
+                                  />
+                                ) : (
+                                  subItem.icon
+                                )}
                                 <span className="truncate">
                                   {subItem.label}
                                 </span>
@@ -372,7 +389,15 @@ const Sidebar = () => {
                     }`}
                   >
                     <div className="flex items-center space-x-3">
-                      {item.icon}
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.label}
+                          className="w-4 h-4"
+                        />
+                      ) : (
+                        item.icon
+                      )}
                       <span className="truncate">{item.label}</span>
                     </div>
                     <span className="text-xl">
