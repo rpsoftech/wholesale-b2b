@@ -278,6 +278,7 @@ const ProductVariantSize = () => {
                           <SelectItem value="MM">MM</SelectItem>
                           <SelectItem value="CM">CM</SelectItem>
                           <SelectItem value="INCH">INCH</SelectItem>
+                          <SelectItem value="US">US</SelectItem>
                         </SelectContent>
                       </Select>
                       {formik.touched.unit && formik.errors.unit && (

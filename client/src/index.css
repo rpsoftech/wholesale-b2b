@@ -522,7 +522,7 @@ body {
 
 .montserrat {
   font-family: "Montserrat", sans-serif !important;
-}
+}c
 
 .bg-cream {
   background-color: #fee698 !important;
@@ -530,7 +530,7 @@ body {
 
 .scrollbarWidthThinAdmin {
   scrollbar-width: thin;
-  scrollbar-color: #ccfe8c #f5f5f5;
+  scrollbar-color: #ccfe8c #fff;
 }
 
 .addButton {

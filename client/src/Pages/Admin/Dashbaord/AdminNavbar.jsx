@@ -57,7 +57,7 @@ const DashboardHeader = ({ toggleSidebar }) => {
       </button>
 
       <div className="flex-1 mx-3 md:mx-0">
-        <h1 className="text-md md:text-2xl font-semibold text-gray-900 md:truncate">
+        <h1 className="text-md md:text-2xl font-semibold  text-gray-900 md:truncate">
           Welcome Back, {isAdmin?.name || "Sir"}!{" "}
           <span className="inline-block">👋</span>
         </h1>
