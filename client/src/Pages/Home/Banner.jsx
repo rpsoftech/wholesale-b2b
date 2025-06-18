@@ -16,7 +16,6 @@ const Banner = React.memo(() => {
     try {
       const response = await getPublicBanners();
       setBanner(response.data.data);
-      console.log("Fetched banners:", response.data.data);
     } catch (err) {
       console.log(err.message);
     } finally {

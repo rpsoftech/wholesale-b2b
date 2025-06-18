@@ -141,7 +141,7 @@ function App() {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
 
-              {/* <Route element={<UserRequireAuth />}> */}
+              <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
                   <Route path="/user/profile" element={<Profile />} />
                   <Route path="/user/address-book" element={<Address />} />
@@ -150,7 +150,7 @@ function App() {
                     element={<OrderHistory />}
                   />
                 </Route>
-              {/* </Route> */}
+              </Route>
               <Route element={<AdminPersist />}>
                 <Route path="/admin/login" element={<AdminLogin />} />
               </Route>
