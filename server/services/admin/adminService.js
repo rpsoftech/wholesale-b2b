@@ -322,10 +322,11 @@ const adminService = {
       );
       const extraPermissions = admin.extraPermissions;
       const permissions = [
-        ...rolePermissions,
-        ...extraPermissions.filter(
-          (ep) => !rolePermissions.some((rp) => rp.id === ep.id)
-        ),
+        ...(rolePermissions?.filter((p) => p) || []),
+        ...(extraPermissions?.filter(
+          (ep) =>
+            ep && !(rolePermissions || [])?.some((rp) => rp?.id === ep?.id)
+        ) || []),
       ];
 
       return {
