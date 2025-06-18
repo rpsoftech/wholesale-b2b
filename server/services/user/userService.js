@@ -11,12 +11,9 @@ export async function userLogout(req) {
           return reject({ status: 500, message: "Failed to log out" });
         }
 
-        // Clear cookies based on role
-        if (userRole === "ADMIN") {
-          req.res.clearCookie("connect.sid.admin");
-        } else {
-          req.res.clearCookie("connect.sid.user");
-        }
+        // Clear all cookies regardless of role
+        req.res.clearCookie("connect.sid");
+        // req.res.clearCookie("connect.sid");
 
         return resolve({
           status: 200,
