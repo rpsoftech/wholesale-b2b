@@ -51,7 +51,7 @@ const productSizeService = {
     }
   },
 
-  async createProductSize({ label, unit }) {
+  async createProductSize({ label, unit, circumference }) {
     try {
       if (!label || !unit) {
         throw {
@@ -75,7 +75,7 @@ const productSizeService = {
 
       const result = await prisma.productVariantSize.create({
         data: {
-          label,
+          label: Number.parseFloat(label),
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,
@@ -88,7 +88,7 @@ const productSizeService = {
     }
   },
 
-  async updateProductSize({ id, label, unit }) {
+  async updateProductSize({ id, label, unit, circumference }) {
     try {
       if (!id || !label || !unit) {
         throw new Error("Please provide the required Fields id, label, unit");
@@ -118,7 +118,7 @@ const productSizeService = {
       const result = await prisma.productVariantSize.update({
         where: { id },
         data: {
-          label,
+          label: Number.parseFloat(label),
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,

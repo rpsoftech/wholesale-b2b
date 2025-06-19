@@ -31,12 +31,13 @@ const productSizeController = {
   },
 
   async createProductSize(request, response) {
-    const { label, unit } = request.body;
+    const { label, unit, circumference } = request.body;
 
     try {
       const result = await productSizeService.createProductSize({
         label,
         unit,
+        circumference,
       });
       return response.status(200).json({
         success: true,
@@ -51,13 +52,14 @@ const productSizeController = {
 
   async updateProductSize(request, response) {
     const { id } = request.params;
-    const { label, unit } = request.body;
+    const { label, unit, circumference } = request.body;
 
     try {
       const result = await productSizeService.updateProductSize({
         id,
         label,
         unit,
+        circumference,
       });
       return response.status(200).json({
         success: true,
