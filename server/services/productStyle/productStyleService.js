@@ -66,7 +66,7 @@ const productStyleService = {
     return existing;
   },
 
-  async createProductStyle({ name, description, image }) {
+  async createProductStyle({ name, description, jewelryTypeId, image }) {
     if (!name) {
       throw {
         message: "Please provide all the required field",
@@ -88,6 +88,11 @@ const productStyleService = {
         name,
         description,
         productStyleSlug: slug,
+        jewelryType: {
+          connect: {
+            id: jewelryTypeId,
+          },
+        },
         imageUrl: image[0]?.url,
       },
     });
@@ -95,7 +100,7 @@ const productStyleService = {
     return result;
   },
 
-  async updateProductStyle({ id, name, description, image }) {
+  async updateProductStyle({ id, name, description, jewelryTypeId, image }) {
     if (!id || !name) {
       throw {
         message: "Please provide all the required field",
@@ -120,6 +125,11 @@ const productStyleService = {
         name,
         description,
         productStyleSlug: slug,
+        jewelryType: {
+          connect: {
+            id: jewelryTypeId,
+          },
+        },
         imageUrl: image[0]?.url,
       },
     });

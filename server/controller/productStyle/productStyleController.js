@@ -43,12 +43,13 @@ const productStyleController = {
     }
   },
   async createProductStyle(request, response) {
-    const { name, description } = request.body;
+    const { name, description, jewelryTypeId } = request.body;
     const image = request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await productStyleService.createProductStyle({
         name,
         description,
+        jewelryTypeId,
         image,
       });
       return response.status(200).json({
@@ -69,13 +70,14 @@ const productStyleController = {
   },
   async updateProductStyle(request, response) {
     const { id } = request.params;
-    const { name, description } = request.body;
+    const { name, description, jewelryTypeId } = request.body;
     const image = request.files && (await uploadFilesToS3(request.files));
     try {
       const result = await productStyleService.updateProductStyle({
         id,
         name,
         description,
+        jewelryTypeId,
         image,
       });
       return response.status(200).json({
