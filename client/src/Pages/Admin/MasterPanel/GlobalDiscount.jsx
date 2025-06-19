@@ -349,6 +349,13 @@ const GlobalDiscount = () => {
                             ? "Enter percentage (e.g., 15)"
                             : "Enter amount (e.g., 500)"
                         }
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.discountValue &&
                         formik.errors.discountValue && (

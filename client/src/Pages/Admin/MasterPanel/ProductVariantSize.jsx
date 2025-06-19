@@ -278,6 +278,7 @@ const ProductVariantSize = () => {
                           <SelectItem value="MM">MM</SelectItem>
                           <SelectItem value="CM">CM</SelectItem>
                           <SelectItem value="INCH">INCH</SelectItem>
+                          <SelectItem value="US">US</SelectItem>
                         </SelectContent>
                       </Select>
                       {formik.touched.unit && formik.errors.unit && (
@@ -299,6 +300,13 @@ const ProductVariantSize = () => {
                         value={formik.values.circumference}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
+                         onWheel={(e) => e.target.blur()} 
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                              e.preventDefault(); 
+                            }
+                          }}
+                          className="no-spinners"
                       />
                       {formik.touched.circumference &&
                         formik.errors.circumference && (

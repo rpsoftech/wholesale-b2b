@@ -826,7 +826,13 @@ const AddProduct = () => {
                       )
                     }
                     placeholder="Metal weight"
-                    className="w-full"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                   {errors[`productVariantData[${index}].metalWeightGram`] && (
                     <p className="text-red-500 text-sm">
@@ -987,7 +993,13 @@ const AddProduct = () => {
                       )
                     }
                     placeholder="Gemstone weight"
-                    className="w-full"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                   {errors[
                     `productVariantData[${index}].gemstoneWeightCarat`
@@ -1071,7 +1083,13 @@ const AddProduct = () => {
                       handleVariantChange(index, "stock", e.target.value)
                     }
                     placeholder="Stock quantity"
-                    className="w-full"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                   {errors[`productVariantData[${index}].stock`] && (
                     <p className="text-red-500 text-sm">
