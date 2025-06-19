@@ -53,70 +53,156 @@ import AddMetalVariantDialog from "./AddMetalVariantDialog";
 import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
 import AddProductSizeDialog from "./AddProductSizeDialog";
 
+const DRAFT_KEY = "product_drafts";
 const AddProduct = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [showKarigarSection, setShowKarigarSection] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    productStyle: "",
-    collection: "",
-    description: "",
-    occasion: "",
-    jewelleryType: "",
+  const [draftId, setDraftId] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState(() => {
+    // Check for draft ID in URL (for editing)
+    const searchParams = new URLSearchParams(window.location.search);
+    const editDraftId = searchParams.get("editDraft");
 
-    // Shipping
-    length: "",
-    weight: "",
-    height: "",
-    // Karigar
-    karigarName: "",
-    karigarEmail: "",
-    karigarPhone: "",
-    karigarLocation: "",
-    karigarExpertise: "",
-    karigarBio: "",
-    // SEO
-    metaTitle: "",
-    metaDescription: "",
-    // Arrays
-    metaKeywords: [""],
-    tags: [""],
-    productVariantData: [
-      {
-        metal: "",
-        gemstone: "",
-        metalColor: "",
-        gemstoneColor: "",
-        productSize: [],
-        makingChargeCategorySetId: "",
-        makingChargeWeightRangeId: "",
-        karigar: "",
-        metalWeightGram: "",
-        gemstoneWeightCarat: "",
-        stock: 0,
-        gst: "",
-        isFeatured: false,
-        isNewArrival: false,
-        newArrivalUntil: "",
-        numberOfDiamonds: null,
-        numberOfSideDiamonds: null,
-        sideDiamondPriceCarat: null,
-        sideDiamondWeight: null,
-        returnPolicy: "",
-        screwOption: [
-          {
-            screwType: "",
-            screwMaterial: "",
-            notes: "",
-          },
-        ],
-        continueSelling: false,
-        images: [],
-        imagePreviews: [],
-      },
-    ],
+    if (editDraftId) {
+      const drafts = JSON.parse(localStorage.getItem(DRAFT_KEY)) || [];
+      const draftToEdit = drafts.find((draft) => draft.id === editDraftId);
+      if (draftToEdit) {
+        setDraftId(editDraftId);
+        return draftToEdit.data;
+      }
+    }
+
+    // Default empty form
+    return {
+      title: "",
+      productStyle: "",
+      collection: "",
+      description: "",
+      occasion: "",
+      jewelleryType: "",
+
+      // Shipping
+      length: "",
+      weight: "",
+      height: "",
+      // Karigar
+      karigarName: "",
+      karigarEmail: "",
+      karigarPhone: "",
+      karigarLocation: "",
+      karigarExpertise: "",
+      karigarBio: "",
+      // SEO
+      metaTitle: "",
+      metaDescription: "",
+      // Arrays
+      metaKeywords: [""],
+      tags: [""],
+      productVariantData: [
+        {
+          metal: "",
+          gemstone: "",
+          metalColor: "",
+          gemstoneColor: "",
+          productSize: [],
+          makingChargeCategorySetId: "",
+          makingChargeWeightRangeId: "",
+          karigar: "",
+          metalWeightGram: "",
+          gemstoneWeightCarat: "",
+          stock: 0,
+          gst: "",
+          isFeatured: false,
+          isNewArrival: false,
+          newArrivalUntil: "",
+          numberOfDiamonds: null,
+          numberOfSideDiamonds: null,
+          sideDiamondPriceCarat: null,
+          sideDiamondWeight: null,
+          returnPolicy: "",
+          screwOption: [
+            {
+              screwType: "",
+              screwMaterial: "",
+              notes: "",
+            },
+          ],
+          continueSelling: false,
+          images: [],
+          imagePreviews: [],
+        },
+      ],
+    };
   });
+
+  useEffect(() => {
+    const saveDraft = debounce(() => {
+      try {
+        setIsSaving(true);
+        const drafts = JSON.parse(localStorage.getItem(DRAFT_KEY)) || [];
+
+        const draftData = {
+          id: draftId || Date.now().toString(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          data: formData,
+        };
+
+        if (draftId) {
+          // Update existing draft
+          const index = drafts.findIndex((d) => d.id === draftId);
+          if (index !== -1) {
+            drafts[index] = draftData;
+          }
+        } else {
+          // Add new draft
+          drafts.push(draftData);
+          setDraftId(draftData.id);
+        }
+
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+      } catch (error) {
+        console.log("Failed to save draft:", error);
+      }
+      setIsSaving(false);
+    }, 1000);
+    // Debounce to avoid saving too frequently
+
+    saveDraft();
+
+    return () => saveDraft.cancel();
+  }, [formData, draftId]);
+
+  // Debounce helper function
+  function debounce(func, wait) {
+    let timeout;
+
+    const debounced = function (...args) {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), wait);
+    };
+
+    debounced.cancel = function () {
+      clearTimeout(timeout);
+    };
+
+    return debounced;
+  }
+
+  const handleCleanupOldDrafts = () => {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - 30); // 30 days old
+
+    const updatedDrafts = drafts.filter(
+      (draft) => new Date(draft.updatedAt) > cutoffDate
+    );
+
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(updatedDrafts));
+    setDrafts(updatedDrafts);
+  };
 
   const [filterOptions, setFilterOptions] = useState({
     metalVariant: [],
@@ -541,6 +627,16 @@ const AddProduct = () => {
       formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
       formDataToSend.append("metaDescription", formData.metaDescription);
+      formDataToSend.append("occasionId", formData.occasion);
+      formDataToSend.append("length", formData.length);
+      formDataToSend.append("weight", formData.weight);
+      formDataToSend.append("height", formData.height);
+      formDataToSend.append("karigarName", formData.karigarName);
+      formDataToSend.append("karigarEmail", formData.karigarEmail);
+      formDataToSend.append("karigarPhone", formData.karigarPhone);
+      formDataToSend.append("karigarLocation", formData.karigarLocation);
+      formDataToSend.append("karigarExpertise", formData.karigarExpertise);
+      formDataToSend.append("karigarBio", formData.karigarBio);
 
       // Append metaKeywords array
       formData.metaKeywords.forEach((keyword, index) => {
@@ -580,6 +676,12 @@ const AddProduct = () => {
           `productVariantData[${index}][metalWeightInGram]`,
           variant.metalWeightGram
         );
+
+        formDataToSend.append(
+          `productVariantData[${index}][metalColorId]`,
+          variant.metalColor
+        );
+
         formDataToSend.append(
           `productVariantData[${index}][gemstoneWeightInCarat]`,
           variant.gemstoneWeightCarat
@@ -618,6 +720,27 @@ const AddProduct = () => {
           `productVariantData[${index}][returnPolicyText]`,
           variant.returnPolicy
         );
+        formDataToSend.append(
+          `productVariantData[${index}][isFeatured]`,
+          variant.isFeatured ? "true" : "false"
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][isNewArrival]`,
+          variant.isNewArrival ? "true" : "false"
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][newArrivalUntil]`,
+          variant.newArrivalUntil || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][continueSelling]`,
+          variant.continueSelling ? "true" : "false"
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][karigarId]`,
+          variant.karigar || ""
+        );
+        
 
         // Append all images for this variant with the correct field name
         variant.images.forEach((image, imgIndex) => {
