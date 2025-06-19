@@ -55,6 +55,9 @@ import {
   CommandItem,
   CommandList,
 } from "../../../components/ui/command";
+import AddProductSizeDialog from "./AddProductSizeDialog";
+import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
+import AddMetalVariantDialog from "./AddMetalVariantDialog";
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -964,7 +967,23 @@ const EditProduct = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Variant Fields */}
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Metal</Label>
+                  <div className="flex items-center justify-between mb-1">
+                    <Label className="text-gray-700">Metal</Label>
+                    <AddMetalVariantDialog
+                      onSuccess={() => {
+                        getMetalVariant().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            metalVariant: res.data?.data?.metalVariant || [],
+                          }));
+                        });
+                      }}
+                    >
+                      <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                        Add Metal
+                      </div>
+                    </AddMetalVariantDialog>
+                  </div>
                   <Select
                     value={variant.metal}
                     onValueChange={(value) =>
@@ -1050,7 +1069,23 @@ const EditProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Product Size</Label>
+                  <div className="flex items-center justify-between mb-1">
+                    <Label className="text-gray-700">Product Size</Label>
+                    <AddProductSizeDialog
+                      onSuccess={() => {
+                        getProductSize().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            productSize: res.data?.data || [],
+                          }));
+                        });
+                      }}
+                    >
+                      <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                        Add Product Size
+                      </div>
+                    </AddProductSizeDialog>
+                  </div>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
@@ -1126,7 +1161,24 @@ const EditProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Gemstone</Label>
+                  <div className="flex items-center justify-between mb-1">
+                    <Label className="text-gray-700">Gemstone</Label>
+                    <AddGemstoneVariantDialog
+                      onSuccess={() => {
+                        getGemstoneVariant().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            gemstoneVariant:
+                              res.data?.data?.gemstoneVariant || [],
+                          }));
+                        });
+                      }}
+                    >
+                      <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                        Add Gemstone
+                      </div>
+                    </AddGemstoneVariantDialog>
+                  </div>
                   <Select
                     value={variant.gemstone}
                     onValueChange={(value) =>
