@@ -151,7 +151,11 @@ const productService = {
             const gemstoneCost =
               (Number.parseFloat(variant.gemstoneWeightInCarat) || 0) *
               (gemstoneVariant?.gemstonePrice || 0);
-            const base = metalCost + gemstoneCost;
+            const sideDiamondCost =
+              Number.parseFloat(variant.sideDiamondWeight) ||
+              0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
+              0;
+            const base = metalCost + gemstoneCost + sideDiamondCost;
 
             const makingCharge = calculateCharge(base, {
               type: chargeRange.chargeType,
@@ -197,9 +201,7 @@ const productService = {
                   variant.sideDiamondPriceCarat
                 ),
                 sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
-                totalPriceSideDiamond:
-                  Number.parseFloat(variant.sideDiamondWeight) *
-                  Number.parseFloat(variant.sideDiamondPriceCarat),
+                totalPriceSideDiamond: sideDiamondCost,
                 metalVariantId: variant.metalVariantId,
                 metalColorId: variant.metalColorId,
                 gemstoneVariantId: variant.gemstoneVariantId,
@@ -668,7 +670,12 @@ const productService = {
             const gemstoneCost =
               (parseFloat(variant.gemstoneWeightInCarat) || 0) *
               (gemstoneVariant?.gemstonePrice || 0);
-            const base = metalCost + gemstoneCost;
+
+            const sideDiamondCost =
+              Number.parseFloat(variant.sideDiamondWeight) ||
+              0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
+              0;
+            const base = metalCost + gemstoneCost + sideDiamondCost;
 
             const makingCharge = calculateCharge(base, {
               type: chargeRange.chargeType,
