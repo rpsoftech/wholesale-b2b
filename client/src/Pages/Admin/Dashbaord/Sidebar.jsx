@@ -240,12 +240,7 @@ const menuItems = [
     link: "/admin/reviews-and-ratings",
     permission: "reviews-and-ratings",
   },
-  {
-    icon: <FiSettings />,
-    label: "Support",
-    link: "/admin/support",
-    permission: "support",
-  },
+  
   {
     icon: (
       <svg
@@ -282,7 +277,7 @@ const menuItems = [
   },
   {
     icon: (
-      <svg viewBox="0 0 79 79" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 79 79" className="size-4" xmlns="http://www.w3.org/2000/svg">
         <path
           d="M35.295 70.324c0 .325.213.65.639.897.431.246.986.37 1.54.364.56 0 1.11-.118 1.536-.37l9.732-5.57.006-1.75 1.193-.706v.585c4.897 2.695 12.668 2.656 17.498-.145 2.482-1.43 3.715-3.306 3.715-5.178l-.011-2.496c0-1.855-1.222-3.71-3.654-5.121-4.88-2.835-12.808-2.852-17.722-.017-2.504 1.446-3.748 3.328-3.742 5.205l.01 1.877c.006 1.233.544 2.454 1.62 3.552l-1.098.634-.885-.51-9.744 5.569c-.438.257-.642.59-.625.924l-.002-.022v.045l-.006 2.233z"
           fill="#FFF"

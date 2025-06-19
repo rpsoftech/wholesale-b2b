@@ -94,7 +94,7 @@ const AddProduct = () => {
         karigar: "",
         metalWeightGram: "",
         gemstoneWeightCarat: "",
-        stock: "",
+        stock: 0,
         gst: "",
         isFeatured: false,
         isNewArrival: false,
@@ -103,7 +103,6 @@ const AddProduct = () => {
         numberOfSideDiamonds: null,
         sideDiamondPriceCarat: null,
         sideDiamondWeight: null,
-        totalPriceSideDiamond: null,
         returnPolicy: "",
         screwOption: [
           {
@@ -135,12 +134,35 @@ const AddProduct = () => {
     metalColor: [],
   });
 
-  // console.log("filterOptions=", filterOptions);
+  console.log("filterOptions=", filterOptions);
 
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
       setLoading(true);
       try {
+        const promises = [
+          getMetalVariant().catch(() => ({
+            data: { data: { metalVariant: [] } },
+          })),
+          getGemstoneVariant().catch(() => ({
+            data: { data: { gemstoneVariant: [] } },
+          })),
+          fetchGlobalMakingCharges().catch(() => ({ data: { data: [] } })),
+          getJewelleryType().catch(() => ({
+            data: { data: { jewelryType: [] } },
+          })),
+          getProductSize().catch(() => ({ data: { data: [] } })),
+          getGlobalDiscounts().catch(() => ({ data: { data: [] } })),
+          getOccassion().catch(() => ({ data: { data: { result: [] } } })),
+          getProductStyle().catch(() => ({ data: { data: { result: [] } } })),
+          getCollection().catch(() => ({ data: { data: { collection: [] } } })),
+          fetchAllMakingChargeWeightRanges().catch(() => ({
+            data: { data: { makingCharges: [] } },
+          })),
+          getKarigarDetails().catch(() => ({ data: { data: [] } })),
+          getMetalColor().catch(() => ({ data: { data: [] } })),
+        ];
+
         const [
           metalVariantRes,
           gemstoneVariantRes,
@@ -154,20 +176,7 @@ const AddProduct = () => {
           makingChargeWeightRangesRes,
           karigarDetailsRes,
           metalColorRes,
-        ] = await Promise.all([
-          getMetalVariant(),
-          getGemstoneVariant(),
-          fetchGlobalMakingCharges(),
-          getJewelleryType(),
-          getProductSize(),
-          getGlobalDiscounts(),
-          getOccassion(),
-          getProductStyle(),
-          getCollection(),
-          fetchAllMakingChargeWeightRanges(),
-          getKarigarDetails(),
-          getMetalColor(),
-        ]);
+        ] = await Promise.all(promises);
 
         setFilterOptions({
           metalVariant: metalVariantRes.data?.data?.metalVariant || [],
@@ -185,7 +194,23 @@ const AddProduct = () => {
           metalColor: metalColorRes.data?.data || [],
         });
       } catch (error) {
-        console.log("Error fetching data :", error);
+        console.log("Error in Promise.all setup:", error);
+        // Initialize all filter options as empty arrays in case of a major error
+        setFilterOptions({
+          metalVariant: [],
+          gemstoneVariant: [],
+          makingCharge: [],
+          jewelleryType: [],
+          productSize: [],
+          globalDiscounts: [],
+          occasion: [],
+          productStyle: [],
+          collection: [],
+          makingChargeWeightRangeOptions: [],
+          globalMakingChargesOptions: [],
+          karigarOptions: [],
+          metalColor: [],
+        });
       } finally {
         setLoading(false);
       }
@@ -359,7 +384,6 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
-          totalPriceSideDiamond: null,
           newArrivalUntil: "",
           returnPolicy: "",
           screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
@@ -416,7 +440,7 @@ const AddProduct = () => {
 
   const productValidationSchema = Yup.object().shape({
     title: Yup.string().required("Title is required"),
-    productStyle: Yup.string().required("Product Style is required"),
+    productStyle: Yup.string().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
     description: Yup.string().required("Description is required"),
     length: Yup.string().required("Length is required"),
@@ -454,7 +478,6 @@ const AddProduct = () => {
           numberOfSideDiamonds: Yup.number().nullable(),
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
-          totalPriceSideDiamond: Yup.number().nullable(),
           returnPolicy: Yup.string().required("Return policy is required"),
           images: Yup.array()
             .min(1, "At least one image is required for each variant")
@@ -590,10 +613,7 @@ const AddProduct = () => {
           `productVariantData[${index}][sideDiamondWeight]`,
           variant.sideDiamondWeight || ""
         );
-        formDataToSend.append(
-          `productVariantData[${index}][totalPriceSideDiamond]`,
-          variant.totalPriceSideDiamond || ""
-        );
+
         formDataToSend.append(
           `productVariantData[${index}][returnPolicyText]`,
           variant.returnPolicy
@@ -672,33 +692,6 @@ const AddProduct = () => {
                 )}
               </div>
 
-              {/* Product Style */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Product Style
-                </label>
-                <Select
-                  value={formData.productStyle}
-                  onValueChange={(value) =>
-                    handleSelectChange("productStyle", value)
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select product style" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.productStyle.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.productStyle && (
-                  <p className="text-red-500 text-sm">{errors.productStyle}</p>
-                )}
-              </div>
-
               {/* Jewellery Type */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
@@ -723,6 +716,33 @@ const AddProduct = () => {
                 </Select>
                 {errors.jewelleryType && (
                   <p className="text-red-500 text-sm">{errors.jewelleryType}</p>
+                )}
+              </div>
+
+              {/* Product Style */}
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Product Style
+                </label>
+                <Select
+                  value={formData.productStyle}
+                  onValueChange={(value) =>
+                    handleSelectChange("productStyle", value)
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select product style" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filterOptions.productStyle.map((type) => (
+                      <SelectItem key={type.id} value={type.id}>
+                        {type.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.productStyle && (
+                  <p className="text-red-500 text-sm">{errors.productStyle}</p>
                 )}
               </div>
 
@@ -852,12 +872,16 @@ const AddProduct = () => {
                       <SelectValue placeholder="Select metal" />
                     </SelectTrigger>
                     <SelectContent>
-                      {filterOptions.metalVariant.map((metal) => (
-                        <SelectItem key={metal.id} value={metal.id}>
-                          {metal?.metalType?.name} - {metal?.purityLabel} - ₹
-                          {metal?.metalPriceInGram}/gm
-                        </SelectItem>
-                      ))}
+                      {filterOptions.metalVariant.length === 0 ? (
+                        <div>No data available</div>
+                      ) : (
+                        filterOptions.metalVariant.map((metal) => (
+                          <SelectItem key={metal.id} value={metal.id}>
+                            {metal?.metalType?.name} - {metal?.purityLabel} - ₹
+                            {metal?.metalPriceInGram}/gm
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                   {errors[`productVariantData[${index}].metal`] && (
@@ -1020,85 +1044,190 @@ const AddProduct = () => {
                     </div>
                   )}
                 </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between mb-1">
-                    <Label className="text-gray-700">Gemstone</Label>
-                    <AddGemstoneVariantDialog
-                      onSuccess={() => {
-                        getGemstoneVariant().then((res) => {
-                          setFilterOptions((prev) => ({
-                            ...prev,
-                            gemstoneVariant:
-                              res.data?.data?.gemstoneVariant || [],
-                          }));
-                        });
-                      }}
+                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <Label className="text-gray-700">Gemstone</Label>
+                      <AddGemstoneVariantDialog
+                        onSuccess={() => {
+                          getGemstoneVariant().then((res) => {
+                            setFilterOptions((prev) => ({
+                              ...prev,
+                              gemstoneVariant:
+                                res.data?.data?.gemstoneVariant || [],
+                            }));
+                          });
+                        }}
+                      >
+                        <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                          Add Gemstone
+                        </div>
+                      </AddGemstoneVariantDialog>
+                    </div>
+                    <Select
+                      value={variant.gemstone}
+                      onValueChange={(value) =>
+                        handleVariantChange(index, "gemstone", value)
+                      }
                     >
-                      <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
-                        Add Gemstone
-                      </div>
-                    </AddGemstoneVariantDialog>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select gemstone" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {filterOptions.gemstoneVariant.map((gemstone) => (
+                          <SelectItem key={gemstone.id} value={gemstone.id}>
+                            {gemstone?.gemstoneType?.name} - {gemstone?.clarity}{" "}
+                            - ₹{gemstone?.gemstonePrice}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {errors[`productVariantData[${index}].gemstone`] && (
+                      <p className="text-red-500 text-sm">
+                        {errors[`productVariantData[${index}].gemstone`]}
+                      </p>
+                    )}
                   </div>
-                  <Select
-                    value={variant.gemstone}
-                    onValueChange={(value) =>
-                      handleVariantChange(index, "gemstone", value)
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select gemstone" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filterOptions.gemstoneVariant.map((gemstone) => (
-                        <SelectItem key={gemstone.id} value={gemstone.id}>
-                          {gemstone?.gemstoneType?.name} - {gemstone?.clarity} -
-                          ₹{gemstone?.gemstonePrice}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors[`productVariantData[${index}].gemstone`] && (
-                    <p className="text-red-500 text-sm">
-                      {errors[`productVariantData[${index}].gemstone`]}
-                    </p>
-                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Gemstone Weight in Carat
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.gemstoneWeightCarat}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "gemstoneWeightCarat",
+                          e.target.value
+                        )
+                      }
+                      placeholder="Gemstone weight"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                    {errors[
+                      `productVariantData[${index}].gemstoneWeightCarat`
+                    ] && (
+                      <p className="text-red-500 text-sm">
+                        {
+                          errors[
+                            `productVariantData[${index}].gemstoneWeightCarat`
+                          ]
+                        }
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Number of Diamonds */}
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">Number of Diamonds</Label>
+                    <Input
+                      type="number"
+                      value={variant.numberOfDiamonds || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "numberOfDiamonds",
+                          e.target.value ? parseInt(e.target.value) : null
+                        )
+                      }
+                      placeholder="Number of diamonds"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Gemstone Weight in Carat
-                  </Label>
-                  <Input
-                    type="number"
-                    value={variant.gemstoneWeightCarat}
-                    onChange={(e) =>
-                      handleVariantChange(
-                        index,
-                        "gemstoneWeightCarat",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Gemstone weight"
-                    className="w-full no-spinners"
-                    onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
+                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Number of Side Diamonds */}
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Number of Side Diamonds
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.numberOfSideDiamonds || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "numberOfSideDiamonds",
+                          e.target.value ? parseInt(e.target.value) : null
+                        )
                       }
-                    }}
-                  />
-                  {errors[
-                    `productVariantData[${index}].gemstoneWeightCarat`
-                  ] && (
-                    <p className="text-red-500 text-sm">
-                      {
-                        errors[
-                          `productVariantData[${index}].gemstoneWeightCarat`
-                        ]
+                      placeholder="Number of side diamonds"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+                  {/* Side Diamond Price Per Carat */}
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Side Diamond Price (per carat)
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.sideDiamondPriceCarat || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondPriceCarat",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
                       }
-                    </p>
-                  )}
+                      placeholder="Price per carat"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Side Diamond Weight */}
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Side Diamond Weight (carat)
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.sideDiamondWeight || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondWeight",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                      placeholder="Total weight in carat"
+                      className="w-full no-spinners"
+                      step="0.01"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -1197,136 +1326,7 @@ const AddProduct = () => {
                     className="w-full"
                   />
                 </div>
-                {/* Number of Diamonds */}
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Number of Diamonds</Label>
-                  <Input
-                    type="number"
-                    value={variant.numberOfDiamonds || ""}
-                    onChange={(e) =>
-                      handleVariantChange(
-                        index,
-                        "numberOfDiamonds",
-                        e.target.value ? parseInt(e.target.value) : null
-                      )
-                    }
-                    placeholder="Number of diamonds"
-                    className="w-full no-spinners"
-                    onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </div>
 
-                {/* Number of Side Diamonds */}
-                <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Number of Side Diamonds
-                  </Label>
-                  <Input
-                    type="number"
-                    value={variant.numberOfSideDiamonds || ""}
-                    onChange={(e) =>
-                      handleVariantChange(
-                        index,
-                        "numberOfSideDiamonds",
-                        e.target.value ? parseInt(e.target.value) : null
-                      )
-                    }
-                    placeholder="Number of side diamonds"
-                    className="w-full no-spinners"
-                    onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Side Diamond Price Per Carat */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Side Diamond Price (per carat)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.sideDiamondPriceCarat || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "sideDiamondPriceCarat",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                      placeholder="Price per carat"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-
-                  {/* Side Diamond Weight */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Side Diamond Weight (carat)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.sideDiamondWeight || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "sideDiamondWeight",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                      placeholder="Total weight in carat"
-                      className="w-full no-spinners"
-                      step="0.01"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-
-                  {/* Total Price of Side Diamonds */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Total Price of Side Diamonds
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.totalPriceSideDiamond || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "totalPriceSideDiamond",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                      placeholder="Total price"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
                 <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}

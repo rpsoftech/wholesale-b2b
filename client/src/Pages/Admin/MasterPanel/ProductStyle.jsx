@@ -34,6 +34,14 @@ import {
 } from "../../../api/Admin/ProductApi";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import { toast } from "sonner";
+import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 const ProductStyle = () => {
   const {
@@ -54,14 +62,19 @@ const ProductStyle = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentEditId, setCurrentEditId] = useState(null);
   const fileInputRef = useRef(null);
-
+  const [jewelleryType, setJewelleryType] = useState([]);
   const {
     register,
     handleSubmit,
     reset,
     setValue,
+    getValues,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      jewelryTypeId: "",
+    },
+  });
 
   const currentPage = pagination.page;
   const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
@@ -73,6 +86,9 @@ const ProductStyle = () => {
         page,
         search: debouncedSearch,
       });
+      const res = await getJewelleryType();
+      setJewelleryType(res.data.data.jewelryType);
+
       setProductStyle(response.data.data.result);
       setPagination(response.data.data.pagination);
     } catch (err) {
@@ -154,6 +170,7 @@ const ProductStyle = () => {
 
       setValue("name", productData.name);
       setValue("description", productData.description);
+      setValue("jewelryTypeId", productData.jewelryTypeId);
 
       if (productData.imageUrl) {
         setFilePreview(productData.imageUrl);
@@ -176,6 +193,7 @@ const ProductStyle = () => {
       const formData = new FormData();
       formData.append("name", data.name);
       formData.append("description", data.description);
+      formData.append("jewelryTypeId", data.jewelryTypeId);
 
       if (selectedFile) {
         formData.append("files", selectedFile);
@@ -300,6 +318,33 @@ const ProductStyle = () => {
                         </p>
                       )}
                     </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
+                      <Select
+                        onValueChange={(value) =>
+                          setValue("jewelryTypeId", value)
+                        }
+                        defaultValue={
+                          isEditMode ? getValues("jewelryTypeId") : ""
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select jewelry type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {jewelleryType.map((type) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {errors.jewelryTypeId && (
+                        <p className="text-xs text-red-500 -mt-1">
+                          {errors.jewelryTypeId.message}
+                        </p>
+                      )}
+                    </div>
                     <div>
                       <Label className="block mb-2 font-medium">
                         Image{" "}
@@ -399,6 +444,7 @@ const ProductStyle = () => {
                   "Image",
                   "Name",
                   "Description",
+                  "Jewelry Type",
                   "Slug",
                   "Created At",
                   "Status",
@@ -442,6 +488,11 @@ const ProductStyle = () => {
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.description}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {jewelleryType.find(
+                        (type) => type.id === item.jewelryTypeId
+                      )?.name || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <div className="flex items-center justify-center gap-1">

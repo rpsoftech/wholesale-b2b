@@ -177,12 +177,7 @@ const menuItems = [
     link: "/admin/reviews-and-ratings",
     permission: "reviews-and-ratings",
   },
-  {
-    icon: <FiSettings />,
-    label: "Support",
-    link: "/admin/support",
-    permission: "support",
-  },
+  
   {
     icon: <SlSettings />,
     label: "CMS",
