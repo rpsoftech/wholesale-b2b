@@ -352,9 +352,9 @@ model JewelryType {
   displayOrder    Int?      @default(autoincrement())
   products        Product[]
 
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  productStyle ProductStyle? @relation("JewelryTypeToProductStyle")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  productStyle ProductStyle[]
 
   @@index([name])
 }
@@ -410,18 +410,17 @@ model ProductVariantSize {
 
 //schema for product style
 model ProductStyle {
-  id               String       @id @default(uuid())
-  productStyleSlug String       @unique
-  name             String       @unique
+  id               String        @id @default(uuid())
+  productStyleSlug String        @unique
+  name             String        @unique
   description      String?
   imageUrl         String?
-  isActive         Boolean      @default(true)
-  displayOrder     Int?         @default(autoincrement())
+  isActive         Boolean       @default(true)
+  displayOrder     Int?          @default(autoincrement())
   products         Product[]
-  jewelryTypeId    String?      @unique
-  jewelryType      JewelryType? @relation("JewelryTypeToProductStyle", fields: [jewelryTypeId], references: [id])
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  jewelryType      JewelryType[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   @@index([name, productStyleSlug])
 }
