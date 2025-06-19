@@ -85,25 +85,35 @@ const productService = {
 
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
-            const [metalVariant, gemstoneVariant, chargeRange, discount] =
-              await Promise.all([
-                tx.metalVariant.findUnique({
-                  where: { id: variant.metalVariantId },
-                }),
-                variant.gemstoneVariantId
-                  ? tx.gemstoneVariant.findUnique({
-                      where: { id: variant.gemstoneVariantId },
-                    })
-                  : null,
-                tx.makingChargeWeightRange.findUnique({
-                  where: { id: variant.makingChargeWeightRangeId },
-                }),
-                variant.globalDiscountId
-                  ? tx.globalDiscount.findUnique({
-                      where: { id: variant.globalDiscountId },
-                    })
-                  : null,
-              ]);
+            const [
+              metalVariant,
+              gemstoneVariant,
+              chargeRange,
+              discount,
+              metalColor,
+            ] = await Promise.all([
+              tx.metalVariant.findUnique({
+                where: { id: variant.metalVariantId },
+              }),
+              variant.gemstoneVariantId
+                ? tx.gemstoneVariant.findUnique({
+                    where: { id: variant.gemstoneVariantId },
+                  })
+                : null,
+              tx.makingChargeWeightRange.findUnique({
+                where: { id: variant.makingChargeWeightRangeId },
+              }),
+              variant.globalDiscountId
+                ? tx.globalDiscount.findUnique({
+                    where: { id: variant.globalDiscountId },
+                  })
+                : null,
+              variant.globalDiscountId
+                ? tx.metalColor.findUnique({
+                    where: { id: variant.metalColorId },
+                  })
+                : null,
+            ]);
 
             //if not found unique please return error.......................
             if (!metalVariant) {
@@ -187,7 +197,8 @@ const productService = {
                 productVariantSlug: generateSlug(
                   name,
                   metalVariant.purityLabel || "",
-                  `${Number.parseFloat(variant.metalWeightInGram)}`
+                  `${Number.parseFloat(variant.metalWeightInGram)}`,
+                  metalColor.name
                 ),
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
@@ -623,7 +634,7 @@ const productService = {
               gemstoneVariant,
               chargeRange,
               discount,
-              productSize,
+              metalColor,
             ] = await Promise.all([
               tx.metalVariant.findUnique({
                 where: { id: variant.metalVariantId },
@@ -641,8 +652,8 @@ const productService = {
                     where: { id: variant.globalDiscountId },
                   })
                 : null,
-              tx.productVariantSize.findUnique({
-                where: { id: variant.productSizeId },
+              tx.metalColor.findUnique({
+                where: { id: variant.metalColorId },
               }),
             ]);
 
@@ -655,8 +666,8 @@ const productService = {
                 statusCode: 404,
                 message: "Making charge weight range not found",
               };
-            if (!productSize)
-              throw { statusCode: 404, message: "Product size not found" };
+            // if (!productSize)
+            //   throw { statusCode: 404, message: "Product size not found" };
 
             const generateSkuCode = generateSku(
               jewelryType,
@@ -696,7 +707,8 @@ const productService = {
                 productVariantSlug: generateSlug(
                   name,
                   metalVariant.purityLabel || "",
-                  `${parseFloat(variant.metalWeightInGram)}`
+                  `${parseFloat(variant.metalWeightInGram)}`,
+                  metalColor.name
                 ),
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""

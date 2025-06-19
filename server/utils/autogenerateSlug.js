@@ -1,10 +1,15 @@
-export function generateSlug(name, additionalInfo = "", extra = "") {
+export function generateSlug(
+  name,
+  additionalInfo = "",
+  extra = "",
+  metalColor = ""
+) {
   const baseSlug = name
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
   let slug = additionalInfo
-    ? `${baseSlug}-${additionalInfo.toLowerCase()}`
+    ? `${baseSlug}-${additionalInfo.toLowerCase()}-${metalColor.toLowerCase()}`
     : baseSlug;
   if (extra) slug = `${slug}-${extra}`;
   return slug;
