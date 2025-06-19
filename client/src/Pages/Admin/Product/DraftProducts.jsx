@@ -122,7 +122,7 @@ const DraftProducts = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6">
+    <div className="w-full ">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold">Product Drafts</h2>
