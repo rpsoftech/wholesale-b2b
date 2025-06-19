@@ -67,6 +67,7 @@ import Role from "./Pages/Admin/RBAC/Role/Role";
 import Permission from "./Pages/Admin/RBAC/Permission/Permission";
 import Staff from "./Pages/Admin/RBAC/Staff/Staff";
 import MaterialColor from "./Pages/Admin/MasterPanel/MaterialColor";
+import Support from "./Pages/Admin/Support/Support";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -231,6 +232,7 @@ function App() {
                     element={<Permission />}
                   />
                   <Route path="orders" element={<Orders />} />
+                  <Route path="support" element={<Support />} />
                   <Route path="custom-orders" element={<CustomOrder />} />
                   <Route path="manage-customer" element={<UserManagement />} />
                   <Route path="coupon" element={<Coupon />} />

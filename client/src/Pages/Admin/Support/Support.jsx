@@ -1,0 +1,248 @@
+import { useEffect, useState } from "react";
+import { Button } from "../../../components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../../components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+
+import DataLoading from "../../../components/Loaders/DataLoading";
+import { FiTrash2 } from "react-icons/fi";
+import { toast } from "sonner";
+import { deleteMessage, getAllMessages } from "../../../api/Admin/ContactApi";
+
+const Support = () => {
+  const [loading, setLoading] = useState(false);
+  const [contact, setContact] = useState([]);
+
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [couponToDelete, setCouponToDelete] = useState(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await getAllMessages();
+      setContact(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch Conatact Enquiries");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleDeleteClick = (id) => {
+    setCouponToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (couponToDelete) {
+      await handleDelete(couponToDelete);
+      setDeleteConfirmOpen(false);
+      setCouponToDelete(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      const response = await deleteMessage(id);
+      if (response.status === 200) {
+        toast.success("Enquiry deleted successfully");
+        fetchData();
+      } else {
+        toast.error(response.data.message || "Failed to delete Enquiry");
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete Enquiry");
+    }
+  };
+
+  function ExpandableCell({ message, maxLength = 80 }) {
+    const [expanded, setExpanded] = useState(false);
+
+    const toggleExpand = () => {
+      setExpanded(!expanded);
+    };
+
+    if (!message)
+      return <TableCell className="min-w-[80px] text-left"></TableCell>;
+
+    if (message.length <= maxLength || expanded) {
+      return (
+        <TableCell className="min-w-[80px] text-left">
+          {message}
+          {message.length > maxLength && (
+            <button
+              onClick={toggleExpand}
+              className="text-blue-500 hover:text-blue-700 ml-2 text-sm"
+            >
+              Show Less
+            </button>
+          )}
+        </TableCell>
+      );
+    }
+
+    const truncatedMessage = message.substring(0, maxLength) + "...";
+    return (
+      <TableCell className="min-w-[80px] text-left">
+        {truncatedMessage}
+        <button
+          onClick={toggleExpand}
+          className="text-blue-500 hover:text-blue-700 ml-2 text-sm"
+        >
+          Show More
+        </button>
+      </TableCell>
+    );
+  }
+
+  return (
+    <div className="w-full">
+      <div className="mb-4 ">
+        <h2 className="text-2xl font-semibold">Form Enquiries / Support</h2>
+      </div>
+
+      <div className="rounded-xl border">
+        <div className="relative mb-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {[
+                  "Name",
+                  "Email",
+                  "Phone",
+                  "Subject",
+                  "Message",
+                  "Status",
+                  "Created At",
+                  "Action",
+                ].map((header) => (
+                  <TableHead
+                    key={header}
+                    className="whitespace-nowrap text-center"
+                  >
+                    {header}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-20 text-center">
+                    <DataLoading />
+                  </TableCell>
+                </TableRow>
+              ) : contact?.length > 0 ? (
+                contact.map((item) => (
+                  <TableRow key={item.id} className="text-center">
+                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.email}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">{item.phone}</TableCell>
+                    <TableCell className="min-w-[80px] text-left">
+                      {item.subject}
+                    </TableCell>
+                    <ExpandableCell message={item.message} />
+                    <TableCell className="min-w-[80px] text-xs">
+                      {item.status === "PENDING" ? (
+                        <span className="text-yellow-500 font-semibold">
+                          {item.status}
+                        </span>
+                      ) : item.status === "RESPONDED" ? (
+                        <span className="text-blue-500 font-semibold">
+                          {item.status}
+                        </span>
+                      ) : (
+                        <span className="text-gray-500 font-semibold">
+                          {item.status}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                          className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                          onClick={() => handleDeleteClick(item.id)}
+                        >
+                          <FiTrash2 />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Data Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this Enquiry? This action cannot
+              be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              className={"cp"}
+              onClick={confirmDelete}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default Support;

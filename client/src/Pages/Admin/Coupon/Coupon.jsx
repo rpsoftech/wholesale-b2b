@@ -30,7 +30,7 @@ import {
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { Switch } from "../../../components/ui/switch";
 import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import {
