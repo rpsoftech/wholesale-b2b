@@ -188,16 +188,18 @@ const productService = {
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
                 }`,
-                numberOfDiamonds: Number.isNaN(
-                  parseInt(variant.numberOfDiamonds)
-                )
-                  ? 0
-                  : parseInt(variant.numberOfDiamonds),
-                numberOfgemStones: Number.isNaN(
-                  parseInt(variant.numberOfgemStones)
-                )
-                  ? 0
-                  : parseInt(variant.numberOfgemStones),
+                numberOfDiamonds: Number.parseInt(variant.numberOfDiamonds),
+                numberOfgemStones: Number.parseInt(variant.numberOfgemStones),
+                numberOfSideDiamonds: Number.parseInt(
+                  variant.numberOfSideDiamonds
+                ),
+                sideDiamondPriceCarat: Number.parseFloat(
+                  variant.sideDiamondPriceCarat
+                ),
+                sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
+                totalPriceSideDiamond:
+                  Number.parseFloat(variant.sideDiamondWeight) *
+                  Number.parseFloat(variant.sideDiamondPriceCarat),
                 metalVariantId: variant.metalVariantId,
                 metalColorId: variant.metalColorId,
                 gemstoneVariantId: variant.gemstoneVariantId,
@@ -694,6 +696,17 @@ const productService = {
                 }`,
                 numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
                 numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
+
+                numberOfSideDiamonds: Number.parseInt(
+                  variant.numberOfSideDiamonds
+                ),
+                sideDiamondPriceCarat: Number.parseFloat(
+                  variant.sideDiamondPriceCarat
+                ),
+                sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
+                totalPriceSideDiamond:
+                  Number.parseFloat(variant.sideDiamondWeight) *
+                  Number.parseFloat(variant.sideDiamondPriceCarat),
                 metalVariant: { connect: { id: variant.metalVariantId } },
                 metalColorId: variant.metalColorId,
                 gemstoneVariant: variant.gemstoneVariantId

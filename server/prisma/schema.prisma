@@ -352,8 +352,9 @@ model JewelryType {
   displayOrder    Int?      @default(autoincrement())
   products        Product[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  productStyle ProductStyle? @relation("JewelryTypeToProductStyle")
 
   @@index([name])
 }
@@ -409,16 +410,18 @@ model ProductVariantSize {
 
 //schema for product style
 model ProductStyle {
-  id               String    @id @default(uuid())
-  productStyleSlug String    @unique
-  name             String    @unique
+  id               String       @id @default(uuid())
+  productStyleSlug String       @unique
+  name             String       @unique
   description      String?
   imageUrl         String?
-  isActive         Boolean   @default(true)
-  displayOrder     Int?      @default(autoincrement())
+  isActive         Boolean      @default(true)
+  displayOrder     Int?         @default(autoincrement())
   products         Product[]
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  jewelryTypeId    String?      @unique
+  jewelryType      JewelryType? @relation("JewelryTypeToProductStyle", fields: [jewelryTypeId], references: [id])
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([name, productStyleSlug])
 }
@@ -477,6 +480,10 @@ model ProductVariant {
   productVariantSlug        String                   @unique
   productVariantTitle       String?
   numberOfDiamonds          Int?                     @default(0)
+  numberOfSideDiamonds      Int?                     @default(0)
+  sideDiamondPriceCarat     Float?                   @default(0)
+  sideDiamondWeight         Float?                   @default(0)
+  totalPriceSideDiamond     Float?                   @default(0)
   numberOfgemStones         Int?                     @default(0)
   isLockPrice               Boolean                  @default(false)
   metalVariantId            String?
