@@ -288,7 +288,7 @@ const EditProduct = () => {
           karigar: variant.karigarId || "",
           metalWeightGram: variant.metalWeightInGram || "",
           gemstoneWeightCarat: variant.gemstoneWeightInCarat || "",
-          stock: variant.stock || "",
+          stock: variant.stock || 0,
           gst: variant.gst || "",
           numberOfDiamonds: variant.numberOfDiamonds || null,
           numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
