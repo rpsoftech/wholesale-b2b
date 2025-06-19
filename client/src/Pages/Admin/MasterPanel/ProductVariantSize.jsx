@@ -300,6 +300,13 @@ const ProductVariantSize = () => {
                         value={formik.values.circumference}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
+                         onWheel={(e) => e.target.blur()} 
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                              e.preventDefault(); 
+                            }
+                          }}
+                          className="no-spinners"
                       />
                       {formik.touched.circumference &&
                         formik.errors.circumference && (

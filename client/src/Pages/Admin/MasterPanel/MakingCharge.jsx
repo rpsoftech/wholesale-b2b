@@ -192,7 +192,8 @@ const MakingCharge = () => {
     discountValue: Yup.number()
       .typeError("Discount Value must be a number")
       .required("Discount Value is required")
-      .min(0, "Must be at least 0"),
+      .min(0, "Must be at least 0")
+      .max(100, "Cannot exceed 100"),
   });
 
   const [open, setOpen] = useState(false);
@@ -208,7 +209,7 @@ const MakingCharge = () => {
       maxWeight: "",
       chargeValue: "",
       discountType: "PERCENTAGE",
-      discountValue: "",
+      discountValue: 0,
     },
     validationSchema: makingChargeSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -294,7 +295,7 @@ const MakingCharge = () => {
               <DialogTrigger asChild>
                 <button className="addButton truncate ">Add More</button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px] max-h-[500px] overflow-x-auto">
+              <DialogContent className="sm:max-w-[600px] max-h-[550px] overflow-x-auto">
                 <DialogHeader>
                   <DialogTitle>
                     Create New Making Charge Weight Range
@@ -435,6 +436,13 @@ const MakingCharge = () => {
                         placeholder="Enter minimum weight"
                         min="0"
                         step="0.01"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.minWeight && formik.errors.minWeight && (
                         <p className="text-red-500 text-xs -mt-1">
@@ -455,6 +463,13 @@ const MakingCharge = () => {
                         placeholder="Enter maximum weight"
                         min="0"
                         step="0.01"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.maxWeight && formik.errors.maxWeight && (
                         <p className="text-red-500 text-xs -mt-1">
@@ -502,6 +517,13 @@ const MakingCharge = () => {
                         placeholder="Enter charge value"
                         min="0"
                         step="0.01"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.chargeValue &&
                         formik.errors.chargeValue && (
@@ -547,6 +569,13 @@ const MakingCharge = () => {
                         placeholder="Enter discount value"
                         min="0"
                         step="0.01"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.discountValue &&
                         formik.errors.discountValue && (

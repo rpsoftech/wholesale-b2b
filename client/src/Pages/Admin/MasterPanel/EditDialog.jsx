@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import {
   getGemstoneVariantById,
   updateGemstoneVariant,
@@ -35,9 +35,7 @@ const validationSchema = Yup.object().shape({
     .required("Gemstone Price is required")
     .typeError("Must be a number")
     .positive("Must be greater than 0"),
-  height: Yup.number().required("Height is required").positive(),
-  width: Yup.number().required("Width is required").positive(),
-  depth: Yup.number().required("Depth is required").positive(),
+
   certification: Yup.string().required("Certification is required"),
   certificateNumber: Yup.string().required("Certificate Number is required"),
 });
@@ -60,9 +58,7 @@ const EditDialog = ({
       shape: "",
       color: "",
       gemstonePrice: "",
-      height: "",
-      width: "",
-      depth: "",
+
       certification: "",
       certificateNumber: "",
     },
@@ -74,9 +70,6 @@ const EditDialog = ({
         const payload = {
           ...values,
           gemstonePrice: Number(values.gemstonePrice),
-          height: Number(values.height),
-          width: Number(values.width),
-          depth: Number(values.depth),
         };
         const res = await updateGemstoneVariant(gemstoneId, payload);
         if (res.status === 200) {
@@ -110,9 +103,7 @@ const EditDialog = ({
         shape: data.shape,
         color: data.color,
         gemstonePrice: data.gemstonePrice,
-        height: data.height,
-        width: data.width,
-        depth: data.depth,
+
         certification: data.certification,
         certificateNumber: data.certificateNumber,
       });
@@ -139,7 +130,11 @@ const EditDialog = ({
             Update the details of this gemstone variant
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={formik.handleSubmit} autoComplete="off" className="grid gap-4 py-4">
+        <form
+          onSubmit={formik.handleSubmit}
+          autoComplete="off"
+          className="grid gap-4 py-4"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="gemstoneTypeId">Gemstone Type</Label>
@@ -186,7 +181,9 @@ const EditDialog = ({
                 </SelectContent>
               </Select>
               {formik.touched.origin && formik.errors.origin && (
-                <p className="text-red-500 text-xs -mt-1">{formik.errors.origin}</p>
+                <p className="text-red-500 text-xs -mt-1">
+                  {formik.errors.origin}
+                </p>
               )}
             </div>
 
@@ -199,10 +196,11 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. VVS1, VS2"
-                
               />
               {formik.touched.clarity && formik.errors.clarity && (
-                <p className="text-red-500 text-xs -mt-1">{formik.errors.clarity}</p>
+                <p className="text-red-500 text-xs -mt-1">
+                  {formik.errors.clarity}
+                </p>
               )}
             </div>
 
@@ -215,10 +213,11 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Excellent, Very Good, Good"
-                
               />
               {formik.touched.cut && formik.errors.cut && (
-                <p className="text-red-500 text-xs -mt-1">{formik.errors.cut}</p>
+                <p className="text-red-500 text-xs -mt-1">
+                  {formik.errors.cut}
+                </p>
               )}
             </div>
 
@@ -231,10 +230,11 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Round, Oval"
-                
               />
               {formik.touched.shape && formik.errors.shape && (
-                <p className="text-red-500 text-xs -mt-1">{formik.errors.shape}</p>
+                <p className="text-red-500 text-xs -mt-1">
+                  {formik.errors.shape}
+                </p>
               )}
             </div>
 
@@ -247,10 +247,11 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Red, Blue"
-                
               />
               {formik.touched.color && formik.errors.color && (
-                <p className="text-red-500 text-xs -mt-1">{formik.errors.color}</p>
+                <p className="text-red-500 text-xs -mt-1">
+                  {formik.errors.color}
+                </p>
               )}
             </div>
 
@@ -265,69 +266,19 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="Enter gemstone price"
-                
+                onWheel={(e) => e.target.blur()}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                  }
+                }}
+                className="no-spinners"
               />
               {formik.touched.gemstonePrice && formik.errors.gemstonePrice && (
                 <p className="text-red-500 text-xs -mt-1">
                   {formik.errors.gemstonePrice}
                 </p>
               )}
-            </div>
-
-            <div className="space-y-2">
-              <Label>Dimensions (mm)</Label>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <Input
-                    placeholder="Height"
-                    name="height"
-                    type="number"
-                    step="0.1"
-                    value={formik.values.height}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                  />
-                  {formik.touched.height && formik.errors.height && (
-                    <div className="text-red-500 text-xs -mt-1 mt-1">
-                      {formik.errors.height}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <Input
-                    placeholder="Width"
-                    name="width"
-                    type="number"
-                    step="0.1"
-                    value={formik.values.width}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                  />
-                  {formik.touched.width && formik.errors.width && (
-                    <div className="text-red-500 text-xs -mt-1 mt-1">
-                      {formik.errors.width}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <Input
-                    placeholder="Depth"
-                    name="depth"
-                    type="number"
-                    step="0.1"
-                    value={formik.values.depth}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                  />
-                  {formik.touched.depth && formik.errors.depth && (
-                    <div className="text-red-500 text-xs -mt-1 mt-1">
-                      {formik.errors.depth}
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
 
             <div className="space-y-2">
@@ -339,7 +290,6 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. GIA, IGI"
-                
               />
               {formik.touched.certification && formik.errors.certification && (
                 <p className="text-red-500 text-xs -mt-1">
@@ -357,7 +307,6 @@ const EditDialog = ({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="Enter certificate number"
-                
               />
               {formik.touched.certificateNumber &&
                 formik.errors.certificateNumber && (

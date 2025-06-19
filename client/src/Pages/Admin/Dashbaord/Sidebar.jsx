@@ -127,12 +127,12 @@ const menuItems = [
     link: "/admin/orders",
     permission: "orders",
   },
-  {
-    icon: <FiGift />,
-    label: "Custom",
-    link: "/admin/custom-orders",
-    permission: "custom-orders",
-  },
+  // {
+  //   icon: <FiGift />,
+  //   label: "Custom",
+  //   link: "/admin/custom-orders",
+  //   permission: "custom-orders",
+  // },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -145,12 +145,12 @@ const menuItems = [
     link: "/admin/coupon",
     permission: "coupon",
   },
-  {
-    icon: <FiGift />,
-    label: "Promotions",
-    link: "/admin/promotions",
-    permission: "promotions",
-  },
+  // {
+  //   icon: <FiGift />,
+  //   label: "Promotions",
+  //   link: "/admin/promotions",
+  //   permission: "promotions",
+  // },
   {
     icon: <FiMessageCircle />,
     label: "Reviews & Ratings",

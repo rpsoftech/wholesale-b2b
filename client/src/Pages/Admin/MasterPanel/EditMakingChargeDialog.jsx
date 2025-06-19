@@ -12,24 +12,27 @@ import {
 import { toast } from "sonner";
 import { Label } from "../../../components/ui/label";
 import { Input } from "../../../components/ui/input";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "../../../components/ui/select";
 
 import DataLoading from "../../../components/Loaders/DataLoading";
-import { fetchSingleMakingChargeWeightRange, updateMakingChargeWeightRange } from "../../../api/Admin/MakingChargeApi";
+import {
+  fetchSingleMakingChargeWeightRange,
+  updateMakingChargeWeightRange,
+} from "../../../api/Admin/MakingChargeApi";
 
-const EditMakingChargeDialog = ({ 
-  id, 
-  metalVariant, 
-  gemstoneVariant, 
-  makingCharge, 
-  fetchData, 
-  currentPage 
+const EditMakingChargeDialog = ({
+  id,
+  metalVariant,
+  gemstoneVariant,
+  makingCharge,
+  fetchData,
+  currentPage,
 }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,7 +46,7 @@ const EditMakingChargeDialog = ({
     maxWeight: "",
     chargeValue: "",
     discountType: "PERCENTAGE",
-    discountValue: "",
+    discountValue: 0,
   });
 
   useEffect(() => {
@@ -57,7 +60,7 @@ const EditMakingChargeDialog = ({
     try {
       const response = await fetchSingleMakingChargeWeightRange(id);
       const data = response.data.data;
-      
+
       setFormData({
         makingChargeCategorySetId: data.makingChargeCategorySetId,
         chargeCategory: data.chargeCategory,
@@ -80,21 +83,31 @@ const EditMakingChargeDialog = ({
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleSelectChange = (name, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.discountType === "PERCENTAGE" && formData.discountValue > 100) {
+      toast.error("Discount Value cannot exceed 100");
+      return; 
+    }
+     if (formData.chargeType === "PERCENTAGE" && formData.chargeValue > 100) {
+      toast.error("Discount Value cannot exceed 100");
+      return; 
+    }
+
     try {
       const response = await updateMakingChargeWeightRange(id, formData);
       if (response.data.success) {
@@ -102,12 +115,15 @@ const EditMakingChargeDialog = ({
         setOpen(false);
         fetchData(currentPage);
       } else {
-        toast.error(response.data.message || "Failed to update making charge weight range");
+        toast.error(
+          response.data.message || "Failed to update making charge weight range"
+        );
       }
     } catch (error) {
       console.error("Update error:", error);
       toast.error(
-        error.response?.data?.message || "Failed to update making charge weight range"
+        error.response?.data?.message ||
+          "Failed to update making charge weight range"
       );
     }
   };
@@ -139,10 +155,14 @@ const EditMakingChargeDialog = ({
           <form onSubmit={handleSubmit} className="grid gap-4 py-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="makingChargeCategorySetId">Making Charge Category</Label>
+                <Label htmlFor="makingChargeCategorySetId">
+                  Making Charge Category
+                </Label>
                 <Select
                   value={formData.makingChargeCategorySetId}
-                  onValueChange={(value) => handleSelectChange("makingChargeCategorySetId", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("makingChargeCategorySetId", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -150,10 +170,7 @@ const EditMakingChargeDialog = ({
                   </SelectTrigger>
                   <SelectContent>
                     {makingCharge?.map((item) => (
-                      <SelectItem 
-                        key={item.id} 
-                        value={item.id}
-                      >
+                      <SelectItem key={item.id} value={item.id}>
                         {item.category || "N/A"}
                       </SelectItem>
                     ))}
@@ -165,7 +182,9 @@ const EditMakingChargeDialog = ({
                 <Label htmlFor="chargeCategory">Charge Category</Label>
                 <Select
                   value={formData.chargeCategory}
-                  onValueChange={(value) => handleSelectChange("chargeCategory", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("chargeCategory", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -183,7 +202,9 @@ const EditMakingChargeDialog = ({
                 <Label htmlFor="metalVariantId">Metal Variant</Label>
                 <Select
                   value={formData.metalVariantId}
-                  onValueChange={(value) => handleSelectChange("metalVariantId", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("metalVariantId", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -203,7 +224,9 @@ const EditMakingChargeDialog = ({
                 <Label htmlFor="gemstoneVariantId">Gemstone Variant</Label>
                 <Select
                   value={formData.gemstoneVariantId}
-                  onValueChange={(value) => handleSelectChange("gemstoneVariantId", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("gemstoneVariantId", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -230,6 +253,13 @@ const EditMakingChargeDialog = ({
                   required
                   min="0"
                   step="0.01"
+                  onWheel={(e) => e.target.blur()}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="no-spinners"
                 />
               </div>
 
@@ -244,6 +274,13 @@ const EditMakingChargeDialog = ({
                   required
                   min="0"
                   step="0.01"
+                  onWheel={(e) => e.target.blur()}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="no-spinners"
                 />
               </div>
 
@@ -251,7 +288,9 @@ const EditMakingChargeDialog = ({
                 <Label htmlFor="chargeType">Charge Type</Label>
                 <Select
                   value={formData.chargeType}
-                  onValueChange={(value) => handleSelectChange("chargeType", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("chargeType", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -260,7 +299,9 @@ const EditMakingChargeDialog = ({
                   <SelectContent>
                     <SelectItem value="FIXED">Fixed</SelectItem>
                     <SelectItem value="PERCENTAGE">Percentage</SelectItem>
-                    <SelectItem value="PER_GRAM_WEIGHT">Per Gram Weight</SelectItem>
+                    <SelectItem value="PER_GRAM_WEIGHT">
+                      Per Gram Weight
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -276,6 +317,13 @@ const EditMakingChargeDialog = ({
                   required
                   min="0"
                   step="0.01"
+                  onWheel={(e) => e.target.blur()}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="no-spinners"
                 />
               </div>
 
@@ -283,7 +331,9 @@ const EditMakingChargeDialog = ({
                 <Label htmlFor="discountType">Discount Type</Label>
                 <Select
                   value={formData.discountType}
-                  onValueChange={(value) => handleSelectChange("discountType", value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("discountType", value)
+                  }
                   required
                 >
                   <SelectTrigger>
@@ -307,6 +357,13 @@ const EditMakingChargeDialog = ({
                   required
                   min="0"
                   step="0.01"
+                  onWheel={(e) => e.target.blur()}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="no-spinners"
                 />
               </div>
             </div>

@@ -70,9 +70,7 @@ const GemstoneMaster = () => {
       .typeError("Price must be a number")
       .required("Price is required")
       .positive("Must be greater than zero"),
-    height: Yup.number().required("Height is required").positive(),
-    width: Yup.number().required("Width is required").positive(),
-    depth: Yup.number().required("Depth is required").positive(),
+
     certification: Yup.string().required("Certification is required"),
     certificateNumber: Yup.string().required("Certificate number is required"),
   });
@@ -128,9 +126,7 @@ const GemstoneMaster = () => {
       shape: "",
       color: "",
       gemstonePrice: "",
-      height: "",
-      width: "",
-      depth: "",
+
       certification: "",
       certificateNumber: "",
     },
@@ -141,9 +137,6 @@ const GemstoneMaster = () => {
         const payload = {
           ...values,
           gemstonePrice: Number(values.gemstonePrice),
-          height: Number(values.height),
-          width: Number(values.width),
-          depth: Number(values.depth),
         };
 
         const res = await createGemstoneVariant(payload);
@@ -373,6 +366,13 @@ const GemstoneMaster = () => {
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
                           placeholder="Enter gemstone price"
+                          onWheel={(e) => e.target.blur()} 
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                              e.preventDefault(); 
+                            }
+                          }}
+                          className="no-spinners"
                         />
                         {formik.touched.gemstonePrice &&
                           formik.errors.gemstonePrice && (
@@ -380,63 +380,6 @@ const GemstoneMaster = () => {
                               {formik.errors.gemstonePrice}
                             </div>
                           )}
-                      </div>
-
-                      {/* Dimensions */}
-                      <div className="space-y-2">
-                        <Label>Dimensions (mm)</Label>
-                        <div className="grid grid-cols-3 gap-2">
-                          <div>
-                            <Input
-                              placeholder="Height"
-                              name="height"
-                              type="number"
-                              step="0.1"
-                              value={formik.values.height}
-                              onChange={formik.handleChange}
-                              onBlur={formik.handleBlur}
-                            />
-                            {formik.touched.height && formik.errors.height && (
-                              <div className="text-red-500 text-xs  mt-1">
-                                {formik.errors.height}
-                              </div>
-                            )}
-                          </div>
-
-                          <div>
-                            <Input
-                              placeholder="Width"
-                              name="width"
-                              type="number"
-                              step="0.1"
-                              value={formik.values.width}
-                              onChange={formik.handleChange}
-                              onBlur={formik.handleBlur}
-                            />
-                            {formik.touched.width && formik.errors.width && (
-                              <div className="text-red-500 text-xs  mt-1">
-                                {formik.errors.width}
-                              </div>
-                            )}
-                          </div>
-
-                          <div>
-                            <Input
-                              placeholder="Depth"
-                              name="depth"
-                              type="number"
-                              step="0.1"
-                              value={formik.values.depth}
-                              onChange={formik.handleChange}
-                              onBlur={formik.handleBlur}
-                            />
-                            {formik.touched.depth && formik.errors.depth && (
-                              <div className="text-red-500 text-xs  mt-1">
-                                {formik.errors.depth}
-                              </div>
-                            )}
-                          </div>
-                        </div>
                       </div>
 
                       {/* Certification */}
@@ -543,7 +486,6 @@ const GemstoneMaster = () => {
                   "Cut",
                   // "Clarity",
                   "Price",
-                  "Dimensions",
                   "Certification",
                   "Certificate No.",
                   "Slug",
@@ -586,32 +528,7 @@ const GemstoneMaster = () => {
                     <TableCell className="min-w-[100px]">
                       ₹ {item.gemstonePrice}
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      <div className="flex flex-col justify-center text-left">
-                        <span>
-                          {" "}
-                          <span className="font-medium text-black">
-                            Height:
-                          </span>{" "}
-                          {item.height}
-                        </span>
-                        <span>
-                          <span className="font-medium text-black">
-                            {" "}
-                            Width:
-                          </span>{" "}
-                          {item.width}
-                        </span>
-                        <span>
-                          {" "}
-                          <span className="font-medium text-black">
-                            {" "}
-                            Depth:
-                          </span>{" "}
-                          {item.depth}
-                        </span>
-                      </div>
-                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       {item.certification}
                     </TableCell>
