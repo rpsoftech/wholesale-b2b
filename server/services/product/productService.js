@@ -65,23 +65,23 @@ const productService = {
       //   throw { statusCode: 409, message: "Product already exists." };
       console.log("jewelryTypeId=====>", jewelryTypeId);
       return await prisma.$transaction(async (tx) => {
-        const product =
-          existingProduct ||
-          (await tx.product.create({
-            data: {
-              name,
-              productSlug,
-              description,
-              jewelryTypeId,
-              collectionId,
-              productStyleId,
-              occasionId,
-              tags,
-              metaTitle,
-              metaDescription,
-              metaKeywords,
-            },
-          }));
+        const product = existingProduct
+          ? existingProduct
+          : await tx.product.create({
+              data: {
+                name,
+                productSlug,
+                description,
+                jewelryTypeId,
+                collectionId,
+                productStyleId,
+                occasionId,
+                tags,
+                metaTitle,
+                metaDescription,
+                metaKeywords,
+              },
+            });
 
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
@@ -108,13 +108,13 @@ const productService = {
                     where: { id: variant.globalDiscountId },
                   })
                 : null,
-              variant.globalDiscountId
-                ? tx.metalColor.findUnique({
+              variant.metalColorId
+                ? tx.MetalColor.findUnique({
                     where: { id: variant.metalColorId },
                   })
                 : null,
             ]);
-
+            console.log("metalColor==", metalColor);
             //if not found unique please return error.......................
             if (!metalVariant) {
               throw {
@@ -130,12 +130,12 @@ const productService = {
               };
             }
 
-            if (!chargeRange) {
-              throw {
-                statusCode: 404,
-                message: "Making charge weight range not found",
-              };
-            }
+            // if (!chargeRange) {
+            //   throw {
+            //     statusCode: 404,
+            //     message: "Making charge weight range not found",
+            //   };
+            // }
 
             // if (variant.globalDiscountId && !discount) {
             //   throw {
@@ -144,9 +144,9 @@ const productService = {
             //   };
             // }
 
-            if (!metalVariant || !chargeRange)
+            if (!metalVariant)
               throw {
-                message: "Invalid metalVariantId or makingChargeWeightRangeId",
+                message: "Invalid metalVariant not found!",
               };
 
             const generateSkuCode = generateSku(
@@ -168,10 +168,10 @@ const productService = {
             const base = metalCost + gemstoneCost + sideDiamondCost;
 
             const makingCharge = calculateCharge(base, {
-              type: chargeRange.chargeType,
-              chargeValue: chargeRange.chargeValue,
-              discountType: chargeRange.discountType,
-              discountValue: chargeRange.discountValue,
+              type: chargeRange?.chargeType,
+              chargeValue: chargeRange?.chargeValue,
+              discountType: chargeRange?.discountType,
+              discountValue: chargeRange?.discountValue,
               metalWeight: variant.metalWeightInGram,
             });
 

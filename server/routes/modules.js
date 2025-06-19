@@ -36,6 +36,7 @@ import productReviewRoutes from "./product-review/productReviewRoute.js";
 import permissionRoutes from "./permission/permissionRoutes.js";
 import roleRoutes from "./role/roleRoutes.js";
 import publicRoutes from "./indexPagePublicAPI/publicAPI.js";
+import contactRoutes from "./contact-form/contactFormRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -122,5 +123,7 @@ router.use("/order", orderRoutes);
 
 //public review rating api creation...................
 router.use("/product-review", productReviewRoutes);
+//Contact form ...................
+router.use("/contact", contactRoutes);
 
 export default router;

@@ -5,5 +5,6 @@ const router = Router();
 
 // public api index page......................................................
 router.get("/data", publicController.fetchIndexPageData);
+router.post("/contact", publicController.fetchIndexPageData);
 
 export default router;
