@@ -99,6 +99,11 @@ const EditProduct = () => {
         gemstoneWeightCarat: "",
         stock: "",
         gst: "",
+        numberOfDiamonds: null,
+        numberOfSideDiamonds: null,
+        sideDiamondPriceCarat: null,
+        sideDiamondWeight: null,
+        totalPriceSideDiamond: null,
         isFeatured: false,
         isNewArrival: false,
         newArrivalUntil: "",
@@ -239,6 +244,11 @@ const EditProduct = () => {
           gemstoneWeightCarat: variant.gemstoneWeightInCarat || "",
           stock: variant.stock || "",
           gst: variant.gst || "",
+          numberOfDiamonds: variant.numberOfDiamonds || null,
+          numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
+          sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
+          sideDiamondWeight: variant.sideDiamondWeight || null,
+          totalPriceSideDiamond: variant.totalPriceSideDiamond || null,
           isFeatured: variant.isFeatured || false,
           isNewArrival: variant.isNewArrival || false,
           newArrivalUntil: variant.newArrivalUntil || "",
@@ -473,6 +483,11 @@ const EditProduct = () => {
           gemstoneWeightCarat: "",
           stock: "",
           gst: "",
+          numberOfDiamonds: null,
+          numberOfSideDiamonds: null,
+          sideDiamondPriceCarat: null,
+          sideDiamondWeight: null,
+          totalPriceSideDiamond: null,
           isFeatured: false,
           isNewArrival: false,
           newArrivalUntil: "",
@@ -555,7 +570,11 @@ const EditProduct = () => {
           ),
 
           gemstone: Yup.string().nullable(),
-
+          numberOfDiamonds: Yup.number().nullable(),
+          numberOfSideDiamonds: Yup.number().nullable(),
+          sideDiamondPriceCarat: Yup.number().nullable(),
+          sideDiamondWeight: Yup.number().nullable(),
+          totalPriceSideDiamond: Yup.number().nullable(),
           gemstoneWeightCarat: Yup.string().test(
             "required-if-gemstone",
             "Gemstone weight in carat is required",
@@ -685,6 +704,11 @@ const EditProduct = () => {
           gemstoneWeightInCarat: Number(variant.gemstoneWeightCarat) || 0,
           stock: Number(variant.stock),
           gst: Number(variant.gst) || 0,
+          numberOfDiamonds: Number(variant.numberOfDiamonds) || null,
+          numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
+          sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
+          sideDiamondWeight: variant.sideDiamondWeight || null,
+          totalPriceSideDiamond: variant.totalPriceSideDiamond || null,
           isFeatured: Boolean(variant.isFeatured),
           isNewArrival: Boolean(variant.isNewArrival),
           newArrivalUntil: variant.newArrivalUntil || null,
@@ -1239,6 +1263,140 @@ const EditProduct = () => {
                   )}
                 </div>
 
+                 {/* Number of Diamonds */}
+                <div className="space-y-2">
+                  <Label className="text-gray-700">Number of Diamonds</Label>
+                  <Input
+                    type="number"
+                    value={variant.numberOfDiamonds || ""}
+                    onChange={(e) =>
+                      handleVariantChange(
+                        index,
+                        "numberOfDiamonds",
+                        e.target.value ? parseInt(e.target.value) : null
+                      )
+                    }
+                    placeholder="Number of diamonds"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Number of Side Diamonds */}
+                <div className="space-y-2">
+                  <Label className="text-gray-700">
+                    Number of Side Diamonds
+                  </Label>
+                  <Input
+                    type="number"
+                    value={variant.numberOfSideDiamonds || ""}
+                    onChange={(e) =>
+                      handleVariantChange(
+                        index,
+                        "numberOfSideDiamonds",
+                        e.target.value ? parseInt(e.target.value) : null
+                      )
+                    }
+                    placeholder="Number of side diamonds"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
+                </div>
+
+               
+
+                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Side Diamond Price Per Carat */}
+                  <div className="">
+                    <Label className="text-gray-700 mb-2">
+                      Side Diamond Price (per carat)
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.sideDiamondPriceCarat || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondPriceCarat",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                      placeholder="Price per carat"
+                      className="w-full no-spinners"
+                      step="0.01"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Side Diamond Weight */}
+                  <div className="">
+                    <Label className="text-gray-700 mb-2">
+                      Side Diamond Weight (carat)
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.sideDiamondWeight || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondWeight",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                      placeholder="Total weight in carat"
+                      className="w-full no-spinners"
+                      step="0.01"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Total Price of Side Diamonds */}
+                  <div className="">
+                    <Label className="text-gray-700 mb-2">
+                      Total Price of Side Diamonds
+                    </Label>
+                    <Input
+                      type="number"
+                      value={variant.totalPriceSideDiamond || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "totalPriceSideDiamond",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                      placeholder="Total price"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <Label className="text-gray-700">Karigar</Label>
                   <Select
@@ -1333,6 +1491,7 @@ const EditProduct = () => {
                     className="w-full"
                   />
                 </div>
+
                 <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}
