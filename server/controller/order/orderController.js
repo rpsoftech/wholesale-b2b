@@ -12,6 +12,14 @@ const orderController = {
     }
   },
 
+  async fetchAdminAllOrder(req, res) {
+    try {
+      const result = await orderService.fetchAdminAllOrder(req.query);
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      res.status(404).json({ success: false, message: err.message });
+    }
+  },
   async getOrderById(req, res) {
     try {
       const result = await orderService.getOrderById(req.params.orderId);
