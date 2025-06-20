@@ -718,7 +718,7 @@ const productVariantService = {
           metalColor: {
             select: {
               name: true,
-              metalColorSlug,
+              metalColorSlug: true,
             },
           },
         },
