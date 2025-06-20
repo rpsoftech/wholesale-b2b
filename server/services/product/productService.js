@@ -193,14 +193,16 @@ const productService = {
             const gstAmount = (final * gstPercentage) / 100;
             const finalWithGst = final + gstAmount;
 
+            const productVariantSlug = generateSlug(
+              name,
+              metalVariant.purityLabel || "",
+              `${Number.parseFloat(variant.metalWeightInGram)}`,
+              metalColor?.name
+            );
+
             return tx.productVariant.create({
               data: {
-                productVariantSlug: generateSlug(
-                  name,
-                  metalVariant.purityLabel || "",
-                  `${Number.parseFloat(variant.metalWeightInGram)}`,
-                  metalColor.name
-                ),
+                productVariantSlug,
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
                 }`,
@@ -227,9 +229,11 @@ const productService = {
                 ),
                 productId: existingProduct ? existingProduct.id : product.id,
                 productSize: {
-                  connect: variant?.productSize?.map((sizeId) => ({
-                    id: sizeId,
-                  })),
+                  connect: variant?.productSizeId
+                    ? JSON.parse(variant.productSizeId)?.map((sizeId) => ({
+                        id: sizeId,
+                      }))
+                    : [],
                 },
                 sellingPrice: Math.round(base + makingCharge),
                 finalPrice: Math.round(finalWithGst),
@@ -560,7 +564,6 @@ const productService = {
 
     return result;
   },
-
   async updateProduct(data) {
     try {
       const {
@@ -653,22 +656,17 @@ const productService = {
                     where: { id: variant.globalDiscountId },
                   })
                 : null,
-              tx.metalColor.findUnique({
-                where: { id: variant.metalColorId },
-              }),
+              variant.metalColorId
+                ? tx.metalColor.findUnique({
+                    where: { id: variant.metalColorId },
+                  })
+                : null,
             ]);
 
             if (!metalVariant)
               throw { statusCode: 404, message: "Metal variant not found" };
             if (variant.gemstoneVariantId && !gemstoneVariant)
               throw { statusCode: 404, message: "Gemstone variant not found" };
-            if (!chargeRange)
-              throw {
-                statusCode: 404,
-                message: "Making charge weight range not found",
-              };
-            // if (!productSize)
-            //   throw { statusCode: 404, message: "Product size not found" };
 
             const generateSkuCode = generateSku(
               jewelryType,
@@ -682,75 +680,76 @@ const productService = {
             const gemstoneCost =
               (parseFloat(variant.gemstoneWeightInCarat) || 0) *
               (gemstoneVariant?.gemstonePrice || 0);
-
             const sideDiamondCost =
-              Number.parseFloat(variant.sideDiamondWeight) ||
-              0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
-              0;
+              (parseFloat(variant.sideDiamondWeight) || 0) *
+              (parseFloat(variant.sideDiamondPriceCarat) || 0);
             const base = metalCost + gemstoneCost + sideDiamondCost;
 
             const makingCharge = calculateCharge(base, {
-              type: chargeRange.chargeType,
-              chargeValue: chargeRange.chargeValue,
-              discountType: chargeRange.discountType,
-              discountValue: chargeRange.discountValue,
+              type: chargeRange?.chargeType,
+              chargeValue: chargeRange?.chargeValue,
+              discountType: chargeRange?.discountType,
+              discountValue: chargeRange?.discountValue,
               metalWeight: variant.metalWeightInGram,
             });
 
-            const gstPercentage = parseInt(variant.gst) || 0;
-            const gstAmount = ((base + makingCharge) * gstPercentage) / 100;
-            const finalWithGst = base + makingCharge + gstAmount;
+            let final = base + makingCharge;
 
-            // ✅ Update variant
-            const updated = await tx.productVariant.update({
+            const gstPercentage = parseInt(variant.gst) || 0;
+            const gstAmount = (final * gstPercentage) / 100;
+            const finalWithGst = final + gstAmount;
+            console.log("variant?.productSizeId==>", variant?.productSizeId);
+            return tx.productVariant.update({
               where: { id: variant.productVariantId },
               data: {
                 productVariantSlug: generateSlug(
                   name,
                   metalVariant.purityLabel || "",
                   `${parseFloat(variant.metalWeightInGram)}`,
-                  metalColor.name
+                  metalColor?.name
                 ),
                 productVariantTitle: `${name} - ${metalVariant.purityLabel}${
                   gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
                 }`,
                 numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
                 numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
-
-                numberOfSideDiamonds: Number.parseInt(
-                  variant.numberOfSideDiamonds
-                ),
-                sideDiamondPriceCarat: Number.parseFloat(
-                  variant.sideDiamondPriceCarat
-                ),
-                sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
-                totalPriceSideDiamond:
-                  Number.parseFloat(variant.sideDiamondWeight) *
-                  Number.parseFloat(variant.sideDiamondPriceCarat),
+                numberOfSideDiamonds:
+                  parseInt(variant.numberOfSideDiamonds) || 0,
+                sideDiamondPriceCarat:
+                  parseFloat(variant.sideDiamondPriceCarat) || 0,
+                sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
+                totalPriceSideDiamond: sideDiamondCost,
                 metalVariant: { connect: { id: variant.metalVariantId } },
-                metalColorId: variant.metalColorId,
+                metalColor: variant.metalColorId
+                  ? { connect: { id: variant.metalColorId } }
+                  : undefined,
                 gemstoneVariant: variant.gemstoneVariantId
                   ? { connect: { id: variant.gemstoneVariantId } }
                   : undefined,
-                MakingChargeWeightRange: {
-                  connect: { id: variant.makingChargeWeightRangeId },
-                },
-                karigar: variant.karigarId
+                globalMakingCharges: variant.globalMakingChargesId
+                  ? { connect: { id: variant.globalMakingChargesId } }
+                  : undefined,
+                MakingChargeWeightRange: variant.makingChargeWeightRangeId
+                  ? { connect: { id: variant.makingChargeWeightRangeId } }
+                  : undefined,
+                Karigar: variant.karigarId
                   ? { connect: { id: variant.karigarId } }
                   : undefined,
-                globalDiscount: variant.globalDiscountId
+                GlobalDiscount: variant.globalDiscountId
                   ? { connect: { id: variant.globalDiscountId } }
                   : undefined,
-                productSize: {
-                  connect: variant?.productSize?.map((sizeId) => ({
-                    id: sizeId,
-                  })),
-                },
+                // productSize: {
+                //   connect: variant?.productSizeId
+                //     ? JSON.parse(variant.productSizeId)?.map((sizeId) => ({
+                //         id: sizeId,
+                //       }))
+                //     : [],
+                // },
                 metalWeightInGram: parseFloat(variant.metalWeightInGram),
                 gemstoneWeightInCarat: parseFloat(
                   variant.gemstoneWeightInCarat
                 ),
-                sellingPrice: Math.round(base + makingCharge),
+                sellingPrice: Math.round(final - gstAmount),
                 finalPrice: Math.round(finalWithGst),
                 stock: parseInt(variant.stock) || 0,
                 sku: generateSkuCode,
@@ -758,28 +757,43 @@ const productService = {
                 width: variant.width,
                 height: variant.height,
                 gst: gstPercentage,
-                isFeatured: variant.isFeatured ?? false,
-                isNewArrival: variant.isNewArrival ?? false,
+                isFeatured: variant.isFeatured === "false" ? false : true,
+                isNewArrival: variant.isNewArrival === "false" ? false : true,
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
+                ScrewOption: variant.screwOption
+                  ? {
+                      deleteMany: {},
+                      create: (() => {
+                        try {
+                          const parsed = JSON.parse(variant.screwOption);
+                          if (!Array.isArray(parsed)) return [];
+                          return parsed.map((screw) => ({
+                            screwMaterial: screw.screwMaterial,
+                            screwType: screw.screwType,
+                            notes: screw.notes,
+                          }));
+                        } catch (err) {
+                          console.warn(
+                            "Invalid screwOption JSON",
+                            variant.screwOption
+                          );
+                          return [];
+                        }
+                      })(),
+                    }
+                  : undefined,
               },
               include: {
-                metalVariant: {
-                  include: {
-                    metalType: true,
-                  },
-                },
-                gemstoneVariant: {
-                  include: {
-                    gemstoneType: true,
-                  },
-                },
+                metalVariant: { include: { metalType: true } },
+                gemstoneVariant: { include: { gemstoneType: true } },
+                productSize: true,
                 MakingChargeWeightRange: true,
                 GlobalDiscount: true,
+                Karigar: true,
+                ScrewOption: true,
               },
             });
-
-            return updated;
           })
         );
 
@@ -788,11 +802,242 @@ const productService = {
     } catch (error) {
       console.error("Update Product Error:", error);
       throw new Error(
-        "Something went wrong while updating the product ",
-        error.message
+        "Something went wrong while updating the product: " + error.message
       );
     }
   },
+  // async updateProduct(data) {
+  //   try {
+  //     const {
+  //       id,
+  //       name,
+  //       description,
+  //       jewelryTypeId,
+  //       collectionId,
+  //       productStyleId,
+  //       occasionId,
+  //       tags,
+  //       metaTitle,
+  //       metaDescription,
+  //       metaKeywords,
+  //       productVariantData = [],
+  //     } = data;
+
+  //     if (
+  //       !id ||
+  //       !name ||
+  //       !jewelryTypeId ||
+  //       !productStyleId ||
+  //       !productVariantData.length
+  //     ) {
+  //       throw {
+  //         statusCode: 400,
+  //         message: "Missing required fields or no variants provided.",
+  //       };
+  //     }
+
+  //     const [jewelryType, productStyle] = await Promise.all([
+  //       prisma.jewelryType.findUnique({ where: { id: jewelryTypeId } }),
+  //       prisma.productStyle.findUnique({ where: { id: productStyleId } }),
+  //     ]);
+
+  //     if (!jewelryType)
+  //       throw { statusCode: 404, message: "Jewelry type not found" };
+  //     if (!productStyle)
+  //       throw { statusCode: 404, message: "Product style not found" };
+
+  //     const productSlug = generateSlug(name);
+
+  //     return await prisma.$transaction(async (tx) => {
+  //       const product = await tx.product.update({
+  //         where: { id },
+  //         data: {
+  //           name,
+  //           productSlug,
+  //           description,
+  //           jewelryTypeId,
+  //           collectionId,
+  //           productStyleId,
+  //           occasionId,
+  //           tags,
+  //           metaTitle,
+  //           metaDescription,
+  //           metaKeywords,
+  //         },
+  //       });
+
+  //       const variants = await Promise.all(
+  //         productVariantData.map(async (variant, index) => {
+  //           if (!variant.productVariantId) {
+  //             throw {
+  //               statusCode: 400,
+  //               message: `Missing productVariantId at index ${index}`,
+  //             };
+  //           }
+
+  //           const [
+  //             metalVariant,
+  //             gemstoneVariant,
+  //             chargeRange,
+  //             discount,
+  //             metalColor,
+  //           ] = await Promise.all([
+  //             tx.metalVariant.findUnique({
+  //               where: { id: variant.metalVariantId },
+  //             }),
+  //             variant.gemstoneVariantId
+  //               ? tx.gemstoneVariant.findUnique({
+  //                   where: { id: variant.gemstoneVariantId },
+  //                 })
+  //               : null,
+  //             tx.makingChargeWeightRange.findUnique({
+  //               where: { id: variant.makingChargeWeightRangeId },
+  //             }),
+  //             variant.globalDiscountId
+  //               ? tx.globalDiscount.findUnique({
+  //                   where: { id: variant.globalDiscountId },
+  //                 })
+  //               : null,
+  //             tx.metalColor.findUnique({
+  //               where: { id: variant.metalColorId },
+  //             }),
+  //           ]);
+
+  //           if (!metalVariant)
+  //             throw { statusCode: 404, message: "Metal variant not found" };
+  //           if (variant.gemstoneVariantId && !gemstoneVariant)
+  //             throw { statusCode: 404, message: "Gemstone variant not found" };
+  //           if (!chargeRange)
+  //             throw {
+  //               statusCode: 404,
+  //               message: "Making charge weight range not found",
+  //             };
+  //           // if (!productSize)
+  //           //   throw { statusCode: 404, message: "Product size not found" };
+
+  //           const generateSkuCode = generateSku(
+  //             jewelryType,
+  //             metalVariant.purityLabel,
+  //             gemstoneVariant?.clarity || null
+  //           );
+
+  //           const metalCost =
+  //             (parseFloat(variant.metalWeightInGram) || 0) *
+  //             (metalVariant.metalPriceInGram || 0);
+  //           const gemstoneCost =
+  //             (parseFloat(variant.gemstoneWeightInCarat) || 0) *
+  //             (gemstoneVariant?.gemstonePrice || 0);
+
+  //           const sideDiamondCost =
+  //             Number.parseFloat(variant.sideDiamondWeight) ||
+  //             0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
+  //             0;
+  //           const base = metalCost + gemstoneCost + sideDiamondCost;
+
+  //           const makingCharge = calculateCharge(base, {
+  //             type: chargeRange.chargeType,
+  //             chargeValue: chargeRange.chargeValue,
+  //             discountType: chargeRange.discountType,
+  //             discountValue: chargeRange.discountValue,
+  //             metalWeight: variant.metalWeightInGram,
+  //           });
+
+  //           const gstPercentage = parseInt(variant.gst) || 0;
+  //           const gstAmount = ((base + makingCharge) * gstPercentage) / 100;
+  //           const finalWithGst = base + makingCharge + gstAmount;
+
+  //           // ✅ Update variant
+  //           const updated = await tx.productVariant.update({
+  //             where: { id: variant.productVariantId },
+  //             data: {
+  //               productVariantSlug: generateSlug(
+  //                 name,
+  //                 metalVariant.purityLabel || "",
+  //                 `${parseFloat(variant.metalWeightInGram)}`,
+  //                 metalColor.name
+  //               ),
+  //               productVariantTitle: `${name} - ${metalVariant.purityLabel}${
+  //                 gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
+  //               }`,
+  //               numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
+  //               numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
+
+  //               numberOfSideDiamonds: Number.parseInt(
+  //                 variant.numberOfSideDiamonds
+  //               ),
+  //               sideDiamondPriceCarat: Number.parseFloat(
+  //                 variant.sideDiamondPriceCarat
+  //               ),
+  //               sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
+  //               totalPriceSideDiamond:
+  //                 Number.parseFloat(variant.sideDiamondWeight) *
+  //                 Number.parseFloat(variant.sideDiamondPriceCarat),
+  //               metalVariant: { connect: { id: variant.metalVariantId } },
+  //               metalColorId: variant.metalColorId,
+  //               gemstoneVariant: variant.gemstoneVariantId
+  //                 ? { connect: { id: variant.gemstoneVariantId } }
+  //                 : undefined,
+  //               MakingChargeWeightRange: {
+  //                 connect: { id: variant.makingChargeWeightRangeId },
+  //               },
+  //               karigar: variant.karigarId
+  //                 ? { connect: { id: variant.karigarId } }
+  //                 : undefined,
+  //               globalDiscount: variant.globalDiscountId
+  //                 ? { connect: { id: variant.globalDiscountId } }
+  //                 : undefined,
+  //               productSize: {
+  //                 connect: variant?.productSize?.map((sizeId) => ({
+  //                   id: sizeId,
+  //                 })),
+  //               },
+  //               metalWeightInGram: parseFloat(variant.metalWeightInGram),
+  //               gemstoneWeightInCarat: parseFloat(
+  //                 variant.gemstoneWeightInCarat
+  //               ),
+  //               sellingPrice: Math.round(base + makingCharge),
+  //               finalPrice: Math.round(finalWithGst),
+  //               stock: parseInt(variant.stock) || 0,
+  //               sku: generateSkuCode,
+  //               length: variant.length,
+  //               width: variant.width,
+  //               height: variant.height,
+  //               gst: gstPercentage,
+  //               isFeatured: variant.isFeatured ?? false,
+  //               isNewArrival: variant.isNewArrival ?? false,
+  //               newArrivalUntil: variant.newArrivalUntil || null,
+  //               returnPolicyText: variant.returnPolicyText || null,
+  //             },
+  //             include: {
+  //               metalVariant: {
+  //                 include: {
+  //                   metalType: true,
+  //                 },
+  //               },
+  //               gemstoneVariant: {
+  //                 include: {
+  //                   gemstoneType: true,
+  //                 },
+  //               },
+  //               MakingChargeWeightRange: true,
+  //               GlobalDiscount: true,
+  //             },
+  //           });
+
+  //           return updated;
+  //         })
+  //       );
+
+  //       return { product, variants };
+  //     });
+  //   } catch (error) {
+  //     console.error("Update Product Error:", error);
+  //     throw new Error(
+  //       "Something went wrong while updating the product ",
+  //       error.message
+  //     );
+  //   }
+  // },
   async addProductVariant(productId, variantData) {
     if (!productId || !variantData) {
       throw {

@@ -8,12 +8,41 @@ export function generateSlug(
     .toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
-  let slug = additionalInfo
-    ? `${baseSlug}-${additionalInfo.toLowerCase()}-${metalColor.toLowerCase()}`
-    : baseSlug;
-  if (extra) slug = `${slug}-${extra}`;
+
+  let slug = baseSlug;
+
+  if (additionalInfo) {
+    slug += `-${additionalInfo.toLowerCase()}`;
+  }
+
+  if (metalColor) {
+    slug += `-${metalColor.toLowerCase()}`;
+  }
+
+  if (extra) {
+    slug += `-${extra}`;
+  }
+
   return slug;
 }
+
+// export function generateSlug(
+//   name,
+//   additionalInfo = "",
+//   extra = "",
+//   metalColor = ""
+// ) {
+//   const baseSlug = name
+//     .toLowerCase()
+//     .replace(/\s+/g, "-")
+//     .replace(/[^a-z0-9-]/g, "");
+//   let slug = additionalInfo
+//     ? `${baseSlug}-${additionalInfo.toLowerCase()}-${metalColor.toLowerCase()}`
+//     : baseSlug;
+//   if (extra) slug = `${slug}-${extra}`;
+
+//   return slug;
+// }
 
 // Add this utility function to generate a unique slug
 export async function generateUniqueSlug(baseSlug, prisma) {
