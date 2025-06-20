@@ -1370,6 +1370,12 @@ const productVariantService = {
           },
           productVariantImage: true,
           productSize: true,
+          metalColor: {
+            select: {
+              name: true,
+              metalColorSlug: true,
+            },
+          },
           MakingChargeWeightRange: {
             include: {
               metalVariant: {
