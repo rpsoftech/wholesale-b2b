@@ -238,8 +238,8 @@ const productService = {
                 width: variant.width,
                 height: variant.height,
                 gst: Number.parseInt(variant.gst) ?? 0,
-                isFeatured: variant.isFeatured ?? false,
-                isNewArrival: variant.isNewArrival ?? false,
+                isFeatured: variant.isFeatured === "false" ? false : true,
+                isNewArrival: variant.isNewArrival === "false" ? false : true,
                 newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
                 // ScrewOption: {

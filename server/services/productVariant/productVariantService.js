@@ -715,6 +715,12 @@ const productVariantService = {
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,
+          metalColor: {
+            select: {
+              name: true,
+              metalColorSlug,
+            },
+          },
         },
         orderBy,
       });
