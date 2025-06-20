@@ -4,7 +4,7 @@ import { paginate } from "../../utils/pagination.js";
 
 const productStyleService = {
   async getProductStyle(query) {
-    const { search } = query;
+    const { search, jewelryType } = query;
     let whereFilter = {};
     if (search !== undefined && search !== "") {
       whereFilter = {
@@ -16,6 +16,14 @@ const productStyleService = {
             },
           },
         ],
+      };
+    }
+    if (jewelryType !== undefined && jewelryType !== "") {
+      whereFilter = {
+        ...whereFilter,
+        jewelryType: {
+          id: jewelryType,
+        },
       };
     }
     const totalCount = await prisma.productStyle.count({
