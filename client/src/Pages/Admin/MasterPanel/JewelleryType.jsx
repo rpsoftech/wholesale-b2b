@@ -58,7 +58,7 @@ const JewelleryType = () => {
       const response = await getJewelleryType({
         page,
         search: debouncedSearch,
-        // limit: filters.pageSize || 10,
+        limit: filters.pageSize || 10,
       });
       setJewelType(response.data.data.jewelryType);
       setPagination(response.data.data.pagination);

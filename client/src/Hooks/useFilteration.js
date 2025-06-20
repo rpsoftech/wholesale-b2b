@@ -80,6 +80,13 @@ const useFiltration = () => {
   const initialProductStyleId = searchParams.get("productStyleId") || "";
   const initialCollectionId = searchParams.get("collectionId") || "";
   const initialJewelryTypeId = searchParams.get("jewelryTypeId") || "";
+  const initialstatus = searchParams.get("status") || "";
+  const initialPaymentStatus = searchParams.get("paymentStatus") || "";
+  const initialPaymentMethod = searchParams.get("paymentMethod") || "";
+  const transactionId = searchParams.get("transactionId") || "";
+  const initialMinAmount = searchParams.get("minAmount") || "";
+  const initialMaxAmount = searchParams.get("maxAmount") || "";
+  
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -151,6 +158,13 @@ const useFiltration = () => {
     productStyleId: initialProductStyleId,
     collectionId: initialCollectionId,
     jewelryTypeId: initialJewelryTypeId,
+    status: initialstatus,
+    paymentStatus: initialPaymentStatus,
+    paymentMethod: initialPaymentMethod,
+    transactionId: transactionId,
+    minAmount: initialMinAmount,
+    maxAmount: initialMaxAmount,
+
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -264,6 +278,15 @@ const useFiltration = () => {
     if (filters.collectionId) params.set("collectionId", filters.collectionId);
     if (filters.jewelryTypeId)
       params.set("jewelryTypeId", filters.jewelryTypeId);
+    if (filters.status) params.set("status", filters.status);
+    if (filters.paymentStatus)
+      params.set("paymentStatus", filters.paymentStatus);
+    if (filters.paymentMethod)
+      params.set("paymentMethod", filters.paymentMethod);
+    if (filters.transactionId) params.set("transactionId", filters.transactionId);   
+    if (filters.minAmount) params.set("minAmount", filters.minAmount);
+    if (filters.maxAmount) params.set("maxAmount", filters.maxAmount);
+
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -422,6 +445,12 @@ const useFiltration = () => {
       productStyleId: "",
       collectionId: "",
       jewelryTypeId: "",
+      status: "",
+      paymentStatus: "",
+      paymentMethod: "",
+      transactionId: "",
+      minAmount: "",
+      maxAmount: "",
     });
   };
 

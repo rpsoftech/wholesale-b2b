@@ -47,8 +47,10 @@ export const addProductVariant = (productId, data) => {
 // Product Variant APIs
 export const getProductVariant = (filters) => {
   const {
+    page,
     minWeight,
     maxWeight,
+    limit,
     metalVariantId,
     gemstoneVariantId,
     sortBy,
@@ -78,8 +80,10 @@ export const getProductVariant = (filters) => {
   const params = {};
 
   if (debounceSearch) params.search = debounceSearch;
+  if (page) params.page = page;
   if (minWeight) params.minWeight = minWeight;
   if (maxWeight) params.maxWeight = maxWeight;
+  if (limit) params.limit = limit;
   if (metalVariantId) params.metalVariantId = metalVariantId;
   if (gemstoneVariantId) params.gemstoneVariantId = gemstoneVariantId;
   if (sortBy) params.sortBy = sortBy;

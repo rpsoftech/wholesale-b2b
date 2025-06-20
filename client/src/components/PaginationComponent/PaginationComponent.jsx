@@ -92,7 +92,7 @@ const PaginationComponent = ({
                 isActive={page === currentPage}
                 onClick={() => handlePageClick(page)}
                 className={`text-xs md:text-sm ${
-                  page === currentPage ? "font-semibold" : "cursor-pointer"
+                  page === currentPage ? "font-semibold bg-[#fee698]" : "cursor-pointer"
                 }`}
               >
                 {page}

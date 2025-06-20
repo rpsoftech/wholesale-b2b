@@ -28,6 +28,7 @@ import { FiSearch, FiUser, FiX } from "react-icons/fi";
 import UserFilters from "../../../components/UserFilters/UserFilters";
 import { getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
+import OrderFilters from "./OrderFilters";
 
 const Orders = () => {
   const {
@@ -49,6 +50,14 @@ const Orders = () => {
       const response = await getAllOrders({
         page,
         search: debouncedSearch,
+
+        status: filters.status,
+        paymentStatus: filters.paymentStatus,
+        paymentMethod: filters.paymentMethod,
+        minAmount: filters.minAmount,
+        maxAmount: filters.maxAmount,
+        startDate: filters.startDate,
+        endDate: filters.endDate,
       });
       setOrder(response.data.data.order || []);
 
@@ -65,7 +74,17 @@ const Orders = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [
+    debouncedSearch,
+    filters.page,
+    filters.status,
+    filters.paymentStatus,
+    filters.paymentMethod,
+    filters.minAmount,
+    filters.maxAmount,
+    filters.startDate,
+    filters.endDate,
+  ]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
@@ -79,27 +98,34 @@ const Orders = () => {
         <div className="flex flex-row items-center justify-between gap-4">
           <p className="text-md font-semibold">Orders</p>
           <div className="flex items-center gap-2">
-            <div className="relative flex items-center w-full max-w-[250px]">
-              <div className="absolute left-3 text-gray-400">
-                <FiSearch className="w-5 h-5" />
+            <div className="flex items-center gap-2">
+              <div className="relative flex items-center w-full max-w-[250px]">
+                <div className="absolute left-3 text-gray-400">
+                  <FiSearch className="w-5 h-5" />
+                </div>
+                <input
+                  type="text"
+                  name="search"
+                  value={filters.search}
+                  onChange={handleFilterChangeHook}
+                  placeholder="Search ..."
+                  autoComplete="off"
+                  className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+                />
+                {filters.search && (
+                  <button
+                    onClick={clearFilters}
+                    className="absolute right-3 text-gray-400 hover:text-gray-600"
+                  >
+                    <FiX className="w-5 h-5" />
+                  </button>
+                )}
               </div>
-              <input
-                type="text"
-                name="search"
-                value={filters.search}
-                onChange={handleFilterChangeHook}
-                placeholder="Search ..."
-                autoComplete="off"
-                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              <OrderFilters
+                filters={filters}
+                handleFilterChangeHook={handleFilterChangeHook}
+                onApplyFilters={() => fetchData(1)}
               />
-              {filters.search && (
-                <button
-                  onClick={clearFilters}
-                  className="absolute right-3 text-gray-400 hover:text-gray-600"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              )}
             </div>
           </div>
         </div>

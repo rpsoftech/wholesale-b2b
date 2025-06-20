@@ -207,16 +207,6 @@ export default function ProductDetailsPage() {
     },
     { label: "Number of Diamonds", value: product.numberOfDiamonds },
     { label: "Number of Gemstones", value: product.numberOfgemStones },
-    { label: "Number of Side Diamonds", value: product.numberOfSideDiamonds },
-    {
-      label: "Side Diamond Price Carat",
-      value: formatPrice(product.sideDiamondPriceCarat),
-    },
-    { label: "Side Diamond Weight", value: product.sideDiamondWeight },
-    {
-      label: "Total Price Side Diamond",
-      value: formatPrice(product.totalPriceSideDiamond),
-    },
 
     { label: "Metal Weight (g)", value: product.metalWeightInGram },
     { label: "Gemstone Weight (ct)", value: product.gemstoneWeightInCarat },
@@ -236,6 +226,7 @@ export default function ProductDetailsPage() {
   const metalVariantInfo = [
     { label: "Metal Type", value: product.metalVariant?.metalType?.name },
     { label: "Purity Label", value: product.metalVariant?.purityLabel },
+    { label: "Metal Color", value: product.metalColor?.name },
     {
       label: "Price Per Gram",
       value: formatPrice(product.metalVariant?.metalPriceInGram),
@@ -269,6 +260,16 @@ export default function ProductDetailsPage() {
     {
       label: "Certificate Number",
       value: product.gemstoneVariant?.certificateNumber,
+    },
+    { label: "Number of Side Diamonds", value: product.numberOfSideDiamonds },
+    {
+      label: "Side Diamond Price Carat",
+      value: formatPrice(product.sideDiamondPriceCarat),
+    },
+    { label: "Side Diamond Weight", value: product.sideDiamondWeight },
+    {
+      label: "Total Price Side Diamond",
+      value: formatPrice(product.totalPriceSideDiamond),
     },
   ];
 

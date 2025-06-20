@@ -126,6 +126,7 @@ const AllProducts = () => {
       const response = await getProductVariant({
         page,
         debouncedSearch,
+        limit: filters.pageSize || 10,
         ...filters,
       });
       console.log("Product Data Response:", response.data);
@@ -144,7 +145,6 @@ const AllProducts = () => {
     fetchProductData(filters.page);
   }, [
     debouncedSearch,
-    filters.page,
     filters.minWeight,
     filters.maxWeight,
     filters.metalVariantId,
@@ -669,7 +669,7 @@ const AllProducts = () => {
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.metalVariant?.metalType?.name} -{" "}
-                      {item.metalVariant?.purityLabel}
+                      {item.metalVariant?.purityLabel} - {item.metalColor?.name}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
@@ -799,9 +799,8 @@ const AllProducts = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+            currentPage={pagination.page }
+            totalPages={pagination.totalPages}
             onPageChange={handlePageChange}
           />
         </div>

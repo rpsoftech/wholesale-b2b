@@ -740,7 +740,6 @@ const AddProduct = () => {
           `productVariantData[${index}][karigarId]`,
           variant.karigar || ""
         );
-        
 
         // Append all images for this variant with the correct field name
         variant.images.forEach((image, imgIndex) => {
@@ -822,9 +821,10 @@ const AddProduct = () => {
                 </label>
                 <Select
                   value={formData.jewelleryType}
-                  onValueChange={(value) =>
-                    handleSelectChange("jewelleryType", value)
-                  }
+                  onValueChange={(value) => {
+                    handleSelectChange("jewelleryType", value);
+                    handleSelectChange("productStyle", "");
+                  }}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select jewellery type" />
@@ -852,16 +852,32 @@ const AddProduct = () => {
                   onValueChange={(value) =>
                     handleSelectChange("productStyle", value)
                   }
+                  disabled={!formData.jewelleryType}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select product style" />
                   </SelectTrigger>
                   <SelectContent>
-                    {filterOptions.productStyle.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name}
-                      </SelectItem>
-                    ))}
+                    {filterOptions.productStyle.filter(
+                      (style) => style.jewelryTypeId === formData.jewelleryType
+                    ).length > 0 ? (
+                      filterOptions.productStyle
+                        .filter(
+                          (style) =>
+                            style.jewelryTypeId === formData.jewelleryType
+                        )
+                        .map((style) => (
+                          <SelectItem key={style.id} value={style.id}>
+                            {style.name}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      <div className="text-sm p-2 text-gray-500">
+                        {formData.jewelleryType
+                          ? "No styles available for this jewellery type"
+                          : "Please select a jewellery type first"}
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.productStyle && (

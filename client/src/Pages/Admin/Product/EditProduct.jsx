@@ -137,113 +137,115 @@ const EditProduct = () => {
     metalColor: [],
   });
 
- useEffect(() => {
-  const fetchAllData = async () => {
-    try {
-      setLoading(true);
-      const [
-        metalVariantRes,
-        gemstoneVariantRes,
-        makingChargeRes,
-        jewelleryTypeRes,
-        productSizeRes,
-        globalDiscountsRes,
-        occasionRes,
-        productStyleRes,
-        collectionRes,
-        makingChargeWeightRangesRes,
-        karigarDetailsRes,
-        metalColorRes,
-      ] = await Promise.all([
-        getMetalVariant(),
-        getGemstoneVariant(),
-        fetchGlobalMakingCharges(),
-        getJewelleryType(),
-        getProductSize(),
-        getGlobalDiscounts(),
-        getOccassion(),
-        getProductStyle(),
-        getCollection(),
-        fetchAllMakingChargeWeightRanges(),
-        getKarigarDetails(),
-        getMetalColor(),
-      ]);
+  useEffect(() => {
+    const fetchAllData = async () => {
+      try {
+        setLoading(true);
+        const [
+          metalVariantRes,
+          gemstoneVariantRes,
+          makingChargeRes,
+          jewelleryTypeRes,
+          productSizeRes,
+          globalDiscountsRes,
+          occasionRes,
+          productStyleRes,
+          collectionRes,
+          makingChargeWeightRangesRes,
+          karigarDetailsRes,
+          metalColorRes,
+        ] = await Promise.all([
+          getMetalVariant(),
+          getGemstoneVariant(),
+          fetchGlobalMakingCharges(),
+          getJewelleryType(),
+          getProductSize(),
+          getGlobalDiscounts(),
+          getOccassion(),
+          getProductStyle(),
+          getCollection(),
+          fetchAllMakingChargeWeightRanges(),
+          getKarigarDetails(),
+          getMetalColor(),
+        ]);
 
-      // Process each response and track empty fields
-      const emptyFields = [];
-      
-      const metalVariant = metalVariantRes.data?.data?.metalVariant || [];
-      if (metalVariant.length === 0) emptyFields.push('Metal Variant');
-      
-      const gemstoneVariant = gemstoneVariantRes.data?.data?.gemstoneVariant || [];
-      if (gemstoneVariant.length === 0) emptyFields.push('Gemstone Variant');
-      
-      const makingCharge = makingChargeRes.data?.data || [];
-      if (makingCharge.length === 0) emptyFields.push('Making Charge');
-      
-      const jewelleryType = jewelleryTypeRes.data?.data?.jewelryType || [];
-      if (jewelleryType.length === 0) emptyFields.push('Jewellery Type');
-      
-      const productSize = productSizeRes.data?.data || [];
-      if (productSize.length === 0) emptyFields.push('Product Size');
-      
-      const globalDiscounts = globalDiscountsRes.data?.data || [];
-      if (globalDiscounts.length === 0) emptyFields.push('Global Discounts');
-      
-      const occasion = occasionRes.data?.data?.result || [];
-      if (occasion.length === 0) emptyFields.push('Occasion');
-      
-      const productStyle = productStyleRes.data?.data?.result || [];
-      if (productStyle.length === 0) emptyFields.push('Product Style');
-      
-      const collection = collectionRes.data?.data?.collection || [];
-      if (collection.length === 0) emptyFields.push('Collection');
-      
-      const makingChargeWeightRangeOptions = makingChargeWeightRangesRes.data?.data?.makingCharges || [];
-      if (makingChargeWeightRangeOptions.length === 0) emptyFields.push('Making Charge Weight Ranges');
-      
-      const karigarOptions = karigarDetailsRes.data?.data || [];
-      if (karigarOptions.length === 0) emptyFields.push('Karigar Details');
-      
-      const metalColor = metalColorRes.data?.data || [];
-      if (metalColor.length === 0) emptyFields.push('Metal Color');
+        // Process each response and track empty fields
+        const emptyFields = [];
 
-      // Set all available data regardless of empty fields
-      setFilterOptions({
-        metalVariant,
-        gemstoneVariant,
-        makingCharge,
-        jewelleryType,
-        productSize,
-        globalDiscounts,
-        occasion,
-        productStyle,
-        collection,
-        makingChargeWeightRangeOptions,
-        karigarOptions,
-        metalColor,
-      });
+        const metalVariant = metalVariantRes.data?.data?.metalVariant || [];
+        if (metalVariant.length === 0) emptyFields.push("Metal Variant");
 
-      // Show warning for empty fields if any
-      if (emptyFields.length > 0) {
-        toast.warning(
-          `No data available for: ${emptyFields.join(', ')}`,
-          { autoClose: 5000 }
-        );
+        const gemstoneVariant =
+          gemstoneVariantRes.data?.data?.gemstoneVariant || [];
+        if (gemstoneVariant.length === 0) emptyFields.push("Gemstone Variant");
+
+        const makingCharge = makingChargeRes.data?.data || [];
+        if (makingCharge.length === 0) emptyFields.push("Making Charge");
+
+        const jewelleryType = jewelleryTypeRes.data?.data?.jewelryType || [];
+        if (jewelleryType.length === 0) emptyFields.push("Jewellery Type");
+
+        const productSize = productSizeRes.data?.data || [];
+        if (productSize.length === 0) emptyFields.push("Product Size");
+
+        const globalDiscounts = globalDiscountsRes.data?.data || [];
+        if (globalDiscounts.length === 0) emptyFields.push("Global Discounts");
+
+        const occasion = occasionRes.data?.data?.result || [];
+        if (occasion.length === 0) emptyFields.push("Occasion");
+
+        const productStyle = productStyleRes.data?.data?.result || [];
+        if (productStyle.length === 0) emptyFields.push("Product Style");
+
+        const collection = collectionRes.data?.data?.collection || [];
+        if (collection.length === 0) emptyFields.push("Collection");
+
+        const makingChargeWeightRangeOptions =
+          makingChargeWeightRangesRes.data?.data?.makingCharges || [];
+        if (makingChargeWeightRangeOptions.length === 0)
+          emptyFields.push("Making Charge Weight Ranges");
+
+        const karigarOptions = karigarDetailsRes.data?.data || [];
+        if (karigarOptions.length === 0) emptyFields.push("Karigar Details");
+
+        const metalColor = metalColorRes.data?.data || [];
+        if (metalColor.length === 0) emptyFields.push("Metal Color");
+
+        // Set all available data regardless of empty fields
+        setFilterOptions({
+          metalVariant,
+          gemstoneVariant,
+          makingCharge,
+          jewelleryType,
+          productSize,
+          globalDiscounts,
+          occasion,
+          productStyle,
+          collection,
+          makingChargeWeightRangeOptions,
+          karigarOptions,
+          metalColor,
+        });
+
+        // Show warning for empty fields if any
+        if (emptyFields.length > 0) {
+          toast.warning(`No data available for: ${emptyFields.join(", ")}`, {
+            autoClose: 5000,
+          });
+        }
+
+        await fetchProductData();
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        toast.error("Failed to load required data");
+      } finally {
+        setLoading(false);
+        setFetchingProduct(false);
       }
+    };
 
-      await fetchProductData();
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to load required data");
-    } finally {
-      setLoading(false);
-      setFetchingProduct(false);
-    }
-  };
-
-  fetchAllData();
-}, []);
+    fetchAllData();
+  }, []);
 
   const fetchProductData = async () => {
     try {
@@ -887,9 +889,10 @@ const EditProduct = () => {
                 </label>
                 <Select
                   value={formData.jewelleryType}
-                  onValueChange={(value) =>
-                    handleSelectChange("jewelleryType", value)
-                  }
+                  onValueChange={(value) => {
+                    handleSelectChange("jewelleryType", value);
+                    handleSelectChange("productStyle", "");
+                  }}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select jewellery type" />
@@ -917,16 +920,32 @@ const EditProduct = () => {
                   onValueChange={(value) =>
                     handleSelectChange("productStyle", value)
                   }
+                  disabled={!formData.jewelleryType}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select product style" />
                   </SelectTrigger>
                   <SelectContent>
-                    {filterOptions.productStyle.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name}
-                      </SelectItem>
-                    ))}
+                    {filterOptions.productStyle.filter(
+                      (style) => style.jewelryTypeId === formData.jewelleryType
+                    ).length > 0 ? (
+                      filterOptions.productStyle
+                        .filter(
+                          (style) =>
+                            style.jewelryTypeId === formData.jewelleryType
+                        )
+                        .map((style) => (
+                          <SelectItem key={style.id} value={style.id}>
+                            {style.name}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      <div className="text-sm p-2 text-gray-500">
+                        {formData.jewelleryType
+                          ? "No styles available for this jewellery type"
+                          : "Please select a jewellery type first"}
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.productStyle && (
@@ -1163,7 +1182,7 @@ const EditProduct = () => {
                           : "Select sizes"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className=" p-0">
+                    <PopoverContent className="w-[270px] sm:w-[570px] p-0">
                       <Command>
                         <CommandInput placeholder="Search sizes..." />
                         <CommandList>
