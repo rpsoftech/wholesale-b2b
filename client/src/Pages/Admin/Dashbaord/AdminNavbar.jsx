@@ -57,9 +57,17 @@ const DashboardHeader = ({ toggleSidebar }) => {
       </button>
 
       <div className="flex-1 mx-3 md:mx-0">
-        <h1 className="text-md md:text-2xl font-semibold  text-gray-900 md:truncate">
-          Welcome Back, {isAdmin?.name || "Sir"}!{" "}
-          <span className="inline-block">👋</span>
+        <h1 className="text-md md:text-2xl font-semibold text-gray-900 md:truncate">
+          Welcome Back,{" "}
+          {isAdmin?.name ? (
+            <>
+              <span className="md:hidden">{isAdmin.name.split(" ")[0]}</span>
+              <span className="hidden md:inline">{isAdmin.name}</span>
+            </>
+          ) : (
+            "Sir"
+          )}
+          ! <span className="inline-block">👋</span>
         </h1>
         <p className="text-xs md:text-sm text-gray-500 mt-1 hidden md:block md:truncate">
           Let's see how your Dashboard looks today.
