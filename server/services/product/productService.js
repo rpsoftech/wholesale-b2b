@@ -738,13 +738,13 @@ const productService = {
                 GlobalDiscount: variant.globalDiscountId
                   ? { connect: { id: variant.globalDiscountId } }
                   : undefined,
-                // productSize: {
-                //   connect: variant?.productSizeId
-                //     ? JSON.parse(variant.productSizeId)?.map((sizeId) => ({
-                //         id: sizeId,
-                //       }))
-                //     : [],
-                // },
+                productSize: {
+                  connect: variant?.productSizeId
+                    ? variant.productSizeId?.map((sizeId) => ({
+                        id: sizeId,
+                      }))
+                    : [],
+                },
                 metalWeightInGram: parseFloat(variant.metalWeightInGram),
                 gemstoneWeightInCarat: parseFloat(
                   variant.gemstoneWeightInCarat
