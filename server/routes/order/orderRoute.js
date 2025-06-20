@@ -3,6 +3,8 @@ import orderController from "../../controller/order/orderController.js";
 
 const router = Router();
 
+//admin fetch order api.................................................................
+router.get("/admin/fetch", orderController.fetchAdminAllOrder);
 // public order api....................................................................
 router.post("/create", orderController.createOrder);
 router.get("/fetch/:orderId", orderController.getOrderById);

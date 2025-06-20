@@ -1,5 +1,7 @@
 import prisma from "../../config/prismaClient.js";
+import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
 import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
+import { paginate } from "../../utils/pagination.js";
 
 const orderService = {
   async createOrder(data) {
@@ -67,7 +69,207 @@ const orderService = {
       throw new Error("Something went wrong while creating the order.");
     }
   },
+  //fetch admin all Order...........................................................
+  async fetchAdminAllOrder(query) {
+    const {
+      search,
+      status,
+      paymentStatus,
+      paymentMethod,
+      minAmount,
+      maxAmount,
+      transactionId,
+      startDate,
+      endDate,
+    } = query;
+    try {
+      let whereFilter = {};
 
+      //searching..........................
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { orderNumber: { contains: search, mode: "insensitive" } },
+            { transactionId: { contains: search, mode: "insensitive" } },
+            {
+              customer: {
+                OR: [
+                  { firstName: { contains: search, mode: "insensitive" } },
+                  { lastName: { contains: search, mode: "insensitive" } },
+                ],
+              },
+            },
+          ],
+        };
+      }
+
+      //status filter..................................
+      if (
+        paymentStatus !== null &&
+        paymentStatus !== undefined &&
+        paymentStatus !== "" &&
+        ["PENDING", "SUCCESS", "FAILED", "REFUNDED"].includes(paymentStatus)
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          paymentStatus: paymentStatus,
+        };
+      }
+      //paymentMethod filter..................................
+      if (
+        paymentMethod !== null &&
+        paymentMethod !== undefined &&
+        paymentMethod !== "" &&
+        ["RAZORPAY", "PAYPAL", "COD"].includes(paymentMethod)
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          paymentMethod: paymentMethod,
+        };
+      }
+      //minAmount & maxAmount filter..................................
+      if (
+        minAmount !== null &&
+        minAmount !== undefined &&
+        minAmount !== "" &&
+        maxAmount !== null &&
+        maxAmount !== undefined &&
+        maxAmount !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          finalAmount: {
+            gte: Number.parseFloat(minAmount),
+            lte: Number.parseFloat(maxAmount),
+          },
+        };
+      } else if (
+        minAmount !== null &&
+        minAmount !== undefined &&
+        minAmount !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          finalAmount: { gte: Number.parseFloat(minAmount) },
+        };
+      } else if (
+        maxAmount !== null &&
+        maxAmount !== undefined &&
+        maxAmount !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          finalAmount: { lte: Number.parseFloat(maxAmount) },
+        };
+      }
+
+      //date filter..................................
+      if (
+        startDate !== null &&
+        startDate !== undefined &&
+        startDate !== "" &&
+        endDate !== null &&
+        endDate !== undefined &&
+        endDate !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: {
+            gte: getTodayUTCDate(startDate),
+            lte: getEndOfDayUTCDate(endDate),
+          },
+        };
+      } else if (
+        startDate !== null &&
+        startDate !== undefined &&
+        startDate !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: {
+            gte: new Date(startDate),
+          },
+        };
+      } else if (endDate !== null && endDate !== undefined && endDate !== "") {
+        whereFilter = {
+          ...whereFilter,
+          createdAt: {
+            lte: new Date(endDate),
+          },
+        };
+      }
+
+      if (status !== null && status !== undefined && status !== "") {
+        whereFilter = {
+          ...whereFilter,
+          status: status,
+        };
+      }
+
+      const totalCount = await prisma.order.count({
+        where: { ...whereFilter },
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const order = await prisma.order.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        include: {
+          customer: {
+            select: { id: true, firstName: true, lastName: true, phone: true },
+          },
+          address: true,
+          orderItems: {
+            select: {
+              id: true,
+              quantity: true,
+              total: true,
+              productVariant: {
+                select: {
+                  id: true,
+                  productVariantTitle: true,
+                  metalVariant: {
+                    select: {
+                      metalType: true,
+                      purityLabel: true,
+                    },
+                  },
+                  gemstoneVariant: {
+                    select: {
+                      gemstoneType: true,
+                      clarity: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          paymentHistory: true,
+        },
+      });
+      return {
+        order,
+        pagination: {
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
+    } catch (error) {
+      console.log("error=", error);
+      throw new Error(
+        "Something went wrong while fetching the order. Please try again later."
+      );
+    }
+  },
   async getOrderById(orderId) {
     try {
       if (!orderId) throw new Error("Order ID is required.");
@@ -146,7 +348,7 @@ const orderService = {
     try {
       const {
         paymentMethod,
-        transactionId,
+
         amountPaid,
         status,
         gatewayResponse = null,
@@ -154,6 +356,10 @@ const orderService = {
         currency = "INR",
         refunded = false,
       } = payment;
+      const transactionId = `TXN-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 14)}-${Math.random()
+        .toString(36)
+        .substring(2, 8)
+        .toUpperCase()}`;
 
       if (!orderId) throw new Error("Order ID is required");
       if (!paymentMethod) throw new Error("Payment method is required");
@@ -169,12 +375,7 @@ const orderService = {
         data: {
           orderId,
           paymentMethod,
-          transactionId:
-            transactionId ||
-            `TXN-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 14)}-${Math.random()
-              .toString(36)
-              .substring(2, 8)
-              .toUpperCase()}`,
+          transactionId: transactionId,
           amountPaid: Number.parseFloat(amountPaid),
           currency,
           status,
