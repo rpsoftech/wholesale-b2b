@@ -17,16 +17,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
-import { deleteMessage, getAllMessages } from "../../../api/Admin/ContactApi";
+import {
+  deleteMessage,
+  getAllMessages,
+  updateMessageStatus,
+} from "../../../api/Admin/ContactApi";
 
 const Support = () => {
   const [loading, setLoading] = useState(false);
   const [contact, setContact] = useState([]);
-
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
 
@@ -46,6 +56,25 @@ const Support = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      const response = await updateMessageStatus(id, { status: newStatus });
+      if (response.status === 200) {
+        toast.success("Status updated successfully !!");
+        setContact(
+          contact.map((item) =>
+            item.id === id ? { ...item, status: newStatus } : item
+          )
+        );
+      } else {
+        toast.error(response.data.message || "Failed to update status");
+      }
+    } catch (error) {
+      console.error("Status update error:", error);
+      toast.error(error.response?.data?.message || "Failed to update status");
+    }
+  };
 
   const handleDeleteClick = (id) => {
     setCouponToDelete(id);
@@ -148,14 +177,16 @@ const Support = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-20 text-center">
+                  <TableCell colSpan={8} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
               ) : contact?.length > 0 ? (
                 contact.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] text-left truncate">
+                      {item.name}
+                    </TableCell>
                     <TableCell className="min-w-[100px]">
                       {item.email}
                     </TableCell>
@@ -164,20 +195,23 @@ const Support = () => {
                       {item.subject}
                     </TableCell>
                     <ExpandableCell message={item.message} />
-                    <TableCell className="min-w-[80px] text-xs">
-                      {item.status === "PENDING" ? (
-                        <span className="text-yellow-500 font-semibold">
-                          {item.status}
-                        </span>
-                      ) : item.status === "RESPONDED" ? (
-                        <span className="text-blue-500 font-semibold">
-                          {item.status}
-                        </span>
-                      ) : (
-                        <span className="text-gray-500 font-semibold">
-                          {item.status}
-                        </span>
-                      )}
+                    <TableCell className="min-w-[80px]">
+                      <Select
+                        value={item.status}
+                        onValueChange={(value) =>
+                          handleStatusChange(item.id, value)
+                        }
+                       
+                      >
+                        <SelectTrigger className="w-[120px] text-xs cp">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent  >
+                          <SelectItem className='!text-xs' value="PENDING">PENDING</SelectItem>
+                          <SelectItem className='!text-xs' value="RESPONDED">RESPONDED</SelectItem>
+                          <SelectItem className='!text-xs' value="CLOSED">CLOSED</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {new Date(item.createdAt).toLocaleDateString("en-GB", {
@@ -202,7 +236,7 @@ const Support = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={8} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
