@@ -166,7 +166,8 @@ const productService = {
               0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
               0;
             const base = metalCost + gemstoneCost + sideDiamondCost;
-
+            console.log("sideDiamondCost=", sideDiamondCost);
+            console.log("total cost=", base);
             const makingCharge = calculateCharge(base, {
               type: chargeRange?.chargeType,
               chargeValue: chargeRange?.chargeValue,
