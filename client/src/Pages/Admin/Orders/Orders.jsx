@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -8,210 +8,99 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../../components/ui/pagination";
 
-const sampleData = Array.from({ length: 50 }, (_, i) => ({
-  id: "#2371",
-  created: "Afc Jewel",
-  items: "A1 Gold Ring",
-  paymentStatus: "Fully Paid",
-  paymentMethod: "Credit Card",
-  price: "35,000",
-  orderStatus: "In Transit",
-}));
+import { Switch } from "../../../components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/ui/dialog";
+import { PiUserDuotone } from "react-icons/pi";
+import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
+import DataLoading from "../../../components/Loaders/DataLoading";
+import { toast } from "sonner";
+import { fetchUser } from "../../../api/Admin/UserApi";
+import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import UserFilters from "../../../components/UserFilters/UserFilters";
+import { getAllOrders } from "../../../api/Admin/OrderApi";
+import { Link } from "react-router-dom";
 
 const Orders = () => {
-  const [data, setData] = useState(sampleData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
-  const handleEdit = (index) => {
-    alert(`Edit item ${index + 1}`);
+  const [pagination, setPagination] = useState({});
+  const [order, setOrder] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const currentPage = pagination.page;
+
+  const fetchData = async (page = 1) => {
+    setLoading(true);
+    try {
+      const response = await getAllOrders({
+        page,
+        search: debouncedSearch,
+      });
+      setOrder(response.data.data.order || []);
+
+      setPagination(response.data.pagination || {});
+    } catch (err) {
+      console.log(err.message);
+      toast.error("Failed to fetch user");
+      setUsers([]);
+      setPagination({});
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page]);
 
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+    handlePaginationChange(page);
+    fetchData(page);
   };
 
-  const paginatedData = data.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-    } else {
-      const half = Math.floor(maxVisiblePages / 2);
-      let start = currentPage - half;
-      let end = currentPage + half;
-
-      if (start < 1) {
-        start = 1;
-        end = maxVisiblePages;
-      } else if (end > totalPages) {
-        end = totalPages;
-        start = totalPages - maxVisiblePages + 1;
-      }
-
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) {
-          pages.push("...");
-        }
-      }
-
-      for (let i = start; i <= end; i++) {
-        if (i > 0 && i <= totalPages) {
-          pages.push(i);
-        }
-      }
-
-      if (end < totalPages) {
-        if (end < totalPages - 1) {
-          pages.push("...");
-        }
-        pages.push(totalPages);
-      }
-    }
-
-    return pages;
-  };
-
-  const [allOpen, setAllOpen] = useState(false);
-  const [rangeOpen, setRangeOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState("All");
-  const [selectedRange, setSelectedRange] = useState("Data Range");
-
-  // These would typically come from your data/state management
-  const filterOptions = ["All", "Option 1", "Option 2", "Option 3"];
-  const rangeOptions = [
-    "Last 7 days",
-    "Last 30 days",
-    "Last quarter",
-    "Custom range",
-  ];
-
-  const handleFilterSelect = (option) => {
-    setSelectedFilter(option);
-    setAllOpen(false);
-    // Here you would typically trigger your filter logic
-    console.log("Filtering by:", option);
-  };
-
-  const handleRangeSelect = (range) => {
-    setSelectedRange(range);
-    setRangeOpen(false);
-    // Here you would typically trigger your date range filter logic
-    console.log("Filtering by range:", range);
-  };
   return (
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Orders</h2>
         <div className="flex flex-row items-center justify-between gap-4">
-          <div
-            className="relative"
-            onMouseEnter={() => setAllOpen(true)}
-            onMouseLeave={() => setAllOpen(false)}
-          >
-            <button className="text-sm font-semibold cp flex items-center gap-2 px-10 py-1.5 bg-white  rounded-full shadow-md   ">
-              {selectedFilter}
-              <svg
-                className={`w-4 h-4 transition-transform duration-300 ease-in-out ${
-                  allOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-
-            {allOpen && (
-              <div className="absolute left-0 mt-1 w-40 bg-white rounded-md shadow-lg z-10 border border-gray-200">
-                <div className="py-1">
-                  {filterOptions.map((option) => (
-                    <button
-                      key={option}
-                      onClick={() => handleFilterSelect(option)}
-                      className={`block w-full cp text-left text-black px-4 py-2 text-sm ${
-                        selectedFilter === option
-                          ? "bg-lime-50 text-lime-600 font-semibold"
-                          : "text-black hover:bg-gray-100"
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
+          <p className="text-md font-semibold">Orders</p>
+          <div className="flex items-center gap-2">
+            <div className="relative flex items-center w-full max-w-[250px]">
+              <div className="absolute left-3 text-gray-400">
+                <FiSearch className="w-5 h-5" />
               </div>
-            )}
-          </div>
-
-          <div
-            className="relative"
-            onMouseEnter={() => setRangeOpen(true)}
-            onMouseLeave={() => setRangeOpen(false)}
-          >
-            <button className="text-sm font-semibold cp flex items-center gap-2 px-10 py-1.5 bg-white  rounded-full shadow-md">
-              {selectedRange}
-              <svg
-                className={`w-4 h-4 transition-transform ${
-                  rangeOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-
-            {rangeOpen && (
-              <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg z-10 border border-gray-200">
-                <div className="py-1">
-                  {rangeOptions.map((range) => (
-                    <button
-                      key={range}
-                      onClick={() => handleRangeSelect(range)}
-                      className={`block w-full cp text-left text-black px-4 py-2 text-sm ${
-                        selectedRange === range
-                          ? "bg-lime-50 text-lime-600"
-                          : "text-black hover:bg-gray-100"
-                      }`}
-                    >
-                      {range}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleFilterChangeHook}
+                placeholder="Search ..."
+                autoComplete="off"
+                className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+              />
+              {filters.search && (
+                <button
+                  onClick={clearFilters}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -222,14 +111,19 @@ const Orders = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Id",
-                  "Created At",
+                  "Order Id",
+                  "Customer",
+                  "Address",
                   "Items",
-                  "Payment Status",
-                  "Payment Method",
-                  "Price",
-                  "Order Status",
-                  "Action",
+                  "Pay Method",
+                  "Pay Status",
+                  "Paid",
+                  "Total Amt",
+                  "GST Amt",
+                  "Discount Amt",
+                  "Final Amt",
+                  "Status",
+                  "Date",
                 ].map((header) => (
                   <TableHead
                     key={header}
@@ -241,83 +135,167 @@ const Orders = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedData.map((item, index) => (
-                <TableRow key={index} className="text-center">
-                  <TableCell className="min-w-[100px]">{item.id}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    {item.created}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">
-                    {item.items}
-                  </TableCell>
-                  <TableCell className="min-w-[80px]">{item.paymentStatus}</TableCell>
-                  <TableCell className="min-w-[120px]">{item.paymentMethod}</TableCell>
-                  <TableCell className="min-w-[100px]">
-                    ₹{item.price}
-                  </TableCell>
-                  <TableCell className="min-w-[100px]">
-                    <Button
-                      variant="status"
-                      size="sm"
-                      className="text-xs md:text-sm px-6"
-                    >
-                      {item.orderStatus}
-                    </Button>
-                  </TableCell>
-
-                  <TableCell className="min-w-[80px]">
-                    <Button
-                      variant="edit"
-                      size="sm"
-                      className="text-xs md:text-sm px-6"
-                    >
-                      View
-                    </Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={13} className="h-20 text-center">
+                    <DataLoading />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : order?.length > 0 ? (
+                order.map((item, index) => (
+                  <TableRow key={index}>
+                    <TableCell className=" text-center min-w-[120px]">
+                      <Link
+                        to={`/admin/orders/order-details/${item.id}`}
+                        className="font-medium text-lime-500 cp hover:font-semibold"
+                      >
+                        {item.orderNumber.slice(0, 6) || "N/A"}
+                      </Link>
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <div className="flex flex-col">
+                        <span>
+                          {item.customer?.firstName || "N/A"}{" "}
+                          {item.customer?.lastName || "N/A"}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {item.customer?.phone || "N/A"}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="min-w-[140px]">
+                      <div className="flex flex-col text-center">
+                        {item.address?.houseNo || "N/A"}{" "}
+                        {item.address?.street || "N/A"}
+                        <span className="text-xs">
+                          {item.address?.city || "N/A"},{" "}
+                          {item.address?.state || "N/A"} -{" "}
+                          {item.address?.postalCode || "N/A"}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col">
+                        {item.orderItems?.length}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.paymentMethod === "RAZORPAY"
+                            ? "bg-purple-100 text-purple-800"
+                            : item.paymentMethod === "PAYPAL"
+                            ? "bg-blue-100 text-blue-800"
+                            : item.paymentMethod === "COD"
+                            ? "bg-gray-100 text-gray-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {item.paymentMethod || "N/A"}
+                      </span>
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.paymentStatus === "SUCCESS"
+                            ? "bg-green-100 text-green-800"
+                            : item.paymentStatus === "PENDING"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : item.paymentStatus === "FAILED"
+                            ? "bg-red-100 text-red-800"
+                            : item.paymentStatus === "REFUNDED"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {item.paymentStatus || "N/A"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.isPaid
+                            ? "bg-green-100 text-green-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {item.isPaid ? "Yes" : "No"}
+                      </span>
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      {item.totalAmount
+                        ? `₹${item.totalAmount.toFixed(2)}`
+                        : "N/A"}
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      {item.gstAmount ? `₹${item.gstAmount.toFixed(2)}` : "N/A"}
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      {item.discountAmount
+                        ? `₹${item.discountAmount.toFixed(2)}`
+                        : "N/A"}
+                    </TableCell>
+
+                    <TableCell className="text-center font-medium">
+                      {item.finalAmount
+                        ? `₹${item.finalAmount.toFixed(2)}`
+                        : "N/A"}
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.status === "DELIVERED"
+                            ? "bg-green-100 text-green-800"
+                            : item.status === "SHIPPED"
+                            ? "bg-blue-100 text-blue-800"
+                            : item.status === "PENDING"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : item.status === "CANCELLED"
+                            ? "bg-red-100 text-red-800"
+                            : item.status === "RETURNED"
+                            ? "bg-purple-100 text-purple-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {item.status || "N/A"}
+                      </span>
+                    </TableCell>
+
+                    <TableCell className="text-center min-w-[100px]">
+                      {item.createdAt
+                        ? new Date(item.createdAt).toLocaleDateString()
+                        : "N/A"}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={13} className="h-24 text-center">
+                    <div className="flex justify-center items-center">
+                      <span className="text-gray-500">No Orders Available</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
 
         <div className="p-2 md:p-4 border-t">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-
-              {getPageNumbers().map((page, index) =>
-                page === "..." ? (
-                  <PaginationItem key={`ellipsis-${index}`}>
-                    <PaginationEllipsis className="text-xs md:text-sm" />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      isActive={page === currentPage}
-                      onClick={() => handlePageChange(page)}
-                      className="text-xs md:text-sm"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs md:text-sm"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+          <PaginationComponent
+            currentPage={Number(pagination.page) || 1}
+            totalPages={pagination.totalPages || 1}
+            totalCount={pagination.totalCount || 0}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
     </div>

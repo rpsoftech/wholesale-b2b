@@ -69,6 +69,7 @@ import Staff from "./Pages/Admin/RBAC/Staff/Staff";
 import MaterialColor from "./Pages/Admin/MasterPanel/MaterialColor";
 import Support from "./Pages/Admin/Support/Support";
 import AdminProfile from "./Pages/Admin/AdminProfile/AdminProfile";
+import OrderDetail from "./Pages/Admin/Orders/OrderDetail";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -211,7 +212,7 @@ function App() {
                     path="product/edit-product/:id"
                     element={<EditProduct />}
                   />
-                    <Route
+                  <Route
                     path="product/product-details/:id"
                     element={<ProductDetailsPage />}
                   />
@@ -223,16 +224,14 @@ function App() {
                     path="product/low-and-out-of-stock-products"
                     element={<OutOfStock />}
                   />
-                  <Route
-                    path="rbac/roles"
-                    element={<Role />}
-                  />
-                  <Route path="rbac/staff" element={<Staff/>}/>
-                  <Route
-                    path="rbac/permissions"
-                    element={<Permission />}
-                  />
+                  <Route path="rbac/roles" element={<Role />} />
+                  <Route path="rbac/staff" element={<Staff />} />
+                  <Route path="rbac/permissions" element={<Permission />} />
                   <Route path="orders" element={<Orders />} />
+                  <Route
+                    path="orders/order-details/:id"
+                    element={<OrderDetail />}
+                  />
                   <Route path="my-profile" element={<AdminProfile />} />
                   <Route path="support" element={<Support />} />
                   <Route path="custom-orders" element={<CustomOrder />} />

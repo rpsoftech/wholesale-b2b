@@ -21,7 +21,7 @@ export default function ProductDetailsPage() {
         setProduct(response.data.data);
       } catch (error) {
         toast.error("Failed to fetch product details");
-        console.error("Error fetching product details:", error);
+        console.log("Error fetching product details:", error);
         navigate("/admin/product");
       } finally {
         setLoading(false);
