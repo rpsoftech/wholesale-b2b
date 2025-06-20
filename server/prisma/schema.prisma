@@ -410,17 +410,19 @@ model ProductVariantSize {
 
 //schema for product style
 model ProductStyle {
-  id               String        @id @default(uuid())
-  productStyleSlug String        @unique
-  name             String        @unique
+  id               String       @id @default(uuid())
+  productStyleSlug String       @unique
+  name             String       @unique
   description      String?
   imageUrl         String?
-  isActive         Boolean       @default(true)
-  displayOrder     Int?          @default(autoincrement())
+  isActive         Boolean      @default(true)
+  displayOrder     Int?         @default(autoincrement())
   products         Product[]
-  jewelryType      JewelryType[]
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  // jewelryType      JewelryType[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  jewelryType      JewelryType? @relation(fields: [jewelryTypeId], references: [id])
+  jewelryTypeId    String?
 
   @@index([name, productStyleSlug])
 }
