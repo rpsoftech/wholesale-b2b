@@ -30,13 +30,13 @@ const Banner = React.memo(() => {
   return (
     <div className="relative w-full group">
       <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 md:pl-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <button className="swiper-button-prev-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform -translate-x-4 group-hover:translate-x-0">
+        <button className="swiper-button-prev-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform ">
           <ChevronLeft className="w-6 h-6 text-gray-800" />
         </button>
       </div>
 
       <div className="absolute inset-y-0 right-0 z-20 flex items-center pr-2 md:pr-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <button className="swiper-button-next-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform translate-x-4 group-hover:translate-x-0">
+        <button className="swiper-button-next-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform ">
           <ChevronRight className="w-6 h-6 text-gray-800" />
         </button>
       </div>
@@ -63,7 +63,7 @@ const Banner = React.memo(() => {
         {banners.map((banner, index) => (
           <SwiperSlide key={index}>
             <div className="relative w-full h-[450px] md:h-[500px] lg:h-[600px]">
-              <div className="absolute top-24 left-5 md:top-20 md:left-10 z-10 flex items-center justify-center px-12 md:px-8">
+              <div className="absolute top-24 sm:left-5 md:top-20 md:left-10 z-10 flex items-center justify-center px-4 md:px-8">
                 <div className="bg-black/50 md:bg-transparent p-4 md:p-6 rounded-lg max-w-2xl transition-all duration-500 hover:scale-[1.03]">
                   <h2 className="text-xl md:text-3xl lg:text-5xl tracking-wide leading-[1.2] font-bold text-white mb-2 md:mb-3">
                     {banner.title}

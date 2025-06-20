@@ -84,7 +84,7 @@ const Carat = React.memo(() => {
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-3">
+      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
         Shop by Carat Weight
       </h2>
 

@@ -81,7 +81,7 @@ const MensCollection = React.memo(() => {
 
   return (
     <section className="py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-3">
+      <h2 className="text-xl sm:text-3xl font-normal mb-2  sm:mb-3">
         Men's Collection
       </h2>
 
@@ -115,7 +115,7 @@ const MensCollection = React.memo(() => {
                     loading="lazy"
                     className="w-full h-40 sm:h-48 md:h-56 object-fill"
                   />
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-sm sm:text-base">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs sm:text-base">
                     {item.title}
                   </div>
                 </div>

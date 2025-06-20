@@ -77,7 +77,7 @@ const DailyWear = React.memo(() => {
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-10">Daily Wear</h2>
+      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-10">Daily Wear</h2>
  <div 
         className="sm:hidden relative overflow-hidden"
         onTouchStart={handleTouchStart}
@@ -120,7 +120,7 @@ const DailyWear = React.memo(() => {
                 loading="lazy"
                 className="w-full h-68 object-fill "
               />
-              <div className="brown text-white py-2 font-medium text-sm sm:text-base">
+              <div className="brown text-white py-2 font-medium text-xs sm:text-base">
                 {item.title}
               </div>
             </div>

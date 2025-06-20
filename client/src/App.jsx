@@ -93,7 +93,7 @@ function App() {
 
   return (
     <>
-      <div className="poppins">
+      <div className="poppins conatiner mx-auto">
         {isLoading && location.pathname === "/" ? (
           <DiamondLoader />
         ) : (

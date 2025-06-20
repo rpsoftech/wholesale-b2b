@@ -83,10 +83,10 @@ const RingStyle = React.memo(() => {
   }, []);
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-3">
+      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
         Shop by Ring Style
       </h2>
-      <p className="text-black max-w-5xl text-sm sm:text-md font-normal mx-auto mb-8">
+      <p className="text-black max-w-5xl text-[11px] sm:text-md font-normal mx-auto mb-4 sm:mb-8">
         Explore our curated for every occasion, crafted to shine forever
       </p>
 
@@ -118,9 +118,9 @@ const RingStyle = React.memo(() => {
                     src={item.image}
                     alt={item.alt}
                     loading="lazy"
-                    className="w-full h-64 sm:h-48 md:h-64 object-fill"
+                    className="w-full h-54 sm:h-48 md:h-64 object-fill"
                   />
-                  <div className="absolute bottom-1 left-6 text-black py-2 font-medium text-xl">
+                  <div className="absolute bottom-1 left-6 text-black py-2 font-medium text-base sm:text-xl">
                     {item.title}
                   </div>
                 </div>

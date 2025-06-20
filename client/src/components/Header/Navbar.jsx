@@ -312,7 +312,7 @@ const Navbar = () => {
     <>
       <header>
         <TopBar />
-        <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between border-b relative ">
+        <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between gap-5 border-b relative ">
           <Link to="/" className=" items-center hidden sm:flex">
             <img
               src="/jupi-logo.webp"
@@ -403,7 +403,7 @@ const Navbar = () => {
             })}
           </ul>
 
-          <div className="flex justify-center items-center gap-5 text-xl text-black w-full sm:w-0 relative">
+          <div className="flex justify-center items-center gap-5 md:ml-20  text-xl text-black w-full sm:w-0 relative">
             <div className="flex items-center sm:hidden absolute left-4 gap-5">
               <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
               <SearchBar />

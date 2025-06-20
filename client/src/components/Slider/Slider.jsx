@@ -52,8 +52,8 @@ const Slider = () => {
 
   const currentImage = images[currentIndex];
   return (
-    <aside className="flex hidden lg:block flex-col  w-full max-md:ml-0 max-md:w-full">
-      <div className="flex relative flex-col overflow-hidden grow pt-40 rounded-md  md:w-full">
+    <aside className=" hidden xl:flex flex-col  w-full max-md:ml-0 max-md:w-full">
+      <div className="flex relative flex-col h-[400px] lg:h-full overflow-hidden grow pt-40 rounded-md  md:w-full">
         <img
           loading="lazy"
           src={currentImage.src}

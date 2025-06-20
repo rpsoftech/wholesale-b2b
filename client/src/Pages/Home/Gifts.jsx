@@ -37,7 +37,7 @@ const gifts = [
 const GiftsByOccasion = React.memo(() => {
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white ">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-8 text-black text-center">
+      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-8 text-black text-center">
         Gifts By Occasion
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ">

@@ -43,10 +43,10 @@ const collections = [
 const TrendingCollections = React.memo(() => {
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center">
-      <h2 className="text-2xl sm:text-3xl font-normal mb-3 sm:mb-4">
+      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-4">
         Trending Collections
       </h2>
-      <p className="text-black max-w-5xl text-xs sm:text-sm md:text-base font-normal mx-auto mb-6 sm:mb-8 px-4 sm:px-0">
+      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-base font-normal mx-auto mb-6 sm:mb-8 px-4 sm:px-0">
         Discover our latest curated pieces from timeless classics to bold
         statements, crafted to elevate every look.
       </p>
@@ -65,7 +65,7 @@ const TrendingCollections = React.memo(() => {
                 loading="lazy"
                 className="w-full h-40 object-fill transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="brown text-white py-2 font-medium text-sm sm:text-base transition-colors duration-300 group-hover:bg-brown-dark">
+              <div className="brown text-white py-2 font-medium text-xs sm:text-base transition-colors duration-300 group-hover:bg-brown-dark">
                 {item.title}
               </div>
             </div>

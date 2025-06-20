@@ -70,7 +70,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
+    <div className=" relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
       <Link
         to="/"
@@ -84,14 +84,14 @@ export default function AdminLogin() {
         />
       </Link>
 
-      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col lg:flex-row items-center justify-center min-h-screen">
-        <div className="w-full lg:w-1/2 flex flex-col items-center justify-center lg:pr-8 xl:pr-16 mb-8 lg:mb-0">
-          <div className="hidden sm:block w-full max-w-md lg:max-w-none">
+      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col xl:flex-row items-center justify-center min-h-screen">
+        <div className="w-full  xl:w-1/2 flex flex-col items-center justify-center lg:pr-8 xl:pr-16 mb-8 lg:mb-0">
+          <div className="hidden sm:block w-full max-w-md xl:max-w-none">
             <Slider />
           </div>
         </div>
 
-        <div className="w-full sm:max-w-md lg:w-1/2 lg:max-w-md">
+        <div className="w-full sm:max-w-md xl:w-1/2 xl:max-w-md">
           <div className="bg-white text-xs sm:text-sm rounded-xl shadow-lg p-4 sm:p-8 md:p-10 border border-gray-100">
             <div className="text-center mb-6 sm:mb-8">
               <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
