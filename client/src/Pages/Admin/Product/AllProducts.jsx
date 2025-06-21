@@ -135,7 +135,7 @@ const AllProducts = () => {
     try {
       const response = await getProductVariant({
         page,
-        debouncedSearch,
+       search: debouncedSearch,
         limit: filters.pageSize || 10,
         ...filters,
       });

@@ -130,7 +130,7 @@ function App() {
               <Route path="/faqs" element={<FAQPage />} />
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
-              <Route path="/product-detail" element={<ProductDetailPage />} />
+              <Route path="/shop-all/details/:sku" element={<ProductDetailPage />} />
               <Route
                 path="/lab-grown-diamond-grading-report"
                 element={<LabGrownDiamondReport />}
