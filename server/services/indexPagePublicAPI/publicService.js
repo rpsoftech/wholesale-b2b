@@ -101,18 +101,24 @@ const publicService = {
           },
         },
       });
-      // gold color..................................
-      const goldColor = await prisma.metalColor.findMany({
+      // metal variant..................................
+      const metalVariant = await prisma.metalVariant.findMany({
         select: {
-          name: true,
-          metalColorSlug: true,
+          metalType: {
+            select: {
+              name: true,
+            },
+          },
+          purityLabel: true,
+          metalVariantSlug: true,
           _count: {
             select: {
-              productVariant: true,
+              productVariants: true,
             },
           },
         },
       });
+
       // diamond color..................................
       const diamondColor = await prisma.gemstoneVariant.findMany({
         select: {
@@ -125,12 +131,71 @@ const publicService = {
           },
         },
       });
+
+      //diamond..............................
+      // diamond color..................................
+      const diamondGemstone = await prisma.gemstoneVariant.findMany({
+        select: {
+          gemstoneType: {
+            select: {
+              name: true,
+            },
+          },
+          clarity: true,
+          gemstoneVariantSlug: true,
+          _count: {
+            select: {
+              productVariant: true,
+            },
+          },
+        },
+      });
+      //collection.......................
+      const collection = await prisma.collection.findMany({
+        select: {
+          name: true,
+          collectionSlug: true,
+          _count: {
+            select: {
+              products: {
+                where: {
+                  productVariant: {
+                    some: {},
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      //occasion.......................................
+      const occasion = await prisma.occasion.findMany({
+        select: {
+          name: true,
+          occasionSlug: true,
+          _count: {
+            select: {
+              product: {
+                where: {
+                  productVariant: {
+                    some: {},
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
       return {
         jewelleryType,
         style,
         shape,
-        goldColor,
+        metalVariant,
         diamondColor,
+        diamondGemstone,
+        collection,
+        occasion,
       };
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);
