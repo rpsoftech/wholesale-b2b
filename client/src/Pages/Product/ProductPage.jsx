@@ -236,11 +236,23 @@ const ProductPage = React.memo(() => {
         >
           {product.productVariantImage.map((image, index) => (
             <SwiperSlide key={index}>
-              <img
-                src={image.imageUrl}
-                alt={`${product.productVariantTitle} - ${index + 1}`}
-                className="w-full h-full"
-              />
+              {image.imageUrl.endsWith(".mp4") ? (
+                <video
+                  src={image.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-fit"
+                  alt={`${product.productVariantTitle} - ${index + 1}`}
+                />
+              ) : (
+                <img
+                  src={image.imageUrl}
+                  alt={`${product.productVariantTitle} - ${index + 1}`}
+                  className="w-full h-full object-fit"
+                />
+              )}
             </SwiperSlide>
           ))}
         </Swiper>
@@ -575,7 +587,9 @@ const ProductPage = React.memo(() => {
                       {renderProductImages(product)}
 
                       <div className="p-2">
-                        <Link to={`/shop-all/details/${product.sku}`}>
+                        <Link
+                          to={`/shop-all/details/${product.products?.productSlug}`}
+                        >
                           <h3 className="text-sm text-black font-medium h-12 hidden md:block">
                             {product.productVariantTitle}
                           </h3>

@@ -77,3 +77,8 @@ export const getPublicProductVariant = (filters) => {
 export const fetchNewArrivalProductVariant = (params) => {
   return axios.get(`/product-variant/public/new/arrival`, { params });
 };
+
+
+export const fetchProductBySlug = (productSlug) => {
+  return axios.get(`/product/public/fetch/${productSlug}`);
+}
