@@ -739,6 +739,7 @@ const productService = {
                   ? { connect: { id: variant.globalDiscountId } }
                   : undefined,
                 productSize: {
+                  set: [],
                   connect: variant?.productSizeId
                     ? variant.productSizeId?.map((sizeId) => ({
                         id: sizeId,

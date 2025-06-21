@@ -21,6 +21,21 @@ const publicController = {
       });
     }
   },
+  //product page data filter jewellery type, style, shape, gold color, shape diamond color...................
+  async fetchFilterData(request, response) {
+    try {
+      const result = await publicService.fetchFilterData();
+      return successResponse(response, 200, "fetched successfully", result);
+    } catch (error) {
+      console.error(`Error in FetchingCollection ${error}`);
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
 };
 
 export default publicController;
