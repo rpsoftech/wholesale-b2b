@@ -341,7 +341,7 @@ const ProductVariantSize = () => {
             <TableRow>
               {[
                 "S.No.",
-                "Label",
+                "Ring Size",
                 "Unit",
                 "Circumference",
                 "Slug",
