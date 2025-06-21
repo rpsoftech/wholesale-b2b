@@ -44,6 +44,15 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { Pagination, Navigation, Autoplay } from "swiper/modules";
+import { set } from "date-fns";
+import { getGlobalDiscounts } from "../../../api/Admin/GlobalDiscount";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 const AllProducts = () => {
   const {
@@ -57,6 +66,7 @@ const AllProducts = () => {
   const [activeTab, setActiveTab] = useState(filters.gridView ? 1 : 0);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
+  const [globalDiscount, setGlobalDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -129,7 +139,9 @@ const AllProducts = () => {
         limit: filters.pageSize || 10,
         ...filters,
       });
-      console.log("Product Data Response:", response.data);
+      // console.log("Product Data Response:", response.data);
+      const discount = await getGlobalDiscounts();
+      setGlobalDiscounts(discount.data.data.discounts);
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
@@ -292,6 +304,20 @@ const AllProducts = () => {
           </div>
           <div className="flex flex-row items-center gap-2 w-full md:w-auto">
             <div className="flex items-center gap-2">
+              <div>
+                <Select value={""}>
+                  <SelectTrigger className="w-[140px] text-xs cp">
+                    <SelectValue placeholder="Select Global Discount" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {globalDiscount.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <Link
                 to="/admin/product/add-product"
                 title="Add Product"
@@ -526,39 +552,49 @@ const AllProducts = () => {
                   )}
                 </div>
 
-                <div className="p-3 space-y-2">
+                <div className="px-4 py-2 flex flex-col flex-grow ">
                   <Link
                     to={`/admin/product/product-details/${item?.id}`}
-                    className="block"
+                    className="block flex-grow"
                   >
-                    <div className="mb-2 h-16">
-                      <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 md:line-clamp-3">
+                    <div className="mb-3 h-16 ">
+                      <h3 className="text-base font-semibold text-gray-900 line-clamp-2 hover:text-primary-600 transition-colors">
                         {item.products?.name}
                       </h3>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {item.gemstoneVariant?.clarity}
-                      </p>
+                      {item.gemstoneVariant?.clarity && (
+                        <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+                          {item.gemstoneVariant?.clarity}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="flex items-center space-x-1">
-                        <span className="text-gray-500">Purity:</span>
-                        <span className="font-medium text-gray-700">
+                    <div className="grid grid-cols-2 gap-3 text-sm mb-2">
+                      <div className="">
+                        <span className="text-gray-500 block text-xs">
+                          Purity
+                        </span>
+                        <span className="font-medium text-xs text-gray-700">
                           {item.metalVariant?.metalType?.name}{" "}
                           {item.metalVariant?.purityLabel}
+                          {item.metalColor?.name &&
+                            `- ${item.metalColor?.name}`}
                         </span>
                       </div>
 
-                      <div className="flex items-center space-x-1">
-                        <span className="text-gray-500">Clarity:</span>
-                        <span className="font-medium text-gray-700">
-                          {item.gemstoneVariant?.gemstoneType?.name}
+                      <div className="">
+                        <span className="text-gray-500 block text-xs">
+                          Clarity
+                        </span>
+                        <span className="font-medium text-xs text-gray-700">
+                          {item.gemstoneVariant?.gemstoneType?.name || "N/A"}
                         </span>
                       </div>
 
-                      <div className="flex items-center space-x-1">
-                        <span className="text-gray-500">Size:</span>
-                        <span className="font-medium text-gray-700">
+                      <div className="">
+                        <span className="text-gray-500 block text-xs">
+                          Size
+                        </span>
+                        <span className="font-medium text-xs text-gray-700">
                           {item.productSize && item.productSize.length > 0
                             ? item.productSize
                                 .map((size) => `${size.label} ${size.unit}`)
@@ -567,20 +603,23 @@ const AllProducts = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center space-x-1">
-                        <span className="text-gray-500">Stock:</span>
+                      <div className="">
+                        <span className="text-gray-500 block text-xs">
+                          Stock
+                        </span>
                         <span
-                          className={`font-medium ${
+                          className={`font-medium text-xs ${
                             item.stock > 0 ? "text-green-600" : "text-red-600"
                           }`}
                         >
-                          {item.stock}
+                          {item.stock}{" "}
+                          {item.stock > 0 ? "Available" : "Out of stock"}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between">
-                      <div>
+                    <div className="mt-auto pt-2 border-t border-gray-100 flex items-baseline justify-between">
+                      <div className="flex items-baseline">
                         <span className="text-lg font-bold text-gray-900">
                           ₹{item.sellingPrice?.toLocaleString()}
                         </span>
@@ -591,10 +630,10 @@ const AllProducts = () => {
                         )}
                       </div>
                       <div
-                        className={`px-2 py-1 text-xs rounded-full ${
+                        className={`px-2.5 py-1 text-xs rounded-full font-medium ${
                           item.isActive
-                            ? "bg-green-100 text-green-800"
-                            : "bg-red-100 text-red-800"
+                            ? "bg-green-50 text-green-700"
+                            : "bg-red-50 text-red-700"
                         }`}
                       >
                         {item.isActive ? "Active" : "Inactive"}
@@ -690,14 +729,14 @@ const AllProducts = () => {
                         : ""}
                     </TableCell> */}
                     <TableCell className="min-w-[100px]">
-                    {new Date(item.createdAt)
-                      .toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })
-                      .replace(/ /g, "-")}
-                  </TableCell>
+                      {new Date(item.createdAt)
+                        .toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        .replace(/ /g, "-")}
+                    </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}
@@ -799,7 +838,7 @@ const AllProducts = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={pagination.page }
+            currentPage={pagination.page}
             totalPages={pagination.totalPages}
             onPageChange={handlePageChange}
           />
