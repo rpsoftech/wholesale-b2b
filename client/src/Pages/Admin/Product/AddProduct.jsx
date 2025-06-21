@@ -85,7 +85,7 @@ const AddProduct = () => {
 
       // Shipping
       length: "",
-      weight: "",
+      width: "",
       height: "",
       // Karigar
       karigarName: "",
@@ -220,7 +220,7 @@ const AddProduct = () => {
     metalColor: [],
   });
 
-  console.log("filterOptions=", filterOptions);
+  // console.log("filterOptions=", filterOptions);
 
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -529,9 +529,7 @@ const AddProduct = () => {
     productStyle: Yup.string().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
     description: Yup.string().required("Description is required"),
-    length: Yup.string().required("Length is required"),
-    weight: Yup.string().required("Weight is required"),
-    height: Yup.string().required("Height is required"),
+
     metaTitle: Yup.string().required("Meta Title is required"),
     metaDescription: Yup.string().required("Meta Description is required"),
     productVariantData: Yup.array()
@@ -565,6 +563,9 @@ const AddProduct = () => {
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
           returnPolicy: Yup.string().required("Return policy is required"),
+          length: Yup.number().required("Length is required"),
+          width: Yup.number().required("Width is required"),
+          height: Yup.number().required("Height is required"),
           images: Yup.array()
             .min(1, "At least one image is required for each variant")
             .required("At least one image is required"),
@@ -628,9 +629,7 @@ const AddProduct = () => {
       formDataToSend.append("metaTitle", formData.metaTitle);
       formDataToSend.append("metaDescription", formData.metaDescription);
       formDataToSend.append("occasionId", formData.occasion);
-      formDataToSend.append("length", formData.length);
-      formDataToSend.append("weight", formData.weight);
-      formDataToSend.append("height", formData.height);
+
       formDataToSend.append("karigarName", formData.karigarName);
       formDataToSend.append("karigarEmail", formData.karigarEmail);
       formDataToSend.append("karigarPhone", formData.karigarPhone);
@@ -688,7 +687,7 @@ const AddProduct = () => {
         );
         formDataToSend.append(
           `productVariantData[${index}][productSizeId]`,
-          JSON.stringify(variant.productSize)
+          JSON.stringify(variant.productSize || [])
         );
         formDataToSend.append(
           `productVariantData[${index}][occasionId]`,
@@ -739,6 +738,18 @@ const AddProduct = () => {
         formDataToSend.append(
           `productVariantData[${index}][karigarId]`,
           variant.karigar || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][length]`,
+          variant.length || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][width]`,
+          variant.width || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][height]`,
+          variant.height || ""
         );
 
         // Append all images for this variant with the correct field name
@@ -1456,13 +1467,19 @@ const AddProduct = () => {
                 <div className="space-y-2">
                   <Label className="text-gray-700">GST</Label>
                   <Input
-                    type="text"
+                    type="number"
                     value={variant.gst}
                     onChange={(e) =>
                       handleVariantChange(index, "gst", e.target.value)
                     }
                     placeholder="GST"
-                    className="w-full"
+                    className="w-full no-spinners"
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                 </div>
 
@@ -1533,6 +1550,80 @@ const AddProduct = () => {
                     </p>
                   )}
                 </div>
+
+                <Card className="space-y-2 md:col-span-2 p-6 bg-white mb-6 shadow-sm rounded-lg">
+                  <h2 className="text-lg font-semibold text-gray-800 mb-0">
+                    Shipping
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-gray-700">Length</Label>
+                      <Input
+                        name="length"
+                        type="number"
+                        value={variant.length || ""}
+                        onChange={(e) =>
+                          handleVariantChange(index, "length", e.target.value)
+                        }
+                        placeholder="Mention Length"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
+                      {errors.length && (
+                        <p className="text-red-500 text-sm">{errors.length}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-700">Width</Label>
+                      <Input
+                        name="width"
+                        type="number"
+                        value={variant.width || ""}
+                        onChange={(e) =>
+                          handleVariantChange(index, "width", e.target.value)
+                        }
+                        placeholder="Mention Width"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
+                      {errors.width && (
+                        <p className="text-red-500 text-sm">{errors.width}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2 ">
+                      <Label className="text-gray-700">Height</Label>
+                      <Input
+                        name="height"
+                        type="number"
+                        value={variant.height || ""}
+                        onChange={(e) =>
+                          handleVariantChange(index, "height", e.target.value)
+                        }
+                        placeholder="Mention Height"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
+                      {errors.height && (
+                        <p className="text-red-500 text-sm">{errors.height}</p>
+                      )}
+                    </div>
+                  </div>
+                </Card>
 
                 <div className="md:col-span-2 space-y-4">
                   <Label className="text-gray-700">Screw Options</Label>
@@ -1663,7 +1754,6 @@ const AddProduct = () => {
                 </div>
 
                 {/* Image Upload */}
-                {/* Image Upload */}
                 <div className="md:col-span-2 space-y-2">
                   <Label className="text-gray-700 block mb-2">
                     Upload Media (Images & Videos)
@@ -1766,52 +1856,6 @@ const AddProduct = () => {
           </Button>
 
           {/* Shipping Section */}
-          <Card className="p-6 bg-white mb-6 shadow-sm rounded-lg">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Shipping
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <Label className="text-gray-700">Length</Label>
-                <Input
-                  name="length"
-                  value={formData.length}
-                  onChange={handleInputChange}
-                  placeholder="Mention Length"
-                  className="w-full"
-                />
-                {errors.length && (
-                  <p className="text-red-500 text-sm">{errors.length}</p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-gray-700">Weight</Label>
-                <Input
-                  name="weight"
-                  value={formData.weight}
-                  onChange={handleInputChange}
-                  placeholder="Mention Weight"
-                  className="w-full"
-                />
-                {errors.weight && (
-                  <p className="text-red-500 text-sm">{errors.weight}</p>
-                )}
-              </div>
-              <div className="space-y-2 ">
-                <Label className="text-gray-700">Height</Label>
-                <Input
-                  name="height"
-                  value={formData.height}
-                  onChange={handleInputChange}
-                  placeholder="Mention Height"
-                  className="w-full"
-                />
-                {errors.height && (
-                  <p className="text-red-500 text-sm">{errors.height}</p>
-                )}
-              </div>
-            </div>
-          </Card>
 
           {/* Karigar Section */}
           {showKarigarSection && (
@@ -2023,7 +2067,7 @@ const AddProduct = () => {
                   jewelleryType: "",
 
                   length: "",
-                  weight: "",
+                  width: "",
                   height: "",
 
                   karigarName: "",

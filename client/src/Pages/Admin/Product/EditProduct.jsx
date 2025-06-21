@@ -72,9 +72,7 @@ const EditProduct = () => {
     description: "",
     occasion: "",
     jewelleryType: "",
-    length: "",
-    weight: "",
-    height: "",
+
     karigarName: "",
     karigarEmail: "",
     karigarPhone: "",
@@ -105,6 +103,9 @@ const EditProduct = () => {
         sideDiamondWeight: null,
         isFeatured: false,
         isNewArrival: false,
+        length: "",
+        width: "",
+        height: "",
         newArrivalUntil: "",
         returnPolicy: "",
         screwOption: [
@@ -265,9 +266,7 @@ const EditProduct = () => {
         collection: productData.collectionId,
         description: productData.description,
         occasion: productData.occasionId || "",
-        length: productData.length || "",
-        weight: productData.weight || "",
-        height: productData.height || "",
+
         karigarName: productData.karigarName || "",
         karigarEmail: productData.karigarEmail || "",
         karigarPhone: productData.karigarPhone || "",
@@ -292,6 +291,9 @@ const EditProduct = () => {
           gemstoneWeightCarat: variant.gemstoneWeightInCarat || "",
           stock: variant.stock || 0,
           gst: variant.gst || "",
+          length: variant.length || "",
+          width: variant.width || "",
+          height: variant.height || "",
           numberOfDiamonds: variant.numberOfDiamonds || null,
           numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
           sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
@@ -595,9 +597,7 @@ const EditProduct = () => {
     productStyle: Yup.string().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
     description: Yup.string().required("Description is required"),
-    length: Yup.string().required("Length is required"),
-    weight: Yup.string().required("Weight is required"),
-    height: Yup.string().required("Height is required"),
+
     metaTitle: Yup.string().required("Meta Title is required"),
     metaDescription: Yup.string().required("Meta Description is required"),
     productVariantData: Yup.array()
@@ -629,6 +629,9 @@ const EditProduct = () => {
             }
           ),
           stock: Yup.string().required("Stock is required"),
+          length: Yup.number().required("Length is required"),
+          width: Yup.number().required("Width is required"),
+          height: Yup.number().required("Height is required"),
           returnPolicy: Yup.string().required("Return policy is required"),
           images: Yup.array()
             .min(1, "At least one image is required for each variant")
@@ -720,9 +723,7 @@ const EditProduct = () => {
         occasionId: formData.occasion || null,
         metaTitle: formData.metaTitle,
         metaDescription: formData.metaDescription,
-        length: formData.length,
-        weight: formData.weight,
-        height: formData.height,
+
         karigarName: showKarigarSection ? formData.karigarName : undefined,
         karigarEmail: showKarigarSection ? formData.karigarEmail : undefined,
         karigarPhone: showKarigarSection ? formData.karigarPhone : undefined,
@@ -755,6 +756,9 @@ const EditProduct = () => {
           sideDiamondWeight: variant.sideDiamondWeight || null,
           isFeatured: Boolean(variant.isFeatured),
           isNewArrival: Boolean(variant.isNewArrival),
+          length: variant.length,
+          width: variant.width,
+          height: variant.height,
           newArrivalUntil: variant.newArrivalUntil || null,
           returnPolicyText: variant.returnPolicy,
           continueSelling: Boolean(variant.continueSelling),
@@ -1594,6 +1598,59 @@ const EditProduct = () => {
                     </p>
                   )}
                 </div>
+
+                <Card className=" space-y-2 md:col-span-2 p-6 bg-white mb-6 shadow-sm rounded-lg">
+                  <h2 className="text-lg font-semibold text-gray-800 ">
+                    Shipping
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-gray-700">Length</Label>
+                      <Input
+                        name="length"
+                        value={variant.length}
+                        onChange={(e) =>
+                          handleVariantChange(index, "length", e.target.value)
+                        }
+                        placeholder="Mention Length"
+                        className="w-full"
+                      />
+                      {errors.length && (
+                        <p className="text-red-500 text-sm">{errors.length}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-700">Width</Label>
+                      <Input
+                        name="width"
+                        value={variant.width}
+                        onChange={(e) =>
+                          handleVariantChange(index, "width", e.target.value)
+                        }
+                        placeholder="Mention Width"
+                        className="w-full"
+                      />
+                      {errors.width && (
+                        <p className="text-red-500 text-sm">{errors.width}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2 ">
+                      <Label className="text-gray-700">Height</Label>
+                      <Input
+                        name="height"
+                        value={variant.height}
+                        onChange={(e) =>
+                          handleVariantChange(index, "height", e.target.value)
+                        }
+                        placeholder="Mention Height"
+                        className="w-full"
+                      />
+                      {errors.height && (
+                        <p className="text-red-500 text-sm">{errors.height}</p>
+                      )}
+                    </div>
+                  </div>
+                </Card>
                 <div className="md:col-span-2 space-y-4">
                   <Label className="text-gray-700">Screw Options</Label>
 
@@ -1862,54 +1919,6 @@ const EditProduct = () => {
           >
             <FiPlus className="w-4 h-4" /> Add Variant
           </Button>
-
-          {/* Shipping Section */}
-          <Card className="p-6 bg-white mb-6 shadow-sm rounded-lg">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Shipping
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <Label className="text-gray-700">Length</Label>
-                <Input
-                  name="length"
-                  value={formData.length}
-                  onChange={handleInputChange}
-                  placeholder="Mention Length"
-                  className="w-full"
-                />
-                {errors.length && (
-                  <p className="text-red-500 text-sm">{errors.length}</p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-gray-700">Weight</Label>
-                <Input
-                  name="weight"
-                  value={formData.weight}
-                  onChange={handleInputChange}
-                  placeholder="Mention Weight"
-                  className="w-full"
-                />
-                {errors.weight && (
-                  <p className="text-red-500 text-sm">{errors.weight}</p>
-                )}
-              </div>
-              <div className="space-y-2 ">
-                <Label className="text-gray-700">Height</Label>
-                <Input
-                  name="height"
-                  value={formData.height}
-                  onChange={handleInputChange}
-                  placeholder="Mention Height"
-                  className="w-full"
-                />
-                {errors.height && (
-                  <p className="text-red-500 text-sm">{errors.height}</p>
-                )}
-              </div>
-            </div>
-          </Card>
 
           {/* Karigar Section */}
           {showKarigarSection && (

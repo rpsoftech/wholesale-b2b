@@ -677,7 +677,7 @@ const AllProducts = () => {
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
-                      ₹ {item.sellingPrice}
+                      ₹ {item.finalPrice}
                     </TableCell>
                     {/* <TableCell className="min-w-[80px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"

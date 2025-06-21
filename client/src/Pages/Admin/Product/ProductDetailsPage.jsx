@@ -219,6 +219,9 @@ export default function ProductDetailsPage() {
     { label: "Featured", value: product.isFeatured ? "Yes" : "No" },
     { label: "New Arrival", value: product.isNewArrival ? "Yes" : "No" },
     { label: "Return Policy", value: product.returnPolicyText },
+    { label: "Length", value: product.length },
+    { label: "Width", value: product.width },
+    { label: "Height", value: product.height },
     { label: "Created At", value: formatDate(product.createdAt) },
     { label: "Updated At", value: formatDate(product.updatedAt) },
   ];
