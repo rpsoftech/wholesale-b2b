@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import { axiosPrivate } from "../api/axios";
 import { checkAdminSession } from "../api/Admin/AuthApi";
 
@@ -13,6 +13,7 @@ export const AuthContextProvider = ({ children }) => {
   const [navbar, setNavbar] = useState(false);
   const [notification, setNotification] = useState(false);
   const [sendNotification, setSendNotification] = useState(false);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
 
   const checkSessionAuth = async () => {
     setLoading(true);
@@ -51,6 +52,13 @@ export const AuthContextProvider = ({ children }) => {
     setLoading(false);
   };
 
+  const addToRecentlyViewed = useCallback((product) => {
+    setRecentlyViewed((prev) => {
+      const updated = prev.filter((p) => p.id !== product.id);
+      return [product, ...updated].slice(0, 4);
+    });
+  }, [setRecentlyViewed]);
+
   useEffect(() => {
     checkSessionAuth();
   }, []);
@@ -66,6 +74,8 @@ export const AuthContextProvider = ({ children }) => {
         notification,
         isAuthenticated,
         sendNotification,
+        recentlyViewed,
+        addToRecentlyViewed,
         setUser,
         setIsAdmin,
         setNavbar,

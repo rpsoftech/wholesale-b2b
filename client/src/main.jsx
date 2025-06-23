@@ -7,25 +7,28 @@ import { ToastContainer } from "react-toastify";
 import { Slide } from "react-toastify";
 import { Toaster } from "sonner";
 import { AuthContextProvider } from "./Context/Auth.jsx";
+import { CurrencyProvider } from "./Context/CurrencyContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={true}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Slide}
-      />
-      <Toaster richColors position="top-right" />
-      <App />
+      <CurrencyProvider>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={true}
+          newestOnTop={false}
+          closeOnClick={false}
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          transition={Slide}
+        />
+        <Toaster richColors position="top-right" />
+        <App />
+      </CurrencyProvider>
     </AuthContextProvider>
   </BrowserRouter>
 );

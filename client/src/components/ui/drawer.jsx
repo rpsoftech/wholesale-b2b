@@ -81,6 +81,18 @@ function DrawerHeader({
   );
 }
 
+function DrawerHeaderFilter({
+  className,
+  ...props
+}) {
+  return (
+    <div
+      data-slot="drawer-header"
+      className={cn("flex flex-col gap-1.5 py-2 ", className)}
+      {...props} />
+  );
+}
+
 function DrawerFooter({
   className,
   ...props
@@ -100,7 +112,7 @@ function DrawerTitle({
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("text-foreground font-semibold", className)}
+      className={cn("text-foreground poppins font-semibold", className)}
       {...props} />
   );
 }
@@ -128,4 +140,5 @@ export {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  DrawerHeaderFilter,
 }

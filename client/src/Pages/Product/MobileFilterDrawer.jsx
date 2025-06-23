@@ -1,91 +1,204 @@
 import React, { useState } from "react";
-import { FaFilter } from "react-icons/fa";
+import { FaFilter, FaChevronDown } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
 
-const MobileFilterDrawer = ({ filters }) => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+  DrawerClose,
+  DrawerHeaderFilter,
+} from "../../components/ui/drawer";
+
+const MobileFilterDrawer = ({
+  filters,
+  handleFilterChangeHook,
+  sort,
+  handleSortChange,
+  filterValues,
+  clearFilters,
+}) => {
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [selectedOptions, setSelectedOptions] = useState({});
 
-  const handleOptionSelect = (tabIndex, optionIndex) => {
-    setSelectedOptions((prev) => {
-      const currentTabOptions = prev[tabIndex] || [];
-      const newTabOptions = currentTabOptions.includes(optionIndex)
-        ? currentTabOptions.filter((i) => i !== optionIndex)
-        : [...currentTabOptions, optionIndex];
+  // For sort/show drawers
+  const [isSortDrawerOpen, setIsSortDrawerOpen] = useState(false);
+  const [isShowDrawerOpen, setIsShowDrawerOpen] = useState(false);
 
-      return {
-        ...prev,
-        [tabIndex]: newTabOptions,
-      };
+  const validSortFields = {
+    "A-Z": { sortBy: "productVariantTitle", sortOrder: "asc" },
+    "Z-A": { sortBy: "productVariantTitle", sortOrder: "desc" },
+    "Low-High": { sortBy: "finalPrice", sortOrder: "asc" },
+    "High-Low": { sortBy: "finalPrice", sortOrder: "desc" },
+    Newest: { sortBy: "createdAt", sortOrder: "desc" },
+    Oldest: { sortBy: "createdAt", sortOrder: "asc" },
+  };
+
+  const handleOptionSelect = (filterName, optionSlug) => {
+    handleFilterChangeHook({
+      target: {
+        name: filterName,
+        value: optionSlug,
+        type: "checkbox",
+        checked: !filterValues[filterName]?.includes(optionSlug),
+      },
     });
+  };
+
+  const isOptionSelected = (filterName, optionSlug) => {
+    return filterValues[filterName]?.includes(optionSlug);
   };
 
   return (
     <>
-      {/* Mobile Filter Footer */}
-      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] text-white text-md font-medium py-4 px-4 flex justify-between items-center md:hidden z-40">
-        <div className="flex items-center space-x-1">
-          <span>(16)</span>
-          <span>Show</span>
-        </div>
+      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-4 flex justify-between items-center md:hidden z-40">
+        <Drawer open={isShowDrawerOpen} onOpenChange={setIsShowDrawerOpen}>
+          <DrawerTrigger asChild>
+            <button className="flex items-center text-xs space-x-1">
+              <span>({filterValues.limit || 12})</span>
+              <span>Show</span>
+              <FaChevronDown className="h-3 w-3 ml-1" />
+            </button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[80vh] text-center">
+            <DrawerHeaderFilter className="text-center">
+              <DrawerTitle className={"text-md font-medium"}>
+                Show Products
+              </DrawerTitle>
+            </DrawerHeaderFilter>
+            <div className="px-2 py-4 space-y-2 poppins">
+              {[12, 16, 32].map((value) => (
+                <Button
+                  key={value}
+                  variant="ghost"
+                  className={`w-full justify-center ${
+                    filterValues.limit == value
+                      ? "bg-brown rounded-none text-white"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    handleFilterChangeHook({
+                      target: {
+                        name: "limit",
+                        value: value.toString(),
+                      },
+                    });
+                    setIsShowDrawerOpen(false);
+                  }}
+                >
+                  Show {value}
+                </Button>
+              ))}
+            </div>
+          </DrawerContent>
+        </Drawer>
+
         <div className="h-8 w-[2px] bg-white opacity-50 mx-2" />
-        <div className="flex items-center space-x-1">
-          <span>(A-Z)</span>
-          <span>Alpha..</span>
-        </div>
+
+        {/* Sort Drawer Trigger */}
+        <Drawer open={isSortDrawerOpen} onOpenChange={setIsSortDrawerOpen}>
+          <DrawerTrigger asChild>
+            <button className="flex items-center text-xs space-x-1">
+              <span>({sort})</span>
+              <span>Sort</span>
+              <FaChevronDown className="h-3 w-3 ml-1" />
+            </button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[80vh]">
+            <DrawerHeaderFilter className="text-center">
+              <DrawerTitle className={"poppins text-md font-medium"}>
+                Sort By
+              </DrawerTitle>
+            </DrawerHeaderFilter>
+            <div className="px-2 py-4 space-y-2 poppins">
+              {Object.keys(validSortFields).map((sortOption) => (
+                <Button
+                  key={sortOption}
+                  variant="ghost"
+                  className={`w-full justify-center  ${
+                    sort === sortOption
+                      ? "bg-brown rounded-none text-white"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    handleSortChange(sortOption);
+                    setIsSortDrawerOpen(false);
+                  }}
+                >
+                  {sortOption === "A-Z" && "Alphabetically, A-Z"}
+                  {sortOption === "Z-A" && "Alphabetically, Z-A"}
+                  {sortOption === "Low-High" && "Price: Low to High"}
+                  {sortOption === "High-Low" && "Price: High to Low"}
+                  {sortOption === "Newest" && "Newest"}
+                  {sortOption === "Oldest" && "Oldest"}
+                </Button>
+              ))}
+            </div>
+          </DrawerContent>
+        </Drawer>
+
         <div className="h-8 w-[2px] bg-white opacity-50 mx-2" />
+
         <button
-          onClick={() => setIsDrawerOpen(true)}
-          className="flex items-center space-x-2  "
+          onClick={() => setIsFilterDrawerOpen(true)}
+          className="flex items-center space-x-2 text-xs  tracking-wider"
         >
           <FaFilter className="h-4 w-4" />
           <span>Filter</span>
         </button>
       </div>
 
-      {/* Drawer */}
-      {isDrawerOpen && (
-        <div className="fixed inset-0 text-xs bg-white z-50 flex flex-col h-full ">
-          <div className="flex  items-center p-4 border-b gap-2">
-            <button onClick={() => setIsDrawerOpen(false)} className="">
-              <RxCross2 imes className="w-5 h-5" />
+      {isFilterDrawerOpen && (
+        <div className="fixed inset-0 text-xs bg-white z-50 flex flex-col h-full">
+          <div className="flex items-center p-4 border-b gap-2">
+            <button onClick={() => setIsFilterDrawerOpen(false)} className="">
+              <RxCross2 className="w-5 h-5" />
             </button>
-            <h2 className="text-lg font-medium">Filters</h2>
+            <h2 className="text-lg font-medium tracking-wider">Filters</h2>
           </div>
 
-          <div className="flex flex-1  overflow-hidden">
-            <div className="w-1/3 bg-[#D49A7B] text-white font-medium text-sm">
+          <div className="flex flex-1 overflow-hidden">
+            <div className="w-1/3 bg-[#D49A7B] text-white  ">
               {filters.map((filter, idx) => (
                 <div
                   key={idx}
-                  className={`p-4 cursor-pointer border-b border-[#d28d6d] ${
-                    selectedTab === idx ? " text-black font-semibold" : ""
+                  className={`px-2 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
+                    selectedTab === idx ? "text-black font-semibold" : ""
                   }`}
                   onClick={() => setSelectedTab(idx)}
                 >
-                  {filter.title}
+                  {filter.displayTitle.replace("SHOP BY ", "")}
                 </div>
               ))}
             </div>
 
-            <div className="w-2/3 p-4 text-sm overflow-y-auto">
+            <div className="w-2/3 py-3 px-2 text-xs overflow-y-auto">
               {filters[selectedTab]?.options?.map((option, i) => (
                 <div
                   key={i}
                   className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
-                  onClick={() => handleOptionSelect(selectedTab, i)}
+                  onClick={() =>
+                    handleOptionSelect(filters[selectedTab].title, option.slug)
+                  }
                 >
                   <div className="flex items-center space-x-3">
-                    {/* Custom tick box */}
                     <div
                       className={`flex items-center justify-center h-5 w-5 rounded border-2 ${
-                        selectedOptions[selectedTab]?.includes(i)
+                        isOptionSelected(
+                          filters[selectedTab].title,
+                          option.slug
+                        )
                           ? "border-[#C28F77] bg-[#C28F77]"
                           : "border-gray-300"
                       }`}
                     >
-                      {selectedOptions[selectedTab]?.includes(i) && (
+                      {isOptionSelected(
+                        filters[selectedTab].title,
+                        option.slug
+                      ) && (
                         <svg
                           className="h-3 w-3 text-white"
                           viewBox="0 0 20 20"
@@ -114,14 +227,17 @@ const MobileFilterDrawer = ({ filters }) => {
           </div>
 
           <div className="py-4 px-6 text-xs sm:text-sm border-t flex justify-between items-center bg-white">
-            <button className="px-6 py-3  w-full bg-white  rounded-lg  shadow-xl shadow-black/14 text-[#000] font-normal">
+            <button
+              onClick={clearFilters}
+              className="px-6 py-3 w-full bg-white rounded-lg shadow-xl shadow-black/14 text-[#000] font-normal"
+            >
               Clear All
             </button>
             <div className="h-8 w-[2px] bg-black opacity-50 mx-6" />
 
             <button
-              onClick={() => setIsDrawerOpen(false)}
-              className="px-6 py-3 w-full bg-[#C28F77] text-white rounded-lg shadow-xl shadow-black/14  font-medium"
+              onClick={() => setIsFilterDrawerOpen(false)}
+              className="px-6 py-3 w-full bg-[#C28F77] text-white rounded-lg shadow-xl shadow-black/14 font-medium"
             >
               Apply Filters
             </button>

@@ -331,8 +331,8 @@ const ProductPage = React.memo(() => {
     <>
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
-          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone  w-full xl:px-4 md:w-[22%] xl:w-[20%]">
-            <nav className="md:text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
+          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
+            <nav className="text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
               </a>
@@ -340,7 +340,7 @@ const ProductPage = React.memo(() => {
               <span>Anniversary Ring</span>
             </nav>
 
-            <h1 className="text-2xl md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
+            <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
               Anniversary Ring
             </h1>
 
@@ -504,7 +504,6 @@ const ProductPage = React.memo(() => {
               </div>
             </div>
           </div>
-
           <div className="w-full md:w-[85%] xl:w-[80%] mt-2 md:mt-10">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
@@ -577,7 +576,7 @@ const ProductPage = React.memo(() => {
                       <SelectTrigger className="w-[180px] bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
                         <SelectValue placeholder="Sort by" />
                       </SelectTrigger>
-                      <SelectContent  className={"cp"}>
+                      <SelectContent className={"cp"}>
                         <SelectItem value="A-Z">Alphabetically, A-Z</SelectItem>
                         <SelectItem value="Z-A">Alphabetically, Z-A</SelectItem>
                         <SelectItem value="Low-High">
@@ -600,7 +599,8 @@ const ProductPage = React.memo(() => {
                   ))
                 ) : products?.length > 0 ? (
                   products.map((product) => (
-                    <div
+                    <Link
+                      to={`/shop-all/details/${product.products?.productSlug}`}
                       key={product.id}
                       className="bg-white hover:shadow-md transition duration-200 overflow-hidden relative"
                     >
@@ -611,9 +611,7 @@ const ProductPage = React.memo(() => {
                       {renderProductImages(product)}
 
                       <div className="p-2">
-                        <Link
-                          to={`/shop-all/details/${product.products?.productSlug}`}
-                        >
+                        <div>
                           <h3 className="text-sm text-black font-medium h-12 hidden md:block line-clamp-2">
                             {product.productVariantTitle}
                           </h3>
@@ -645,9 +643,9 @@ const ProductPage = React.memo(() => {
                                 : `₹${product.finalPrice.toLocaleString()}`}
                             </span>
                           </div>
-                        </Link>
+                        </div>
                       </div>
-                    </div>
+                    </Link>
                   ))
                 ) : (
                   <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
@@ -669,8 +667,14 @@ const ProductPage = React.memo(() => {
               </div>
             </div>
           </div>
-
-          <MobileFilterDrawer filters={filterDisplayData} />
+          <MobileFilterDrawer
+            filters={filterDisplayData}
+            handleFilterChangeHook={handleFilterChangeHook}
+            sort={sort}
+            handleSortChange={handleSortChange}
+            filterValues={filters}
+            clearFilters={clearFilters}
+          />
         </div>
       </div>
     </>

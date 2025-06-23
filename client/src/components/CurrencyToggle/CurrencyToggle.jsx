@@ -1,23 +1,22 @@
-import React, { useState } from "react";
-import { FaDollarSign, FaEuroSign } from "react-icons/fa6";
+import React, { useState, useContext } from "react";
+import { FaDollarSign } from "react-icons/fa6";
 import { IoIosArrowDown } from "react-icons/io";
 import { LuIndianRupee } from "react-icons/lu";
-import { FaPoundSign } from "react-icons/fa";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 const CurrencyToggle = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("INR");
+  const { currency: selectedCurrency, switchCurrency } =
+    useContext(CurrencyContext);
 
   const currencies = [
     { code: "INR", symbol: <LuIndianRupee />, name: "Indian Rupee" },
     { code: "USD", symbol: <FaDollarSign />, name: "US Dollar" },
-    { code: "EUR", symbol: <FaEuroSign />, name: "Euro" },
-    { code: "GBP", symbol: <FaPoundSign />, name: "British Pound" },
   ];
 
   const toggleDropdown = () => setIsOpen(!isOpen);
   const selectCurrency = (currency) => {
-    setSelectedCurrency(currency.code);
+    switchCurrency(currency.code);
     setIsOpen(false);
   };
 
@@ -27,8 +26,8 @@ const CurrencyToggle = () => {
         onClick={toggleDropdown}
         className="flex items-center gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
       >
-        <span className="hidden sm:block ">({selectedCurrency})</span>
-        <span className=" -mt-0.5 text-[17px] xl:text-md">
+        <span className="hidden sm:block">({selectedCurrency})</span>
+        <span className="-mt-0.5 text-[17px] xl:text-md">
           {currencies.find((c) => c.code === selectedCurrency)?.symbol}
         </span>
         <IoIosArrowDown
