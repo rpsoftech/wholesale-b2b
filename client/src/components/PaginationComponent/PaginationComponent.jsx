@@ -26,8 +26,7 @@ const PaginationComponent = ({
 
     if (currentPage <= halfVisiblePages + 1) {
       end = Math.min(maxVisiblePages - 1, totalPages - 1);
-    }
-    else if (currentPage >= totalPages - halfVisiblePages) {
+    } else if (currentPage >= totalPages - halfVisiblePages) {
       start = Math.max(2, totalPages - maxVisiblePages + 2);
     }
 
@@ -92,7 +91,9 @@ const PaginationComponent = ({
                 isActive={page === currentPage}
                 onClick={() => handlePageClick(page)}
                 className={`text-xs md:text-sm ${
-                  page === currentPage ? "font-semibold bg-[#fee698]" : "cursor-pointer"
+                  page === currentPage
+                    ? "font-semibold bg-[#fee698]"
+                    : "cursor-pointer hover:bg-gray-100"
                 }`}
               >
                 {page}

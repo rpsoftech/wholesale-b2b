@@ -103,9 +103,9 @@ const EditProduct = () => {
         sideDiamondWeight: null,
         isFeatured: false,
         isNewArrival: false,
-        length: "",
-        width: "",
-        height: "",
+        length: null,
+        width: null,
+        height: null,
         newArrivalUntil: "",
         returnPolicy: "",
         screwOption: [
@@ -629,9 +629,9 @@ const EditProduct = () => {
             }
           ),
           stock: Yup.string().required("Stock is required"),
-          length: Yup.number().required("Length is required"),
-          width: Yup.number().required("Width is required"),
-          height: Yup.number().required("Height is required"),
+          length: Yup.string().required("Length is required"),
+          width: Yup.string().required("Width is required"),
+          height: Yup.string().required("Height is required"),
           returnPolicy: Yup.string().required("Return policy is required"),
           images: Yup.array()
             .min(1, "At least one image is required for each variant")
@@ -663,10 +663,12 @@ const EditProduct = () => {
           if (element) {
             element.scrollIntoView({ behavior: "smooth", block: "center" });
           }
+          console.log(firstError.message);
           toast.error(firstError.message);
         }
       } else {
         // fallback error handling
+
         toast.error(err.message || "Validation failed");
       }
 
@@ -756,9 +758,9 @@ const EditProduct = () => {
           sideDiamondWeight: variant.sideDiamondWeight || null,
           isFeatured: Boolean(variant.isFeatured),
           isNewArrival: Boolean(variant.isNewArrival),
-          length: variant.length,
-          width: variant.width,
-          height: variant.height,
+          length: variant.length ? variant.length : null,
+          width: variant.width ? variant.width : null,
+          height: variant.height ? variant.height : null,
           newArrivalUntil: variant.newArrivalUntil || null,
           returnPolicyText: variant.returnPolicy,
           continueSelling: Boolean(variant.continueSelling),
@@ -1608,15 +1610,24 @@ const EditProduct = () => {
                       <Label className="text-gray-700">Length</Label>
                       <Input
                         name="length"
+                        type="number"
                         value={variant.length}
                         onChange={(e) =>
                           handleVariantChange(index, "length", e.target.value)
                         }
                         placeholder="Mention Length"
-                        className="w-full"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
                       />
-                      {errors.length && (
-                        <p className="text-red-500 text-sm">{errors.length}</p>
+                      {errors[`productVariantData[${index}].length`] && (
+                        <p className="text-red-500 text-sm">
+                          {errors[`productVariantData[${index}].length`]}
+                        </p>
                       )}
                     </div>
                     <div className="space-y-2">
@@ -1624,29 +1635,47 @@ const EditProduct = () => {
                       <Input
                         name="width"
                         value={variant.width}
+                        type="number"
                         onChange={(e) =>
                           handleVariantChange(index, "width", e.target.value)
                         }
                         placeholder="Mention Width"
-                        className="w-full"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
                       />
-                      {errors.width && (
-                        <p className="text-red-500 text-sm">{errors.width}</p>
+                      {errors[`productVariantData[${index}].width`] && (
+                        <p className="text-red-500 text-sm">
+                          {errors[`productVariantData[${index}].width`]}
+                        </p>
                       )}
                     </div>
                     <div className="space-y-2 ">
                       <Label className="text-gray-700">Height</Label>
                       <Input
                         name="height"
+                        type={"number"}
                         value={variant.height}
                         onChange={(e) =>
                           handleVariantChange(index, "height", e.target.value)
                         }
                         placeholder="Mention Height"
-                        className="w-full"
+                        className="w-full no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
                       />
-                      {errors.height && (
-                        <p className="text-red-500 text-sm">{errors.height}</p>
+                      {errors[`productVariantData[${index}].height`] && (
+                        <p className="text-red-500 text-sm">
+                          {errors[`productVariantData[${index}].height`]}
+                        </p>
                       )}
                     </div>
                   </div>

@@ -130,12 +130,12 @@ const AllProducts = () => {
     }
   };
 
-  const fetchProductData = async (page = 1) => {
+  const fetchProductData = async (page = filters.page) => {
     setLoading(true);
     try {
       const response = await getProductVariant({
-        page,
-       search: debouncedSearch,
+        page: filters.page,
+        search: debouncedSearch,
         limit: filters.pageSize || 10,
         ...filters,
       });
@@ -145,6 +145,7 @@ const AllProducts = () => {
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
+      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch products");
@@ -154,10 +155,11 @@ const AllProducts = () => {
   };
 
   useEffect(() => {
-    fetchProductData(filters.page);
+    fetchProductData();
   }, [
     debouncedSearch,
     filters.minWeight,
+    filters.page,
     filters.maxWeight,
     filters.metalVariantId,
     filters.gemstoneVariantId,
@@ -219,9 +221,8 @@ const AllProducts = () => {
   };
 
   const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchProductData(page);
-  };
+  handlePaginationChange(page, filters.pageSize);
+};
 
   const refreshProductData = () => {
     fetchProductData(currentPage);
@@ -838,9 +839,10 @@ const AllProducts = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={pagination.page}
+            currentPage={Number(filters.page)} 
             totalPages={pagination.totalPages}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)} 
           />
         </div>
       </div>
