@@ -331,7 +331,7 @@ const ProductPage = React.memo(() => {
     <>
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
-          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
+          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone  w-full xl:px-4 md:w-[22%] xl:w-[20%]">
             <nav className="md:text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
@@ -395,7 +395,7 @@ const ProductPage = React.memo(() => {
             </div>
 
             {/* Price Range Filter */}
-            <div className="w-full px-4 py-4 hidden md:block">
+            <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
                   onClick={toggleDropdown}
@@ -450,7 +450,7 @@ const ProductPage = React.memo(() => {
             </div>
 
             {/* Weight Range Filter */}
-            <div className="w-full px-4 py-4 hidden md:block">
+            <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
                   onClick={toggleWeightDropdown}
