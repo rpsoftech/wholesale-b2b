@@ -38,7 +38,10 @@ const ProductPage = React.memo(() => {
   const [isOpen, setIsOpen] = useState(true);
   const [isWeightOpen, setIsWeightOpen] = useState(true);
   const [openSections, setOpenSections] = useState({});
-
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [allProducts, setAllProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const {
     clearFilters,
     filters,
@@ -119,37 +122,73 @@ const ProductPage = React.memo(() => {
   ];
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
-  const fetchProductData = async (page = 1) => {
+ const fetchProductData = async (page = 1, loadMore = false) => {
+  if (page === 1) {
     setLoading(true);
-    try {
-      const response = await getPublicProductVariant({
-        page,
-        search: debouncedSearch,
-        limit: filters.limit || 12,
-        ...filters,
+    setAllProducts([]); 
+  }
+  if (loadMore) setIsLoadingMore(true);
+
+  try {
+
+     const limit = filters.limit || 12;
+    const response = await getPublicProductVariant({
+      page,
+      search: debouncedSearch,
+      limit,
+      ...filters,
+    });
+
+    const newProducts = response.data.data.productVariant;
+    const totalProducts = response.data.data.pagination.totalCount;
+    const totalPages = response.data.data.pagination.totalPages;
+
+    if (page === 1) {
+      setAllProducts(newProducts);
+    } else {
+      setAllProducts(prev => {
+        const existingIds = new Set(prev.map(p => p.id));
+        const uniqueNewProducts = newProducts.filter(p => !existingIds.has(p.id));
+        return [...prev, ...uniqueNewProducts];
       });
+    }
 
-      setProducts(response.data.data.productVariant);
-      setPagination(response.data.data.pagination);
+    setPagination(response.data.data.pagination);
+    
+    const currentTotal = page === 1 
+      ? newProducts.length 
+      : allProducts.length + newProducts.length;
+    setHasMore(currentTotal < totalProducts && page < totalPages);
 
+    if (!loadMore) {
       const res = await getSideFilterData();
       setSideFilterData(res.data.data);
-
-      // Initialize open sections for each filter category
       const sections = {};
       Object.keys(res.data.data).forEach((key, index) => {
         sections[index] = true;
       });
       setOpenSections(sections);
-    } catch (err) {
-      console.log(err.message);
-    } finally {
-      setLoading(false);
     }
-  };
+  } catch (err) {
+    console.error("Error fetching products:", err);
+    setHasMore(false); // Disable load more on error
+  } finally {
+    setLoading(false);
+    setIsLoadingMore(false);
+  }
+};
+
+  const handleLoadMore = () => {
+  if (isLoadingMore || !hasMore) return;
+  
+  const nextPage = currentPage + 1;
+  setCurrentPage(nextPage);
+  fetchProductData(nextPage, true);
+};
 
   useEffect(() => {
-    fetchProductData(filters.page);
+    setCurrentPage(1);
+    fetchProductData(1);
   }, [
     debouncedSearch,
     filters.page,
@@ -593,12 +632,12 @@ const ProductPage = React.memo(() => {
                 </div>
               </div>
               <div className="grid grid-cols-2  md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
-                {loading ? (
+                {loading  ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
-                ) : products?.length > 0 ? (
-                  products.map((product) => (
+                ) :  allProducts?.length > 0 ? (
+                  allProducts.map((product) => (
                     <Link
                       to={`/shop-all/details/${product.products?.productSlug}`}
                       key={product.id}
@@ -658,13 +697,17 @@ const ProductPage = React.memo(() => {
                 )}
               </div>
 
-              <div className="p-2 md:p-4 border-t pt-4 mt-8">
-                <PaginationPublic
-                  currentPage={pagination?.currentPage || 1}
-                  totalPages={pagination?.totalPages || 1}
-                  onPageChange={handlePaginationChange}
-                />
-              </div>
+              {hasMore && (
+                <div className="flex justify-center mt-8">
+                  <button
+                    onClick={handleLoadMore}
+                    disabled={!hasMore || isLoadingMore}
+                    className="bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white"
+                  >
+                    {isLoadingMore ? "Loading..." : "Load More"}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           <MobileFilterDrawer

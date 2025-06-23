@@ -94,7 +94,7 @@ const useFiltration = () => {
   const initialProductStyleSlug = searchParams.get("productStyleSlug") || "";
   const initialCollectionSlug = searchParams.get("collectionSlug") || "";
   const initialJewelryTypeSlug = searchParams.get("jewelryTypeSlug") || "";
-  const initiallimit = searchParams.get("limit") || "";
+  const initiallimit = searchParams.get("limit") || "12";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
