@@ -461,6 +461,23 @@ const productVariantService = {
       } = query;
       let whereFilter = {};
 
+      // Sorting logic (controlled)............................................
+      const validSortFields = {
+        alphabeticalAsc: { productVariantTitle: "asc" }, //A-Z
+        alphabeticalDesc: { productVariantTitle: "desc" }, //Z-A
+        priceLowToHigh: { finalPrice: "asc" },
+        priceHighToLow: { finalPrice: "desc" },
+        newest: { createdAt: "desc" },
+        oldest: { createdAt: "asc" },
+      };
+
+      // const orderBy =
+      //sortBy.............................................
+      let orderBy = {};
+      if (sortBy !== "" && sortBy !== null && sortBy !== undefined) {
+        orderBy = validSortFields[sortBy] || { createdAt: "desc" };
+      }
+
       //product variant searching..............................................
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {
@@ -660,12 +677,6 @@ const productVariantService = {
           ...whereFilter,
           createdAt: { lte: new Date(endDate) },
         };
-      }
-
-      //sortBy.............................................
-      let orderBy = {};
-      if (sortBy && sortOrder) {
-        orderBy[sortBy] = sortOrder;
       }
 
       const totalCount = await prisma.productVariant.count({
