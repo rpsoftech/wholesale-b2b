@@ -15,8 +15,8 @@ export const getPublicProductVariant = (filters) => {
     minWeight,
     maxWeight,
     limit,
-    metalVariantId,
-    gemstoneVariantId,
+    metalVariantSlug,
+    gemstoneVariantSlug,
     sortBy,
     sortOrder,
     isActive,
@@ -24,10 +24,10 @@ export const getPublicProductVariant = (filters) => {
     isNewArrival,
     minPrice,
     maxPrice,
-    occasionId,
-    productStyleId,
-    collectionId,
-    jewelryTypeId,
+    occasionSlug,
+    productStyleSlug,
+    collectionSlug,
+    jewelryTypeSlug,
     startDate,
     endDate,
     globalDiscountId,
@@ -46,8 +46,8 @@ export const getPublicProductVariant = (filters) => {
   if (minWeight) params.minWeight = minWeight;
   if (maxWeight) params.maxWeight = maxWeight;
   if (limit) params.limit = limit;
-  if (metalVariantId) params.metalVariantId = metalVariantId;
-  if (gemstoneVariantId) params.gemstoneVariantId = gemstoneVariantId;
+  if (metalVariantSlug) params.metalVariantSlug = metalVariantSlug;
+  if (gemstoneVariantSlug) params.gemstoneVariantSlug = gemstoneVariantSlug;
   if (sortBy) params.sortBy = sortBy;
   if (sortOrder) params.sortOrder = sortOrder;
   if (isActive !== undefined) params.isActive = isActive;
@@ -55,10 +55,10 @@ export const getPublicProductVariant = (filters) => {
   if (isNewArrival !== undefined) params.isNewArrival = isNewArrival;
   if (minPrice) params.minPrice = minPrice;
   if (maxPrice) params.maxPrice = maxPrice;
-  if (occasionId) params.occasionId = occasionId;
-  if (productStyleId) params.productStyleId = productStyleId;
-  if (collectionId) params.collectionId = collectionId;
-  if (jewelryTypeId) params.jewelryTypeId = jewelryTypeId;
+  if (occasionSlug) params.occasionSlug = occasionSlug;
+  if (productStyleSlug) params.productStyleSlug = productStyleSlug;
+  if (collectionSlug) params.collectionSlug = collectionSlug;
+  if (jewelryTypeSlug) params.jewelryTypeSlug = jewelryTypeSlug;
   if (startDate) params.startDate = startDate;
   if (endDate) params.endDate = endDate;
   if (globalDiscountId) params.globalDiscountId = globalDiscountId;
@@ -78,7 +78,10 @@ export const fetchNewArrivalProductVariant = (params) => {
   return axios.get(`/product-variant/public/new/arrival`, { params });
 };
 
-
 export const fetchProductBySlug = (productSlug) => {
   return axios.get(`/product/public/fetch/${productSlug}`);
-}
+};
+
+export const getSideFilterData = (params) => {
+  return axios.get(`/public/side-filter`, { params });
+};

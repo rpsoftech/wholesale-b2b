@@ -1285,7 +1285,7 @@ const EditProduct = () => {
                         {filterOptions.gemstoneVariant.map((gemstone) => (
                           <SelectItem key={gemstone.id} value={gemstone.id}>
                             {gemstone?.gemstoneType?.name} - {gemstone?.clarity}{" "}
-                            - ₹{gemstone?.gemstonePrice}
+                            - ₹{gemstone?.gemstonePrice} - {gemstone?.color}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -10,36 +10,33 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { Pagination, Navigation, Autoplay } from "swiper/modules";
 import MobileFilterDrawer from "./MobileFilterDrawer";
-import { getPublicProductVariant } from "../../api/Public/publicApi";
+import { CiImageOn } from "react-icons/ci";
+import {
+  getPublicProductVariant,
+  getSideFilterData,
+} from "../../api/Public/publicApi";
 import { useEffect } from "react";
 import useFiltration from "../../Hooks/useFilteration";
-import DataLoading from "../../components/Loaders/DataLoading";
-import { getMetalVariant } from "../../api/Admin/MetalApi";
-import { getGemstoneVariant } from "../../api/Admin/GemstoneApi";
-import { fetchGlobalMakingCharges } from "../../api/Admin/MakingChargeApi";
-import { getJewelleryType } from "../../api/Admin/JewelleryApi";
-import {
-  getKarigarDetails,
-  getProductSize,
-  getProductStyle,
-} from "../../api/Admin/ProductApi";
-import { getGlobalDiscounts } from "../../api/Admin/GlobalDiscount";
-import { getOccassion } from "../../api/Admin/OccationAPi";
-import { getCollection } from "../../api/Admin/CollectionApi";
 import { Slider } from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
+import { Skeleton } from "../../components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
 
 const ProductPage = React.memo(() => {
-  const [search, setSearch] = useState("");
-  const [showCount, setShowCount] = useState(16);
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
   const [isWeightOpen, setIsWeightOpen] = useState(true);
-
   const [openSections, setOpenSections] = useState({});
 
   const {
@@ -53,21 +50,7 @@ const ProductPage = React.memo(() => {
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState();
   const [loading, setLoading] = useState(false);
-
-  const [filterOptions, setFilterOptions] = React.useState({
-    metalVariant: [],
-    gemstoneVariant: [],
-    makingCharge: [],
-    jewelleryType: [],
-    productSize: [],
-    globalDiscounts: [],
-    occasion: [],
-    productStyle: [],
-    collection: [],
-    makingChargeWeightRangeOptions: [],
-    globalMakingChargesOptions: [],
-    karigarOptions: [],
-  });
+  const [sideFilterData, setSideFilterData] = useState({});
 
   // Handle price slider change
   const handlePriceSliderChange = (value) => {
@@ -101,68 +84,40 @@ const ProductPage = React.memo(() => {
     });
   };
 
+  const validSortFields = {
+    "A-Z": { sortBy: "productVariantTitle", sortOrder: "asc" }, // A-Z
+    "Z-A": { sortBy: "productVariantTitle", sortOrder: "desc" }, // Z-A
+    "Low-High": { sortBy: "finalPrice", sortOrder: "asc" }, // Price low to high
+    "High-Low": { sortBy: "finalPrice", sortOrder: "desc" }, // Price high to low
+    Newest: { sortBy: "createdAt", sortOrder: "desc" },
+    Oldest: { sortBy: "createdAt", sortOrder: "asc" },
+  };
+
+  const handleSortChange = (value) => {
+    setSort(value);
+    const sortConfig = validSortFields[value];
+    if (sortConfig) {
+      handleFilterChangeHook({
+        target: {
+          name: "sortBy",
+          value: sortConfig.sortBy,
+        },
+      });
+      handleFilterChangeHook({
+        target: {
+          name: "sortOrder",
+          value: sortConfig.sortOrder,
+        },
+      });
+    }
+  };
+
   // Get current slider values
-  const priceSliderValues = [filters.minPrice || 0, filters.maxPrice || 100000];
-  const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 100];
-
-  useEffect(() => {
-    const fetchAllFilterOptions = async () => {
-      setLoading(true);
-      try {
-        const [
-          metalVariantRes,
-          gemstoneVariantRes,
-          makingChargeRes,
-          jewelleryTypeRes,
-          productSizeRes,
-          globalDiscountsRes,
-          occasionRes,
-          productStyleRes,
-          collectionRes,
-          karigarDetailsRes,
-        ] = await Promise.all([
-          getMetalVariant(),
-          getGemstoneVariant(),
-          fetchGlobalMakingCharges(),
-          getJewelleryType(),
-          getProductSize(),
-          getGlobalDiscounts(),
-          getOccassion(),
-          getProductStyle(),
-          getCollection(),
-          getKarigarDetails(),
-        ]);
-
-        setFilterOptions({
-          metalVariant: metalVariantRes.data?.data?.metalVariant || [],
-          gemstoneVariant: gemstoneVariantRes.data?.data?.gemstoneVariant || [],
-          makingCharge: makingChargeRes.data?.data || [],
-          jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
-          productSize: productSizeRes.data?.data || [],
-          globalDiscounts: globalDiscountsRes.data?.data.discounts || [],
-          occasion: occasionRes.data?.data.result || [],
-          productStyle: productStyleRes.data?.data.result || [],
-          collection: collectionRes.data?.data?.collection || [],
-          karigarOptions: karigarDetailsRes.data.data || [],
-          makingChargeWeightRangeOptions: [],
-          globalMakingChargesOptions: [],
-        });
-
-        // Initialize open sections for each filter category
-        const sections = {};
-        Object.keys(filterOptions).forEach((key, index) => {
-          sections[index] = true;
-        });
-        setOpenSections(sections);
-      } catch (error) {
-        console.log("Error fetching filter options:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAllFilterOptions();
-  }, []);
+  const priceSliderValues = [
+    filters.minPrice || 0,
+    filters.maxPrice || 1000000,
+  ];
+  const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
   const fetchProductData = async (page = 1) => {
     setLoading(true);
@@ -170,11 +125,22 @@ const ProductPage = React.memo(() => {
       const response = await getPublicProductVariant({
         page,
         search: debouncedSearch,
-        limit: filters.pageSize || 10,
+        limit: filters.limit || 12,
         ...filters,
       });
+
       setProducts(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
+
+      const res = await getSideFilterData();
+      setSideFilterData(res.data.data);
+
+      // Initialize open sections for each filter category
+      const sections = {};
+      Object.keys(res.data.data).forEach((key, index) => {
+        sections[index] = true;
+      });
+      setOpenSections(sections);
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -187,10 +153,11 @@ const ProductPage = React.memo(() => {
   }, [
     debouncedSearch,
     filters.page,
+    filters.limit,
     filters.minWeight,
     filters.maxWeight,
-    filters.metalVariantId,
-    filters.gemstoneVariantId,
+    filters.metalVariantSlug,
+    filters.gemstoneVariantSlug,
     filters.sortBy,
     filters.sortOrder,
     filters.isActive,
@@ -198,10 +165,10 @@ const ProductPage = React.memo(() => {
     filters.isNewArrival,
     filters.minPrice,
     filters.maxPrice,
-    filters.occasionId,
-    filters.productStyleId,
-    filters.collectionId,
-    filters.jewelryTypeId,
+    filters.occasionSlug,
+    filters.productStyleSlug,
+    filters.collectionSlug,
+    filters.jewelryTypeSlug,
     filters.startDate,
     filters.endDate,
     filters.globalDiscountId,
@@ -221,42 +188,45 @@ const ProductPage = React.memo(() => {
 
   const renderProductImages = (product) => (
     <div className="relative h-44 md:h-64 w-full">
-      <div className="">
-        <Swiper
-          loop={true}
-          pagination={{
-            clickable: true,
-          }}
-          autoplay={{
-            delay: 3000,
-            disableOnInteraction: false,
-          }}
-          modules={[Pagination, Autoplay]}
-          className="h-40 md:h-64 w-full aspect-square"
-        >
-          {product.productVariantImage.map((image, index) => (
-            <SwiperSlide key={index}>
-              {image.imageUrl.endsWith(".mp4") ? (
-                <video
-                  src={image.imageUrl}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-fit"
-                  alt={`${product.productVariantTitle} - ${index + 1}`}
-                />
-              ) : (
-                <img
-                  src={image.imageUrl}
-                  alt={`${product.productVariantTitle} - ${index + 1}`}
-                  className="w-full h-full object-fit"
-                />
-              )}
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </div>
+      {product.productVariantImage.length === 0 && (
+        <div className="flex items-center bg-gray-200 justify-center h-full">
+          <span className="text-gray-400 font-semibold">No Image</span>
+        </div>
+      )}
+      <Swiper
+        loop={true}
+        pagination={{
+          clickable: true,
+        }}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+        }}
+        modules={[Pagination, Autoplay]}
+        className="h-40 md:h-64 w-full aspect-square"
+      >
+        {product.productVariantImage.map((image, index) => (
+          <SwiperSlide key={index}>
+            {image.imageUrl.endsWith(".mp4") ? (
+              <video
+                src={image.imageUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-fit"
+                alt={`${product.productVariantTitle} - ${index + 1}`}
+              />
+            ) : (
+              <img
+                src={image.imageUrl}
+                alt={`${product.productVariantTitle} - ${index + 1}`}
+                className="w-full h-full object-fit"
+              />
+            )}
+          </SwiperSlide>
+        ))}
+      </Swiper>
     </div>
   );
 
@@ -264,70 +234,105 @@ const ProductPage = React.memo(() => {
   const getFilterDisplayData = () => {
     return [
       {
-        title: "jewelryTypeId",
+        title: "jewelryTypeSlug",
         displayTitle: "SHOP BY JEWELLERY TYPE",
-        options: filterOptions.jewelleryType.map((type) => ({
-          id: type.id,
-          label: type.name,
-          count: 0,
-        })),
+        options:
+          sideFilterData.jewelleryType?.map((type) => ({
+            slug: type.jewelryTypeSlug,
+            label: type.name,
+            count: type._count?.products || 0,
+          })) || [],
       },
       {
-        title: "productStyleId",
+        title: "productStyleSlug",
         displayTitle: "SHOP BY STYLE",
-        options: filterOptions.productStyle.map((style) => ({
-          id: style.id,
-          label: style.name,
-          count: 0,
-        })),
+        options:
+          sideFilterData.style?.map((style) => ({
+            slug: style.productStyleSlug,
+            label: style.name,
+            count: style._count?.products || 0,
+          })) || [],
       },
       {
-        title: "metalVariantId",
+        title: "metalVariantSlug",
         displayTitle: "SHOP BY METAL",
-        options: filterOptions.metalVariant.map((metal) => ({
-          id: metal.id,
-          label: metal?.metalType?.name + `- ${metal?.purityLabel}`,
-          count: 0,
-        })),
+        options:
+          sideFilterData.metalVariant?.map((metal) => ({
+            slug: metal.metalVariantSlug,
+            label: `${metal.metalType?.name} - ${metal.purityLabel}`,
+            count: metal._count?.productVariants || 0,
+          })) || [],
       },
       {
-        title: "gemstoneVariantId",
+        title: "gemstoneVariantSlug",
         displayTitle: "SHOP BY GEMSTONE",
-        options: filterOptions.gemstoneVariant.map((gemstone) => ({
-          id: gemstone.id,
-          label: gemstone.gemstoneType?.name + `- ${gemstone.clarity}`,
-          count: 0,
-        })),
+        options:
+          sideFilterData.diamondGemstone?.map((gemstone) => ({
+            slug: gemstone.gemstoneVariantSlug,
+            label: `${gemstone.gemstoneType?.name} - ${gemstone.clarity}`,
+            count: gemstone._count?.productVariant || 0,
+          })) || [],
       },
       {
-        title: "occasionId",
+        title: "occasionSlug",
         displayTitle: "SHOP BY OCCASION",
-        options: filterOptions.occasion.map((occasion) => ({
-          id: occasion.id,
-          label: occasion.name,
-          count: 0,
-        })),
+        options:
+          sideFilterData.occasion?.map((occasion) => ({
+            slug: occasion.occasionSlug,
+            label: occasion.name,
+            count: occasion._count?.product || 0,
+          })) || [],
       },
       {
-        title: "collectionId",
+        title: "collectionSlug",
         displayTitle: "SHOP BY COLLECTION",
-        options: filterOptions.collection.map((collection) => ({
-          id: collection.id,
-          label: collection.name,
-          count: 0,
-        })),
+        options:
+          sideFilterData.collection?.map((collection) => ({
+            slug: collection.collectionSlug,
+            label: collection.name,
+            count: collection._count?.products || 0,
+          })) || [],
       },
     ];
   };
 
   const filterDisplayData = getFilterDisplayData();
 
+  const ProductCardSkeleton = () => {
+    return (
+      <div className="bg-white overflow-hidden relative">
+        <div className="absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2">
+          <Skeleton className="h-4 w-4 rounded-full" />
+        </div>
+
+        <div className="w-full aspect-square">
+          <Skeleton className="h-full w-full" />
+        </div>
+
+        <div className="p-2 space-y-2">
+          <Skeleton className="h-4 w-full hidden md:block" />
+          <Skeleton className="h-4 w-full block md:hidden" />
+
+          <div className="items-center space-x-2 hidden md:flex">
+            <Skeleton className="h-3 w-12" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+
+          <div className="items-start space-y-1 flex flex-col md:hidden">
+            <Skeleton className="h-5 w-16" />
+            <Skeleton className="h-7 w-12" />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
-          <div className="md:sticky md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full md:px-4 md:w-[20%]">
-            <nav className="text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
+          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
+            <nav className="md:text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
               </a>
@@ -335,7 +340,7 @@ const ProductPage = React.memo(() => {
               <span>Anniversary Ring</span>
             </nav>
 
-            <h1 className="text-2xl md:text-2xl font-semibold text-black px-4 md:px-6">
+            <h1 className="text-2xl md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
               Anniversary Ring
             </h1>
 
@@ -344,7 +349,7 @@ const ProductPage = React.memo(() => {
                 <div key={idx} className="border-b pb-4">
                   <button
                     onClick={() => toggleSection(idx)}
-                    className="w-full flex items-center gap-3 text-md font-medium uppercase mb-2 text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 md:text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
                   >
                     {openSections[idx] ? (
                       <HiOutlineChevronUp className="w-4 h-4" />
@@ -359,21 +364,21 @@ const ProductPage = React.memo(() => {
                       {filter.options.map((option, i) => (
                         <li
                           key={i}
-                          className="flex items-center space-x-2 text-sm text-gray-700"
+                          className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
                         >
                           <input
                             type="checkbox"
                             className="accent-black w-4 h-4"
-                            id={`${filter.title}-${option.label}`}
+                            id={`${filter.title}-${option.slug}`}
                             name={filter.title}
-                            value={option.id}
-                            checked={filters[
-                              filter.title.toLowerCase().replace(/ /g, "_")
-                            ]?.includes(option.id)}
+                            value={option.slug}
+                            checked={filters[filter.title]?.includes(
+                              option.slug
+                            )}
                             onChange={handleFilterChangeHook}
                           />
                           <label
-                            htmlFor={`${filter.title}-${option.label}`}
+                            htmlFor={`${filter.title}-${option.slug}`}
                             className="flex w-full cursor-pointer"
                           >
                             <span>{option.label}</span>
@@ -394,7 +399,7 @@ const ProductPage = React.memo(() => {
               <div className="border-b pb-4">
                 <button
                   onClick={toggleDropdown}
-                  className="w-full flex items-center gap-3 text-md font-medium uppercase mb-2 text-left cursor-pointer"
+                  className="w-full flex items-center gap-3 text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
                 >
                   {isOpen ? (
                     <HiOutlineChevronUp className="w-4 h-4" />
@@ -419,7 +424,7 @@ const ProductPage = React.memo(() => {
                       <div className="flex justify-between mt-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-sm text-muted-foreground">
+                            <span className="md:text-xs xl:text-sm text-muted-foreground">
                               ₹{priceSliderValues[0].toLocaleString("en-IN")}
                             </span>
                           </TooltipTrigger>
@@ -429,7 +434,7 @@ const ProductPage = React.memo(() => {
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-sm text-muted-foreground">
+                            <span className="md:text-xs xl:text-sm text-muted-foreground">
                               ₹{priceSliderValues[1].toLocaleString("en-IN")}
                             </span>
                           </TooltipTrigger>
@@ -449,7 +454,7 @@ const ProductPage = React.memo(() => {
               <div className="border-b pb-4">
                 <button
                   onClick={toggleWeightDropdown}
-                  className="w-full flex items-center gap-3 text-md font-medium uppercase mb-2 text-left cursor-pointer"
+                  className="w-full flex items-center gap-3 text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
                 >
                   {isWeightOpen ? (
                     <HiOutlineChevronUp className="w-4 h-4" />
@@ -474,7 +479,7 @@ const ProductPage = React.memo(() => {
                       <div className="flex justify-between mt-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-sm text-muted-foreground">
+                            <span className="md:text-xs xl:text-sm text-muted-foreground">
                               {weightSliderValues[0]}g
                             </span>
                           </TooltipTrigger>
@@ -484,7 +489,7 @@ const ProductPage = React.memo(() => {
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-sm text-muted-foreground">
+                            <span className="md:text-xs xl:text-sm text-muted-foreground">
                               {weightSliderValues[1]}g
                             </span>
                           </TooltipTrigger>
@@ -500,12 +505,12 @@ const ProductPage = React.memo(() => {
             </div>
           </div>
 
-          <div className="w-full md:w-[80%] mt-2 md:mt-10">
+          <div className="w-full md:w-[85%] xl:w-[80%] mt-2 md:mt-10">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="flex items-center justify-between gap-5">
                   <div className="w-full max-w-full relative hidden md:block">
-                    <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 text-xl" />
+                    <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 md:text-md xl:text-xl" />
                     <input
                       type="text"
                       name="search"
@@ -513,7 +518,7 @@ const ProductPage = React.memo(() => {
                       onChange={handleFilterChangeHook}
                       placeholder="Search Products"
                       autoComplete="off"
-                      className="w-full pl-12 pr-4 py-3 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black text-xs"
+                      className="w-full pl-12 pr-4 py-3 md:py-2.5 xl:py-3 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black text-xs "
                     />
                     {filters.search && (
                       <button
@@ -526,14 +531,14 @@ const ProductPage = React.memo(() => {
                   </div>
                   <button
                     onClick={clearFilters}
-                    className=" text-white px-6 py-3 bg-[#ce967e] cp hover:shadow-md transition duration-200 text-xs sm:text-sm font-medium  "
+                    className="hidden md:block text-white px-6 py-3 bg-[#ce967e] cp hover:shadow-md transition duration-200 text-xs sm:text-sm md:text-xs xl:text-sm font-medium  "
                   >
                     Clear
                   </button>
                 </div>
 
                 <div className="flex flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="text-xs sm:text-sm font-medium">
+                  <div className="text-xs sm:text-sm md:text-xs xl:text-sm font-medium">
                     <span className="text-black font-semibold">
                       {pagination?.totalCount || products.length}
                     </span>{" "}
@@ -541,39 +546,58 @@ const ProductPage = React.memo(() => {
                   </div>
 
                   <div className="gap-3 hidden md:flex">
-                    <select
-                      value={showCount}
-                      onChange={(e) => setShowCount(Number(e.target.value))}
-                      className="bg-[#f7f3f3] text-xs sm:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:outline-none"
+                    <Select
+                      value={filters.limit?.toString() || "12"}
+                      onValueChange={(value) => {
+                        handleFilterChangeHook({
+                          target: {
+                            name: "limit",
+                            value: value,
+                          },
+                        });
+                        handleFilterChangeHook({
+                          target: {
+                            name: "pageSize",
+                            value: value,
+                          },
+                        });
+                      }}
                     >
-                      <option value={8}>Show 8</option>
-                      <option value={16}>Show 16</option>
-                      <option value={32}>Show 32</option>
-                    </select>
+                      <SelectTrigger className="w-[120px] bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
+                        <SelectValue placeholder="Show 12" />
+                      </SelectTrigger>
+                      <SelectContent className={"cp"}>
+                        <SelectItem value="12">Show 12</SelectItem>
+                        <SelectItem value="16">Show 16</SelectItem>
+                        <SelectItem value="32">Show 32</SelectItem>
+                      </SelectContent>
+                    </Select>
 
-                    <select
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value)}
-                      className="bg-[#f7f3f3] text-xs sm:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:outline-none"
-                    >
-                      <option value="A-Z">Alphabetically, A-Z</option>
-                      <option value="Z-A">Alphabetically, Z-A</option>
-                      <option value="Low-High">Price: Low to High</option>
-                      <option value="High-Low">Price: High to Low</option>
-                    </select>
+                    <Select value={sort} onValueChange={handleSortChange}>
+                      <SelectTrigger className="w-[180px] bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
+                        <SelectValue placeholder="Sort by" />
+                      </SelectTrigger>
+                      <SelectContent  className={"cp"}>
+                        <SelectItem value="A-Z">Alphabetically, A-Z</SelectItem>
+                        <SelectItem value="Z-A">Alphabetically, Z-A</SelectItem>
+                        <SelectItem value="Low-High">
+                          Price: Low to High
+                        </SelectItem>
+                        <SelectItem value="High-Low">
+                          Price: High to Low
+                        </SelectItem>
+                        <SelectItem value="Newest">Newest</SelectItem>
+                        <SelectItem value="Oldest">Oldest</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </div>
-              <div
-                className="grid  gap-4 md:gap-6"
-                style={{
-                  gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
-                }}
-              >
+              <div className="grid grid-cols-2  md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
                 {loading ? (
-                  <div className="h-20 col-span-2 lg:col-span-4 text-center">
-                    <DataLoading />
-                  </div>
+                  Array.from({ length: 8 }).map((_, index) => (
+                    <ProductCardSkeleton key={`skeleton-${index}`} />
+                  ))
                 ) : products?.length > 0 ? (
                   products.map((product) => (
                     <div
@@ -590,10 +614,10 @@ const ProductPage = React.memo(() => {
                         <Link
                           to={`/shop-all/details/${product.products?.productSlug}`}
                         >
-                          <h3 className="text-sm text-black font-medium h-12 hidden md:block">
+                          <h3 className="text-sm text-black font-medium h-12 hidden md:block line-clamp-2">
                             {product.productVariantTitle}
                           </h3>
-                          <h3 className="text-xs text-black font-normal h-16 block md:hidden">
+                          <h3 className="text-xs text-black font-normal h-16 block md:hidden line-clamp-2">
                             {product.productVariantTitle
                               .split(" ")
                               .slice(0, 10)
@@ -602,8 +626,11 @@ const ProductPage = React.memo(() => {
 
                           <div className="items-center space-x-2 hidden md:flex">
                             <span className="text-gray-400 line-through text-sm">
-                              ₹{product.finalPrice.toLocaleString()}
+                              {product.sellingPrice === product.finalPrice
+                                ? ""
+                                : `₹${product.finalPrice.toLocaleString()}`}
                             </span>
+
                             <span className="text-lg font-semibold text-gray-900">
                               ₹{product.sellingPrice.toLocaleString()}
                             </span>
@@ -613,7 +640,9 @@ const ProductPage = React.memo(() => {
                               ₹{product.sellingPrice.toLocaleString()}
                             </span>
                             <span className="text-gray-400 line-through text-xs">
-                              ₹{product.finalPrice.toLocaleString()}
+                              {product.sellingPrice === product.finalPrice
+                                ? ""
+                                : `₹${product.finalPrice.toLocaleString()}`}
                             </span>
                           </div>
                         </Link>
@@ -621,12 +650,22 @@ const ProductPage = React.memo(() => {
                     </div>
                   ))
                 ) : (
-                  <div className="h-24 col-span-2 lg:col-span-4 text-center">
-                    <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No Data Available</span>
-                    </div>
+                  <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
+                    <img
+                      src="/home/no_product_available.png"
+                      alt="No products"
+                      className="w-auto h-80 "
+                    />
                   </div>
                 )}
+              </div>
+
+              <div className="p-2 md:p-4 border-t pt-4 mt-8">
+                <PaginationPublic
+                  currentPage={pagination?.currentPage || 1}
+                  totalPages={pagination?.totalPages || 1}
+                  onPageChange={handlePaginationChange}
+                />
               </div>
             </div>
           </div>

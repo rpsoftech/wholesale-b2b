@@ -86,7 +86,15 @@ const useFiltration = () => {
   const transactionId = searchParams.get("transactionId") || "";
   const initialMinAmount = searchParams.get("minAmount") || "";
   const initialMaxAmount = searchParams.get("maxAmount") || "";
-  
+
+  const initialMetalVariantSlug = searchParams.get("metalVariantSlug") || "";
+  const initialGemstoneVariantSlug =
+    searchParams.get("gemstoneVariantSlug") || "";
+  const initialOccasionSlug = searchParams.get("occasionSlug") || "";
+  const initialProductStyleSlug = searchParams.get("productStyleSlug") || "";
+  const initialCollectionSlug = searchParams.get("collectionSlug") || "";
+  const initialJewelryTypeSlug = searchParams.get("jewelryTypeSlug") || "";
+  const initiallimit = searchParams.get("limit") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -164,7 +172,13 @@ const useFiltration = () => {
     transactionId: transactionId,
     minAmount: initialMinAmount,
     maxAmount: initialMaxAmount,
-
+    metalVariantSlug: initialMetalVariantSlug,
+    gemstoneVariantSlug: initialGemstoneVariantSlug,
+    occasionSlug: initialOccasionSlug,
+    productStyleSlug: initialProductStyleSlug,
+    collectionSlug: initialCollectionSlug,
+    jewelryTypeSlug: initialJewelryTypeSlug,
+    limit: initiallimit,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -186,6 +200,7 @@ const useFiltration = () => {
       ...prev,
       page, // Keep it 1-based (as expected by Ant Design)
       pageSize,
+      limit: pageSize,
     }));
   };
   // Update URL query string when filters change
@@ -283,10 +298,41 @@ const useFiltration = () => {
       params.set("paymentStatus", filters.paymentStatus);
     if (filters.paymentMethod)
       params.set("paymentMethod", filters.paymentMethod);
-    if (filters.transactionId) params.set("transactionId", filters.transactionId);   
+    if (filters.transactionId)
+      params.set("transactionId", filters.transactionId);
     if (filters.minAmount) params.set("minAmount", filters.minAmount);
     if (filters.maxAmount) params.set("maxAmount", filters.maxAmount);
+    if (filters.metalVariantSlug)
+      params.set("metalVariantSlug", filters.metalVariantSlug);
+    if (filters.gemstoneVariantSlug)
+      params.set("gemstoneVariantSlug", filters.gemstoneVariantSlug);
+    if (filters.occasionSlug) params.set("occasionSlug", filters.occasionSlug);
+    if (filters.productStyleSlug)
+      params.set("productStyleSlug", filters.productStyleSlug);
+    if (filters.collectionSlug)
+      params.set("collectionSlug", filters.collectionSlug);
+    if (filters.jewelryTypeSlug)
+      params.set("jewelryTypeSlug", filters.jewelryTypeSlug);
+    if (filters.limit) params.set("limit", filters.limit);
 
+    // For Multilpe Selects
+    // const arrayParams = [
+    //   "metalVariantSlug",
+    //   "gemstoneVariantSlug",
+    //   "occasionSlug",
+    //   "productStyleSlug",
+    //   "collectionSlug",
+    //   "jewelryTypeSlug",
+    // ];
+
+    // arrayParams.forEach((param) => {
+    //   if (filters[param] && filters[param].length > 0) {
+    //     params.delete(param);
+    //     filters[param].forEach((value) => {
+    //       params.append(param, value);
+    //     });
+    //   }
+    // });
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -346,6 +392,42 @@ const useFiltration = () => {
       ...prevFilters,
       [name]: value,
     }));
+  };
+
+  const handleFilterMultipleChangeHook = (event) => {
+    const { name, value, checked, type } = event.target;
+
+    // Handle checkbox selections (multiple values)
+    if (type === "checkbox") {
+      setFilters((prevFilters) => {
+        const currentValues = prevFilters[name] || [];
+        if (checked) {
+          // Add the value if checked
+          return {
+            ...prevFilters,
+            [name]: [...currentValues, value],
+          };
+        } else {
+          // Remove the value if unchecked
+          return {
+            ...prevFilters,
+            [name]: currentValues.filter((item) => item !== value),
+          };
+        }
+      });
+    }
+    // Handle other input types (single values)
+    else {
+      let processedValue = value;
+      if (value === "nullOptions") processedValue = "";
+      if (name === "myLeads") {
+        processedValue = value === "true" || value === true;
+      }
+      setFilters((prevFilters) => ({
+        ...prevFilters,
+        [name]: processedValue,
+      }));
+    }
   };
   const handleMultipleStageIds = (selectedIds) => {
     setFilters((prevFilters) => ({
@@ -451,6 +533,14 @@ const useFiltration = () => {
       transactionId: "",
       minAmount: "",
       maxAmount: "",
+
+      metalVariantSlug: "",
+      gemstoneVariantSlug: "",
+      occasionSlug: "",
+      productStyleSlug: "",
+      collectionSlug: "",
+      jewelryTypeSlug: "",
+      limit: "",
     });
   };
 
@@ -458,6 +548,7 @@ const useFiltration = () => {
     filters,
     debouncedSearch,
     handleFilterChangeHook,
+    handleFilterMultipleChangeHook,
     handleMultipleStageIds,
     handlePaginationChange,
     handleMultipleDispositionIds,

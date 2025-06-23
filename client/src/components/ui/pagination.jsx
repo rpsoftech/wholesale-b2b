@@ -69,6 +69,19 @@ function PaginationPrevious({ className, ...props }) {
   );
 }
 
+function PaginationPublicPrevious({ className, ...props }) {
+  return (
+    <PaginationLink
+      aria-label="Go to previous page"
+      size="default"
+      className={cn("gap-1 px-2.5 rounded-md sm:pl-2.5 montserrat", className)}
+      {...props}
+    >
+      <ChevronLeftIcon />
+    </PaginationLink>
+  );
+}
+
 function PaginationNext({ className, ...props }) {
   return (
     <PaginationLink
@@ -78,6 +91,19 @@ function PaginationNext({ className, ...props }) {
       {...props}
     >
       <span className="hidden sm:block">Next</span>
+      <ChevronRightIcon />
+    </PaginationLink>
+  );
+}
+
+function PaginationPublicNext({ className, ...props }) {
+  return (
+    <PaginationLink
+      aria-label="Go to next page"
+      size="default"
+      className={cn("gap-1 px-2.5 rounded-md sm:pr-2.5 montserrat", className)}
+      {...props}
+    >
       <ChevronRightIcon />
     </PaginationLink>
   );
@@ -105,4 +131,6 @@ export {
   PaginationPrevious,
   PaginationNext,
   PaginationEllipsis,
+  PaginationPublicNext,
+  PaginationPublicPrevious,
 };
