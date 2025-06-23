@@ -471,60 +471,114 @@ const productService = {
   },
 
   //fetch public product by slug name.......................
+  // async getProductBySlug(productSlug) {
+  //   if (!productSlug) {
+  //     throw {
+  //       message: "Product slug is required",
+  //     };
+  //   }
+  //   const product = await prisma.product.findUnique({
+  //     where: { productSlug },
+  //     include: {
+  //       jewelryType: {
+  //         select: {
+  //           name: true,
+  //         },
+  //       },
+  //       occasion: {
+  //         select: {
+  //           name: true,
+  //           description: true,
+  //         },
+  //       },
+  //       collection: {
+  //         select: {
+  //           name: true,
+  //           description: true,
+  //         },
+  //       },
+  //       productStyle: {
+  //         select: {
+  //           name: true,
+  //           description: true,
+  //         },
+  //       },
+  //       productVariant: {
+  //         include: {
+  //           metalColor: {
+  //             select: {
+  //               id: true,
+  //               metalColorSlug: true,
+  //               name: true,
+  //             },
+  //           },
+  //           metalVariant: {
+  //             include: {
+  //               // MetalColorVariant: { include: { metalColor: true } },
+  //               metalType: {
+  //                 select: {
+  //                   id: true,
+  //                   name: true,
+  //                 },
+  //               },
+  //             },
+  //           },
+  //           gemstoneVariant: {
+  //             include: {
+  //               // GemstoneColorVariant: { include: { gemstoneColor: true } },
+  //               gemstoneType: {
+  //                 select: {
+  //                   id: true,
+  //                   name: true,
+  //                 },
+  //               },
+  //             },
+  //           },
+  //           MakingChargeWeightRange: true,
+  //           productVariantImage: true,
+  //           productSize: true,
+  //         },
+  //       },
+  //     },
+  //   });
+
+  //   if (!product) {
+  //     throw {
+  //       message: "Product not found",
+  //     };
+  //   }
+  //   return product;
+  // },
   async getProductBySlug(productSlug) {
     if (!productSlug) {
-      throw {
-        message: "Product slug is required",
-      };
+      throw { message: "Product slug is required" };
     }
+
     const product = await prisma.product.findUnique({
       where: { productSlug },
       include: {
-        jewelryType: {
-          select: {
-            name: true,
-          },
-        },
-        occasion: {
-          select: {
-            name: true,
-            description: true,
-          },
-        },
-        collection: {
-          select: {
-            name: true,
-            description: true,
-          },
-        },
-        productStyle: {
-          select: {
-            name: true,
-            description: true,
-          },
-        },
+        jewelryType: { select: { name: true } },
+        occasion: { select: { name: true, description: true } },
+        collection: { select: { name: true, description: true } },
+        productStyle: { select: { name: true, description: true } },
         productVariant: {
           include: {
             metalVariant: {
-              include: {
-                MetalColorVariant: { include: { metalColor: true } },
-                metalType: {
-                  select: {
-                    id: true,
-                    name: true,
-                  },
-                },
+              select: {
+                id: true,
+                purityLabel: true,
+                metalPriceInGram: true,
+                byBackPrice: true,
+                metalVariantSlug: true,
+                metalType: { select: { id: true, name: true } },
               },
+            },
+            metalColor: {
+              select: { id: true, name: true, metalColorSlug: true },
             },
             gemstoneVariant: {
               include: {
-                // GemstoneColorVariant: { include: { gemstoneColor: true } },
-                gemstoneType: {
-                  select: {
-                    id: true,
-                    name: true,
-                  },
-                },
+                gemstoneType: { select: { id: true, name: true } },
               },
             },
             MakingChargeWeightRange: true,
@@ -536,13 +590,48 @@ const productService = {
     });
 
     if (!product) {
-      throw {
-        message: "Product not found",
-      };
+      throw { message: "Product not found" };
     }
-    return product;
-  },
 
+    // Step 1: Group by full metalVariant.id
+    const grouped = new Map();
+
+    for (const variant of product.productVariant) {
+      const metalVariantId = variant?.metalVariant?.id;
+      const metalColorName = variant?.metalColor?.name;
+
+      if (!metalVariantId || !metalColorName) continue;
+
+      // Create group by metalVariant.id
+      if (!grouped.has(metalVariantId)) {
+        grouped.set(metalVariantId, {
+          metalVariant: variant.metalVariant,
+          colors: new Map(),
+        });
+      }
+
+      const group = grouped.get(metalVariantId);
+
+      // Add variant under its metal color
+      if (!group.colors.has(metalColorName)) {
+        group.colors.set(metalColorName, variant);
+      }
+    }
+
+    // Step 2: Transform grouped map to final array
+    const groupedVariants = Array.from(grouped.values()).map((group) => ({
+      metalVariant: group.metalVariant,
+      colors: Array.from(group.colors.entries()).map(([color, variant]) => ({
+        color,
+        variant,
+      })),
+    }));
+
+    return {
+      ...product,
+      groupedVariants,
+    };
+  },
   async deleteProduct(id) {
     if (!id) {
       throw {
