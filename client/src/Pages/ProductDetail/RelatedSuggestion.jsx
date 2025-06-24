@@ -82,11 +82,11 @@ const RelatedSuggestions = React.memo(() => {
       </h2>
 
       <div className="relative overflow-hidden">
-        <div className="flex overflow-x-auto scrollbarWidthNone scrollbar-hide space-x-4 py-2">
+        <div className="flex  overflow-x-auto scrollbarWidthNone scrollbar-hide space-x-4 py-2 w-full">
           {products.map((product) => (
             <div
               key={product.id}
-              className="flex-shrink-0 w-[calc(80%-16px)] sm:w-[calc(20%-16px)] min-w-[calc(20%-16px)]"
+              className="flex-shrink-0 w-[80vw] sm:w-[30vw] md:w-[20vw] lg:w-[15vw]"
             >
               <Link to={product.link}>
                 <div className="bg-white">
@@ -96,14 +96,14 @@ const RelatedSuggestions = React.memo(() => {
                     loading="lazy"
                     className="w-full h-48 object-fill border"
                   />
-                  <h3 className="mt-2 text-base font-normal h-16 leading-snug text-gray-700 text-wrap">
+                  <h3 className="mt-2 text-xs md:text-sm xl:text-base font-normal h-16 leading-snug text-gray-700 text-wrap">
                     {product.title}
                   </h3>
                   <div className="mt-2 font-normal">
-                    <span className="line-through text-lg text-gray">
+                    <span className="line-through text-xs md:text-md xl:text-lg text-gray">
                       {product.oldPrice}
                     </span>
-                    <span className="ml-2 text-xl text-black">
+                    <span className="ml-2 text-xs md:text-md xl:text-lg text-black">
                       {product.newPrice}
                     </span>
                   </div>

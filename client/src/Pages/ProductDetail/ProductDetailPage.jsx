@@ -4,9 +4,8 @@ import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
 import { useNavigate, useParams } from "react-router-dom";
-import DataLoading from "../../components/Loaders/DataLoading";
-import DiamondLoader from "../../components/Loaders/LoadingPage";
 import { Skeleton } from "../../components/ui/skeleton";
+import { Helmet } from "react-helmet";
 
 export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState("");
@@ -25,7 +24,7 @@ export default function ProductDetailPage() {
       try {
         const response = await fetchProductBySlug(sku);
         setProduct(response.data.data);
-        
+
         // Set initial selections
         if (response.data.data?.groupedVariants?.length > 0) {
           const firstGroup = response.data.data.groupedVariants[0];
@@ -90,7 +89,9 @@ export default function ProductDetailPage() {
     if (group && group.colors.length > 0) {
       setSelectedColor(group.colors[0]);
       if (group.colors[0].variant.productVariantImage?.length > 0) {
-        setSelectedImage(group.colors[0].variant.productVariantImage[0].imageUrl);
+        setSelectedImage(
+          group.colors[0].variant.productVariantImage[0].imageUrl
+        );
       }
     } else {
       setSelectedColor(null);
@@ -193,18 +194,23 @@ export default function ProductDetailPage() {
   return (
     <>
       <div className="container-fluid mx-auto px-4 md:px-14 py-4">
-        {/* Meta tags for SEO */}
-        <head>
-          <title>{product.metaTitle || product.name}</title>
-          <meta
-            name="description"
-            content={product.metaDescription || extractTextFromHTML(product.description)}
-          />
-          <meta
-            name="keywords"
-            content={product.metaKeywords?.join(", ") || ""}
-          />
-        </head>
+        <div>
+          <Helmet>
+            <title>{product.metaTitle || product.name}</title>
+            <meta
+              name="description"
+              content={
+                product.metaDescription ||
+                extractTextFromHTML(product.description)
+              }
+            />
+            <meta
+              name="keywords"
+              content={product.metaKeywords?.join(", ") || ""}
+            />
+          </Helmet>
+          {/* Rest of your component */}
+        </div>
 
         <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
@@ -217,7 +223,7 @@ export default function ProductDetailPage() {
           </span>
           <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
         </h3>
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
           <div className="lg:sticky md:top-10 self-start lg:col-span-2">
             <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-5">
@@ -329,7 +335,8 @@ export default function ProductDetailPage() {
                       key={group.metalVariant.id}
                       value={group.metalVariant.id}
                     >
-                      {group.metalVariant.purityLabel} {group.metalVariant.metalType?.name}
+                      {group.metalVariant.purityLabel}{" "}
+                      {group.metalVariant.metalType?.name}
                     </option>
                   ))}
                 </select>
@@ -465,7 +472,8 @@ export default function ProductDetailPage() {
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                 {metalVariant?.purityLabel}{" "}
-                                {metalVariant?.metalType?.name} - {selectedColor?.color}
+                                {metalVariant?.metalType?.name} -{" "}
+                                {selectedColor?.color}
                               </td>
                             </tr>
                           </tbody>
@@ -685,6 +693,8 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
+
+        <RelatedSuggestions/>
       </div>
     </>
   );
