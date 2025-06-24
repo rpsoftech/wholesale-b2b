@@ -40,7 +40,7 @@ const ProductPage = React.memo(() => {
   const [openSections, setOpenSections] = useState({});
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const {
     clearFilters,
@@ -122,73 +122,64 @@ const ProductPage = React.memo(() => {
   ];
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
- const fetchProductData = async (page = 1, loadMore = false) => {
-  if (page === 1) {
-    setLoading(true);
-    setAllProducts([]); 
-  }
-  if (loadMore) setIsLoadingMore(true);
-
-  try {
-
-     const limit = filters.limit || 12;
-    const response = await getPublicProductVariant({
-      page,
-      search: debouncedSearch,
-      limit,
-      ...filters,
-    });
-
-    const newProducts = response.data.data.productVariant;
-    const totalProducts = response.data.data.pagination.totalCount;
-    const totalPages = response.data.data.pagination.totalPages;
-
-    if (page === 1) {
-      setAllProducts(newProducts);
-    } else {
-      setAllProducts(prev => {
-        const existingIds = new Set(prev.map(p => p.id));
-        const uniqueNewProducts = newProducts.filter(p => !existingIds.has(p.id));
-        return [...prev, ...uniqueNewProducts];
-      });
-    }
-
-    setPagination(response.data.data.pagination);
-    
-    const currentTotal = page === 1 
-      ? newProducts.length 
-      : allProducts.length + newProducts.length;
-    setHasMore(currentTotal < totalProducts && page < totalPages);
-
+  const fetchProductData = async (loadMore = false) => {
     if (!loadMore) {
-      const res = await getSideFilterData();
-      setSideFilterData(res.data.data);
-      const sections = {};
-      Object.keys(res.data.data).forEach((key, index) => {
-        sections[index] = true;
-      });
-      setOpenSections(sections);
+      setLoading(true);
+      setAllProducts([]);
+    } else {
+      setIsLoadingMore(true);
     }
-  } catch (err) {
-    console.error("Error fetching products:", err);
-    setHasMore(false); // Disable load more on error
-  } finally {
-    setLoading(false);
-    setIsLoadingMore(false);
-  }
-};
 
+    try {
+      // Increase limit when loading more
+      const limit = loadMore ? (filters.limit || 12) + 12 : filters.limit || 12;
+
+      const response = await getPublicProductVariant({
+        page: 1, // Always use page 1 since we're increasing limit
+        search: debouncedSearch,
+        limit,
+        ...filters,
+      });
+
+      const newProducts = response.data.data.productVariant;
+      const totalProducts = response.data.data.pagination.totalCount;
+
+      setAllProducts(newProducts);
+      setPagination(response.data.data.pagination);
+
+      setHasMore(newProducts.length < totalProducts);
+
+      handleFilterChangeHook({
+        target: {
+          name: "limit",
+          value: limit,
+        },
+      });
+
+      if (!loadMore) {
+        const res = await getSideFilterData();
+        setSideFilterData(res.data.data);
+        const sections = {};
+        Object.keys(res.data.data).forEach((key, index) => {
+          sections[index] = true;
+        });
+        setOpenSections(sections);
+      }
+    } catch (err) {
+      console.error("Error fetching products:", err);
+      setHasMore(false);
+    } finally {
+      setLoading(false);
+      setIsLoadingMore(false);
+    }
+  };
   const handleLoadMore = () => {
-  if (isLoadingMore || !hasMore) return;
-  
-  const nextPage = currentPage + 1;
-  setCurrentPage(nextPage);
-  fetchProductData(nextPage, true);
-};
+    if (isLoadingMore || !hasMore) return;
+    fetchProductData(true);
+  };
 
   useEffect(() => {
-    setCurrentPage(1);
-    fetchProductData(1);
+    fetchProductData();
   }, [
     debouncedSearch,
     filters.page,
@@ -632,11 +623,11 @@ const ProductPage = React.memo(() => {
                 </div>
               </div>
               <div className="grid grid-cols-2  md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
-                {loading  ? (
+                {loading ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
-                ) :  allProducts?.length > 0 ? (
+                ) : allProducts?.length > 0 ? (
                   allProducts.map((product) => (
                     <Link
                       to={`/shop-all/details/${product.products?.productSlug}`}

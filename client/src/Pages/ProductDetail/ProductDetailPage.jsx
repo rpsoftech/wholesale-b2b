@@ -25,6 +25,8 @@ export default function ProductDetailPage() {
       try {
         const response = await fetchProductBySlug(sku);
         setProduct(response.data.data);
+        console.log("Product Details:", response.data.data);
+        
         // Set first image as default selected image
         if (
           response.data.data?.productVariant?.[0]?.productVariantImage?.length >

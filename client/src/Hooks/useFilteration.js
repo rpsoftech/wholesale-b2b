@@ -383,7 +383,7 @@ const useFiltration = () => {
 
   const handleFilterChangeHook = (event) => {
     let { name, value } = event.target;
-    console.log("in filter", name, value);
+    // console.log("in filter", name, value);
     if (value === "nullOptions") value = "";
     if (name === "myLeads") {
       value = value === "true" || value === true;
