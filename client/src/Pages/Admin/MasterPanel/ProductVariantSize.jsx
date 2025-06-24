@@ -61,7 +61,7 @@ const ProductVariantSize = () => {
       });
       setProductSize(response.data.data);
     } catch (err) {
-      console.log(err.message);
+      console.log(err);
       toast.error("Failed to fetch product size");
     } finally {
       setLoading(false);

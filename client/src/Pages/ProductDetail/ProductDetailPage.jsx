@@ -10,8 +10,8 @@ import { Skeleton } from "../../components/ui/skeleton";
 
 export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState("");
-  const [material, setMaterial] = useState("14K");
-  const [tone, setTone] = useState("White Gold");
+  const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
   const [ringSize, setRingSize] = useState("");
 
   const { sku } = useParams();
@@ -25,16 +25,20 @@ export default function ProductDetailPage() {
       try {
         const response = await fetchProductBySlug(sku);
         setProduct(response.data.data);
-        console.log("Product Details:", response.data.data);
         
-        // Set first image as default selected image
-        if (
-          response.data.data?.productVariant?.[0]?.productVariantImage?.length >
-          0
-        ) {
-          setSelectedImage(
-            response.data.data.productVariant[0].productVariantImage[0].imageUrl
-          );
+        // Set initial selections
+        if (response.data.data?.groupedVariants?.length > 0) {
+          const firstGroup = response.data.data.groupedVariants[0];
+          setSelectedMetalVariant(firstGroup.metalVariant);
+          if (firstGroup.colors.length > 0) {
+            setSelectedColor(firstGroup.colors[0]);
+            // Set first image as default selected image
+            if (firstGroup.colors[0].variant.productVariantImage?.length > 0) {
+              setSelectedImage(
+                firstGroup.colors[0].variant.productVariantImage[0].imageUrl
+              );
+            }
+          }
         }
       } catch (error) {
         toast.error("Failed to fetch product details");
@@ -75,6 +79,30 @@ export default function ProductDetailPage() {
       ...prev,
       [section]: !prev[section],
     }));
+  };
+
+  const handleMetalVariantChange = (metalVariant) => {
+    setSelectedMetalVariant(metalVariant);
+    // Reset color selection when metal variant changes
+    const group = product.groupedVariants.find(
+      (g) => g.metalVariant.id === metalVariant.id
+    );
+    if (group && group.colors.length > 0) {
+      setSelectedColor(group.colors[0]);
+      if (group.colors[0].variant.productVariantImage?.length > 0) {
+        setSelectedImage(group.colors[0].variant.productVariantImage[0].imageUrl);
+      }
+    } else {
+      setSelectedColor(null);
+      setSelectedImage("");
+    }
+  };
+
+  const handleColorChange = (color) => {
+    setSelectedColor(color);
+    if (color.variant.productVariantImage?.length > 0) {
+      setSelectedImage(color.variant.productVariantImage[0].imageUrl);
+    }
   };
 
   if (loading || !product) {
@@ -142,23 +170,42 @@ export default function ProductDetailPage() {
     );
   }
 
-  const productVariant = product.productVariant?.[0];
-  const metalVariant = productVariant?.metalVariant;
-  const gemstoneVariant = productVariant?.gemstoneVariant;
+  // Get the currently selected variant
+  const currentVariant = selectedColor?.variant;
+  const metalVariant = selectedMetalVariant;
+  const gemstoneVariant = currentVariant?.gemstoneVariant;
 
   // Calculate discount percentage if applicable
   const discountPercentage =
-    productVariant?.sellingPrice && productVariant?.finalPrice
+    currentVariant?.sellingPrice && currentVariant?.finalPrice
       ? Math.round(
-          ((productVariant.finalPrice - productVariant.sellingPrice) /
-            productVariant.finalPrice) *
+          ((currentVariant.finalPrice - currentVariant.sellingPrice) /
+            currentVariant.finalPrice) *
             100
         )
       : 0;
 
+  // Get the current group of variants
+  const currentGroup = product.groupedVariants.find(
+    (group) => group.metalVariant.id === selectedMetalVariant?.id
+  );
+
   return (
     <>
       <div className="container-fluid mx-auto px-4 md:px-14 py-4">
+        {/* Meta tags for SEO */}
+        <head>
+          <title>{product.metaTitle || product.name}</title>
+          <meta
+            name="description"
+            content={product.metaDescription || extractTextFromHTML(product.description)}
+          />
+          <meta
+            name="keywords"
+            content={product.metaKeywords?.join(", ") || ""}
+          />
+        </head>
+
         <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
             <span className="whitespace-nowrap">Home</span>
@@ -170,12 +217,13 @@ export default function ProductDetailPage() {
           </span>
           <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
         </h3>
+        
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
           <div className="lg:sticky md:top-10 self-start lg:col-span-2">
             <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-5">
               <div className="w-full aspect-square flex justify-center items-start">
-                {selectedImage &&
-                  (selectedImage.endsWith(".mp4") ? (
+                {selectedImage ? (
+                  selectedImage.endsWith(".mp4") ? (
                     <video
                       src={selectedImage}
                       autoPlay
@@ -192,11 +240,16 @@ export default function ProductDetailPage() {
                       loading="lazy"
                       className="object-fit w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                     />
-                  ))}
+                  )
+                ) : (
+                  <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                    <span>No image available</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex sm:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
-                {productVariant?.productVariantImage?.map((img, idx) => (
+                {currentVariant?.productVariantImage?.map((img, idx) => (
                   <div
                     key={idx}
                     onClick={() => setSelectedImage(img.imageUrl)}
@@ -231,17 +284,17 @@ export default function ProductDetailPage() {
           {/* Product Info Section */}
           <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
             <h1 className="text-md sm:text-lg md:text-2xl font-medium">
-              {productVariant?.productVariantTitle || product.name}
+              {currentVariant?.productVariantTitle || product.name}
             </h1>
 
             <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
               {discountPercentage > 0 && (
                 <>
                   <span className="line-through text-gray-500">
-                    {formatPrice(productVariant.finalPrice)}
+                    {formatPrice(currentVariant.finalPrice)}
                   </span>
                   <span className="text-black text-base sm:text-lg md:text-xl">
-                    {formatPrice(productVariant.sellingPrice)}
+                    {formatPrice(currentVariant.sellingPrice)}
                   </span>
                   <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                     {discountPercentage}% OFF
@@ -250,39 +303,62 @@ export default function ProductDetailPage() {
               )}
               {discountPercentage === 0 && (
                 <span className="text-black text-base sm:text-lg md:text-xl">
-                  {formatPrice(productVariant.sellingPrice)}
+                  {formatPrice(currentVariant.sellingPrice)}
                 </span>
               )}
             </div>
 
             <div className="space-y-3 sm:space-y-4 md:space-y-5">
+              {/* Metal Variant Selection */}
               <div>
                 <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
                   Jewellery Material
                 </label>
                 <select
-                  value={material}
-                  onChange={(e) => setMaterial(e.target.value)}
+                  value={selectedMetalVariant?.id}
+                  onChange={(e) => {
+                    const selected = product.groupedVariants.find(
+                      (g) => g.metalVariant.id === e.target.value
+                    )?.metalVariant;
+                    if (selected) handleMetalVariantChange(selected);
+                  }}
                   className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                 >
-                  <option>{metalVariant?.purityLabel}</option>
+                  {product.groupedVariants.map((group) => (
+                    <option
+                      key={group.metalVariant.id}
+                      value={group.metalVariant.id}
+                    >
+                      {group.metalVariant.purityLabel} {group.metalVariant.metalType?.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
+              {/* Color Selection */}
               <div>
                 <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
-                  Metal Type
+                  Metal Color
                 </label>
                 <select
-                  value={tone}
-                  onChange={(e) => setTone(e.target.value)}
-                  className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                  value={selectedColor?.color}
+                  onChange={(e) => {
+                    const selected = currentGroup?.colors.find(
+                      (c) => c.color === e.target.value
+                    );
+                    if (selected) handleColorChange(selected);
+                  }}
+                  className="w-full border-2 border-brown bg-[#ce967e]/10 capitalize px-3 py-2 focus:outline-none text-sm sm:text-sm"
                 >
-                  <option>{metalVariant?.metalType?.name}</option>
+                  {currentGroup?.colors.map((colorOption) => (
+                    <option key={colorOption.color} value={colorOption.color}>
+                      {colorOption.color}
+                    </option>
+                  ))}
                 </select>
               </div>
 
-              {productVariant?.productSize?.length > 0 && (
+              {currentVariant?.productSize?.length > 0 && (
                 <div>
                   <label className="mb-1 sm:mb-1 font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                     Select Ring Size
@@ -299,7 +375,7 @@ export default function ProductDetailPage() {
                     className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                   >
                     <option value="">Select Size</option>
-                    {productVariant.productSize.map((size) => (
+                    {currentVariant.productSize.map((size) => (
                       <option key={size.id} value={size.label}>
                         {size.label} {size.unit}
                       </option>
@@ -356,7 +432,7 @@ export default function ProductDetailPage() {
                                 SKU
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {productVariant?.sku}
+                                {currentVariant?.sku}
                               </td>
                             </tr>
                             <tr className="bg-white">
@@ -372,7 +448,7 @@ export default function ProductDetailPage() {
                                 Gross Weight (Product)
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {productVariant?.metalWeightInGram} Grams
+                                {currentVariant?.metalWeightInGram} Grams
                               </td>
                             </tr>
                             <tr className="bg-white">
@@ -389,7 +465,7 @@ export default function ProductDetailPage() {
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                 {metalVariant?.purityLabel}{" "}
-                                {metalVariant?.metalType?.name}
+                                {metalVariant?.metalType?.name} - {selectedColor?.color}
                               </td>
                             </tr>
                           </tbody>
@@ -407,7 +483,7 @@ export default function ProductDetailPage() {
                                     Total Carat Weight
                                   </td>
                                   <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {productVariant?.gemstoneWeightInCarat}{" "}
+                                    {currentVariant?.gemstoneWeightInCarat}{" "}
                                     Carat
                                   </td>
                                 </tr>
@@ -465,7 +541,7 @@ export default function ProductDetailPage() {
                                     Side Diamond Weight
                                   </td>
                                   <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {productVariant.sideDiamondWeight} Carat
+                                    {currentVariant.sideDiamondWeight} Carat
                                   </td>
                                 </tr>
                                 <tr className="bg-white">
@@ -473,7 +549,7 @@ export default function ProductDetailPage() {
                                     Number of Diamonds
                                   </td>
                                   <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {productVariant.numberOfDiamonds}
+                                    {currentVariant.numberOfDiamonds}
                                   </td>
                                 </tr>
                               </tbody>
@@ -503,7 +579,7 @@ export default function ProductDetailPage() {
                     </h2>
                     {openSections.shipping && (
                       <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                        {productVariant?.returnPolicyText}
+                        {currentVariant?.returnPolicyText}
                       </p>
                     )}
                   </section>
@@ -528,7 +604,7 @@ export default function ProductDetailPage() {
                           </div>
 
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
-                            <span>{productVariant.metalWeightInGram} gms</span>
+                            <span>{currentVariant.metalWeightInGram} gms</span>
                             <span className="text-right">
                               {formatPrice(metalVariant.metalPriceInGram)}
                             </span>
@@ -571,13 +647,13 @@ export default function ProductDetailPage() {
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                             <span>Making & Wastage</span>
                             <span className="text-right">
-                              {productVariant.MakingChargeWeightRange
+                              {currentVariant.MakingChargeWeightRange
                                 ?.chargeType === "FIXED"
                                 ? formatPrice(
-                                    productVariant.MakingChargeWeightRange
+                                    currentVariant.MakingChargeWeightRange
                                       ?.chargeValue
                                   )
-                                : `${productVariant.MakingChargeWeightRange?.chargeValue}% `}
+                                : `${currentVariant.MakingChargeWeightRange?.chargeValue}% `}
                             </span>
                           </div>
                         </div>
@@ -588,18 +664,18 @@ export default function ProductDetailPage() {
                         <span>Net Value</span>
                         <span className="text-right">
                           {formatPrice(
-                            productVariant.sellingPrice - productVariant.gst
+                            currentVariant.sellingPrice - currentVariant.gst
                           )}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                        <span>GST({productVariant.gst}%)</span>
-                        <span className="text-right">{productVariant.gst}</span>
+                        <span>GST({currentVariant.gst}%)</span>
+                        <span className="text-right">{currentVariant.gst}</span>
                       </div>
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>
                         <span className="text-right">
-                          {formatPrice(productVariant.finalPrice)}
+                          {formatPrice(currentVariant.finalPrice)}
                         </span>
                       </div>
                     </div>
