@@ -5,7 +5,7 @@ const router = Router();
 
 // Admin routes
 
-router.post("/create", contact.submitContactForm);
+// router.post("/create", contact.submitContactForm);
 router.get("/fetch", contact.getAllMessages);
 router.get("/fetch/:id", contact.getMessageById);
 router.patch("/update/:id/status", contact.updateMessageStatus);

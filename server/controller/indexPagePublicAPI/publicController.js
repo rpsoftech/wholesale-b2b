@@ -8,7 +8,7 @@ const publicController = {
       return successResponse(
         response,
         200,
-        "collection fetched successfully",
+        "Data fetched successfully",
         result
       );
     } catch (error) {
