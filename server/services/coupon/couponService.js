@@ -235,6 +235,32 @@ const couponService = {
       throw new Error("Error updating coupon: " + error.message);
     }
   },
+  async updateCouponStatus(id) {
+    try {
+      if (!id) {
+        throw new Error("Missing coupon id");
+      }
+
+      const existing = await prisma.coupon.findUnique({
+        where: { id },
+      });
+
+      if (!existing) {
+        throw new Error("Coupon Not found");
+      }
+
+      const updatedCoupon = await prisma.coupon.update({
+        where: { id },
+        data: {
+          isActive: !existing.isActive,
+        },
+      });
+
+      return updatedCoupon;
+    } catch (error) {
+      throw new Error("Error updating coupon status: " + error.message);
+    }
+  },
 };
 
 export default couponService;

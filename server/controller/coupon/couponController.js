@@ -119,6 +119,28 @@ const couponController = {
       });
     }
   },
+  //coupone active/inactive.........................
+  async updateCouponStatus(request, response) {
+    const { id } = request.params;
+    try {
+      const result = await couponService.updateCouponStatus(id);
+      return successResponse(
+        response,
+        201,
+        "coupon status updated Successfully",
+        result
+      );
+    } catch (error) {
+      console.error(`Error in updating coupon: ${error}`);
+
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
 };
 
 export default couponController;

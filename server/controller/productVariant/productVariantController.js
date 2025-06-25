@@ -113,6 +113,16 @@ const productVariantController = {
         newArrivalUntil,
         returnPolicyText,
         screwOptions,
+        numberOfDiamonds,
+        numberOfgemStones,
+        numberOfSideDiamonds,
+        sideDiamondPriceCarat,
+        sideDiamondWeight,
+        length,
+        width,
+        height,
+        images,
+        metalColorId,
       } = req.body;
 
       const result = await productVariantService.createProductVariant({
@@ -133,6 +143,16 @@ const productVariantController = {
         newArrivalUntil,
         returnPolicyText,
         screwOptions,
+        numberOfDiamonds,
+        numberOfgemStones,
+        numberOfSideDiamonds,
+        sideDiamondPriceCarat,
+        sideDiamondWeight,
+        length,
+        width,
+        height,
+        images,
+        metalColorId,
       });
 
       return res.status(result.status).json({

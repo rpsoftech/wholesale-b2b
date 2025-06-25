@@ -5,7 +5,11 @@ import { upload } from "../../middleware/aws.file.stream.js";
 const router = Router();
 router.get("/fetch", productVariantController.getProductVariant);
 router.get("/fetch/:id", productVariantController.getProductVariantById);
-router.post("/create", productVariantController.createProductVariant);
+router.post(
+  "/create",
+  upload.any(),
+  productVariantController.createProductVariant
+);
 router.patch("/update/:id", productVariantController.updateProductVariant);
 router.delete("/delete/:id", productVariantController.deleteProductVariant);
 

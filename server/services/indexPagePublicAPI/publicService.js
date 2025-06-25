@@ -6,7 +6,32 @@ const publicService = {
     try {
       let whereFilter = {};
 
-      const [newArrival, collection] = await Promise.all([
+      const [
+        banner,
+        newArrival,
+        collection,
+        shpByDiamondShape,
+        shopByRingStyle,
+        menCollection,
+        reviewFeedBack,
+      ] = await Promise.all([
+        prisma.banner
+          .findMany({
+            where: { ...whereFilter, isActive: true },
+            select: {
+              id: true,
+              title: true,
+              subtitle: true,
+              buttonName: true,
+              imageUrl: true,
+              mobileFiles: true,
+              redirectUrl: true,
+            },
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching banner: " + error.message);
+          }),
         prisma.productVariant
           .findMany({
             where: { ...whereFilter, isNewArrival: true },
@@ -37,13 +62,90 @@ const publicService = {
             orderBy: { createdAt: "desc" },
           })
           .catch((error) => {
-            throw new Error("Error fetching collections: " + error.message);
+            throw new Error("Error fetching review: " + error.message);
+          }),
+        prisma.gemstoneVariant
+          .findMany({
+            where: whereFilter,
+            select: {
+              shape: true,
+              clarity: true,
+            },
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching diamond Shape: " + error.message);
+          }),
+
+        prisma.productStyle
+          .findMany({
+            select: {
+              name: true,
+              productStyleSlug: true,
+              imageUrl: true,
+            },
+            where: {
+              jewelryType: {
+                name: {
+                  contains: "Ring",
+                  mode: "insensitive",
+                },
+              },
+            },
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching Ring Style: " + error.message);
+          }),
+
+        prisma.collection
+          .findMany({
+            where: {
+              gender: "MEN",
+            },
+            select: {
+              collectionSlug: true,
+              name: true,
+              gender: true,
+              description: true,
+              thumbnailImage: true,
+            },
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching Men Collection: " + error.message);
+          }),
+
+        prisma.productReview
+          .findMany({
+            where: whereFilter,
+            select: {
+              customer: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                },
+              },
+              rating: true,
+              reviewTitle: true,
+              reviewBody: true,
+              images: true,
+            },
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching review: " + error.message);
           }),
       ]);
 
       return {
+        banner,
         newArrivals: newArrival,
         collections: collection,
+        shpByDiamondShape,
+        shopByRingStyle,
+        menCollection,
+        reviewFeedBack,
       };
     } catch (error) {
       throw new Error("Error fetching index page data: " + error.message);
@@ -52,141 +154,156 @@ const publicService = {
   //product page data filter jewellery type, style, shape, gold color, shape diamond color...................
   async fetchFilterData() {
     try {
-      //jewellery type.................
-      const jewelleryType = await prisma.jewelryType.findMany({
-        select: {
-          name: true,
-          jewelryTypeSlug: true,
-          _count: {
-            select: {
-              products: {
-                where: {
-                  productVariant: {
-                    some: {},
+      // Execute all queries in parallel using Promise.all
+      const [
+        jewelleryType,
+        style,
+        shape,
+        metalVariant,
+        diamondColor,
+        diamondGemstone,
+        collection,
+        occasion,
+      ] = await Promise.all([
+        // Jewelry type query
+        prisma.jewelryType.findMany({
+          select: {
+            name: true,
+            jewelryTypeSlug: true,
+            _count: {
+              select: {
+                products: {
+                  where: {
+                    productVariant: {
+                      some: {},
+                    },
                   },
                 },
               },
             },
           },
-        },
-      });
+        }),
 
-      //style.................
-      const style = await prisma.productStyle.findMany({
-        select: {
-          name: true,
-          productStyleSlug: true,
-          _count: {
-            select: {
-              products: {
-                where: {
-                  productVariant: {
-                    some: {},
+        // Style query
+        prisma.productStyle.findMany({
+          select: {
+            name: true,
+            productStyleSlug: true,
+            _count: {
+              select: {
+                products: {
+                  where: {
+                    productVariant: {
+                      some: {},
+                    },
                   },
                 },
               },
             },
           },
-        },
-      });
-      //shape.................
-      const shape = await prisma.gemstoneVariant.findMany({
-        select: {
-          shape: true,
-          gemstoneVariantSlug: true,
-          _count: {
-            select: {
-              productVariant: true,
-            },
-          },
-        },
-      });
-      // metal variant..................................
-      const metalVariant = await prisma.metalVariant.findMany({
-        select: {
-          metalType: {
-            select: {
-              name: true,
-            },
-          },
-          purityLabel: true,
-          metalVariantSlug: true,
-          _count: {
-            select: {
-              productVariants: true,
-            },
-          },
-        },
-      });
+        }),
 
-      // diamond color..................................
-      const diamondColor = await prisma.gemstoneVariant.findMany({
-        select: {
-          color: true,
-          gemstoneVariantSlug: true,
-          _count: {
-            select: {
-              productVariant: true,
+        // Shape query
+        prisma.gemstoneVariant.findMany({
+          select: {
+            shape: true,
+            gemstoneVariantSlug: true,
+            _count: {
+              select: {
+                productVariant: true,
+              },
             },
           },
-        },
-      });
+        }),
 
-      //diamond..............................
-      // diamond color..................................
-      const diamondGemstone = await prisma.gemstoneVariant.findMany({
-        select: {
-          gemstoneType: {
-            select: {
-              name: true,
+        // Metal variant query
+        prisma.metalVariant.findMany({
+          select: {
+            metalType: {
+              select: {
+                name: true,
+              },
+            },
+            purityLabel: true,
+            metalVariantSlug: true,
+            _count: {
+              select: {
+                productVariants: true,
+              },
             },
           },
-          clarity: true,
-          gemstoneVariantSlug: true,
-          _count: {
-            select: {
-              productVariant: true,
+        }),
+
+        // Diamond color query
+        prisma.gemstoneVariant.findMany({
+          select: {
+            color: true,
+            gemstoneVariantSlug: true,
+            _count: {
+              select: {
+                productVariant: true,
+              },
             },
           },
-        },
-      });
-      //collection.......................
-      const collection = await prisma.collection.findMany({
-        select: {
-          name: true,
-          collectionSlug: true,
-          _count: {
-            select: {
-              products: {
-                where: {
-                  productVariant: {
-                    some: {},
+        }),
+
+        // Diamond gemstone query
+        prisma.gemstoneVariant.findMany({
+          select: {
+            gemstoneType: {
+              select: {
+                name: true,
+              },
+            },
+            clarity: true,
+            gemstoneVariantSlug: true,
+            _count: {
+              select: {
+                productVariant: true,
+              },
+            },
+          },
+        }),
+
+        // Collection query
+        prisma.collection.findMany({
+          select: {
+            name: true,
+            collectionSlug: true,
+            _count: {
+              select: {
+                products: {
+                  where: {
+                    productVariant: {
+                      some: {},
+                    },
                   },
                 },
               },
             },
           },
-        },
-      });
+        }),
 
-      //occasion.......................................
-      const occasion = await prisma.occasion.findMany({
-        select: {
-          name: true,
-          occasionSlug: true,
-          _count: {
-            select: {
-              product: {
-                where: {
-                  productVariant: {
-                    some: {},
+        // Occasion query
+        prisma.occasion.findMany({
+          select: {
+            name: true,
+            occasionSlug: true,
+            _count: {
+              select: {
+                product: {
+                  where: {
+                    productVariant: {
+                      some: {},
+                    },
                   },
                 },
               },
             },
           },
-        },
-      });
+        }),
+      ]);
+
       return {
         jewelleryType,
         style,

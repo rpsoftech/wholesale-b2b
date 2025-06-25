@@ -86,7 +86,7 @@ const gemstoneVariantService = {
     certificateNumber,
   }) {
     try {
-      if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
+      if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice || !origin) {
         throw { status: 400, message: "provide all the required fields" };
       }
 

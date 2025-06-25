@@ -7,5 +7,6 @@ router.post("/create", couponController.createCoupon);
 router.get("/fetch", couponController.getCoupon);
 router.get("/fetch/:id", couponController.getCouponById);
 router.delete("/delete/:id", couponController.deleteCoupon);
-router.patch("/update/:id", couponController.updateCoupon)
+router.patch("/update/:id", couponController.updateCoupon);
+router.patch("/status/update/:id", couponController.updateCouponStatus);
 export default router;
