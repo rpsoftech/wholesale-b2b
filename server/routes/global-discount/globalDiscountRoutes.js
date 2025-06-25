@@ -3,6 +3,10 @@ import globalDiscountController from "../../controller/global-discount/globalDis
 const router = Router();
 
 router.post("/create", globalDiscountController.createGlobalDiscountController);
+router.post(
+  "/apply-discount/:discountId",
+  globalDiscountController.applyDiscountToMultiple
+);
 router.get(
   "/fetch/all",
   globalDiscountController.getAllGlobalDiscountsController

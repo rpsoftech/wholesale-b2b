@@ -56,6 +56,29 @@ const globalDiscountController = {
       next(err);
     }
   },
+
+  async applyDiscountToMultiple(req, res) {
+    const { discountId } = req.params;
+    const { variantIds } = req.body;
+
+    try {
+      const result =
+        await globalDiscountService.applyDiscountToMultipleVariants(
+          discountId,
+          variantIds
+        );
+      return res.status(200).json({
+        success: true,
+        message: "Discount applied to eligible variants",
+        data: result,
+      });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  },
 };
 
 export default globalDiscountController;

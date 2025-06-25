@@ -316,6 +316,85 @@ const globalDiscountService = {
       throw error;
     }
   },
+
+  async applyDiscountToMultipleVariants(discountId, variantIds = []) {
+    if (!variantIds.length) {
+      throw { statusCode: 400, message: "No variant IDs provided." };
+    }
+
+    const discount = await prisma.globalDiscount.findUnique({
+      where: { id: discountId },
+    });
+
+    if (!discount || !discount.isActive) {
+      throw { statusCode: 404, message: "Discount not found or inactive." };
+    }
+
+    const now = new Date();
+    if (
+      (discount.validFrom && new Date(discount.validFrom) > now) ||
+      (discount.validTo && new Date(discount.validTo) < now)
+    ) {
+      throw { statusCode: 400, message: "Discount is not currently valid." };
+    }
+
+    const variants = await prisma.productVariant.findMany({
+      where: {
+        id: { in: variantIds },
+        isActive: true,
+      },
+    });
+
+    const results = [];
+    for (const variant of variants) {
+      if (variant.globalDiscountId === discountId) {
+        results.push({ variantId: variant.id, status: "already applied" });
+        continue;
+      }
+
+      if (variant.globalDiscountId) {
+        results.push({
+          variantId: variant.id,
+          status: "other discount already applied",
+        });
+        continue;
+      }
+
+      let basePrice = variant.sellingPrice || 0;
+      let discounted = basePrice;
+
+      if (discount.discountType === "PERCENTAGE") {
+        discounted = basePrice - (basePrice * discount.discountValue) / 100;
+      } else if (discount.discountType === "FIXED") {
+        discounted = basePrice - discount.discountValue;
+      }
+
+      if (discounted < 0) discounted = 0;
+      const gst = variant.gst || 0;
+      const finalWithGst = discounted + (discounted * gst) / 100;
+      console.log(
+        "basePrice=>",
+        basePrice,
+        "gst=>",
+        gst,
+        "finalWithGst=>",
+        finalWithGst
+      );
+      const updated = await prisma.productVariant.update({
+        where: { id: variant.id },
+        data: {
+          globalDiscountId: discountId,
+          finalPrice: Math.round(finalWithGst),
+        },
+      });
+
+      console.log("updated==>", updated);
+
+      results.push({ variantId: variant.id, status: "discount applied" });
+    }
+
+    return results;
+  },
 };
 
 export default globalDiscountService;
