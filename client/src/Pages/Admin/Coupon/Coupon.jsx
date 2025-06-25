@@ -26,6 +26,7 @@ import {
   getCoupons,
   updateCoupon,
   getCouponById,
+  updateCouponStatus,
 } from "../../../api/Admin/CouponApi";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { Switch } from "../../../components/ui/switch";
@@ -245,6 +246,30 @@ const Coupon = () => {
     fetchData(page);
   };
 
+  const [togglingIds, setTogglingIds] = useState({});
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    setTogglingIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await updateCouponStatus(id);
+      console.log("Toggle response:", res);
+      if (res.status === 201) {
+        toast.success("Coupon Status updated Successfully !!");
+        setCoupons((prev) =>
+          prev.map((item) =>
+            item.id === id ? { ...item, isActive: !currentStatus } : item
+          )
+        );
+      }
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
   return (
     <div className="w-full">
       <div className="mb-4 ">
@@ -342,7 +367,13 @@ const Coupon = () => {
                       })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <Switch checked={item.isActive} readOnly />
+                      <Switch
+                        checked={item.isActive}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, item.isActive)
+                        }
+                        disabled={togglingIds[item.id]}
+                      />
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {new Date(item.createdAt).toLocaleDateString("en-GB", {

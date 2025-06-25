@@ -16,3 +16,11 @@ export const updateGlobalDiscount = (id, data) => {
 export const deleteGlobalDiscount = (id) => {
   return axiosPrivate.delete(`/global-discount/delete/${id}`);
 };
+
+
+export const applyDiscountToMultiple = (discountId, data) => {
+  return axiosPrivate.post(`/global-discount/apply-discount/${discountId}`, data);
+}
+export const removeDiscountHandler = (data) => {
+  return axiosPrivate.post(`/global-discount/remove-discount`, data);
+}

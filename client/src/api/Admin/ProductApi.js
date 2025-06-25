@@ -73,13 +73,13 @@ export const getProductVariant = (filters) => {
     productSizeId,
     makingChargeWeightRangeId,
     makingChargeCategorySetId,
-    debounceSearch,
+    search,
   } = filters;
 
   // Create params object and only add properties that have truthy values
   const params = {};
 
-  if (debounceSearch) params.search = debounceSearch;
+  if (search) params.search = search;
   if (page) params.page = page;
   if (minWeight) params.minWeight = minWeight;
   if (maxWeight) params.maxWeight = maxWeight;

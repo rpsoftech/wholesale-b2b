@@ -15,3 +15,7 @@ export const updateCoupon = (id, data) => {
 export const deleteCoupon = (id) => {
   return axiosPrivate.delete(`/coupon/delete/${id}`);
 };
+
+export const updateCouponStatus = (id) => {
+  return axiosPrivate.patch(`/coupon/status/update/${id}`);
+}

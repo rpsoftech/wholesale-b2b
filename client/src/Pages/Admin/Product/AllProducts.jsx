@@ -53,6 +53,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
+import {
+  applyDiscountToMultiple,
+  removeDiscountHandler,
+} from "../../../api/Admin/DiscountApi";
+import { Checkbox } from "../../../components/ui/checkbox";
 
 const AllProducts = () => {
   const {
@@ -71,7 +76,9 @@ const AllProducts = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef();
-
+  const [selectedVariants, setSelectedVariants] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
+  const [discountToApply, setDiscountToApply] = useState("");
   const [pagination, setPagination] = useState({});
 
   const currentPage = pagination.page;
@@ -130,6 +137,71 @@ const AllProducts = () => {
     }
   };
 
+  const handleSingleSelect = (variantId) => {
+    setSelectedVariants((prev) =>
+      prev.includes(variantId)
+        ? prev.filter((id) => id !== variantId)
+        : [...prev, variantId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setSelectedVariants([]);
+    } else {
+      setSelectedVariants(product.map((item) => item.id));
+    }
+    setSelectAll(!selectAll);
+  };
+
+  const applyDiscount = async () => {
+    if (!discountToApply || selectedVariants.length === 0) {
+      toast.error("Please select a discount and at least one variant");
+      return;
+    }
+
+    try {
+      const response = await applyDiscountToMultiple(discountToApply, {
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Discount applied successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(response.data.message || "Failed to apply discount");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to apply discount");
+    }
+  };
+
+  const removeDiscount = async () => {
+    if (selectedVariants.length === 0) {
+      toast.error("Please select at least one variant");
+      return;
+    }
+
+    try {
+      const response = await removeDiscountHandler({
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Discount removed successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(response.data.message || "Failed to remove discount");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to remove discount");
+    }
+  };
+
   const fetchProductData = async (page = filters.page) => {
     setLoading(true);
     try {
@@ -145,7 +217,6 @@ const AllProducts = () => {
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
-      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch products");
@@ -221,8 +292,8 @@ const AllProducts = () => {
   };
 
   const handlePageChange = (page) => {
-  handlePaginationChange(page, filters.pageSize);
-};
+    handlePaginationChange(page, filters.pageSize);
+  };
 
   const refreshProductData = () => {
     fetchProductData(currentPage);
@@ -266,11 +337,13 @@ const AllProducts = () => {
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Products</h2>
         <p className="text-md font-semibold mb-2">All Products</p>
+
+        {/* View Toggle Buttons */}
         <div className="flex flex-row items-center justify-between gap-4 overflow-y-auto scrollbarWidthNone">
           <div>
             <nav className="flex gap-x-1">
               <button
-                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 border-b-2 text-sm whitespace-nowrap hover:text-black focus:outline-none focus:text-black ${
                   activeTab === 0
                     ? "font-semibold border-black text-black"
                     : "border-transparent text-gray-500"
@@ -283,10 +356,10 @@ const AllProducts = () => {
                 }}
                 aria-selected={activeTab === 0}
               >
-                Tabel View
+                Table View
               </button>
               <button
-                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 ml-5 border-b-2  text-sm whitespace-nowrap  hover:text-black focus:outline-none focus:text-black ${
+                className={`py-2 px-1 tracking-wide cp inline-flex items-center gap-x-2 ml-5 border-b-2 text-sm whitespace-nowrap hover:text-black focus:outline-none focus:text-black ${
                   activeTab === 1
                     ? "font-semibold border-black text-black"
                     : "border-transparent text-gray-500"
@@ -303,42 +376,90 @@ const AllProducts = () => {
               </button>
             </nav>
           </div>
+
+          {/* Action Buttons - Right Side */}
           <div className="flex flex-row items-center gap-2 w-full md:w-auto">
-            <div className="flex items-center gap-2">
-              <div>
-                <Select value={""}>
-                  <SelectTrigger className="w-[140px] text-xs cp">
-                    <SelectValue placeholder="Select Global Discount" />
+            {/* Selection Controls (only visible in table view when items are selected) */}
+            {!filters.gridView && selectedVariants.length > 0 ? (
+              <div className="flex items-center gap-2 mr-4">
+                <span className="text-sm font-medium whitespace-nowrap">
+                  {selectedVariants.length} selected
+                </span>
+
+                <Select
+                  value={discountToApply}
+                  onValueChange={setDiscountToApply}
+                >
+                  <SelectTrigger className="w-[190px] text-xs">
+                    <SelectValue placeholder="Select discount" />
                   </SelectTrigger>
                   <SelectContent>
                     {globalDiscount.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.title}
+                      <SelectItem key={item.id} value={item.id} className={"text-xs"}>
+                        {item.title} ({item.discountType === "FIXED" ? "₹" : ""}
+                        {item.discountValue}
+                        {item.discountType === "PERCENTAGE" ? "%" : ""})
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <Link
-                to="/admin/product/add-product"
-                title="Add Product"
-                aria-label="Add Product"
-              >
-                <Button variant="edit" className="text-xs rounded-full px-8">
-                  Add Product
+
+                <Button
+                  variant="edit"
+                  size="sm"
+                  onClick={applyDiscount}
+                  disabled={!discountToApply}
+                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                >
+                  Apply
                 </Button>
-              </Link>
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="edit"
-                    className="rounded-full px-6 py-2 bg-Lime  text-black font-medium"
-                  >
-                    <BsFillCloudArrowUpFill className="mr-2 h-4 w-4" />
-                    Bulk Upload
+
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={removeDiscount}
+                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                >
+                  Remove
+                </Button>
+
+                <Button
+                  variant="edit"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedVariants([]);
+                    setSelectAll(false);
+                  }}
+                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                >
+                  Clear
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                {/* Regular Action Buttons */}
+                <Link
+                  to="/admin/product/add-product"
+                  title="Add Product"
+                  aria-label="Add Product"
+                >
+                  <Button variant="edit" className="text-xs rounded-full px-8">
+                    Add Product
                   </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
+                </Link>
+
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="edit"
+                      className="rounded-full px-6 py-2 bg-Lime text-black font-medium"
+                    >
+                      <BsFillCloudArrowUpFill className="mr-2 h-4 w-4" />
+                      Bulk Upload
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
+                     <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
                   <DialogHeader>
                     <DialogTitle className="text-xl font-semibold text-gray-900">
                       Bulk Product Upload
@@ -366,7 +487,6 @@ const AllProducts = () => {
                       </div>
                     </div>
 
-                    {/* File Upload Area */}
                     <div
                       onClick={handleFileClick}
                       className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
@@ -455,8 +575,10 @@ const AllProducts = () => {
                     </Button>
                   </DialogFooter>
                 </DialogContent>
-              </Dialog>
-            </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 w-full max-w-md">
               <div className="relative flex items-center w-[300px] sm:w-full max-w-md mx-auto">
@@ -489,6 +611,7 @@ const AllProducts = () => {
           </div>
         </div>
       </div>
+     
 
       <div className="rounded-xl border ">
         <div
@@ -655,6 +778,12 @@ const AllProducts = () => {
           <Table className="">
             <TableHeader>
               <TableRow>
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={selectAll}
+                    onCheckedChange={handleSelectAll}
+                  />
+                </TableHead>
                 {[
                   "Image",
                   "Product Name",
@@ -662,6 +791,7 @@ const AllProducts = () => {
                   "Stock",
                   "Metal ",
                   "Gemstone ",
+                  "Discount",
                   "Price",
                   "Created At",
                   "Status",
@@ -682,13 +812,19 @@ const AllProducts = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={12} className="h-20 text-center">
+                  <TableCell colSpan={13} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
               ) : product?.length > 0 ? (
                 product.map((item) => (
                   <TableRow key={item.id} className="text-center">
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedVariants.includes(item.id)}
+                        onCheckedChange={() => handleSingleSelect(item.id)}
+                      />
+                    </TableCell>
                     <ProductImageCell
                       item={item}
                       refreshData={refreshProductData}
@@ -707,19 +843,26 @@ const AllProducts = () => {
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       {item.metalVariant?.metalType?.name} -{" "}
                       {item.metalVariant?.purityLabel} - {item.metalColor?.name}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
                       {item.gemstoneVariant?.clarity}
                     </TableCell>
-
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[140px]">
+                      {item.GlobalDiscount?.title} -
+                      {item.GlobalDiscount?.discountType === "FIXED" ? "₹" : ""}{" "}
+                      {item.GlobalDiscount?.discountValue}{" "}
+                      {item.GlobalDiscount?.discountType === "PERCENTAGE"
+                        ? "%"
+                        : ""}
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
                       ₹ {item.finalPrice}
                     </TableCell>
-                    {/* <TableCell className="min-w-[80px]">
+                    {/* <TableCell className="min-w-[120px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"
                         ? "₹ "
                         : ""}
@@ -738,7 +881,7 @@ const AllProducts = () => {
                         })
                         .replace(/ /g, "-")}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
@@ -746,7 +889,7 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isFeatured}
                         onCheckedChange={() =>
@@ -758,7 +901,7 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isNewArrival}
                         onCheckedChange={() =>
@@ -771,7 +914,7 @@ const AllProducts = () => {
                       />
                     </TableCell>
 
-                    <TableCell className="min-w-[80px] text-center">
+                    <TableCell className="min-w-[120px] text-center">
                       <div className="flex items-center justify-center gap-2">
                         <Link
                           to={`/admin/product/edit-product/${item.products?.id}`}
@@ -826,7 +969,7 @@ const AllProducts = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={12} className="h-24 text-center">
+                  <TableCell colSpan={13} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -839,10 +982,10 @@ const AllProducts = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(filters.page)} 
+            currentPage={Number(filters.page)}
             totalPages={pagination.totalPages}
             onPageChange={handlePageChange}
-            pageSize={Number(filters.pageSize)} 
+            pageSize={Number(filters.pageSize)}
           />
         </div>
       </div>
