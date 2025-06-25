@@ -19,7 +19,7 @@ import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import DataLoading from "../../../components/Loaders/DataLoading";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -64,15 +64,15 @@ const GemstoneMaster = () => {
     origin: Yup.string().required("Origin is required"),
     clarity: Yup.string().required("Clarity is required"),
     cut: Yup.string().required("Cut is required"),
-    shape: Yup.string().required("Shape is required"),
-    color: Yup.string().required("Color is required"),
+    // shape: Yup.string().required("Shape is required"),
+    // color: Yup.string().required("Color is required"),
     gemstonePrice: Yup.number()
       .typeError("Price must be a number")
       .required("Price is required")
       .positive("Must be greater than zero"),
 
-    certification: Yup.string().required("Certification is required"),
-    certificateNumber: Yup.string().required("Certificate number is required"),
+    // certification: Yup.string().required("Certification is required"),
+    // certificateNumber: Yup.string().required("Certificate number is required"),
   });
 
   const currentPage = pagination.page;
@@ -521,23 +521,23 @@ const GemstoneMaster = () => {
                       {item.color || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                      {item.shape}
+                      {item.shape || 'N/A'}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.cut}</TableCell>
 
                     <TableCell className="min-w-[100px]">
-                      ₹ {item.gemstonePrice}
+                      ₹ {item.gemstonePrice || 'N/A'}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
-                      {item.certification}
+                      {item.certification || 'N/A'}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.certificateNumber}
+                      {item.certificateNumber || 'N/A'}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center gap-1">
-                        {item.gemstoneVariantSlug}
+                        {item.gemstoneVariantSlug || 'N/A'}
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(

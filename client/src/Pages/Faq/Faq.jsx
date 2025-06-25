@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const faqData = [
   {
@@ -359,22 +360,37 @@ const FAQPage = () => {
   const [openIndex, setOpenIndex] = useState({ section: 0, index: 1 });
 
   return (
-    <div className="max-w-5xl mx-auto p-6 tracking-wide leading-relaxed bg-white ">
-      <h1 className="text-[#1E1E1E] text-md text-center font-medium mb-5 sm:mb-10">
-        Frequently Asked Questions
-      </h1>
+    <>
+      <SEOProvider
+        title="Jewelry FAQs | Common Questions Answered | Jupi Diamonds"
+        description="Find answers to frequently asked questions about jewelry care, sizing, customization, and more. Expert advice from Jupi Diamonds."
+        keywords={[
+          "jewelry FAQ",
+          "diamond questions",
+          "ring care guide",
+          "jewelry maintenance",
+          "custom jewelry FAQ",
+          "jewelry buying questions",
+        ]}
+        url={window.location.href}
+      />
+      <div className="max-w-5xl mx-auto p-6 tracking-wide leading-relaxed bg-white ">
+        <h1 className="text-[#1E1E1E] text-md text-center font-medium mb-5 sm:mb-10">
+          Frequently Asked Questions
+        </h1>
 
-      {faqData.map((section, sectionIndex) => (
-        <FAQSection
-          key={sectionIndex}
-          title={section.title}
-          items={section.items}
-          openIndex={openIndex}
-          setOpenIndex={setOpenIndex}
-          sectionIndex={sectionIndex}
-        />
-      ))}
-    </div>
+        {faqData.map((section, sectionIndex) => (
+          <FAQSection
+            key={sectionIndex}
+            title={section.title}
+            items={section.items}
+            openIndex={openIndex}
+            setOpenIndex={setOpenIndex}
+            sectionIndex={sectionIndex}
+          />
+        ))}
+      </div>
+    </>
   );
 };
 

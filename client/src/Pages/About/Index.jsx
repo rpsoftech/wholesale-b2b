@@ -1,9 +1,24 @@
 import React from "react";
 import AboutBanner from "./AboutBanner";
+import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const About = () => {
   return (
     <>
+    <SEOProvider
+        title="About Jupi Diamonds Jewelry | Crafting Timeless Elegance"
+        description="Discover the story behind Jupi Diamonds Jewelry - our commitment to exquisite craftsmanship, sustainable practices, and creating personalized fine jewelry that tells your unique story."
+        keywords={[
+          "about Jupi Diamonds",
+          "jewelry craftsmanship",
+          "custom jewelry design",
+          "sustainable jewelry",
+          "fine jewelry makers",
+          "jewelry brand story",
+          "handcrafted jewelry"
+        ]}
+        url={window.location.href}
+      />
       <AboutBanner />
 
       <section className="w-full bg-white py-6 md:py-12 px-4 md:px-16">

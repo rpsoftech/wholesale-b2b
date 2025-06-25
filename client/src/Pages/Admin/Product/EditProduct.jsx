@@ -26,6 +26,7 @@ import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
 import {
   addProductVariantImage,
   addScrewToVariant,
+  deleteProductVariant,
   getKarigarDetails,
   getProductById,
   getProductSize,
@@ -58,13 +59,26 @@ import {
 import AddProductSizeDialog from "./AddProductSizeDialog";
 import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
 import AddMetalVariantDialog from "./AddMetalVariantDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
 
 const EditProduct = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true); // Start with loading true
-  const [fetchingProduct, setFetchingProduct] = useState(true); // Separate state for product fetch
+  const [loading, setLoading] = useState(true);
+  const [fetchingProduct, setFetchingProduct] = useState(true);
   const [showKarigarSection, setShowKarigarSection] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [variantToDelete, setVariantToDelete] = useState({
+    id: null,
+    index: null,
+  });
   const [formData, setFormData] = useState({
     title: "",
     productStyle: "",
@@ -504,7 +518,10 @@ const EditProduct = () => {
 
   const removeVariant = (index) => {
     setFormData((prev) => {
-      if (prev.productVariantData.length <= 1) return prev;
+      if (prev.productVariantData.length <= 1) {
+        toast.warning("You must have at least one variant");
+        return prev;
+      }
       const updatedVariants = [...prev.productVariantData];
       updatedVariants.splice(index, 1);
       return {
@@ -514,6 +531,36 @@ const EditProduct = () => {
     });
   };
 
+  const handleDeleteVariant = (variantId, index) => {
+    // If it's a new variant that hasn't been saved yet (no ID), just remove it from state
+    if (!variantId) {
+      removeVariant(index);
+      return;
+    }
+
+    // Set the variant to be deleted and open confirmation dialog
+    setVariantToDelete({ id: variantId, index });
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const response = await deleteProductVariant(variantToDelete.id);
+
+      if (response.status === 200) {
+        toast.success("Variant deleted successfully");
+        removeVariant(variantToDelete.index);
+      } else {
+        toast.error("Failed to delete variant");
+      }
+    } catch (error) {
+      console.error("Error deleting variant:", error);
+      toast.error(error.response?.data?.message || "Failed to delete variant");
+    } finally {
+      setDeleteConfirmOpen(false);
+      setVariantToDelete({ id: null, index: null });
+    }
+  };
   const addVariant = () => {
     setFormData((prev) => ({
       ...prev,
@@ -1047,12 +1094,42 @@ const EditProduct = () => {
                     type="button"
                     variant="destructive"
                     size="sm"
-                    onClick={() => removeVariant(index)}
+                      onClick={() => handleDeleteVariant(variant.productVariantId, index)}
                     className="gap-2 rounded-md"
                   >
                     <FiTrash2 className="w-4 h-4" /> Remove
                   </Button>
                 )}
+
+                <Dialog
+                  open={deleteConfirmOpen}
+                  onOpenChange={setDeleteConfirmOpen}
+                >
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Confirm Deletion</DialogTitle>
+                      <DialogDescription>
+                        Are you sure you want to delete this variant? This
+                        action cannot be undone.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                      <Button
+                        variant="outline"
+                        onClick={() => setDeleteConfirmOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        onClick={confirmDelete}
+                        disabled={loading} // Optional: disable during API call
+                      >
+                        {loading ? "Deleting..." : "Delete Variant"}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

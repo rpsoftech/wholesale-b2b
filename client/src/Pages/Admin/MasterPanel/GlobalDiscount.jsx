@@ -469,7 +469,7 @@ const GlobalDiscount = () => {
                   "Discount Type",
                   "Valid From",
                   "Valid To",
-                  "Status",
+                  // "Status",
                   "Created At",
                   "Action",
                 ].map((header) => (
@@ -496,7 +496,7 @@ const GlobalDiscount = () => {
                       <div className="truncate">{item.title || "No Title"}</div>
                     </TableCell>
                     <TableCell className="min-w-[150px] max-w-[250px] px-2 text-left">
-                      <div className="truncate">
+                      <div className="">
                         {item.description || "N/A"}
                       </div>
                     </TableCell>
@@ -534,11 +534,11 @@ const GlobalDiscount = () => {
                         })
                         .replace(/ /g, "-")}
                     </TableCell>
-                    <TableCell className="min-w-[80px] max-w-[100px] px-2">
+                    {/* <TableCell className="min-w-[80px] max-w-[100px] px-2">
                       <div className="flex justify-center">
                         <Switch checked={item.isActive} />
                       </div>
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[100px] max-w-[150px] px-2">
                       {new Date(item.createdAt)
                         .toLocaleDateString("en-GB", {

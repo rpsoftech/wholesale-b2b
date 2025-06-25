@@ -540,7 +540,7 @@ const useFiltration = () => {
       productStyleSlug: "",
       collectionSlug: "",
       jewelryTypeSlug: "",
-      limit: "",
+      limit: "12",
     });
   };
 

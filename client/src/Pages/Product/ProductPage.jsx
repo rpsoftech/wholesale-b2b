@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
+import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const ProductPage = React.memo(() => {
   const [sort, setSort] = useState("A-Z");
@@ -123,21 +124,21 @@ const ProductPage = React.memo(() => {
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
   const fetchProductData = async (loadMore = false) => {
-    if (!loadMore) {
-      setLoading(true);
-      setAllProducts([]);
-    } else {
-      setIsLoadingMore(true);
-    }
-
     try {
-      // Increase limit when loading more
-      const limit = loadMore ? (filters.limit || 12) + 12 : filters.limit || 12;
+      if (!loadMore) {
+        setLoading(true);
+        setAllProducts([]);
+      } else {
+        setIsLoadingMore(true);
+      }
+
+      const currentLimit = parseInt(filters.limit) || 12;
+      const newLimit = loadMore ? currentLimit + 12 : currentLimit;
 
       const response = await getPublicProductVariant({
-        page: 1, // Always use page 1 since we're increasing limit
+        page: 1,
         search: debouncedSearch,
-        limit,
+        limit: newLimit,
         ...filters,
       });
 
@@ -146,13 +147,12 @@ const ProductPage = React.memo(() => {
 
       setAllProducts(newProducts);
       setPagination(response.data.data.pagination);
-
       setHasMore(newProducts.length < totalProducts);
 
       handleFilterChangeHook({
         target: {
           name: "limit",
-          value: limit,
+          value: newLimit.toString(),
         },
       });
 
@@ -173,8 +173,10 @@ const ProductPage = React.memo(() => {
       setIsLoadingMore(false);
     }
   };
+
   const handleLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
     fetchProductData(true);
   };
 
@@ -217,9 +219,9 @@ const ProductPage = React.memo(() => {
   const toggleWeightDropdown = () => setIsWeightOpen(!isWeightOpen);
 
   const renderProductImages = (product) => (
-    <div className="relative h-44 md:h-64 w-full">
+    <div className="relative w-full aspect-square">
       {product.productVariantImage.length === 0 && (
-        <div className="flex items-center bg-gray-200 justify-center h-full">
+        <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
           <span className="text-gray-400 font-semibold">No Image</span>
         </div>
       )}
@@ -233,7 +235,7 @@ const ProductPage = React.memo(() => {
           disableOnInteraction: false,
         }}
         modules={[Pagination, Autoplay]}
-        className="h-40 md:h-64 w-full aspect-square"
+        className="w-full aspect-square"
       >
         {product.productVariantImage.map((image, index) => (
           <SwiperSlide key={index}>
@@ -244,14 +246,14 @@ const ProductPage = React.memo(() => {
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-fit"
+                className="w-full h-full object-fit aspect-square"
                 alt={`${product.productVariantTitle} - ${index + 1}`}
               />
             ) : (
               <img
                 src={image.imageUrl}
                 alt={`${product.productVariantTitle} - ${index + 1}`}
-                className="w-full h-full object-fit"
+                className="w-full h-full object-fit aspect-square"
               />
             )}
           </SwiperSlide>
@@ -359,6 +361,21 @@ const ProductPage = React.memo(() => {
 
   return (
     <>
+      <SEOProvider
+        title="Shop All Jewellery Collections | Jupi Diamonds"
+        description="Browse our exquisite collection of jewellery including rings, necklaces, earrings and more. Find the perfect piece for any occasion."
+        keywords={[
+          "jewellery",
+          "rings",
+          "necklaces",
+          "earrings",
+          "gold jewellery",
+          "diamond jewellery",
+          "luxury jewellery",
+        ]}
+        image="/jupi-logo.webp"
+        url={window.location.href}
+      />
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
           <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
@@ -367,11 +384,11 @@ const ProductPage = React.memo(() => {
                 Home
               </a>
               <FaAngleRight />
-              <span>Anniversary Ring</span>
+              <span>Shop All</span>
             </nav>
 
             <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
-              Anniversary Ring
+              Shop All
             </h1>
 
             <div className="w-full p-4 space-y-4 hidden md:block ">
@@ -592,8 +609,15 @@ const ProductPage = React.memo(() => {
                         });
                       }}
                     >
-                      <SelectTrigger className="w-[120px] bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
-                        <SelectValue placeholder="Show 12" />
+                      <SelectTrigger
+                        className={`w-[120px] ${
+                          isLoadingMore ? "bg-white" : "bg-[#f7f3f3]"
+                        } text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none`}
+                      >
+                        <SelectValue
+                          placeholder="Show 12"
+                          className="text-gray-700"
+                        />
                       </SelectTrigger>
                       <SelectContent className={"cp"}>
                         <SelectItem value="12">Show 12</SelectItem>
@@ -653,24 +677,13 @@ const ProductPage = React.memo(() => {
                           </h3>
 
                           <div className="items-center space-x-2 hidden md:flex">
-                            <span className="text-gray-400 line-through text-sm">
-                              {product.sellingPrice === product.finalPrice
-                                ? ""
-                                : `₹${product.finalPrice.toLocaleString()}`}
-                            </span>
-
                             <span className="text-lg font-semibold text-gray-900">
-                              ₹{product.sellingPrice.toLocaleString()}
+                              ₹{product.finalPrice.toLocaleString()}
                             </span>
                           </div>
                           <div className="items-start space-x-2 flex flex-col md:hidden">
-                            <span className="text-sm font-medium text-gray-900">
-                              ₹{product.sellingPrice.toLocaleString()}
-                            </span>
                             <span className="text-gray-400 line-through text-xs">
-                              {product.sellingPrice === product.finalPrice
-                                ? ""
-                                : `₹${product.finalPrice.toLocaleString()}`}
+                              ₹{product.finalPrice.toLocaleString()}
                             </span>
                           </div>
                         </div>
@@ -686,6 +699,10 @@ const ProductPage = React.memo(() => {
                     />
                   </div>
                 )}
+                {isLoadingMore &&
+                  Array.from({ length: 4 }).map((_, index) => (
+                    <ProductCardSkeleton key={`load-more-skeleton-${index}`} />
+                  ))}
               </div>
 
               {hasMore && (
@@ -693,9 +710,37 @@ const ProductPage = React.memo(() => {
                   <button
                     onClick={handleLoadMore}
                     disabled={!hasMore || isLoadingMore}
-                    className="bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white"
+                    className={`bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white flex items-center justify-center min-w-[120px] ${
+                      isLoadingMore ? "opacity-75 cursor-not-allowed" : ""
+                    }`}
                   >
-                    {isLoadingMore ? "Loading..." : "Load More"}
+                    {isLoadingMore ? (
+                      <span className="flex items-center">
+                        <svg
+                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        Loading...
+                      </span>
+                    ) : (
+                      "Load More"
+                    )}
                   </button>
                 </div>
               )}

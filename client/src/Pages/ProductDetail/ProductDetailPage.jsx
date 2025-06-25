@@ -6,6 +6,7 @@ import { fetchProductBySlug } from "../../api/Public/publicApi";
 import { useNavigate, useParams } from "react-router-dom";
 import { Skeleton } from "../../components/ui/skeleton";
 import { Helmet } from "react-helmet";
+import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState("");
@@ -176,16 +177,6 @@ export default function ProductDetailPage() {
   const metalVariant = selectedMetalVariant;
   const gemstoneVariant = currentVariant?.gemstoneVariant;
 
-  // Calculate discount percentage if applicable
-  const discountPercentage =
-    currentVariant?.sellingPrice && currentVariant?.finalPrice
-      ? Math.round(
-          ((currentVariant.finalPrice - currentVariant.sellingPrice) /
-            currentVariant.finalPrice) *
-            100
-        )
-      : 0;
-
   // Get the current group of variants
   const currentGroup = product.groupedVariants.find(
     (group) => group.metalVariant.id === selectedMetalVariant?.id
@@ -194,23 +185,17 @@ export default function ProductDetailPage() {
   return (
     <>
       <div className="container-fluid mx-auto px-4 md:px-14 py-4">
-        <div>
-          <Helmet>
-            <title>{product.metaTitle || product.name}</title>
-            <meta
-              name="description"
-              content={
-                product.metaDescription ||
-                extractTextFromHTML(product.description)
-              }
-            />
-            <meta
-              name="keywords"
-              content={product.metaKeywords?.join(", ") || ""}
-            />
-          </Helmet>
-          {/* Rest of your component */}
-        </div>
+        <>
+          <SEOProvider
+            title={product.metaTitle || product.name}
+            description={
+              product.metaDescription ||
+              extractTextFromHTML(product.description)
+            }
+            keywords={product.metaKeywords}
+            url={window.location.href}
+          />
+        </>
 
         <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
@@ -294,24 +279,14 @@ export default function ProductDetailPage() {
             </h1>
 
             <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
-              {discountPercentage > 0 && (
-                <>
-                  <span className="line-through text-gray-500">
-                    {formatPrice(currentVariant.finalPrice)}
-                  </span>
-                  <span className="text-black text-base sm:text-lg md:text-xl">
-                    {formatPrice(currentVariant.sellingPrice)}
-                  </span>
-                  <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
-                    {discountPercentage}% OFF
-                  </span>
-                </>
-              )}
-              {discountPercentage === 0 && (
+              <>
                 <span className="text-black text-base sm:text-lg md:text-xl">
-                  {formatPrice(currentVariant.sellingPrice)}
+                  {formatPrice(currentVariant.finalPrice)}
                 </span>
-              )}
+                {/* <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
+                    {discountPercentage}% OFF
+                  </span> */}
+              </>
             </div>
 
             <div className="space-y-3 sm:space-y-4 md:space-y-5">
@@ -668,14 +643,14 @@ export default function ProductDetailPage() {
                       </>
                     )}
                     <div className="border-t text-xs sm:text-xs border-brown overflow-hidden font-normal bg-white">
-                      <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
+                      {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
                         <span>Net Value</span>
                         <span className="text-right">
                           {formatPrice(
                             currentVariant.sellingPrice - currentVariant.gst
                           )}
                         </span>
-                      </div>
+                      </div> */}
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>GST({currentVariant.gst}%)</span>
                         <span className="text-right">{currentVariant.gst}</span>
@@ -694,7 +669,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        <RelatedSuggestions/>
+        <RelatedSuggestions />
       </div>
     </>
   );

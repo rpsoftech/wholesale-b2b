@@ -42,7 +42,6 @@ const products = [
     image: "/home/Related5.png",
     title:
       "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹15,000.00",
     newPrice: "₹12,000.00",
     link: "/product-detail/05",
   },
@@ -51,7 +50,6 @@ const products = [
     image: "/home/Related1.png",
     title:
       "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹15,000.00",
     newPrice: "₹12,000.00",
     link: "/product-detail/06",
   },
@@ -59,7 +57,6 @@ const products = [
     id: 7,
     image: "/home/Related2.png",
     title: "0.78 Ct Aurora Luxe Wedding Band Ring For Women",
-    oldPrice: "₹17,000.00",
     newPrice: "₹16,000.00",
     link: "/product-detail/07",
   },
@@ -68,7 +65,6 @@ const products = [
     image: "/home/Related3.png",
     title:
       "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹22,000.00",
     newPrice: "₹20,000.00",
     link: "/product-detail/08",
   },
@@ -100,9 +96,7 @@ const RelatedSuggestions = React.memo(() => {
                     {product.title}
                   </h3>
                   <div className="mt-2 font-normal">
-                    <span className="line-through text-xs md:text-md xl:text-lg text-gray">
-                      {product.oldPrice}
-                    </span>
+                    
                     <span className="ml-2 text-xs md:text-md xl:text-lg text-black">
                       {product.newPrice}
                     </span>
