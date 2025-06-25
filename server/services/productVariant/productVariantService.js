@@ -1177,10 +1177,18 @@ const productVariantService = {
               },
             },
           },
+
           MakingChargeWeightRange: true,
           Karigar: true,
           products: true,
-          GlobalDiscount: true,
+          GlobalDiscount: {
+            select: {
+              title: true,
+              description: true,
+              discountType: true,
+              discountValue: true,
+            },
+          },
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,
