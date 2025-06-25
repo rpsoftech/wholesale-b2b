@@ -79,6 +79,24 @@ const globalDiscountController = {
       });
     }
   },
+
+  async removeDiscountHandler(req, res) {
+    const { variantIds } = req.body;
+    try {
+      const result =
+        await globalDiscountService.removeDiscountFromVariants(variantIds);
+      return res.status(200).json({
+        success: true,
+        message: "Discounts removed from variants",
+        data: result,
+      });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Failed to remove discounts",
+      });
+    }
+  },
 };
 
 export default globalDiscountController;

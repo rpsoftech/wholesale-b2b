@@ -395,6 +395,45 @@ const globalDiscountService = {
 
     return results;
   },
+
+  // remove product service........................................
+  async removeDiscountFromVariants(variantIds = []) {
+    if (!variantIds.length) {
+      throw { statusCode: 400, message: "No variant IDs provided." };
+    }
+
+    const variants = await prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, isActive: true },
+    });
+
+    const results = [];
+
+    for (const variant of variants) {
+      if (!variant.globalDiscountId) {
+        results.push({
+          variantId: variant.id,
+          status: "no discount to remove",
+        });
+        continue;
+      }
+
+      const basePrice = variant.sellingPrice || 0;
+      const gst = variant.gst || 0;
+      const newFinalPrice = basePrice + (basePrice * gst) / 100;
+
+      await prisma.productVariant.update({
+        where: { id: variant.id },
+        data: {
+          globalDiscountId: null,
+          finalPrice: Math.round(newFinalPrice),
+        },
+      });
+
+      results.push({ variantId: variant.id, status: "discount removed" });
+    }
+
+    return results;
+  },
 };
 
 export default globalDiscountService;

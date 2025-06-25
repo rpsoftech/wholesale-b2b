@@ -7,6 +7,7 @@ router.post(
   "/apply-discount/:discountId",
   globalDiscountController.applyDiscountToMultiple
 );
+router.post("/remove-discount", globalDiscountController.removeDiscountHandler);
 router.get(
   "/fetch/all",
   globalDiscountController.getAllGlobalDiscountsController
