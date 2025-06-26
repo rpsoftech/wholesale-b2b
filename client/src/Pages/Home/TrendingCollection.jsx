@@ -1,45 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const collections = [
-  {
-    title: "Rings",
-    image: "/home/Rings.png",
-    alt: "Diamond ring with blue stone",
-    link: "/rings",
-  },
-  {
-    title: "Earrings",
-    image: "/home/earrings.png",
-    alt: "Diamond earrings",
-    link: "/earrings",
-  },
-  {
-    title: "Necklaces",
-    image: "/home/necklaces.png",
-    alt: "Diamond necklace",
-    link: "/necklaces",
-  },
-  {
-    title: "Bracelets",
-    image: "/home/Bracelets.png",
-    alt: "Silver bracelet",
-    link: "/bracelets",
-  },
-  {
-    title: "Fashion Jewellery",
-    image: "/home/Mens-Jewelry.png",
-    alt: "Fashion jewellery ring",
-    link: "/fashion-jewellery",
-  },
-  {
-    title: "Men's Jewellery",
-    image: "/home/Fashion-Jewelry.png",
-    alt: "Men's jewellery earrings",
-    link: "/mens-jewellery",
-  },
-];
-
 const TrendingCollections = React.memo(({ products }) => {
   if (!products || products.length === 0) {
     return null;
