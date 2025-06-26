@@ -153,35 +153,38 @@ const productVariantService = {
   //       data: productVariant,
   //     };
   //   },
-  async createProductVariant({
-    metalVariantId,
-    gemstoneVariantId,
-    globalMakingChargesId,
-    makingChargeWeightRangeId,
-    metalWeightInGram,
-    gemstoneWeightInCarat,
-    productSizeId, // assumed as JSON stringified array of IDs
-    productId,
-    globalDiscountId,
-    karigarId,
-    stock,
-    gst = 0,
-    isFeatured = false,
-    isNewArrival = false,
-    newArrivalUntil = null,
-    returnPolicyText = null,
-    screwOptions = [],
-    numberOfDiamonds = 0,
-    numberOfgemStones = 0,
-    numberOfSideDiamonds = 0,
-    sideDiamondPriceCarat = 0,
-    sideDiamondWeight = 0,
-    length = null,
-    width = null,
-    height = null,
-    images = [], // array of strings or { imageUrl, displayOrder }
-    metalColorId = null,
-  }) {
+  async createProductVariant(
+    tx,
+    {
+      metalVariantId,
+      gemstoneVariantId,
+      globalMakingChargesId,
+      makingChargeWeightRangeId,
+      metalWeightInGram,
+      gemstoneWeightInCarat,
+      productSizeId, // assumed as JSON stringified array of IDs
+      productId,
+      globalDiscountId,
+      karigarId,
+      stock,
+      gst = 0,
+      isFeatured = false,
+      isNewArrival = false,
+      newArrivalUntil = null,
+      returnPolicyText = null,
+      screwOptions = [],
+      numberOfDiamonds = 0,
+      numberOfgemStones = 0,
+      numberOfSideDiamonds = 0,
+      sideDiamondPriceCarat = 0,
+      sideDiamondWeight = 0,
+      length = null,
+      width = null,
+      height = null,
+      images = [], // array of strings or { imageUrl, displayOrder }
+      metalColorId = null,
+    }
+  ) {
     console.log(
       "data=>",
       metalVariantId,
@@ -210,8 +213,9 @@ const productVariantService = {
       (width = null),
       (height = null),
       (images = []), // array of strings or { imageUrl, displayOrder }
-      (metalColorId = null)
+      metalColorId
     );
+    console.log("metalColorId=", metalColorId);
     if (
       !productId ||
       !metalVariantId ||
@@ -227,35 +231,37 @@ const productVariantService = {
       metalVariant,
       gemstoneVariant,
       chargeRange,
-      discount,
       metalColor,
+      // discount,
     ] = await Promise.all([
-      prisma.product.findUnique({
+      tx.product.findUnique({
         where: { id: productId },
         include: {
           jewelryType: { select: { name: true } },
         },
       }),
-      prisma.metalVariant.findUnique({ where: { id: metalVariantId } }),
+      tx.metalVariant.findUnique({ where: { id: metalVariantId } }),
       gemstoneVariantId
-        ? prisma.gemstoneVariant.findUnique({
+        ? tx.gemstoneVariant.findUnique({
             where: { id: gemstoneVariantId },
           })
         : null,
-      prisma.makingChargeWeightRange.findUnique({
+      tx.makingChargeWeightRange.findUnique({
         where: { id: makingChargeWeightRangeId },
       }),
-      globalDiscountId
-        ? prisma.globalDiscount.findUnique({
-            where: { id: globalDiscountId },
-          })
-        : null,
       metalColorId
-        ? prisma.metalColor.findUnique({
+        ? tx.metalColor.findUnique({
             where: { id: metalColorId },
           })
         : null,
+      // globalDiscountId
+      //   ? prisma.globalDiscount.findUnique({
+      //       where: { id: globalDiscountId },
+      //     })
+      //   : null,
     ]);
+
+    console.log("METAL COLOR =>", metalColor);
 
     if (!product || !metalVariant || !chargeRange) {
       throw {
@@ -302,13 +308,12 @@ const productVariantService = {
       `${parseFloat(metalWeightInGram)}`,
       metalColor?.name
     );
+    const variantTitle = `${product?.name} - ${metalVariant?.purityLabel} - ${metalColor?.name}${gemstoneVariant ? " with " + gemstoneVariant?.clarity : ""}`;
 
     const createdVariant = await prisma.productVariant.create({
       data: {
         productVariantSlug,
-        productVariantTitle: `${product.name} - ${metalVariant.purityLabel}${
-          gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
-        }`,
+        productVariantTitle: variantTitle,
         numberOfDiamonds: parseInt(numberOfDiamonds) || 0,
         numberOfgemStones: parseInt(numberOfgemStones) || 0,
         numberOfSideDiamonds: parseInt(numberOfSideDiamonds) || 0,
@@ -479,11 +484,16 @@ const productVariantService = {
       const gstAmount = (final * gst) / 100;
       const finalWithGst = final + gstAmount;
 
+      const variantTitle = `${product.name} - ${metalVariant.purityLabel} - ${metalColor?.name}${
+        gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
+      }`;
+      console.log("variantTitle==>", variantTitle);
+
       const updated = await prisma.productVariant.update({
         where: { id },
         data: {
           productVariantSlug: variantSlug,
-          productVariantTitle: `${product.name} - ${metalVariant.purityLabel}${
+          productVariantTitle: `${product.name} - ${metalVariant.purityLabel} - ${metalColor?.name}${
             gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
           }`,
           metalVariantId,
