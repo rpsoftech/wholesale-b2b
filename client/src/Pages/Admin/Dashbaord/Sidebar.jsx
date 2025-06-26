@@ -64,17 +64,18 @@ const menuItems = [
         permission: "jewellery-type",
       },
       {
-        icon: <IoColorPaletteOutline />,
-        label: "Material Color",
-        link: "/admin/master-panel/material-color",
-        permission: "material-color",
-      },
-      {
         icon: <TfiLink />,
         label: "Metal Master",
         link: "/admin/master-panel/metal-master",
         permission: "metal-master",
       },
+      {
+        icon: <IoColorPaletteOutline />,
+        label: "Material Color",
+        link: "/admin/master-panel/material-color",
+        permission: "material-color",
+      },
+
       {
         icon: <IoDiamondOutline />,
         label: "Gemstone Master",

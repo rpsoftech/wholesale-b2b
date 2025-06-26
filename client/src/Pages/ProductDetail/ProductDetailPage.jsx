@@ -652,8 +652,12 @@ export default function ProductDetailPage() {
                         </span>
                       </div> */}
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                        <span>GST({currentVariant.gst}%)</span>
-                        <span className="text-right">{currentVariant.gst}</span>
+                        <span>Discount</span>
+                        <span className="text-right">{currentVariant.GlobalDiscount?.discountType === 'FIXED' && '₹'}{currentVariant.GlobalDiscount?.discountValue} {currentVariant.GlobalDiscount?.discountType === 'PERCENTAGE' && '%'}</span>
+                      </div>
+                      <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                        <span>GST</span>
+                        <span className="text-right">{currentVariant.gst}%</span>
                       </div>
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>

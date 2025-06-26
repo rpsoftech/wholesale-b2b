@@ -75,6 +75,7 @@ const EditProduct = () => {
   const [fetchingProduct, setFetchingProduct] = useState(true);
   const [showKarigarSection, setShowKarigarSection] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isVariant, setIsVariant] = useState({ count: 0, isVariant: false });
   const [variantToDelete, setVariantToDelete] = useState({
     id: null,
     index: null,
@@ -426,7 +427,7 @@ const EditProduct = () => {
     );
 
     const finalPreviews = newPreviews.map((preview) => {
-      if (preview.url) return preview; 
+      if (preview.url) return preview;
       const imagePreview = imagePreviews.find((p) => p.file === preview.file);
       return imagePreview || preview;
     });
@@ -449,7 +450,7 @@ const EditProduct = () => {
       formDataImage.append("image", file);
 
       try {
-        const response = await addProductVariantImage(variantId, formDataImage);
+        const response = isVariant.isVariant === false && await  addProductVariantImage(variantId, formDataImage);
         if (response.status === 200) {
           toast.success("Media uploaded");
           fetchProductData();
@@ -2012,7 +2013,10 @@ const EditProduct = () => {
             type="button"
             variant="outline"
             className="mb-6 gap-2 rounded-md"
-            onClick={addVariant}
+            onClick={() => {
+              addVariant();
+              setIsVariant({ count: isVariant.count + 1, isVariant: true });
+            }}
           >
             <FiPlus className="w-4 h-4" /> Add Variant
           </Button>
