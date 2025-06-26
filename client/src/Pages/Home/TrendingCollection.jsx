@@ -40,9 +40,12 @@ const collections = [
   },
 ];
 
-const TrendingCollections = React.memo(() => {
+const TrendingCollections = React.memo(({ products }) => {
+  if (!products || products.length === 0) {
+    return null;
+  }
   return (
-    <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center">
+    <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center">
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-4">
         Trending Collections
       </h2>
@@ -51,22 +54,24 @@ const TrendingCollections = React.memo(() => {
         statements, crafted to elevate every look.
       </p>
 
-      <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 overflow-x-auto sm:overflow-x-visible scrollbarWidthNone pb-4 sm:pb-0">
-        {collections.map((item, index) => (
+      <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-6 gap-4 overflow-x-auto sm:overflow-x-visible scrollbarWidthNone pb-4 sm:pb-0">
+        {products.map((item, index) => (
           <Link
-            to={item.link}
+            to={item.collectionSlug}
             key={index}
             className="min-w-[170px] sm:min-w-0 group"
           >
             <div className="bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-1">
-              <img
-                src={item.image}
-                alt={item.alt}
-                loading="lazy"
-                className="w-full h-40 object-fill transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="brown text-white py-2 font-medium text-xs sm:text-base transition-colors duration-300 group-hover:bg-brown-dark">
-                {item.title}
+              <div className="relative pt-[100%]">
+                <img
+                  src={item.thumbnailImage}
+                  alt={`${item.name} - ${item.gender}`}
+                  loading="lazy"
+                  className="absolute top-0 left-0 w-full h-full object-fill transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="brown text-white py-2 font-medium text-xs sm:text-base md:text-sm  xl:text-base transition-colors duration-300 group-hover:bg-brown-dark">
+                {item.name}
               </div>
             </div>
           </Link>

@@ -113,7 +113,7 @@ const DiamondShape = React.memo(() => {
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
         Shop by Diamond Shape
       </h2>
-      <p className="text-black max-w-5xl text-[11px] sm:text-md font-normal mx-auto mb-8">
+      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-base font-normal mx-auto mb-8">
         Discover our latest curated pieces from timeless classics to bold
         statements, crafted to elevate every look.
       </p>

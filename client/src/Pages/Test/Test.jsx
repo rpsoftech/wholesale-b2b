@@ -5,65 +5,24 @@ import { motion } from "framer-motion";
 const Test = () => {
   return (
     <>
-      {" "}
-      <>
-                   <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
-                     <div className="absolute top-3 right-3 flex gap-2">
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                     </div>
-                     <Skeleton className="h-6 w-1/3 mb-2" />
-                     {/* <div className="mb-3">
-                       <Skeleton className="h-4 w-full" />
-                       <Skeleton className="h-4 w-3/4 mt-1" />
-                     </div> */}
-                     <div>
-                       <Skeleton className="h-4 w-1/4 mb-1" />
-                       <div className="flex flex-wrap gap-2">
-                         <Skeleton className="h-6 w-20 rounded-full" />
-                         <Skeleton className="h-6 w-20 rounded-full" />
-                         <Skeleton className="h-6 w-20 rounded-full" />
-                       </div>
-                     </div>
-                   </div>
-     
-                   <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
-                     <div className="absolute top-3 right-3 flex gap-2">
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                     </div>
-                     <Skeleton className="h-6 w-1/3 mb-2" />
-                     {/* <div className="mb-3">
-                       <Skeleton className="h-4 w-full" />
-                       <Skeleton className="h-4 w-4/5 mt-1" />
-                     </div> */}
-                     <div>
-                       <Skeleton className="h-4 w-1/4 mb-1" />
-                       <div className="flex flex-wrap gap-2">
-                         <Skeleton className="h-6 w-24 rounded-full" />
-                         <Skeleton className="h-6 w-24 rounded-full" />
-                       </div>
-                     </div>
-                   </div>
-     
-                   <div className="cardBG rounded-3xl shadow-md p-5 w-full relative">
-                     <div className="absolute top-3 right-3 flex gap-2">
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                       <Skeleton className="h-8 w-8 rounded-sm border border-[#979797]" />
-                     </div>
-                     <Skeleton className="h-7 w-1/3 mb-2" />
-                     {/* <div className="mb-3">
-                       <Skeleton className="h-4 w-full" />
-                       <Skeleton className="h-4 w-2/3 mt-1" />
-                     </div> */}
-                     <div>
-                       <Skeleton className="h-4 w-1/4 mb-1" />
-                       <div className="flex flex-wrap gap-2">
-                         <Skeleton className="h-6 w-24 rounded-full" />
-                       </div>
-                     </div>
-                   </div>
-                 </>
+      <div className="relative w-full h-[600px] bg-gray-400 overflow-hidden">
+        <Skeleton className="absolute inset-0 w-full h-full" />
+
+        <div className="relative z-10 flex flex-col justify-center h-full px-8 max-w-7xl mx-auto text-left space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-3/4 md:w-1/2 rounded" />
+            <Skeleton className="h-10 w-2/3 md:w-1/3 rounded" />
+          </div>
+
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4 md:w-2/3" />
+            <Skeleton className="h-4 w-2/3 md:w-1/2" />
+            <Skeleton className="h-4 w-1/2 md:w-1/3" />
+          </div>
+
+          <Skeleton className="h-10 w-40 rounded-full mt-4" />
+        </div>
+      </div>
     </>
   );
 };

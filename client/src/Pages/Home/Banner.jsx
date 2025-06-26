@@ -7,25 +7,10 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const Banner = React.memo(() => {
-  const [banners, setBanner] = React.useState([]);
-  const [loading, setLoading] = React.useState(false);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await getPublicBanners();
-      setBanner(response.data.data);
-    } catch (err) {
-      console.log(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
+const Banner = React.memo(({ banners }) => {
+  if (!banners || banners.length === 0) {
+    return null;
+  }
 
   return (
     <div className="relative w-full group">

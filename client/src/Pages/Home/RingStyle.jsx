@@ -6,58 +6,7 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-const collections = [
-  {
-    title: "Promise Rings",
-    image: "/home/Promise-Rings-1.png",
-    alt: "Diamond ring with blue stone",
-    link: "/rings",
-  },
-  {
-    title: "Eternity Rings",
-    image: "/home/Eternity-Rings.png",
-    alt: "Diamond earrings",
-    link: "/earrings",
-  },
-  {
-    title: "Engagement Rings",
-    image: "/home/Engagement-Rings.png",
-    alt: "Diamond necklace",
-    link: "/necklaces",
-  },
-  {
-    title: "Wedding Rings",
-    image: "/home/Wedding-Rings.png",
-    alt: "Silver bracelet",
-    link: "/bracelets",
-  },
-  {
-    title: "Promise Rings",
-    image: "/home/Promise-Rings-1.png",
-    alt: "Diamond ring with blue stone",
-    link: "/rings",
-  },
-  {
-    title: "Eternity Rings",
-    image: "/home/Eternity-Rings.png",
-    alt: "Diamond earrings",
-    link: "/earrings",
-  },
-  {
-    title: "Engagement Rings",
-    image: "/home/Engagement-Rings.png",
-    alt: "Diamond necklace",
-    link: "/necklaces",
-  },
-  {
-    title: "Wedding Rings",
-    image: "/home/Wedding-Rings.png",
-    alt: "Silver bracelet",
-    link: "/bracelets",
-  },
-];
-
-const RingStyle = React.memo(() => {
+const RingStyle = React.memo(({ styles }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
   const [isBeginning, setIsBeginning] = useState(true);
@@ -81,12 +30,17 @@ const RingStyle = React.memo(() => {
       swiperRef.current.navigation.update();
     }
   }, []);
+
+  if (!styles || styles.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
         Shop by Ring Style
       </h2>
-      <p className="text-black max-w-5xl text-[11px] sm:text-md font-normal mx-auto mb-4 sm:mb-8">
+      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-base font-normal mx-auto mb-4 sm:mb-8">
         Explore our curated for every occasion, crafted to shine forever
       </p>
 
@@ -110,18 +64,20 @@ const RingStyle = React.memo(() => {
           }}
           className="px-2"
         >
-          {collections.map((item, index) => (
+          {styles.map((item, index) => (
             <SwiperSlide key={index}>
               <Link to={item.link}>
-                <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="w-full h-54 sm:h-48 md:h-64 object-fill"
-                  />
+                <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow group">
+                  <div className="relative pt-[100%]">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      loading="lazy"
+                      className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
                   <div className="absolute bottom-1 left-6 text-black py-2 font-medium text-base sm:text-xl">
-                    {item.title}
+                    {item.name}
                   </div>
                 </div>
               </Link>

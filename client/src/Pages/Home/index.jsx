@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Banner from "./Banner";
 import FeaturesSection from "./FeaturesSection";
 import TrendingCollection from "./TrendingCollection";
@@ -10,8 +10,51 @@ import GiftsByOccasion from "./Gifts";
 import DailyWear from "./DailyWear";
 import TestimonialCarousel from "./TestimonialCarousel";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
+import { fetchIndexPageData } from "../../api/Public/publicApi";
+import { Skeleton } from "../../components/ui/skeleton";
 
 const Home = React.memo(() => {
+  const [pageData, setPageData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetchIndexPageData();
+        setPageData(response.data.data);
+
+        setLoading(false);
+      } catch (err) {
+        console.log(err.message);
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading)
+    return (
+      <div className="relative w-full h-[600px] bg-gray-400 overflow-hidden">
+        <Skeleton className="absolute inset-0 w-full h-full" />
+
+        <div className="relative z-10 flex flex-col justify-center h-full px-8 max-w-7xl mx-auto text-left space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-3/4 md:w-1/2 rounded" />
+            <Skeleton className="h-10 w-2/3 md:w-1/3 rounded" />
+          </div>
+
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4 md:w-2/3" />
+            <Skeleton className="h-4 w-2/3 md:w-1/2" />
+            <Skeleton className="h-4 w-1/2 md:w-1/3" />
+          </div>
+
+          <Skeleton className="h-10 w-40 rounded-full mt-4" />
+        </div>
+      </div>
+    );
+
   return (
     <div className="">
       <SEOProvider
@@ -29,16 +72,16 @@ const Home = React.memo(() => {
         image="/jupi-logo.webp"
         url={window.location.href}
       />
-      <Banner />
+      <Banner banners={pageData.banner} />
       <FeaturesSection />
-      <TrendingCollection />
-      <DiamondShape />
-      <RingStyle />
+      <TrendingCollection products={pageData.collections} />
+      <DiamondShape shapes={pageData.shpByDiamondShape} />
+      <RingStyle styles={pageData.shopByRingStyle} />
       <Caret />
-      <MensCollection />
+      <MensCollection collections={pageData.menCollection} />
       <GiftsByOccasion />
       <DailyWear />
-      <TestimonialCarousel />
+      <TestimonialCarousel reviews={pageData.reviewFeedBack} />
     </div>
   );
 });

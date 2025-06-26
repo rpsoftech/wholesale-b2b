@@ -55,7 +55,7 @@ const collections = [
   },
 ];
 
-const MensCollection = React.memo(() => {
+const MensCollection = React.memo(({ collections }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
   const [isBeginning, setIsBeginning] = useState(true);
@@ -79,8 +79,12 @@ const MensCollection = React.memo(() => {
     }
   }, []);
 
+  if (!collections || collections.length === 0) {
+    return null;
+  }
+
   return (
-    <section className="py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
+    <section className="py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center relative">
       <h2 className="text-xl sm:text-3xl font-normal mb-2  sm:mb-3">
         Men's Collection
       </h2>
@@ -97,10 +101,10 @@ const MensCollection = React.memo(() => {
               slidesPerView: 3,
             },
             768: {
-              slidesPerView: 4,
+              slidesPerView: 5,
             },
             1024: {
-              slidesPerView: 4,
+              slidesPerView: 5,
             },
           }}
           className="px-2"
@@ -109,14 +113,16 @@ const MensCollection = React.memo(() => {
             <SwiperSlide key={index}>
               <Link to={item.link}>
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="w-full h-40 sm:h-48 md:h-56 object-fill"
-                  />
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs sm:text-base">
-                    {item.title}
+                  <div className="relative pt-[100%]">
+                    <img
+                      src={item.thumbnailImage}
+                      alt={`${item.name} - ${item.gender}`}
+                      loading="lazy"
+                      className="absolute top-0 left-0 w-full h-full object-fill "
+                    />
+                  </div>
+                  <div className="bg-[#C68B73] capitalize text-white py-2 font-medium text-xs sm:text-base md:text-xs xl:text-sm">
+                    {item.name}
                   </div>
                 </div>
               </Link>

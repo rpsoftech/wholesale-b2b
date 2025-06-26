@@ -26,31 +26,31 @@ const collections = [
     link: "/Caret3",
   },
   {
-    title: "1 Carat Diamond Earrings",
+    title: "4 Carat Diamond Earrings",
     image: "/home/Caret4.png",
     alt: "Silver bracelet",
     link: "/Caret4",
   },
   {
-    title: "1 Carat Diamond Rings",
+    title: "5 Carat Diamond Rings",
     image: "/home/Caret1.png",
     alt: "Diamond ring with blue stone",
     link: "/Caret1",
   },
   {
-    title: "2 Carat Diamond Rings",
+    title: "6 Carat Diamond Rings",
     image: "/home/Caret2.png",
     alt: "Diamond earrings",
     link: "/Caret2",
   },
   {
-    title: "3 Carat Diamond Rings",
+    title: "7 Carat Diamond Rings",
     image: "/home/Caret3.png",
     alt: "Diamond necklace",
     link: "/Caret3",
   },
   {
-    title: "1 Carat Diamond Earrings",
+    title: "8 Carat Diamond Earrings",
     image: "/home/Caret4.png",
     alt: "Silver bracelet",
     link: "/Caret4",
@@ -100,10 +100,10 @@ const Carat = React.memo(() => {
               slidesPerView: 3,
             },
             768: {
-              slidesPerView: 4,
+              slidesPerView: 5,
             },
             1024: {
-              slidesPerView: 4,
+              slidesPerView: 5,
             },
           }}
           className="px-2"
@@ -111,14 +111,16 @@ const Carat = React.memo(() => {
           {collections.map((item, index) => (
             <SwiperSlide key={index}>
               <Link to={item.link}>
-                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="w-full h-40 sm:h-48 md:h-56 object-fill"
-                  />
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base">
+                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
+                  <div className="relative pt-[100%]">
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      loading="lazy"
+                      className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-xs xl:text-base">
                     {item.title}
                   </div>
                 </div>

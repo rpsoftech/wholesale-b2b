@@ -65,7 +65,7 @@ export default function TestimonialCarousel() {
   };
 
   return (
-    <div className="bg-[#f9f5f3] py-6 sm:py-12">
+    <div className="bg-[#FAF8F8] py-6 sm:py-12">
       <h2 className="text-xl sm:text-3xl font-normal text-black text-center mb-2 sm:mb-10">
         What Our Client Says
       </h2>
