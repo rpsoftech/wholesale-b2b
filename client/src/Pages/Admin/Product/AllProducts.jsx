@@ -745,13 +745,9 @@ const AllProducts = () => {
                     <div className="mt-auto pt-2 border-t border-gray-100 flex items-baseline justify-between">
                       <div className="flex items-baseline">
                         <span className="text-lg font-bold text-gray-900">
-                          ₹{item.sellingPrice?.toLocaleString()}
+                          ₹{item.finalPrice?.toLocaleString()}
                         </span>
-                        {item.finalPrice && (
-                          <span className="ml-2 text-sm text-gray-400 line-through">
-                            ₹{item.finalPrice?.toLocaleString()}
-                          </span>
-                        )}
+                        
                       </div>
                       <div
                         className={`px-2.5 py-1 text-xs rounded-full font-medium ${

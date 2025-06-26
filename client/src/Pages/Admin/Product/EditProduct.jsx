@@ -400,61 +400,49 @@ const EditProduct = () => {
     const variant = formData.productVariantData[variantIndex];
     const variantId = variant.productVariantId;
 
-    const newPreviews = [];
-    const newFiles = [];
+    const newPreviews = files.map((file) => ({
+      url: file.type.startsWith("video/") ? URL.createObjectURL(file) : null,
+      type: file.type,
+      isNew: true,
+      file,
+    }));
 
-    files.forEach((file) => {
-      const fileType = file.type;
-      const isVideo = fileType.startsWith("video/");
-
-      if (isVideo) {
-        newPreviews.push({
-          url: URL.createObjectURL(file),
-          type: fileType,
-          isNew: true,
+    const imageFiles = files.filter((file) => !file.type.startsWith("video/"));
+    const imagePreviews = await Promise.all(
+      imageFiles.map((file) => {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            resolve({
+              url: reader.result,
+              type: file.type,
+              isNew: true,
+              file,
+            });
+          };
+          reader.readAsDataURL(file);
         });
-        newFiles.push(file);
-      } else {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          newPreviews.push({
-            url: reader.result,
-            type: fileType,
-            isNew: true,
-          });
-          newFiles.push(file);
+      })
+    );
 
-          setFormData((prev) => {
-            const newVariants = [...prev.productVariantData];
-            newVariants[variantIndex] = {
-              ...newVariants[variantIndex],
-              images: [...newVariants[variantIndex].images, ...newFiles],
-              imagePreviews: [
-                ...newVariants[variantIndex].imagePreviews,
-                ...newPreviews,
-              ],
-            };
-            return { ...prev, productVariantData: newVariants };
-          });
-        };
-        reader.readAsDataURL(file);
-      }
+    const finalPreviews = newPreviews.map((preview) => {
+      if (preview.url) return preview; 
+      const imagePreview = imagePreviews.find((p) => p.file === preview.file);
+      return imagePreview || preview;
     });
 
-    if (files.some((file) => file.type.startsWith("video/"))) {
-      setFormData((prev) => {
-        const newVariants = [...prev.productVariantData];
-        newVariants[variantIndex] = {
-          ...newVariants[variantIndex],
-          images: [...newVariants[variantIndex].images, ...newFiles],
-          imagePreviews: [
-            ...newVariants[variantIndex].imagePreviews,
-            ...newPreviews,
-          ],
-        };
-        return { ...prev, productVariantData: newVariants };
-      });
-    }
+    setFormData((prev) => {
+      const newVariants = [...prev.productVariantData];
+      newVariants[variantIndex] = {
+        ...newVariants[variantIndex],
+        images: [...newVariants[variantIndex].images, ...files],
+        imagePreviews: [
+          ...newVariants[variantIndex].imagePreviews,
+          ...finalPreviews,
+        ],
+      };
+      return { ...prev, productVariantData: newVariants };
+    });
 
     for (const file of files) {
       const formDataImage = new FormData();
@@ -479,33 +467,34 @@ const EditProduct = () => {
     const previewToDelete = variant.imagePreviews[imageIndex];
 
     if (previewToDelete?.isNew) {
-      if (previewToDelete.type?.startsWith("video/")) {
+      if (
+        previewToDelete.url &&
+        (previewToDelete.type?.startsWith("video/") ||
+          previewToDelete.type?.startsWith("image/"))
+      ) {
         URL.revokeObjectURL(previewToDelete.url);
       }
-
-      setFormData((prev) => {
-        const newVariants = [...prev.productVariantData];
-        newVariants[variantIndex] = {
-          ...newVariants[variantIndex],
-          images: newVariants[variantIndex].images.filter(
-            (_, i) => i !== imageIndex
-          ),
-          imagePreviews: newVariants[variantIndex].imagePreviews.filter(
-            (_, i) => i !== imageIndex
-          ),
-        };
-        return { ...prev, productVariantData: newVariants };
-      });
-      return;
     }
 
-    // If the image is an object with an id (existing image)
+    setFormData((prev) => {
+      const newVariants = [...prev.productVariantData];
+      newVariants[variantIndex] = {
+        ...newVariants[variantIndex],
+        images: newVariants[variantIndex].images.filter(
+          (_, i) => i !== imageIndex
+        ),
+        imagePreviews: newVariants[variantIndex].imagePreviews.filter(
+          (_, i) => i !== imageIndex
+        ),
+      };
+      return { ...prev, productVariantData: newVariants };
+    });
+
     if (typeof imageToDelete === "object" && imageToDelete?.id) {
       try {
         const response = await removeProductVariantImage(imageToDelete.id);
         if (response.status === 200) {
           toast.success("Media removed successfully!");
-          fetchProductData(); // Refresh the data
         } else {
           toast.error("Failed to delete media");
         }
@@ -1094,7 +1083,9 @@ const EditProduct = () => {
                     type="button"
                     variant="destructive"
                     size="sm"
-                      onClick={() => handleDeleteVariant(variant.productVariantId, index)}
+                    onClick={() =>
+                      handleDeleteVariant(variant.productVariantId, index)
+                    }
                     className="gap-2 rounded-md"
                   >
                     <FiTrash2 className="w-4 h-4" /> Remove

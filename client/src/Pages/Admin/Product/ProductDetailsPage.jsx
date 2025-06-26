@@ -344,7 +344,6 @@ export default function ProductDetailsPage() {
       value: formatDate(product.GlobalDiscount?.validFrom),
     },
     { label: "Valid To", value: formatDate(product.GlobalDiscount?.validTo) },
-    { label: "Priority", value: product.GlobalDiscount?.priority },
   ];
 
   const karigarInfo = [
