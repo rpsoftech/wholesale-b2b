@@ -582,6 +582,14 @@ const productService = {
                 gemstoneType: { select: { id: true, name: true } },
               },
             },
+            GlobalDiscount: {
+              select: {
+                title: true,
+                description: true,
+                discountType: true,
+                discountValue: true,
+              },
+            },
             MakingChargeWeightRange: true,
             productVariantImage: true,
             productSize: true,
