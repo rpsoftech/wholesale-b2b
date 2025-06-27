@@ -201,9 +201,17 @@ export default function ProductDetailsPage() {
   const generalInfo = [
     { label: "Product Variant Title", value: product.productVariantTitle },
     { label: "Product Variant Slug", value: product.productVariantSlug },
+
     {
       label: "Description",
-      value: truncatedDescription(product.products?.description),
+      value: (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: product.products?.description,
+          }}
+          className="jodit-wysiwyg "
+        />
+      ),
     },
     { label: "Number of Diamonds", value: product.numberOfDiamonds },
     { label: "Number of Gemstones", value: product.numberOfgemStones },
