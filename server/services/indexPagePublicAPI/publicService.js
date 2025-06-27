@@ -70,6 +70,7 @@ const publicService = {
             select: {
               shape: true,
               clarity: true,
+              imageUrl: true,
             },
             orderBy: { createdAt: "desc" },
           })
