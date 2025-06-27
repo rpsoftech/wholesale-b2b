@@ -30,7 +30,7 @@ const testimonials = [
     quote:
       "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
   },
-   {
+  {
     name: "Pranika",
     title: "Fashion Designer, India",
     image: "/home/Test1.png",
@@ -53,7 +53,7 @@ const testimonials = [
   },
 ];
 
-export default function TestimonialCarousel() {
+export default function TestimonialCarousel({ reviews }) {
   const progressCircle = useRef(null);
   const progressContent = useRef(null);
 
@@ -64,9 +64,13 @@ export default function TestimonialCarousel() {
     }
   };
 
+  if (!reviews || reviews.length === 0) {
+    return null;
+  }
+
   return (
     <div className="bg-[#FAF8F8] py-6 sm:py-12">
-      <h2 className="text-xl sm:text-3xl font-normal text-black text-center mb-2 sm:mb-10">
+      <h2 className="text-xl sm:text-3xl md:text-xl xl:text-3xl font-normal text-black text-center mb-2 sm:mb-10">
         What Our Client Says
       </h2>
 
@@ -98,37 +102,42 @@ export default function TestimonialCarousel() {
           onAutoplayTimeLeft={onAutoplayTimeLeft}
           className="mySwiper"
         >
-          {testimonials.map((testimonial, index) => (
+          {reviews.map((testimonial, index) => (
             <SwiperSlide key={index}>
               <div className="bg-white shadow-md rounded p-6 h-full relative mx-auto max-w-[440px]">
                 <div className="flex text-[#c27b61] mb-6 sm:mb-4">
                   {Array(5)
                     .fill(0)
                     .map((_, i) => (
-                      <IoStarSharp key={i} className="w-5 h-5 fill-current" />
+                      <IoStarSharp
+                        key={i}
+                        className={`w-5 h-5 fill-current ${
+                          i < testimonial.rating ? "opacity-100" : "opacity-30"
+                        }`}
+                      />
                     ))}
                 </div>
 
-                <p className="text-md sm:text-lg font-normal mb-3 sm:mb-4">
-                  Truly amazing services and quality
+                <p className="text-md sm:text-lg md:text-md xl:text-lg font-normal mb-3 sm:mb-4">
+                  {testimonial.reviewTitle}
                 </p>
                 <div className="max-w-xs">
-                  <p className="text-[#868686] text-xs sm:text-sm mb-4 sm:mb-6">
-                    {testimonial.quote}
+                  <p className="text-[#868686] text-xs sm:text-sm md:text-xs xl:text-sm mb-4 sm:mb-6 h-20 overflow-y-auto scrollbarWidthNone">
+                    {testimonial.reviewBody}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 mt-auto">
-                  <img
-                    src={testimonial.image}
-                    alt={testimonial.name}
-                    loading="lazy"
-                    className="w-14 h-14 rounded-full object-fill"
-                  />
+                  <div className="w-14 h-14 md:w-10 md:h-10 xl:w-14 xl:h-14 rounded-full bg-gray-200 uppercase flex items-center justify-center">
+                    <span className="text-lg md:text-sm xl:text-lg">
+                      {testimonial.customer?.firstName?.charAt(0)}
+                      {testimonial.customer?.lastName?.charAt(0)}
+                    </span>
+                  </div>
                   <div>
-                    <p className="font-normal text-md sm:text-lg text-black">
-                      {testimonial.name}
+                    <p className="font-normal text-md sm:text-lg md:text-sm xl:text-lg capitalize text-black">
+                      {testimonial.customer?.firstName}{" "}
+                      {testimonial.customer?.lastName}
                     </p>
-                    <p className="text-gray-400 text-xs sm:text-sm">{testimonial.title}</p>
                   </div>
                 </div>
 

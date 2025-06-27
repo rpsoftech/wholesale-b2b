@@ -23,6 +23,7 @@ import {
   getGemstoneVariantById,
   updateGemstoneVariant,
 } from "../../../api/Admin/GemstoneApi";
+import { FiImage, FiX } from "react-icons/fi";
 
 const validationSchema = Yup.object().shape({
   gemstoneTypeId: Yup.string().required("Gemstone Type is required"),
@@ -48,6 +49,8 @@ const EditDialog = ({
   onSuccess,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [currentImage, setCurrentImage] = useState(null);
 
   const formik = useFormik({
     initialValues: {
@@ -61,17 +64,25 @@ const EditDialog = ({
 
       certification: "",
       certificateNumber: "",
+      image: null,
     },
     validationSchema,
     enableReinitialize: true,
     onSubmit: async (values) => {
       setLoading(true);
       try {
-        const payload = {
-          ...values,
-          gemstonePrice: Number(values.gemstonePrice),
-        };
-        const res = await updateGemstoneVariant(gemstoneId, payload);
+        const formData = new FormData();
+
+        Object.keys(values).forEach((key) => {
+          if (key === "image") {
+            if (values[key] && typeof values[key] !== "string") {
+              formData.append("image", values[key]);
+            }
+          } else {
+            formData.append(key, values[key]);
+          }
+        });
+        const res = await updateGemstoneVariant(gemstoneId, formData);
         if (res.status === 200) {
           toast.success("Gemstone variant updated successfully");
           onOpenChange(false);
@@ -106,7 +117,12 @@ const EditDialog = ({
 
         certification: data.certification,
         certificateNumber: data.certificateNumber,
+        image: data.imageUrl || null,
       });
+      if (data.imageUrl) {
+        setCurrentImage(data.imageUrl);
+        setImagePreview(data.imageUrl);
+      }
     } catch (error) {
       console.log("Error fetching gemstone data:", error);
       toast.error("Failed to fetch gemstone data");
@@ -114,11 +130,34 @@ const EditDialog = ({
       setLoading(false);
     }
   };
+  const handleFileChange = (event) => {
+    const file = event.currentTarget.files[0];
+    if (file) {
+      formik.setFieldValue("image", file);
+      // Create preview URL
+      const previewUrl = URL.createObjectURL(file);
+      setImagePreview(previewUrl);
+    }
+  };
+
+  const removeImage = () => {
+    formik.setFieldValue("image", null);
+    setImagePreview(null);
+    // Reset file input
+    const fileInput = document.getElementById("image-edit");
+    if (fileInput) fileInput.value = "";
+  };
 
   useEffect(() => {
     if (isOpen && gemstoneId) {
       fetchGemstoneData();
     }
+
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
   }, [isOpen, gemstoneId]);
 
   return (
@@ -314,6 +353,57 @@ const EditDialog = ({
                     {formik.errors.certificateNumber}
                   </p>
                 )}
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="image-edit">Gemstone Image</Label>
+              <input
+                id="image-edit"
+                name="image"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+
+              {!imagePreview ? (
+                <div
+                  onClick={() => document.getElementById("image-edit").click()}
+                  className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                >
+                  <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                  <p className="text-sm text-gray-500 mb-1">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-gray-400">PNG, JPG (Max. 5MB)</p>
+                </div>
+              ) : (
+                <div className="relative group">
+                  <div className="border rounded-lg overflow-hidden">
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full h-48 object-contain bg-gray-100"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removeImage}
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
+                  >
+                    <FiX className="h-4 w-4" />
+                  </button>
+                  <p className="text-xs text-gray-500 mt-1 truncate">
+                    {formik.values.image?.name || "Current image"}
+                  </p>
+                </div>
+              )}
+
+              {formik.touched.image && formik.errors.image && (
+                <div className="text-red-500 text-xs -mt-1">
+                  {formik.errors.image}
+                </div>
+              )}
             </div>
           </div>
 

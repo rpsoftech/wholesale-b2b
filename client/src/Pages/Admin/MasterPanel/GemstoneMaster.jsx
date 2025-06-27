@@ -17,7 +17,7 @@ import {
 } from "../../../api/Admin/GemstoneApi";
 import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
-import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
 import {
@@ -58,7 +58,7 @@ const GemstoneMaster = () => {
   const [loading, setLoading] = useState(false);
   const [gemstoneType, setGemstoneType] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
+  const [imagePreview, setImagePreview] = useState(null);
   const validationSchema = Yup.object().shape({
     gemstoneTypeId: Yup.string().required("Gemstone Type is required"),
     origin: Yup.string().required("Origin is required"),
@@ -70,6 +70,7 @@ const GemstoneMaster = () => {
       .typeError("Price must be a number")
       .required("Price is required")
       .positive("Must be greater than zero"),
+    image: Yup.mixed().required("Image is required"),
 
     // certification: Yup.string().required("Certification is required"),
     // certificateNumber: Yup.string().required("Certificate number is required"),
@@ -129,17 +130,24 @@ const GemstoneMaster = () => {
 
       certification: "",
       certificateNumber: "",
+      image: null,
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       setLoading(true);
       try {
-        const payload = {
-          ...values,
-          gemstonePrice: Number(values.gemstonePrice),
-        };
+        const formData = new FormData();
 
-        const res = await createGemstoneVariant(payload);
+        Object.keys(values).forEach((key) => {
+          if (key === "image") {
+            if (values[key]) {
+              formData.append("image", values[key]);
+            }
+          } else {
+            formData.append(key, values[key]);
+          }
+        });
+        const res = await createGemstoneVariant(formData);
         if (res.status === 201) {
           toast.success("Gemstone variant added successfully");
           setIsDialogOpen(false);
@@ -366,10 +374,10 @@ const GemstoneMaster = () => {
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
                           placeholder="Enter gemstone price"
-                          onWheel={(e) => e.target.blur()} 
+                          onWheel={(e) => e.target.blur()}
                           onKeyDown={(e) => {
                             if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                              e.preventDefault(); 
+                              e.preventDefault();
                             }
                           }}
                           className="no-spinners"
@@ -420,6 +428,69 @@ const GemstoneMaster = () => {
                               {formik.errors.certificateNumber}
                             </div>
                           )}
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="image">Gemstone Image</Label>
+                        <input
+                          id="image"
+                          name="image"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.currentTarget.files[0];
+                            if (file) {
+                              formik.setFieldValue("image", file);
+                              const previewUrl = URL.createObjectURL(file);
+                              setImagePreview(previewUrl);
+                            }
+                          }}
+                        />
+
+                        {!imagePreview ? (
+                          <div
+                            onClick={() =>
+                              document.getElementById("image").click()
+                            }
+                            className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                          >
+                            <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                            <p className="text-sm text-gray-500 mb-1">
+                              Click to upload or drag and drop
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              PNG, JPG (Max. 5MB)
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="relative group">
+                            <div className="border rounded-lg overflow-hidden">
+                              <img
+                                src={imagePreview}
+                                alt="Preview"
+                                className="w-full h-48 object-contain bg-gray-100"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                formik.setFieldValue("image", null);
+                                setImagePreview(null);
+                                document.getElementById("image").value = "";
+                              }}
+                              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
+                            >
+                              <FiX className="h-4 w-4" />
+                            </button>
+                          </div>
+                        )}
+
+                        {formik.touched.image && formik.errors.image && (
+                          <div className="text-red-500 text-xs -mt-1">
+                            {formik.errors.image}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -478,8 +549,8 @@ const GemstoneMaster = () => {
             <TableHeader>
               <TableRow>
                 {[
+                  "Image",
                   "Type",
-                  // "Name",
                   "Origin Type",
                   "Color",
                   "Shape",
@@ -511,6 +582,22 @@ const GemstoneMaster = () => {
                 gemstone.map((item) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
+                      <div className="flex items-center justify-center">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.gemstoneType.name}
+                            loading="lazy"
+                            className="rounded size-14 object-cover"
+                          />
+                        ) : (
+                          <div className="relative aspect-square w-16 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-50">
+                            <FiImage className="h-6 w-6 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
                       {item.gemstoneType.name} - {item.clarity}
                     </TableCell>
                     {/* <TableCell className="min-w-[100px]">{item.name}</TableCell> */}
@@ -521,23 +608,23 @@ const GemstoneMaster = () => {
                       {item.color || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                      {item.shape || 'N/A'}
+                      {item.shape || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.cut}</TableCell>
 
                     <TableCell className="min-w-[100px]">
-                      ₹ {item.gemstonePrice || 'N/A'}
+                      ₹ {item.gemstonePrice || "N/A"}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
-                      {item.certification || 'N/A'}
+                      {item.certification || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.certificateNumber || 'N/A'}
+                      {item.certificateNumber || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center gap-1">
-                        {item.gemstoneVariantSlug || 'N/A'}
+                        {item.gemstoneVariantSlug || "N/A"}
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(

@@ -25,10 +25,18 @@ export const getGemstoneVariantById = (id) => {
   return axiosPrivate.get(`/gemstone-variant/fetch/${id}`);
 };
 export const createGemstoneVariant = (data) => {
-  return axiosPrivate.post(`/gemstone-variant/create`, data);
+  return axiosPrivate.post(`/gemstone-variant/create`, data, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
 };
 export const updateGemstoneVariant = (id, data) => {
-  return axiosPrivate.patch(`/gemstone-variant/update/${id}`, data);
+  return axiosPrivate.put(`/gemstone-variant/update/${id}`, data, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
 };
 export const deleteGemstoneVariant = (id) => {
   return axiosPrivate.delete(`/gemstone-variant/delete/${id}`);
