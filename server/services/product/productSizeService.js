@@ -4,15 +4,33 @@ import { generateSlug } from "../../utils/autogenerateSlug.js";
 const productSizeService = {
   async getProductSize(query) {
     try {
-      const { search } = query;
+      const { search, jewelryTypeId } = query;
       let whereFilter = {};
       if (search !== undefined && search !== "") {
         whereFilter = {
           OR: [{ label: { contains: search, mode: "insensitive" } }],
         };
       }
+      if (jewelryTypeId !== undefined && jewelryTypeId !== "") {
+        whereFilter = {
+          ...whereFilter,
+          JewelryType: {
+            id: jewelryTypeId,
+          },
+        };
+      }
+
       const result = await prisma.productVariantSize.findMany({
         where: whereFilter,
+        include: {
+          JewelryType: {
+            select: {
+              id: true,
+              name: true,
+              jewelryTypeSlug: true,
+            },
+          },
+        },
         orderBy: { label: "asc" },
       });
       if (!result) {
@@ -36,6 +54,9 @@ const productSizeService = {
 
       const existing = await prisma.productVariantSize.findUnique({
         where: { id },
+        include: {
+          jewelryType: true,
+        },
       });
 
       if (!existing) {
@@ -51,17 +72,31 @@ const productSizeService = {
     }
   },
 
-  async createProductSize({ label, unit, circumference }) {
+  async createProductSize({ label, jewelryTypeId, unit, circumference }) {
     try {
-      if (!label || !unit) {
+      if (!label || !unit || !jewelryTypeId) {
         throw {
           message: "Please provide all the required field",
         };
       }
 
+      const jewelryType = await prisma.jewelryType.findFirst({
+        where: {
+          id: jewelryTypeId,
+        },
+      });
+      const jewelryTypeFormat = jewelryType.name.trim().replace(/\s+/g, "");
+      if (!jewelryType) {
+        throw {
+          message: "Jewelry Type not found",
+        };
+      }
+
       const formattedUnit = unit.trim().toUpperCase();
 
-      const slug = generateSlug(`${label}-${formattedUnit}`);
+      const slug = generateSlug(
+        `${label}-${formattedUnit}-${jewelryTypeFormat}`
+      );
 
       const existing = await prisma.productVariantSize.findFirst({
         where: { productSizeSlug: slug },
@@ -79,6 +114,11 @@ const productSizeService = {
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,
+          JewelryType: {
+            connect: {
+              id: jewelryTypeId,
+            },
+          },
         },
       });
 
@@ -88,14 +128,25 @@ const productSizeService = {
     }
   },
 
-  async updateProductSize({ id, label, unit, circumference }) {
+  async updateProductSize({ id, label, jewelryTypeId, unit, circumference }) {
     try {
-      if (!id || !label || !unit) {
+      if (!id || !label || !unit || !jewelryTypeId) {
         throw new Error("Please provide the required Fields id, label, unit");
       }
 
+      const jewelryType = await prisma.jewelryType.findFirst({
+        where: {
+          id: jewelryTypeId,
+        },
+      });
+      if (!jewelryType) {
+        throw new Error("Jewelry Type not found");
+      }
+      const jewelryTypeFormat = jewelryType.name.trim().replace(/\s+/g, "");
       const formattedUnit = unit.trim().toUpperCase();
-      const slug = generateSlug(`${label}-${formattedUnit}`);
+      const slug = generateSlug(
+        `${label}-${formattedUnit}-${jewelryTypeFormat}`
+      );
 
       const existing = await prisma.productVariantSize.findUnique({
         where: { id },
@@ -122,6 +173,11 @@ const productSizeService = {
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,
+          JewelryType: {
+            connect: {
+              id: jewelryTypeId,
+            },
+          },
         },
       });
 

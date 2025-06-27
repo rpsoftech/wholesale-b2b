@@ -75,7 +75,11 @@ const productService = {
                 description,
                 jewelryTypeId,
                 collectionId,
-                productStyleId,
+                productStyle: {
+                  connect: Array.isArray(productStyleId)
+                    ? productStyleId.map((id) => ({ id }))
+                    : [{ id: productStyleId }],
+                },
                 occasionId,
                 tags,
                 metaTitle,
@@ -721,7 +725,12 @@ const productService = {
               description,
               jewelryTypeId,
               collectionId,
-              productStyleId,
+              productStyle: {
+                set: [],
+                connect: Array.isArray(productStyleId)
+                  ? productStyleId.map((id) => ({ id }))
+                  : [{ id: productStyleId }],
+              },
               occasionId,
               tags,
               metaTitle,

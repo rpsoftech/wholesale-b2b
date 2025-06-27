@@ -1077,7 +1077,13 @@ const productVariantService = {
           ...whereFilter,
           products: {
             productStyle: {
-              productStyleSlug,
+              some: {
+                productStyleSlug: {
+                  in: Array.isArray(productStyleSlug)
+                    ? productStyleSlug
+                    : productStyleSlug?.split(","),
+                },
+              },
             },
           },
         };

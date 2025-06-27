@@ -345,13 +345,14 @@ model GemstoneVariant {
 
 //schema for jewelary type like  ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
 model JewelryType {
-  id              String    @id @default(uuid())
-  jewelryTypeSlug String    @unique
-  name            String    @unique // ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
+  id              String               @id @default(uuid())
+  jewelryTypeSlug String               @unique
+  name            String               @unique // ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
   imageUrl        String?
-  isActive        Boolean   @default(true)
-  displayOrder    Int?      @default(autoincrement())
+  isActive        Boolean              @default(true)
+  displayOrder    Int?                 @default(autoincrement())
   products        Product[]
+  size            ProductVariantSize[]
 
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
@@ -405,6 +406,8 @@ model ProductVariantSize {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   ProductVariant ProductVariant[] @relation("productSize")
+  JewelryType    JewelryType?     @relation(fields: [jewelryTypeId], references: [id])
+  jewelryTypeId  String?
 
   @@index([label, unit])
 }
@@ -418,7 +421,7 @@ model ProductStyle {
   imageUrl         String?
   isActive         Boolean      @default(true)
   displayOrder     Int?         @default(autoincrement())
-  products         Product[]
+  products         Product[]    @relation("ProductToProductStyle")
   // jewelryType      JewelryType[]
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
@@ -542,8 +545,8 @@ model Product {
   collection      Collection?      @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   collectionId    String?
   productVariant  ProductVariant[]
-  productStyle    ProductStyle     @relation(fields: [productStyleId], references: [id], onDelete: Cascade)
-  productStyleId  String
+  productStyle    ProductStyle[]   @relation("ProductToProductStyle")
+  productStyleId  String?
   metaTitle       String? // SEO meta title
   metaDescription String? // SEO meta description
   metaKeywords    String[] // ["ring", "18k", "wedding"]
@@ -554,7 +557,7 @@ model Product {
   occasion   Occasion? @relation(fields: [occasionId], references: [id], onDelete: Cascade)
   occasionId String?
 
-  @@index([name, collectionId, jewelryTypeId, productStyleId, productSlug])
+  @@index([name, collectionId, jewelryTypeId, productSlug])
 }
 
 model ScrewOption {
