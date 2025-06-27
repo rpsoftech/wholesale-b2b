@@ -32,7 +32,7 @@ export const createGemstoneVariant = (data) => {
   });
 };
 export const updateGemstoneVariant = (id, data) => {
-  return axiosPrivate.put(`/gemstone-variant/update/${id}`, data, {
+  return axiosPrivate.patch(`/gemstone-variant/update/${id}`, data, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }

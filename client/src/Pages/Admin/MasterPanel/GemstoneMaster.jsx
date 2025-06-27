@@ -137,17 +137,30 @@ const GemstoneMaster = () => {
       setLoading(true);
       try {
         const formData = new FormData();
+        const numericValues = {
+          ...values,
+          gemstonePrice: parseFloat(values.gemstonePrice),
+        };
 
-        Object.keys(values).forEach((key) => {
+        Object.keys(numericValues).forEach((key) => {
           if (key === "image") {
-            if (values[key]) {
-              formData.append("image", values[key]);
+            if (numericValues[key]) {
+              formData.append("files", numericValues[key]);
             }
           } else {
-            formData.append(key, values[key]);
+            const value = numericValues[key];
+            formData.append(
+              key,
+              value !== null && value !== undefined ? value : ""
+            );
           }
         });
+
+        console.log("Form Data:", formData);
+        
         const res = await createGemstoneVariant(formData);
+        console.log("Response:", res);
+        
         if (res.status === 201) {
           toast.success("Gemstone variant added successfully");
           setIsDialogOpen(false);

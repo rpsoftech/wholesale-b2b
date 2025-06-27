@@ -76,7 +76,7 @@ const EditDialog = ({
         Object.keys(values).forEach((key) => {
           if (key === "image") {
             if (values[key] && typeof values[key] !== "string") {
-              formData.append("image", values[key]);
+              formData.append("files", values[key]);
             }
           } else {
             formData.append(key, values[key]);
