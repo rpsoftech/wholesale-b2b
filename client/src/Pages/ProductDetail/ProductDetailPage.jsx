@@ -221,7 +221,7 @@ export default function ProductDetailPage() {
                       loop
                       muted
                       playsInline
-                      className="object-fit w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
+                      className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       alt={product.name}
                     />
                   ) : (
@@ -229,7 +229,7 @@ export default function ProductDetailPage() {
                       src={selectedImage}
                       alt={product.name}
                       loading="lazy"
-                      className="object-fit w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
+                      className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                     />
                   )
                 ) : (
@@ -255,7 +255,7 @@ export default function ProductDetailPage() {
                         src={img.imageUrl}
                         muted
                         playsInline
-                        className="w-full h-full object-fit"
+                        className="w-full h-full object-fill"
                         alt={`Thumbnail ${idx + 1}`}
                       />
                     ) : (
@@ -263,7 +263,7 @@ export default function ProductDetailPage() {
                         src={img.imageUrl}
                         alt={`Thumbnail ${idx + 1}`}
                         loading="lazy"
-                        className="w-full h-full object-fit"
+                        className="w-full h-full object-fill"
                       />
                     )}
                   </div>
@@ -401,7 +401,7 @@ export default function ProductDetailPage() {
                           dangerouslySetInnerHTML={{
                             __html: product.description,
                           }}
-                          className="mb-1 sm:mb-2 text-xs sm:text-xs"
+                          className="mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
                         />
 
                         <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1 text-[#595959]">
@@ -651,13 +651,25 @@ export default function ProductDetailPage() {
                           )}
                         </span>
                       </div> */}
-                      <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                        <span>Discount</span>
-                        <span className="text-right">{currentVariant.GlobalDiscount?.discountType === 'FIXED' && '₹'}{currentVariant.GlobalDiscount?.discountValue} {currentVariant.GlobalDiscount?.discountType === 'PERCENTAGE' && '%'}</span>
-                      </div>
+                      {currentVariant.GlobalDiscount > 0 && (
+                        <>
+                          <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                            <span>Discount</span>
+                            <span className="text-right">
+                              {currentVariant.GlobalDiscount?.discountType ===
+                                "FIXED" && "₹"}
+                              {currentVariant.GlobalDiscount?.discountValue}{" "}
+                              {currentVariant.GlobalDiscount?.discountType ===
+                                "PERCENTAGE" && "%"}
+                            </span>
+                          </div>
+                        </>
+                      )}
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>GST</span>
-                        <span className="text-right">{currentVariant.gst}%</span>
+                        <span className="text-right">
+                          {currentVariant.gst}%
+                        </span>
                       </div>
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>

@@ -72,7 +72,7 @@ const products = [
 
 const RelatedSuggestions = React.memo(() => {
   return (
-    <div className="px-0 py-8 relative">
+    <div className="px-0 py-8 relative w-full">
       <h2 className="text-xl sm:text-2xl font-medium mb-3 sm:mb-6 text-black">
         Related Suggestions
       </h2>
@@ -82,7 +82,7 @@ const RelatedSuggestions = React.memo(() => {
           {products.map((product) => (
             <div
               key={product.id}
-              className="flex-shrink-0 w-[80vw] sm:w-[30vw] md:w-[20vw] lg:w-[15vw]"
+              className="flex-shrink-0 w-[60vw] sm:w-[30vw] md:w-[20vw] lg:w-[15vw]"
             >
               <Link to={product.link}>
                 <div className="bg-white">

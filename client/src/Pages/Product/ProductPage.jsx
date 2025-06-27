@@ -666,7 +666,7 @@ const ProductPage = React.memo(() => {
 
                       <div className="p-2">
                         <div>
-                          <h3 className="text-sm text-black font-medium h-12 hidden md:block line-clamp-2">
+                          <h3 className="text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
                             {product.productVariantTitle}
                           </h3>
                           <h3 className="text-xs text-black font-normal h-16 block md:hidden line-clamp-2">
