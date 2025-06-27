@@ -3,28 +3,33 @@ import { calculateCartSummery } from "../../utils/calculateCartSummery.js";
 
 const cartService = {
   async getOrCreateCart({ customerId, sessionId }) {
-    const query = customerId
-      ? { customerId }
-      : sessionId
-        ? { sessionId }
-        : null;
+    try {
+      const query = customerId
+        ? { customerId }
+        : sessionId
+          ? { sessionId }
+          : null;
 
-    if (!query)
-      throw { statusCode: 400, message: "No user or session provided" };
+      if (!query)
+        throw { statusCode: 400, message: "No user or session provided" };
 
-    let cart = await prisma.cart.findUnique({ where: query });
+      let cart = await prisma.cart.findUnique({ where: query });
 
-    if (!cart) {
-      cart = await prisma.cart.create({
-        data: {
-          customerId,
-          sessionId,
-          cartSlug: `cart-${Date.now()}`,
-        },
-      });
+      if (!cart) {
+        cart = await prisma.cart.create({
+          data: {
+            customerId,
+            sessionId,
+            cartSlug: `cart-${Date.now()}`,
+          },
+        });
+      }
+
+      return cart;
+    } catch (error) {
+      console.log("error=", error);
+      throw new Error("Something went wrong " + error.message);
     }
-
-    return cart;
   },
   async getProductVariant(productVariantId) {
     const variant = await prisma.productVariant.findUnique({

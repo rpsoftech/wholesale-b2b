@@ -88,7 +88,7 @@ const jewelryTypeService = {
     });
 
     if (existing) {
-      throw new Error("GewelryType already exists");
+      throw new Error("JewelryType already exists");
     }
 
     const create = await prisma.jewelryType.create({

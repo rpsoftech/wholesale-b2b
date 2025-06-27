@@ -1,6 +1,7 @@
 import gemstoneVariantService from "../../services/gemstone/gemstoneVariantService.js";
 import { successResponse } from "../../utils/responseHandler.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const gemstoneVariantController = {
   async getMetalVariant(request, response) {
@@ -69,6 +70,7 @@ const gemstoneVariantController = {
     } = request.body;
 
     try {
+      const image = request.files && (await uploadFilesToS3(request.files));
       const result = await gemstoneVariantService.createGemstoneVariant({
         gemstoneTypeId,
         clarity,
@@ -82,6 +84,7 @@ const gemstoneVariantController = {
         origin,
         certification,
         certificateNumber,
+        image,
       });
 
       return successResponse(
