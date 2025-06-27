@@ -618,3 +618,8 @@ body {
 .no-spinners {
   -moz-appearance: textfield;
 }
+
+.jodit-wysiwyg * {
+  font-family: Poppins, sans-serif !important;
+  font-size: 12px !important;
+}

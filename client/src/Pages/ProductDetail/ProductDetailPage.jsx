@@ -5,7 +5,6 @@ import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
 import { useNavigate, useParams } from "react-router-dom";
 import { Skeleton } from "../../components/ui/skeleton";
-import { Helmet } from "react-helmet";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 export default function ProductDetailPage() {
@@ -401,7 +400,7 @@ export default function ProductDetailPage() {
                           dangerouslySetInnerHTML={{
                             __html: product.description,
                           }}
-                          className="mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
+                          className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
                         />
 
                         <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1 text-[#595959]">
@@ -665,12 +664,14 @@ export default function ProductDetailPage() {
                           </div>
                         </>
                       )}
-                      <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                        <span>GST</span>
-                        <span className="text-right">
-                          {currentVariant.gst}%
-                        </span>
-                      </div>
+                      {currentVariant.gst > 0 && (
+                        <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                          <span>GST</span>
+                          <span className="text-right">
+                            {currentVariant.gst}%
+                          </span>
+                        </div>
+                      )}
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>
                         <span className="text-right">
