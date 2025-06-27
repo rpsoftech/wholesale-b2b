@@ -83,7 +83,7 @@ const collections = [
   },
 ];
 
-const DiamondShape = React.memo(() => {
+const DiamondShape = React.memo(({ shapes }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
   const [isBeginning, setIsBeginning] = useState(true);
@@ -107,6 +107,10 @@ const DiamondShape = React.memo(() => {
       swiperRef.current.navigation.update();
     }
   }, []);
+
+  if (!shapes || shapes.length === 0) {
+    return null;
+  }
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
@@ -138,18 +142,27 @@ const DiamondShape = React.memo(() => {
           }}
           className="px-2"
         >
-          {collections.map((item, index) => (
+          {shapes.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={item.link}>
+              <Link
+                to={item.link}
+                aria-label={`View details for ${item.shape} diamond with ${item.clarity} clarity`}
+              >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    className="w-full h-full object-fit aspect-square transition-transform duration-300"
-                  />
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs sm:text-base">
-                    {item.title}
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={`${item.shape} diamond`}
+                      loading="lazy"
+                      className="w-full h-full object-cover aspect-square transition-transform duration-300 hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center aspect-square">
+                      <span className="text-gray-500"> No Image</span>
+                    </div>
+                  )}
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs sm:text-base text-center">
+                    {item.shape} - {item.clarity}
                   </div>
                 </div>
               </Link>
