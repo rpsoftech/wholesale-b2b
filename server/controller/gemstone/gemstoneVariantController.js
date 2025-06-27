@@ -71,6 +71,7 @@ const gemstoneVariantController = {
 
     try {
       const image = request.files && (await uploadFilesToS3(request.files));
+
       const result = await gemstoneVariantService.createGemstoneVariant({
         gemstoneTypeId,
         clarity,
@@ -124,6 +125,7 @@ const gemstoneVariantController = {
     } = request.body;
 
     try {
+      const image = request.files && (await uploadFilesToS3(request.files));
       const result = await gemstoneVariantService.updateGemstoneVariant({
         id,
         gemstoneTypeId,
@@ -138,6 +140,7 @@ const gemstoneVariantController = {
         origin,
         certification,
         certificateNumber,
+        image,
       });
 
       return successResponse(
