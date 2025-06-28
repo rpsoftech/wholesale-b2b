@@ -5,15 +5,16 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const cartItemController = {
   async addItemToCart(req, res) {
-    const sessionId = getSessionId();
+    // const sessionId = getSessionId();
+    const sessionId = null;
     try {
-      const { productVariantId, quantity } = req.body;
+      const { productVariantId, quantity, productSizeId } = req.body;
       const user = req?.session?.user;
       const customerId = user?.id;
       const role = user?.role;
-
+      console.log("body=", req.body);
       // Basic validation
-      if (!productVariantId || typeof quantity !== "number")
+      if (!productVariantId || !quantity)
         return res.status(400).json({
           success: false,
           message: "productVariantId and quantity are required",
@@ -36,6 +37,7 @@ const cartItemController = {
       const item = await cartItemService.addItem(
         cart.id,
         productVariantId,
+        productSizeId,
         quantity,
         finalPrice,
         stock

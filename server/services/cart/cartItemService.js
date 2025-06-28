@@ -1,7 +1,14 @@
 import prisma from "../../config/prismaClient.js";
 const MAX_QUANTITY = 10;
 const cartItemService = {
-  async addItem(cartId, productVariantId, quantity, finalPrice, stock) {
+  async addItem(
+    cartId,
+    productVariantId,
+    productSizeId,
+    quantity,
+    finalPrice,
+    stock
+  ) {
     const existing = await prisma.cartItem.findUnique({
       where: {
         cartId_productVariantId: {
@@ -11,8 +18,12 @@ const cartItemService = {
       },
     });
 
-    const newQuantity = existing ? existing.quantity + quantity : quantity;
+    console.log("productSizeId=>", productSizeId);
 
+    const newQuantity = existing
+      ? existing.quantity + Number.parseInt(quantity)
+      : Number.parseInt(quantity);
+    console.log("newQuantity=", newQuantity);
     if (newQuantity > MAX_QUANTITY)
       throw {
         statusCode: 400,
@@ -34,7 +45,7 @@ const cartItemService = {
       return await prisma.cartItem.update({
         where: { id: existing.id },
         data: {
-          quantity: newQuantity,
+          quantity: Number.parseInt(newQuantity),
           priceAtAddition: finalPrice * newQuantity,
         },
       });
@@ -44,8 +55,9 @@ const cartItemService = {
       data: {
         cartId,
         productVariantId,
-        quantity,
-        priceAtAddition: finalPrice * quantity,
+        quantity: Number.parseInt(quantity),
+        priceAtAddition: finalPrice * Number.parseInt(quantity),
+        productSizeId: productSizeId,
         cartItemSlug: `item-${Date.now()}`,
       },
     });
