@@ -198,7 +198,7 @@ function App() {
                     element={<GlobalDiscount />}
                   />
                   <Route
-                    path="master-panel/product-variant-size"
+                    path="master-panel/size-management"
                     element={<ProductVariantSize />}
                   />
                   <Route path="master-panel/occasion" element={<Occasion />} />
