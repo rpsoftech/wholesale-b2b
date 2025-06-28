@@ -408,6 +408,7 @@ model ProductVariantSize {
   ProductVariant ProductVariant[] @relation("productSize")
   JewelryType    JewelryType?     @relation(fields: [jewelryTypeId], references: [id])
   jewelryTypeId  String?
+  CartItem       CartItem[]
 
   @@index([label, unit])
 }
@@ -691,6 +692,7 @@ model Cart {
   customerId String?    @unique
   customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   cartItems  CartItem[]
+  sessionId  String?
 
   appliedCouponId String?
   appliedCoupon   Coupon? @relation(fields: [appliedCouponId], references: [id], onDelete: SetNull)
@@ -704,13 +706,15 @@ model Cart {
 
 // CartItem table
 model CartItem {
-  id               String         @id @default(uuid())
-  cartItemSlug     String         @unique
+  id               String              @id @default(uuid())
+  cartItemSlug     String              @unique
   cartId           String
-  cart             Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cart             Cart                @relation(fields: [cartId], references: [id], onDelete: Cascade)
   productVariantId String
-  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  quantity         Int            @default(1)
+  productVariant   ProductVariant      @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  quantity         Int                 @default(1)
+  productSize      ProductVariantSize? @relation(fields: [productSizeId], references: [id])
+  productSizeId    String?
   priceAtAddition  Float
 
   createdAt DateTime @default(now())

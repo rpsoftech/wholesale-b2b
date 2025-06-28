@@ -42,7 +42,15 @@ const productService = {
 
       const [jewelryType, productStyle] = await Promise.all([
         prisma.jewelryType.findUnique({ where: { id: jewelryTypeId } }),
-        prisma.productStyle.findUnique({ where: { id: productStyleId } }),
+        prisma.productStyle.findMany({
+          where: {
+            id: {
+              in: Array.isArray(productStyleId)
+                ? productStyleId
+                : [productStyleId],
+            },
+          },
+        }),
       ]);
       // prisma.collection.findUnique({ where: { id: collectionId } }),
       if (!jewelryType) {
@@ -53,9 +61,9 @@ const productService = {
       //   throw { statusCode: 404, message: "Collection not found" };
       // }
 
-      if (!productStyle) {
-        throw { statusCode: 404, message: "Product style not found" };
-      }
+      // if (!productStyle) {
+      //   throw { statusCode: 404, message: "Product style not found" };
+      // }
 
       const productSlug = generateSlug(name);
       const existingProduct = await prisma.product.findUnique({
