@@ -55,7 +55,7 @@ const productSizeService = {
       const existing = await prisma.productVariantSize.findUnique({
         where: { id },
         include: {
-          jewelryType: true,
+          JewelryType: true,
         },
       });
 
