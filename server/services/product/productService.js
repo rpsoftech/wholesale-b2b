@@ -429,6 +429,7 @@ const productService = {
           },
           productStyle: {
             select: {
+              id: true,
               name: true,
               description: true,
             },
