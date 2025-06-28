@@ -289,7 +289,20 @@ export default function ProductDetailsPage() {
     { label: "Slug", value: product.products?.productSlug },
     { label: "Jewelry Type", value: product.products?.jewelryType?.name },
     { label: "Collection", value: product.products?.collection?.name },
-    { label: "Style", value: product.products?.productStyle?.name },
+    {
+      label: "Style",
+      value: product.products?.productStyle?.length ? (
+        <div  className="flex flex-wrap gap-4 mt-2">
+          {product.products.productStyle.map((style) => (
+            <Badge key={style.id} className="bg-white border-2 border-gray-200 text-black">
+              {style.name}
+            </Badge>
+          ))}
+        </div>
+      ) : (
+        <Badge color="gray">N/A</Badge>
+      ),
+    },
     { label: "Occasion", value: product.products?.occasion?.name },
     { label: "Meta Title", value: product.products?.metaTitle },
     {

@@ -30,11 +30,11 @@ const AdminDashboard = () => {
     <>
       <WindowHeader />
 
-      <div className="flex  min-h-screen  font-Poppins w-full montserrat">
+      <div className="flex  min-h-screen  font-Poppins w-full montserrat ">
         <div
-          className={`fixed inset-y-0 z-50 w-64   transform bg-white shadow-lg transition-transform duration-300 ease-in-out 
+          className={`fixed inset-y-0 z-50 w-64 md:w-56 xl:w-64  transform bg-white shadow-lg transition-transform duration-300 ease-in-out 
           ${sidebarCollapsed ? "-translate-x-full" : "translate-x-0"} 
-          md:translate-x-0 md:relative md:w-64`}
+          md:translate-x-0 md:relative`}
         >
           <Sidebar />
         </div>

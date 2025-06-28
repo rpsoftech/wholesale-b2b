@@ -276,8 +276,9 @@ const EditProduct = () => {
 
       setFormData({
         title: productData.name,
-        productStyle: productData.productStyleId
-          ? [productData.productStyleId]
+
+        productStyle: productData.productStyle
+          ? productData.productStyle.map((style) => style.id)
           : [],
         jewelleryType: productData.jewelryTypeId,
         collection: productData.collectionId,
@@ -762,8 +763,7 @@ const EditProduct = () => {
         description: formData.description,
         jewelryTypeId: formData.jewelleryType,
         collectionId: formData.collection || null,
-        productStyleId: formData.productStyle,
-
+        productStyleId: formData.productStyle.filter(Boolean),
         occasionId: formData.occasion || null,
         metaTitle: formData.metaTitle,
         metaDescription: formData.metaDescription,
@@ -808,6 +808,7 @@ const EditProduct = () => {
           continueSelling: Boolean(variant.continueSelling),
         })),
       };
+      console.log("Payload to update product:", payload);
 
       const response = await updateProduct(id, payload);
 
@@ -1000,18 +1001,20 @@ const EditProduct = () => {
                                         style.id
                                       )}
                                       onCheckedChange={(checked) => {
-                                        const currentStyles = [
-                                          ...formData.productStyle,
-                                        ];
-                                        const newStyles = checked
-                                          ? [...currentStyles, style.id]
-                                          : currentStyles.filter(
-                                              (s) => s !== style.id
-                                            );
-                                        handleSelectChange(
-                                          "productStyle",
-                                          newStyles
-                                        );
+                                        setFormData((prev) => {
+                                          const currentStyles = [
+                                            ...prev.productStyle,
+                                          ];
+                                          const newStyles = checked
+                                            ? [...currentStyles, style.id]
+                                            : currentStyles.filter(
+                                                (s) => s !== style.id
+                                              );
+                                          return {
+                                            ...prev,
+                                            productStyle: newStyles,
+                                          };
+                                        });
                                       }}
                                     />
                                     <label

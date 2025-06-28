@@ -536,15 +536,15 @@ const Sidebar = () => {
 
   return (
     <div className="top-0 sticky">
-      <div className="w-64 min-h-full bg-white px-4 py-6 ">
-        <div className="flex items-center space-x-2 mb-8 ml-5">
+      <div className="w-64 md:w-56 xl:w-64 min-h-full bg-white px-4 py-6 ">
+        <div className="flex items-center space-x-2 mb-8 md:mb-4 xl:mb-8 ml-5">
           <img
             src="/admin/admin-logo.png"
             alt="Admin Logo"
             loading="lazy"
-            className="size-8"
+            className="size-8 md:size-6 xl:size-8 "
           />
-          <span className="font-semibold text-lg">{getPanelName()}</span>
+          <span className="font-semibold text-lg md:text-sm xl:text-lg">{getPanelName()}</span>
         </div>
 
         <ul className="space-y-1">
@@ -565,7 +565,7 @@ const Sidebar = () => {
                   <>
                     <button
                       onClick={() => toggleDropdown(index)}
-                      className={`flex items-center justify-between w-full px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      className={`flex items-center justify-between w-full px-4 py-2 rounded-full text-sm md:text-xs xl:text-sm font-medium transition-colors ${
                         isActive(item.link, filteredSubItems)
                           ? "bg-black text-white"
                           : "text-gray-700 hover:bg-gray-100"
@@ -575,7 +575,7 @@ const Sidebar = () => {
                         {item.icon}
                         <span className="truncate">{item.label}</span>
                       </div>
-                      <span className="text-xl transition-transform duration-500 ease-in-out">
+                      <span className="text-xl md:text-sm xl:text-xl transition-transform duration-500 ease-in-out">
                         {openDropdown === index ? (
                           <FiChevronUp />
                         ) : (
@@ -594,7 +594,7 @@ const Sidebar = () => {
                           <li key={subIndex}>
                             <Link
                               to={subItem.link}
-                              className={`flex items-center px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                              className={`flex items-center px-4 py-2 rounded-full text-sm md:text-xs xl:text-sm font-medium transition-colors ${
                                 currentPath === subItem.link
                                   ? "bg-gray-200 text-black"
                                   : "text-gray-600 hover:bg-gray-100"
@@ -615,7 +615,7 @@ const Sidebar = () => {
                 ) : (
                   <Link
                     to={item.link}
-                    className={`flex items-center justify-between px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                    className={`flex items-center justify-between px-4 py-2 rounded-full text-sm md:text-xs xl:text-sm font-medium transition-colors ${
                       currentPath === item.link
                         ? "bg-black text-white"
                         : "text-gray-700 hover:bg-gray-100"
@@ -625,7 +625,7 @@ const Sidebar = () => {
                       {item.icon}
                       <span className="truncate">{item.label}</span>
                     </div>
-                    <span className="text-xl">
+                    <span className="text-xl md:text-sm xl:text-xl">
                       <IoChevronForward />
                     </span>
                   </Link>
