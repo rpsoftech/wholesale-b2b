@@ -77,7 +77,7 @@ const AddProduct = () => {
     // Default empty form
     return {
       title: "",
-      productStyle: "",
+      productStyle: [],
       collection: "",
       description: "",
       occasion: "",
@@ -526,7 +526,7 @@ const AddProduct = () => {
 
   const productValidationSchema = Yup.object().shape({
     title: Yup.string().required("Title is required"),
-    productStyle: Yup.string().nullable(),
+    productStyle: Yup.array().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
     description: Yup.string().required("Description is required"),
 
@@ -625,7 +625,7 @@ const AddProduct = () => {
       formDataToSend.append("description", formData.description);
       formDataToSend.append("jewelryTypeId", formData.jewelleryType);
       formDataToSend.append("collectionId", formData.collection);
-      formDataToSend.append("productStyleId", formData.productStyle);
+      // formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
       formDataToSend.append("metaDescription", formData.metaDescription);
       formDataToSend.append("occasionId", formData.occasion);
@@ -636,6 +636,10 @@ const AddProduct = () => {
       formDataToSend.append("karigarLocation", formData.karigarLocation);
       formDataToSend.append("karigarExpertise", formData.karigarExpertise);
       formDataToSend.append("karigarBio", formData.karigarBio);
+
+      formData.productStyle.forEach((styleId) => {
+        formDataToSend.append("productStyleId[]", styleId);
+      });
 
       // Append metaKeywords array
       formData.metaKeywords.forEach((keyword, index) => {
@@ -858,39 +862,98 @@ const AddProduct = () => {
                 <label className="block text-sm font-medium text-gray-700">
                   Product Style
                 </label>
-                <Select
-                  value={formData.productStyle}
-                  onValueChange={(value) =>
-                    handleSelectChange("productStyle", value)
-                  }
-                  disabled={!formData.jewelleryType}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select product style" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.productStyle.filter(
-                      (style) => style.jewelryTypeId === formData.jewelleryType
-                    ).length > 0 ? (
-                      filterOptions.productStyle
-                        .filter(
-                          (style) =>
-                            style.jewelryTypeId === formData.jewelleryType
-                        )
-                        .map((style) => (
-                          <SelectItem key={style.id} value={style.id}>
-                            {style.name}
-                          </SelectItem>
-                        ))
-                    ) : (
-                      <div className="text-sm p-2 text-gray-500">
-                        {formData.jewelleryType
-                          ? "No styles available for this jewellery type"
-                          : "Please select a jewellery type first"}
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start rounded-md"
+                      onClick={() => {
+                        if (!formData.jewelleryType) {
+                          toast.error("Please select a Jewellery Type first");
+                        }
+                      }}
+                    >
+                      {formData.productStyle?.length > 0
+                        ? `${formData.productStyle.length} styles selected`
+                        : "Select styles"}
+                    </Button>
+                  </PopoverTrigger>
+                  {formData.jewelleryType && (
+                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search styles..." />
+                        <CommandList>
+                          {filterOptions.productStyle.filter(
+                            (style) =>
+                              style.jewelryTypeId === formData.jewelleryType
+                          ).length > 0 ? (
+                            <CommandGroup>
+                              {filterOptions.productStyle
+                                .filter(
+                                  (style) =>
+                                    style.jewelryTypeId ===
+                                    formData.jewelleryType
+                                )
+                                .map((style) => (
+                                  <CommandItem key={style.id}>
+                                    <div className="flex items-center space-x-2">
+                                      <Checkbox
+                                        id={`style-${style.id}`}
+                                        checked={formData.productStyle.includes(
+                                          style.id
+                                        )}
+                                        onCheckedChange={(checked) => {
+                                          const currentStyles = [
+                                            ...formData.productStyle,
+                                          ];
+                                          const newStyles = checked
+                                            ? [...currentStyles, style.id]
+                                            : currentStyles.filter(
+                                                (s) => s !== style.id
+                                              );
+                                          handleSelectChange(
+                                            "productStyle",
+                                            newStyles
+                                          );
+                                        }}
+                                      />
+                                      <label
+                                        htmlFor={`style-${style.id}`}
+                                        className="text-sm font-medium leading-none"
+                                      >
+                                        {style.name}
+                                      </label>
+                                    </div>
+                                  </CommandItem>
+                                ))}
+                            </CommandGroup>
+                          ) : (
+                            <CommandEmpty>
+                              No styles available for this jewellery type
+                            </CommandEmpty>
+                          )}
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  )}
+                </Popover>
+                {formData.productStyle?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {formData.productStyle.map((styleId) => {
+                      const style = filterOptions.productStyle.find(
+                        (s) => s.id === styleId
+                      );
+                      return style ? (
+                        <span
+                          key={styleId}
+                          className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                        >
+                          {style.name}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
                 {errors.productStyle && (
                   <p className="text-red-500 text-sm">{errors.productStyle}</p>
                 )}
@@ -1132,7 +1195,7 @@ const AddProduct = () => {
                           : "Select sizes"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[270px] sm:w-[570px] p-0">
+                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
                       <Command>
                         <CommandInput placeholder="Search sizes..." />
                         <CommandList>
@@ -2060,7 +2123,7 @@ const AddProduct = () => {
               onClick={() => {
                 setFormData({
                   title: "",
-                  productStyle: "",
+                  productStyle: [],
                   collection: "",
                   description: "",
                   occasion: "",

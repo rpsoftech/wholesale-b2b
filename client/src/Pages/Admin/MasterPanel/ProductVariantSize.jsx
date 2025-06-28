@@ -39,6 +39,7 @@ import {
 } from "../../../components/ui/select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
 
 const ProductVariantSize = () => {
   const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
@@ -52,6 +53,7 @@ const ProductVariantSize = () => {
   const [currentEditId, setCurrentEditId] = useState(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
+  const [jewelleryType, setJewelleryType] = useState([]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -60,6 +62,9 @@ const ProductVariantSize = () => {
         search: debouncedSearch,
       });
       setProductSize(response.data.data);
+
+      const res = await getJewelleryType();
+      setJewelleryType(res.data.data.jewelryType);
     } catch (err) {
       console.log(err);
       toast.error("Failed to fetch product size");
@@ -106,6 +111,7 @@ const ProductVariantSize = () => {
     label: Yup.string().required("Label is required"),
     unit: Yup.string().required("Unit is required"),
     circumference: Yup.number().nullable(),
+    jewelryTypeId: Yup.string().required("Jewelry type is required"),
   });
 
   const handleEdit = async (id) => {
@@ -118,6 +124,7 @@ const ProductVariantSize = () => {
         label: productData.label,
         unit: productData.unit,
         circumference: productData.circumference || "",
+        jewelryTypeId: productData.jewelryTypeId || "",
       });
 
       setCurrentEditId(id);
@@ -149,6 +156,7 @@ const ProductVariantSize = () => {
       label: "",
       unit: "",
       circumference: "",
+      jewelryTypeId: "",
     },
     validationSchema: sizeValidationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -300,18 +308,48 @@ const ProductVariantSize = () => {
                         value={formik.values.circumference}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
-                         onWheel={(e) => e.target.blur()} 
-                          onKeyDown={(e) => {
-                            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                              e.preventDefault(); 
-                            }
-                          }}
-                          className="no-spinners"
+                        onWheel={(e) => e.target.blur()}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="no-spinners"
                       />
                       {formik.touched.circumference &&
                         formik.errors.circumference && (
                           <p className="text-xs text-red-500 -mt-1">
                             {formik.errors.circumference}
+                          </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                      <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
+                      <Select
+                        onValueChange={(value) =>
+                          formik.setFieldValue("jewelryTypeId", value)
+                        }
+                        value={formik.values.jewelryTypeId}
+                        defaultValue={
+                          isEditMode ? formik.values.jewelryTypeId : ""
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select jewelry type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {jewelleryType.map((type) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {formik.touched.jewelryTypeId &&
+                        formik.errors.jewelryTypeId && (
+                          <p className="text-xs text-red-500 -mt-1">
+                            {formik.errors.jewelryTypeId}
                           </p>
                         )}
                     </div>
@@ -344,6 +382,7 @@ const ProductVariantSize = () => {
                 "Ring Size",
                 "Unit",
                 "Circumference",
+                "Jewelry Type",
                 "Slug",
                 "Created At",
                 "Action",
@@ -372,6 +411,9 @@ const ProductVariantSize = () => {
                   <TableCell className="min-w-[80px]">{item.unit}</TableCell>
                   <TableCell className="min-w-[100px]">
                     {item.circumference || "-"}
+                  </TableCell>
+                  <TableCell className="min-w-[150px]">
+                    {item.JewelryType?.name || "-"}
                   </TableCell>
                   <TableCell className="min-w-[80px]">
                     <div className="flex items-center justify-center gap-1">

@@ -82,7 +82,7 @@ const EditProduct = () => {
   });
   const [formData, setFormData] = useState({
     title: "",
-    productStyle: "",
+    productStyle: [],
     collection: "",
     description: "",
     occasion: "",
@@ -276,7 +276,9 @@ const EditProduct = () => {
 
       setFormData({
         title: productData.name,
-        productStyle: productData.productStyleId,
+        productStyle: productData.productStyleId
+          ? [productData.productStyleId]
+          : [],
         jewelleryType: productData.jewelryTypeId,
         collection: productData.collectionId,
         description: productData.description,
@@ -450,7 +452,9 @@ const EditProduct = () => {
       formDataImage.append("image", file);
 
       try {
-        const response = isVariant.isVariant === false && await  addProductVariantImage(variantId, formDataImage);
+        const response =
+          isVariant.isVariant === false &&
+          (await addProductVariantImage(variantId, formDataImage));
         if (response.status === 200) {
           toast.success("Media uploaded");
           fetchProductData();
@@ -631,7 +635,7 @@ const EditProduct = () => {
 
   const productValidationSchema = Yup.object().shape({
     title: Yup.string().required("Title is required"),
-    productStyle: Yup.string().nullable(),
+    productStyle: Yup.array().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
     description: Yup.string().required("Description is required"),
 
@@ -758,7 +762,8 @@ const EditProduct = () => {
         description: formData.description,
         jewelryTypeId: formData.jewelleryType,
         collectionId: formData.collection || null,
-        productStyleId: formData.productStyle || 0,
+        productStyleId: formData.productStyle,
+
         occasionId: formData.occasion || null,
         metaTitle: formData.metaTitle,
         metaDescription: formData.metaDescription,
@@ -958,39 +963,89 @@ const EditProduct = () => {
                 <label className="block text-sm font-medium text-gray-700">
                   Product Style
                 </label>
-                <Select
-                  value={formData.productStyle}
-                  onValueChange={(value) =>
-                    handleSelectChange("productStyle", value)
-                  }
-                  disabled={!formData.jewelleryType}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select product style" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.productStyle.filter(
-                      (style) => style.jewelryTypeId === formData.jewelleryType
-                    ).length > 0 ? (
-                      filterOptions.productStyle
-                        .filter(
-                          (style) =>
-                            style.jewelryTypeId === formData.jewelleryType
-                        )
-                        .map((style) => (
-                          <SelectItem key={style.id} value={style.id}>
-                            {style.name}
-                          </SelectItem>
-                        ))
-                    ) : (
-                      <div className="text-sm p-2 text-gray-500">
-                        {formData.jewelleryType
-                          ? "No styles available for this jewellery type"
-                          : "Please select a jewellery type first"}
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start rounded-md"
+                      onClick={() => {
+                        if (!formData.jewelleryType) {
+                          toast.error("Please select a Jewellery Type first");
+                        }
+                      }}
+                    >
+                      {formData.productStyle?.length > 0
+                        ? `${formData.productStyle.length} styles selected`
+                        : "Select styles"}
+                    </Button>
+                  </PopoverTrigger>
+                  {formData.jewelleryType && (
+                    <PopoverContent className="p-0">
+                      <Command>
+                        <CommandInput placeholder="Search styles..." />
+                        <CommandList>
+                          <CommandEmpty>No styles found.</CommandEmpty>
+                          <CommandGroup>
+                            {filterOptions.productStyle
+                              .filter(
+                                (style) =>
+                                  style.jewelryTypeId === formData.jewelleryType
+                              )
+                              .map((style) => (
+                                <CommandItem key={style.id}>
+                                  <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`style-${style.id}`}
+                                      checked={formData.productStyle.includes(
+                                        style.id
+                                      )}
+                                      onCheckedChange={(checked) => {
+                                        const currentStyles = [
+                                          ...formData.productStyle,
+                                        ];
+                                        const newStyles = checked
+                                          ? [...currentStyles, style.id]
+                                          : currentStyles.filter(
+                                              (s) => s !== style.id
+                                            );
+                                        handleSelectChange(
+                                          "productStyle",
+                                          newStyles
+                                        );
+                                      }}
+                                    />
+                                    <label
+                                      htmlFor={`style-${style.id}`}
+                                      className="text-sm font-medium leading-none"
+                                    >
+                                      {style.name}
+                                    </label>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  )}
+                </Popover>
+                {formData.productStyle?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {formData.productStyle.map((styleId) => {
+                      const style = filterOptions.productStyle.find(
+                        (s) => s.id === styleId
+                      );
+                      return style ? (
+                        <span
+                          key={styleId}
+                          className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                        >
+                          {style.name}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
                 {errors.productStyle && (
                   <p className="text-red-500 text-sm">{errors.productStyle}</p>
                 )}
@@ -1257,7 +1312,7 @@ const EditProduct = () => {
                           : "Select sizes"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[270px] sm:w-[570px] p-0">
+                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
                       <Command>
                         <CommandInput placeholder="Search sizes..." />
                         <CommandList>

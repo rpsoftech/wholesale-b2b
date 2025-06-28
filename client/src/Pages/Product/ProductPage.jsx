@@ -220,44 +220,57 @@ const ProductPage = React.memo(() => {
 
   const renderProductImages = (product) => (
     <div className="relative w-full aspect-square">
-      {product.productVariantImage.length === 0 && (
+      {/* {product.productVariantImage.length === 0 && (
         <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
           <span className="text-gray-400 font-semibold">No Image</span>
         </div>
-      )}
+      )} */}
       <Swiper
         loop={true}
         pagination={{
           clickable: true,
+          // dynamicBullets: true, // improves pagination visibility
         }}
         autoplay={{
           delay: 3000,
           disableOnInteraction: false,
+          pauseOnMouseEnter: true, // pauses autoplay on hover
         }}
         modules={[Pagination, Autoplay]}
         className="w-full aspect-square"
       >
-        {product.productVariantImage.map((image, index) => (
-          <SwiperSlide key={index}>
-            {image.imageUrl.endsWith(".mp4") ? (
-              <video
-                src={image.imageUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-fit aspect-square"
-                alt={`${product.productVariantTitle} - ${index + 1}`}
-              />
-            ) : (
-              <img
-                src={image.imageUrl}
-                alt={`${product.productVariantTitle} - ${index + 1}`}
-                className="w-full h-full object-fit aspect-square"
-              />
-            )}
+        {product.productVariantImage.length === 0 ? (
+          <SwiperSlide>
+            <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
+              <span className="text-gray-400 font-semibold">No Image</span>
+            </div>
           </SwiperSlide>
-        ))}
+        ) : (
+          product.productVariantImage.map((image, index) => (
+            <SwiperSlide key={`${image.imageUrl}-${index}`}>
+              {image.imageUrl.endsWith(".mp4") ? (
+                <video
+                  src={image.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover aspect-square"
+                  aria-label={`${product.productVariantTitle} video ${
+                    index + 1
+                  }`}
+                />
+              ) : (
+                <img
+                  src={image.imageUrl}
+                  alt={`${product.productVariantTitle} - ${index + 1}`}
+                  className="w-full h-full object-cover aspect-square"
+                  loading="lazy" 
+                />
+              )}
+            </SwiperSlide>
+          ))
+        )}
       </Swiper>
     </div>
   );
