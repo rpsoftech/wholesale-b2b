@@ -714,13 +714,13 @@ const productService = {
 
       const [jewelryType, productStyle] = await Promise.all([
         prisma.jewelryType.findUnique({ where: { id: jewelryTypeId } }),
-        prisma.productStyle.findUnique({ where: { id: productStyleId } }),
+        prisma.productStyle.findMany({ where: { id: { in: productStyleId } } }),
       ]);
 
       if (!jewelryType)
         throw { statusCode: 404, message: "Jewelry type not found" };
-      if (!productStyle)
-        throw { statusCode: 404, message: "Product style not found" };
+      // if (!productStyle)
+      //   throw { statusCode: 404, message: "Product style not found" };
 
       const productSlug = generateSlug(name);
 
