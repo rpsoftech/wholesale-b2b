@@ -132,9 +132,9 @@ const menuItems = [
       },
       {
         icon: <IoFileTrayStackedOutline />,
-        label: "Product Variant Size",
-        link: "/admin/master-panel/product-variant-size",
-        permission: "product-variant-size",
+        label: "Size Management",
+        link: "/admin/master-panel/size-management",
+        permission: "size-management",
       },
       {
         icon: (

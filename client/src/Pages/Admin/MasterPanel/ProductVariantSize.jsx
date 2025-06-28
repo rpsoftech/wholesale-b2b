@@ -211,7 +211,7 @@ const ProductVariantSize = () => {
       <div className="mb-4">
         <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <p className="text-md font-semibold">Product Variant Size</p>
+          <p className="text-md font-semibold"> Size Management</p>
           <div className="flex flex-col-reverse md:flex-row-reverse items-end md:items-center gap-2 w-full md:w-auto">
             <div className="relative flex items-center w-full md:max-w-[250px]">
               <div className="absolute left-3 text-gray-400">
@@ -254,6 +254,35 @@ const ProductVariantSize = () => {
                 </DialogHeader>
                 <form onSubmit={formik.handleSubmit} autoComplete="off">
                   <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
+                      <Select
+                        onValueChange={(value) =>
+                          formik.setFieldValue("jewelryTypeId", value)
+                        }
+                        value={formik.values.jewelryTypeId}
+                        defaultValue={
+                          isEditMode ? formik.values.jewelryTypeId : ""
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select jewelry type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {jewelleryType.map((type) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {formik.touched.jewelryTypeId &&
+                        formik.errors.jewelryTypeId && (
+                          <p className="text-xs text-red-500 -mt-1">
+                            {formik.errors.jewelryTypeId}
+                          </p>
+                        )}
+                    </div>
                     <div className="grid gap-2">
                       <Label htmlFor="label">Label</Label>
                       <Input
@@ -320,36 +349,6 @@ const ProductVariantSize = () => {
                         formik.errors.circumference && (
                           <p className="text-xs text-red-500 -mt-1">
                             {formik.errors.circumference}
-                          </p>
-                        )}
-                    </div>
-
-                    <div className="grid gap-2">
-                      <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
-                      <Select
-                        onValueChange={(value) =>
-                          formik.setFieldValue("jewelryTypeId", value)
-                        }
-                        value={formik.values.jewelryTypeId}
-                        defaultValue={
-                          isEditMode ? formik.values.jewelryTypeId : ""
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select jewelry type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {jewelleryType.map((type) => (
-                            <SelectItem key={type.id} value={type.id}>
-                              {type.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {formik.touched.jewelryTypeId &&
-                        formik.errors.jewelryTypeId && (
-                          <p className="text-xs text-red-500 -mt-1">
-                            {formik.errors.jewelryTypeId}
                           </p>
                         )}
                     </div>
