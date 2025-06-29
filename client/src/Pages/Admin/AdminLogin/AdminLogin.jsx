@@ -92,19 +92,19 @@ export default function AdminLogin() {
         </div>
 
         <div className="w-full sm:max-w-md xl:w-1/2 xl:max-w-md">
-          <div className="bg-white text-xs sm:text-sm rounded-xl shadow-lg p-4 sm:p-8 md:p-10 border border-gray-100">
+          <div className="bg-white text-xs xl:text-sm rounded-xl shadow-lg p-4 sm:p-8 md:p-10 border border-gray-100">
             <div className="text-center mb-6 sm:mb-8">
               <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
                 Admin Login
               </h2>
-              <p className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm">
+              <p className="text-gray-500 mt-1 sm:mt-2 text-xs xl:text-sm">
                 Enter your credentials to continue
               </p>
             </div>
 
             <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs xl:text-sm font-medium text-gray-700 mb-1">
                   Email Address
                 </label>
                 <div className="relative">
@@ -122,7 +122,7 @@ export default function AdminLogin() {
                     type="text"
                     name="email"
                     placeholder="your@email.com"
-                    className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
+                    className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
                     value={formData.email}
                     onChange={handleChange}
                   />
@@ -130,7 +130,7 @@ export default function AdminLogin() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs xl:text-sm font-medium text-gray-700 mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -151,7 +151,7 @@ export default function AdminLogin() {
                     type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder="••••••••"
-                    className="w-full pl-9 sm:pl-10 pr-9 sm:pr-10 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
+                    className="w-full pl-9 sm:pl-10 pr-9 sm:pr-10 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
                     value={formData.password}
                     onChange={handleChange}
                   />
@@ -169,7 +169,7 @@ export default function AdminLogin() {
               </div>
 
               <div className="flex items-center justify-end">
-                <div className="text-xs sm:text-sm">
+                <div className="text-xs xl:text-sm">
                   <Link
                     to="/forgot-password"
                     className="font-medium text-lime-600 hover:text-lime-500"
@@ -191,7 +191,7 @@ export default function AdminLogin() {
             </form>
           </div>
 
-          <div className="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
+          <div className="mt-4 sm:mt-6 text-center text-xs xl:text-sm text-gray-500">
             <p>
               © {new Date().getFullYear()} Jupi Diamons. All rights reserved.
             </p>
