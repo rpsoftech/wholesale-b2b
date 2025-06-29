@@ -13,6 +13,7 @@ import SearchBar from "./SearchBar";
 import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
+import { useCart } from "../../Context/CartContext";
 
 const navItems = [
   { title: "SHOP ALL", path: "/shop-all" },
@@ -268,6 +269,7 @@ const megaMenuData = {
 };
 
 const Navbar = () => {
+  const { cartCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
@@ -448,7 +450,7 @@ const Navbar = () => {
                   onClick={() => setIsWishlistOpen(false)}
                 />
               )}
-              <button onClick={toggleCart} className="cursor-pointer">
+              <button onClick={toggleCart} className="cursor-pointer relative">
                 <svg
                   fill="none"
                   viewBox="0 0 28 28"
@@ -467,6 +469,11 @@ const Navbar = () => {
                     strokeWidth="2.294"
                   />
                 </svg>
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-brown text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </button>
               <div className="relative">
                 <button
@@ -526,13 +533,12 @@ const Navbar = () => {
           </div>
 
           <div
-            className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
+            className={`fixed top-0 right-0 h-full w-full md:w-md  xl:w-xl bg-white shadow-xl transform ${
               isCartOpen ? "translate-x-0" : "translate-x-full"
-            } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
+            } transition-transform duration-300 ease-in-out z-50 
+            `}
           >
-            <div className="">
-              <Cart onClose={() => setIsCartOpen(false)} />
-            </div>
+            <Cart onClose={() => setIsCartOpen(false)} />
           </div>
 
           {isCartOpen && (

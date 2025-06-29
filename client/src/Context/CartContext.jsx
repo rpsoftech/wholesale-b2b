@@ -1,0 +1,206 @@
+import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  addItemToCart,
+  deleteCartItem,
+  fetchCartByCustomer,
+  updateCartItem,
+} from "../api/Public/publicApi";
+import { toast } from "sonner";
+import useAuth from "../Hooks/useAuth";
+
+const CartContext = createContext();
+
+export const CartProvider = ({ children }) => {
+  const { user } = useAuth();
+  const [cartData, setCartData] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      fetchCart();
+    } else {
+      setCartData(null);
+      setCartCount(0);
+    }
+  }, [user]);
+
+  const fetchCart = async () => {
+    try {
+      setLoading(true);
+      const response = await fetchCartByCustomer();
+      setCartData(response.data.data);
+      setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
+    } catch (error) {
+      console.log("Error fetching cart:", error);
+      toast.error("Failed to load cart data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const addToCart = async (productVariantId, productSizeId, quantity = 1) => {
+    if (!user) {
+      toast.error("Please login to add items to cart");
+      return { success: false, message: "User not logged in" };
+    }
+
+    try {
+      const data = {
+        productVariantId,
+        quantity: quantity.toString(),
+        productSizeId,
+      };
+
+      const response = await addItemToCart(data);
+      await fetchCart();
+      toast.success("Item added to cart");
+      return { success: true, data: response.data };
+    } catch (error) {
+      console.log("Error adding to cart:", error);
+      const message =
+        error.response?.data?.message || "Failed to add item to cart";
+      toast.error(message);
+      return { success: false, message };
+    }
+  };
+
+  const updateItemQuantity = async (cartItemId, action) => {
+    if (!cartData) return { success: false, message: "Cart not loaded" };
+
+    try {
+      // Optimistically update the local state first
+      setCartData((prev) => {
+        if (!prev?.cart?.cartItems) return prev;
+
+        const updatedItems = prev.cart.cartItems.map((item) => {
+          if (item.id === cartItemId) {
+            const newQuantity =
+              action === "increment"
+                ? item.quantity + 1
+                : Math.max(1, item.quantity - 1);
+
+            return {
+              ...item,
+              quantity: newQuantity,
+              priceAtAddition: newQuantity * item.productVariant.finalPrice,
+            };
+          }
+          return item;
+        });
+
+        // Calculate new grand total
+        const newGrandTotal = updatedItems.reduce(
+          (total, item) => total + item.priceAtAddition,
+          0
+        );
+
+        return {
+          ...prev,
+          cart: {
+            ...prev.cart,
+            cartItems: updatedItems,
+          },
+          cartSummery: {
+            ...prev.cartSummery,
+            grandTotal: newGrandTotal,
+          },
+        };
+      });
+
+      // Then make the API call
+      const data = {
+        quantity: 1,
+        action,
+      };
+
+      const res = await updateCartItem(cartData.cart.id, cartItemId, data);
+
+      fetchCart();
+
+      return { success: true };
+    } catch (error) {
+      console.error("Error updating cart item:", error);
+      const message =
+        error.response?.data?.message || "Failed to update item quantity";
+      toast.error(message);
+      await fetchCart();
+      return { success: false, message };
+    }
+  };
+
+  const removeFromCart = async (cartItemId) => {
+    try {
+      // Optimistically update the local state first
+      setCartData((prev) => {
+        if (!prev?.cart?.cartItems) return prev;
+
+        const updatedItems = prev.cart.cartItems.filter(
+          (item) => item.id !== cartItemId
+        );
+
+        // Calculate new grand total
+        const newGrandTotal = updatedItems.reduce(
+          (total, item) => total + item.priceAtAddition,
+          0
+        );
+
+        return {
+          ...prev,
+          cart: {
+            ...prev.cart,
+            cartItems: updatedItems,
+          },
+          cartSummery: {
+            ...prev.cartSummery,
+            cartItemsCount: prev.cartSummery.cartItemsCount - 1,
+            grandTotal: newGrandTotal,
+          },
+        };
+      });
+
+      setCartCount((prev) => prev - 1);
+
+      await deleteCartItem(cartItemId);
+
+      fetchCart();
+
+      toast.success("Item removed from cart");
+      return { success: true };
+    } catch (error) {
+      console.log("Error removing from cart:", error);
+      toast.error("Failed to remove item from cart");
+      // Revert on error by fetching fresh data
+      await fetchCart();
+      return { success: false, message: error.message };
+    }
+  };
+
+  const isItemInCart = (productVariantId) => {
+    if (!cartData?.cart?.cartItems) return false;
+    return cartData?.cart?.cartItems.some(
+      (item) => item.productVariant?.id === productVariantId
+    );
+  };
+
+  const value = {
+    cartData,
+    cartCount,
+    loading,
+    addToCart,
+    updateItemQuantity,
+    removeFromCart,
+    fetchCart,
+    isItemInCart,
+  };
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+};
+
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
+  return context;
+};

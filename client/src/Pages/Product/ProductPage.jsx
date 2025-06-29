@@ -220,11 +220,7 @@ const ProductPage = React.memo(() => {
 
   const renderProductImages = (product) => (
     <div className="relative w-full aspect-square">
-      {/* {product.productVariantImage.length === 0 && (
-        <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
-          <span className="text-gray-400 font-semibold">No Image</span>
-        </div>
-      )} */}
+    
       <Swiper
         loop={true}
         pagination={{

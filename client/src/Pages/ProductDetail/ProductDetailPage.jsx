@@ -3,16 +3,19 @@ import { FaAngleDown, FaAngleUp, FaRegHeart } from "react-icons/fa6";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Skeleton } from "../../components/ui/skeleton";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
+import { useCart } from "../../Context/CartContext";
+import { toast } from "sonner";
 
 export default function ProductDetailPage() {
+  const { addToCart, isItemInCart,cartData } = useCart();
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [ringSize, setRingSize] = useState("");
-
+  const [selectedProductSizeId, setSelectedProductSizeId] = useState("");
   const { sku } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
@@ -181,6 +184,9 @@ export default function ProductDetailPage() {
     (group) => group.metalVariant.id === selectedMetalVariant?.id
   );
 
+  const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
+
+
   return (
     <>
       <div className="container-fluid mx-auto px-4 md:px-14 py-4">
@@ -198,7 +204,7 @@ export default function ProductDetailPage() {
 
         <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
-            <span className="whitespace-nowrap">Home</span>
+            <Link to="/" className="whitespace-nowrap">Home</Link>
             <MdKeyboardArrowRight className="mx-1" />
             <span className="whitespace-nowrap">
               {product.jewelryType?.name}
@@ -351,13 +357,13 @@ export default function ProductDetailPage() {
                     </a>
                   </label>
                   <select
-                    value={ringSize}
-                    onChange={(e) => setRingSize(e.target.value)}
+                    value={selectedProductSizeId}
+                    onChange={(e) => setSelectedProductSizeId(e.target.value)}
                     className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                   >
                     <option value="">Select Size</option>
                     {currentVariant.productSize.map((size) => (
-                      <option key={size.id} value={size.label}>
+                      <option key={size.id} value={size.id}>
                         {size.label} {size.unit}
                       </option>
                     ))}
@@ -368,8 +374,30 @@ export default function ProductDetailPage() {
 
             <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
               <div className="flex gap-2 sm:gap-2 md:gap-3 text-xs md:text-xs xl:text-sm">
-                <button className="flex-1 cursor-pointer bg-white hover:bg-[#ce967e] border-2 border-brown text-[#ce967e] hover:text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
-                  Add To Cart
+                <button
+                  onClick={async () => {
+                    if (
+                      !selectedProductSizeId &&
+                      currentVariant?.productSize?.length > 0
+                    ) {
+                      toast.error("Please select a ring size");
+                      return;
+                    }
+
+                    const result = await addToCart(
+                      currentVariant.id,
+                      selectedProductSizeId || null,
+                      1
+                    );
+                  }}
+                  disabled={isInCart}
+                  className={`flex-1  ${
+                    isInCart
+                      ? "bg-[#ce967e]  text-white cursor-not-allowed"
+                      : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
+                  } px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                >
+                  {isInCart ? "Added to Cart" : "Add To Cart"}
                 </button>
                 <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
                   <FaRegHeart className="text-sm sm:text-sm" /> Add To Wishlist

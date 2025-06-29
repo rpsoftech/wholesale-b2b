@@ -8,11 +8,13 @@ import { Slide } from "react-toastify";
 import { Toaster } from "sonner";
 import { AuthContextProvider } from "./Context/Auth.jsx";
 import { CurrencyProvider } from "./Context/CurrencyContext.jsx";
+import { CartProvider } from "./Context/CartContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
       <CurrencyProvider>
+        <CartProvider>
         <ToastContainer
           position="top-right"
           autoClose={3000}
@@ -28,6 +30,7 @@ createRoot(document.getElementById("root")).render(
         />
         <Toaster richColors position="top-right" />
         <App />
+        </CartProvider>
       </CurrencyProvider>
     </AuthContextProvider>
   </BrowserRouter>

@@ -1,4 +1,4 @@
-import axios from "../axios";
+import axios, { axiosPrivate } from "../axios";
 
 export const getPublicBanners = () => {
   return axios.get(`/banner/public/list`);
@@ -90,3 +90,18 @@ export const getSideFilterData = (params) => {
 export const fetchIndexPageData = () => {
   return axios.get(`/public/data`);
 }
+
+export const fetchCartByCustomer = () => {
+  return axiosPrivate.get(`/cart/fetch/customer`);
+}
+
+
+export const addItemToCart = (data) => {
+  return axiosPrivate.post(`/cart-item/add`, data);
+};
+export const updateCartItem = (cartId, cartItemId, data) => {
+  return axiosPrivate.patch(`/cart-item/cart/${cartId}/item/${cartItemId}`, data);
+};
+export const deleteCartItem = (cartItemId) => {
+  return axiosPrivate.delete(`/cart-item/delete/${cartItemId}`);
+};
