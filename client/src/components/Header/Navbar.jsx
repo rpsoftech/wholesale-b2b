@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { FaRegHeart } from "react-icons/fa6";
 import TopBar from "./TopBar";
@@ -14,6 +14,7 @@ import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
+import { getSideFilterData } from "../../api/Public/publicApi";
 
 const navItems = [
   { title: "SHOP ALL", path: "/shop-all" },
@@ -292,7 +293,6 @@ const Navbar = () => {
     setIsLoginDropdownOpen(!isLoginDropdownOpen);
   };
 
-  // Close dropdown when clicking outside
   const handleClickOutside = (e) => {
     if (
       !e.target.closest(".login-dropdown-trigger") &&
@@ -302,12 +302,27 @@ const Navbar = () => {
     }
   };
 
-  // Add event listener when component mounts
-  React.useEffect(() => {
+  useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
+  }, []);
+
+  const[navbarData, setNavbarData] = useState([]);
+  const fetchData = async () => {
+    try {
+      const response = await getSideFilterData();
+      setNavbarData(response.data.data);
+
+      console.log("response", response.data.data);
+    } catch (err) {
+      console.log(err.message);
+    } 
+  };
+
+  useEffect(() => {
+    fetchData();
   }, []);
 
   return (

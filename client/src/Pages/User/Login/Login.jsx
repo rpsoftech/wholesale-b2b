@@ -46,7 +46,6 @@ export default function Login() {
     try {
       const response = await userLogin(formData);
        if (response.status === 200) {
-        console.log("Login response:", response);
         
         toast.success("Login successful!", {
           description: "You are now being redirected...",
@@ -86,14 +85,14 @@ export default function Login() {
         />
       </Link>
 
-      <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
+      <div className="min-h-screen text-xs xl:text-sm flex flex-col lg:flex-row justify-center lg:justify-between gap-10">
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 py-20 lg:py-0">
           <div className=" mx-auto w-full">
             {" "}
             <h1 className="text-2xl font-medium mb-6">Login</h1>
             <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block  font-medium text-gray-700 mb-1">
                   Email Address or Phone
                 </label>
                 <input
@@ -107,7 +106,7 @@ export default function Login() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block  font-medium text-gray-700 mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -132,7 +131,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex justify-end text-sm text-gray-600 items-center">
+              <div className="flex justify-end  text-gray-600 items-center">
                 <Link to="/forgot-password" className="hover:underline">
                   Forgot Password?
                 </Link>
@@ -148,7 +147,7 @@ export default function Login() {
                 {loading ? <ButtonLoading /> : "Login"}
               </button>
 
-              <div className="text-center text-sm text-gray-600 mt-2">
+              <div className="text-center  text-gray-600 mt-2">
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
@@ -161,16 +160,16 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="hidden lg:flex w-[500px] bg-brown items-center relative">
-          <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute -left-60">
-            <img
-              src="/home/LoginBanner.jpg"
-              alt="Jewelry"
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
+         <div className="hidden lg:flex md:w-[350px] lg:w-[400px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:-left-45 xl:-left-50 2xl:-left-60">
+              <img
+                src="/home/LoginBanner.jpg"
+                alt="Jewelry"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
-        </div>
       </div>
     </div>
   );

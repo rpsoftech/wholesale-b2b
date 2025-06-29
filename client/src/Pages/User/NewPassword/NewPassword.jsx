@@ -88,7 +88,7 @@ export default function NewPassword() {
         <Link to="/" className="absolute top-4 md:top-8 left-2 md:left-8">
           <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14" />
         </Link>
-        <div className="min-h-screen text-xs sm:text-sm flex justify-between">
+        <div className="min-h-screen text-xs xl:text-sm flex justify-between">
           <div className="sm:pt-10 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20">
             <h1 className="text-2xl font-medium mb-6">Create New Password</h1>
             <p className="text-gray-600 mb-6">
@@ -97,7 +97,7 @@ export default function NewPassword() {
 
             <form className="space-y-4" onSubmit={formik.handleSubmit}>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs xl:text-sm font-medium text-gray-700 mb-1">
                   New Password
                 </label>
                 <div className="relative">
@@ -127,14 +127,14 @@ export default function NewPassword() {
                   </button>
                 </div>
                 {formik.touched.newPassword && formik.errors.newPassword && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1 text-xs xl:text-sm text-red-600">
                     {formik.errors.newPassword}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs xl:text-sm font-medium text-gray-700 mb-1">
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -166,7 +166,7 @@ export default function NewPassword() {
                 </div>
                 {formik.touched.confirmPassword &&
                   formik.errors.confirmPassword && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 text-xs xl:text-sm text-red-600">
                       {formik.errors.confirmPassword}
                     </p>
                   )}
@@ -180,7 +180,7 @@ export default function NewPassword() {
                 {isLoading ? <ButtonLoading /> : "Update Password"}
               </button>
 
-              <div className="mt-2 text-center text-sm text-gray-600">
+              <div className="mt-2 text-center text-xs xl:text-sm text-gray-600">
                 Remember your password?{" "}
                 <Link
                   to="/login"
@@ -192,8 +192,8 @@ export default function NewPassword() {
             </form>
           </div>
 
-          <div className="hidden lg:flex w-[500px] bg-brown items-center relative">
-            <div className="w-[110%] h-[85%] overflow-hidden rounded absolute -left-60">
+           <div className="hidden lg:flex md:w-[350px] lg:w-[400px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:-left-45 xl:-left-50 2xl:-left-60">
               <img
                 src="/home/LoginBanner.jpg"
                 alt="Jewelry"
