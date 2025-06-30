@@ -87,13 +87,18 @@ const useFiltration = () => {
   const initialMinAmount = searchParams.get("minAmount") || "";
   const initialMaxAmount = searchParams.get("maxAmount") || "";
 
-  const initialMetalVariantSlug = searchParams.get("metalVariantSlug") || "";
+  const initialMetalVariantSlug =
+    searchParams.get("metalVariantSlug")?.split(",") || [];
   const initialGemstoneVariantSlug =
-    searchParams.get("gemstoneVariantSlug") || "";
-  const initialOccasionSlug = searchParams.get("occasionSlug") || "";
-  const initialProductStyleSlug = searchParams.get("productStyleSlug") || "";
-  const initialCollectionSlug = searchParams.get("collectionSlug") || "";
-  const initialJewelryTypeSlug = searchParams.get("jewelryTypeSlug") || "";
+    searchParams.get("gemstoneVariantSlug")?.split(",") || [];
+  const initialOccasionSlug =
+    searchParams.get("occasionSlug")?.split(",") || [];
+  const initialProductStyleSlug =
+    searchParams.get("productStyleSlug")?.split(",") || [];
+  const initialCollectionSlug =
+    searchParams.get("collectionSlug")?.split(",") || [];
+  const initialJewelryTypeSlug =
+    searchParams.get("jewelryTypeSlug")?.split(",") || [];
   const initiallimit = searchParams.get("limit") || "12";
   const initialShape = searchParams.get("shape") || "";
   const initialMetal = searchParams.get("metal") || "";
@@ -332,23 +337,27 @@ const useFiltration = () => {
     if (filters.collection) params.set("collection", filters.collection);
 
     // For Multilpe Selects
-    // const arrayParams = [
-    //   "metalVariantSlug",
-    //   "gemstoneVariantSlug",
-    //   "occasionSlug",
-    //   "productStyleSlug",
-    //   "collectionSlug",
-    //   "jewelryTypeSlug",
-    // ];
+    const arrayParams = [
+      "metalVariantSlug",
+      "gemstoneVariantSlug",
+      "occasionSlug",
+      "productStyleSlug",
+      "collectionSlug",
+      "jewelryTypeSlug",
+    ];
 
-    // arrayParams.forEach((param) => {
-    //   if (filters[param] && filters[param].length > 0) {
-    //     params.delete(param);
-    //     filters[param].forEach((value) => {
-    //       params.append(param, value);
-    //     });
-    //   }
-    // });
+    arrayParams.forEach((param) => {
+      if (filters[param] && filters[param].length > 0) {
+        const value = filters[param].filter(Boolean).join(",");
+        if (value) {
+          params.set(param, value);
+        } else {
+          params.delete(param);
+        }
+      } else {
+        params.delete(param);
+      }
+    });
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -394,7 +403,18 @@ const useFiltration = () => {
     if (filters.pageSize) params.set("pageSize", filters.pageSize);
 
     // Replace current URL with new query string
-    navigate({ search: params.toString() }, { replace: true });
+    // navigate({ search: params.toString() }, { replace: true });
+
+    const queryString = Array.from(params.entries())
+      .map(([key, value]) => {
+        // Don't encode commas for array parameters
+        if (arrayParams.includes(key)) {
+          return `${key}=${value}`;
+        }
+        return `${key}=${encodeURIComponent(value)}`;
+      })
+      .join("&");
+    navigate({ search: queryString }, { replace: true });
   }, [filters, debouncedSearch, navigate]);
 
   const handleFilterChangeHook = (event) => {

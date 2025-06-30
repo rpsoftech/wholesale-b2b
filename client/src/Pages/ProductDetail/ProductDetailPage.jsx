@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { FaAngleDown, FaAngleUp, FaRegHeart } from "react-icons/fa6";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
@@ -8,8 +8,12 @@ import { Skeleton } from "../../components/ui/skeleton";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { useCart } from "../../Context/CartContext";
 import { toast } from "sonner";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 export default function ProductDetailPage() {
+  const { convertPrice, currency, getCurrencySymbol } =
+      useContext(CurrencyContext);
+
   const { addToCart, isItemInCart,cartData } = useCart();
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
@@ -62,13 +66,12 @@ export default function ProductDetailPage() {
     return doc.body.textContent || doc.body.innerText || "";
   };
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
+ const displayPrice = (price) => {
+  return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
 
   const [openSections, setOpenSections] = useState({
     description: true,
@@ -216,8 +219,8 @@ export default function ProductDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
           <div className="lg:sticky md:top-10 self-start lg:col-span-2">
-            <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-5">
-              <div className="w-full aspect-square flex justify-center items-start">
+            <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
+              <div className="w-full lg:aspect-square flex justify-center items-start">
                 {selectedImage ? (
                   selectedImage.endsWith(".mp4") ? (
                     <video
@@ -244,7 +247,7 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              <div className="flex sm:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
+              <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
                 {currentVariant?.productVariantImage?.map((img, idx) => (
                   <div
                     key={idx}
@@ -286,7 +289,7 @@ export default function ProductDetailPage() {
             <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
               <>
                 <span className="text-black text-base sm:text-lg md:text-xl">
-                  {formatPrice(currentVariant.finalPrice)}
+                  {displayPrice(currentVariant.finalPrice)}
                 </span>
                 {/* <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                     {discountPercentage}% OFF
@@ -616,7 +619,7 @@ export default function ProductDetailPage() {
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                             <span>{currentVariant.metalWeightInGram} gms</span>
                             <span className="text-right">
-                              {formatPrice(metalVariant.metalPriceInGram)}
+                              {displayPrice(metalVariant.metalPriceInGram)}
                             </span>
                           </div>
                         </div>
@@ -639,7 +642,7 @@ export default function ProductDetailPage() {
                                 {gemstoneVariant.clarity}
                               </span>
                               <span className="text-right">
-                                {formatPrice(gemstoneVariant.gemstonePrice)}
+                                {displayPrice(gemstoneVariant.gemstonePrice)}
                               </span>
                             </div>
                           </div>
@@ -659,7 +662,7 @@ export default function ProductDetailPage() {
                             <span className="text-right">
                               {currentVariant.MakingChargeWeightRange
                                 ?.chargeType === "FIXED"
-                                ? formatPrice(
+                                ? displayPrice(
                                     currentVariant.MakingChargeWeightRange
                                       ?.chargeValue
                                   )
@@ -673,7 +676,7 @@ export default function ProductDetailPage() {
                       {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
                         <span>Net Value</span>
                         <span className="text-right">
-                          {formatPrice(
+                          {displayPrice(
                             currentVariant.sellingPrice - currentVariant.gst
                           )}
                         </span>
@@ -703,7 +706,7 @@ export default function ProductDetailPage() {
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>
                         <span className="text-right">
-                          {formatPrice(currentVariant.finalPrice)}
+                          {displayPrice(currentVariant.finalPrice)}
                         </span>
                       </div>
                     </div>

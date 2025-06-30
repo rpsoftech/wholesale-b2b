@@ -51,7 +51,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="lg:hidden focus:outline-none"
+        className="xl:hidden focus:outline-none"
       >
         <HiOutlineMenuAlt1 className="cursor-pointer size-5 sm:size-6" />
       </button>
@@ -64,7 +64,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="fixed inset-0 z-[999] bg-white h-screen w-screen overflow-y-auto md:hidden">
+        <div className=" ">
           {/* Header */}
           <div className="flex items-center justify-between px-2 py-4 bg-brown text-white">
             {!user ? (

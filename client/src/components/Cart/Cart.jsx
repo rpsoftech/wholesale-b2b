@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { fetchCartByCustomer } from "../../api/Public/publicApi";
@@ -18,6 +18,7 @@ import {
 } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Link } from "react-router-dom";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 const renderProductImages = (productVariant, isCartItem = false) => (
   <div
@@ -83,13 +84,22 @@ const renderProductImages = (productVariant, isCartItem = false) => (
 );
 
 const Cart = ({ onClose }) => {
+  const { convertPrice, currency, getCurrencySymbol } = useContext(CurrencyContext);
   const { cartData, loading, updateItemQuantity, removeFromCart } = useCart();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
+  const displayPrice = (price) => {
+  return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
+
   const handleQuantityChange = async (cartItemId, action) => {
     await updateItemQuantity(cartItemId, action);
   };
+
 
   const handleRemoveClick = (cartItemId) => {
     setItemToDelete(cartItemId);
@@ -211,7 +221,7 @@ const Cart = ({ onClose }) => {
 
                       <div className="flex flex-col items-end md:items-center">
                         <div className="text-xs sm:text-sm xl:text-md font-bold text-black">
-                          ₹{item.priceAtAddition.toLocaleString("en-IN")}
+                        {displayPrice(item.priceAtAddition)}
                         </div>
                         <button
                           onClick={() => handleRemoveClick(item.id)}
@@ -258,7 +268,7 @@ const Cart = ({ onClose }) => {
           <div className="flex justify-between mt-6 text-sm md:text-sm xl:text-lg font-semibold">
             <span className="text-brown">Subtotal:</span>
             <span className="text-brown">
-              ₹{cartData?.cartSummery.grandTotal.toLocaleString("en-IN")}
+              {displayPrice(cartData?.cartSummery.grandTotal)}
             </span>
           </div>
 

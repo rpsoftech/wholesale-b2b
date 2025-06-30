@@ -341,7 +341,7 @@ const Navbar = () => {
     <>
       <header>
         <TopBar />
-        <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between gap-5 border-b relative ">
+        <nav className="bg-white px-0 md:px-8 lg:px-4 py-4 flex items-center justify-between gap-5 border-b relative ">
           <Link to="/" className=" items-center hidden sm:flex">
             <img
               src="/jupi-logo.webp"
@@ -504,13 +504,15 @@ const Navbar = () => {
                   </span>
                 )}
               </button>
-              <div className="relative">
+              
+              <div className="relative ">
                 <button
                   onClick={toggleLoginDropdown}
                   className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
                 >
                   <BsPerson className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6" />
                 </button>
+                
                 {isLoginDropdownOpen && (
                   <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-28 xl:w-36  bg-white rounded-sm shadow-lg py-0 z-50 ">
                     {user ? (
@@ -557,7 +559,15 @@ const Navbar = () => {
                     )}
                   </div>
                 )}
+                
               </div>
+
+              <div className="hidden sm:block lg:hidden  mt-2">
+                  <MobileDrawer
+                    navItems={navItems}
+                    megaMenuData={megaMenuData}
+                  />
+                </div>
             </div>
           </div>
 

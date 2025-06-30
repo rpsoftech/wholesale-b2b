@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { FaAngleRight, FaRegHeart } from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
 import { Link } from "react-router-dom";
@@ -33,8 +33,12 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 const ProductPage = React.memo(() => {
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
+
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
   const [isWeightOpen, setIsWeightOpen] = useState(true);
@@ -48,6 +52,7 @@ const ProductPage = React.memo(() => {
     filters,
     handleFilterChangeHook,
     handlePaginationChange,
+    handleFilterMultipleChangeHook,
     debouncedSearch,
   } = useFiltration();
 
@@ -436,7 +441,7 @@ const ProductPage = React.memo(() => {
                             checked={filters[filter.title]?.includes(
                               option.slug
                             )}
-                            onChange={handleFilterChangeHook}
+                            onChange={handleFilterMultipleChangeHook}
                           />
                           <label
                             htmlFor={`${filter.title}-${option.slug}`}
@@ -486,7 +491,13 @@ const ProductPage = React.memo(() => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="md:text-xs xl:text-sm text-muted-foreground">
-                              ₹{priceSliderValues[0].toLocaleString("en-IN")}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(
+                                priceSliderValues[0]
+                              ).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -496,7 +507,13 @@ const ProductPage = React.memo(() => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="md:text-xs xl:text-sm text-muted-foreground">
-                              ₹{priceSliderValues[1].toLocaleString("en-IN")}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(
+                                priceSliderValues[1]
+                              ).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -692,12 +709,26 @@ const ProductPage = React.memo(() => {
 
                           <div className="items-center space-x-2 hidden md:flex">
                             <span className="text-lg font-semibold text-gray-900">
-                              ₹{product.finalPrice.toLocaleString()}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(product.finalPrice).toLocaleString(
+                                "en-IN",
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )}
                             </span>
                           </div>
                           <div className="items-start space-x-2 flex flex-col md:hidden">
                             <span className="text-gray-400 line-through text-xs">
-                              ₹{product.finalPrice.toLocaleString()}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(product.finalPrice).toLocaleString(
+                                "en-IN",
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )}
                             </span>
                           </div>
                         </div>
