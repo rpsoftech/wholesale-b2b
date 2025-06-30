@@ -117,3 +117,24 @@ export const updateCartItem = (cartId, cartItemId, data) => {
 export const deleteCartItem = (cartItemId) => {
   return axiosPrivate.delete(`/cart-item/delete/${cartItemId}`);
 };
+
+
+export const createOrder = (data) => {
+  return axiosPrivate.post(`/order/create`, data);
+}
+export const fetchOrderById = (orderId) => {
+  return axiosPrivate.get(`/order/fetch/${orderId}`);
+};
+export const fetchOrdersByUser = (userId) => {
+  return axiosPrivate.get(`/order/user/${userId}`);
+};
+export const updateOrderStatus = (orderId, status) => {
+  return axiosPrivate.patch(`/order/update/${orderId}/status`, { status });
+};
+export const addPaymentToOrder = (orderId, paymentData) => {
+  return axiosPrivate.post(`/order/pay/${orderId}/payment`, paymentData);
+};
+export const fetchPaymentsByOrderId = (orderId) => {
+  return axiosPrivate.get(`/order/fetch/${orderId}/payments`);
+};
+

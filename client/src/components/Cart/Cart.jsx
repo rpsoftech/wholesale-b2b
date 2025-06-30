@@ -272,9 +272,11 @@ const Cart = ({ onClose }) => {
             </span>
           </div>
 
-          <button className="w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3">
+          <Link to='/checkout'
+          onClick={onClose}
+           className=" mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3">
             Checkout
-          </button>
+          </Link>
         </>
       )}
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
