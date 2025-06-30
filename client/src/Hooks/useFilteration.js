@@ -95,6 +95,11 @@ const useFiltration = () => {
   const initialCollectionSlug = searchParams.get("collectionSlug") || "";
   const initialJewelryTypeSlug = searchParams.get("jewelryTypeSlug") || "";
   const initiallimit = searchParams.get("limit") || "12";
+  const initialShape = searchParams.get("shape") || "";
+  const initialMetal = searchParams.get("metal") || "";
+  const initialStyle = searchParams.get("style") || "";
+  const initialOccasion = searchParams.get("occasion") || "";
+  const initialCollection = searchParams.get("collection") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -179,6 +184,12 @@ const useFiltration = () => {
     collectionSlug: initialCollectionSlug,
     jewelryTypeSlug: initialJewelryTypeSlug,
     limit: initiallimit,
+
+    shape: initialShape,
+    metal: initialMetal,
+    style: initialStyle,
+    occasion: initialOccasion,
+    collection: initialCollection,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -314,6 +325,11 @@ const useFiltration = () => {
     if (filters.jewelryTypeSlug)
       params.set("jewelryTypeSlug", filters.jewelryTypeSlug);
     if (filters.limit) params.set("limit", filters.limit);
+    if (filters.shape) params.set("shape", filters.shape);
+    if (filters.metal) params.set("metal", filters.metal);
+    if (filters.style) params.set("style", filters.style);
+    if (filters.occasion) params.set("occasion", filters.occasion);
+    if (filters.collection) params.set("collection", filters.collection);
 
     // For Multilpe Selects
     // const arrayParams = [
@@ -540,7 +556,13 @@ const useFiltration = () => {
       productStyleSlug: "",
       collectionSlug: "",
       jewelryTypeSlug: "",
-      limit: "12",
+      limit: "",
+
+      shape: "",
+      metal: "",
+      style: "",
+      occasion: "",
+      collection: "",
     });
   };
 

@@ -209,6 +209,12 @@ const ProductPage = React.memo(() => {
     filters.productSizeId,
     filters.makingChargeWeightRangeId,
     filters.makingChargeCategorySetId,
+    filters.shape,
+    filters.metal,
+    filters.style,
+    filters.occasion,
+    filters.collection,
+    filters.category,
   ]);
 
   const toggleSection = (index) => {
@@ -220,7 +226,6 @@ const ProductPage = React.memo(() => {
 
   const renderProductImages = (product) => (
     <div className="relative w-full aspect-square">
-    
       <Swiper
         loop={true}
         pagination={{
@@ -261,7 +266,7 @@ const ProductPage = React.memo(() => {
                   src={image.imageUrl}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
                   className="w-full h-full object-cover aspect-square"
-                  loading="lazy" 
+                  loading="lazy"
                 />
               )}
             </SwiperSlide>

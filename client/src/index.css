@@ -184,7 +184,7 @@ body {
 }
 
 .scrollbarWidthNone {
-  scrollbar-width: none;
+  scrollbar-width: none !important;
 }
 .scrollbarWidthThin {
   scrollbar-width: thin;

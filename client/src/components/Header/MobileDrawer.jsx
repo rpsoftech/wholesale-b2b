@@ -1,11 +1,35 @@
-import { useState, useEffect } from "react";
-import { HiOutlineMenuAlt1, HiX } from "react-icons/hi";
-import { IoIosArrowDown, IoIosArrowForward } from "react-icons/io";
+import { useEffect, useState } from "react";
+import { X, User } from "lucide-react";
 import { Link } from "react-router-dom";
+import { FaRegUser } from "react-icons/fa6";
+import { HiOutlineMenuAlt1, HiX } from "react-icons/hi";
+import useAuth from "../../Hooks/useAuth";
 
 const MobileDrawer = ({ navItems, megaMenuData }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [activeTab, setActiveTab] = useState("RINGS");
+  const [openIndex, setOpenIndex] = useState(null);
+  const [showAuthDrawer, setShowAuthDrawer] = useState(false);
+  const { user } = useAuth();
+
+  const toggleAccordion = (index) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
+  const toggleAuthDrawer = () => {
+    setShowAuthDrawer(!showAuthDrawer);
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -18,9 +42,10 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const toggleDropdown = (index) => {
-    setActiveDropdown(activeDropdown === index ? null : index);
-  };
+  // Filter out items that have mega menus (excluding "SHOP ALL")
+  const megaMenuItems = navItems.filter(
+    (item) => megaMenuData[item.title] && item.title !== "SHOP ALL"
+  );
 
   return (
     <>
@@ -28,118 +53,153 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
         onClick={() => setIsOpen(true)}
         className="lg:hidden focus:outline-none"
       >
-        <HiOutlineMenuAlt1 className="cursor-pointer size-5 sm:size-6 " />
+        <HiOutlineMenuAlt1 className="cursor-pointer size-5 sm:size-6" />
       </button>
 
       {isOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 lg:hidden"></div>
       )}
-
       <div
         className={`drawer-container fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex justify-end p-4">
-          <button
-            onClick={() => setIsOpen(false)}
-            className="text-gray-600 hover:text-black focus:outline-none"
-          >
-            <HiX className="size-6" />
-          </button>
-        </div>
+        <div className="fixed inset-0 z-[999] bg-white h-screen w-screen overflow-y-auto md:hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-2 py-4 bg-brown text-white">
+            {!user ? (
+              <div
+                className="flex items-center gap-3 p-2"
+                onClick={toggleAuthDrawer}
+              >
+                <div className="bg-white text-black rounded-full p-3">
+                  <FaRegUser className="w-4 h-4 text-black" />
+                </div>
+                <div>
+                  <p className="text-xs font-light">Guest User</p>
+                  <div className="text-sm font-normal cursor-pointer">
+                    Tap to Log In / Sign Up
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <a href="/user/profile">
+                <div className="flex items-center gap-3 px-1 py-2">
+                  <div className="bg-white text-black rounded-full p-3">
+                     {user.firstName.charAt(0)}
+                     {user.lastName.charAt(0)} 
+                  </div>
+                  <div>
+                    <p className="text-xs font-light">My Account</p>
+                    <p className="text-sm font-normal  cursor-pointer truncate">
+                      Welcome {user.firstName} {user.lastName}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            )}
+            <button
+              onClick={() => setIsOpen(false)}
+              className="text-white hover:text-black focus:outline-none"
+            >
+              <HiX className="size-4" />
+            </button>
+          </div>
 
-        <nav className="p-4 overflow-y-auto h-[calc(100%-60px)]">
-          <ul className="space-y-2">
-            {navItems.map((item, index) => {
-              const megaMenu = megaMenuData[item.title];
+          <div className="px-4 py-4 border-b-2 border-gray-300">
+            <Link
+              to="/shop-all"
+              className="text-sm font-medium text-gray-800"
+              onClick={() => setIsOpen(false)}
+            >
+              SHOP ALL
+            </Link>
+          </div>
 
-              if (!megaMenu) {
-                return (
-                  <li key={index}>
-                    <Link
-                      to={
-                        item.path ||
-                        `/${item.title.toLowerCase().replace(/\s+/g, "-")}`
-                      }
-                      className="block py-3 px-4 text-gray-800 hover:bg-gray-100 rounded-md transition"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {item.title}
-                    </Link>
-                  </li>
-                );
-              }
+          <div className="overflow-x-auto scrollbarWidthNone px-2 py-4 border-b-2 border-gray-300 whitespace-nowrap no-scrollbar">
+            <div className="flex gap-4 w-max">
+              {megaMenuItems.map((item) => (
+                <button
+                  key={item.title}
+                  onClick={() =>
+                    setActiveTab(activeTab === item.title ? null : item.title)
+                  }
+                  className={`px-4 py-2 text-xs whitespace-nowrap  ${
+                    activeTab === item.title
+                      ? "bg-brown text-white"
+                      : "text-gray-700 bg-gray-100"
+                  }`}
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
+          </div>
 
-              return (
-                <li key={index} className="relative">
-                  <button
-                    onClick={() => toggleDropdown(index)}
-                    className="w-full flex justify-between items-center py-3 px-4 text-gray-800 hover:bg-gray-100 rounded-md transition"
+          {activeTab && megaMenuData[activeTab] && (
+            <div className="text-gray-800">
+              {megaMenuData[activeTab].categories.map((category, idx) => (
+                <div key={idx}>
+                  <div
+                    className="flex items-center justify-between px-4 py-5 text-sm cursor-pointer border-b border-gray-300"
+                    onClick={() => toggleAccordion(idx)}
                   >
-                    <span>{item.title}</span>
-                    {activeDropdown === index ? (
-                      <IoIosArrowDown className="transform rotate-180 transition-transform" />
-                    ) : (
-                      <IoIosArrowForward />
-                    )}
-                  </button>
+                    <div className="flex items-center gap-5">
+                      <span className="text-sm text-[#818080]">
+                        {openIndex === idx ? "−" : "+"}
+                      </span>
+                      <span className="text-[#818080] font-light">
+                        {category.title}
+                      </span>
+                    </div>
+                  </div>
 
-                  {activeDropdown === index && (
-                    <div className="pl-4 mt-1 space-y-2">
-                      {megaMenu.categories.map((category, catIndex) => (
-                        <div key={catIndex} className="mb-4">
-                          <h3 className="font-medium text-gray-900 mb-2">
-                            <Link
-                              to={category.links[0].path.replace(
-                                /\/[^/]+$/,
-                                ""
-                              )}
-                              className="block py-2 hover:bg-gray-100 px-2 rounded"
-                              onClick={() => setIsOpen(false)}
-                            >
-                              {category.title}
-                            </Link>
-                          </h3>
-                          <ul className="space-y-1 pl-2">
-                            {category.links.map((link, linkIndex) => (
-                              <li key={linkIndex}>
-                                <Link
-                                  to={link.path}
-                                  className="block py-2 px-2 text-gray-600 hover:bg-gray-100 rounded"
-                                  onClick={() => setIsOpen(false)}
-                                >
-                                  {link.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                  {openIndex === idx && category.links.length > 0 && (
+                    <div className="bg-cream px-6 py-4 space-y-4">
+                      {category.links.map((link, i) => (
+                        <Link
+                          key={i}
+                          to={link.path}
+                          className="block text-xs text-[#818080] hover:text-brown"
+                          onClick={() => setIsOpen(false)}
+                        >
+                          {link.name}
+                        </Link>
                       ))}
-
-                      <div className="grid grid-cols-2 gap-2 mt-4 px-2">
-                        {megaMenu.images.map((image, imgIndex) => (
-                          <Link
-                            to={image.path}
-                            key={imgIndex}
-                            onClick={() => setIsOpen(false)}
-                          >
-                            <img
-                              src={image.src}
-                              alt={image.alt}
-                              loading="lazy"
-                              className="w-full h-[140px]"
-                            />
-                          </Link>
-                        ))}
-                      </div>
                     </div>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {showAuthDrawer && (
+            <div className="fixed inset-0 z-[110] flex items-end">
+              <div className="w-full py-6 px-3 animate-slide-up bg-brown shadow-[0_-10px_25px_-5px_rgba(0,0,0,0.3)]">
+                <div className="flex items-start justify-between mb-2">
+                  <h2 className="text-xl font-bold text-white">
+                    Welcome to Jupi Diamonds
+                  </h2>
+                  <button onClick={toggleAuthDrawer}>
+                    <X size={24} className="text-white" />
+                  </button>
+                </div>
+
+                <p className="text-white text-sm mb-8">
+                  Login or Signup to access account and manage your orders.
+                </p>
+                <div className="flex gap-5">
+                  <button className="w-full text-xs  bg-white text-brown py-2 rounded-lg font-medium">
+                    <Link to="/signup">Sign Up</Link>
+                  </button>
+                  <button className="w-full text-xs bg-brown border border-white text-white py-2 rounded-lg font-medium">
+                    <Link to="/login">Login</Link>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

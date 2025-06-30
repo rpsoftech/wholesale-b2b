@@ -37,6 +37,12 @@ export const getPublicProductVariant = (filters) => {
     makingChargeWeightRangeId,
     makingChargeCategorySetId,
     debounceSearch,
+    shape,
+    style,
+    metal,
+    occasion,
+    collection,
+    category,
   } = filters;
 
   const params = {};
@@ -70,6 +76,12 @@ export const getPublicProductVariant = (filters) => {
     params.makingChargeWeightRangeId = makingChargeWeightRangeId;
   if (makingChargeCategorySetId)
     params.makingChargeCategorySetId = makingChargeCategorySetId;
+  if (shape) params.shape = shape;
+  if (style) params.style = style;
+  if (metal) params.metal = metal;
+  if (occasion) params.occasion = occasion;
+  if (collection) params.collection = collection;
+  if (category) params.category = category;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };
