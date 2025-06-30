@@ -5,6 +5,22 @@ const TrendingCollections = React.memo(({ products }) => {
   if (!products || products.length === 0) {
     return null;
   }
+
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
+
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center">
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-4">
@@ -18,7 +34,7 @@ const TrendingCollections = React.memo(({ products }) => {
       <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-6 gap-4 overflow-x-auto sm:overflow-x-visible scrollbarWidthNone pb-4 sm:pb-0">
         {products.map((item, index) => (
           <Link
-            to={item.collectionSlug}
+            to={generateShopAllUrl({ collection: item.collectionSlug })}
             key={index}
             className="min-w-[170px] sm:min-w-0 group"
           >

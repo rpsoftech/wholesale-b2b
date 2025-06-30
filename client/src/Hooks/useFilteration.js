@@ -105,6 +105,7 @@ const useFiltration = () => {
   const initialStyle = searchParams.get("style") || "";
   const initialOccasion = searchParams.get("occasion") || "";
   const initialCollection = searchParams.get("collection") || "";
+  const initialCaratWeight = searchParams.get("caratWeight") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -195,6 +196,8 @@ const useFiltration = () => {
     style: initialStyle,
     occasion: initialOccasion,
     collection: initialCollection,
+
+    caratWeight: initialCaratWeight,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -335,6 +338,8 @@ const useFiltration = () => {
     if (filters.style) params.set("style", filters.style);
     if (filters.occasion) params.set("occasion", filters.occasion);
     if (filters.collection) params.set("collection", filters.collection);
+
+    if (filters.caratWeight) params.set("caratWeight", filters.caratWeight);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -583,6 +588,8 @@ const useFiltration = () => {
       style: "",
       occasion: "",
       collection: "",
+
+      caratWeight: "",
     });
   };
 

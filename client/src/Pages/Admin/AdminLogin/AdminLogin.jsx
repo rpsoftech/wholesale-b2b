@@ -70,11 +70,11 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className=" relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
+    <div className="2xl:container mx-auto relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
       <Link
         to="/"
-        className="absolute top-4 left-4 sm:top-6 sm:left-6 lg:top-8 lg:left-8 z-10"
+        className="absolute top-4 left-1 sm:top-6 sm:left-6 lg:top-8 lg:left-8 z-10"
       >
         <img
           src="/Jupi_Logo.png"

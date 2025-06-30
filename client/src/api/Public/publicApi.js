@@ -43,6 +43,7 @@ export const getPublicProductVariant = (filters) => {
     occasion,
     collection,
     category,
+    caratWeight,
   } = filters;
 
   const params = {};
@@ -82,6 +83,7 @@ export const getPublicProductVariant = (filters) => {
   if (occasion) params.occasion = occasion;
   if (collection) params.collection = collection;
   if (category) params.category = category;
+  if (caratWeight) params.caratWeight = caratWeight;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };

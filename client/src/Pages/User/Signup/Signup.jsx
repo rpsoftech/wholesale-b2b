@@ -126,14 +126,14 @@ export default function Signup() {
 
   return (
     <>
-      <div className="relative">
+      <div className="relative 2xl:container mx-auto">
         {/* Logo - positioned absolutely at the top left */}
-        <Link to="/" className="absolute top-4 md:top-8 left-1 md:left-8 z-10">
+        <Link to="/" className="absolute top-4 md:top-6 left-1 md:left-6 z-10">
           <img
             src="/jupi-logo.webp"
             loading="lazy"
             alt="Jupi Logo"
-            className="h-14"
+            className="h-10 sm:h-14"
           />
         </Link>
 
@@ -359,8 +359,8 @@ export default function Signup() {
             </div>
           </div>
 
-          <div className="hidden lg:flex md:w-[350px] lg:w-[400px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
-            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:-left-45 xl:-left-50 2xl:-left-60">
+         <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
               <img
                 src="/home/LoginBanner.jpg"
                 alt="Jewelry"

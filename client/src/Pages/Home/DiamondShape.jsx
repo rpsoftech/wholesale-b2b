@@ -112,6 +112,21 @@ const DiamondShape = React.memo(({ shapes }) => {
     return null;
   }
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
+
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
@@ -145,7 +160,7 @@ const DiamondShape = React.memo(({ shapes }) => {
           {shapes.map((item, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={item.link}
+                to={generateShopAllUrl({ shape: item.gemstoneVariantSlug })}
                 aria-label={`View details for ${item.shape} diamond with ${item.clarity} clarity`}
               >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
@@ -161,7 +176,7 @@ const DiamondShape = React.memo(({ shapes }) => {
                       <span className="text-gray-500"> No Image</span>
                     </div>
                   )}
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs sm:text-base text-center">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm xl:text-base text-center">
                     {item.shape} - {item.clarity}
                   </div>
                 </div>

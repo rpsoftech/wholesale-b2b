@@ -84,9 +84,14 @@ export default function NewPassword() {
 
   return (
     <>
-      <div className="relative">
-        <Link to="/" className="absolute top-4 md:top-8 left-2 md:left-8">
-          <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14" />
+      <div className="relative 2xl:container mx-auto">
+        <Link to="/" className="absolute top-4 md:top-6 left-2 md:left-6">
+          <img
+            src="/jupi-logo.webp"
+            loading="lazy"
+            alt="Jupi Logo"
+            className="h-10 sm:h-14"
+          />
         </Link>
         <div className="min-h-screen text-xs xl:text-sm flex justify-between">
           <div className="sm:pt-10 w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20">
@@ -192,8 +197,8 @@ export default function NewPassword() {
             </form>
           </div>
 
-           <div className="hidden lg:flex md:w-[350px] lg:w-[400px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
-            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:-left-45 xl:-left-50 2xl:-left-60">
+          <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
               <img
                 src="/home/LoginBanner.jpg"
                 alt="Jewelry"

@@ -69,7 +69,7 @@ export default function TestimonialCarousel({ reviews }) {
   }
 
   return (
-    <div className="bg-[#FAF8F8] py-6 sm:py-12">
+    <div className="bg-[#FAF8F8] 2xl:container mx-auto py-6 sm:py-12">
       <h2 className="text-xl sm:text-3xl md:text-xl xl:text-3xl font-normal text-black text-center mb-2 sm:mb-10">
         What Our Client Says
       </h2>
@@ -118,7 +118,7 @@ export default function TestimonialCarousel({ reviews }) {
                     ))}
                 </div>
 
-                <p className="text-md sm:text-lg md:text-md xl:text-lg font-normal mb-3 sm:mb-4">
+                <p className="text-md sm:text-lg lg:text-sm  xl:text-lg font-normal mb-3 sm:mb-4 line-clamp-2">
                   {testimonial.reviewTitle}
                 </p>
                 <div className="max-w-xs">

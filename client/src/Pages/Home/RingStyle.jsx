@@ -35,6 +35,20 @@ const RingStyle = React.memo(({ styles }) => {
     return null;
   }
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
       <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
@@ -66,7 +80,7 @@ const RingStyle = React.memo(({ styles }) => {
         >
           {styles.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={item.link}>
+              <Link to={generateShopAllUrl({ style: item.productStyleSlug })}>
                 <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow group">
                   <div className="relative pt-[100%]">
                     <img

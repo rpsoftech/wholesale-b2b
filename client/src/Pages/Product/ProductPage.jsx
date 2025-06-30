@@ -220,6 +220,7 @@ const ProductPage = React.memo(() => {
     filters.occasion,
     filters.collection,
     filters.category,
+    filters.caratWeight,
   ]);
 
   const toggleSection = (index) => {
@@ -397,7 +398,7 @@ const ProductPage = React.memo(() => {
       />
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
-          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
+          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[30%] lg:w-[25%] xl:w-[20%]">
             <nav className="text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
@@ -582,7 +583,7 @@ const ProductPage = React.memo(() => {
               </div>
             </div>
           </div>
-          <div className="w-full md:w-[85%] xl:w-[80%] mt-2 md:mt-10">
+          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-2 md:mt-5 lg:mt-5">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="flex items-center justify-between gap-5">
@@ -677,7 +678,7 @@ const ProductPage = React.memo(() => {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2  md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3  xl:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
                 {loading ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
