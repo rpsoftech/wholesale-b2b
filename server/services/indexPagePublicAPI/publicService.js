@@ -69,6 +69,7 @@ const publicService = {
             where: whereFilter,
             select: {
               shape: true,
+              gemstoneVariantSlug: true,
               clarity: true,
               imageUrl: true,
             },
