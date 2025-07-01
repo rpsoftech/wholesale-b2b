@@ -721,7 +721,7 @@ const ProductPage = React.memo(() => {
                             </span>
                           </div>
                           <div className="items-start space-x-2 flex flex-col md:hidden">
-                            <span className="text-gray-400 line-through text-xs">
+                            <span className="text-gray-900 font-semibold text-xs">
                               {getCurrencySymbol(currency)}
                               {convertPrice(product.finalPrice).toLocaleString(
                                 "en-IN",

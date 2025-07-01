@@ -398,16 +398,16 @@ export default function ProductDetailPage() {
                     isInCart
                       ? "bg-[#ce967e]  text-white cursor-not-allowed"
                       : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
-                  } px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                  } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                 >
                   {isInCart ? "Added to Cart" : "Add To Cart"}
                 </button>
-                <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
+                <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
                   <FaRegHeart className="text-sm sm:text-sm" /> Add To Wishlist
                 </button>
               </div>
 
-              <button className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm">
+              <button className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm">
                 Buy Now
               </button>
 
@@ -607,7 +607,7 @@ export default function ProductDetailPage() {
                     </h2>
                     {openSections.price && (
                       <>
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                           <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                             <span className="text-center">Metal Details</span>
                           </div>
@@ -625,7 +625,7 @@ export default function ProductDetailPage() {
                         </div>
 
                         {gemstoneVariant && (
-                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                             <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                               <span className="text-center">
                                 Gemstone Details
@@ -648,7 +648,7 @@ export default function ProductDetailPage() {
                           </div>
                         )}
 
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                           <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                             <span className="text-center">Making Details</span>
                           </div>
