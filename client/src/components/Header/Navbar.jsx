@@ -273,7 +273,6 @@ const Navbar = () => {
             title: "Shop By Metal",
             links: navbarData.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
-              path: `/mens/${metal.metalVariantSlug}`,
               path: generateShopAllUrl({
                 metal: metal.metalVariantSlug,
                 category: "mens-collection",
