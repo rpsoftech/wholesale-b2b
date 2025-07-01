@@ -11,9 +11,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  preview: {
-    https: true,
-    port: 4173, // or your preview port
-    allowedHosts: ["demo.jupidiamonds.com"],
-  },
 });
