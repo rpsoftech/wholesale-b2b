@@ -1,9 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import HeadOfficeLocation from "./HeadOfficeLocation";
 import ContactForm from "./ContactForm";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const Contact = () => {
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  
   return (
     <>
       <SEOProvider

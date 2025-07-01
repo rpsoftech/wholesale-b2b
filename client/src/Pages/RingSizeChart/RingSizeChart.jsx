@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useEffect } from "react";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const RingSizeGuide = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <>
       <SEOProvider
@@ -145,1313 +148,1313 @@ const RingSizeGuide = () => {
           </p>
         </section>
 
-        <div class="container mx-auto sm:px-4 py-4 sm:py-8">
-          <h1 class="text-xl font-medium text-center mb-3 sm:mb-6 text-black">
+        <div className="container mx-auto sm:px-4 py-4 sm:py-8">
+          <h1 className="text-xl font-medium text-center mb-3 sm:mb-6 text-black">
             Ring Size Chart
           </h1>
 
-          <div class="overflow-x-auto">
-            <table class="min-w-full bg-white border-2 border-gray-200 table-fixed cursor-pointer">
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white border-2 border-gray-200 table-fixed cursor-pointer">
               <thead>
-                <tr class="bg-gray text-black text-sm">
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                <tr className="bg-gray text-black text-sm">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Inside Diameter (mm)
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     United States & Canada
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Europe
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     UK, Australia & South Africa
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     India
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     China
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Singapore & Japan
                   </th>
-                  <th class="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Hong Kong
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.05
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     44
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     F
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.24
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     45
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     F.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.45
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     G
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.5
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.65
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     46
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     G.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.88
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     47
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     H
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.09
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     H.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.29
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     48
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     I
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.49
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     J
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.70
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     49
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     J.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.90
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     50
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     K
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.10
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     K.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.31
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     51
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     L
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.51
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     52
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     L.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.71
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     M
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.92
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     53
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     M.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.5
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17.12
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     N
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17.32
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     54
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     N.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17.53
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     55
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     O
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17.73
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     O.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17.93
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     56
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     P
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.14
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     57
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     P.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.34
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.1
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Q
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.54
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Q.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     R
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.95
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     58
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     R.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.15
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     59
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     S
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.5
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.35
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     S.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.56
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     60
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     T
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.76
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     61
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     T.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.96
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     U
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.17
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     62
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     U.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.37
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     V
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.57
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     63
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     V.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     24
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.78
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     64
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     W
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     25
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.98
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     W.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.18
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     65
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     X
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     26
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.39
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     66
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     X.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.59
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Y
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     27.5
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.79
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     67
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.00
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.20
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     68
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     24
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.40
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     69
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.61
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     70
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z1
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     30
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.81
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23.01
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     71
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z2
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23.22
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.25
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z3
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23.42
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.5
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23.62
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.75
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z4
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
-                <tr class="hover:bg-gray-50">
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                <tr className="hover:bg-gray-50">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     24.23
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td class="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                 </tr>
