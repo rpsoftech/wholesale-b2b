@@ -441,12 +441,12 @@ const Navbar = () => {
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
-              <Link to="/" className="flex items-center mr-4">
+              <Link to="/" className="flex items-center mr-4 ">
                 <img
                   src="/jupi-logo.webp"
                   alt="Jupi Logo"
                   loading="lazy"
-                  className="h-12 sm:h-16 w-auto max-w-[100%]"
+                  className="h-12 sm:h-16 w-auto max-w-[100%] -mt-2"
                 />
               </Link>
             </div>
