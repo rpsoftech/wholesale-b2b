@@ -1,4 +1,5 @@
 import React from "react";
+import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 export default function PaymentOptions() {
   return (
