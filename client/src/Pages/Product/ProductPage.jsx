@@ -795,6 +795,7 @@ const ProductPage = React.memo(() => {
           <MobileFilterDrawer
             filters={filterDisplayData}
             handleFilterChangeHook={handleFilterChangeHook}
+            handleFilterMultipleChangeHook={handleFilterMultipleChangeHook}
             sort={sort}
             handleSortChange={handleSortChange}
             filterValues={filters}

@@ -152,11 +152,11 @@ const Cart = ({ onClose }) => {
     <div className="max-w-5xl mx-auto p-4 md:p-4 xl:p-6 bg-white rounded shadow h-full flex flex-col">
       <div className="flex justify-between items-center border-b pb-4 mb-4">
         <h2 className=" text-md md:text-sm xl:text-lg font-normal">
-          Your cart ({cartData?.cartSummery?.cartItemsCount || 0})
+          Your Cart ({cartData?.cartSummery?.cartItemsCount || 0})
         </h2>
         <button
           onClick={onClose}
-          className="text-lg xl:text-2xl hover:rotate-180 transition-all duration-300 ease-in-out cursor-pointer"
+          className="text-xl xl:text-2xl hover:rotate-180 transition-all duration-300 ease-in-out cursor-pointer"
         >
           ×
         </button>
