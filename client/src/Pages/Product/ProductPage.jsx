@@ -1,7 +1,7 @@
-import React, { useContext, useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import { FaAngleRight, FaRegHeart } from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
 import { HiOutlineChevronDown } from "react-icons/hi";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -23,7 +23,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
 import { Skeleton } from "../../components/ui/skeleton";
 import {
   Select,
@@ -60,7 +59,8 @@ const ProductPage = React.memo(() => {
   const [pagination, setPagination] = useState();
   const [loading, setLoading] = useState(false);
   const [sideFilterData, setSideFilterData] = useState({});
-
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
   // Handle price slider change
   const handlePriceSliderChange = (value) => {
     handleFilterChangeHook({
@@ -128,56 +128,60 @@ const ProductPage = React.memo(() => {
   ];
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
-  const fetchProductData = async (loadMore = false) => {
-    try {
-      if (!loadMore) {
-        setLoading(true);
-        setAllProducts([]);
-      } else {
-        setIsLoadingMore(true);
-      }
+  const fetchProductData = useCallback(
+    async (loadMore = false) => {
+      try {
+        if (!loadMore) {
+          setLoading(true);
+          setAllProducts([]);
+        } else {
+          setIsLoadingMore(true);
+        }
+        const params = Object.fromEntries(searchParams.entries());
+        const currentLimit = parseInt(filters.limit) || 12;
+        const newLimit = loadMore ? currentLimit + 12 : currentLimit;
 
-      const currentLimit = parseInt(filters.limit) || 12;
-      const newLimit = loadMore ? currentLimit + 12 : currentLimit;
-
-      const response = await getPublicProductVariant({
-        page: 1,
-        search: debouncedSearch,
-        limit: newLimit,
-        ...filters,
-      });
-
-      const newProducts = response.data.data.productVariant;
-      const totalProducts = response.data.data.pagination.totalCount;
-
-      setAllProducts(newProducts);
-      setPagination(response.data.data.pagination);
-      setHasMore(newProducts.length < totalProducts);
-
-      handleFilterChangeHook({
-        target: {
-          name: "limit",
-          value: newLimit.toString(),
-        },
-      });
-
-      if (!loadMore) {
-        const res = await getSideFilterData();
-        setSideFilterData(res.data.data);
-        const sections = {};
-        Object.keys(res.data.data).forEach((key, index) => {
-          sections[index] = true;
+        const response = await getPublicProductVariant({
+          ...params,
+          page: 1,
+          search: debouncedSearch,
+          limit: newLimit,
+          ...filters,
         });
-        setOpenSections(sections);
+
+        const newProducts = response.data.data.productVariant;
+        const totalProducts = response.data.data.pagination.totalCount;
+
+        setAllProducts(newProducts);
+        setPagination(response.data.data.pagination);
+        setHasMore(newProducts.length < totalProducts);
+
+        handleFilterChangeHook({
+          target: {
+            name: "limit",
+            value: newLimit.toString(),
+          },
+        });
+
+        if (!loadMore) {
+          const res = await getSideFilterData();
+          setSideFilterData(res.data.data);
+          const sections = {};
+          Object.keys(res.data.data).forEach((key, index) => {
+            sections[index] = true;
+          });
+          setOpenSections(sections);
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+        setIsLoadingMore(false);
       }
-    } catch (err) {
-      console.error("Error fetching products:", err);
-      setHasMore(false);
-    } finally {
-      setLoading(false);
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [filters.limit, loading, searchParams]
+  );
 
   const handleLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
@@ -186,10 +190,15 @@ const ProductPage = React.memo(() => {
   };
 
   useEffect(() => {
-    fetchProductData();
+    const timer = setTimeout(() => {
+      fetchProductData();
+    }, 100);
+
+    return () => clearTimeout(timer);
+    console.log("Fetching product data with filters:", location.search);
   }, [
+    location.search,
     debouncedSearch,
-    filters.page,
     filters.limit,
     filters.minWeight,
     filters.maxWeight,

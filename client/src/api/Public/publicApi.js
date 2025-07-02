@@ -4,7 +4,6 @@ export const getPublicBanners = () => {
   return axios.get(`/banner/public/list`);
 };
 
-
 export const submitContactForm = (data) => {
   return axios.post(`/public/contact/create`, data);
 };
@@ -101,30 +100,30 @@ export const getSideFilterData = (params) => {
   return axios.get(`/public/side-filter`, { params });
 };
 
-
 export const fetchIndexPageData = () => {
   return axios.get(`/public/data`);
-}
+};
 
 export const fetchCartByCustomer = () => {
   return axiosPrivate.get(`/cart/fetch/customer`);
-}
-
+};
 
 export const addItemToCart = (data) => {
   return axiosPrivate.post(`/cart-item/add`, data);
 };
 export const updateCartItem = (cartId, cartItemId, data) => {
-  return axiosPrivate.patch(`/cart-item/cart/${cartId}/item/${cartItemId}`, data);
+  return axiosPrivate.patch(
+    `/cart-item/cart/${cartId}/item/${cartItemId}`,
+    data
+  );
 };
 export const deleteCartItem = (cartItemId) => {
   return axiosPrivate.delete(`/cart-item/delete/${cartItemId}`);
 };
 
-
 export const createOrder = (data) => {
   return axiosPrivate.post(`/order/create`, data);
-}
+};
 export const fetchOrderById = (orderId) => {
   return axiosPrivate.get(`/order/fetch/${orderId}`);
 };
@@ -141,3 +140,14 @@ export const fetchPaymentsByOrderId = (orderId) => {
   return axiosPrivate.get(`/order/fetch/${orderId}/payments`);
 };
 
+export const addProductReview = (formdata) => {
+  return axiosPrivate.post(`/product-review/create`, formdata, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+export const fetchReviewsByVariant = (variantId) => {
+  return axios.get(`/product-review/fetch/${variantId}`);
+};

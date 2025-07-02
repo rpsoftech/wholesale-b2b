@@ -98,7 +98,7 @@ const Carat = React.memo(() => {
   };
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-3 md:mb-2 lg:mb-3">
         Shop by Carat Weight
       </h2>
 
@@ -136,7 +136,7 @@ const Carat = React.memo(() => {
                       className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-xs xl:text-base">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-[9px] xl:text-base">
                     {item.title}
                   </div>
                 </div>

@@ -222,6 +222,23 @@ const useFiltration = () => {
       limit: pageSize,
     }));
   };
+
+  
+  useEffect(() => {
+    const newFilters = {};
+    newFilters.category = searchParams.get("category") || "";
+    newFilters.shape = searchParams.get("shape") || "";
+    newFilters.style = searchParams.get("style") || "";
+    newFilters.metal = searchParams.get("metal") || "";
+    newFilters.occasion = searchParams.get("occasion") || "";
+    newFilters.collection = searchParams.get("collection") || "";
+
+    setFilters((prev) => ({
+      ...prev,
+      ...newFilters,
+    }));
+  }, [location.search]);
+
   // Update URL query string when filters change
 
   useEffect(() => {
@@ -588,7 +605,6 @@ const useFiltration = () => {
       style: "",
       occasion: "",
       collection: "",
-
       caratWeight: "",
     });
   };

@@ -213,10 +213,10 @@ const Cart = ({ onClose }) => {
                     <div className="flex flex-row sm:justify-between sm:items-center gap-1 md:gap-3">
                       <p className="text-xs xl:text-sm font-semibold text-gray-800">
                         {item.productVariant.productVariantTitle}
-                        <p className="text-xs  font-medium text-gray-500">
+                        <span className="text-xs  font-medium text-gray-500">
                           Size: {item.productSize?.label}{" "}
                           {item.productSize?.unit}
-                        </p>
+                        </span>
                       </p>
 
                       <div className="flex flex-col items-end md:items-center">

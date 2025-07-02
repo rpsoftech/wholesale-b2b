@@ -80,22 +80,26 @@ const Navbar = () => {
     fetchData();
   }, []);
 
-  const generateShopAllUrl = (params) => {
-    const baseUrl = "/shop-all";
-    const queryParams = new URLSearchParams();
+const generateShopAllUrl = (params) => {
+  const baseUrl = "/shop-all";
+  const queryParams = new URLSearchParams();
 
-    Object.entries(params).forEach(([key, value]) => {
-      if (value) {
-        queryParams.set(key, value);
+  // Convert all params to strings and handle arrays
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      if (value.length > 0) {
+        queryParams.set(key, value.join(","));
       }
-    });
+    } else if (value) {
+      queryParams.set(key, value.toString());
+    }
+  });
 
-    return queryParams.toString()
-      ? `${baseUrl}?${queryParams.toString()}`
-      : baseUrl;
-  };
+  return queryParams.toString() 
+    ? `${baseUrl}?${queryParams.toString()}`
+    : baseUrl;
+};
 
-  // Function to generate mega menu data from the API response
   const generateMegaMenuData = () => {
     return {
       RINGS: {

@@ -12,8 +12,8 @@ import useAuth from "../../Hooks/useAuth";
 import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { toast } from "sonner";
 import { createOrder } from "../../api/Public/publicApi";
+import { ImHome3 } from "react-icons/im";
 
 const Checkout = () => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -28,6 +28,8 @@ const Checkout = () => {
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
+  const [error, setError] = useState(null);
+
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
@@ -36,13 +38,20 @@ const Checkout = () => {
           const formattedAddresses = response.data.data.map((address) => ({
             id: address.id,
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
-            address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
+            address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}.`,
             mobile: address.phone || user.phone || "",
-            tag: address.tag || "HOME",
+            tag: address.tag || <ImHome3  />,
             isDefault: address.isBilling,
-            rawAddress: address, // Store the raw address data for selection
+            rawAddress: address,
           }));
           setAddresses(formattedAddresses);
+          // Set the default address as selected if available
+          const defaultAddress = response.data.data.find(
+            (addr) => addr.isBilling
+          );
+          if (defaultAddress) {
+            setSelectedAddress(defaultAddress);
+          }
         }
       } catch (error) {
         console.log("Error fetching addresses:", error);
@@ -85,22 +94,22 @@ const Checkout = () => {
       try {
         const response = await createUserAddress(values);
         if (response.status === 201) {
-          toast.success("Address created successfully!");
-
           const newAddresses = await getUserAddress();
           if (newAddresses.data.data && user) {
             const formattedAddresses = newAddresses.data.data.map(
               (address) => ({
                 id: address.id,
                 name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
-                address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
+                address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}`,
                 mobile: address.phone || user.phone || "",
-                tag: address.tag || "HOME",
+                tag: address.tag || <ImHome3  />,
                 isDefault: address.isBilling,
                 rawAddress: address,
               })
             );
             setAddresses(formattedAddresses);
+            // Set the newly created address as selected
+            setSelectedAddress(response.data.data);
           }
           setShowAddressForm(false);
           addressForm.resetForm();
@@ -129,13 +138,15 @@ const Checkout = () => {
         }`}
         onClick={() => setSelectedAddress(rawAddress)}
       >
-        <div className="flex justify-between items-start">
-          <div>
+        <div className="flex justify-between items-start w-full">
+          <div className="flex flex-col w-full">
             <p className="font-medium">{name}</p>
-            <p className="mt-1 text-sm whitespace-pre-line">{address}</p>
+            <p className="mt-1 text-xs sm:text-sm">{address}</p>
             <p className="mt-2 font-medium">Mobile: {mobile}</p>
           </div>
-          <span className="bg-gray-100 text-xs px-2 py-1 rounded">{tag}</span>
+          <span className={`text-xs sm:text-sm p-1 sm:p-2 ${
+          selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+        }  rounded-full text-white`}>{tag}</span>
         </div>
         {isDefault && (
           <span className="inline-block mt-2 text-xs bg-brown text-white px-2 py-1 rounded">
@@ -145,29 +156,6 @@ const Checkout = () => {
       </div>
     );
   };
-
-  if (isLoading) {
-    return (
-      <div className="bg-white shadow-md border p-4 mb-6">
-        <div className="flex justify-between items-start">
-          <div className="w-full">
-            <Skeleton className="h-4 w-40 mb-2" />
-            <Skeleton className="h-4 w-48 mb-2" />
-            <Skeleton className="h-4 w-52 mb-2" />
-            <Skeleton className="h-4 w-52 mt-2" />
-            <Skeleton className="h-4 w-56 mt-4" />
-          </div>
-          <Skeleton className="h-6 w-16 rounded" />
-        </div>
-
-        <div className="flex border-t mt-4 pt-3 text-sm">
-          <Skeleton className="h-9 w-1/2" />
-          <Skeleton className="h-9 w-px mx-1" />
-          <Skeleton className="h-9 w-1/2" />
-        </div>
-      </div>
-    );
-  }
 
   const displayPrice = (price) => {
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
@@ -242,17 +230,19 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
-      toast.error("Please select a shipping address");
+      setError("Please select a shipping address");
       return;
     }
+    setError(null);
 
     try {
       const orderData = {
+        customerId: user?.id,
         addressId: selectedAddress.id,
         paymentMethod: paymentMethod === "razorpay" ? "RAZORPAY" : "PAYPAL",
-        totalAmount: cartData?.cartSummery.subTotal,
+        totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
-        discountAmount: cartData?.cartSummery.totalDiscount,
+        discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: cartData?.cartSummery.grandTotal,
         couponId: null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
@@ -263,29 +253,25 @@ const Checkout = () => {
           total: item.priceAtAddition * item.quantity,
         })),
       };
-      console.log("Order Data:", orderData);
 
-      debugger;
       if (paymentMethod === "razorpay") {
-        // First create the order
         const orderResponse = await createOrder(orderData);
 
         if (orderResponse.data) {
-          // Then load Razorpay script and initiate payment
           const script = document.createElement("script");
           script.src = "https://checkout.razorpay.com/v1/checkout.js";
           script.onload = () => {
             const options = {
-              key: "YOUR_RAZORPAY_KEY",
-              amount: orderData.finalAmount * 100, // Razorpay expects amount in paise
-              currency: "INR",
-              name: "Your Company Name",
+              key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+              amount: convertPrice(orderData.finalAmount) * 100, 
+              currency: currency === "INR" ? "INR" : "USD", 
+              name: "Jupi Diamonds",
+              image: "/jupi-logo.webp",
               description: "Order Payment",
-              order_id: orderResponse.data.razorpayOrderId, // You'll need to return this from your backend
+              order_id: orderResponse.data.razorpayOrderId,
               handler: function (response) {
                 // Handle successful payment
-                toast.success("Payment successful!");
-                // You might want to verify the payment on your backend
+                console.log("Payment successful:", response);
               },
               prefill: {
                 name: `${user?.firstName} ${user?.lastName}`,
@@ -293,8 +279,11 @@ const Checkout = () => {
                 contact: selectedAddress.phone || user?.phone,
               },
               theme: {
-                color: "#F37254",
+                color: "#ce967e",
               },
+               method: {
+              upi: true, 
+            },
             };
             const rzp = new window.Razorpay(options);
             rzp.open();
@@ -302,13 +291,12 @@ const Checkout = () => {
           document.body.appendChild(script);
         }
       } else if (paymentMethod === "paypal") {
-        // Handle PayPal integration similarly
         const orderResponse = await createOrder(orderData);
-        // Redirect to PayPal or implement PayPal buttons
+        // PayPal integration would go here
       }
     } catch (error) {
       console.error("Error creating order:", error);
-      toast.error("Failed to create order. Please try again.");
+      setError("Failed to create order. Please try again.");
     }
   };
 
@@ -321,7 +309,7 @@ const Checkout = () => {
             {!showAddressForm && (
               <button
                 onClick={() => setShowAddressForm(true)}
-                className="bg-brown text-white px-4 py-2 rounded text-sm"
+                className="bg-brown text-white px-4 py-2 rounded text-[9px] sm:text-sm"
               >
                 Add New Address
               </button>
@@ -515,7 +503,20 @@ const Checkout = () => {
             </div>
           ) : (
             <>
-              {addresses.length > 0 ? (
+              {isLoading ? (
+                <div className="bg-white shadow-md border p-4 mb-6">
+                  <div className="flex justify-between items-start">
+                    <div className="w-full">
+                      <Skeleton className="h-4 w-40 mb-2" />
+                      <Skeleton className="h-4 w-48 mb-2" />
+                      <Skeleton className="h-4 w-52 mb-2" />
+                      <Skeleton className="h-4 w-52 mt-2" />
+                      <Skeleton className="h-4 w-56 mt-4" />
+                    </div>
+                    <Skeleton className="h-6 w-16 rounded" />
+                  </div>
+                </div>
+              ) : addresses.length > 0 ? (
                 addresses.map((address) => (
                   <AddressCard key={address.id} {...address} />
                 ))
@@ -533,6 +534,8 @@ const Checkout = () => {
             </>
           )}
         </div>
+
+        {error && <div className="text-red-500 text-sm mb-4">{error}</div>}
 
         <div>
           <h2 className="font-medium text-md sm:text-lg mb-2">
@@ -597,28 +600,28 @@ const Checkout = () => {
         <button
           type="button"
           onClick={handleOrderSubmit}
-          className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3  mt-4 font-medium"
-          disabled={!selectedAddress && addresses.length > 0}
+          className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
+          disabled={!selectedAddress}
         >
           Pay Now
         </button>
       </div>
 
-      <div className="bg-[#F6DCD3] p-4  md:col-span-2 lg:col-span-3 xl:col-span-2 space-y-4 h-fit">
+      <div className="bg-[#F6DCD3] p-4 md:col-span-2 lg:col-span-3 xl:col-span-2 space-y-4 h-fit">
         <div className="space-y-2 py-5 px-0 sm:px-5 overflow-y-auto h-[200px] scrollbarWidthThin">
           {loading ? (
             <div className="space-y-2 overflow-y-auto h-[200px] scrollbarWidthThin">
               {[...Array(2)].map((_, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <Skeleton className="h-14 w-16  bg-white" />
+                  <Skeleton className="h-14 w-16 bg-white" />
                   <div className="flex justify-between w-full items-start">
                     <div className="space-y-1">
-                      <Skeleton className="h-4 w-32 sm:w-40  bg-white" />
-                      <Skeleton className="h-3 w-24  bg-white" />
+                      <Skeleton className="h-4 w-32 sm:w-40 bg-white" />
+                      <Skeleton className="h-3 w-24 bg-white" />
                     </div>
                     <div className="space-y-1 text-right">
-                      <Skeleton className="h-4 w-16 ml-auto  bg-white" />
-                      <Skeleton className="h-3 w-12 ml-auto  bg-white" />
+                      <Skeleton className="h-4 w-16 ml-auto bg-white" />
+                      <Skeleton className="h-3 w-12 ml-auto bg-white" />
                     </div>
                   </div>
                 </div>
@@ -637,8 +640,7 @@ const Checkout = () => {
                     </p>
                   </p>
 
-                  <p className="text-right  text-xs sm:text-sm font-medium">
-                    {" "}
+                  <p className="text-right text-xs sm:text-sm font-medium">
                     {displayPrice(item.priceAtAddition)}
                     <p className="text-xs text-balance font-normal">
                       Qty: {item.quantity}
@@ -656,17 +658,17 @@ const Checkout = () => {
 
         <div className="space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-end gap-5 text-xs sm:text-sm">
-            <div className="flex  flex-col w-full sm:w-[70%] gap-0">
+            <div className="flex flex-col w-full sm:w-[70%] gap-0">
               <input
                 type="text"
                 placeholder="Discount/Voucher/Referral Code"
                 className="w-full border-2 bg-white border-gray px-3 py-2 "
               />
-              <div className="flex border-2 -mt-1 border-gray  bg-white overflow-hidden">
+              <div className="flex border-2 -mt-1 border-gray bg-white overflow-hidden">
                 <input
                   type="text"
                   placeholder="Referred By :"
-                  className=" px-3 py-2 border-r border-gray outline-none w-[60%] "
+                  className="px-3 py-2 border-r border-gray outline-none w-[60%] "
                   readOnly
                 />
                 <input
@@ -687,19 +689,13 @@ const Checkout = () => {
           {cartData?.cartSummery.subTotal > 0 && (
             <div className="flex justify-between">
               <span>Subtotal:</span>
-              <span> {displayPrice(cartData?.cartSummery.subTotal)}</span>
+              <span>{displayPrice(cartData?.cartSummery.subTotal)}</span>
             </div>
           )}
           {cartData?.cartSummery.totalDiscount > 0 && (
-            <div className="flex justify-between ">
+            <div className="flex justify-between">
               <span>Order discount:</span>
-              <span>
-                -{" "}
-                <span>
-                  {" "}
-                  {displayPrice(cartData?.cartSummery.totalDiscount)}
-                </span>
-              </span>
+              <span>-{displayPrice(cartData?.cartSummery.totalDiscount)}</span>
             </div>
           )}
           <div className="flex justify-between">
@@ -708,11 +704,8 @@ const Checkout = () => {
           </div>
           <div className="flex justify-between font-medium text-black text-md sm:text-lg">
             <span>Total:</span>
-            <span> {displayPrice(cartData?.cartSummery.grandTotal)}</span>
+            <span>{displayPrice(cartData?.cartSummery.grandTotal)}</span>
           </div>
-          {/* <div className="text-sm text-gray-500">
-            Including ₹1699.00 in taxes
-          </div> */}
         </div>
       </div>
     </div>

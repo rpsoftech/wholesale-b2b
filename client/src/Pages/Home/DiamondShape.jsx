@@ -129,10 +129,10 @@ const DiamondShape = React.memo(({ shapes }) => {
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-3 md:mb-2 lg:mb-3">
         Shop by Diamond Shape
       </h2>
-      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-base font-normal mx-auto mb-8">
+      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-sm md:max-w-xl lg:max-w-full lg:text-base font-normal mx-auto mb-8  md:mb-4 lg:mb-8">
         Discover our latest curated pieces from timeless classics to bold
         statements, crafted to elevate every look.
       </p>
@@ -176,7 +176,7 @@ const DiamondShape = React.memo(({ shapes }) => {
                       <span className="text-gray-500"> No Image</span>
                     </div>
                   )}
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm xl:text-base text-center">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm lg:text-[10px] xl:text-base text-center">
                     {item.shape} - {item.clarity}
                   </div>
                 </div>

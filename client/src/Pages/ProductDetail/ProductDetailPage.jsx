@@ -628,11 +628,11 @@ export default function ProductDetailPage() {
                           <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                             <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                               <span className="text-center">
-                                Gemstone Details
+                                Diamond/Gemstone Details
                               </span>
                             </div>
                             <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                              <span>Gemstone</span>
+                              <span>Diamond/Gemstone</span>
                               <span className="text-right">Value</span>
                             </div>
 
