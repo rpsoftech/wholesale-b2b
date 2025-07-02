@@ -918,10 +918,15 @@ const productVariantService = {
         whereFilter = {
           ...whereFilter,
           metalVariant: {
-            metalVariantSlug,
+            metalVariantSlug: {
+              in: Array.isArray(metalVariantSlug)
+                ? metalVariantSlug
+                : metalVariantSlug?.split(","),
+            },
           },
         };
       }
+
       //filter by gemstone variant...............................................
       if (
         gemstoneVariantSlug !== null &&
@@ -931,7 +936,11 @@ const productVariantService = {
         whereFilter = {
           ...whereFilter,
           gemstoneVariant: {
-            gemstoneVariantSlug,
+            gemstoneVariantSlug: {
+              in: Array.isArray(gemstoneVariantSlug)
+                ? gemstoneVariantSlug
+                : gemstoneVariantSlug?.split(","),
+            },
           },
         };
       }
@@ -1035,7 +1044,9 @@ const productVariantService = {
           productSize: {
             some: {
               productSizeSlug: {
-                in: productSizeSlug,
+                in: Array.isArray(productSizeSlug)
+                  ? productSizeSlug
+                  : productSizeSlug?.split(","),
               },
             },
           },
@@ -1098,7 +1109,11 @@ const productVariantService = {
           ...whereFilter,
           products: {
             collection: {
-              collectionSlug,
+              collectionSlug: {
+                in: Array.isArray(collectionSlug)
+                  ? collectionSlug
+                  : collectionSlug?.split(","),
+              },
             },
           },
         };
@@ -1114,7 +1129,11 @@ const productVariantService = {
           ...whereFilter,
           products: {
             jewelryType: {
-              jewelryTypeSlug,
+              jewelryTypeSlug: {
+                in: Array.isArray(jewelryTypeSlug)
+                  ? jewelryTypeSlug
+                  : jewelryTypeSlug?.split(","),
+              },
             },
           },
         };
@@ -1126,7 +1145,20 @@ const productVariantService = {
         occasionId !== undefined &&
         occasionId !== ""
       ) {
-        whereFilter = { ...whereFilter, products: { occasionId } };
+        whereFilter = {
+          ...whereFilter,
+          products: {
+            occasion: {
+              some: {
+                id: {
+                  in: Array.isArray(occasionId)
+                    ? occasionId
+                    : occasionId?.split(","),
+                },
+              },
+            },
+          },
+        };
       }
 
       //filter by date.......................................................

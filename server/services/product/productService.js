@@ -618,6 +618,20 @@ const productService = {
       },
     });
 
+    const relatedSuggestion = await prisma.productVariant.findMany({
+      where: {
+        products: {
+          jewelryTypeId: product.jewelryTypeId,
+        },
+      },
+      select: {
+        productVariantTitle: true,
+        finalPrice: true,
+        productVariantSlug: true,
+      },
+      take: 10,
+    });
+
     if (!product) {
       throw { message: "Product not found" };
     }
@@ -659,6 +673,7 @@ const productService = {
     return {
       ...product,
       groupedVariants,
+      relatedSuggestion,
     };
   },
   async deleteProduct(id) {
