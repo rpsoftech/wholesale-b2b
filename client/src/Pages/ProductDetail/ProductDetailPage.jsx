@@ -1,18 +1,25 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { FaAngleDown, FaAngleUp, FaRegHeart } from "react-icons/fa6";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Skeleton } from "../../components/ui/skeleton";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
+import { useCart } from "../../Context/CartContext";
+import { toast } from "sonner";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 export default function ProductDetailPage() {
+  const { convertPrice, currency, getCurrencySymbol } =
+      useContext(CurrencyContext);
+
+  const { addToCart, isItemInCart,cartData } = useCart();
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [ringSize, setRingSize] = useState("");
-
+  const [selectedProductSizeId, setSelectedProductSizeId] = useState("");
   const { sku } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
@@ -59,13 +66,12 @@ export default function ProductDetailPage() {
     return doc.body.textContent || doc.body.innerText || "";
   };
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
+ const displayPrice = (price) => {
+  return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
 
   const [openSections, setOpenSections] = useState({
     description: true,
@@ -108,7 +114,7 @@ export default function ProductDetailPage() {
 
   if (loading || !product) {
     return (
-      <div className="container-fluid mx-auto px-4 md:px-14 py-4">
+      <div className="2xl:container mx-auto px-4 lg:px-14 py-4">
         <div className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs mb-4 sm:mb-6">
           <div className="flex items-center flex-wrap">
             <Skeleton className="h-4 w-12 mr-1" />
@@ -181,9 +187,12 @@ export default function ProductDetailPage() {
     (group) => group.metalVariant.id === selectedMetalVariant?.id
   );
 
+  const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
+
+
   return (
     <>
-      <div className="container-fluid mx-auto px-4 md:px-14 py-4">
+      <div className="2xl:container mx-auto px-4 lg:px-14 py-4">
         <>
           <SEOProvider
             title={product.metaTitle || product.name}
@@ -196,9 +205,9 @@ export default function ProductDetailPage() {
           />
         </>
 
-        <h3 className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
+        <h3 className="flex lg:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
-            <span className="whitespace-nowrap">Home</span>
+            <Link to="/" className="whitespace-nowrap">Home</Link>
             <MdKeyboardArrowRight className="mx-1" />
             <span className="whitespace-nowrap">
               {product.jewelryType?.name}
@@ -210,8 +219,8 @@ export default function ProductDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
           <div className="lg:sticky md:top-10 self-start lg:col-span-2">
-            <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-5">
-              <div className="w-full aspect-square flex justify-center items-start">
+            <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
+              <div className="w-full lg:aspect-square flex justify-center items-start">
                 {selectedImage ? (
                   selectedImage.endsWith(".mp4") ? (
                     <video
@@ -238,7 +247,7 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              <div className="flex sm:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
+              <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
                 {currentVariant?.productVariantImage?.map((img, idx) => (
                   <div
                     key={idx}
@@ -280,7 +289,7 @@ export default function ProductDetailPage() {
             <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
               <>
                 <span className="text-black text-base sm:text-lg md:text-xl">
-                  {formatPrice(currentVariant.finalPrice)}
+                  {displayPrice(currentVariant.finalPrice)}
                 </span>
                 {/* <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                     {discountPercentage}% OFF
@@ -351,13 +360,13 @@ export default function ProductDetailPage() {
                     </a>
                   </label>
                   <select
-                    value={ringSize}
-                    onChange={(e) => setRingSize(e.target.value)}
+                    value={selectedProductSizeId}
+                    onChange={(e) => setSelectedProductSizeId(e.target.value)}
                     className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                   >
                     <option value="">Select Size</option>
                     {currentVariant.productSize.map((size) => (
-                      <option key={size.id} value={size.label}>
+                      <option key={size.id} value={size.id}>
                         {size.label} {size.unit}
                       </option>
                     ))}
@@ -368,15 +377,37 @@ export default function ProductDetailPage() {
 
             <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
               <div className="flex gap-2 sm:gap-2 md:gap-3 text-xs md:text-xs xl:text-sm">
-                <button className="flex-1 cursor-pointer bg-white hover:bg-[#ce967e] border-2 border-brown text-[#ce967e] hover:text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
-                  Add To Cart
+                <button
+                  onClick={async () => {
+                    if (
+                      !selectedProductSizeId &&
+                      currentVariant?.productSize?.length > 0
+                    ) {
+                      toast.error("Please select a ring size");
+                      return;
+                    }
+
+                    const result = await addToCart(
+                      currentVariant.id,
+                      selectedProductSizeId || null,
+                      1
+                    );
+                  }}
+                  disabled={isInCart}
+                  className={`flex-1  ${
+                    isInCart
+                      ? "bg-[#ce967e]  text-white cursor-not-allowed"
+                      : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
+                  } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                >
+                  {isInCart ? "Added to Cart" : "Add To Cart"}
                 </button>
-                <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
+                <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
                   <FaRegHeart className="text-sm sm:text-sm" /> Add To Wishlist
                 </button>
               </div>
 
-              <button className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-1 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm">
+              <button className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm">
                 Buy Now
               </button>
 
@@ -576,7 +607,7 @@ export default function ProductDetailPage() {
                     </h2>
                     {openSections.price && (
                       <>
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                           <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                             <span className="text-center">Metal Details</span>
                           </div>
@@ -588,20 +619,20 @@ export default function ProductDetailPage() {
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                             <span>{currentVariant.metalWeightInGram} gms</span>
                             <span className="text-right">
-                              {formatPrice(metalVariant.metalPriceInGram)}
+                              {displayPrice(metalVariant.metalPriceInGram)}
                             </span>
                           </div>
                         </div>
 
                         {gemstoneVariant && (
-                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                             <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                               <span className="text-center">
-                                Gemstone Details
+                                Diamond/Gemstone Details
                               </span>
                             </div>
                             <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                              <span>Gemstone</span>
+                              <span>Diamond/Gemstone</span>
                               <span className="text-right">Value</span>
                             </div>
 
@@ -611,13 +642,13 @@ export default function ProductDetailPage() {
                                 {gemstoneVariant.clarity}
                               </span>
                               <span className="text-right">
-                                {formatPrice(gemstoneVariant.gemstonePrice)}
+                                {displayPrice(gemstoneVariant.gemstonePrice)}
                               </span>
                             </div>
                           </div>
                         )}
 
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-1 sm:mb-2">
+                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                           <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
                             <span className="text-center">Making Details</span>
                           </div>
@@ -631,7 +662,7 @@ export default function ProductDetailPage() {
                             <span className="text-right">
                               {currentVariant.MakingChargeWeightRange
                                 ?.chargeType === "FIXED"
-                                ? formatPrice(
+                                ? displayPrice(
                                     currentVariant.MakingChargeWeightRange
                                       ?.chargeValue
                                   )
@@ -645,7 +676,7 @@ export default function ProductDetailPage() {
                       {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
                         <span>Net Value</span>
                         <span className="text-right">
-                          {formatPrice(
+                          {displayPrice(
                             currentVariant.sellingPrice - currentVariant.gst
                           )}
                         </span>
@@ -675,7 +706,7 @@ export default function ProductDetailPage() {
                       <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                         <span>Grand Total</span>
                         <span className="text-right">
-                          {formatPrice(currentVariant.finalPrice)}
+                          {displayPrice(currentVariant.finalPrice)}
                         </span>
                       </div>
                     </div>

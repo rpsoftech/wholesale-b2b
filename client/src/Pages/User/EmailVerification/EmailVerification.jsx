@@ -43,12 +43,12 @@ const EmailVerification = () => {
 
   return (
     <div className="h-[80vh] bg-[#fff] flex items-center justify-center px-4 sm:px-6 lg:px-8 tracking-wide">
-      <div className="max-w-md w-full space-y-8">
+      <div className="max-w-xs sm:max-w-sm xl:max-w-lg 2xl:max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-semibold tracking-wide text-black">
+          <h2 className="mt-6 text-center text-xl  2xl:text-3xl font-semibold tracking-wide text-black">
             Email Verification
           </h2>
-          <p className="mt-2 text-center text-sm font-medium text-black">
+          <p className="mt-2 text-center text-xs xl:text-sm font-medium text-black">
             {isLoading
               ? "Verifying your email..."
               : "Click below to verify your email."}
@@ -60,7 +60,7 @@ const EmailVerification = () => {
               <button
                 onClick={verifyLink}
                 disabled={isLoading}
-                className="w-full flex font-medium cp justify-center py-2 px-4 border border-transparent text-sm text-white hover:scale-105 transition-transform ease-in-out duration-300 bg-brown focus:outline-none focus:ring-none focus:ring-offset-none disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex font-medium cp justify-center py-2 px-4 border border-transparent text-xs xl:text-sm text-white hover:scale-105 transition-transform ease-in-out duration-300 bg-brown focus:outline-none focus:ring-none focus:ring-offset-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? <ButtonLoading /> : "Verify Email"}
               </button>

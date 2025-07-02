@@ -45,9 +45,7 @@ export default function Login() {
 
     try {
       const response = await userLogin(formData);
-       if (response.status === 200) {
-        console.log("Login response:", response);
-        
+      if (response.status === 200) {
         toast.success("Login successful!", {
           description: "You are now being redirected...",
         });
@@ -76,24 +74,24 @@ export default function Login() {
   };
 
   return (
-    <div className="relative">
-      <Link to="/" className="absolute top-4 md:top-8 left-1 md:left-8 z-10">
+    <div className="relative 2xl:container mx-auto">
+      <Link to="/" className="absolute top-4 md:top-6 left-1 md:left-6 z-10">
         <img
           src="/jupi-logo.webp"
           loading="lazy"
           alt="Jupi Logo"
-          className="h-14"
+          className="h-10 sm:h-14"
         />
       </Link>
 
-      <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
+      <div className="min-h-screen text-xs xl:text-sm flex flex-col lg:flex-row justify-center lg:justify-between gap-10">
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 py-20 lg:py-0">
           <div className=" mx-auto w-full">
             {" "}
             <h1 className="text-2xl font-medium mb-6">Login</h1>
             <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block  font-medium text-gray-700 mb-1">
                   Email Address or Phone
                 </label>
                 <input
@@ -107,7 +105,7 @@ export default function Login() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block  font-medium text-gray-700 mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -132,7 +130,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex justify-end text-sm text-gray-600 items-center">
+              <div className="flex justify-end  text-gray-600 items-center">
                 <Link to="/forgot-password" className="hover:underline">
                   Forgot Password?
                 </Link>
@@ -148,7 +146,7 @@ export default function Login() {
                 {loading ? <ButtonLoading /> : "Login"}
               </button>
 
-              <div className="text-center text-sm text-gray-600 mt-2">
+              <div className="text-center  text-gray-600 mt-2">
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
@@ -161,8 +159,8 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="hidden lg:flex w-[500px] bg-brown items-center relative">
-          <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute -left-60">
+        <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+          <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
             <img
               src="/home/LoginBanner.jpg"
               alt="Jewelry"

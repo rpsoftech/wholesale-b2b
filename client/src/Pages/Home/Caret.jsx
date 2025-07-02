@@ -11,49 +11,49 @@ const collections = [
     title: "1 Carat Diamond Rings",
     image: "/home/Caret1.png",
     alt: "Diamond ring with blue stone",
-    link: "/Caret1",
+    link: "1",
   },
   {
     title: "2 Carat Diamond Rings",
     image: "/home/Caret2.png",
     alt: "Diamond earrings",
-    link: "/Caret2",
+    link: "2",
   },
   {
     title: "3 Carat Diamond Rings",
     image: "/home/Caret3.png",
     alt: "Diamond necklace",
-    link: "/Caret3",
+    link: "3",
   },
   {
     title: "4 Carat Diamond Earrings",
     image: "/home/Caret4.png",
     alt: "Silver bracelet",
-    link: "/Caret4",
+    link: "4",
   },
   {
     title: "5 Carat Diamond Rings",
     image: "/home/Caret1.png",
     alt: "Diamond ring with blue stone",
-    link: "/Caret1",
+    link: "5",
   },
   {
     title: "6 Carat Diamond Rings",
     image: "/home/Caret2.png",
     alt: "Diamond earrings",
-    link: "/Caret2",
+    link: "6",
   },
   {
     title: "7 Carat Diamond Rings",
     image: "/home/Caret3.png",
     alt: "Diamond necklace",
-    link: "/Caret3",
+    link: "7",
   },
   {
     title: "8 Carat Diamond Earrings",
     image: "/home/Caret4.png",
     alt: "Silver bracelet",
-    link: "/Caret4",
+    link: "8",
   },
 ];
 
@@ -82,9 +82,23 @@ const Carat = React.memo(() => {
     }
   }, []);
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-3 md:mb-2 lg:mb-3">
         Shop by Carat Weight
       </h2>
 
@@ -110,7 +124,9 @@ const Carat = React.memo(() => {
         >
           {collections.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={item.link}>
+              <Link
+                to={generateShopAllUrl({ caratWeight: item.link })}
+              >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
                   <div className="relative pt-[100%]">
                     <img
@@ -120,7 +136,7 @@ const Carat = React.memo(() => {
                       className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-xs xl:text-base">
+                  <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-[9px] xl:text-base">
                     {item.title}
                   </div>
                 </div>

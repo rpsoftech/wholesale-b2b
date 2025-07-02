@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useEffect } from "react";
 import SEOProvider from "../../../components/common/SEOProvider/SEOProvider";
 
 export default function PrivacyPolicy() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <>
       <SEOProvider

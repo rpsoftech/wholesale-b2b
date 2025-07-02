@@ -87,14 +87,25 @@ const useFiltration = () => {
   const initialMinAmount = searchParams.get("minAmount") || "";
   const initialMaxAmount = searchParams.get("maxAmount") || "";
 
-  const initialMetalVariantSlug = searchParams.get("metalVariantSlug") || "";
+  const initialMetalVariantSlug =
+    searchParams.get("metalVariantSlug")?.split(",") || [];
   const initialGemstoneVariantSlug =
-    searchParams.get("gemstoneVariantSlug") || "";
-  const initialOccasionSlug = searchParams.get("occasionSlug") || "";
-  const initialProductStyleSlug = searchParams.get("productStyleSlug") || "";
-  const initialCollectionSlug = searchParams.get("collectionSlug") || "";
-  const initialJewelryTypeSlug = searchParams.get("jewelryTypeSlug") || "";
+    searchParams.get("gemstoneVariantSlug")?.split(",") || [];
+  const initialOccasionSlug =
+    searchParams.get("occasionSlug")?.split(",") || [];
+  const initialProductStyleSlug =
+    searchParams.get("productStyleSlug")?.split(",") || [];
+  const initialCollectionSlug =
+    searchParams.get("collectionSlug")?.split(",") || [];
+  const initialJewelryTypeSlug =
+    searchParams.get("jewelryTypeSlug")?.split(",") || [];
   const initiallimit = searchParams.get("limit") || "12";
+  const initialShape = searchParams.get("shape") || "";
+  const initialMetal = searchParams.get("metal") || "";
+  const initialStyle = searchParams.get("style") || "";
+  const initialOccasion = searchParams.get("occasion") || "";
+  const initialCollection = searchParams.get("collection") || "";
+  const initialCaratWeight = searchParams.get("caratWeight") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -179,6 +190,14 @@ const useFiltration = () => {
     collectionSlug: initialCollectionSlug,
     jewelryTypeSlug: initialJewelryTypeSlug,
     limit: initiallimit,
+
+    shape: initialShape,
+    metal: initialMetal,
+    style: initialStyle,
+    occasion: initialOccasion,
+    collection: initialCollection,
+
+    caratWeight: initialCaratWeight,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -203,6 +222,23 @@ const useFiltration = () => {
       limit: pageSize,
     }));
   };
+
+  
+  useEffect(() => {
+    const newFilters = {};
+    newFilters.category = searchParams.get("category") || "";
+    newFilters.shape = searchParams.get("shape") || "";
+    newFilters.style = searchParams.get("style") || "";
+    newFilters.metal = searchParams.get("metal") || "";
+    newFilters.occasion = searchParams.get("occasion") || "";
+    newFilters.collection = searchParams.get("collection") || "";
+
+    setFilters((prev) => ({
+      ...prev,
+      ...newFilters,
+    }));
+  }, [location.search]);
+
   // Update URL query string when filters change
 
   useEffect(() => {
@@ -314,25 +350,36 @@ const useFiltration = () => {
     if (filters.jewelryTypeSlug)
       params.set("jewelryTypeSlug", filters.jewelryTypeSlug);
     if (filters.limit) params.set("limit", filters.limit);
+    if (filters.shape) params.set("shape", filters.shape);
+    if (filters.metal) params.set("metal", filters.metal);
+    if (filters.style) params.set("style", filters.style);
+    if (filters.occasion) params.set("occasion", filters.occasion);
+    if (filters.collection) params.set("collection", filters.collection);
+
+    if (filters.caratWeight) params.set("caratWeight", filters.caratWeight);
 
     // For Multilpe Selects
-    // const arrayParams = [
-    //   "metalVariantSlug",
-    //   "gemstoneVariantSlug",
-    //   "occasionSlug",
-    //   "productStyleSlug",
-    //   "collectionSlug",
-    //   "jewelryTypeSlug",
-    // ];
+    const arrayParams = [
+      "metalVariantSlug",
+      "gemstoneVariantSlug",
+      "occasionSlug",
+      "productStyleSlug",
+      "collectionSlug",
+      "jewelryTypeSlug",
+    ];
 
-    // arrayParams.forEach((param) => {
-    //   if (filters[param] && filters[param].length > 0) {
-    //     params.delete(param);
-    //     filters[param].forEach((value) => {
-    //       params.append(param, value);
-    //     });
-    //   }
-    // });
+    arrayParams.forEach((param) => {
+      if (filters[param] && filters[param].length > 0) {
+        const value = filters[param].filter(Boolean).join(",");
+        if (value) {
+          params.set(param, value);
+        } else {
+          params.delete(param);
+        }
+      } else {
+        params.delete(param);
+      }
+    });
 
     if (filters.dispositionIds && filters.dispositionIds.length > 0) {
       // Clear any existing dispositionId parameters
@@ -378,7 +425,18 @@ const useFiltration = () => {
     if (filters.pageSize) params.set("pageSize", filters.pageSize);
 
     // Replace current URL with new query string
-    navigate({ search: params.toString() }, { replace: true });
+    // navigate({ search: params.toString() }, { replace: true });
+
+    const queryString = Array.from(params.entries())
+      .map(([key, value]) => {
+        // Don't encode commas for array parameters
+        if (arrayParams.includes(key)) {
+          return `${key}=${value}`;
+        }
+        return `${key}=${encodeURIComponent(value)}`;
+      })
+      .join("&");
+    navigate({ search: queryString }, { replace: true });
   }, [filters, debouncedSearch, navigate]);
 
   const handleFilterChangeHook = (event) => {
@@ -540,7 +598,14 @@ const useFiltration = () => {
       productStyleSlug: "",
       collectionSlug: "",
       jewelryTypeSlug: "",
-      limit: "12",
+      limit: "",
+
+      shape: "",
+      metal: "",
+      style: "",
+      occasion: "",
+      collection: "",
+      caratWeight: "",
     });
   };
 

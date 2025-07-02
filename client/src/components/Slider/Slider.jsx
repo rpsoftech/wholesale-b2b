@@ -52,16 +52,16 @@ const Slider = () => {
 
   const currentImage = images[currentIndex];
   return (
-    <aside className=" hidden xl:flex flex-col  w-full max-md:ml-0 max-md:w-full">
-      <div className="flex relative flex-col h-[400px] lg:h-full overflow-hidden grow pt-40 rounded-md  md:w-full">
+    <aside className=" hidden xl:flex flex-col xl:w-[510px] mx-auto  2xl:w-full ">
+      <div className="flex relative flex-col h-[400px] xl:h-[500px] 2xl:h-[500px] overflow-hidden grow aspect-square pt-40 rounded-md  md:w-full">
         <img
           loading="lazy"
           src={currentImage.src}
           alt={currentImage.alt}
           className=" rounded-lg h-full absolute inset-0 size-full transition-opacity duration-500"
         />
-        <div className="flex relative flex-col px-4 pt-64 pb-4 w-full rounded-xl max-md:pt-24 max-md:pr-5 max-md:max-w-full bg-gradient-to-t from-black/50 to-transparent">
-          <div className="flex gap-5 justify-between mt-3.5 w-full max-md:max-w-full">
+        <div className="flex relative flex-col px-4 pt-64 pb-4 w-full rounded-xl max-md:pt- max-md:pr-5 max-md:max-w-full bg-gradient-to-t from-black/50 to-transparent">
+          <div className="flex gap-5 justify-between  w-full max-md:max-w-full">
             <p className="mr-7 text-sm leading-6 text-white max-md:mr-2.5 max-md:max-w-full">
               {currentImage.description}
             </p>

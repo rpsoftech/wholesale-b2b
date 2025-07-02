@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import { FaAngleRight, FaRegHeart } from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
 import { HiOutlineChevronDown } from "react-icons/hi";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -23,7 +23,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
 import { Skeleton } from "../../components/ui/skeleton";
 import {
   Select,
@@ -33,8 +32,12 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 const ProductPage = React.memo(() => {
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
+
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
   const [isWeightOpen, setIsWeightOpen] = useState(true);
@@ -48,6 +51,7 @@ const ProductPage = React.memo(() => {
     filters,
     handleFilterChangeHook,
     handlePaginationChange,
+    handleFilterMultipleChangeHook,
     debouncedSearch,
   } = useFiltration();
 
@@ -55,7 +59,8 @@ const ProductPage = React.memo(() => {
   const [pagination, setPagination] = useState();
   const [loading, setLoading] = useState(false);
   const [sideFilterData, setSideFilterData] = useState({});
-
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
   // Handle price slider change
   const handlePriceSliderChange = (value) => {
     handleFilterChangeHook({
@@ -123,56 +128,60 @@ const ProductPage = React.memo(() => {
   ];
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
-  const fetchProductData = async (loadMore = false) => {
-    try {
-      if (!loadMore) {
-        setLoading(true);
-        setAllProducts([]);
-      } else {
-        setIsLoadingMore(true);
-      }
+  const fetchProductData = useCallback(
+    async (loadMore = false) => {
+      try {
+        if (!loadMore) {
+          setLoading(true);
+          setAllProducts([]);
+        } else {
+          setIsLoadingMore(true);
+        }
+        const params = Object.fromEntries(searchParams.entries());
+        const currentLimit = parseInt(filters.limit) || 12;
+        const newLimit = loadMore ? currentLimit + 12 : currentLimit;
 
-      const currentLimit = parseInt(filters.limit) || 12;
-      const newLimit = loadMore ? currentLimit + 12 : currentLimit;
-
-      const response = await getPublicProductVariant({
-        page: 1,
-        search: debouncedSearch,
-        limit: newLimit,
-        ...filters,
-      });
-
-      const newProducts = response.data.data.productVariant;
-      const totalProducts = response.data.data.pagination.totalCount;
-
-      setAllProducts(newProducts);
-      setPagination(response.data.data.pagination);
-      setHasMore(newProducts.length < totalProducts);
-
-      handleFilterChangeHook({
-        target: {
-          name: "limit",
-          value: newLimit.toString(),
-        },
-      });
-
-      if (!loadMore) {
-        const res = await getSideFilterData();
-        setSideFilterData(res.data.data);
-        const sections = {};
-        Object.keys(res.data.data).forEach((key, index) => {
-          sections[index] = true;
+        const response = await getPublicProductVariant({
+          ...params,
+          page: 1,
+          search: debouncedSearch,
+          limit: newLimit,
+          ...filters,
         });
-        setOpenSections(sections);
+
+        const newProducts = response.data.data.productVariant;
+        const totalProducts = response.data.data.pagination.totalCount;
+
+        setAllProducts(newProducts);
+        setPagination(response.data.data.pagination);
+        setHasMore(newProducts.length < totalProducts);
+
+        handleFilterChangeHook({
+          target: {
+            name: "limit",
+            value: newLimit.toString(),
+          },
+        });
+
+        if (!loadMore) {
+          const res = await getSideFilterData();
+          setSideFilterData(res.data.data);
+          const sections = {};
+          Object.keys(res.data.data).forEach((key, index) => {
+            sections[index] = true;
+          });
+          setOpenSections(sections);
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+        setIsLoadingMore(false);
       }
-    } catch (err) {
-      console.error("Error fetching products:", err);
-      setHasMore(false);
-    } finally {
-      setLoading(false);
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [filters.limit, loading, searchParams]
+  );
 
   const handleLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
@@ -181,10 +190,15 @@ const ProductPage = React.memo(() => {
   };
 
   useEffect(() => {
-    fetchProductData();
+    const timer = setTimeout(() => {
+      fetchProductData();
+    }, 100);
+
+    return () => clearTimeout(timer);
+    console.log("Fetching product data with filters:", location.search);
   }, [
+    location.search,
     debouncedSearch,
-    filters.page,
     filters.limit,
     filters.minWeight,
     filters.maxWeight,
@@ -209,6 +223,13 @@ const ProductPage = React.memo(() => {
     filters.productSizeId,
     filters.makingChargeWeightRangeId,
     filters.makingChargeCategorySetId,
+    filters.shape,
+    filters.metal,
+    filters.style,
+    filters.occasion,
+    filters.collection,
+    filters.category,
+    filters.caratWeight,
   ]);
 
   const toggleSection = (index) => {
@@ -220,11 +241,6 @@ const ProductPage = React.memo(() => {
 
   const renderProductImages = (product) => (
     <div className="relative w-full aspect-square">
-      {/* {product.productVariantImage.length === 0 && (
-        <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
-          <span className="text-gray-400 font-semibold">No Image</span>
-        </div>
-      )} */}
       <Swiper
         loop={true}
         pagination={{
@@ -265,7 +281,7 @@ const ProductPage = React.memo(() => {
                   src={image.imageUrl}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
                   className="w-full h-full object-cover aspect-square"
-                  loading="lazy" 
+                  loading="lazy"
                 />
               )}
             </SwiperSlide>
@@ -391,7 +407,7 @@ const ProductPage = React.memo(() => {
       />
       <div className="flex flex-col py-4 md:py-8">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
-          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[22%] xl:w-[20%]">
+          <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[30%] lg:w-[25%] xl:w-[20%]">
             <nav className="text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
               <a href="/" className="hover:underline">
                 Home
@@ -435,7 +451,7 @@ const ProductPage = React.memo(() => {
                             checked={filters[filter.title]?.includes(
                               option.slug
                             )}
-                            onChange={handleFilterChangeHook}
+                            onChange={handleFilterMultipleChangeHook}
                           />
                           <label
                             htmlFor={`${filter.title}-${option.slug}`}
@@ -485,7 +501,13 @@ const ProductPage = React.memo(() => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="md:text-xs xl:text-sm text-muted-foreground">
-                              ₹{priceSliderValues[0].toLocaleString("en-IN")}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(
+                                priceSliderValues[0]
+                              ).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -495,7 +517,13 @@ const ProductPage = React.memo(() => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="md:text-xs xl:text-sm text-muted-foreground">
-                              ₹{priceSliderValues[1].toLocaleString("en-IN")}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(
+                                priceSliderValues[1]
+                              ).toLocaleString("en-IN", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -564,7 +592,7 @@ const ProductPage = React.memo(() => {
               </div>
             </div>
           </div>
-          <div className="w-full md:w-[85%] xl:w-[80%] mt-2 md:mt-10">
+          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-2 md:mt-5 lg:mt-5">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="flex items-center justify-between gap-5">
@@ -659,7 +687,7 @@ const ProductPage = React.memo(() => {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2  md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3  xl:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
                 {loading ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
@@ -691,12 +719,26 @@ const ProductPage = React.memo(() => {
 
                           <div className="items-center space-x-2 hidden md:flex">
                             <span className="text-lg font-semibold text-gray-900">
-                              ₹{product.finalPrice.toLocaleString()}
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(product.finalPrice).toLocaleString(
+                                "en-IN",
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )}
                             </span>
                           </div>
                           <div className="items-start space-x-2 flex flex-col md:hidden">
-                            <span className="text-gray-400 line-through text-xs">
-                              ₹{product.finalPrice.toLocaleString()}
+                            <span className="text-gray-900 font-semibold text-xs">
+                              {getCurrencySymbol(currency)}
+                              {convertPrice(product.finalPrice).toLocaleString(
+                                "en-IN",
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )}
                             </span>
                           </div>
                         </div>
@@ -762,6 +804,7 @@ const ProductPage = React.memo(() => {
           <MobileFilterDrawer
             filters={filterDisplayData}
             handleFilterChangeHook={handleFilterChangeHook}
+            handleFilterMultipleChangeHook={handleFilterMultipleChangeHook}
             sort={sort}
             handleSortChange={handleSortChange}
             filterValues={filters}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const faqData = [
@@ -359,6 +359,9 @@ const FAQSection = ({
 const FAQPage = () => {
   const [openIndex, setOpenIndex] = useState({ section: 0, index: 1 });
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <>
       <SEOProvider

@@ -83,9 +83,24 @@ const MensCollection = React.memo(({ collections }) => {
     return null;
   }
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
+
   return (
     <section className="py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center relative">
-      <h2 className="text-xl sm:text-3xl font-normal mb-2  sm:mb-3">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2  sm:mb-3 md:mb-2 lg:mb-3 ">
         Men's Collection
       </h2>
 
@@ -111,7 +126,9 @@ const MensCollection = React.memo(({ collections }) => {
         >
           {collections.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={item.link}>
+              <Link
+                to={generateShopAllUrl({ collection: item.collectionSlug })}
+              >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                   <div className="relative pt-[100%]">
                     <img
@@ -121,7 +138,7 @@ const MensCollection = React.memo(({ collections }) => {
                       className="absolute top-0 left-0 w-full h-full object-fill "
                     />
                   </div>
-                  <div className="bg-[#C68B73] capitalize text-white py-2 font-medium text-xs sm:text-base md:text-xs xl:text-sm">
+                  <div className="bg-[#C68B73] capitalize text-white py-2 font-medium text-xs sm:text-base md:text-[10px] xl:text-sm">
                     {item.name}
                   </div>
                 </div>

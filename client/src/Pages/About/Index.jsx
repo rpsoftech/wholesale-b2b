@@ -1,8 +1,13 @@
-import React from "react";
+import React, { useEffect } from "react";
 import AboutBanner from "./AboutBanner";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 
 const About = () => {
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <>
     <SEOProvider

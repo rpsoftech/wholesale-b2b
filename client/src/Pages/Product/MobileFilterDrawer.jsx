@@ -16,6 +16,7 @@ import {
 const MobileFilterDrawer = ({
   filters,
   handleFilterChangeHook,
+  handleFilterMultipleChangeHook,
   sort,
   handleSortChange,
   filterValues,
@@ -38,7 +39,7 @@ const MobileFilterDrawer = ({
   };
 
   const handleOptionSelect = (filterName, optionSlug) => {
-    handleFilterChangeHook({
+    handleFilterMultipleChangeHook({
       target: {
         name: filterName,
         value: optionSlug,
@@ -161,11 +162,11 @@ const MobileFilterDrawer = ({
           </div>
 
           <div className="flex flex-1 overflow-hidden">
-            <div className="w-1/3 bg-[#D49A7B] text-white  ">
+            <div className="w-[35%] bg-[#D49A7B] text-white  ">
               {filters.map((filter, idx) => (
                 <div
                   key={idx}
-                  className={`px-2 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
+                  className={`px-3 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
                     selectedTab === idx ? "text-black font-semibold" : ""
                   }`}
                   onClick={() => setSelectedTab(idx)}
@@ -175,7 +176,7 @@ const MobileFilterDrawer = ({
               ))}
             </div>
 
-            <div className="w-2/3 py-3 px-2 text-xs overflow-y-auto">
+            <div className="w-[65%] py-3 px-2 text-xs overflow-y-auto">
               {filters[selectedTab]?.options?.map((option, i) => (
                 <div
                   key={i}

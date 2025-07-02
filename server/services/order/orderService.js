@@ -20,21 +20,25 @@ const orderService = {
 
       console.log("data=", data);
 
-      if (
-        !customerId ||
-        !paymentMethod ||
-        !totalAmount ||
-        !finalAmount ||
-        orderItems.length === 0
-      ) {
-        throw new Error("Missing required fields for order creation.");
-      }
+      // if (
+      //   !customerId ||
+      //   !paymentMethod ||
+      //   !totalAmount ||
+      //   !finalAmount ||
+      //   orderItems.length === 0
+      // ) {
+      //   throw new Error("Missing required fields for order creation.");
+      // }
 
       return await prisma.order.create({
         data: {
           orderNumber: generateReadableOrderNumber(),
-          customerId,
-          addressId,
+          customer: {
+            connect: { id: customerId },
+          },
+          address: {
+            connect: { id: addressId },
+          },
           paymentMethod,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(finalAmount),
@@ -43,7 +47,9 @@ const orderService = {
           couponId,
           orderItems: {
             create: orderItems.map((item) => ({
-              productVariantId: item.productVariantId,
+              productVariant: {
+                connect: { id: item.productVariantId },
+              },
               quantity: Number.parseInt(item.quantity) || 1,
               priceAtPurchase: Number.parseFloat(item.priceAtPurchase),
               discountValue: Number.parseFloat(item.discountValue) || 0,
@@ -330,6 +336,21 @@ const orderService = {
         finalAmount: true,
         paymentStatus: true,
         createdAt: true,
+        orderItems: {
+          include: {
+            productVariant: {
+              select: {
+                id: true,
+                productVariantTitle: true,
+                productVariantSlug: true,
+                productVariantImage: true,
+                ProductReview: {
+                  where: { customerId },
+                },
+              },
+            },
+          },
+        },
       },
     });
   },

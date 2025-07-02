@@ -47,7 +47,7 @@ export default function Address() {
           setAddresses(formattedAddresses);
         }
       } catch (error) {
-        console.error("Error fetching addresses:", error);
+        console.log("Error fetching addresses:", error);
       } finally {
         setIsLoading(false);
       }
@@ -91,7 +91,7 @@ export default function Address() {
         toast.error(response.data.message || "Failed to save address");
       }
     } catch (error) {
-      console.error("Error saving address:", error);
+      console.log("Error saving address:", error);
     }
   };
 
@@ -109,7 +109,7 @@ export default function Address() {
         toast.error("Failed to delete address");
       }
     } catch (error) {
-      console.error("Error deleting address:", error);
+      console.log("Error deleting address:", error);
       toast.error("Failed to delete address");
     } finally {
       setAddressToDelete(null);

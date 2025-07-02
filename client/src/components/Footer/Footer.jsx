@@ -4,6 +4,7 @@ import { RiInstagramFill, RiYoutubeFill } from "react-icons/ri";
 import { TbBrandWhatsappFilled } from "react-icons/tb";
 import { MdCopyright } from "react-icons/md";
 import { BiLogoFacebook } from "react-icons/bi";
+import { Link } from "react-router-dom";
 
 const FooterDropdown = ({ title, children }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -49,32 +50,32 @@ const MobileFooter = () => {
       <FooterDropdown title="Support Center">
         <ul className="space-y-4  text-xs">
           <li>
-            <a href="/about-us">About Us</a>
+            <Link to="/about-us">About Us</Link>
           </li>
           <li>
-            <a href="/contact-us">Contact Us</a>
+            <Link to="/contact-us">Contact Us</Link>
           </li>
           <li>
-            <a href="/payment-options">Payment Options</a>
+            <Link to="/payment-options">Payment Options</Link>
           </li>
           <li>
-            <a href="/diamonds-4cs">4C's of Diamond</a>
+            <Link to="/diamonds-4cs">4C's of Diamond</Link>
           </li>
           <li>
-            <a href="/lab-grown-vs-natural-diamonds">
+            <Link to="/lab-grown-vs-natural-diamonds">
               Lab Grown Diamond Vs Natural Diamond
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="/ring-size-chart">Ring Size Chart</a>
+            <Link to="/ring-size-chart">Ring Size Chart</Link>
           </li>
           <li>
-            <a href="/faqs">FAQs</a>
+            <Link to="/faqs">FAQs</Link>
           </li>
           <li>
-            <a href="/lab-grown-diamond-grading-report">
+            <Link to="/lab-grown-diamond-grading-report">
               Sample IGI Certificate
-            </a>
+            </Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -82,16 +83,16 @@ const MobileFooter = () => {
       <FooterDropdown title="Important as">
         <ul className="space-y-4 text-xs">
           <li>
-            <a href="/privacy-policy">Privacy Policy</a>
+            <Link to="/privacy-policy">Privacy Policy</Link>
           </li>
           <li>
-            <a href="/terms-and-conditions">Terms And Conditions</a>
+            <Link to="/terms-and-conditions">Terms And Conditions</Link>
           </li>
           <li>
-            <a href="/return-and-refund">Return And Refund</a>
+            <Link to="/return-and-refund">Return And Refund</Link>
           </li>
           <li>
-            <a href="/shipping-policy">Shipping Policy</a>
+            <Link to="/shipping-policy">Shipping Policy</Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -99,28 +100,28 @@ const MobileFooter = () => {
       <FooterDropdown title="Shopping">
         <ul className="space-y-4 text-xs">
           <li>
-            <a href="#">Diamond Jewellery</a>
+            <Link to="#">Diamond Jewellery</Link>
           </li>
           <li>
-            <a href="#">Diamond Rings</a>
+            <Link to="#">Diamond Rings</Link>
           </li>
           <li>
-            <a href="#">Diamond Earrings</a>
+            <Link to="#">Diamond Earrings</Link>
           </li>
           <li>
-            <a href="#">Diamond Necklaces</a>
+            <Link to="#">Diamond Necklaces</Link>
           </li>
           <li>
-            <a href="#">Bangles And Bracelets</a>
+            <Link to="#">Bangles And Bracelets</Link>
           </li>
           <li>
-            <a href="#">Solitaire</a>
+            <Link to="#">Solitaire</Link>
           </li>
           <li>
-            <a href="#">Men's Collections</a>
+            <Link to="#">Men's Collections</Link>
           </li>
           <li>
-            <a href="#">Gifts</a>
+            <Link to="#">Gifts</Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -150,32 +151,32 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Support Center</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <a href="/about-us">About Us</a>
+                <Link to="/about-us">About Us</Link>
               </li>
               <li>
-                <a href="/contact-us">Contact Us</a>
+                <Link to="/contact-us">Contact Us</Link>
               </li>
               <li>
-                <a href="/payment-options">Payment Options</a>
+                <Link to="/payment-options">Payment Options</Link>
               </li>
               <li>
-                <a href="/diamonds-4cs">4C's of Diamond</a>
+                <Link to="/diamonds-4cs">4C's of Diamond</Link>
               </li>
               <li>
-                <a href="/lab-grown-vs-natural-diamonds">
+                <Link to="/lab-grown-vs-natural-diamonds">
                   Lab Grown Diamond Vs Natural Diamond
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/ring-size-chart">Ring Size Chart</a>
+                <Link to="/ring-size-chart">Ring Size Chart</Link>
               </li>
               <li>
-                <a href="/faqs">FAQs</a>
+                <Link to="/faqs">FAQs</Link>
               </li>
               <li>
-                <a href="/lab-grown-diamond-grading-report">
+                <Link to="/lab-grown-diamond-grading-report">
                   Sample IGI Certificate
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -183,16 +184,16 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Important as</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <a href="/privacy-policy">Privacy Policy</a>
+                <Link to="/privacy-policy">Privacy Policy</Link>
               </li>
               <li>
-                <a href="/terms-and-conditions">Terms And Conditions</a>
+                <Link to="/terms-and-conditions">Terms And Conditions</Link>
               </li>
               <li>
-                <a href="/return-and-refund">Return And Refund</a>
+                <Link to="/return-and-refund">Return And Refund</Link>
               </li>
               <li>
-                <a href="/shipping-policy">Shipping Policy</a>
+                <Link to="/shipping-policy">Shipping Policy</Link>
               </li>
             </ul>
           </div>
@@ -200,28 +201,28 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Shopping</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <a href="#">Diamond Jewellery</a>
+                <Link to="#">Diamond Jewellery</Link>
               </li>
               <li>
-                <a href="#">Diamond Rings</a>
+                <Link to="#">Diamond Rings</Link>
               </li>
               <li>
-                <a href="#">Diamond Earrings</a>
+                <Link to="#">Diamond Earrings</Link>
               </li>
               <li>
-                <a href="#">Diamond Necklaces</a>
+                <Link to="#">Diamond Necklaces</Link>
               </li>
               <li>
-                <a href="#">Bangles And Bracelets</a>
+                <Link to="#">Bangles And Bracelets</Link>
               </li>
               <li>
-                <a href="#">Solitaire</a>
+                <Link to="#">Solitaire</Link>
               </li>
               <li>
-                <a href="#">Men’s Collections</a>
+                <Link to="#">Men’s Collections</Link>
               </li>
               <li>
-                <a href="#">Gifts</a>
+                <Link to="#">Gifts</Link>
               </li>
             </ul>
           </div>
@@ -245,36 +246,36 @@ const Footer = () => {
               Follow Us On
             </h4>
             <div className="flex space-x-4 mb-2">
-              <a
-                href="#"
+              <Link
+                to="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <BiLogoFacebook />
-              </a>
-              <a
-                href="#"
+              </Link>
+              <Link
+                to="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <FaXTwitter />
-              </a>
-              <a
-                href="#"
+              </Link>
+              <Link
+                to="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <RiYoutubeFill />
-              </a>
-              <a
-                href="#"
+              </Link>
+              <Link
+                to="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <RiInstagramFill />
-              </a>
-              <a
-                href="#"
+              </Link>
+              <Link
+                to="#"
                 className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
               >
                 <TbBrandWhatsappFilled />
-              </a>
+              </Link>
             </div>
             <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex items-center gap-1">
               <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds

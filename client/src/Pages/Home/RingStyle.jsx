@@ -35,12 +35,26 @@ const RingStyle = React.memo(({ styles }) => {
     return null;
   }
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.set(key, value);
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
-      <h2 className="text-xl sm:text-3xl font-normal mb-2 sm:mb-3">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-3 md:mb-2 lg:mb-3">
         Shop by Ring Style
       </h2>
-      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-base font-normal mx-auto mb-4 sm:mb-8">
+      <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-sm lg:text-base  font-normal mx-auto mb-4 sm:mb-8 md:mb-4 lg:mb-8">
         Explore our curated for every occasion, crafted to shine forever
       </p>
 
@@ -66,7 +80,7 @@ const RingStyle = React.memo(({ styles }) => {
         >
           {styles.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={item.link}>
+              <Link to={generateShopAllUrl({ style: item.productStyleSlug })}>
                 <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow group">
                   <div className="relative pt-[100%]">
                     <img
@@ -76,7 +90,7 @@ const RingStyle = React.memo(({ styles }) => {
                       className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="absolute bottom-1 left-6 text-black py-2 font-medium text-base sm:text-xl">
+                  <div className="absolute bottom-1 left-6 md:left-3 lg:left-6 text-black py-2 font-medium text-base sm:text-xl md:text-sm lg:text-xl">
                     {item.name}
                   </div>
                 </div>

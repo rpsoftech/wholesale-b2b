@@ -126,14 +126,19 @@ export default function Signup() {
 
   return (
     <>
-      <div className="relative">
+      <div className="relative 2xl:container mx-auto">
         {/* Logo - positioned absolutely at the top left */}
-        <Link to="/" className="absolute top-4 md:top-8 left-1 md:left-8 z-10">
-          <img src="/jupi-logo.webp" loading="lazy" alt="Jupi Logo" className="h-14" />
+        <Link to="/" className="absolute top-4 md:top-6 left-1 md:left-6 z-10">
+          <img
+            src="/jupi-logo.webp"
+            loading="lazy"
+            alt="Jupi Logo"
+            className="h-10 sm:h-14"
+          />
         </Link>
 
-        <div className="min-h-screen text-xs sm:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
-          <div className="w-full md:mt-16 lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-6 md:px-20 py-24 lg:py-0">
+        <div className="min-h-screen text-xs  xl:text-sm flex flex-col lg:flex-row justify-center lg:justify-between">
+          <div className="w-full md:mt-16 lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-6 md:px-20 py-24 lg:py-10">
             <div className=" mx-auto w-full">
               {" "}
               <h1 className="text-2xl font-medium mb-6">Register</h1>
@@ -145,7 +150,7 @@ export default function Signup() {
                 {/* Name fields - stacked on mobile, side by side on md+ */}
                 <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block  font-medium text-gray-700 mb-1">
                       First Name
                     </label>
                     <input
@@ -159,13 +164,13 @@ export default function Signup() {
                       }`}
                     />
                     {errors.firstName && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1  text-red-600">
                         {errors.firstName}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block  font-medium text-gray-700 mb-1">
                       Last Name
                     </label>
                     <input
@@ -179,7 +184,7 @@ export default function Signup() {
                       }`}
                     />
                     {errors.lastName && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1  text-red-600">
                         {errors.lastName}
                       </p>
                     )}
@@ -188,7 +193,7 @@ export default function Signup() {
 
                 {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block  font-medium text-gray-700 mb-1">
                     Email Address
                   </label>
                   <input
@@ -202,12 +207,12 @@ export default function Signup() {
                     }`}
                   />
                   {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                    <p className="mt-1  text-red-600">{errors.email}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block  font-medium text-gray-700 mb-1">
                     Phone Number
                   </label>
                   <input
@@ -222,12 +227,12 @@ export default function Signup() {
                     }`}
                   />
                   {errors.phone && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                    <p className="mt-1  text-red-600">{errors.phone}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block  font-medium text-gray-700 mb-1">
                     Password
                   </label>
                   <div className="relative">
@@ -247,21 +252,21 @@ export default function Signup() {
                       onClick={togglePasswordVisibility}
                     >
                       {showPassword ? (
-                        <FaEyeSlash  className="size-4 md:size-5" />
+                        <FaEyeSlash className="size-4 md:size-5" />
                       ) : (
-                        <FaEye  className="size-4 md:size-5" />
+                        <FaEye className="size-4 md:size-5" />
                       )}
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1  text-red-600">
                       {errors.password}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block  font-medium text-gray-700 mb-1">
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -281,14 +286,14 @@ export default function Signup() {
                       onClick={toggleConfirmPasswordVisibility}
                     >
                       {showConfirmPassword ? (
-                        <FaEyeSlash  className="size-4 md:size-5" />
+                        <FaEyeSlash className="size-4 md:size-5" />
                       ) : (
-                        <FaEye  className="size-4 md:size-5" />
+                        <FaEye className="size-4 md:size-5" />
                       )}
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1  text-red-600">
                       {errors.confirmPassword}
                     </p>
                   )}
@@ -308,7 +313,7 @@ export default function Signup() {
                   />
                   <label
                     htmlFor="terms"
-                    className="ml-2 block text-xs sm:text-sm text-gray-700"
+                    className="ml-2 block text-xs sm: text-gray-700"
                   >
                     I agree to the{" "}
                     <a
@@ -341,7 +346,7 @@ export default function Signup() {
                 </button>
 
                 {/* Login link */}
-                <div className="text-center text-sm text-gray-600">
+                <div className="text-center  text-gray-600">
                   Already have an account?{" "}
                   <Link
                     to="/login"
@@ -354,11 +359,12 @@ export default function Signup() {
             </div>
           </div>
 
-          <div className="hidden lg:flex w-[500px] bg-brown items-center relative">
-            <div className="w-[110%] h-[85%] overflow-hidden rounded absolute -left-60">
+         <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+            <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
               <img
                 src="/home/LoginBanner.jpg"
                 alt="Jewelry"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </div>

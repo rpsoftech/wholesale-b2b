@@ -91,7 +91,7 @@ const Collection = () => {
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
-    fetchProductData(page);
+    fetchData(page);
   };
 
   const collectionSchema = Yup.object().shape({

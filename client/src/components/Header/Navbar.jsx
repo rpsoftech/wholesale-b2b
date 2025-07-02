@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { FaRegHeart } from "react-icons/fa6";
 import TopBar from "./TopBar";
@@ -13,261 +13,11 @@ import SearchBar from "./SearchBar";
 import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
-
-const navItems = [
-  { title: "SHOP ALL", path: "/shop-all" },
-  {
-    title: "RINGS",
-  },
-  {
-    title: "EARRINGS",
-  },
-  {
-    title: "NECKLACES",
-  },
-  {
-    title: "BRACELETS",
-  },
-  {
-    title: "MEN'S COLLECTION",
-  },
-  {
-    title: "GIFTS",
-  },
-];
-
-const megaMenuData = {
-  RINGS: {
-    categories: [
-      {
-        title: "Shop By Style",
-        links: [
-          { name: "Solitaire", path: "/rings/solitaire" },
-          { name: "Halo", path: "/rings/halo" },
-          { name: "Vintage", path: "/rings/vintage" },
-          { name: "Eternity", path: "/rings/eternity" },
-          { name: "Side Stone", path: "/rings/side-stone" },
-          { name: "Three Stone", path: "/rings/three-stone" },
-        ],
-      },
-      {
-        title: "Shop By Shape",
-        links: [
-          { name: "Round", path: "/rings/round" },
-          { name: "Oval", path: "/rings/oval" },
-          { name: "Emerald", path: "/rings/emerald" },
-          { name: "Marquise", path: "/rings/marquise" },
-          { name: "Heart", path: "/rings/heart" },
-          { name: "Pear", path: "/rings/pear" },
-          { name: "Radiant", path: "/rings/radiant" },
-          { name: "Cushion", path: "/rings/cushion" },
-          { name: "Princess", path: "/rings/princess" },
-        ],
-      },
-      {
-        title: "Shop By Metal",
-        links: [
-          { name: "Yellow Gold", path: "/rings/yellow-gold" },
-          { name: "Rose Gold", path: "/rings/rose-gold" },
-          { name: "White Gold", path: "/rings/white-gold" },
-          { name: "Platinum", path: "/rings/platinum" },
-        ],
-      },
-    ],
-
-    images: [
-      { src: "/home/Rings1.png", alt: "Rings", path: "/rings" },
-      {
-        src: "/home/Rings2.png",
-        alt: "Ring Collection",
-        path: "/rings/collection",
-      },
-    ],
-  },
-  EARRINGS: {
-    categories: [
-      {
-        title: "Shop By Style",
-        links: [
-          { name: "Studs & tops", path: "/earrings/studs-and-tops" },
-          { name: "Fashion Earrings", path: "/earrings/fashion-earrings" },
-          { name: "Hoops & Huggies", path: "/earrings/hoops-and-huggies" },
-          { name: "Solitaire", path: "/earrings/solitaire" },
-        ],
-      },
-      {
-        title: "Shop By Shape",
-        links: [
-          { name: "Round", path: "/earrings/round" },
-          { name: "Oval", path: "/earrings/oval" },
-          { name: "Emerald", path: "/earrings/emerald" },
-          { name: "Marquise", path: "/earrings/marquise" },
-          { name: "Heart", path: "/earrings/heart" },
-          { name: "Pear", path: "/earrings/pear" },
-          { name: "Radiant", path: "/earrings/radiant" },
-          { name: "Cushion", path: "/earrings/cushion" },
-          { name: "Princess", path: "/earrings/princess" },
-        ],
-      },
-      {
-        title: "Shop By Metal",
-        links: [
-          { name: "Yellow Gold", path: "/earrings/yellow-gold" },
-          { name: "Rose Gold", path: "/earrings/rose-gold" },
-          { name: "White Gold", path: "/earrings/white-gold" },
-          { name: "Platinum", path: "/earrings/platinum" },
-        ],
-      },
-    ],
-
-    images: [
-      { src: "/home/earrings1.png", alt: "Earrings Image", path: "/earrings" },
-      {
-        src: "/home/earrings2.png",
-        alt: "Earrings Image",
-        path: "/earrings",
-      },
-    ],
-  },
-  NECKLACES: {
-    categories: [
-      {
-        title: "Shop By Style",
-        links: [
-          { name: "Tennis Necklace", path: "/earrings/tennis-necklace" },
-          { name: "Fashion Necklace", path: "/earrings/fashion-necklace" },
-          { name: "Pendant", path: "/earrings/pendant" },
-          { name: "Mangalsutra", path: "/earrings/mangalsutra" },
-        ],
-      },
-      {
-        title: "Shop By Gold Color",
-        links: [
-          { name: "Yellow Gold", path: "/earrings/yellow-gold" },
-          { name: "Rose Gold", path: "/earrings/rose-gold" },
-          { name: "White Gold", path: "/earrings/white-gold" },
-        ],
-      },
-    ],
-
-    images: [
-      {
-        src: "/home/necklaces1.png",
-        alt: "Earrings",
-        path: "/earrings/necklaces",
-      },
-      {
-        src: "/home/necklaces2.png",
-        alt: "Earring Collection",
-        path: "/earrings/necklaces",
-      },
-    ],
-  },
-  BRACELETS: {
-    categories: [
-      {
-        title: "Shop By Style",
-        links: [
-          { name: "Tennis Bracelets", path: "/bracelets/tennis-bracelet" },
-          { name: "Fashion Bracelets", path: "/bracelets/fashion-bracelet" },
-          { name: "Hand Mangalsutra", path: "/bracelets/hand-mangalsutra" },
-        ],
-      },
-      {
-        title: "Shop By Gold Color",
-        links: [
-          { name: "Yellow Gold", path: "/bracelets/yellow-gold" },
-          { name: "Rose Gold", path: "/bracelets/rose-gold" },
-          { name: "White Gold", path: "/bracelets/white-gold" },
-        ],
-      },
-    ],
-
-    images: [
-      {
-        src: "/home/Bracelets1.png",
-        alt: "Earrings",
-        path: "/earrings/necklaces",
-      },
-      {
-        src: "/home/Bracelets2.png",
-        alt: "Earring Collection",
-        path: "/earrings/necklaces",
-      },
-    ],
-  },
-  "MEN'S COLLECTION": {
-    categories: [
-      {
-        title: "Shop By Style",
-        links: [
-          { name: "Diamond Rings", path: "/mens/diamond-rings" },
-          { name: "Diamond Bracelet", path: "/mens/diamond-bracelet" },
-          { name: "Diamond Bands", path: "/mens/diamond-bands" },
-          { name: "Classic Bands", path: "/mens/classic-bands" },
-          { name: "Men’s Stud", path: "/mens/men’s-stud" },
-        ],
-      },
-      {
-        title: "Shop By Gold Color",
-        links: [
-          { name: "Yellow Gold", path: "/mens/yellow-gold" },
-          { name: "Rose Gold", path: "/mens/rose-gold" },
-          { name: "White Gold", path: "/mens/white-gold" },
-        ],
-      },
-    ],
-    images: [
-      {
-        src: "/home/Mens1.png",
-        alt: "Men's Collection",
-        path: "/mens-collection",
-      },
-      {
-        src: "/home/Mens2.png",
-        alt: "Men's Jewelry",
-        path: "/mens-collection",
-      },
-    ],
-  },
-  GIFTS: {
-    categories: [
-      {
-        title: "Top Gifts",
-        links: [
-          { name: "Gifts Under US $500", path: "/gifts/gifts-under-US-$500" },
-          { name: "Gifts Under US $1000", path: "/gifts/gifts-under-US-$1000" },
-          { name: "Best Selling Gifts", path: "/gifts/best-selling-gifts" },
-        ],
-      },
-      {
-        title: "Gift By Occasion",
-        links: [
-          { name: "Anniversary Gifts", path: "/gifts/anniversary-gifts" },
-          { name: "Wedding Gifts", path: "/gifts/wedding-gifts" },
-          { name: "Birthday Gifts", path: "/gifts/birthday-gifts" },
-          { name: "Valentine’s Day", path: "/gifts/valentine’s-day" },
-          { name: "Thanksgiving Day", path: "/gifts/thanksgiving-day" },
-        ],
-      },
-    ],
-
-    images: [
-      {
-        src: "/home/Gift1.png",
-        alt: "Gifts",
-        path: "/gifts",
-      },
-      {
-        src: "/home/Gift2.png",
-        alt: "Gifts",
-        path: "/gifts",
-      },
-    ],
-  },
-};
+import { useCart } from "../../Context/CartContext";
+import { getSideFilterData } from "../../api/Public/publicApi";
 
 const Navbar = () => {
+  const { cartCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
@@ -290,7 +40,6 @@ const Navbar = () => {
     setIsLoginDropdownOpen(!isLoginDropdownOpen);
   };
 
-  // Close dropdown when clicking outside
   const handleClickOutside = (e) => {
     if (
       !e.target.closest(".login-dropdown-trigger") &&
@@ -300,19 +49,302 @@ const Navbar = () => {
     }
   };
 
-  // Add event listener when component mounts
-  React.useEffect(() => {
+  useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
+  const [navbarData, setNavbarData] = useState({
+    jewelleryType: [],
+    style: [],
+    shape: [],
+    metalVariant: [],
+    diamondColor: [],
+    diamondGemstone: [],
+    collection: [],
+    occasion: [],
+  });
+
+  const fetchData = async () => {
+    try {
+      const response = await getSideFilterData();
+      setNavbarData(response.data.data);
+    } catch (err) {
+      console.log(err.message);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+const generateShopAllUrl = (params) => {
+  const baseUrl = "/shop-all";
+  const queryParams = new URLSearchParams();
+
+  // Convert all params to strings and handle arrays
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      if (value.length > 0) {
+        queryParams.set(key, value.join(","));
+      }
+    } else if (value) {
+      queryParams.set(key, value.toString());
+    }
+  });
+
+  return queryParams.toString() 
+    ? `${baseUrl}?${queryParams.toString()}`
+    : baseUrl;
+};
+
+  const generateMegaMenuData = () => {
+    return {
+      RINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: navbarData.style.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                style: style.productStyleSlug,
+                category: "rings",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Shape",
+            links: navbarData.shape.map((item) => ({
+              name: item.shape,
+              path: generateShopAllUrl({
+                shape: item.gemstoneVariantSlug,
+                category: "rings",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Metal",
+            links: navbarData.metalVariant.map((metal) => ({
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metal: metal.metalVariantSlug,
+                category: "rings",
+              }),
+            })),
+          },
+        ],
+        images: [
+          { src: "/home/Rings1.png", alt: "Rings", path: "/rings" },
+          {
+            src: "/home/Rings2.png",
+            alt: "Ring Collection",
+            path: "/rings/collection",
+          },
+        ],
+      },
+      EARRINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: navbarData.style.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                style: style.productStyleSlug,
+                category: "earrings",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Shape",
+            links: navbarData.shape.map((item) => ({
+              name: item.shape,
+              path: generateShopAllUrl({
+                shape: item.gemstoneVariantSlug,
+                category: "earrings",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Metal",
+            links: navbarData.metalVariant.map((metal) => ({
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metal: metal.metalVariantSlug,
+                category: "earrings",
+              }),
+            })),
+          },
+        ],
+        images: [
+          { src: "/home/earrings1.png", alt: "Earrings", path: "/earrings" },
+          {
+            src: "/home/earrings2.png",
+            alt: "Earrings Collection",
+            path: "/earrings/collection",
+          },
+        ],
+      },
+      NECKLACES: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: navbarData.style.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                style: style.productStyleSlug,
+                category: "necklaces",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Metal",
+            links: navbarData.metalVariant.map((metal) => ({
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metal: metal.metalVariantSlug,
+                category: "necklaces",
+              }),
+            })),
+          },
+        ],
+        images: [
+          { src: "/home/necklaces1.png", alt: "Necklaces", path: "/necklaces" },
+          {
+            src: "/home/necklaces2.png",
+            alt: "Necklaces Collection",
+            path: "/necklaces/collection",
+          },
+        ],
+      },
+      BRACELETS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: navbarData.style.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                style: style.productStyleSlug,
+                category: "bracelets",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Shape",
+            links: navbarData.shape.map((shape) => ({
+              name: shape.shape,
+              path: generateShopAllUrl({
+                shape: shape.gemstoneVariantSlug,
+                category: "bracelets",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Metal",
+            links: navbarData.metalVariant.map((metal) => ({
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metal: metal.metalVariantSlug,
+                category: "bracelets",
+              }),
+            })),
+          },
+        ],
+        images: [
+          { src: "/home/Bracelets1.png", alt: "Bracelets", path: "/bracelets" },
+          {
+            src: "/home/Bracelets2.png",
+            alt: "Bracelets Collection",
+            path: "/bracelets/collection",
+          },
+        ],
+      },
+      "MEN'S COLLECTION": {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: navbarData.style.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                style: style.productStyleSlug,
+                category: "mens-collection",
+              }),
+            })),
+          },
+
+          {
+            title: "Shop By Metal",
+            links: navbarData.metalVariant.map((metal) => ({
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metal: metal.metalVariantSlug,
+                category: "mens-collection",
+              }),
+            })),
+          },
+        ],
+        images: [
+          {
+            src: "/home/Mens1.png",
+            alt: "Men's Collection",
+            path: "/mens-collection",
+          },
+          {
+            src: "/home/Mens2.png",
+            alt: "Men's Jewelry",
+            path: "/mens-collection",
+          },
+        ],
+      },
+      GIFTS: {
+        categories: [
+          {
+            title: "Shop By Occasion",
+            links: navbarData.occasion.map((occasion) => ({
+              name: occasion.name,
+              path: generateShopAllUrl({
+                occasion: occasion.occasionSlug,
+                category: "gifts",
+              }),
+            })),
+          },
+          {
+            title: "Shop By Collection",
+            links: navbarData.collection.map((collection) => ({
+              name: collection.name,
+              path: generateShopAllUrl({
+                collection: collection.collectionSlug,
+                category: "gifts",
+              }),
+            })),
+          },
+        ],
+        images: [
+          { src: "/home/Gift1.png", alt: "Gifts", path: "/gifts" },
+          { src: "/home/Gift2.png", alt: "Gifts", path: "/gifts" },
+        ],
+      },
+    };
+  };
+
+  const megaMenuData = generateMegaMenuData();
+
+  const navItems = [
+    { title: "SHOP ALL", path: "/shop-all" },
+    { title: "RINGS" },
+    { title: "EARRINGS" },
+    { title: "NECKLACES" },
+    { title: "BRACELETS" },
+    { title: "MEN'S COLLECTION" },
+    { title: "GIFTS" },
+  ];
+
   return (
     <>
       <header>
         <TopBar />
-        <nav className="bg-white px-2 md:px-8 py-4 flex items-center justify-between gap-5 border-b relative ">
+        <nav className="bg-white px-0 md:px-8 lg:px-4 py-4 flex items-center justify-between gap-5 border-b relative ">
           <Link to="/" className=" items-center hidden sm:flex">
             <img
               src="/jupi-logo.webp"
@@ -358,10 +390,12 @@ const Navbar = () => {
                           <div key={catIndex}>
                             <h3 className="font-medium text-sm xl:text-base mb-2 xl:mb-4 text-black">
                               <Link
-                                to={category.links[0].path.replace(
-                                  /\/[^/]+$/,
-                                  ""
-                                )}
+                                to={
+                                  category.links[0]?.path?.replace(
+                                    /\/[^/]+$/,
+                                    ""
+                                  ) || "#"
+                                }
                               >
                                 {category.title}
                               </Link>
@@ -411,12 +445,12 @@ const Navbar = () => {
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
-              <Link to="/" className="flex items-center mr-4">
+              <Link to="/" className="flex items-center mr-4 ">
                 <img
                   src="/jupi-logo.webp"
                   alt="Jupi Logo"
                   loading="lazy"
-                  className="h-12 sm:h-16 w-auto max-w-[100%]"
+                  className="h-12 sm:h-16 w-auto max-w-[100%] -mt-2"
                 />
               </Link>
             </div>
@@ -448,7 +482,7 @@ const Navbar = () => {
                   onClick={() => setIsWishlistOpen(false)}
                 />
               )}
-              <button onClick={toggleCart} className="cursor-pointer">
+              <button onClick={toggleCart} className="cursor-pointer relative">
                 <svg
                   fill="none"
                   viewBox="0 0 28 28"
@@ -467,14 +501,21 @@ const Navbar = () => {
                     strokeWidth="2.294"
                   />
                 </svg>
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-brown text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </button>
-              <div className="relative">
+              
+              <div className="relative ">
                 <button
                   onClick={toggleLoginDropdown}
                   className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
                 >
                   <BsPerson className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6" />
                 </button>
+                
                 {isLoginDropdownOpen && (
                   <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-28 xl:w-36  bg-white rounded-sm shadow-lg py-0 z-50 ">
                     {user ? (
@@ -521,18 +562,25 @@ const Navbar = () => {
                     )}
                   </div>
                 )}
+                
               </div>
+
+              <div className="hidden sm:block lg:hidden  mt-2">
+                  <MobileDrawer
+                    navItems={navItems}
+                    megaMenuData={megaMenuData}
+                  />
+                </div>
             </div>
           </div>
 
           <div
-            className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
+            className={`fixed top-0 right-0 h-full w-full md:w-md  xl:w-xl bg-white shadow-xl transform ${
               isCartOpen ? "translate-x-0" : "translate-x-full"
-            } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
+            } transition-transform duration-300 ease-in-out z-50 
+            `}
           >
-            <div className="">
-              <Cart onClose={() => setIsCartOpen(false)} />
-            </div>
+            <Cart onClose={() => setIsCartOpen(false)} />
           </div>
 
           {isCartOpen && (
