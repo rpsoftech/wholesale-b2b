@@ -627,7 +627,16 @@ const productService = {
       select: {
         productVariantTitle: true,
         finalPrice: true,
-        productVariantSlug: true,
+        productVariantImage: {
+          select: {
+            imageUrl: true,
+          },
+        },
+        products: {
+          select: {
+            productSlug: true,
+          },
+        },
       },
       take: 10,
     });
