@@ -651,12 +651,14 @@ const Checkout = () => {
                 {renderProductImages(item.productVariant, true)}
                 <div className="flex justify-between w-full items-start">
                   <div>
-                    <p className="text-xs sm:text-sm text-balance font-medium ">
+                    <p className="text-xs sm:text-sm text-balance font-medium text-wrap ">
                       {item.productVariant.productVariantTitle}
                     </p>
-                    <p className="text-xs text-balance font-normal">
-                      Size: {item.productSize?.label} {item.productSize?.unit}
-                    </p>
+                    {item.productSize && (
+                      <p className="text-xs text-balance font-normal">
+                        Size: {item.productSize?.label} {item.productSize?.unit}
+                      </p>
+                    )}
                   </div>
 
                   <div className="text-right space-y-1">

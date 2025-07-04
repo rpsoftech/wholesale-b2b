@@ -84,26 +84,25 @@ const renderProductImages = (productVariant, isCartItem = false) => (
 );
 
 const Cart = ({ onClose }) => {
-  const { convertPrice, currency, getCurrencySymbol } = useContext(CurrencyContext);
-  const { cartData, loading, updateItemQuantity, removeFromCart ,closeCart: contextCloseCart } = useCart();
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
+  const { cartData, loading, updateItemQuantity, removeFromCart } = useCart();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
   const displayPrice = (price) => {
-  return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-};
-
- const handleClose = () => {
-    contextCloseCart ? contextCloseCart() : onClose();
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
   };
 
   const handleQuantityChange = async (cartItemId, action) => {
     await updateItemQuantity(cartItemId, action);
   };
-
 
   const handleRemoveClick = (cartItemId) => {
     setItemToDelete(cartItemId);
@@ -112,8 +111,8 @@ const Cart = ({ onClose }) => {
 
   const confirmDelete = async () => {
     if (itemToDelete) {
-      setDeleteConfirmOpen(false);
       await removeFromCart(itemToDelete);
+      setDeleteConfirmOpen(false);
       setItemToDelete(null);
     }
   };
@@ -197,9 +196,9 @@ const Cart = ({ onClose }) => {
             </p>
 
             <Link
-              onClick={handleClose}
+              onClick={onClose}
               to={"/shop-all"}
-              className="px-6 py-3 text-xs sm:text-sm bg-brown text-white rounded-full hover:bg-brown-dark transition-colors duration-300 shadow-lg hover:shadow-xl "
+              className="px-6 py-3 text-xs sm:text-sm bg-brown text-white rounded-full hover:bg-brown-dark transition-colors duration-300 shadow-sm hover:shadow-md "
             >
               Start Shopping Now
             </Link>
@@ -214,18 +213,22 @@ const Cart = ({ onClose }) => {
                 >
                   {renderProductImages(item.productVariant, true)}
                   <div className="flex-1 overflow-hidden">
-                    <div className="flex flex-row sm:justify-between sm:items-center gap-1 md:gap-3">
-                      <p className="text-xs xl:text-sm font-semibold text-gray-800">
-                        {item.productVariant.productVariantTitle}
-                        <span className="text-xs  font-medium text-gray-500">
-                          Size: {item.productSize?.label}{" "}
-                          {item.productSize?.unit}
-                        </span>
-                      </p>
+                    <div className="flex flex-row sm:justify-between sm:items-start gap-1 md:gap-3">
+                      <div>
+                        <p className="text-xs xl:text-sm font-semibold text-gray-800">
+                          {item.productVariant.productVariantTitle}
+                        </p>
+                        {item.productSize && (
+                          <p className="text-xs  font-medium text-gray-500">
+                            Size: {item.productSize?.label}{" "}
+                            {item.productSize?.unit}
+                          </p>
+                        )}
+                      </div>
 
                       <div className="flex flex-col items-end md:items-center">
                         <div className="text-xs sm:text-sm xl:text-md font-bold text-black">
-                        {displayPrice(item.priceAtAddition)}
+                          {displayPrice(item.priceAtAddition)}
                         </div>
                         <button
                           onClick={() => handleRemoveClick(item.id)}
@@ -276,9 +279,11 @@ const Cart = ({ onClose }) => {
             </span>
           </div>
 
-          <Link to='/checkout'
-          onClick={onClose}
-           className=" mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3">
+          <Link
+            to="/checkout"
+            onClick={onClose}
+            className=" mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3"
+          >
             Checkout
           </Link>
         </>

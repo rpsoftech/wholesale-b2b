@@ -9,12 +9,14 @@ import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { useCart } from "../../Context/CartContext";
 import { toast } from "sonner";
 import { CurrencyContext } from "../../Context/CurrencyContext";
+import Cart from "../../components/Cart/Cart";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
 
-  const { addToCart, buyNow,openCart , isItemInCart, cartData } = useCart();
+  const { addToCart, buyNow, isItemInCart, cartData } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
@@ -401,7 +403,7 @@ export default function ProductDetailPage() {
                       1
                     );
                     if (result.success) {
-                      openCart();
+                      setIsCartOpen(true);
                     }
                   }}
                   disabled={isInCart}
@@ -757,6 +759,14 @@ export default function ProductDetailPage() {
         </div>
 
         <RelatedSuggestions product={product.relatedSuggestion} />
+
+        {isCartOpen && (
+          <div className="fixed inset-0 bg-black/50 bg-opacity-50 z-50">
+            <div className="fixed top-0 right-0 h-full w-full md:w-md xl:w-xl bg-white shadow-xl transform translate-x-0 transition-transform duration-300 ease-in-out z-50">
+              <Cart onClose={() => setIsCartOpen(false)} />
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

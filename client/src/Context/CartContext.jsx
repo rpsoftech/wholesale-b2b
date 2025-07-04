@@ -15,10 +15,6 @@ export const CartProvider = ({ children }) => {
   const [cartData, setCartData] = useState(null);
   const [cartCount, setCartCount] = useState(0);
   const [loading, setLoading] = useState(false);
-const [isCartOpen, setIsCartOpen] = useState(false);
-
-const openCart = () => setIsCartOpen(true);
-const closeCart = () => setIsCartOpen(false);
 
   useEffect(() => {
     if (user) {
@@ -59,7 +55,6 @@ const closeCart = () => setIsCartOpen(false);
       const response = await addItemToCart(data);
       await fetchCart();
       toast.success("Item added to cart");
-      
       return { success: true, data: response.data };
     } catch (error) {
       console.log("Error adding to cart:", error);
