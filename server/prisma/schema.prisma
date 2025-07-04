@@ -747,6 +747,8 @@ model Order {
   paymentStatus   PaymentStatusEnum @default(PENDING)
   paymentMethod   PaymentMethodEnum
   transactionId   String?
+  razorpayOrderId String?
+  payPalOrderId String?
   isPaid          Boolean           @default(false)
   paidAt          DateTime?
   gatewayResponse Json?
@@ -760,7 +762,8 @@ model Order {
   // coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
   orderItems     OrderItem[]
-  paymentHistory PaymentHistory[]
+  paymentHistory PaymentHistory? @relation("OrderPayment")
+  paymentId      String?         @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -831,10 +834,9 @@ model ReviewComment {
 }
 
 model PaymentHistory {
-  id      String @id @default(uuid())
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id              String            @id @default(uuid())
+  orderId         String            @unique
+  order           Order             @relation("OrderPayment", fields: [orderId], references: [id], onDelete: Cascade)
   paymentMethod   PaymentMethodEnum
   transactionId   String?
   amountPaid      Float

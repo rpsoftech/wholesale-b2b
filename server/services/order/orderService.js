@@ -2,6 +2,7 @@ import prisma from "../../config/prismaClient.js";
 import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
 import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
 import { paginate } from "../../utils/pagination.js";
+import { createRazorpayOrder } from "../../utils/razorPay.js";
 
 const orderService = {
   async createOrder(data) {
@@ -12,6 +13,7 @@ const orderService = {
         paymentMethod,
         totalAmount,
         finalAmount,
+        currency,
         orderItems = [],
         gstAmount = 0,
         discountAmount = 0,
@@ -30,7 +32,7 @@ const orderService = {
       //   throw new Error("Missing required fields for order creation.");
       // }
 
-      return await prisma.order.create({
+      const order = await prisma.order.create({
         data: {
           orderNumber: generateReadableOrderNumber(),
           customer: {
@@ -70,6 +72,13 @@ const orderService = {
           },
         },
       });
+      let orderDetail;
+      if (paymentMethod === "RAZORPAY") {
+        orderDetail = await createRazorpayOrder(order.id, currency);
+      } else {
+        orderDetail = await createRazorpayOrder(order.id, currency);
+      }
+      return { ...order, orderDetail };
     } catch (error) {
       console.log("error=", error);
       throw new Error("Something went wrong while creating the order.");
