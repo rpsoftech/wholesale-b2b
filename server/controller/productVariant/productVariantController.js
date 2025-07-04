@@ -3,6 +3,30 @@ import { successResponse } from "../../utils/responseHandler.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
+function normalizeQuery(query) {
+  const normalized = {};
+  const arrayPattern = /\[\]$/; // Matches keys ending with []
+
+  for (const key in query) {
+    if (Object.prototype.hasOwnProperty.call(query, key)) {
+      // Remove [] from array keys
+      const normalizedKey = key.replace(arrayPattern, '');
+      
+      // If the key already exists in the normalized object, merge the values
+      if (normalized.hasOwnProperty(normalizedKey)) {
+        if (!Array.isArray(normalized[normalizedKey])) {
+          normalized[normalizedKey] = [normalized[normalizedKey]];
+        }
+        normalized[normalizedKey].push(query[key]);
+      } else {
+        normalized[normalizedKey] = query[key];
+      }
+    }
+  }
+
+  return normalized;
+}
+
 const productVariantController = {
   async getProductVariant(request, response) {
     try {
@@ -29,8 +53,9 @@ const productVariantController = {
   //fetch product variant public.........................................
   async getPublicProductVariant(request, response) {
     try {
+      const query = normalizeQuery(request.query);
       const result = await productVariantService.getPublicProductVariant(
-        request.query
+        query
       );
       
       return response.status(200).json({

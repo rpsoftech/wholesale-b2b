@@ -194,7 +194,7 @@ const generateShopAllUrl = (params) => {
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "necklaces",
+                jewelryTypeSlug: "necklace",
               }),
             })),
           },
@@ -204,7 +204,7 @@ const generateShopAllUrl = (params) => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "necklaces",
+                jewelryTypeSlug: "necklace",
               }),
             })),
           },

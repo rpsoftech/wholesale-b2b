@@ -4,6 +4,8 @@ import calculateCharge from "../../utils/calculatingMakingPrice.js";
 import { generateSku } from "../../utils/generateSKU.js";
 import { paginate } from "../../utils/pagination.js";
 
+
+
 const productVariantService = {
   //  async createProductVariant({
   //     metalVariantId,
@@ -867,6 +869,9 @@ const productVariantService = {
       throw error;
     }
   },
+
+  
+
   //public api..........................................
   async getPublicProductVariant(query) {
     try {
