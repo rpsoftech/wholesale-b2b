@@ -83,10 +83,11 @@ const GemstoneMaster = () => {
     try {
       const response = await getGemstoneVariant({
         page,
-        search: debouncedSearch,
+        search: debouncedSearch,        
       });
       setGemstone(response.data.data.gemstoneVariant);
       setPagination(response.data.data.pagination);
+      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch products");
@@ -113,9 +114,8 @@ const GemstoneMaster = () => {
     fetchGemstoneType();
   }, [debouncedSearch, filters.page]);
 
-  const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+   const handlePageChange = (page) => {    
+    handlePaginationChange(page, filters.pageSize);
   };
 
   const formik = useFormik({
@@ -740,10 +740,10 @@ const GemstoneMaster = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
           />
 
           <EditDialog

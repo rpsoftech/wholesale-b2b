@@ -896,6 +896,8 @@ const productVariantService = {
         endDate,
         jewelryTypeSlug,
       } = query;
+      console.log("query===>", query);
+      
       let whereFilter = { isActive: true };
 
       //product variant searching..............................................

@@ -1,112 +1,103 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Link } from "react-router-dom";
+import { CurrencyContext } from "../../Context/CurrencyContext";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+import { Pagination, Navigation, Autoplay } from "swiper/modules";
+import { FiImage } from "react-icons/fi";
 
-const products = [
-  {
-    id: 1,
-    image: "/home/Related1.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹15,000.00",
-    newPrice: "₹12,000.00",
-    link: "/product-detail/01",
-  },
-  {
-    id: 2,
-    image: "/home/Related2.png",
-    title: "0.78 Ct Aurora Luxe Wedding Band Ring For Women",
-    oldPrice: "₹17,000.00",
-    newPrice: "₹16,000.00",
-    link: "/product-detail/02",
-  },
-  {
-    id: 3,
-    image: "/home/Related3.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹22,000.00",
-    newPrice: "₹20,000.00",
-    link: "/product-detail/03",
-  },
-  {
-    id: 4,
-    image: "/home/Related4.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    oldPrice: "₹15,000.00",
-    newPrice: "₹12,000.00",
-    link: "/product-detail/04",
-  },
-  {
-    id: 5,
-    image: "/home/Related5.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    newPrice: "₹12,000.00",
-    link: "/product-detail/05",
-  },
-  {
-    id: 6,
-    image: "/home/Related1.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    newPrice: "₹12,000.00",
-    link: "/product-detail/06",
-  },
-  {
-    id: 7,
-    image: "/home/Related2.png",
-    title: "0.78 Ct Aurora Luxe Wedding Band Ring For Women",
-    newPrice: "₹16,000.00",
-    link: "/product-detail/07",
-  },
-  {
-    id: 8,
-    image: "/home/Related3.png",
-    title:
-      "0.61 Ct Knotted Criss Cross Ring With Pear | Best Anniversary Gift For Women",
-    newPrice: "₹20,000.00",
-    link: "/product-detail/08",
-  },
-];
+const RelatedSuggestions = React.memo(({ product }) => {
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
 
-const RelatedSuggestions = React.memo(() => {
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
+
+  if (!product || !Array.isArray(product) || product.length === 0) {
+    return null;
+  }
   return (
     <div className="px-0 py-8 relative w-full">
       <h2 className="text-xl sm:text-2xl font-medium mb-3 sm:mb-6 text-black">
         Related Suggestions
       </h2>
 
-      <div className="relative overflow-hidden">
-        <div className="flex  overflow-x-auto scrollbarWidthNone scrollbar-hide space-x-4 py-2 w-full">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex-shrink-0 w-[60vw] sm:w-[30vw] md:w-[20vw] lg:w-[15vw]"
-            >
-              <Link to={product.link}>
-                <div className="bg-white">
-                  <img
-                    src={product.image}
-                    alt={product.title}
-                    loading="lazy"
-                    className="w-full h-48 object-fill border"
-                  />
-                  <h3 className="mt-2 text-xs md:text-sm xl:text-base font-normal h-16 leading-snug text-gray-700 text-wrap">
-                    {product.title}
-                  </h3>
-                  <div className="mt-2 font-normal">
-                    
-                    <span className="ml-2 text-xs md:text-md xl:text-lg text-black">
-                      {product.newPrice}
-                    </span>
-                  </div>
+     <div className="relative overflow-hidden">
+  <div className="flex overflow-x-auto scrollbarWidthNone scrollbar-hide space-x-4 py-2 w-full">
+    {product.map((product,idx) => (
+      <div
+        key={idx}
+        className="flex-shrink-0 w-[45vw] sm:w-[30vw] md:w-[22vw] lg:w-[15vw] hover:shadow-lg transition-shadow duration-300 ease-in-out"
+      >
+        <Link to={`/shop-all/details/${product.products?.productSlug}`}>
+          <div className="bg-white flex flex-col">
+            <div className="relative w-full aspect-square  overflow-hidden">
+              {product.productVariantImage.length > 0 ? (
+                <Swiper
+                  loop={true}
+                  autoplay={{
+                    delay: 3000,
+                    disableOnInteraction: false,
+                  }}
+                  pagination={{
+                    clickable: true,
+                  }}
+                  modules={[Pagination, Autoplay]}
+                  className="absolute inset-0 w-full h-full"
+                >
+                  {product.productVariantImage.map((media, index) => (
+                    <SwiperSlide key={index}>
+                      {media.imageUrl.endsWith(".mp4") ? (
+                        <video
+                          src={media.imageUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                          alt={`${product.products?.name} - Video ${index + 1}`}
+                        />
+                      ) : (
+                        <img
+                          src={media.imageUrl}
+                          alt={`${product.products?.name} - ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              ) : (
+                <div className="absolute inset-0 w-full h-full bg-gray-100 flex flex-col items-center justify-center">
+                  <FiImage className="h-6 w-6 text-gray-400" />
+                  <span className="text-gray-400">No Image</span>
                 </div>
-              </Link>
+              )}
             </div>
-          ))}
-        </div>
+            
+            <h3 className="mt-2 py-1 px-3 text-[10px] md:text-sm xl:text-sm font-normal h-16 leading-snug text-gray-700 text-wrap">
+              {product.productVariantTitle}
+            </h3>
+            <div className="mt-0 sm:mt-2 p-1 font-normal">
+              <span className="ml-2 text-[11px] md:text-md xl:text-lg text-black font-semibold">
+                {displayPrice(product.finalPrice)}
+              </span>
+            </div>
+          </div>
+        </Link>
       </div>
+    ))}
+  </div>
+</div>
     </div>
   );
 });

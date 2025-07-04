@@ -15,6 +15,10 @@ export const CartProvider = ({ children }) => {
   const [cartData, setCartData] = useState(null);
   const [cartCount, setCartCount] = useState(0);
   const [loading, setLoading] = useState(false);
+const [isCartOpen, setIsCartOpen] = useState(false);
+
+const openCart = () => setIsCartOpen(true);
+const closeCart = () => setIsCartOpen(false);
 
   useEffect(() => {
     if (user) {
@@ -55,6 +59,7 @@ export const CartProvider = ({ children }) => {
       const response = await addItemToCart(data);
       await fetchCart();
       toast.success("Item added to cart");
+      
       return { success: true, data: response.data };
     } catch (error) {
       console.log("Error adding to cart:", error);
@@ -183,6 +188,38 @@ export const CartProvider = ({ children }) => {
     );
   };
 
+  const buyNow = async (productVariantId, productSizeId, quantity = 1) => {
+    if (!user) {
+      toast.error("Please login to proceed with checkout");
+      return { success: false, message: "User not logged in" };
+    }
+
+    try {
+      // Clear the cart first
+      if (cartData?.cart?.cartItems?.length > 0) {
+        await Promise.all(
+          cartData.cart.cartItems.map((item) => deleteCartItem(item.id))
+        );
+      }
+
+      const data = {
+        productVariantId,
+        quantity: quantity.toString(),
+        productSizeId,
+      };
+
+      const response = await addItemToCart(data);
+      await fetchCart();
+      return { success: true, data: response.data };
+    } catch (error) {
+      console.log("Error in buy now:", error);
+      const message =
+        error.response?.data?.message || "Failed to process your order";
+      toast.error(message);
+      return { success: false, message };
+    }
+  };
+
   const value = {
     cartData,
     cartCount,
@@ -192,6 +229,7 @@ export const CartProvider = ({ children }) => {
     removeFromCart,
     fetchCart,
     isItemInCart,
+    buyNow,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
@@ -202,5 +240,8 @@ export const useCart = () => {
   if (!context) {
     throw new Error("useCart must be used within a CartProvider");
   }
-  return context;
+  return {
+    ...context,
+    buyNow: context.buyNow, // Make sure to expose the buyNow function
+  };
 };

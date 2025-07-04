@@ -25,6 +25,7 @@ const publicController = {
   async fetchFilterData(request, response) {
     try {
       const result = await publicService.fetchFilterData();
+      
       return successResponse(response, 200, "fetched successfully", result);
     } catch (error) {
       console.error(`Error in FetchingCollection ${error}`);

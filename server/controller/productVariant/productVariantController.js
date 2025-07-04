@@ -32,6 +32,7 @@ const productVariantController = {
       const result = await productVariantService.getPublicProductVariant(
         request.query
       );
+      
       return response.status(200).json({
         success: true,
         message: "ProductVariant fetched successfully",

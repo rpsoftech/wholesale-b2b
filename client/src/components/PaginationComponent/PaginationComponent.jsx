@@ -15,6 +15,8 @@ const PaginationComponent = ({
   onPageChange,
   maxVisiblePages = 5,
 }) => {
+
+  
   const generatePageNumbers = useCallback(() => {
     const pages = [];
     const halfVisiblePages = Math.floor(maxVisiblePages / 2);
@@ -76,7 +78,7 @@ const PaginationComponent = ({
           <PaginationPrevious
             onClick={handlePrevious}
             disabled={currentPage === 1}
-            className="text-xs md:text-sm cursor-pointer"
+            className={`text-xs md:text-sm ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           />
         </PaginationItem>
 
@@ -105,8 +107,8 @@ const PaginationComponent = ({
         <PaginationItem>
           <PaginationNext
             onClick={handleNext}
-            disabled={currentPage === totalPages}
-            className="text-xs md:text-sm cursor-pointer"
+            disabled={currentPage >= totalPages}
+            className={`text-xs md:text-sm ${currentPage >= totalPages ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           />
         </PaginationItem>
       </PaginationContent>

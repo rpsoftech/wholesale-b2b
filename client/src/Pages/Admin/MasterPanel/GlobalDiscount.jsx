@@ -245,9 +245,8 @@ const GlobalDiscount = () => {
     resetForm();
     setIsDialogOpen(true);
   };
-  const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+   const handlePageChange = (page) => {    
+    handlePaginationChange(page, filters.pageSize);
   };
   return (
     <div className="w-full">
@@ -585,10 +584,10 @@ const GlobalDiscount = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
           />
         </div>
       </div>

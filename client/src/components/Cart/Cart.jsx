@@ -85,7 +85,7 @@ const renderProductImages = (productVariant, isCartItem = false) => (
 
 const Cart = ({ onClose }) => {
   const { convertPrice, currency, getCurrencySymbol } = useContext(CurrencyContext);
-  const { cartData, loading, updateItemQuantity, removeFromCart } = useCart();
+  const { cartData, loading, updateItemQuantity, removeFromCart ,closeCart: contextCloseCart } = useCart();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
@@ -95,6 +95,10 @@ const Cart = ({ onClose }) => {
     maximumFractionDigits: 2,
   })}`;
 };
+
+ const handleClose = () => {
+    contextCloseCart ? contextCloseCart() : onClose();
+  };
 
   const handleQuantityChange = async (cartItemId, action) => {
     await updateItemQuantity(cartItemId, action);
@@ -108,8 +112,8 @@ const Cart = ({ onClose }) => {
 
   const confirmDelete = async () => {
     if (itemToDelete) {
-      await removeFromCart(itemToDelete);
       setDeleteConfirmOpen(false);
+      await removeFromCart(itemToDelete);
       setItemToDelete(null);
     }
   };
@@ -193,7 +197,7 @@ const Cart = ({ onClose }) => {
             </p>
 
             <Link
-              onClick={onClose}
+              onClick={handleClose}
               to={"/shop-all"}
               className="px-6 py-3 text-xs sm:text-sm bg-brown text-white rounded-full hover:bg-brown-dark transition-colors duration-300 shadow-lg hover:shadow-xl "
             >
