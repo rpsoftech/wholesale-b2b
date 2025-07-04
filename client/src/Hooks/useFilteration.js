@@ -87,18 +87,19 @@ const useFiltration = () => {
   const initialMinAmount = searchParams.get("minAmount") || "";
   const initialMaxAmount = searchParams.get("maxAmount") || "";
 
+  // Change all array parameter initializations to ensure they're arrays
   const initialMetalVariantSlug =
-    searchParams.get("metalVariantSlug")?.split(",") || [];
+    searchParams.get("metalVariantSlug")?.split(",").filter(Boolean) || [];
   const initialGemstoneVariantSlug =
-    searchParams.get("gemstoneVariantSlug")?.split(",") || [];
+    searchParams.get("gemstoneVariantSlug")?.split(",").filter(Boolean) || [];
   const initialOccasionSlug =
-    searchParams.get("occasionSlug")?.split(",") || [];
+    searchParams.get("occasionSlug")?.split(",").filter(Boolean) || [];
   const initialProductStyleSlug =
-    searchParams.get("productStyleSlug")?.split(",") || [];
+    searchParams.get("productStyleSlug")?.split(",").filter(Boolean) || [];
   const initialCollectionSlug =
-    searchParams.get("collectionSlug")?.split(",") || [];
+    searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
   const initialJewelryTypeSlug =
-    searchParams.get("jewelryTypeSlug")?.split(",") || [];
+    searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
   const initiallimit = searchParams.get("limit") || "12";
   const initialShape = searchParams.get("shape") || "";
   const initialMetal = searchParams.get("metal") || "";
@@ -183,12 +184,12 @@ const useFiltration = () => {
     transactionId: transactionId,
     minAmount: initialMinAmount,
     maxAmount: initialMaxAmount,
-    metalVariantSlug: initialMetalVariantSlug,
-    gemstoneVariantSlug: initialGemstoneVariantSlug,
-    occasionSlug: initialOccasionSlug,
-    productStyleSlug: initialProductStyleSlug,
-    collectionSlug: initialCollectionSlug,
-    jewelryTypeSlug: initialJewelryTypeSlug,
+    metalVariantSlug: Array.isArray(initialMetalVariantSlug) ? initialMetalVariantSlug : [],
+  gemstoneVariantSlug: Array.isArray(initialGemstoneVariantSlug) ? initialGemstoneVariantSlug : [],
+  occasionSlug: Array.isArray(initialOccasionSlug) ? initialOccasionSlug : [],
+  productStyleSlug: Array.isArray(initialProductStyleSlug) ? initialProductStyleSlug : [],
+  collectionSlug: Array.isArray(initialCollectionSlug) ? initialCollectionSlug : [],
+  jewelryTypeSlug: Array.isArray(initialJewelryTypeSlug) ? initialJewelryTypeSlug : [],
     limit: initiallimit,
 
     shape: initialShape,
@@ -217,21 +218,26 @@ const useFiltration = () => {
   const handlePaginationChange = (page, pageSize) => {
     setFilters((prev) => ({
       ...prev,
-      page, // Keep it 1-based (as expected by Ant Design)
+      page, 
       pageSize,
-      limit: pageSize,
     }));
   };
 
-  
   useEffect(() => {
     const newFilters = {};
-    newFilters.category = searchParams.get("category") || "";
-    newFilters.shape = searchParams.get("shape") || "";
-    newFilters.style = searchParams.get("style") || "";
-    newFilters.metal = searchParams.get("metal") || "";
-    newFilters.occasion = searchParams.get("occasion") || "";
-    newFilters.collection = searchParams.get("collection") || "";
+    // Ensure these are always arrays
+    newFilters.gemstoneVariantSlug =
+      searchParams.get("gemstoneVariantSlug")?.split(",").filter(Boolean) || [];
+    newFilters.productStyleSlug =
+      searchParams.get("productStyleSlug")?.split(",").filter(Boolean) || [];
+    newFilters.metalVariantSlug =
+      searchParams.get("metalVariantSlug")?.split(",").filter(Boolean) || [];
+    newFilters.occasionSlug =
+      searchParams.get("occasionSlug")?.split(",").filter(Boolean) || [];
+    newFilters.collectionSlug =
+      searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
+    newFilters.jewelryTypeSlug =
+      searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
 
     setFilters((prev) => ({
       ...prev,
@@ -369,15 +375,20 @@ const useFiltration = () => {
     ];
 
     arrayParams.forEach((param) => {
-      if (filters[param] && filters[param].length > 0) {
-        const value = filters[param].filter(Boolean).join(",");
-        if (value) {
-          params.set(param, value);
-        } else {
-          params.delete(param);
+      const value = filters[param];
+      if (Array.isArray(value) && value.length > 0) {
+        // Delete any existing parameter with [] suffix first
+        params.delete(param);
+        params.delete(`${param}[]`);
+
+        // Add as comma-separated string without [] suffix
+        const joinedValue = value.filter(Boolean).join(",");
+        if (joinedValue) {
+          params.set(param, joinedValue);
         }
       } else {
         params.delete(param);
+        params.delete(`${param}[]`);
       }
     });
 
@@ -456,27 +467,26 @@ const useFiltration = () => {
     const { name, value, checked, type } = event.target;
 
     // Handle checkbox selections (multiple values)
-    if (type === "checkbox") {
-      setFilters((prevFilters) => {
-        const currentValues = prevFilters[name] || [];
-        if (checked) {
-          // Add the value if checked
-          return {
-            ...prevFilters,
-            [name]: [...currentValues, value],
-          };
-        } else {
-          // Remove the value if unchecked
-          return {
-            ...prevFilters,
-            [name]: currentValues.filter((item) => item !== value),
-          };
-        }
-      });
-    }
+  if (type === "checkbox") {
+    setFilters((prevFilters) => {
+      const currentValues = Array.isArray(prevFilters[name]) ? prevFilters[name] : [];
+      
+      if (checked) {
+        return {
+          ...prevFilters,
+          [name]: [...currentValues, value],
+        };
+      } else {
+        return {
+          ...prevFilters,
+          [name]: currentValues.filter((item) => item !== value),
+        };
+      }
+    });}
     // Handle other input types (single values)
     else {
       let processedValue = value;
+
       if (value === "nullOptions") processedValue = "";
       if (name === "myLeads") {
         processedValue = value === "true" || value === true;
@@ -487,12 +497,14 @@ const useFiltration = () => {
       }));
     }
   };
+
   const handleMultipleStageIds = (selectedIds) => {
     setFilters((prevFilters) => ({
       ...prevFilters,
       stageIds: selectedIds,
     }));
   };
+
   const handleMultipleDispositionIds = (selectedIds) => {
     setFilters((prevFilters) => ({
       ...prevFilters,
@@ -592,12 +604,12 @@ const useFiltration = () => {
       minAmount: "",
       maxAmount: "",
 
-      metalVariantSlug: "",
-      gemstoneVariantSlug: "",
-      occasionSlug: "",
-      productStyleSlug: "",
-      collectionSlug: "",
-      jewelryTypeSlug: "",
+      metalVariantSlug: [],
+      gemstoneVariantSlug: [],
+      occasionSlug: [],
+      productStyleSlug: [],
+      collectionSlug: [],
+      jewelryTypeSlug: [],
       limit: "",
 
       shape: "",

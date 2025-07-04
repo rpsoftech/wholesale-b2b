@@ -108,8 +108,7 @@ const JewelleryType = () => {
   };
 
   const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+    handlePaginationChange(page, filters.pageSize);
   };
 
   const [open, setOpen] = useState(false);
@@ -384,12 +383,18 @@ const JewelleryType = () => {
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          loading="lazy"
-                          className="rounded size-14 object-fit"
-                        />
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            loading="lazy"
+                            className="rounded size-14 object-cover"
+                          />
+                        ) : (
+                          <div className="relative aspect-square w-16 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-50">
+                            <FiImage className="h-6 w-6 text-gray-400" />
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
@@ -508,10 +513,10 @@ const JewelleryType = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
           />
         </div>
       </div>

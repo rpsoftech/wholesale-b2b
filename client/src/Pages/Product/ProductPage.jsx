@@ -192,10 +192,10 @@ const ProductPage = React.memo(() => {
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchProductData();
+      console.log("Fetching product data with filters:", filters);
     }, 100);
 
     return () => clearTimeout(timer);
-    console.log("Fetching product data with filters:", location.search);
   }, [
     location.search,
     debouncedSearch,
@@ -228,7 +228,6 @@ const ProductPage = React.memo(() => {
     filters.style,
     filters.occasion,
     filters.collection,
-    filters.category,
     filters.caratWeight,
   ]);
 

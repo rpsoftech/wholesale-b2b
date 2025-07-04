@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 
-export default function AddressModal({ isOpen, onClose, onSave }) {
+export default function AddressModal({ isOpen, onClose, onSave, isFirstAddress }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -13,7 +13,7 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
     state: "",
     country: "",
     postalCode: "",
-    isBilling: false,
+    isBilling: isFirstAddress,
   });
 
   const handleChange = (e) => {
@@ -170,6 +170,7 @@ export default function AddressModal({ isOpen, onClose, onSave }) {
               id="isBilling"
               checked={formData.isBilling}
               onChange={handleChange}
+               disabled={isFirstAddress}
               className="h-4 w-4 text-[#c98d73] focus:ring-[#c98d73] border-gray-300 rounded"
             />
             <label

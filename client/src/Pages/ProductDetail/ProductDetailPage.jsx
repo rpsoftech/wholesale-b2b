@@ -9,12 +9,14 @@ import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { useCart } from "../../Context/CartContext";
 import { toast } from "sonner";
 import { CurrencyContext } from "../../Context/CurrencyContext";
+import Cart from "../../components/Cart/Cart";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
-      useContext(CurrencyContext);
+    useContext(CurrencyContext);
 
-  const { addToCart, isItemInCart,cartData } = useCart();
+  const { addToCart, buyNow, isItemInCart, cartData } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
@@ -66,12 +68,19 @@ export default function ProductDetailPage() {
     return doc.body.textContent || doc.body.innerText || "";
   };
 
- const displayPrice = (price) => {
-  return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-};
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const [openSections, setOpenSections] = useState({
     description: true,
@@ -189,7 +198,6 @@ export default function ProductDetailPage() {
 
   const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
 
-
   return (
     <>
       <div className="2xl:container mx-auto px-4 lg:px-14 py-4">
@@ -207,7 +215,9 @@ export default function ProductDetailPage() {
 
         <h3 className="flex lg:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
           <span className="text-brown flex items-center flex-wrap">
-            <Link to="/" className="whitespace-nowrap">Home</Link>
+            <Link to="/" className="whitespace-nowrap">
+              Home
+            </Link>
             <MdKeyboardArrowRight className="mx-1" />
             <span className="whitespace-nowrap">
               {product.jewelryType?.name}
@@ -392,6 +402,9 @@ export default function ProductDetailPage() {
                       selectedProductSizeId || null,
                       1
                     );
+                    if (result.success) {
+                      setIsCartOpen(true);
+                    }
                   }}
                   disabled={isInCart}
                   className={`flex-1  ${
@@ -407,7 +420,28 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              <button className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm">
+              <button
+                onClick={async () => {
+                  if (
+                    !selectedProductSizeId &&
+                    currentVariant?.productSize?.length > 0
+                  ) {
+                    toast.error("Please select a ring size");
+                    return;
+                  }
+
+                  const result = await buyNow(
+                    currentVariant.id,
+                    selectedProductSizeId || null,
+                    1
+                  );
+
+                  if (result.success) {
+                    navigate("/checkout");
+                  }
+                }}
+                className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm"
+              >
                 Buy Now
               </button>
 
@@ -452,7 +486,14 @@ export default function ProductDetailPage() {
                                 Style
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {product.productStyle?.name}
+                                {product.productStyle?.map((style, idx) => (
+                                  <span key={idx}>
+                                    {style.name}
+                                    {idx !== product.productStyle.length - 1
+                                      ? ", "
+                                      : ""}
+                                  </span>
+                                ))}
                               </td>
                             </tr>
                             <tr className="bg-gray">
@@ -717,7 +758,15 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        <RelatedSuggestions />
+        <RelatedSuggestions product={product.relatedSuggestion} />
+
+        {isCartOpen && (
+          <div className="fixed inset-0 bg-black/50 bg-opacity-50 z-50">
+            <div className="fixed top-0 right-0 h-full w-full md:w-md xl:w-xl bg-white shadow-xl transform translate-x-0 transition-transform duration-300 ease-in-out z-50">
+              <Cart onClose={() => setIsCartOpen(false)} />
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

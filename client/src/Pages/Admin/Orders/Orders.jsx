@@ -29,6 +29,7 @@ import UserFilters from "../../../components/UserFilters/UserFilters";
 import { getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
 import OrderFilters from "./OrderFilters";
+import { format } from "date-fns";
 
 const Orders = () => {
   const {
@@ -44,12 +45,13 @@ const Orders = () => {
   const [loading, setLoading] = useState(false);
   const currentPage = pagination.page;
 
-  const fetchData = async (page = 1) => {
+  const fetchData = async () => {
     setLoading(true);
     try {
       const response = await getAllOrders({
-        page,
+        page: filters.page || 1,
         search: debouncedSearch,
+        limit: filters.pageSize || 10,
 
         status: filters.status,
         paymentStatus: filters.paymentStatus,
@@ -61,7 +63,8 @@ const Orders = () => {
       });
       setOrder(response.data.data.order || []);
 
-      setPagination(response.data.pagination || {});
+      setPagination(response.data.data.pagination || {});
+      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch user");
@@ -76,6 +79,7 @@ const Orders = () => {
     fetchData(filters.page);
   }, [
     debouncedSearch,
+    filters.limit,
     filters.page,
     filters.status,
     filters.paymentStatus,
@@ -86,9 +90,8 @@ const Orders = () => {
     filters.endDate,
   ]);
 
-  const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+  const handlePageChange = (page) => {    
+    handlePaginationChange(page, filters.pageSize);
   };
 
   return (
@@ -179,7 +182,7 @@ const Orders = () => {
                       </Link>
                     </TableCell>
 
-                    <TableCell className="text-center">
+                    <TableCell className="text-center min-w-[140px]">
                       <div className="flex flex-col">
                         <span>
                           {item.customer?.firstName || "N/A"}{" "}
@@ -191,7 +194,7 @@ const Orders = () => {
                       </div>
                     </TableCell>
 
-                    <TableCell className="min-w-[140px]">
+                    <TableCell className="min-w-[160px]">
                       <div className="flex flex-col text-center">
                         {item.address?.houseNo || "N/A"}{" "}
                         {item.address?.street || "N/A"}
@@ -295,9 +298,12 @@ const Orders = () => {
                       </span>
                     </TableCell>
 
-                    <TableCell className="text-center min-w-[100px]">
+                    <TableCell className="text-center min-w-[120px]">
                       {item.createdAt
-                        ? new Date(item.createdAt).toLocaleDateString()
+                        ? format(
+                            new Date(item.createdAt),
+                            "dd MMMM yyyy hh:mm a"
+                          )
                         : "N/A"}
                     </TableCell>
                   </TableRow>
@@ -317,10 +323,10 @@ const Orders = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
           />
         </div>
       </div>

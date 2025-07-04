@@ -14,6 +14,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { createOrder } from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
+import { useNavigate } from "react-router-dom";
 
 const Checkout = () => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -29,7 +30,7 @@ const Checkout = () => {
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const navigate = useNavigate();
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
@@ -40,7 +41,7 @@ const Checkout = () => {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}.`,
             mobile: address.phone || user.phone || "",
-            tag: address.tag || <ImHome3  />,
+            tag: address.tag || <ImHome3 />,
             isDefault: address.isBilling,
             rawAddress: address,
           }));
@@ -64,6 +65,13 @@ const Checkout = () => {
       fetchAddresses();
     }
   }, [user]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (!loading && (!cartData || cartData?.cart?.cartItems?.length === 0)) {
+      navigate("/shop-all");
+    }
+  }, [cartData, loading, navigate]);
 
   const addressForm = useFormik({
     initialValues: {
@@ -102,7 +110,7 @@ const Checkout = () => {
                 name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
                 address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}`,
                 mobile: address.phone || user.phone || "",
-                tag: address.tag || <ImHome3  />,
+                tag: address.tag || <ImHome3 />,
                 isDefault: address.isBilling,
                 rawAddress: address,
               })
@@ -144,9 +152,13 @@ const Checkout = () => {
             <p className="mt-1 text-xs sm:text-sm">{address}</p>
             <p className="mt-2 font-medium">Mobile: {mobile}</p>
           </div>
-          <span className={`text-xs sm:text-sm p-1 sm:p-2 ${
-          selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
-        }  rounded-full text-white`}>{tag}</span>
+          <span
+            className={`text-xs sm:text-sm p-1 sm:p-2 ${
+              selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+            }  rounded-full text-white`}
+          >
+            {tag}
+          </span>
         </div>
         {isDefault && (
           <span className="inline-block mt-2 text-xs bg-brown text-white px-2 py-1 rounded">
@@ -233,6 +245,11 @@ const Checkout = () => {
       setError("Please select a shipping address");
       return;
     }
+
+    if (!cartData?.cart?.cartItems || cartData.cart.cartItems.length === 0) {
+      setError("Your cart is empty");
+      return;
+    }
     setError(null);
 
     try {
@@ -242,6 +259,7 @@ const Checkout = () => {
         paymentMethod: paymentMethod === "razorpay" ? "RAZORPAY" : "PAYPAL",
         totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
+        currency: currency === "INR" ? "INR" : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: cartData?.cartSummery.grandTotal,
         couponId: null,
@@ -263,8 +281,8 @@ const Checkout = () => {
           script.onload = () => {
             const options = {
               key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-              amount: convertPrice(orderData.finalAmount) * 100, 
-              currency: currency === "INR" ? "INR" : "USD", 
+              amount: convertPrice(orderData.finalAmount) * 100,
+              currency: currency === "INR" ? "INR" : "USD",
               name: "Jupi Diamonds",
               image: "/jupi-logo.webp",
               description: "Order Payment",
@@ -281,9 +299,9 @@ const Checkout = () => {
               theme: {
                 color: "#ce967e",
               },
-               method: {
-              upi: true, 
-            },
+              method: {
+                upi: true,
+              },
             };
             const rzp = new window.Razorpay(options);
             rzp.open();
@@ -632,20 +650,25 @@ const Checkout = () => {
               <div key={idx} className="flex items-start gap-2">
                 {renderProductImages(item.productVariant, true)}
                 <div className="flex justify-between w-full items-start">
-                  <p className="text-xs sm:text-sm text-balance font-medium ">
-                    {item.productVariant.productVariantTitle}
-
-                    <p className="text-xs text-balance font-normal">
-                      Size: {item.productSize?.label} {item.productSize?.unit}
+                  <div>
+                    <p className="text-xs sm:text-sm text-balance font-medium text-wrap ">
+                      {item.productVariant.productVariantTitle}
                     </p>
-                  </p>
+                    {item.productSize && (
+                      <p className="text-xs text-balance font-normal">
+                        Size: {item.productSize?.label} {item.productSize?.unit}
+                      </p>
+                    )}
+                  </div>
 
-                  <p className="text-right text-xs sm:text-sm font-medium">
-                    {displayPrice(item.priceAtAddition)}
+                  <div className="text-right space-y-1">
+                    <p className="text-right text-xs sm:text-sm font-medium">
+                      {displayPrice(item.priceAtAddition)}
+                    </p>
                     <p className="text-xs text-balance font-normal">
                       Qty: {item.quantity}
                     </p>
-                  </p>
+                  </div>
                 </div>
               </div>
             ))

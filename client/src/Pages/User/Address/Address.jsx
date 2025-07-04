@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import EditAddressModal from "./EditAddressModal";
 import { Skeleton } from "../../../components/ui/skeleton";
+import { ImHome3 } from "react-icons/im";
 
 export default function Address() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,7 +42,7 @@ export default function Address() {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
             mobile: user.phone || "",
-            tag: address.tag || "HOME",
+            tag: address.tag || <ImHome3  />,
             isDefault: address.isBilling,
           }));
           setAddresses(formattedAddresses);
@@ -60,6 +61,7 @@ export default function Address() {
 
   const handleSaveAddress = async (newAddress) => {
     try {
+      const isFirstAddress = addresses.length === 0;
       const payload = {
         houseNo: newAddress.houseNo,
         landMark: newAddress.landMark,
@@ -69,7 +71,7 @@ export default function Address() {
         country: newAddress.country,
         postalCode: newAddress.postalCode,
         phoneNumber: newAddress.mobile,
-        isBilling: newAddress.isBilling,
+        isBilling: isFirstAddress ? true : newAddress.isBilling,
       };
 
       const response = await createUserAddress(payload);
@@ -260,6 +262,7 @@ export default function Address() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveAddress}
+         isFirstAddress={addresses.length === 0}
       />
       <EditAddressModal
         isOpen={isEditModalOpen}

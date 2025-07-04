@@ -117,9 +117,8 @@ const Occasion = () => {
     }
   };
 
-  const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+  const handlePageChange = (page) => {    
+    handlePaginationChange(page, filters.pageSize);
   };
 
   const handleEdit = async (id) => {
@@ -477,11 +476,11 @@ const Occasion = () => {
         </div>
 
         <div className="p-2 md:p-4 border-t">
-          <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
+           <PaginationComponent
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
           />
         </div>
       </div>

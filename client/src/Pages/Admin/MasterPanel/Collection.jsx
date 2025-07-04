@@ -99,12 +99,17 @@ const Collection = () => {
     gender: Yup.string().required("Gender is required"),
     description: Yup.string(),
     thumbnailImage: Yup.mixed().test(
-      "fileRequired",
-      "Thumbnail is required",
-      function (value) {
-        return this.parent.editMode || value instanceof File;
+    "fileOrUrl",
+    "Thumbnail is required",
+    function (value) {
+      // In edit mode, we accept either a File object or a string URL
+      if (this.parent.editMode) {
+        return value instanceof File || typeof value === 'string';
       }
-    ),
+      // In create mode, we require a File object
+      return value instanceof File;
+    }
+  ),
   });
 
   const [open, setOpen] = useState(false);
@@ -126,7 +131,7 @@ const Collection = () => {
         name: collection.name || "",
         gender: collection.gender || "UNISEX",
         description: collection.description || "",
-        thumbnailImage: null,
+        thumbnailImage: collection.thumbnailImage,
         editMode: true,
       });
       setPreview({ thumbnailImage: collection.thumbnailImage || null });
@@ -193,7 +198,8 @@ const Collection = () => {
       name: "",
       gender: "UNISEX",
       description: "",
-      thumbnailImage: "",
+      thumbnailImage: null,
+      editMode: false,
     });
     setPreview({
       thumbnailImage: null,

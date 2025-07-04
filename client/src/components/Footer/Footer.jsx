@@ -277,10 +277,25 @@ const Footer = () => {
                 <TbBrandWhatsappFilled />
               </Link>
             </div>
-            <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex items-center gap-1">
-              <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds
-              Store.{"  "}
-              <span className="">All Rights Reserved.</span>
+            <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
+              <div className="flex flex-col sm:flex-row items-center gap-1">
+                <span className="flex items-center gap-1"><MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds Store.</span>
+                <span className="">
+                 All Rights Reserved.
+                </span>
+              </div>
+
+              <span className="">
+                Developed By{" "}
+                <a
+                  href="https://wirewings.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  Wire Wings Pvt Ltd.
+                </a>
+              </span>
             </div>
           </div>
         </div>

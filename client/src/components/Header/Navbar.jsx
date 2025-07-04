@@ -109,8 +109,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.style.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
-                style: style.productStyleSlug,
-                category: "rings",
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug:"ring",
               }),
             })),
           },
@@ -119,18 +119,18 @@ const generateShopAllUrl = (params) => {
             links: navbarData.shape.map((item) => ({
               name: item.shape,
               path: generateShopAllUrl({
-                shape: item.gemstoneVariantSlug,
-                category: "rings",
+                gemstoneVariantSlug:item.gemstoneVariantSlug,
+                jewelryTypeSlug:"ring",
               }),
             })),
           },
           {
             title: "Shop By Metal",
             links: navbarData.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
-              path: generateShopAllUrl({
-                metal: metal.metalVariantSlug,
-                category: "rings",
+              name:`${metal.metalType.name} ${metal.purityLabel}`,
+              path:generateShopAllUrl({
+                metalVariantSlug:metal.metalVariantSlug,
+                jewelryTypeSlug:"ring",
               }),
             })),
           },
@@ -151,8 +151,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.style.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
-                style: style.productStyleSlug,
-                category: "earrings",
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "earrings",
               }),
             })),
           },
@@ -161,8 +161,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.shape.map((item) => ({
               name: item.shape,
               path: generateShopAllUrl({
-                shape: item.gemstoneVariantSlug,
-                category: "earrings",
+                gemstoneVariantSlug: item.gemstoneVariantSlug,
+                jewelryTypeSlug: "earrings",
               }),
             })),
           },
@@ -171,8 +171,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
-                metal: metal.metalVariantSlug,
-                category: "earrings",
+                metalVariantSlug: metal.metalVariantSlug,
+                jewelryTypeSlug: "earrings",
               }),
             })),
           },
@@ -193,8 +193,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.style.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
-                style: style.productStyleSlug,
-                category: "necklaces",
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "necklace",
               }),
             })),
           },
@@ -203,8 +203,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
-                metal: metal.metalVariantSlug,
-                category: "necklaces",
+                metalVariantSlug: metal.metalVariantSlug,
+                jewelryTypeSlug: "necklace",
               }),
             })),
           },
@@ -225,8 +225,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.style.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
-                style: style.productStyleSlug,
-                category: "bracelets",
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug:"bracelet",
               }),
             })),
           },
@@ -235,8 +235,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.shape.map((shape) => ({
               name: shape.shape,
               path: generateShopAllUrl({
-                shape: shape.gemstoneVariantSlug,
-                category: "bracelets",
+                gemstoneVariantSlug: shape.gemstoneVariantSlug,
+                jewelryTypeSlug:"bracelet",
               }),
             })),
           },
@@ -245,8 +245,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
-                metal: metal.metalVariantSlug,
-                category: "bracelets",
+                metalVariantSlug: metal.metalVariantSlug,
+                jewelryTypeSlug:"bracelet",
               }),
             })),
           },
@@ -267,8 +267,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.style.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
-                style: style.productStyleSlug,
-                category: "mens-collection",
+                productStyleSlug: style.productStyleSlug,
+                collectionSlug: "mens-collection",
               }),
             })),
           },
@@ -278,8 +278,8 @@ const generateShopAllUrl = (params) => {
             links: navbarData.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
-                metal: metal.metalVariantSlug,
-                category: "mens-collection",
+                metalVariantSlug: metal.metalVariantSlug,
+                collectionSlug: "mens-collection",
               }),
             })),
           },
@@ -304,7 +304,7 @@ const generateShopAllUrl = (params) => {
             links: navbarData.occasion.map((occasion) => ({
               name: occasion.name,
               path: generateShopAllUrl({
-                occasion: occasion.occasionSlug,
+                occasionSlug: occasion.occasionSlug,
                 category: "gifts",
               }),
             })),
