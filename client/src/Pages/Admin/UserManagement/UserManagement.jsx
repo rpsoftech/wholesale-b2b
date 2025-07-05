@@ -45,7 +45,8 @@ const UserManagement = () => {
     setLoading(true);
     try {
       const response = await fetchUser({
-        page,
+       page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
         startDate: filters.startDate,
         endDate: filters.endDate,
@@ -56,7 +57,6 @@ const UserManagement = () => {
       });
       setUsers(response.data.customer || []);
       setPagination(response.data.pagination || {});
-      console.log("User Data:", response.data.pagination);
       
     } catch (err) {
       console.log(err.message);
@@ -73,6 +73,7 @@ const UserManagement = () => {
   }, [
     debouncedSearch,
     filters.page,
+    filters.limit,
     filters.startDate,
     filters.endDate,
     filters.sortBy,

@@ -68,7 +68,8 @@ const MakingCharge = () => {
     setLoading(true);
     try {
       const response = await fetchAllMakingChargeWeightRanges({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
         minWeight: filters.minWeight,
         maxWeight: filters.maxWeight,
@@ -94,6 +95,7 @@ const MakingCharge = () => {
   }, [
     debouncedSearch,
     filters.page,
+    filters.limit,
     filters.minWeight,
     filters.maxWeight,
     filters.chargeType,

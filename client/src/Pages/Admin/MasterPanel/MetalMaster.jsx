@@ -70,7 +70,8 @@ const MetalMaster = () => {
     setLoading(true);
     try {
       const response = await getMetalVariant({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
         metalTypeId: metalTypeId || filters.metalTypeId,
       });
@@ -111,7 +112,7 @@ const MetalMaster = () => {
     if (activeTab) {
       fetchData(1, activeTab);
     }
-  }, [debouncedSearch, activeTab]);
+  }, [debouncedSearch, activeTab, filters.page, filters.limit]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);

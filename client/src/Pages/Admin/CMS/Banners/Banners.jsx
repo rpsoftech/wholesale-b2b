@@ -74,7 +74,8 @@ const Banners = () => {
     setLoading(true);
     try {
       const response = await getBanners({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
       });
 
@@ -90,7 +91,7 @@ const Banners = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);

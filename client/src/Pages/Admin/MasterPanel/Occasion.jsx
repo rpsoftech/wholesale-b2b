@@ -69,7 +69,8 @@ const Occasion = () => {
     setLoading(true);
     try {
       const response = await getOccassion({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
       });
       setOccasions(response.data.data.result);
@@ -84,7 +85,7 @@ const Occasion = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [occasionToDelete, setOccasionToDelete] = useState(null);

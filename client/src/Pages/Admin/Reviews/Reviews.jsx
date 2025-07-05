@@ -51,7 +51,8 @@ const Reviews = () => {
     setLoading(true);
     try {
       const response = await getAllReviews({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,
       });
       setReviews(response.data.data.reviews);
@@ -65,7 +66,7 @@ const Reviews = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState(null);

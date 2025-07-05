@@ -82,7 +82,8 @@ const GemstoneMaster = () => {
     setLoading(true);
     try {
       const response = await getGemstoneVariant({
-        page,
+        page: filters.page || 1,
+        limit: 10,
         search: debouncedSearch,        
       });
       setGemstone(response.data.data.gemstoneVariant);
@@ -112,7 +113,7 @@ const GemstoneMaster = () => {
   useEffect(() => {
     fetchData(filters.page);
     fetchGemstoneType();
-  }, [debouncedSearch, filters.page]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
    const handlePageChange = (page) => {    
     handlePaginationChange(page, filters.pageSize);

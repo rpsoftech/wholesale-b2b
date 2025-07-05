@@ -35,7 +35,6 @@ export const bulkUploadProductsFromExcel = (file) => {
   });
 };
 
-
 export const getKarigarDetails = () => {
   return axiosPrivate.get(`/product/karigar/details`);
 };
@@ -48,9 +47,9 @@ export const addProductVariant = (productId, data) => {
 export const getProductVariant = (filters) => {
   const {
     page,
+    limit,
     minWeight,
     maxWeight,
-    limit,
     metalVariantId,
     gemstoneVariantId,
     sortBy,
@@ -77,13 +76,13 @@ export const getProductVariant = (filters) => {
   } = filters;
 
   // Create params object and only add properties that have truthy values
-  const params = {};
+  const params = { limit: 10};
 
   if (search) params.search = search;
   if (page) params.page = page;
+  if (limit) params.limit = limit;
   if (minWeight) params.minWeight = minWeight;
   if (maxWeight) params.maxWeight = maxWeight;
-  if (limit) params.limit = limit;
   if (metalVariantId) params.metalVariantId = metalVariantId;
   if (gemstoneVariantId) params.gemstoneVariantId = gemstoneVariantId;
   if (sortBy) params.sortBy = sortBy;

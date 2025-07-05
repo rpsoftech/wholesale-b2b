@@ -56,9 +56,9 @@ const JewelleryType = () => {
     setLoading(true);
     try {
       const response = await getJewelleryType({
-        page,
         search: debouncedSearch,
-        limit: filters.pageSize || 10,
+        page: filters.page || 1,
+        limit: 10,
       });
       setJewelType(response.data.data.jewelryType);
       setPagination(response.data.data.pagination);
@@ -72,7 +72,7 @@ const JewelleryType = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page]);
+  }, [debouncedSearch, filters.page,filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [jewelToDelete, setJewelToDelete] = useState(null);

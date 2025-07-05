@@ -208,7 +208,6 @@ const AllProducts = () => {
       const response = await getProductVariant({
         page: filters.page,
         search: debouncedSearch,
-        limit: filters.pageSize || 10,
         ...filters,
       });
       // console.log("Product Data Response:", response.data);
@@ -395,7 +394,11 @@ const AllProducts = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {globalDiscount.map((item) => (
-                      <SelectItem key={item.id} value={item.id} className={"text-xs"}>
+                      <SelectItem
+                        key={item.id}
+                        value={item.id}
+                        className={"text-xs"}
+                      >
                         {item.title} ({item.discountType === "FIXED" ? "₹" : ""}
                         {item.discountValue}
                         {item.discountType === "PERCENTAGE" ? "%" : ""})
@@ -459,122 +462,123 @@ const AllProducts = () => {
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
-                     <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-semibold text-gray-900">
-                      Bulk Product Upload
-                    </DialogTitle>
-                    <DialogDescription className="text-gray-500 text-sm">
-                      Upload an Excel file with product data. Use our template
-                      for proper formatting.
-                    </DialogDescription>
-                  </DialogHeader>
+                    <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-semibold text-gray-900">
+                          Bulk Product Upload
+                        </DialogTitle>
+                        <DialogDescription className="text-gray-500 text-sm">
+                          Upload an Excel file with product data. Use our
+                          template for proper formatting.
+                        </DialogDescription>
+                      </DialogHeader>
 
-                  <div className="space-y-4 py-4">
-                    <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-md">
-                      <BsDownload className="h-4 w-4 text-black" />
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
-                          Template File
-                        </p>
-                        <a
-                          href="/admin/BulkProduct_Test_Template.xlsx"
-                          download="BulkProduct_Test_Template.xlsx"
-                          className="text-lime-600 hover:text-lime-800 text-xs underline"
+                      <div className="space-y-4 py-4">
+                        <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-md">
+                          <BsDownload className="h-4 w-4 text-black" />
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">
+                              Template File
+                            </p>
+                            <a
+                              href="/admin/BulkProduct_Test_Template.xlsx"
+                              download="BulkProduct_Test_Template.xlsx"
+                              className="text-lime-600 hover:text-lime-800 text-xs underline"
+                            >
+                              Download BulkProduct_Test_Template.xlsx
+                            </a>
+                          </div>
+                        </div>
+
+                        <div
+                          onClick={handleFileClick}
+                          className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
+                            selectedFile
+                              ? "border-lime-500 bg-lime-50"
+                              : "border-gray-300 bg-gray-50 hover:bg-gray-100"
+                          } cursor-pointer`}
                         >
-                          Download BulkProduct_Test_Template.xlsx
-                        </a>
+                          {selectedFile ? (
+                            <div className="text-center p-4">
+                              <BsCheckCircleFill className="h-8 w-8 text-lime-500 mx-auto mb-3" />
+                              <p className="text-sm font-medium text-gray-900">
+                                {selectedFile.name}
+                              </p>
+                              <p className="text-xs text-gray-500 mt-1">
+                                {(selectedFile.size / 1024 / 1024).toFixed(2)}{" "}
+                                MB
+                              </p>
+                              <Button
+                                variant="ghost"
+                                className="mt-2 text-xs text-lime-600 hover:text-lime-800"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedFile(null);
+                                  fileInputRef.current.value = null;
+                                }}
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="text-center p-4">
+                              <BsFillCloudArrowUpFill className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+                              <p className="text-sm font-medium text-gray-900">
+                                Click to upload file
+                              </p>
+                              <p className="text-xs text-gray-500 mt-1">
+                                Supports .xls, .xlsx, .csv
+                              </p>
+                            </div>
+                          )}
+                          <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            onChange={handleFileChange}
+                            accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                          />
+                        </div>
+
+                        <div className="text-xs text-gray-500">
+                          <p className="font-medium">Requirements:</p>
+                          <ul className="list-disc pl-4 mt-1 space-y-0.5">
+                            <li>Match template column structure</li>
+                            <li>Max file size: 5MB</li>
+                            <li>Formats: .xls, .xlsx, .csv</li>
+                          </ul>
+                        </div>
                       </div>
-                    </div>
 
-                    <div
-                      onClick={handleFileClick}
-                      className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
-                        selectedFile
-                          ? "border-lime-500 bg-lime-50"
-                          : "border-gray-300 bg-gray-50 hover:bg-gray-100"
-                      } cursor-pointer`}
-                    >
-                      {selectedFile ? (
-                        <div className="text-center p-4">
-                          <BsCheckCircleFill className="h-8 w-8 text-lime-500 mx-auto mb-3" />
-                          <p className="text-sm font-medium text-gray-900">
-                            {selectedFile.name}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                          </p>
-                          <Button
-                            variant="ghost"
-                            className="mt-2 text-xs text-lime-600 hover:text-lime-800"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedFile(null);
-                              fileInputRef.current.value = null;
-                            }}
-                          >
-                            Remove
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="text-center p-4">
-                          <BsFillCloudArrowUpFill className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                          <p className="text-sm font-medium text-gray-900">
-                            Click to upload file
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            Supports .xls, .xlsx, .csv
-                          </p>
-                        </div>
-                      )}
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        onChange={handleFileChange}
-                        accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                      />
-                    </div>
-
-                    <div className="text-xs text-gray-500">
-                      <p className="font-medium">Requirements:</p>
-                      <ul className="list-disc pl-4 mt-1 space-y-0.5">
-                        <li>Match template column structure</li>
-                        <li>Max file size: 5MB</li>
-                        <li>Formats: .xls, .xlsx, .csv</li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <DialogFooter className="flex justify-end gap-3">
-                    <Button
-                      variant="outline"
-                      className="text-xs border-gray-300"
-                      onClick={() => {
-                        setSelectedFile(null);
-                        setIsDialogOpen(false);
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      className="bg-black  text-white text-xs"
-                      onClick={handleBulkUpload}
-                      disabled={!selectedFile || isUploading}
-                    >
-                      {isUploading ? (
-                        <span className="flex items-center gap-2">
-                          Uploading...
-                        </span>
-                      ) : (
-                        <>
-                          <BsUpload className="mr-2 h-4 w-4" />
-                          Upload
-                        </>
-                      )}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
+                      <DialogFooter className="flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          className="text-xs border-gray-300"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setIsDialogOpen(false);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          className="bg-black  text-white text-xs"
+                          onClick={handleBulkUpload}
+                          disabled={!selectedFile || isUploading}
+                        >
+                          {isUploading ? (
+                            <span className="flex items-center gap-2">
+                              Uploading...
+                            </span>
+                          ) : (
+                            <>
+                              <BsUpload className="mr-2 h-4 w-4" />
+                              Upload
+                            </>
+                          )}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
                   </DialogContent>
                 </Dialog>
               </div>
@@ -611,7 +615,6 @@ const AllProducts = () => {
           </div>
         </div>
       </div>
-     
 
       <div className="rounded-xl border ">
         <div
@@ -747,7 +750,6 @@ const AllProducts = () => {
                         <span className="text-lg font-bold text-gray-900">
                           ₹{item.finalPrice?.toLocaleString()}
                         </span>
-                        
                       </div>
                       <div
                         className={`px-2.5 py-1 text-xs rounded-full font-medium ${
@@ -978,8 +980,8 @@ const AllProducts = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(filters.page)}
-            totalPages={pagination.totalPages}
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
             pageSize={Number(filters.pageSize)}
           />
