@@ -54,7 +54,7 @@ const productSizeService = {
       }
       return {
         result,
-        pagination: { page, limit, skip, totalPages, currentPage },
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
       };
     } catch (error) {
       throw new Error("Something went wrong ", error.message);

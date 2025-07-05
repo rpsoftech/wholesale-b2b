@@ -26,7 +26,7 @@ export const contactSupport = {
     });
     return {
       contactData,
-      pagination: { page, limit, skip, totalPages, currentPage },
+      pagination: { page, limit, skip, totalPages, currentPage, totalCount },
     };
   },
 
