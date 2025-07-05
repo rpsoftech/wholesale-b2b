@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Button } from "../../../components/ui/button";
 import {
   Table,
   TableBody,
@@ -9,23 +8,11 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 
-import { Switch } from "../../../components/ui/switch";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "../../../components/ui/dialog";
-import { PiUserDuotone } from "react-icons/pi";
 import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
-import { fetchUser } from "../../../api/Admin/UserApi";
 import { FiSearch, FiUser, FiX } from "react-icons/fi";
-import UserFilters from "../../../components/UserFilters/UserFilters";
 import { getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
 import OrderFilters from "./OrderFilters";

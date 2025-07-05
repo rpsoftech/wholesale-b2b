@@ -33,21 +33,36 @@ import {
   getAllMessages,
   updateMessageStatus,
 } from "../../../api/Admin/ContactApi";
+import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
 const Support = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
+
   const [loading, setLoading] = useState(false);
   const [contact, setContact] = useState([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
+  const [ pagination, setPagination ]= useState({});
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await getAllMessages();
-      setContact(response.data.data);
+      const response = await getAllMessages({
+        page: filters.page || 1,
+        limit: 10,
+      });
+      setContact(response.data.data.contactData || []);
+      setPagination(response.data.data.pagination || {});
+      
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch Conatact Enquiries");
     } finally {
       setLoading(false);
     }
@@ -55,7 +70,7 @@ const Support = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [filters.page, filters.limit]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
@@ -104,7 +119,7 @@ const Support = () => {
     }
   };
 
-  function ExpandableCell({ message, maxLength = 80 }) {
+  function ExpandableCell({ message, maxLength = 60 }) {
     const [expanded, setExpanded] = useState(false);
 
     const toggleExpand = () => {
@@ -112,11 +127,11 @@ const Support = () => {
     };
 
     if (!message)
-      return <TableCell className="min-w-[80px] text-left"></TableCell>;
+      return <TableCell className="min-w-[200px] text-left"></TableCell>;
 
     if (message.length <= maxLength || expanded) {
       return (
-        <TableCell className="min-w-[80px] text-left">
+        <TableCell className="min-w-[200px] text-left">
           {message}
           {message.length > maxLength && (
             <button
@@ -132,7 +147,7 @@ const Support = () => {
 
     const truncatedMessage = message.substring(0, maxLength) + "...";
     return (
-      <TableCell className="min-w-[80px] text-left">
+      <TableCell className="min-w-[200px] text-left">
         {truncatedMessage}
         <button
           onClick={toggleExpand}
@@ -143,6 +158,10 @@ const Support = () => {
       </TableCell>
     );
   }
+
+   const handlePageChange = (page) => {    
+    handlePaginationChange(page, filters.pageSize);
+  };
 
   return (
     <div className="w-full">
@@ -184,14 +203,14 @@ const Support = () => {
               ) : contact?.length > 0 ? (
                 contact.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px] text-left truncate">
+                    <TableCell className="min-w-[120px] pl-6 text-left truncate">
                       {item.name}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       {item.email}
                     </TableCell>
                     <TableCell className="min-w-[80px]">{item.phone}</TableCell>
-                    <TableCell className="min-w-[80px] text-left">
+                    <TableCell className="min-w-[120px] text-left">
                       {item.subject}
                     </TableCell>
                     <ExpandableCell message={item.message} />
@@ -201,19 +220,24 @@ const Support = () => {
                         onValueChange={(value) =>
                           handleStatusChange(item.id, value)
                         }
-                       
                       >
                         <SelectTrigger className="w-[120px] text-xs cp">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
-                        <SelectContent  >
-                          <SelectItem className='!text-xs' value="PENDING">PENDING</SelectItem>
-                          <SelectItem className='!text-xs' value="RESPONDED">RESPONDED</SelectItem>
-                          <SelectItem className='!text-xs' value="CLOSED">CLOSED</SelectItem>
+                        <SelectContent>
+                          <SelectItem className="!text-xs" value="PENDING">
+                            PENDING
+                          </SelectItem>
+                          <SelectItem className="!text-xs" value="RESPONDED">
+                            RESPONDED
+                          </SelectItem>
+                          <SelectItem className="!text-xs" value="CLOSED">
+                            CLOSED
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       {new Date(item.createdAt).toLocaleDateString("en-GB", {
                         day: "2-digit",
                         month: "short",
@@ -245,6 +269,15 @@ const Support = () => {
               )}
             </TableBody>
           </Table>
+        </div>
+
+        <div className="p-2 md:p-4 border-t">
+          <PaginationComponent
+            currentPage={Number(pagination.currentPage || filters.page)}
+            totalPages={Number(pagination.totalPages)}
+            onPageChange={handlePageChange}
+            pageSize={Number(filters.pageSize)}
+          />
         </div>
       </div>
 

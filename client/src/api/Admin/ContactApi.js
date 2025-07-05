@@ -2,8 +2,8 @@ import { axiosPrivate } from "../axios";
 
 
 
-export const getAllMessages = () => {
-  return axiosPrivate.get(`/contact/fetch`);
+export const getAllMessages = (params={}) => {
+  return axiosPrivate.get(`/contact/fetch`,{params});
 };
 export const getMessageById = (id) => {
   return axiosPrivate.get(`/contact/fetch/${id}`);
