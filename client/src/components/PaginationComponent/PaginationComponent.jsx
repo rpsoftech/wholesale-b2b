@@ -15,6 +15,7 @@ const PaginationComponent = ({
   onPageChange,
   maxVisiblePages = 5,
 }) => {
+// console.log("PaginationComponent Rendered", { currentPage, totalPages, maxVisiblePages });
 
   
   const generatePageNumbers = useCallback(() => {

@@ -24,6 +24,7 @@ const productSizeService = {
       const totalCount = await prisma.productVariantSize.count({
         where: whereFilter,
       });
+      
 
       const { page, limit, skip, totalPages, currentPage } = paginate(
         query,

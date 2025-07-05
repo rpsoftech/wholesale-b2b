@@ -64,6 +64,7 @@ const Orders = () => {
       setOrder(response.data.data.order || []);
 
       setPagination(response.data.data.pagination || {});
+      console.log("Order Data:", response.data.data.pagination);
       
     } catch (err) {
       console.log(err.message);

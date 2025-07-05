@@ -8,9 +8,9 @@ const OrderCard = ({ order }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
       day: "numeric",
+      month: "short",
+      year: "numeric",
     });
   };
 
@@ -21,103 +21,36 @@ const OrderCard = ({ order }) => {
     return "/placeholder-product.png"; // fallback image
   };
 
-  const getPaymentStatusBadge = (status) => {
-    const baseClasses = "text-xs font-medium px-2 py-1 rounded-full";
-
+  const getPaymentStatusText = (status) => {
     switch (status) {
       case "SUCCESS":
-        return (
-          <span className={`${baseClasses} bg-green-100 text-green-800`}>
-            Paid
-          </span>
-        );
+        return "PAID";
       case "PENDING":
-        return (
-          <span className={`${baseClasses} bg-yellow-100 text-yellow-800`}>
-            Pending
-          </span>
-        );
+        return "PENDING";
       case "FAILED":
-        return (
-          <span className={`${baseClasses} bg-red-100 text-red-800`}>
-            Failed
-          </span>
-        );
+        return "FAILED";
       case "REFUNDED":
-        return (
-          <span className={`${baseClasses} bg-blue-100 text-blue-800`}>
-            Refunded
-          </span>
-        );
+        return "REFUNDED";
       default:
-        return (
-          <span className={`${baseClasses} bg-gray-100 text-gray-800`}>
-            {status}
-          </span>
-        );
+        return status;
     }
   };
 
-  const getOrderStatusBadge = (status) => {
-    const baseClasses = "text-xs font-medium px-2 py-1 rounded-full";
-
+  const getPaymentStatusColor = (status) => {
     switch (status) {
+      case "SUCCESS":
+        return "text-green-600";
       case "PENDING":
-        return (
-          <span className={`${baseClasses} bg-yellow-100 text-yellow-800`}>
-            Pending
-          </span>
-        );
-      case "CONFIRMED":
-        return (
-          <span className={`${baseClasses} bg-blue-100 text-blue-800`}>
-            Confirmed
-          </span>
-        );
-      case "SHIPPED":
-        return (
-          <span className={`${baseClasses} bg-purple-100 text-purple-800`}>
-            Shipped
-          </span>
-        );
-      case "DELIVERED":
-        return (
-          <span className={`${baseClasses} bg-green-100 text-green-800`}>
-            Delivered
-          </span>
-        );
-      case "CANCELLED":
-        return (
-          <span className={`${baseClasses} bg-red-100 text-red-800`}>
-            Cancelled
-          </span>
-        );
-      case "RETURN_REQUESTED":
-        return (
-          <span className={`${baseClasses} bg-orange-100 text-orange-800`}>
-            Return Requested
-          </span>
-        );
-      case "RETURNED":
-        return (
-          <span className={`${baseClasses} bg-indigo-100 text-indigo-800`}>
-            Returned
-          </span>
-        );
+        return "text-yellow-600";
+      case "FAILED":
+        return "text-red-600";
       case "REFUNDED":
-        return (
-          <span className={`${baseClasses} bg-teal-100 text-teal-800`}>
-            Refunded
-          </span>
-        );
+        return "text-blue-600";
       default:
-        return (
-          <span className={`${baseClasses} bg-gray-100 text-gray-800`}>
-            {status}
-          </span>
-        );
+        return "text-gray-600";
     }
   };
+
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [selectedOrderItem, setSelectedOrderItem] = useState(null);
 
@@ -128,95 +61,101 @@ const OrderCard = ({ order }) => {
 
   return (
     <>
-      <div className="border-b border-brown pb-4 mb-4">
-        <div className="flex justify-between items-center mb-2">
+      <div className="mx-auto border rounded shadow-sm bg-white text-[#1c1e22] mb-4">
+        {/* Top Summary Row */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-4 py-3 border-b bg-[#F1EEEE] text-sm gap-4 sm:gap-0">
           <div>
-            <div className="flex items-center flex-col sm:flex-row gap-2">
-              <p className="font-semibold text-sm">{order.orderNumber}</p>
-              {getOrderStatusBadge(order.status)}
-            </div>
-            <p className="text-xs text-gray-400">
-              On {formatDate(order.createdAt)}
+            <p className="text-gray-500">ORDER PLACED</p>
+            <p className="font-medium">{formatDate(order.createdAt)}</p>
+          </div>
+          <div>
+            <p className="text-gray-500">TOTAL</p>
+            <p className="font-medium">₹{order.finalAmount.toFixed(2)}</p>
+          </div>
+          <div>
+            <p className="text-gray-500">SHIP TO</p>
+            <p className="font-medium">
+              {order.shippingAddress?.firstName || "Customer"}
             </p>
           </div>
-          {getPaymentStatusBadge(order.paymentStatus)}
+          <div className="text-right">
+            <p className="text-gray-500">ORDER #{order.orderNumber}</p>
+            <p className={`${getPaymentStatusColor(order.paymentStatus)} font-bold`}>
+              {getPaymentStatusText(order.paymentStatus)}
+            </p>
+          </div>
         </div>
 
+        {/* Product Items */}
         {order.orderItems.map((item, index) => (
-          <div key={index} className="flex gap-4 mb-4">
+          <div key={index} className="flex flex-col md:flex-row gap-4 p-4 border-b last:border-b-0">
             <img
               src={getFirstProductImage(item)}
-              loading="lazy"
-              alt="product"
-              className="w-24 h-24 object-contain"
+              alt={item.productVariant?.productVariantTitle || "Product"}
+              className="w-28 h-28 object-contain"
             />
 
-            <div className="flex flex-col justify-between w-full">
-              <p className="text-sm text-gray-800 max-w-md">
+            <div className="flex-1">
+              <h2 className="font-semibold">
                 {item.productVariant?.productVariantTitle}
-              </p>
+              </h2>
 
-              <div className="flex flex-row justify-between items-end w-full">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mt-2">
                 <div>
-                  <p className="text-sm font-semibold mt-2">
-                    Quantity:{" "}
-                    <span className="text-black">{item.quantity}</span>
-                  </p>
-                  <p className="text-sm font-semibold">
-                    Price: <span className="text-black">₹ {item.total}</span>
-                  </p>
+                  <div className="mt-2 text-sm text-gray-500">
+                    Quantity: {item.quantity}
+                  </div>
+                  <div className="text-base font-semibold mt-1">
+                    Price: ₹ {item.total.toFixed(2)}
+                  </div>
                 </div>
 
-                {/* Review Section */}
+                {/* Rating */}
                 {item.productVariant?.ProductReview?.length > 0 ? (
-                  <div className="flex items-center gap-1 text-xs text-gray-500">
-                    {[
-                      ...Array(
-                        item.productVariant.ProductReview[0]?.rating || 0
-                      ),
-                    ].map((_, idx) => (
-                      <IoStar
-                        key={idx}
-                        className="h-4 w-4 fill-yellow-400 text-yellow-400"
-                      />
-                    ))}
+                  <div className="flex flex-col items-center gap-1 mt-3">
+                    <div className="flex items-center gap-1">
+                      {[...Array(item.productVariant.ProductReview[0]?.rating || 0)].map((_, i) => (
+                        <svg
+                          key={i}
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5 fill-yellow-400 text-yellow-400"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 .587l3.668 7.431L24 9.748l-6 5.848L19.335 24 12 19.897 4.665 24 6 15.596 0 9.748l8.332-1.73z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span className="text-xs text-gray-500">Your Review</span>
                   </div>
                 ) : (
-                  
                   order.paymentStatus === "SUCCESS" && (
-                  <button
-                    className="bg-[#c98d73] text-white text-xs px-4 py-2"
-                    onClick={() => handleReviewClick(item)}
-                  >
-                    Write a Review
-                  </button>
+                    <div className="flex flex-col items-center gap-1 mt-3 text-gray-400">
+                      <div className="flex items-center gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <svg
+                            key={i}
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 fill-current"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path d="M12 .587l3.668 7.431L24 9.748l-6 5.848L19.335 24 12 19.897 4.665 24 6 15.596 0 9.748l8.332-1.73z" />
+                          </svg>
+                        ))}
+                      </div>
+                      <button
+                        className="text-xs text-gray-500 hover:text-gray-700"
+                        onClick={() => handleReviewClick(item)}
+                      >
+                        Rate & Review
+                      </button>
+                    </div>
                   )
                 )}
               </div>
             </div>
           </div>
         ))}
-
-        <div className="flex justify-between items-center mt-4">
-          <p className="text-sm font-semibold">
-            Order Total:{" "}
-            <span className="text-black">₹ {order.finalAmount}</span>
-          </p>
-
-          {/* {order.orderItems.map((item, index) => (
-            <div key={index} className="flex gap-4 mb-4">
-              {order.paymentStatus === "SUCCESS" &&
-                order.status === "DELIVERED" && (
-                  <button
-                    className="bg-[#c98d73] text-white text-sm px-4 py-2"
-                    onClick={() => handleReviewClick(item)}
-                  >
-                    Write a Review
-                  </button>
-                )}
-            </div>
-          ))} */}
-        </div>
       </div>
 
       {selectedOrderItem && (

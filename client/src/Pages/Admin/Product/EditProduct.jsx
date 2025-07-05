@@ -201,7 +201,7 @@ const EditProduct = () => {
         const jewelleryType = jewelleryTypeRes.data?.data?.jewelryType || [];
         if (jewelleryType.length === 0) emptyFields.push("Jewellery Type");
 
-        const productSize = productSizeRes.data?.data || [];
+        const productSize = productSizeRes.data?.data?.result || [];
         if (productSize.length === 0) emptyFields.push("Product Size");
 
         const globalDiscounts = globalDiscountsRes.data?.data || [];

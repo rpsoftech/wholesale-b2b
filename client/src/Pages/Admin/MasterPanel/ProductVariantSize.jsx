@@ -40,10 +40,16 @@ import {
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
 const ProductVariantSize = () => {
-  const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
-    useFiltration();
+  const {
+    clearFilters,
+    filters,
+    handlePaginationChange,
+    handleFilterChangeHook,
+    debouncedSearch,
+  } = useFiltration();
 
   const [productSize, setProductSize] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -54,14 +60,19 @@ const ProductVariantSize = () => {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
   const [jewelleryType, setJewelleryType] = useState([]);
+  const [pagination, setPagination] = useState({});
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const response = await getProductSize({
         search: debouncedSearch,
+        page: filters.page || 1,
+        limit: 10,
+        jewelryTypeId: filters.jewelryTypeId || "",
       });
-      setProductSize(response.data.data);
+      setProductSize(response.data.data.result);
+      setPagination(response.data.data.pagination || {});
 
       const res = await getJewelleryType();
       setJewelleryType(res.data.data.jewelryType);
@@ -75,7 +86,7 @@ const ProductVariantSize = () => {
 
   useEffect(() => {
     fetchData();
-  }, [debouncedSearch]);
+  }, [debouncedSearch, filters.jewelryTypeId, filters.page, filters.limit]);
 
   const handleDeleteClick = (id) => {
     setProductToDelete(id);
@@ -206,13 +217,17 @@ const ProductVariantSize = () => {
     setIsDialogOpen(true);
   };
 
+  const handlePageChange = (page) => {
+    handlePaginationChange(page, filters.pageSize);
+  };
+
   return (
     <div className="w-full p-2 md:p-4">
       <div className="mb-4">
         <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <p className="text-md font-semibold"> Size Management</p>
-          <div className="flex flex-col-reverse md:flex-row-reverse items-end md:items-center gap-2 w-full md:w-auto">
+        <div className="flex flex-row items-center justify-between gap-4 overflow-x-auto w-full scrollbarWidthNone">
+          <p className="text-md font-semibold w-full sm:w-auto"> Size Management</p>
+          <div className="flex flex-row-reverse items-center gap-2 :w-auto">
             <div className="relative flex items-center w-full md:max-w-[250px]">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
@@ -234,6 +249,31 @@ const ProductVariantSize = () => {
                   <FiX className="w-5 h-5" />
                 </button>
               )}
+            </div>
+            <div className="w-[300px] sm:w-[200px] bg-white rounded-full">
+              <Select
+                onValueChange={(value) => {
+                  handleFilterChangeHook({
+                    target: {
+                      name: "jewelryTypeId",
+                      value: value === "all" ? "" : value,
+                    },
+                  });
+                }}
+                value={filters.jewelryTypeId || "all"}
+              >
+                <SelectTrigger className="w-full rounded-full font-medium">
+                  <SelectValue placeholder="Filter by type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Jewelry Types</SelectItem>
+                  {jewelleryType.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      {type.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
@@ -377,8 +417,8 @@ const ProductVariantSize = () => {
           <TableHeader>
             <TableRow>
               {[
-                "S.No.",
-                "Ring Size",
+                // "S.No.",
+                "Size",
                 "Unit",
                 "Circumference",
                 "Jewelry Type",
@@ -405,7 +445,7 @@ const ProductVariantSize = () => {
             ) : productSize?.length > 0 ? (
               productSize.map((item, index) => (
                 <TableRow key={item.id} className="text-center">
-                  <TableCell className="min-w-[50px]">{index + 1}.</TableCell>
+                  {/* <TableCell className="min-w-[50px]">{index + 1}.</TableCell> */}
                   <TableCell className="min-w-[100px]">{item.label}</TableCell>
                   <TableCell className="min-w-[80px]">{item.unit}</TableCell>
                   <TableCell className="min-w-[100px]">
@@ -491,6 +531,15 @@ const ProductVariantSize = () => {
             )}
           </TableBody>
         </Table>
+      </div>
+
+      <div className="p-2 md:p-4 border-t">
+        <PaginationComponent
+          currentPage={Number(pagination.currentPage || pagination.page)}
+          totalPages={Number(pagination.totalPages)}
+          onPageChange={handlePageChange}
+          pageSize={Number(filters.pageSize)}
+        />
       </div>
 
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>

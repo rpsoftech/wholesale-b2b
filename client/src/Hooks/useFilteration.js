@@ -100,7 +100,7 @@ const useFiltration = () => {
     searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
   const initialJewelryTypeSlug =
     searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
-  const initiallimit = searchParams.get("limit") || "12";
+  const initiallimit = searchParams.get("limit") || "";
   const initialShape = searchParams.get("shape") || "";
   const initialMetal = searchParams.get("metal") || "";
   const initialStyle = searchParams.get("style") || "";
@@ -184,12 +184,22 @@ const useFiltration = () => {
     transactionId: transactionId,
     minAmount: initialMinAmount,
     maxAmount: initialMaxAmount,
-    metalVariantSlug: Array.isArray(initialMetalVariantSlug) ? initialMetalVariantSlug : [],
-  gemstoneVariantSlug: Array.isArray(initialGemstoneVariantSlug) ? initialGemstoneVariantSlug : [],
-  occasionSlug: Array.isArray(initialOccasionSlug) ? initialOccasionSlug : [],
-  productStyleSlug: Array.isArray(initialProductStyleSlug) ? initialProductStyleSlug : [],
-  collectionSlug: Array.isArray(initialCollectionSlug) ? initialCollectionSlug : [],
-  jewelryTypeSlug: Array.isArray(initialJewelryTypeSlug) ? initialJewelryTypeSlug : [],
+    metalVariantSlug: Array.isArray(initialMetalVariantSlug)
+      ? initialMetalVariantSlug
+      : [],
+    gemstoneVariantSlug: Array.isArray(initialGemstoneVariantSlug)
+      ? initialGemstoneVariantSlug
+      : [],
+    occasionSlug: Array.isArray(initialOccasionSlug) ? initialOccasionSlug : [],
+    productStyleSlug: Array.isArray(initialProductStyleSlug)
+      ? initialProductStyleSlug
+      : [],
+    collectionSlug: Array.isArray(initialCollectionSlug)
+      ? initialCollectionSlug
+      : [],
+    jewelryTypeSlug: Array.isArray(initialJewelryTypeSlug)
+      ? initialJewelryTypeSlug
+      : [],
     limit: initiallimit,
 
     shape: initialShape,
@@ -218,7 +228,7 @@ const useFiltration = () => {
   const handlePaginationChange = (page, pageSize) => {
     setFilters((prev) => ({
       ...prev,
-      page, 
+      page,
       pageSize,
     }));
   };
@@ -467,22 +477,25 @@ const useFiltration = () => {
     const { name, value, checked, type } = event.target;
 
     // Handle checkbox selections (multiple values)
-  if (type === "checkbox") {
-    setFilters((prevFilters) => {
-      const currentValues = Array.isArray(prevFilters[name]) ? prevFilters[name] : [];
-      
-      if (checked) {
-        return {
-          ...prevFilters,
-          [name]: [...currentValues, value],
-        };
-      } else {
-        return {
-          ...prevFilters,
-          [name]: currentValues.filter((item) => item !== value),
-        };
-      }
-    });}
+    if (type === "checkbox") {
+      setFilters((prevFilters) => {
+        const currentValues = Array.isArray(prevFilters[name])
+          ? prevFilters[name]
+          : [];
+
+        if (checked) {
+          return {
+            ...prevFilters,
+            [name]: [...currentValues, value],
+          };
+        } else {
+          return {
+            ...prevFilters,
+            [name]: currentValues.filter((item) => item !== value),
+          };
+        }
+      });
+    }
     // Handle other input types (single values)
     else {
       let processedValue = value;
