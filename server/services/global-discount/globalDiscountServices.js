@@ -172,6 +172,7 @@ const globalDiscountService = {
       return {
         discounts,
         pagination: {
+          page,
           totalPages,
           currentPage,
           totalCount,

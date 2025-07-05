@@ -140,6 +140,7 @@ const couponService = {
       return {
         coupons,
         pagination: {
+          page,
           totalPages,
           currentPage,
           totalCount,

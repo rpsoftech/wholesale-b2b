@@ -5,7 +5,6 @@ import { paginate } from "../../utils/pagination.js";
 const collectionService = {
   async getCollection(query) {
     try {
-      const { page, limit, skip } = paginate(query);
       const { search } = query;
       let whereFilter = {};
 
@@ -15,20 +14,27 @@ const collectionService = {
           OR: [{ name: { contains: search, mode: "insensitive" } }],
         };
       }
+      const totalCount = await prisma.collection.count({ where: whereFilter });
+      
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
 
-      const [collection, totalCount] = await Promise.all([
-        prisma.collection.findMany({
-          where: whereFilter,
-          skip,
-          take: limit,
-          orderBy: { createdAt: "desc" },
-        }),
-        prisma.collection.count({ where: whereFilter }),
-      ]);
+      const collection = await prisma.collection.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      });
+
       if (!collection) {
         throw { message: "Collection Not found" };
       }
-      return { collection, pagination: { page, limit, totalCount } };
+      return {
+        collection,
+        pagination: { page, limit, totalPages, currentPage, totalCount },
+      };
     } catch (error) {
       throw error;
     }

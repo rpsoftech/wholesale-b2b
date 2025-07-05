@@ -6,49 +6,56 @@ import { paginate } from "../../utils/pagination.js";
 
 const gemstoneVariantService = {
   async getGemstoneVariant(query) {
-    const { page, limit, skip } = paginate(query);
     const { search } = query;
     let whereFilter = {};
+
     if (search !== null && search !== undefined && search !== "") {
       whereFilter = {
         ...whereFilter,
         OR: [{ clarity: { contains: search, mode: "insensitive" } }],
       };
     }
-    const [gemstoneVariant, totalCount] = await Promise.all([
-      prisma.gemstoneVariant.findMany({
-        where: whereFilter,
-        skip,
-        take: limit,
-        include: {
-          gemstoneType: {
-            select: {
-              id: true,
-              name: true,
-              gemstoneTypeSlug: true,
-            },
+
+    const totalCount = await prisma.gemstoneVariant.count({
+      where: whereFilter,
+    });
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const gemstoneVariant = await prisma.gemstoneVariant.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
+      include: {
+        gemstoneType: {
+          select: {
+            id: true,
+            name: true,
+            gemstoneTypeSlug: true,
           },
-          // GemstoneColorVariant: {
-          //   select: {
-          //     id: true,
-          //     gemstoneColor: true,
-          //   },
-          // },
         },
-        orderBy: {
-          createdAt: "desc",
-        },
-      }),
-      prisma.gemstoneVariant.count({
-        where: whereFilter,
-      }),
-    ]);
+        // GemstoneColorVariant: {
+        //   select: {
+        //     id: true,
+        //     gemstoneColor: true,
+        //   },
+        // },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
     if (!gemstoneVariant) {
       throw { status: 404, message: "Gemstone Variant not found" };
     }
 
-    return { gemstoneVariant, pagination: { page, limit, skip, totalCount } };
+    return {
+      gemstoneVariant,
+      pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+    };
   },
 
   async getGemstoneVariantById(id) {

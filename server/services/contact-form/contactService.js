@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { paginate } from "../../utils/pagination.js";
 
 export const contactSupport = {
   async submitContactForm({ name, email, phone, subject, message }) {
@@ -7,10 +8,23 @@ export const contactSupport = {
     });
   },
 
-  async getAllMessages() {
-    return await prisma.contactMessage.findMany({
+  async getAllMessages(query) {
+    let whereFilter = {};
+    const totalCount = await prisma.contactMessage.count({
+      where: { ...whereFilter },
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+    const contactData = await prisma.contactMessage.findMany({
       orderBy: { createdAt: "desc" },
     });
+    return {
+      contactData,
+      pagination: { page, limit, skip, totalPages, currentPage },
+    };
   },
 
   async getMessageById(id) {

@@ -26,7 +26,7 @@ const contact = {
   },
   async getAllMessages(req, res) {
     try {
-      const data = await contactSupport.getAllMessages();
+      const data = await contactSupport.getAllMessages(req.query);
       res.status(200).json({ data });
     } catch (error) {
       res

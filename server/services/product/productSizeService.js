@@ -1,5 +1,6 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
+import { paginate } from "../../utils/pagination.js";
 
 const productSizeService = {
   async getProductSize(query) {
@@ -19,6 +20,15 @@ const productSizeService = {
           },
         };
       }
+
+      const totalCount = await prisma.productVariantSize.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
 
       const result = await prisma.productVariantSize.findMany({
         where: whereFilter,
@@ -40,7 +50,10 @@ const productSizeService = {
           message: "Product Size not found",
         };
       }
-      return result;
+      return {
+        result,
+        pagination: { page, limit, skip, totalPages, currentPage },
+      };
     } catch (error) {
       throw new Error("Something went wrong ", error.message);
     }

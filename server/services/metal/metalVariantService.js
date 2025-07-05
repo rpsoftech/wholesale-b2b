@@ -6,7 +6,6 @@ import { paginate } from "../../utils/pagination.js";
 const metalVariantService = {
   async getMetalVariant(query) {
     try {
-      const { page, limit, skip } = paginate(query);
       const { search } = query;
       let whereFilter = {};
 
@@ -17,36 +16,44 @@ const metalVariantService = {
         };
       }
 
-      const [metalVariant, totalCount] = await Promise.all([
-        prisma.metalVariant.findMany({
-          where: whereFilter,
-          include: {
-            MetalColorVariant: {
-              select: {
-                metalColor: {
-                  select: {
-                    name: true,
-                  },
+      const totalCount = await prisma.metalVariant.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const metalVariant = await prisma.metalVariant.findMany({
+        where: whereFilter,
+        include: {
+          MetalColorVariant: {
+            select: {
+              metalColor: {
+                select: {
+                  name: true,
                 },
               },
             },
-            metalType: true,
-            productVariants: true,
           },
-          skip,
-          take: limit,
-          orderBy: {
-            createdAt: "desc",
-          },
-        }),
-        prisma.metalVariant.count({
-          where: whereFilter,
-        }),
-      ]);
+          metalType: true,
+          productVariants: true,
+        },
+        skip,
+        take: limit,
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
       if (!metalVariant) {
         throw { statusCode: 404, message: "Metal Variant not found" };
       }
-      return { metalVariant, pagination: { page, limit, totalCount } };
+      return {
+        metalVariant,
+        pagination: { page, limit, totalPages, currentPage, totalCount },
+      };
     } catch (error) {
       throw error;
     }
