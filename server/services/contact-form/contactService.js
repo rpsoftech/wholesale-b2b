@@ -19,6 +19,9 @@ export const contactSupport = {
       totalCount
     );
     const contactData = await prisma.contactMessage.findMany({
+      where: whereFilter,
+      skip,
+      take: limit,
       orderBy: { createdAt: "desc" },
     });
     return {

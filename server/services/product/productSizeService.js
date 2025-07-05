@@ -32,6 +32,8 @@ const productSizeService = {
 
       const result = await prisma.productVariantSize.findMany({
         where: whereFilter,
+        skip,
+        take: limit,
         include: {
           JewelryType: {
             select: {
