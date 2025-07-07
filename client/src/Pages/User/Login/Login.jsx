@@ -162,7 +162,7 @@ export default function Login() {
         <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
           <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
             <img
-              src="/home/LoginImg.svg"
+              src="/home/LoginBanner.jpg"
               alt="Jewelry"
               loading="lazy"
               className="w-full h-full object-cover"
