@@ -143,12 +143,12 @@ const productService = {
               };
             }
 
-            // if (!chargeRange) {
-            //   throw {
-            //     statusCode: 404,
-            //     message: "Making charge weight range not found",
-            //   };
-            // }
+            if (!chargeRange) {
+              throw {
+                statusCode: 404,
+                message: "Making charge weight range not found",
+              };
+            }
 
             // if (variant.globalDiscountId && !discount) {
             //   throw {
@@ -168,6 +168,10 @@ const productService = {
               gemstoneVariant ? gemstoneVariant.clarity : null
             );
 
+            // console.log(
+            //   "gemstoneWeightInCarat=",
+            //   variant.sideDiamondPriceCarat
+            // );
             const metalCost =
               (Number.parseFloat(variant.metalWeightInGram) || 0) *
               (metalVariant.metalPriceInGram || 0);
@@ -175,12 +179,15 @@ const productService = {
               (Number.parseFloat(variant.gemstoneWeightInCarat) || 0) *
               (gemstoneVariant?.gemstonePrice || 0);
             const sideDiamondCost =
-              Number.parseFloat(variant.sideDiamondWeight) ||
-              0 * Number.parseFloat(variant.sideDiamondPriceCarat) ||
-              0;
+              Number.parseFloat(variant.sideDiamondWeight) *
+              Number.parseInt(variant.sideDiamondPriceCarat);
+            // console.log("metal cost=", metalCost);
+            // console.log("gemstoneCost=", gemstoneCost);
+            // console.log("sideDiamondCost=", sideDiamondCost);
+
             const base = metalCost + gemstoneCost + sideDiamondCost;
-            console.log("sideDiamondCost=", sideDiamondCost);
-            console.log("total cost=", base);
+
+            // console.log("total cost=", base);
             const makingCharge = calculateCharge(base, {
               type: chargeRange?.chargeType,
               chargeValue: chargeRange?.chargeValue,
@@ -190,6 +197,7 @@ const productService = {
             });
 
             let final = base + makingCharge;
+            // console.log("makingCharge=", makingCharge);
             // if (
             //   discount?.isActive &&
             //   (!discount.validTo || new Date(discount.validTo) > new Date())
@@ -205,7 +213,7 @@ const productService = {
             const gstPercentage = Number.parseInt(variant.gst) ?? 0;
             const gstAmount = (final * gstPercentage) / 100;
             const finalWithGst = final + gstAmount;
-
+            // console.log("finalWithGst==>", finalWithGst);
             const productVariantSlug = generateSlug(
               name,
               metalVariant.purityLabel || "",
