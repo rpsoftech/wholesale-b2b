@@ -10,6 +10,7 @@ import { useCart } from "../../Context/CartContext";
 import { toast } from "sonner";
 import { CurrencyContext } from "../../Context/CurrencyContext";
 import Cart from "../../components/Cart/Cart";
+import ReviewCard from "./ReviewCard";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -481,21 +482,23 @@ export default function ProductDetailPage() {
                                 {currentVariant?.sku}
                               </td>
                             </tr>
-                            <tr className="bg-white">
-                              <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                Style
-                              </td>
-                              <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {product.productStyle?.map((style, idx) => (
-                                  <span key={idx}>
-                                    {style.name}
-                                    {idx !== product.productStyle.length - 1
-                                      ? ", "
-                                      : ""}
-                                  </span>
-                                ))}
-                              </td>
-                            </tr>
+                            {product.productStyle > 0 && (
+                              <tr className="bg-white">
+                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  Style
+                                </td>
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  {product.productStyle?.map((style, idx) => (
+                                    <span key={idx}>
+                                      {style.name}
+                                      {idx !== product.productStyle.length - 1
+                                        ? ", "
+                                        : ""}
+                                    </span>
+                                  ))}
+                                </td>
+                              </tr>
+                            )}
                             <tr className="bg-gray">
                               <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                 Gross Weight (Product)
@@ -610,15 +613,12 @@ export default function ProductDetailPage() {
                             </table>
                           </>
                         )}
-
-                        <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                          <span className="font-semibold">NOTE:</span> Diamond
-                          weights are approximate and are subject to change by
-                          5%. All diamonds over 0.5 carat will be accompanied
-                          with IGI certificates. Upon request, IGI certificates
-                          for diamonds under 0.5 carat can be provided
-                          separately at additional charges.
-                        </p>
+                        {currentVariant?.note && (
+                          <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
+                            <span className="font-semibold">NOTE:</span>{" "}
+                            {currentVariant?.note}
+                          </p>
+                        )}
                       </>
                     )}
                   </section>
@@ -759,7 +759,7 @@ export default function ProductDetailPage() {
         </div>
 
         <RelatedSuggestions product={product.relatedSuggestion} />
-
+        <ReviewCard variantId={currentVariant?.id} />
         {isCartOpen && (
           <div className="fixed inset-0 bg-black/50 bg-opacity-50 z-50">
             <div className="fixed top-0 right-0 h-full w-full md:w-md xl:w-xl bg-white shadow-xl transform translate-x-0 transition-transform duration-300 ease-in-out z-50">

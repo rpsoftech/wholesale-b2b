@@ -122,6 +122,7 @@ const AddProduct = () => {
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
           returnPolicy: "",
+          note: "",
           screwOption: [
             {
               screwType: "",
@@ -472,6 +473,7 @@ const AddProduct = () => {
           sideDiamondWeight: null,
           newArrivalUntil: "",
           returnPolicy: "",
+          note: "",
           screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
           continueSelling: false,
           images: [], // Changed to array
@@ -563,6 +565,7 @@ const AddProduct = () => {
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
           returnPolicy: Yup.string().required("Return policy is required"),
+          note: Yup.string().nullable(),
           length: Yup.number().required("Length is required"),
           width: Yup.number().required("Width is required"),
           height: Yup.number().required("Height is required"),
@@ -722,6 +725,10 @@ const AddProduct = () => {
         formDataToSend.append(
           `productVariantData[${index}][returnPolicyText]`,
           variant.returnPolicy
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][note]`,
+          variant.note
         );
         formDataToSend.append(
           `productVariantData[${index}][isFeatured]`,
@@ -1613,6 +1620,24 @@ const AddProduct = () => {
                   )}
                 </div>
 
+                 <div className="space-y-2 md:col-span-2">
+                  <Label className="text-gray-700">Note</Label>
+                  <Textarea
+                    type="text"
+                    value={variant.note}
+                    onChange={(e) =>
+                      handleVariantChange(index, "note", e.target.value)
+                    }
+                    placeholder="Note"
+                    className="w-full"
+                  />
+                  {errors[`productVariantData[${index}].note`] && (
+                    <p className="text-red-500 text-sm">
+                      {errors[`productVariantData[${index}].note`]}
+                    </p>
+                  )}
+                </div>
+
                 <Card className="space-y-2 md:col-span-2 p-6 bg-white mb-6 shadow-sm rounded-lg">
                   <h2 className="text-lg font-semibold text-gray-800 mb-0">
                     Shipping
@@ -2162,6 +2187,7 @@ const AddProduct = () => {
                       isNewArrival: false,
                       newArrivalUntil: "",
                       returnPolicy: "",
+                      note: "",
                       screwOption: [
                         {
                           screwType: "",

@@ -123,6 +123,7 @@ const EditProduct = () => {
         height: null,
         newArrivalUntil: "",
         returnPolicy: "",
+        note: "",
         screwOption: [
           {
             screwType: "",
@@ -320,6 +321,7 @@ const EditProduct = () => {
           isNewArrival: variant.isNewArrival || false,
           newArrivalUntil: variant.newArrivalUntil || "",
           returnPolicy: variant.returnPolicyText || "",
+          note: variant.note || "",
           screwOption: variant.ScrewOption?.map((screw) => ({
             screwId: screw.id,
             screwType: screw.screwType || "",
@@ -582,6 +584,7 @@ const EditProduct = () => {
           isNewArrival: false,
           newArrivalUntil: "",
           returnPolicy: "",
+          note: "",
           screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
           continueSelling: false,
           images: [],
@@ -675,6 +678,7 @@ const EditProduct = () => {
           width: Yup.string().required("Width is required"),
           height: Yup.string().required("Height is required"),
           returnPolicy: Yup.string().required("Return policy is required"),
+          note: Yup.string().nullable(),
           images: Yup.array()
             .min(1, "At least one image is required for each variant")
             .required("At least one image is required"),
@@ -805,6 +809,7 @@ const EditProduct = () => {
           height: variant.height ? variant.height : null,
           newArrivalUntil: variant.newArrivalUntil || null,
           returnPolicyText: variant.returnPolicy,
+          note: variant.note,
           continueSelling: Boolean(variant.continueSelling),
         })),
       };
@@ -1724,6 +1729,24 @@ const EditProduct = () => {
                   {errors[`productVariantData[${index}].returnPolicy`] && (
                     <p className="text-red-500 text-sm">
                       {errors[`productVariantData[${index}].returnPolicy`]}
+                    </p>
+                  )}
+                </div>
+
+                 <div className="space-y-2 md:col-span-2">
+                  <Label className="text-gray-700">Note</Label>
+                  <Textarea
+                    type="text"
+                    value={variant.note}
+                    onChange={(e) =>
+                      handleVariantChange(index, "note", e.target.value)
+                    }
+                    placeholder="Note"
+                    className="w-full"
+                  />
+                  {errors[`productVariantData[${index}].note`] && (
+                    <p className="text-red-500 text-sm">
+                      {errors[`productVariantData[${index}].note`]}
                     </p>
                   )}
                 </div>
