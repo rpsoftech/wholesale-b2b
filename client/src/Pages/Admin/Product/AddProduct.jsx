@@ -1427,12 +1427,11 @@ const AddProduct = () => {
                         handleVariantChange(
                           index,
                           "sideDiamondWeight",
-                          e.target.value ? parseFloat(e.target.value) : null
+                          e.target.value ? e.target.value : null
                         )
                       }
                       placeholder="Total weight in carat"
-                      className="w-full no-spinners"
-                      step="0.01"
+                      className="w-full no-spinners"                     
                       onWheel={(e) => e.target.blur()}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowUp" || e.key === "ArrowDown") {

@@ -1551,7 +1551,7 @@ const EditProduct = () => {
                         handleVariantChange(
                           index,
                           "sideDiamondWeight",
-                          e.target.value ? parseFloat(e.target.value) : null
+                          e.target.value ? e.target.value : null
                         )
                       }
                       placeholder="Total weight in carat"
