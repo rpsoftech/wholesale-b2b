@@ -21,12 +21,12 @@ const LabGrownDiamondReport = () => {
         url={window.location.href}
       />
 
-      <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto">
-        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+      <div className="bg-white px-6 sm:px-4 md:px-12 lg:px-14 xl:px-4 py-6 sm:py-12 max-w-7xl mx-auto">
+        <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           IGI Lab Grown Diamond Grading Report
         </h1>
 
-        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
           <p>
             IGI pioneered the grading of lab grown diamonds in 2005 and
             continues to lead the field today.
@@ -56,11 +56,11 @@ const LabGrownDiamondReport = () => {
           />
         </div>
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2">
             How To Read A IGI Lab Grown Diamond Grading Report
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               When purchasing a significant piece of fine jewelry, you are
               making an investment in a future heirloom. Therefore, it is
@@ -120,11 +120,11 @@ const LabGrownDiamondReport = () => {
         </div>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Report Number
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               The unique number can be used to verify the authenticity of the
               report and confirm the grading details using IGI’s online{" "}
@@ -144,11 +144,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Description
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               The identity and the origin (in this case, lab-grown) as
               scientifically determined by IGI.
@@ -157,11 +157,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Shape & Cut
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               This section describes the outline of the gemstone’s shape and its
               faceting style. For example, an octagonal diamond could be a
@@ -171,11 +171,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Measurements
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               This specifies the gemstone’s dimensions: minimum and maximum
               width and length, followed by depth. The dimensions are not the
@@ -187,11 +187,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Carat Weight
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Carat is the standard weight unit for gemstones (not to be
               confused with karat, which is a measure of gold purity). One carat
@@ -201,11 +201,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Color Grade
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Colorless diamond color is graded on a scale from the letter D
               (colorless) to the letter Z (light yellow, brown or gray). The
@@ -221,11 +221,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Clarity Grade
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Clarity is graded using 10 power magnification assessing the
               visibility, size, location, color, number and nature of internal
@@ -238,11 +238,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Cut Grade
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Cut of round brilliant is graded on a scale of Ideal to Poor and
               assesses human craftsmanship factors, including surface polish,
@@ -260,11 +260,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Polish
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Polish is a sub-component of the overall cut grade. Graded on a
               scale of Excellent to Poor, it assesses the smoothness and
@@ -275,11 +275,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Symmetry
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Symmetry is a sub-component of the overall cut grade. Graded on a
               scale of Excellent to Poor, it assesses the shape, uniformity,
@@ -289,11 +289,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Fluorescence
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Fluorescence is a measure of the finished crystal's reaction to
               ultraviolet (UV) light, expressed in terms of intensity as None to
@@ -304,11 +304,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Inscription
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Any microscopic inscription that appears on the gem’s girdle,
               including the report number and the words “lab grown.”
@@ -317,11 +317,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Proportions
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Proportions are measurements of the gemstone's primary and
               secondary facet groups, largely expressed as average angles and
@@ -331,11 +331,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Clarity Characteristics
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               A map of the gemstone's internal and external clarity
               characteristics, as observed at 10X magnification, is provided for
@@ -346,11 +346,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Grading Scales
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               This section shows the grading scales for color, clarity, and cut
               so you can see where your grades fall in the scales. IGI uses the
@@ -361,11 +361,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Image
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               This is a photo of your actual diamond. It’s enlarged and not to
               scale.
@@ -374,11 +374,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Laserscribe
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               A photo of the laser inscription on the gemstone's girdle so you
               can check to see if it matches the actual gem.
@@ -387,11 +387,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Security Seal
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Every IGI paper grading report has a tamper evident security seal
               with enhancements to protect against counterfeiting.
@@ -400,11 +400,11 @@ const LabGrownDiamondReport = () => {
         </section>
 
         <section className="mb-6 md:mb-8">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             QR Code
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               This QR code can be scanned to take you to the verified digital
               version of the report posted on the IGI website.

@@ -504,7 +504,10 @@ export default function ProductDetailPage() {
                                 Gross Weight (Product)
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {currentVariant?.metalWeightInGram} Grams
+                                {currentVariant?.metalWeightInGram +
+                                  currentVariant?.gemstoneWeightInCarat +
+                                  currentVariant.sideDiamondWeight}{" "}
+                                Grams
                               </td>
                             </tr>
                             <tr className="bg-white">
@@ -576,14 +579,16 @@ export default function ProductDetailPage() {
                                     {gemstoneVariant.cut}
                                   </td>
                                 </tr>
-                                <tr className="bg-gray">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                    Certification
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant.certification}
-                                  </td>
-                                </tr>
+                                {gemstoneVariant.certification && (
+                                  <tr className="bg-gray">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Certification
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant.certification}
+                                    </td>
+                                  </tr>
+                                )}
                                 <tr className="bg-gray">
                                   <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
                                     Main Diamond Type
@@ -660,7 +665,10 @@ export default function ProductDetailPage() {
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                             <span>{currentVariant.metalWeightInGram} gms</span>
                             <span className="text-right">
-                              {displayPrice(metalVariant.metalPriceInGram)}
+                              {displayPrice(
+                                metalVariant.metalPriceInGram *
+                                  currentVariant.metalWeightInGram
+                              )}{" "}
                             </span>
                           </div>
                         </div>
@@ -683,7 +691,11 @@ export default function ProductDetailPage() {
                                 {gemstoneVariant.clarity}
                               </span>
                               <span className="text-right">
-                                {displayPrice(gemstoneVariant.gemstonePrice)}
+                                {displayPrice(
+                                  gemstoneVariant.gemstonePrice +
+                                    (currentVariant.gemstoneWeightInCarat *
+                                      currentVariant.sideDiamondWeight)
+                                )}
                               </span>
                             </div>
                           </div>
@@ -702,12 +714,22 @@ export default function ProductDetailPage() {
                             <span>Making & Wastage</span>
                             <span className="text-right">
                               {currentVariant.MakingChargeWeightRange
-                                ?.chargeType === "FIXED"
-                                ? displayPrice(
-                                    currentVariant.MakingChargeWeightRange
-                                      ?.chargeValue
-                                  )
-                                : `${currentVariant.MakingChargeWeightRange?.chargeValue}% `}
+                                ?.chargeType === "FIXED" &&
+                                `${displayPrice(
+                                  currentVariant.MakingChargeWeightRange
+                                    ?.chargeValue
+                                )}`}
+                                
+                              {currentVariant.MakingChargeWeightRange
+                                ?.chargeType === "PERCENTAGE" &&
+                                `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}
+
+                              {currentVariant.MakingChargeWeightRange
+                                ?.chargeType === "PER_GRAM_WEIGHT" &&
+                                `${displayPrice(
+                                  currentVariant.MakingChargeWeightRange
+                                    ?.chargeValue
+                                )}/gm`}
                             </span>
                           </div>
                         </div>

@@ -48,16 +48,16 @@ const FourCDiamonds = () => {
         ]}
         url={window.location.href}
       />
-      <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto tracking-wide leading-relaxed">
-        <h1 className="text-center text-lg font-medium mb-10">
+      <div className="bg-white px-6 sm:px-4 md:px-12 lg:px-14 xl:px-4 py-6 sm:py-12 max-w-7xl mx-auto tracking-wide leading-relaxed">
+        <h1 className="text-center text-xl font-semibold mb-5 sm:mb-10">
           4C's of Diamonds
         </h1>
 
-        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           What are 4Cs of Diamonds?
         </h1>
 
-        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mb-6 md:mb-12">
+        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm mb-6 md:mb-8">
           <p>
             Selecting the ideal diamond may seem daunting; however,
             familiarizing oneself with the Four C's —Cut, Color, Clarity, and
@@ -68,13 +68,13 @@ const FourCDiamonds = () => {
             aesthetic appeal and cost.
           </p>{" "}
         </div>
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Understanding the 4Cs of Diamonds: Cut, Color, Clarity, and Carat
             Weight
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               The 4Cs of diamonds—Cut, Color, Clarity, and Carat Weight — are
               the key factors that determine a diamond's quality and value. Cut
@@ -82,7 +82,7 @@ const FourCDiamonds = () => {
               Color measures how colorless the diamond is, with the best stones
               having no color.
             </p>{" "}
-            <ul className="list-disc list-outside  space-y-2 ml-10 sm:ml-14 text-sm text-gray-700">
+            <ul className="list-disc list-outside  space-y-2 ml-10 sm:ml-14 text-xs sm:text-sm text-gray-700">
               <li>Cut</li>
               <li>Color</li>
               <li>Clarity</li>
@@ -91,12 +91,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Cut of Diamonds
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Cut of a diamond refers to the overall proportioned surfaces of a
               diamond. One might wonder how the surfaces of a diamond contribute
@@ -114,12 +114,12 @@ const FourCDiamonds = () => {
           />
         </div>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Crown height
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Showcase your projects with stunning high-quality images that
               capture every detail.
@@ -127,12 +127,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Pavilion depth
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Offer in-depth project information to draw in your audience and
               highlight your craftsmanship.
@@ -140,12 +140,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Table diameter
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Give each project a unique identity with customizable features and
               personalized details.
@@ -153,12 +153,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Girdle thickness
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Display completion dates to showcase your commitment to excellence
               and timely delivery.
@@ -166,12 +166,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Crown angle
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Include time duration to give an insight into the effort and
               dedication put into each project.
@@ -179,12 +179,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Pavilion angle
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mb-6 md:mb-12">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm mb-6 md:mb-8">
             <p>
               List client names to build credibility and trust with potential
               customers.
@@ -213,7 +213,7 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
+        <section className="mb-6 md:mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0 items-start">
             <div className="flex flex-col items-center text-center">
               <h2 className="text-lg font-medium mb-1 sm:mb-2">Proportions</h2>
@@ -242,7 +242,7 @@ const FourCDiamonds = () => {
                   className="w-36 h-36"
                 />
               </div>
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 text-xs sm:text-sm text-gray-600">
                 "Ideal" Excellent to Very Good
               </p>
             </div>
@@ -258,7 +258,7 @@ const FourCDiamonds = () => {
                     loading="lazy"
                     className="w-40 h-40"
                   />
-                  <p className="text-sm mt-1">Too Shallow</p>
+                  <p className="text-xs sm:text-sm mt-1">Too Shallow</p>
                 </div>
                 <div className="flex flex-col items-center">
                   <img
@@ -267,7 +267,7 @@ const FourCDiamonds = () => {
                     loading="lazy"
                     className="w-40 h-40"
                   />
-                  <p className="text-sm mt-1">Too Deep</p>
+                  <p className="text-xs sm:text-sm mt-1">Too Deep</p>
                 </div>
                 <div className="flex flex-col items-center">
                   <img
@@ -276,24 +276,24 @@ const FourCDiamonds = () => {
                     loading="lazy"
                     className="w-40 h-40"
                   />
-                  <p className="text-sm mt-1">Excellent to Good</p>
+                  <p className="text-xs sm:text-sm mt-1">Excellent to Good</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <p className="mt-10 text-sm sm:text-base italic font-normal sm:ml-10">
+          <p className="mt-10 text-xs sm:text-sm sm:text-base italic font-normal sm:ml-10">
             <span className="font-medium">Grading:</span> Ranges from Excellent
             to Poor, based on proportions, symmetry, and polish
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Color of Diamonds
           </h1>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               The color of a diamond is a crucial element in assessing its
               rarity, value, and pricing. Naturally occurring diamonds exhibit a
@@ -326,7 +326,7 @@ const FourCDiamonds = () => {
                     className="w-20 h-16 mb-3"
                   />
                   <p className="font-semibold">{grade.range}</p>
-                  <p className="text-sm text-gray-600">{grade.description}</p>
+                  <p className="text-xs sm:text-sm text-gray-600">{grade.description}</p>
                 </div>
               ))}
             </div>
@@ -389,7 +389,7 @@ const FourCDiamonds = () => {
             </table>
           </div>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mt-6">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm mt-6">
             <p>
               As diamonds approach colorless grades, their prices increase
               significantly. It is important for customers to understand that
@@ -407,7 +407,7 @@ const FourCDiamonds = () => {
             diamond
           </h2>
 
-          <ol className="list-decimal list-outside space-y-2 ml-10 sm:ml-16 text-sm text-gray-700">
+          <ol className="list-decimal list-outside space-y-2 ml-10 sm:ml-16 text-xs sm:text-sm text-gray-700">
             <li>
               It isn't difficult to assess color after the diamond is set on a
               piece of jewelry because the color is influenced by the color of
@@ -444,12 +444,12 @@ const FourCDiamonds = () => {
           </ol>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Clarity of Diamonds
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Diamonds are formed under conditions of extreme heat and pressure,
               resulting in both internal and external characteristics that are
@@ -518,12 +518,12 @@ const FourCDiamonds = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             Carat of Diamond
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Carat weight or mass (ct) is a unit of measurement of the weight
               of a gemstone. The use of Ct as a unit is limited to gemstones and

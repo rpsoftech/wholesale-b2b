@@ -84,8 +84,8 @@ const RelatedSuggestions = React.memo(({ product }) => {
               )}
             </div>
             
-            <h3 className="mt-2 py-1 px-3 text-[10px] md:text-sm xl:text-sm font-normal h-16 leading-snug text-gray-700 text-wrap">
-              {product.productVariantTitle}
+            <h3 className="mt-2 py-1 px-3 line-clamp-2 text-[10px] md:text-sm xl:text-sm font-normal h-16 leading-snug text-gray-700 text-wrap">
+             {product.productVariantTitle.slice(0, 50) + "..."}
             </h3>
             <div className="mt-0 sm:mt-2 p-1 font-normal">
               <span className="ml-2 text-[11px] md:text-md xl:text-lg text-black font-semibold">

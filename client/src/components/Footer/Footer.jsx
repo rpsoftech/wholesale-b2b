@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { FaXTwitter } from "react-icons/fa6";
+import { FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { RiInstagramFill, RiYoutubeFill } from "react-icons/ri";
-import { TbBrandWhatsappFilled } from "react-icons/tb";
 import { MdCopyright } from "react-icons/md";
 import { BiLogoFacebook } from "react-icons/bi";
 import { Link } from "react-router-dom";
+import { SiWhatsapp } from "react-icons/si";
 
 const FooterDropdown = ({ title, children }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -72,15 +72,25 @@ const MobileFooter = () => {
           <li>
             <Link to="/faqs">FAQs</Link>
           </li>
+
           <li>
             <Link to="/lab-grown-diamond-grading-report">
-              Sample IGI Certificate
+              IGI Lab Grown Diamond Grading Report
             </Link>
+          </li>
+          <li>
+            <Link to="/bracelet-size-chart">Bracelet Size Chart</Link>
+          </li>
+          <li>
+            <Link to="/necklace-size-chart">Necklace Size Chart</Link>
+          </li>
+          <li>
+            <Link to="/bangles-size-chart">Bangles Size Chart</Link>
           </li>
         </ul>
       </FooterDropdown>
 
-      <FooterDropdown title="Important as">
+      <FooterDropdown title="Important Links">
         <ul className="space-y-4 text-xs">
           <li>
             <Link to="/privacy-policy">Privacy Policy</Link>
@@ -89,10 +99,22 @@ const MobileFooter = () => {
             <Link to="/terms-and-conditions">Terms And Conditions</Link>
           </li>
           <li>
-            <Link to="/return-and-refund">Return And Refund</Link>
+            <Link to="/return-and-refund">
+              Exchange Return And Refund Policy
+            </Link>
           </li>
           <li>
             <Link to="/shipping-policy">Shipping Policy</Link>
+          </li>
+          <li>
+            <Link to="/lifetime-returns-and-exhange-policy">
+              Lifetime Returns and Exchange Policy
+            </Link>
+          </li>
+          <li>
+            <Link to="/diamond-color-customization-policy">
+              Diamond Color Customization Policy
+            </Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -128,14 +150,33 @@ const MobileFooter = () => {
 
       <FooterDropdown title="Company Information">
         <div>
-          <p className="font-medium mb-4 text-md">Jupi Diamonds</p>
-          <p className="text-xs mb-4">
-            I-87 , SF , South City-2 , Sector-50
-            <br />
-            Gurugram , Haryana India - 122018
-          </p>
+          <p className="font-bold text-sm mb-4">Jupi Diamonds</p>
+          <p className="font-medium mb-2 text-sm">Registered Office:</p>
+          <ul
+            role="list"
+            className="list-disc list-outside text-xs   ml-4 sm:text-sm mb-4 "
+          >
+            <li>
+              I-87 , SF , South City-2 , Sector-50
+              <br />
+              Gurugram , Haryana - 122018 India
+            </li>
+          </ul>
+          <p className="font-medium mb-2 text-sm">Support Office:</p>
+          <ul
+            role="list"
+            className="list-disc list-outside   ml-4 text-xs mb-4 "
+          >
+            <li>
+              18432 7 Avenue W, Bothell WA 98012,
+              <br />
+              United States
+            </li>
+          </ul>
+          <p className="font-medium mb-2 text-sm">Contact Details:</p>
+
+          <p className="text-xs">(+91) 95606 58306</p>
           <p className="text-xs mb-4">support@jupidiamonds.com</p>
-          <p className="text-xs">(+91) - 95606 58306</p>
         </div>
       </FooterDropdown>
     </div>
@@ -143,6 +184,25 @@ const MobileFooter = () => {
 };
 
 const Footer = () => {
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    // Convert all params to strings and handle arrays
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
   return (
     <>
       <footer className="bg-gray-50 text-gray-800">
@@ -175,13 +235,22 @@ const Footer = () => {
               </li>
               <li>
                 <Link to="/lab-grown-diamond-grading-report">
-                  Sample IGI Certificate
+                  IGI Lab Grown Diamond Grading Report
                 </Link>
+              </li>
+              <li>
+                <Link to="/bracelet-size-chart">Bracelet Size Chart</Link>
+              </li>
+              <li>
+                <Link to="/necklace-size-chart">Necklace Size Chart</Link>
+              </li>
+              <li>
+                <Link to="/bangles-size-chart">Bangles Size Chart</Link>
               </li>
             </ul>
           </div>
           <div className="hidden md:block">
-            <h3 className="font-semibold text-lg mb-4">Important as</h3>
+            <h3 className="font-semibold text-lg mb-4">Important Links</h3>
             <ul className="space-y-4 text-sm">
               <li>
                 <Link to="/privacy-policy">Privacy Policy</Link>
@@ -190,10 +259,22 @@ const Footer = () => {
                 <Link to="/terms-and-conditions">Terms And Conditions</Link>
               </li>
               <li>
-                <Link to="/return-and-refund">Return And Refund</Link>
+                <Link to="/return-and-refund">
+                  Exchange Return And Refund Policy
+                </Link>
               </li>
               <li>
                 <Link to="/shipping-policy">Shipping Policy</Link>
+              </li>
+              <li>
+                <Link to="/lifetime-returns-and-exhange-policy">
+                  Lifetime Returns and Exchange Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/diamond-color-customization-policy">
+                  Diamond Color Customization Policy
+                </Link>
               </li>
             </ul>
           </div>
@@ -201,41 +282,82 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Shopping</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link to="#">Diamond Jewellery</Link>
+                <Link
+                  to={'/shop-all'}
+                >
+                  Diamond Jewellery
+                </Link>
               </li>
               <li>
-                <Link to="#">Diamond Rings</Link>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "ring" })}>
+                  Diamond Rings
+                </Link>
               </li>
               <li>
-                <Link to="#">Diamond Earrings</Link>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}>
+                  Diamond Earrings
+                </Link>
               </li>
               <li>
-                <Link to="#">Diamond Necklaces</Link>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklace" })}>
+                  Diamond Necklaces
+                </Link>
               </li>
               <li>
-                <Link to="#">Bangles And Bracelets</Link>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "bracelet,bangles" })}>
+                  Bangles And Bracelets
+                </Link>
               </li>
               <li>
-                <Link to="#">Solitaire</Link>
+                <Link
+                  to={generateShopAllUrl({ productStyleSlug: "solitaire" })}
+                >
+                  Solitaire
+                </Link>
               </li>
               <li>
-                <Link to="#">Men’s Collections</Link>
+                <Link
+                  to={generateShopAllUrl({ collectionSlug: "mens-collection" })}
+                >
+                  Men’s Collections
+                </Link>
               </li>
               <li>
-                <Link to="#">Gifts</Link>
+                <Link to={generateShopAllUrl({ category: "gifts" })}>
+                  Gifts
+                </Link>
               </li>
             </ul>
           </div>
           <div className="hidden md:block">
             <h3 className="font-medium text-lg mb-4">Company Information</h3>
-            <p className="font-medium mb-4">Jupi Diamonds</p>
-            <p className="text-sm mb-8">
-              I-87 , SF , South City-2 , Sector-50
-              <br />
-              Gurugram , Haryana India - 122018
-            </p>
+            <p className="font-bold text-lg mb-4">Jupi Diamonds</p>
+            <p className="font-medium mb-2 text-sm">Registered Office:</p>
+            <ul
+              role="list"
+              className="list-disc list-outside   ml-4 text-sm mb-4 "
+            >
+              <li>
+                I-87 , SF , South City-2 , Sector-50
+                <br />
+                Gurugram , Haryana - 122018 India
+              </li>
+            </ul>
+            <p className="font-medium mb-2 text-sm">Support Office:</p>
+            <ul
+              role="list"
+              className="list-disc list-outside   ml-4 text-sm mb-4 "
+            >
+              <li>
+                18432 7 Avenue W, Bothell WA 98012,
+                <br />
+                United States
+              </li>
+            </ul>
+            <p className="font-medium mb-2 text-sm">Contact Details:</p>
+
+            <p className="text-sm">(+91) 95606 58306</p>
             <p className="text-sm mb-4">support@jupidiamonds.com</p>
-            <p className="text-sm">(+91) - 95606 58306</p>
           </div>
 
           <MobileFooter />
@@ -247,42 +369,62 @@ const Footer = () => {
             </h4>
             <div className="flex space-x-4 mb-2">
               <Link
-                to="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
+                to="https://www.facebook.com/yourpage"
+                aria-label="Visit our Facebook page"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <BiLogoFacebook />
+                <BiLogoFacebook className="text-2xl" />
               </Link>
+
               <Link
-                to="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
+                to="https://twitter.com/yourhandle"
+                aria-label="Visit our Twitter page"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-black to-gray-800 text-white hover:shadow-lg hover:shadow-gray-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <FaXTwitter />
+                <FaXTwitter className="text-lg" />
               </Link>
+
               <Link
-                to="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
+                to="https://www.youtube.com/yourchannel"
+                aria-label="Visit our YouTube channel"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-800 text-white hover:shadow-lg hover:shadow-red-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <RiYoutubeFill />
+                <RiYoutubeFill className="text-xl" />
               </Link>
+
               <Link
-                to="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
+                to="https://www.instagram.com/yourprofile"
+                aria-label="Visit our Instagram profile"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-b from-purple-600 via-pink-600 to-yellow-500 text-white hover:shadow-lg hover:shadow-pink-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <RiInstagramFill />
+                <FaInstagram className="text-xl" />
               </Link>
+
               <Link
-                to="#"
-                className="w-8 h-8 flex items-center justify-center sm:border-none border border-black bg-white hover:bg-black hover:text-white transition-all duration-300 ease-in-out hover:-translate-y-1 rounded-full"
+                to="https://wa.me/9560658306"
+                aria-label="Contact us on WhatsApp"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-green-700 text-white hover:shadow-lg hover:shadow-green-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                rel="noopener noreferrer"
+                target="_blank"
               >
-                <TbBrandWhatsappFilled />
+                <SiWhatsapp className="text-lg" />
               </Link>
             </div>
             <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
               <div className="flex flex-col sm:flex-row items-center gap-1">
-                <span className="flex items-center gap-1"><MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds Store.</span>
-                <span className="">
-                 All Rights Reserved.
+                <span className="flex items-center gap-1">
+                  <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi
+                  Diamonds Store.
                 </span>
+                <span className="">All Rights Reserved.</span>
               </div>
 
               <span className="">

@@ -40,7 +40,7 @@ const faqData = [
       },
       {
         q: "Will I Get A Paper Certificate And Report For The Lab, Or Is It All Digital?",
-        a: "A lab-created diamond is accompanied by a comprehensive report from a recognized laboratory such as GIA, IGI, or GRA, detailing its '4 Cs' – cut, color, clarity, and carat weight. If the diamond is incorporated into jewelry, the report will still be provided. For diamonds graded by GIA, the grading report can be accessed online.\n \n When you purchase a GIA-graded lab-grown diamond, it features a laser inscription on the girdle, and the receipt includes the report number for easy reference and printing.\n \n We also offer a complimentary IGI Digital Certificate for lab-grown diamonds; however, if you prefer a physical copy, an additional charge of $35 will be incurred, and the certificate will be shipped separately.",
+        a: "A lab-created diamond is accompanied by a comprehensive report from a recognized laboratory such as GIA, IGI, or GRA, detailing its '4 Cs' – cut, color, clarity, and carat weight. If the diamond is incorporated into jewelry, the report will still be provided. For diamonds graded by GIA, the grading report can be accessed online.\n \n When you purchase a GIA-graded lab-grown diamond, it features a laser inscription on the girdle, and the receipt includes the report number for easy reference and printing.\n \n We also offer a complimentary IGI Digital Certificate for lab-grown diamonds.",
       },
       {
         q: "Will The Return Policy Be The Same?",
@@ -189,6 +189,10 @@ const faqData = [
         a: "We want to emphasize that when you buy diamonds jewelry from us, you won't encounter any extra charges like 'middle-men fees' that some other diamond retailers might add on. Our goal is to provide you with top-quality diamonds at fair prices, so we keep our profit margins low. Plus, we offer a 30-day return policy to ensure your satisfaction.\n \n Sometimes, multiple customers fall in love with the same diamond or piece of diamond jewelry. If someone purchases it and decides to return it within the 30-day window, we can then offer it to another interested buyer. This helps us maintain a balanced market and ensures that our diamonds find happy homes. <strong>Remember, the 30-day return period starts from the date you receive the product</strong>.",
       },
       {
+        q: "What is Jupi Diamond’ s Lifetime Returns and Exchange Policy ?",
+        a: "Customers can exchange their jewelry at 100% of the existing market value, with deductions only for making charges and applicable taxes. \n \n 100% on Gold and 80% on Diamond current market value, with deductions only for making charges and applicable taxes.",
+      },
+      {
         q: "What Is Jupi Diamonds's Cancellation Policy?",
         a: "You have 24-48Hr to cancel any order after Ordering it.",
       },
@@ -308,7 +312,7 @@ const AccordionItem = ({ q, a, isOpen, onClick }) => (
       onClick={onClick}
       className={`w-full flex justify-between items-center px-4 sm:px-8 py-4 text-left transition-colors duration-300 ease-in-out ${
         isOpen ? "bg-white" : "bg-lightBrown"
-      } cursor-pointer text-sm text-black font-normal focus:outline-none`}
+      } cursor-pointer text-xs sm:text-sm text-black font-normal focus:outline-none`}
     >
       <span>{q}</span>
       <span className="transition-transform duration-300 ease-in-out">
@@ -317,8 +321,8 @@ const AccordionItem = ({ q, a, isOpen, onClick }) => (
     </button>
     <div
       className={`px-4 sm:px-8 overflow-hidden transition-all duration-300 ease-in-out ${
-        isOpen ? "max-h-96 py-4 opacity-100" : "max-h-0 py-0 opacity-0"
-      } bg-white text-xs sm:text-sm text-[#27282C] whitespace-pre-line tracking-wide`}
+        isOpen ? "max-h-96 pb-2 py-0 opacity-100" : "max-h-0 py-0 opacity-0"
+      } bg-white text-[10px] sm:text-sm text-[#27282C] whitespace-pre-line tracking-wide`}
     >
       <div dangerouslySetInnerHTML={{ __html: a }} />
     </div>
@@ -333,7 +337,7 @@ const FAQSection = ({
   sectionIndex,
 }) => (
   <section className="mb-10">
-    <h2 className="text-center text-lg md:text-2xl sm:text-3xl font-normal text-[#1E1E1E] mb-3 sm:mb-6">
+    <h2 className="text-center text-md  md:text-2xl font-normal text-[#1E1E1E] mb-3 sm:mb-6">
       {title}
     </h2>
     <div className="space-y-4">
@@ -377,7 +381,7 @@ const FAQPage = () => {
         ]}
         url={window.location.href}
       />
-      <div className="max-w-5xl mx-auto p-6 tracking-wide leading-relaxed bg-white ">
+      <div className="max-w-5xl mx-auto   px-6 sm:px-4 md:px-8 lg:px-10 xl:px-6 py-6 sm:py-12 tracking-wide leading-relaxed bg-white ">
         <h1 className="text-[#1E1E1E] text-md text-center font-medium mb-5 sm:mb-10">
           Frequently Asked Questions
         </h1>

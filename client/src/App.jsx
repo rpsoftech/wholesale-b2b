@@ -70,6 +70,9 @@ import MaterialColor from "./Pages/Admin/MasterPanel/MaterialColor";
 import Support from "./Pages/Admin/Support/Support";
 import AdminProfile from "./Pages/Admin/AdminProfile/AdminProfile";
 import OrderDetail from "./Pages/Admin/Orders/OrderDetail";
+import BangleSizeChart from "./Pages/BangalSizeChart/BangalSizeChart";
+import BraceletSizeGuide from "./Pages/BraceletSizeGuide/BraceletSizeGuide";
+import NecklacesSizeGuide from "./Pages/NecklacesSizeGuide/NecklacesSizeGuide";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -136,6 +139,9 @@ function App() {
                 element={<LabGrownDiamondReport />}
               />
               <Route path="/ring-size-chart" element={<RingSizeGuide />} />
+              <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
+              <Route path="/bracelet-size-chart" element={<BraceletSizeGuide />} />
+              <Route path="/necklace-size-chart" element={<NecklacesSizeGuide />} />
               <Route
                 path="/lab-grown-vs-natural-diamonds"
                 element={<LabGrownVsNaturalDiamond />}

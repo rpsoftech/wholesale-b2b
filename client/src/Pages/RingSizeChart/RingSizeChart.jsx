@@ -20,18 +20,18 @@ const RingSizeGuide = () => {
         ]}
         url={window.location.href}
       />
-      <div className="max-w-7xl mx-auto px-6 py-6 sm:py-12 text-[#27282C] bg-white">
-        <h1 className="text-center text-lg font-medium mb-10">
+      <div className="max-w-7xl mx-auto px-6 sm:px-4 md:px-8 lg:px-10 xl:px-6 py-6 sm:py-12 text-[#27282C] bg-white">
+        <h1 className="text-center text-lg font-semibold mb-5 sm:mb-10">
           Ring Size Guide
         </h1>
 
         <section className="mb-10">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Measure A Ring
           </h2>
           <ul
             role="list"
-            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-sm text-gray-700"
+            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-xs sm:text-sm text-gray-700"
           >
             <li>
               Find a ring that fits comfortably on the finger you intend to wear
@@ -66,11 +66,11 @@ const RingSizeGuide = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Useful Tips
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             There are a few environmental and physical factors that should be
             taken into consideration before deciding on the size of the ring you
             want to buy, but remember that when it comes to guessing your
@@ -79,11 +79,11 @@ const RingSizeGuide = () => {
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Average Ring Sizes
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             Keep in mind the average ring size range for women is between 9 and
             14 (India), while sizes commonly range from 17 to 22 (India) for
             men. If you have no other information available, it’s best to choose
@@ -91,11 +91,11 @@ const RingSizeGuide = () => {
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Time Of Day
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             An ideal time to measure their finger size is in the evening. Most
             people’s fingers tend to be at their largest in the evening and
             smaller in the morning. Measuring your partner’s finger size in the
@@ -103,11 +103,11 @@ const RingSizeGuide = () => {
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Optimal Temperature
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             Fingers tend to react to temperatures, and can change size depending
             on the weather. The cold winter air will shrink fingers while the
             opposite happens in summer or when it’s warm and humid. Avoid
@@ -115,22 +115,22 @@ const RingSizeGuide = () => {
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Fingers Expand And Contract
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             Other factors can cause fingers to grow such as exercising, water
             retention, pregnancy, ageing, and arthritis. Weight loss and low
             temperatures can cause fingers to decrease in size.{" "}
           </p>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl sm:text-2xl font-normal mb-1 sm:mb-2">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md sm:text-xl font-normal mb-1 sm:mb-2">
             Thicker bands
           </h2>
-          <p className="sm:ml-10 text-sm">
+          <p className="sm:ml-10 text-xs sm:text-sm">
             Thicker ring bands (larger than 6mm) will fit tighter. It is advised
             to always go for half a size up when purchasing a thicker band, for
             the ring to be comfortable.
@@ -138,7 +138,7 @@ const RingSizeGuide = () => {
         </section>
 
         <section className="mb-8">
-          <p className="sm:ml-10 text-sm ">
+          <p className="sm:ml-10 text-xs sm:text-sm ">
             <i>
               {" "}
               Please note that the information above is provided for guidance
@@ -154,9 +154,9 @@ const RingSizeGuide = () => {
           </h1>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border-2 border-gray-200 table-fixed cursor-pointer">
+            <table className="min-w-full bg-white border-2 text-xs sm:text-sm border-gray-200 table-fixed cursor-pointer">
               <thead>
-                <tr className="bg-gray text-black text-sm">
+                <tr className="bg-gray text-black text-xs sm:text-sm">
                   <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Inside Diameter (mm)
                   </th>
@@ -184,7 +184,7 @@ const RingSizeGuide = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr className="hover:bg-gray-50">
+                <tr className="hover:bg-gray-50 ">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.05
                   </td>
