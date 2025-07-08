@@ -693,8 +693,8 @@ export default function ProductDetailPage() {
                               <span className="text-right">
                                 {displayPrice(
                                   gemstoneVariant.gemstonePrice +
-                                    (currentVariant.gemstoneWeightInCarat *
-                                      currentVariant.sideDiamondWeight)
+                                    currentVariant.gemstoneWeightInCarat *
+                                      currentVariant.sideDiamondWeight
                                 )}
                               </span>
                             </div>
@@ -719,7 +719,7 @@ export default function ProductDetailPage() {
                                   currentVariant.MakingChargeWeightRange
                                     ?.chargeValue
                                 )}`}
-                                
+
                               {currentVariant.MakingChargeWeightRange
                                 ?.chargeType === "PERCENTAGE" &&
                                 `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}

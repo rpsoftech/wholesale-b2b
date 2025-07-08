@@ -177,7 +177,9 @@ export const CartProvider = ({ children }) => {
   };
 
   const isItemInCart = (productVariantId) => {
+    
     if (!cartData?.cart?.cartItems) return false;
+    
     return cartData?.cart?.cartItems.some(
       (item) => item.productVariant?.id === productVariantId
     );

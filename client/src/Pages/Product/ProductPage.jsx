@@ -44,6 +44,7 @@ const ProductPage = React.memo(() => {
   const [openSections, setOpenSections] = useState({});
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   // const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const {
@@ -134,6 +135,7 @@ const ProductPage = React.memo(() => {
         if (!loadMore) {
           setLoading(true);
           setAllProducts([]);
+          setIsInitialLoad(true);
         } else {
           setIsLoadingMore(true);
         }
@@ -155,7 +157,7 @@ const ProductPage = React.memo(() => {
         setAllProducts(newProducts);
         setPagination(response.data.data.pagination);
         setHasMore(newProducts.length < totalProducts);
-
+        setIsInitialLoad(false);
         handleFilterChangeHook({
           target: {
             name: "limit",
@@ -173,8 +175,9 @@ const ProductPage = React.memo(() => {
           setOpenSections(sections);
         }
       } catch (err) {
-        console.error("Error fetching products:", err);
+        console.log("Error fetching products:", err);
         setHasMore(false);
+        setIsInitialLoad(false);
       } finally {
         setLoading(false);
         setIsLoadingMore(false);
@@ -192,7 +195,6 @@ const ProductPage = React.memo(() => {
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchProductData();
-      console.log("Fetching product data with filters:", filters);
     }, 100);
     window.scrollTo(0, 0);
     return () => clearTimeout(timer);
@@ -356,7 +358,11 @@ const ProductPage = React.memo(() => {
     ];
   };
 
-  const filterDisplayData = getFilterDisplayData();
+  // const filterDisplayData = getFilterDisplayData();
+  const filterDisplayData = React.useMemo(
+    () => getFilterDisplayData(),
+    [sideFilterData]
+  );
 
   const ProductCardSkeleton = () => {
     return (
@@ -687,7 +693,7 @@ const ProductPage = React.memo(() => {
                 </div>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-3  xl:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
-                {loading ? (
+                {loading && isInitialLoad ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
@@ -744,7 +750,7 @@ const ProductPage = React.memo(() => {
                       </div>
                     </Link>
                   ))
-                ) : (
+                ) : !isInitialLoad ? (
                   <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
                     <img
                       src="/home/no_product_available.png"
@@ -752,7 +758,8 @@ const ProductPage = React.memo(() => {
                       className="w-auto h-80 "
                     />
                   </div>
-                )}
+                ) : null}
+
                 {isLoadingMore &&
                   Array.from({ length: 4 }).map((_, index) => (
                     <ProductCardSkeleton key={`load-more-skeleton-${index}`} />
