@@ -2,10 +2,10 @@ import cmsController from "../../controller/footer-important-cms/footerImportant
 import express from "express";
 const router = express.Router();
 
-// Public access
+// Public access............................................
 router.get("/fetch/:slug", cmsController.getPageBySlug);
 
-// Admin
+// Admin....................................................
 router.get("/fetch/all/pages", cmsController.getAllPages);
 router.post("/create", cmsController.createPage);
 router.patch("/update/:id", cmsController.updatePage);
