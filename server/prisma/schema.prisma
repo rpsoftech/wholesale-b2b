@@ -523,6 +523,8 @@ model ProductVariant {
   isNewArrival              Boolean                  @default(false)
   newArrivalUntil           DateTime?
   returnPolicyText          String?
+  note                      String?
+  sellingOutOfStock         Boolean                  @default(false)
   OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
@@ -748,7 +750,7 @@ model Order {
   paymentMethod   PaymentMethodEnum
   transactionId   String?
   razorpayOrderId String?
-  payPalOrderId String?
+  payPalOrderId   String?
   isPaid          Boolean           @default(false)
   paidAt          DateTime?
   gatewayResponse Json?
@@ -834,18 +836,21 @@ model ReviewComment {
 }
 
 model PaymentHistory {
-  id              String            @id @default(uuid())
-  orderId         String            @unique
-  order           Order             @relation("OrderPayment", fields: [orderId], references: [id], onDelete: Cascade)
-  paymentMethod   PaymentMethodEnum
-  transactionId   String?
-  amountPaid      Float
-  currency        String            @default("INR")
-  status          PaymentStatusEnum @default(PENDING)
-  gatewayResponse Json?
-  attemptNumber   Int               @default(1)
-  refunded        Boolean           @default(false)
-  paidAt          DateTime?
+  id                String            @id @default(uuid())
+  orderId           String            @unique
+  order             Order             @relation("OrderPayment", fields: [orderId], references: [id], onDelete: Cascade)
+  paymentMethod     PaymentMethodEnum
+  transactionId     String?
+  razorpayPaymentId String?
+  razorpayOrderId   String?
+  razorpaySignature String?
+  amountPaid        Float
+  currency          String            @default("INR")
+  status            PaymentStatusEnum @default(PENDING)
+  gatewayResponse   Json?
+  attemptNumber     Int               @default(1)
+  refunded          Boolean           @default(false)
+  paidAt            DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -870,6 +875,14 @@ enum ContactMessageStatus {
   PENDING
   RESPONDED
   CLOSED
+}
+
+model FooterImportantLinkCMS {
+  id        String   @id @default(uuid())
+  slug      String   @unique // e.g., "privacy-policy", "terms-and-conditions"
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum OrderStatusEnum {
