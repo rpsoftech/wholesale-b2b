@@ -194,7 +194,7 @@ const ProductPage = React.memo(() => {
       fetchProductData();
       console.log("Fetching product data with filters:", filters);
     }, 100);
-
+    window.scrollTo(0, 0);
     return () => clearTimeout(timer);
   }, [
     location.search,

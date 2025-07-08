@@ -21,12 +21,12 @@ const LabGrownVsNaturalDiamond = () => {
         ]}
         url={window.location.href}
       />
-      <div className="bg-white px-6 py-6 sm:py-12 max-w-7xl mx-auto leading-relaxed tracking-wide">
-        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+      <div className="bg-white px-6 sm:px-4 md:px-12 lg:px-14 xl:px-4 py-6 sm:py-12 max-w-7xl mx-auto leading-relaxed tracking-wide">
+        <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           Lab Grown Diamonds vs Natural Diamonds
         </h1>
 
-        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm mb-6 md:mb-12">
+        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm mb-6 md:mb-8">
           <p>
             Laboratory-created diamonds are manufactured through chemical
             processes, while natural diamonds have developed over billions of
@@ -43,12 +43,12 @@ const LabGrownVsNaturalDiamond = () => {
             preferences.
           </p>{" "}
         </div>
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             What are Lab Grown Diamonds ?
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Lab-grown diamonds, also referred to as lab-created diamonds, are
               synthesized in a laboratory setting. They are not inferior or
@@ -71,12 +71,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <section className="mb-6 md:mb-8">
+          <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
             What are Natural Diamonds ?
           </h1>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Natural diamonds are remarkable gemstones with a rich history,
               having formed billions of years ago deep within the Earth.
@@ -93,11 +93,11 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <h1 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
+        <h1 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 ">
           Lab Grown Diamonds vs Natural Diamonds: Comparison
         </h1>
 
-        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+        <div className="space-y-3 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
           <p>
             Although they are created through various methods, lab-grown
             diamonds possess identical optical characteristics, durability, and
@@ -116,12 +116,12 @@ const LabGrownVsNaturalDiamond = () => {
           />
         </div>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             The Look
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Both lab-created and natural diamonds possess remarkable beauty
               and brilliance. Skilled gemologists utilize specialized
@@ -136,12 +136,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Cost Comparison
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Lab-grown diamonds offer a more affordable alternative to natural
               diamonds while maintaining high quality. Typically, these diamonds
@@ -153,12 +153,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Chemical Composition
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Lab-grown diamonds and natural diamonds are both composed of pure
               carbon, which accounts for their similar appearance and
@@ -176,12 +176,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Resale Value
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               In discussions regarding resale value, natural diamonds typically
               outperform lab grown diamonds due to their rarity and established
@@ -196,12 +196,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Grading and Certification
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               In the diamond sector, both lab-created and natural diamonds
               undergo comparable grading and certification processes. They are
@@ -215,12 +215,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Pros and cons of a lab grown diamond
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Lab-created diamonds offer numerous advantages. They are generally
               less expensive than their natural counterparts, allowing consumers
@@ -239,12 +239,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Pros and cons of a natural diamond
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Natural diamonds have long been esteemed for their rarity and
               beauty, forming over millions of years, with each stone possessing
@@ -261,12 +261,12 @@ const LabGrownVsNaturalDiamond = () => {
           </div>
         </section>
 
-        <section className="mb-6 md:mb-12">
-          <h2 className="text-xl md:text-2xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-md md:text-xl font-normal text-[#27282C] mb-1 sm:mb-2 capitalize">
             Will individuals be able to discern whether I possess a Lab Diamond?
           </h2>
 
-          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-sm">
+          <div className="space-y-4 text-gray-700 leading-relaxed sm:ml-10 text-xs sm:text-sm">
             <p>
               Without proper explanation, the majority of individuals cannot
               distinguish between a lab-grown diamond and a natural diamond
@@ -291,7 +291,7 @@ const LabGrownVsNaturalDiamond = () => {
             aria-label="Read more about lab grown diamonds vs natural diamonds"
             title="Learn about the differences between lab grown and natural diamonds"
           >
-            <button className="bg-brown text-white font-medium py-3 sm:py-4 px-8 sm:px-24 text-xs sm:text-sm hover:shadow-md cursor-pointer">
+            <button className="bg-brown text-white font-medium py-3 sm:py-4 px-8 sm:px-24 text-xs sm text-xs:sm:text-sm hover:shadow-md cursor-pointer">
               Read More
             </button>
           </a>

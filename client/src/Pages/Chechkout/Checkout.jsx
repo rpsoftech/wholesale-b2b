@@ -12,7 +12,7 @@ import useAuth from "../../Hooks/useAuth";
 import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { createOrder } from "../../api/Public/publicApi";
+import { createOrder, verifyRazorpayPayment } from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
 
@@ -286,10 +286,37 @@ const Checkout = () => {
               name: "Jupi Diamonds",
               image: "/jupi-logo.webp",
               description: "Order Payment",
-              order_id: orderResponse.data.razorpayOrderId,
-              handler: function (response) {
-                // Handle successful payment
-                console.log("Payment successful:", response);
+              order_id: orderResponse?.data?.data?.orderDetail?.id,
+              handler: async function (response) {
+                try {
+                  const verificationData = {
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    orderId: orderResponse?.data?.data?.id, // Assuming your API returns the orderId
+                  };
+
+                  const verificationResponse = await verifyRazorpayPayment(
+                    verificationData
+                  );
+
+                  if (verificationResponse.data.success) {
+                    console.log("Payment verified:", verificationResponse.data);
+                    navigate(`/payment/success`);
+                    setTimeout(() => {
+                      navigate(`/user/order-history`);
+                    }, 3000);
+                  } else {
+                    console.log(
+                      "Payment verification failed:",
+                      verificationResponse.data
+                    );
+                    navigate(`/payment/failed`);
+                  }
+                } catch (error) {
+                  console.log("Error verifying payment:", error);
+                  toast.error("Error verifying payment. Please contact support.");
+                }
               },
               prefill: {
                 name: `${user?.firstName} ${user?.lastName}`,
@@ -313,7 +340,7 @@ const Checkout = () => {
         // PayPal integration would go here
       }
     } catch (error) {
-      console.error("Error creating order:", error);
+      console.log("Error creating order:", error);
       setError("Failed to create order. Please try again.");
     }
   };
@@ -553,7 +580,6 @@ const Checkout = () => {
           )}
         </div>
 
-        {error && <div className="text-red-500 text-sm mb-4">{error}</div>}
 
         <div>
           <h2 className="font-medium text-md sm:text-lg mb-2">
@@ -651,7 +677,7 @@ const Checkout = () => {
                 {renderProductImages(item.productVariant, true)}
                 <div className="flex justify-between w-full items-start">
                   <div>
-                    <p className="text-xs sm:text-sm text-balance font-medium text-wrap ">
+                    <p className="text-xs sm:text-sm  font-medium text-wrap ">
                       {item.productVariant.productVariantTitle}
                     </p>
                     {item.productSize && (
