@@ -11,7 +11,7 @@ const razorpay = new Razorpay({
 export const createRazorpayOrder = async (orderId, currency) => {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) throw new Error("Order not found");
-
+  console.log("currency=", currency);
   const options = {
     amount: Math.round(order.finalAmount * 100), // Amount in paisa
     currency: currency === "INR" ? "INR" : "USD",

@@ -1,6 +1,8 @@
 import prisma from "../../config/prismaClient.js";
+import convertCurrency from "../../utils/currency.js";
 import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
 import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
+import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
 import { createRazorpayOrder } from "../../utils/razorPay.js";
 
@@ -22,15 +24,26 @@ const orderService = {
 
       console.log("data=", data);
 
-      // if (
-      //   !customerId ||
-      //   !paymentMethod ||
-      //   !totalAmount ||
-      //   !finalAmount ||
-      //   orderItems.length === 0
-      // ) {
-      //   throw new Error("Missing required fields for order creation.");
+      const {
+        itemDetails,
+        totalAmountPrice,
+        gstAmountPrice,
+        discountAmountPrice,
+      } = await calculateOrderPricing(orderItems, couponId);
+      let frontendAmountToMatch = finalAmount;
+      // if (currency !== "INR") {
+      //   frontendAmountToMatch = await convertCurrency(
+      //     finalAmount,
+      //     currency,
+      //     "INR"
+      //   );
       // }
+
+      if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
+        throw new Error("Total amount mismatch. Please verify your cart.");
+      }
+
+      const payment = { totalAmountPrice, currency, paymentMethod };
 
       const order = await prisma.order.create({
         data: {
@@ -75,8 +88,9 @@ const orderService = {
       let orderDetail;
       if (paymentMethod === "RAZORPAY") {
         orderDetail = await createRazorpayOrder(order.id, currency);
+        orderService.addPayment(order.id, payment);
       } else {
-        orderDetail = await createRazorpayOrder(order.id, currency);
+        //here call paypal
       }
       return { ...order, orderDetail };
     } catch (error) {
@@ -378,9 +392,7 @@ const orderService = {
     try {
       const {
         paymentMethod,
-
-        amountPaid,
-        status,
+        totalAmountPrice,
         gatewayResponse = null,
         paidAt = new Date(),
         currency = "INR",
@@ -393,7 +405,7 @@ const orderService = {
 
       if (!orderId) throw new Error("Order ID is required");
       if (!paymentMethod) throw new Error("Payment method is required");
-      if (!status) throw new Error("Payment status is required");
+      // if (!status) throw new Error("Payment status is required");
 
       const previousAttempts = await prisma.paymentHistory.count({
         where: { orderId },
@@ -406,9 +418,9 @@ const orderService = {
           orderId,
           paymentMethod,
           transactionId: transactionId,
-          amountPaid: Number.parseFloat(amountPaid),
+          amountPaid: Number.parseFloat(totalAmountPrice),
           currency,
-          status,
+          // status,
           gatewayResponse,
           attemptNumber,
           refunded,
@@ -416,17 +428,17 @@ const orderService = {
         },
       });
 
-      if (status.toUpperCase() === "SUCCESS") {
-        await prisma.order.update({
-          where: { id: orderId },
-          data: {
-            isPaid: true,
-            paymentStatus: "SUCCESS",
-            paidAt,
-            transactionId: transactionId || null,
-          },
-        });
-      }
+      // if (status.toUpperCase() === "SUCCESS") {
+      //   await prisma.order.update({
+      //     where: { id: orderId },
+      //     data: {
+      //       isPaid: true,
+      //       paymentStatus: "SUCCESS",
+      //       paidAt,
+      //       transactionId: transactionId || null,
+      //     },
+      //   });
+      // }
 
       return createdPayment;
     } catch (error) {
