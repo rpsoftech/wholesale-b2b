@@ -137,5 +137,57 @@ const cartService = {
 
     return variant;
   },
+  async updateCartTotals(cartId) {
+    console.log("cartId==>", cartId);
+    const cart = await prisma.cart.findUnique({
+      where: { id: cartId },
+      include: {
+        cartItems: {
+          select: { priceAtAddition: true },
+        },
+        appliedCoupon: true,
+      },
+    });
+
+    if (!cart) throw new Error("Cart not found");
+
+    // 1. Calculate totalAmount from cartItems
+    const totalAmount = cart.cartItems.reduce(
+      (sum, item) => sum + (item.priceAtAddition || 0),
+      0
+    );
+    console.log("totalAmount=", totalAmount);
+    let discountAmount = 0;
+
+    // 2. Validate coupon and calculate discount
+    const coupon = cart.appliedCoupon;
+    const now = new Date();
+
+    if (
+      coupon?.isActive &&
+      (!coupon.validFrom || now >= coupon.validFrom) &&
+      (!coupon.validTo || now <= coupon.validTo) &&
+      (!coupon.minCartValue || totalAmount >= coupon.minCartValue)
+    ) {
+      if (coupon.discountType === "PERCENTAGE") {
+        discountAmount = (totalAmount * coupon.discountValue) / 100;
+      } else if (coupon.discountType === "FIXED") {
+        discountAmount = coupon.discountValue;
+      }
+    }
+
+    // 3. Final amount after applying discount
+    const finalAmount = Math.max(totalAmount - discountAmount, 0);
+
+    // 4. Update cart with totals
+    await prisma.cart.update({
+      where: { id: cartId },
+      data: {
+        totalAmount,
+        discountAmount,
+        finalAmount,
+      },
+    });
+  },
 };
 export default cartService;

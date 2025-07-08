@@ -1,6 +1,7 @@
 import couponService from "../../services/coupon/couponService.js";
 import { successResponse } from "../../utils/responseHandler.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
+import applyCouponUtil from "../../utils/applyCoupon.js";
 
 const couponController = {
   async createCoupon(request, response) {
@@ -15,12 +16,12 @@ const couponController = {
     } catch (error) {
       console.error(`Error in Creating Coupon: ${error}`);
 
-      const prismaError = handlePrismaError(error);
+      // const prismaError = handlePrismaError(error);
       return response.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+        statusCode: error.statusCode,
+        message: error.message,
         success: false,
-        code: prismaError.code,
+        code: error.code,
       });
     }
   },
@@ -134,6 +135,22 @@ const couponController = {
       console.error(`Error in updating coupon: ${error}`);
 
       return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
+
+  async applyCoupon(req, res) {
+    const userId = req.session?.user?.id;
+    console.log("userId==>", userId);
+    try {
+      const result = await applyCouponUtil({ ...req.body, userId });
+      return successResponse(res, 200, "Coupon applied successfully", result);
+    } catch (error) {
+      return res.json({
         statusCode: error.statusCode,
         message: error.message,
         success: false,
