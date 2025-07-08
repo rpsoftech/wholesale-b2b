@@ -37,6 +37,8 @@ import permissionRoutes from "./permission/permissionRoutes.js";
 import roleRoutes from "./role/roleRoutes.js";
 import publicRoutes from "./indexPagePublicAPI/publicAPI.js";
 import contactRoutes from "./contact-form/contactFormRoute.js";
+import paymentRoutes from "./paymentRoute/paymentRoute.js";
+import footerImportantRoute from "./footer-important-cms/footerImportantRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -51,6 +53,7 @@ router.use("/address", addressRouter);
 router.use("/public", publicRoutes);
 // product api's
 router.use("/product", productRouter);
+router.use("/razorpay", paymentRoutes);
 
 //metalType API
 router.use("/metal-type", metalTypeRouter);
@@ -125,5 +128,6 @@ router.use("/order", orderRoutes);
 router.use("/product-review", productReviewRoutes);
 //Contact form ...................
 router.use("/contact", contactRoutes);
+router.use("/footer-cms", footerImportantRoute);
 
 export default router;
