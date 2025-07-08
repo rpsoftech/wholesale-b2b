@@ -73,6 +73,8 @@ import OrderDetail from "./Pages/Admin/Orders/OrderDetail";
 import BangleSizeChart from "./Pages/BangalSizeChart/BangalSizeChart";
 import BraceletSizeGuide from "./Pages/BraceletSizeGuide/BraceletSizeGuide";
 import NecklacesSizeGuide from "./Pages/NecklacesSizeGuide/NecklacesSizeGuide";
+import Success from "./components/common/Succes/Success";
+import Failed from "./components/common/Failed/Failed";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -149,6 +151,8 @@ function App() {
               <Route path="/diamonds-4cs" element={<FourCDiamonds />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/checkout" element={<Checkout />} />
+              <Route path="/payment/success" element={<Success />} />
+              <Route path="/payment/failed" element={<Failed />} />
 
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>

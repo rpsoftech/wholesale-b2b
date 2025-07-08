@@ -141,3 +141,8 @@ export const addProductReview = (formdata) => {
 export const fetchReviewsByVariant = (variantId) => {
   return axios.get(`/product-review/fetch/${variantId}`);
 };
+
+
+export const verifyRazorpayPayment = (data) => {
+  return axiosPrivate.post(`/razorpay/verify`, data);
+}
