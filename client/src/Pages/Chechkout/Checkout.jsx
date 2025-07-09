@@ -299,8 +299,6 @@ const Checkout = () => {
                   const verificationResponse = await verifyRazorpayPayment(
                     verificationData
                   );
-                  console.log("verificationResponse", verificationResponse);
-                  debugger;
                   if (verificationResponse.status === 200) {
                     console.log("Payment verified:", verificationResponse.data);
                     navigate(`/payment/success`);

@@ -161,12 +161,12 @@ const Orders = () => {
               ) : order?.length > 0 ? (
                 order.map((item, index) => (
                   <TableRow key={index}>
-                    <TableCell className=" text-center min-w-[120px]">
+                    <TableCell className=" text-center min-w-[160px]">
                       <Link
                         to={`/admin/orders/order-details/${item.id}`}
                         className="font-medium text-lime-500 cp hover:font-semibold"
                       >
-                        {item.orderNumber.slice(0, 6) || "N/A"}
+                        {item.orderNumber || "N/A"}
                       </Link>
                     </TableCell>
 

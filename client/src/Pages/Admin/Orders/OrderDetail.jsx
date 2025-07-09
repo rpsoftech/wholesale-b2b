@@ -39,6 +39,8 @@ const OrderDetail = () => {
       try {
         const response = await getOrderById(id);
         setOrderDetail(response.data.data);
+        console.log("Order Details:", response);
+        
       } catch (error) {
         toast.error("Failed to fetch order details");
         console.log("Error fetching order details:", error);
@@ -228,7 +230,7 @@ const OrderDetail = () => {
                         Amount Paid
                       </p>
                       <p className="font-medium">
-                        ₹{orderDetail.paymentHistory[0].amountPaid.toLocaleString("en-IN")} {orderDetail.paymentHistory[0].currency}
+                        {/* ₹{orderDetail.paymentHistory[0].amountPaid.toLocaleString("en-IN")} {orderDetail.paymentHistory[0].currency} */}
                       </p>
                     </div>
                     
@@ -238,7 +240,7 @@ const OrderDetail = () => {
                         Payment Status
                       </p>
                       <div className="mt-1">
-                        {getPaymentStatusBadge(orderDetail.paymentHistory[0].status)}
+                        {/* {getPaymentStatusBadge(orderDetail.paymentHistory[0].status)} */}
                       </div>
                     </div>
                   </div>
@@ -250,7 +252,7 @@ const OrderDetail = () => {
                         <RefreshCw className="h-4 w-4" />
                         Attempt Number
                       </p>
-                      <p className="font-medium">{orderDetail.paymentHistory[0].attemptNumber}</p>
+                      {/* <p className="font-medium">{orderDetail.paymentHistory[0].attemptNumber}</p> */}
                     </div>
                     
                     <div>
@@ -259,11 +261,11 @@ const OrderDetail = () => {
                         Refund Status
                       </p>
                       <p className="font-medium">
-                        {orderDetail.paymentHistory[0].refunded ? (
+                        {/* {orderDetail.paymentHistory[0].refunded ? (
                           <Badge className="bg-teal-500">Refunded</Badge>
                         ) : (
                           <Badge variant="secondary">Not Refunded</Badge>
-                        )}
+                        )} */}
                       </p>
                     </div>
                     
@@ -273,14 +275,14 @@ const OrderDetail = () => {
                         Paid At
                       </p>
                       <p className="font-medium">
-                        {format(new Date(orderDetail.paymentHistory[0].paidAt), "dd MMM yyyy, h:mm a")}
+                        {/* {format(new Date(orderDetail.paymentHistory[0].paidAt), "dd MMM yyyy, h:mm a")} */}
                       </p>
                     </div>
                   </div>
                 </div>
                 
                 {/* Gateway Response */}
-                {orderDetail.paymentHistory[0].gatewayResponse && (
+                {/* {orderDetail.paymentHistory[0].gatewayResponse && ( */}
                   <div className="mt-6">
                     <h3 className="text-sm font-medium mb-2">Gateway Response</h3>
                     <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
@@ -288,25 +290,25 @@ const OrderDetail = () => {
                         <div>
                           <p className="text-sm text-muted-foreground">Razorpay Order ID</p>
                           <p className="font-medium text-sm">
-                            {orderDetail.paymentHistory[0].gatewayResponse.razorpay_order_id}
+                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_order_id} */}
                           </p>
                         </div>
                         <div>
                           <p className="text-sm text-muted-foreground">Razorpay Payment ID</p>
                           <p className="font-medium text-sm">
-                            {orderDetail.paymentHistory[0].gatewayResponse.razorpay_payment_id}
+                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_payment_id} */}
                           </p>
                         </div>
                         <div className="md:col-span-2">
                           <p className="text-sm text-muted-foreground">Signature</p>
                           <p className="font-medium text-sm break-all">
-                            {orderDetail.paymentHistory[0].gatewayResponse.razorpay_signature}
+                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_signature} */}
                           </p>
                         </div>
                       </div>
                     </div>
                   </div>
-                )}
+                {/* )} */}
               </CardContent>
             </Card>
           </div>
