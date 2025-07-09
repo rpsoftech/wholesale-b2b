@@ -39,6 +39,7 @@ import publicRoutes from "./indexPagePublicAPI/publicAPI.js";
 import contactRoutes from "./contact-form/contactFormRoute.js";
 import paymentRoutes from "./paymentRoute/paymentRoute.js";
 import footerImportantRoute from "./footer-important-cms/footerImportantRoute.js";
+import currencyRoutes from "./currency/currencyRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -129,5 +130,6 @@ router.use("/product-review", productReviewRoutes);
 //Contact form ...................
 router.use("/contact", contactRoutes);
 router.use("/footer-cms", footerImportantRoute);
+router.use("/currency", currencyRoutes);
 
 export default router;

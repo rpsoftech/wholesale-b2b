@@ -4,6 +4,7 @@ import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
 import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
 import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
+import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
 import { createRazorpayOrder } from "../../utils/razorPay.js";
 
 const orderService = {
@@ -39,9 +40,9 @@ const orderService = {
       //   );
       // }
 
-      if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
-        throw new Error("Total amount mismatch. Please verify your cart.");
-      }
+      // if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
+      //   throw new Error("Total amount mismatch. Please verify your cart.");
+      // }
 
       const payment = { totalAmountPrice, currency, paymentMethod };
 
@@ -86,18 +87,19 @@ const orderService = {
         },
       });
       //cart delete from customer.......................
-      // await prisma.cart.delete({
-      //   where: {
-      //     customerId,
-      //   },
-      // });
+      await prisma.cart.delete({
+        where: {
+          customerId,
+        },
+      });
 
       let orderDetail;
       if (paymentMethod === "RAZORPAY") {
         orderDetail = await createRazorpayOrder(order.id, currency);
         orderService.addPayment(order.id, payment);
       } else {
-        //here call paypal
+        orderDetail = await createPaypalOrder(order.id, currency);
+        orderService.addPayment(order.id, payment);
       }
       return { ...order, orderDetail };
     } catch (error) {

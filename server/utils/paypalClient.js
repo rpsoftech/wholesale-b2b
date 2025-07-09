@@ -1,15 +1,16 @@
-// utils/paypal.js
 import paypal from "@paypal/checkout-server-sdk";
-
 function environment() {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
 
-  return new paypal.core.SandboxEnvironment(clientId, clientSecret); // or LiveEnvironment for production
+  if (process.env.PAYPAL_ENV === "live") {
+    return new paypal.core.LiveEnvironment(clientId, clientSecret);
+  }
+  return new paypal.core.SandboxEnvironment(clientId, clientSecret);
 }
 
 function client() {
   return new paypal.core.PayPalHttpClient(environment());
 }
 
-export default { client };
+export default client;
