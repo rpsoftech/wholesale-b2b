@@ -2,8 +2,12 @@ import orderService from "../../services/order/orderService.js";
 
 const orderController = {
   async createOrder(req, res) {
+    const customerId = req.session?.user?.id;
     try {
-      const result = await orderService.createOrder(req.body);
+      const result = await orderService.createOrder({
+        ...req.body,
+        customerId,
+      });
       res
         .status(201)
         .json({ success: true, message: "Order created", data: result });

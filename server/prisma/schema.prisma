@@ -885,6 +885,24 @@ model FooterImportantLinkCMS {
   updatedAt DateTime @updatedAt
 }
 
+model Currency {
+  id           String   @id @default(uuid())
+  name         String
+  code         String   @unique
+  symbol       String
+  exchangeRate Float
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model shippingCharge {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  content   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 enum OrderStatusEnum {
   PENDING
   CONFIRMED
