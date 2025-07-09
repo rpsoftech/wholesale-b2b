@@ -522,9 +522,8 @@ body {
 
 .montserrat {
   font-family: "Montserrat", sans-serif !important;
-}c
-
-.bg-cream {
+}
+c .bg-cream {
   background-color: #fee698 !important;
 }
 
@@ -624,4 +623,5 @@ body {
   font-size: 12px !important;
   width: 100% !important;
 }
+
 

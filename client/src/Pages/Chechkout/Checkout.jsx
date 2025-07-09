@@ -15,6 +15,7 @@ import * as Yup from "yup";
 import { createOrder, verifyRazorpayPayment } from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
+import PayPalButton from "./PayPalButton";
 
 const Checkout = () => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -30,6 +31,9 @@ const Checkout = () => {
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showPayPalButton, setShowPayPalButton] = useState(false);
+  const [orderData, setOrderData] = useState(null);
+
   const navigate = useNavigate();
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -337,8 +341,8 @@ const Checkout = () => {
           document.body.appendChild(script);
         }
       } else if (paymentMethod === "paypal") {
-        const orderResponse = await createOrder(orderData);
         // PayPal integration would go here
+        return;
       }
     } catch (error) {
       console.log("Error creating order:", error);
@@ -596,7 +600,10 @@ const Checkout = () => {
                 name="payment"
                 value="razorpay"
                 checked={paymentMethod === "razorpay"}
-                onChange={() => setPaymentMethod("razorpay")}
+                onChange={() => {
+                  setPaymentMethod("razorpay");
+                  setShowPayPalButton(false);
+                }}
                 className="mr-2"
               />
               Razorpay Payment Gateway
@@ -607,7 +614,10 @@ const Checkout = () => {
                 name="payment"
                 value="paypal"
                 checked={paymentMethod === "paypal"}
-                onChange={() => setPaymentMethod("paypal")}
+                onChange={() => {
+                  setPaymentMethod("paypal");
+                  setShowPayPalButton(true);
+                }}
                 className="mr-2"
               />
               PayPal
@@ -641,14 +651,54 @@ const Checkout = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOrderSubmit}
-          className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
-          disabled={!selectedAddress}
-        >
-          Pay Now
-        </button>
+        {paymentMethod === "paypal" && (
+          <div className="mt-4">
+            {showPayPalButton && (
+              <PayPalButton
+                amount={convertPrice(cartData?.cartSummery.grandTotal)}
+               currency={currency === "INR" ? "USD" : currency}
+                onSuccess={async (details) => {
+                  try {
+                    // Create the order after successful PayPal payment
+                    const orderResponse = await createOrder(orderData);
+                    if (orderResponse.status === 201) {
+                      navigate(`/payment/success`);
+                      setTimeout(() => {
+                        navigate(`/user/order-history`);
+                      }, 6000);
+                    } else {
+                      navigate(`/payment/failed`);
+                    }
+                  } catch (error) {
+                    console.log(
+                      "Error creating order after PayPal payment:",
+                      error
+                    );
+                    setError(
+                      "Payment was successful but order creation failed. Please contact support."
+                    );
+                  }
+                }}
+                onError={(errorMsg) => {
+                  setError(errorMsg);
+                }}
+                disabled={
+                  !selectedAddress || !cartData?.cart?.cartItems?.length
+                }
+              />
+            )}
+          </div>
+        )}
+        {paymentMethod !== "paypal" && (
+          <button
+            type="button"
+            onClick={handleOrderSubmit}
+            className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
+            disabled={!selectedAddress}
+          >
+            Pay Now
+          </button>
+        )}
       </div>
 
       <div className="bg-[#F6DCD3] p-4 md:col-span-2 lg:col-span-3 xl:col-span-2 space-y-4 h-fit">
