@@ -1,24 +1,25 @@
 import prisma from "../../config/prismaClient.js";
 
 const paymentService = {
-  async verifyRazorPayPayment(orderId, data) {
+  async verifyRazorPayPayment(data) {
     const {
-      razorpayPaymentId,
       status,
-      amountPaid = 0,
-      currency = "INR",
-      gatewayResponse = {},
+      razorpayPaymentId,
+      razorpayOrderId,
+      razorpaySignatureId,
+      orderId,
     } = data;
 
-    await prisma.paymentHistory.create({
+    await prisma.paymentHistory.update({
+      where: {
+        orderId: orderId,
+      },
       data: {
-        orderId,
-        transactionId: razorpayPaymentId,
+        razorpayPaymentId: razorpayPaymentId,
+        razorpaySignature: razorpaySignatureId,
+        razorpayOrderId: razorpayOrderId,
         paymentMethod: "RAZORPAY",
         status,
-        amountPaid,
-        currency,
-        gatewayResponse,
         paidAt: status === "SUCCESS" ? new Date() : null,
       },
     });
@@ -28,7 +29,7 @@ const paymentService = {
       data: {
         isPaid: status === "SUCCESS",
         paymentStatus: status,
-        transactionId: razorpayPaymentId,
+        razorpayOrderId: razorpayOrderId,
         paidAt: status === "SUCCESS" ? new Date() : null,
       },
     });
