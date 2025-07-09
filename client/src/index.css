@@ -620,7 +620,7 @@ c .bg-cream {
 
 .jodit-wysiwyg * {
   font-family: Poppins, sans-serif !important;
-  font-size: 12px !important;
+  /* font-size: 12px !important; */
   width: 100% !important;
 }
 

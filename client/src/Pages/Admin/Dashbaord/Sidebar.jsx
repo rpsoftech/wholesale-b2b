@@ -14,6 +14,7 @@ import {
   IoChevronForward,
   IoColorPaletteOutline,
   IoDiamondOutline,
+  IoDocumentAttachOutline,
   IoFileTrayStackedOutline,
 } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
@@ -292,6 +293,12 @@ const menuItems = [
         link: "/admin/cms/banners",
         permission: "banners",
       },
+      {
+        icon: <IoDocumentAttachOutline className="size-4" />,
+        label: "Legal Docs",
+        link: "/admin/cms/legal-docs",
+        permission: "legal-docs",
+      },
     ],
   },
   {
@@ -544,7 +551,9 @@ const Sidebar = () => {
             loading="lazy"
             className="size-8 md:size-6 xl:size-8 "
           />
-          <span className="font-semibold text-lg md:text-sm xl:text-lg">{getPanelName()}</span>
+          <span className="font-semibold text-lg md:text-sm xl:text-lg">
+            {getPanelName()}
+          </span>
         </div>
 
         <ul className="space-y-1">

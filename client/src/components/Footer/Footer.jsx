@@ -253,26 +253,26 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Important Links</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link to="/privacy-policy">Privacy Policy</Link>
+                <Link to={`/privacy-policy`}>Privacy Policy</Link>
               </li>
               <li>
-                <Link to="/terms-and-conditions">Terms And Conditions</Link>
+                <Link to={`/terms-and-conditions`}>Terms And Conditions</Link>
               </li>
               <li>
-                <Link to="/return-and-refund">
+                <Link to={`/exchange-return-and-refund-policy`}>
                   Exchange Return And Refund Policy
                 </Link>
               </li>
               <li>
-                <Link to="/shipping-policy">Shipping Policy</Link>
+                <Link to={`/shipping-policy`}>Shipping Policy</Link>
               </li>
               <li>
-                <Link to="/lifetime-returns-and-exhange-policy">
+                <Link to={`/lifetime-returns-and-exhange-policy`}>
                   Lifetime Returns and Exchange Policy
                 </Link>
               </li>
               <li>
-                <Link to="/diamond-color-customization-policy">
+                <Link to={`/diamond-color-customization-policy`}>
                   Diamond Color Customization Policy
                 </Link>
               </li>

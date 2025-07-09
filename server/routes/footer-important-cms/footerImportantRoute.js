@@ -8,6 +8,7 @@ router.get("/fetch/:slug", cmsController.getPageBySlug);
 // Admin....................................................
 router.get("/fetch/all/pages", cmsController.getAllPages);
 router.post("/create", cmsController.createPage);
+router.get("/fetch/id/:id", cmsController.getPageById);
 router.patch("/update/:id", cmsController.updatePage);
 router.delete("/delete/:id", cmsController.deletePage);
 

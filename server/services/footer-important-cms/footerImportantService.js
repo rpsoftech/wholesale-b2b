@@ -15,6 +15,10 @@ const footerImportantService = {
     return await prisma.footerImportantLinkCMS.create({ data });
   },
 
+  async getPageById(id) {
+    return await prisma.footerImportantLinkCMS.findUnique({ where: { id } });
+  },
+
   async updatePage(id, data) {
     try {
       const page = await prisma.footerImportantLinkCMS.findUnique({
