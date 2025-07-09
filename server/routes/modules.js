@@ -53,7 +53,6 @@ router.use("/address", addressRouter);
 router.use("/public", publicRoutes);
 // product api's
 router.use("/product", productRouter);
-router.use("/razorpay", paymentRoutes);
 
 //metalType API
 router.use("/metal-type", metalTypeRouter);
@@ -123,6 +122,7 @@ router.use("/cart-item", cartItemRouter);
 
 //public order api creation...................
 router.use("/order", orderRoutes);
+router.use("/payment", paymentRoutes);
 
 //public review rating api creation...................
 router.use("/product-review", productReviewRoutes);
