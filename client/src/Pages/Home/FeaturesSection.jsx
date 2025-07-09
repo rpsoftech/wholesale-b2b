@@ -35,38 +35,38 @@ const FeaturesSection = React.memo(() => {
       >
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/worldwide-shipping.svg"
+            src="/home/international-delivery.png"
             alt="Worldwide Shipping"
             className="w-10 h-10"
             loading="lazy"
           />
           <div className="text-center text-xs sm:text-md sm:text-left space-y-1">
-            <h3 className="sm:text-md font-normal">Worldwide Shipping</h3>
+            <h3 className="sm:text-md font-normal">Worldwide Free Shipping</h3>
             <p className="sm:text-xs text-gray-600">
-              For All Orders Over US $500
+              For all orders over US $500
             </p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/cashback.svg"
+            src="/home/cashback.png"
             alt="Money Back Guarantee"
-            className="w-10 h-10"
+            className="w-11 h-11"
             loading="lazy"
           />
           <div className="text-center text-xs sm:text-md sm:text-left space-y-1">
             <h3 className="sm:text-md font-normal">Money Back Guarantee</h3>
             <p className="sm:text-xs text-gray-600">
-              Experience Worry-Free Commitment With Our 30-Day Return Policy,
-              Ensuring Your Complete Satisfaction.
+              Experience worry-free commitment with our 30-day return policy,
+              ensuring your complete satisfaction.
             </p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/diamond.svg"
+            src="/home/necklace.png"
             alt="Authentic Diamond Jewelry"
             className="w-10 h-10"
             loading="lazy"
@@ -76,22 +76,22 @@ const FeaturesSection = React.memo(() => {
               Authentic Diamond Jewelry
             </h3>
             <p className="sm:text-xs text-gray-600">
-              GIA/IGI/SGL Certified Diamonds And BIS Hallmark Certified Gold
+              IGI/SGL Certified Diamonds And BIS Hallmark Certified Gold
             </p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/lowest-price.svg"
+            src="/home/exchange.png"
             alt="Lowest Price Promise"
             className="w-10 h-10"
             loading="lazy"
           />
           <div className="text-center text-xs sm:text-md sm:text-left space-y-1">
-            <h3 className="sm:text-md font-normal">Lowest Price Promise</h3>
+            <h3 className="sm:text-md font-normal">Lifetime Returns and Exchange Policy</h3>
             <p className="sm:text-xs text-gray-600">
-              Unbeatable Prices On Stunning Diamond Jewelry.
+              100% on Gold and 80% on Diamond current market value
             </p>
           </div>
         </div>

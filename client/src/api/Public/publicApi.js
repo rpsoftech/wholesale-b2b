@@ -144,5 +144,5 @@ export const fetchReviewsByVariant = (variantId) => {
 
 
 export const verifyRazorpayPayment = (data) => {
-  return axiosPrivate.post(`/razorpay/verify`, data);
+  return axiosPrivate.post(`/payment/verify`, data);
 }

@@ -299,13 +299,14 @@ const Checkout = () => {
                   const verificationResponse = await verifyRazorpayPayment(
                     verificationData
                   );
-
-                  if (verificationResponse.data.success) {
+                  console.log("verificationResponse", verificationResponse);
+                  debugger;
+                  if (verificationResponse.status === 200) {
                     console.log("Payment verified:", verificationResponse.data);
                     navigate(`/payment/success`);
                     setTimeout(() => {
                       navigate(`/user/order-history`);
-                    }, 3000);
+                    }, 6000);
                   } else {
                     console.log(
                       "Payment verification failed:",
@@ -315,7 +316,9 @@ const Checkout = () => {
                   }
                 } catch (error) {
                   console.log("Error verifying payment:", error);
-                  toast.error("Error verifying payment. Please contact support.");
+                  toast.error(
+                    "Error verifying payment. Please contact support."
+                  );
                 }
               },
               prefill: {
@@ -579,7 +582,6 @@ const Checkout = () => {
             </>
           )}
         </div>
-
 
         <div>
           <h2 className="font-medium text-md sm:text-lg mb-2">

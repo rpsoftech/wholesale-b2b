@@ -152,7 +152,7 @@ const generateShopAllUrl = (params) => {
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "earrings",
+                jewelryTypeSlug: "earring",
               }),
             })),
           },
@@ -162,7 +162,7 @@ const generateShopAllUrl = (params) => {
               name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
-                jewelryTypeSlug: "earrings",
+                jewelryTypeSlug: "earring",
               }),
             })),
           },
@@ -172,7 +172,7 @@ const generateShopAllUrl = (params) => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "earrings",
+                jewelryTypeSlug: "earring",
               }),
             })),
           },
