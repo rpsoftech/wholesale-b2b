@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import cartService from "./cartService.js";
 const MAX_QUANTITY = 10;
 const cartItemService = {
   async addItem(
@@ -40,27 +41,30 @@ const cartItemService = {
       await prisma.cartItem.delete({ where: { id: existing.id } });
       return { message: "Item removed from cart" };
     }
-
+    let result;
     if (existing) {
-      return await prisma.cartItem.update({
+      result = await prisma.cartItem.update({
         where: { id: existing.id },
         data: {
           quantity: Number.parseInt(newQuantity),
           priceAtAddition: finalPrice * newQuantity,
         },
       });
+    } else {
+      result = await prisma.cartItem.create({
+        data: {
+          cartId,
+          productVariantId,
+          quantity: Number.parseInt(quantity),
+          priceAtAddition: finalPrice * Number.parseInt(quantity),
+          productSizeId: productSizeId,
+          cartItemSlug: `item-${Date.now()}`,
+        },
+      });
     }
 
-    return await prisma.cartItem.create({
-      data: {
-        cartId,
-        productVariantId,
-        quantity: Number.parseInt(quantity),
-        priceAtAddition: finalPrice * Number.parseInt(quantity),
-        productSizeId: productSizeId,
-        cartItemSlug: `item-${Date.now()}`,
-      },
-    });
+    await cartService.updateCartTotals(cartId);
+    return result;
   },
 
   // This function checks if a cart exists for the user, and creates one if not
@@ -187,6 +191,7 @@ const cartItemService = {
           priceAtAddition,
         },
       });
+      await cartService.updateCartTotals(cartId);
       return updatedCartItem;
     } catch (error) {
       console.error("Error updating cart item:", error.message);
@@ -209,6 +214,8 @@ const cartItemService = {
     const deletedItem = await prisma.cartItem.delete({
       where: { id: cartItemId },
     });
+    const res = await cartService.updateCartTotals(cartItem.cartId);
+    console.log("res=>", res);
     return deletedItem;
   },
 };

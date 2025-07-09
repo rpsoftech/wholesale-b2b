@@ -47,7 +47,7 @@ const couponService = {
       console.log(newCoupon);
       return newCoupon;
     } catch (error) {
-      throw new Error("Error creating coupon: " + error.message);
+      throw new Error("Something went wrong: " + error.message);
     }
   },
 
