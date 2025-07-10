@@ -898,6 +898,7 @@ model Currency {
 model shippingCharge {
   id        String   @id @default(uuid())
   name      String   @unique
+  price     Float    @default(0)
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
