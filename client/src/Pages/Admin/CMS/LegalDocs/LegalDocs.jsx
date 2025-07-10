@@ -182,8 +182,8 @@ const LegalDocs = () => {
       </div>
       <div className="mb-4">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex items-center justify-between gap-4">
-            <TabsList className="grid grid-cols-2 max-w-[300px]">
+          <div className="flex items-center gap-4 w-full overflow-x-auto py-2 no-scrollbar">
+            <TabsList className="flex-shrink-0">
               <TabsTrigger value="list">Page List</TabsTrigger>
               <TabsTrigger
                 value="create"
@@ -193,7 +193,7 @@ const LegalDocs = () => {
               </TabsTrigger>
             </TabsList>
             <Button
-              className="addButton truncate bg-Lime flex items-center gap-2"
+              className="flex-shrink-0 addButton truncate bg-Lime flex items-center gap-2"
               onClick={openAddForm}
             >
               <FiPlus /> Create Page
@@ -238,7 +238,7 @@ const LegalDocs = () => {
                         <TableCell className="min-w-[160px]  text-left ">
                           {item.slug}
                         </TableCell>
-                        <TableCell className="min-w-[100px]  text-left">
+                        <TableCell className="min-w-[180px]  text-left">
                           {item.content.length > 100
                             ? `${item.content.substring(0, 100)}...`
                             : item.content}
@@ -303,10 +303,10 @@ const LegalDocs = () => {
         </TabsContent>
 
         <TabsContent value="create">
-          <div className="rounded-xl border p-6">
+          <div className="rounded-xl border p-3 sm:p-6">
             <form onSubmit={formik.handleSubmit}>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
+                <div className="grid grid-cols-3 items-center gap-4">
                   <Label htmlFor="slug" className="text-right">
                     Slug
                   </Label>
@@ -337,7 +337,7 @@ const LegalDocs = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-4 items-start gap-4">
+                <div className="grid grid-cols-3 items-start gap-4">
                   <Label htmlFor="content" className="text-right mt-2">
                     Content
                   </Label>
