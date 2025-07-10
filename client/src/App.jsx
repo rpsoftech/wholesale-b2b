@@ -216,7 +216,7 @@ function App() {
                   />
                   <Route path="master-panel/occasion" element={<Occasion />} />
                   <Route path="cms/banners" element={<Banners />} />
-                  <Route path="cms/legal-docs" element={<LegalDocs />} />
+                  <Route path="cms/important-links" element={<LegalDocs />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}

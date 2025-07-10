@@ -177,7 +177,7 @@ const LegalDocs = () => {
       <div className="mb-4 flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-semibold mb-1">CMS</h2>
-          <p className="text-md font-semibold">Legal Documents</p>
+          <p className="text-md font-semibold">Important Links</p>
         </div>
       </div>
       <div className="mb-4">
@@ -235,12 +235,22 @@ const LegalDocs = () => {
                           {index + 1}.
                         </TableCell>
 
-                        <TableCell className="min-w-[100px] text-balance">
+                        <TableCell className="min-w-[160px]  text-left ">
                           {item.slug}
                         </TableCell>
-                        <TableCell className="min-w-[80px] max-w-[200px] text-left">
-                          {item.content.substring(0, 1000) +
-                            (item.content.length > 1000 ? "..." : "")}
+                        <TableCell className="min-w-[100px]  text-left">
+                          {item.content.length > 100
+                            ? `${item.content.substring(0, 100)}...`
+                            : item.content}
+                          {item.content.length > 100 && (
+                            <Button
+                              variant="link"
+                              className="text-blue-500 p-0 ml-1 h-auto"
+                              onClick={() => openEditForm(item.id)}
+                            >
+                              Show More
+                            </Button>
+                          )}
                         </TableCell>
 
                         <TableCell className="min-w-[100px] text-balance">

@@ -330,9 +330,9 @@ const menuItems = [
       },
       {
         icon: <IoDocumentAttachOutline className="size-4" />,
-        label: "Legal Docs",
-        link: "/admin/cms/legal-docs",
-        permission: "legal-docs",
+        label: "Important Links",
+        link: "/admin/cms/important-links",
+        permission: "important-links",
       },
     ],
   },
@@ -496,12 +496,12 @@ const menuItems = [
       },
     ],
   },
-  {
-    icon: <FiBarChart2 />,
-    label: "Report & Analytics",
-    link: "/admin/analytics",
-    permission: "analytics",
-  },
+  // {
+  //   icon: <FiBarChart2 />,
+  //   label: "Report & Analytics",
+  //   link: "/admin/analytics",
+  //   permission: "analytics",
+  // },
 ];
 
 const Permission = () => {
