@@ -48,12 +48,21 @@ import {
 } from "../../../../components/ui/select";
 import { fetchStaff } from "../../../../api/Admin/AuthApi";
 import { SlSettings } from "react-icons/sl";
-import { LuLayoutDashboard, LuPanelsRightBottom, LuUsersRound } from "react-icons/lu";
+import {
+  LuLayoutDashboard,
+  LuPanelsRightBottom,
+  LuUsersRound,
+} from "react-icons/lu";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { HiOutlineShoppingBag, HiOutlineShoppingCart } from "react-icons/hi";
 import { IoMdInformationCircleOutline } from "react-icons/io";
 import { CiDiscount1 } from "react-icons/ci";
-import { IoColorPaletteOutline, IoDiamondOutline, IoFileTrayStackedOutline } from "react-icons/io5";
+import {
+  IoColorPaletteOutline,
+  IoDiamondOutline,
+  IoDocumentAttachOutline,
+  IoFileTrayStackedOutline,
+} from "react-icons/io5";
 import { BsBox } from "react-icons/bs";
 import { TfiLink } from "react-icons/tfi";
 import { GiBigDiamondRing } from "react-icons/gi";
@@ -318,6 +327,12 @@ const menuItems = [
         label: "Banners",
         link: "/admin/cms/banners",
         permission: "banners",
+      },
+      {
+        icon: <IoDocumentAttachOutline className="size-4" />,
+        label: "Legal Docs",
+        link: "/admin/cms/legal-docs",
+        permission: "legal-docs",
       },
     ],
   },

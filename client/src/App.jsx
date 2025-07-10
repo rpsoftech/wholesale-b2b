@@ -75,6 +75,8 @@ import BraceletSizeGuide from "./Pages/BraceletSizeGuide/BraceletSizeGuide";
 import NecklacesSizeGuide from "./Pages/NecklacesSizeGuide/NecklacesSizeGuide";
 import Success from "./components/common/Succes/Success";
 import Failed from "./components/common/Failed/Failed";
+import LegalDocs from "./Pages/Admin/CMS/LegalDocs/LegalDocs";
+import FooterCmsPage from "./Pages/FooterCmsPage/FooterCmsPage";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -125,13 +127,13 @@ function App() {
               <Route path="/about-us" element={<About />} />
               <Route path="/contact-us" element={<Contact />} />
               <Route path="/create" element={<CreateProductForm />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              {/* <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route
                 path="/terms-and-conditions"
                 element={<TermsAndConditions />}
-              />
-              <Route path="/return-and-refund" element={<ReturnAndRefund />} />
-              <Route path="/shipping-policy" element={<ShippingPolicy />} />
+              /> */}
+              {/* <Route path="/return-and-refund" element={<ReturnAndRefund />} /> */}
+              {/* <Route path="/shipping-policy" element={<ShippingPolicy />} /> */}
               <Route path="/faqs" element={<FAQPage />} />
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
@@ -144,6 +146,7 @@ function App() {
               <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
               <Route path="/bracelet-size-chart" element={<BraceletSizeGuide />} />
               <Route path="/necklace-size-chart" element={<NecklacesSizeGuide />} />
+              <Route path="/:slug" element={<FooterCmsPage />} />
               <Route
                 path="/lab-grown-vs-natural-diamonds"
                 element={<LabGrownVsNaturalDiamond />}
@@ -213,6 +216,7 @@ function App() {
                   />
                   <Route path="master-panel/occasion" element={<Occasion />} />
                   <Route path="cms/banners" element={<Banners />} />
+                  <Route path="cms/legal-docs" element={<LegalDocs />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}

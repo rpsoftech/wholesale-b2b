@@ -63,6 +63,22 @@ const cmsController = {
     }
   },
 
+  async getPageById(req, res) {
+  try {
+    const { id } = req.params;
+    const page = await footerImportantService.getPageById(id);
+    if (!page) return res.status(404).json({ message: "Page not found" });
+    return successResponse(res, 200, "page fetched successfully", page);
+  } catch (error) {
+    return res.json({
+      statusCode: error.statusCode,
+      message: error.message,
+      success: false,
+      code: error.code,
+    });
+  }
+},
+
   async updatePage(req, res) {
     try {
       const { id } = req.params;

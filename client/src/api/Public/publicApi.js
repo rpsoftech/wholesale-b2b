@@ -146,3 +146,7 @@ export const fetchReviewsByVariant = (variantId) => {
 export const verifyRazorpayPayment = (data) => {
   return axiosPrivate.post(`/payment/verify`, data);
 }
+
+export const fetchFooterCmsPage = (slug) => {
+  return axios.get(`/footer-cms/fetch/${slug}`);
+}
