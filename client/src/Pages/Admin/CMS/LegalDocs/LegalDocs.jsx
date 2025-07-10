@@ -29,11 +29,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../../components/ui/tabs";
-import { updatePage } from "../../../../api/Admin/FooterApi,js";
-import { createPage } from "../../../../api/Admin/FooterApi,js";
-import { fetchAllPages } from "../../../../api/Admin/FooterApi,js";
-import { deletePage } from "../../../../api/Admin/FooterApi,js";
-import { getPageById } from "../../../../api/Admin/FooterApi,js";
+import { updatePage } from "../../../../api/Admin/FooterApi.js";
+import { createPage } from "../../../../api/Admin/FooterApi.js";
+import { fetchAllPages } from "../../../../api/Admin/FooterApi.js";
+import { deletePage } from "../../../../api/Admin/FooterApi.js";
+import { getPageById } from "../../../../api/Admin/FooterApi.js";
 
 const LegalDocs = () => {
   const [pages, setPages] = useState([]);
