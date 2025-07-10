@@ -3,18 +3,13 @@ const prisma = new PrismaClient();
 
 const currencyService = {
   async createCurrency(data) {
-    const { code, symbol, exchangeRate } = data;
     try {
-      if (!code) {
-        throw new Error("Code is required");
+      const findCurrency = await prisma.currency.findFirst({
+        where: { code: data.code },
+      });
+      if (findCurrency) {
+        throw new Error("Currency already exists");
       }
-      if (!symbol) {
-        throw new Error("Symbol is required");
-      }
-      if (!exchangeRate) {
-        throw new Error("Exchange rate is required");
-      }
-
       return await prisma.currency.create({ data });
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
@@ -35,11 +30,22 @@ const currencyService = {
     }
   },
 
+  async getAllPublicCurrencies() {
+    try {
+      const currency = await prisma.currency.findMany({
+        orderBy: { createdAt: "desc" },
+      });
+      if (!currency) {
+        throw new Error("Currency not found");
+      }
+      return currency;
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
+  },
+
   async getCurrencyById(id) {
     try {
-      if (!id) {
-        throw new Error("Id is required");
-      }
       const currency = await prisma.currency.findUnique({ where: { id } });
       if (!currency) {
         throw new Error("Currency not found!");
@@ -51,14 +57,31 @@ const currencyService = {
   },
 
   async updateCurrency(id, data) {
-    return await prisma.currency.update({
-      where: { id },
-      data,
-    });
+    try {
+      const findCurrency = await prisma.currency.findUnique({ where: { id } });
+      if (!findCurrency) {
+        throw new Error("Currency not found");
+      }
+
+      return await prisma.currency.update({
+        where: { id },
+        data,
+      });
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
   },
 
   async deleteCurrency(id) {
-    return await prisma.currency.delete({ where: { id } });
+    try {
+      const findCurrency = await prisma.currency.findUnique({ where: { id } });
+      if (!findCurrency) {
+        throw new Error("Currency not found");
+      }
+      return await prisma.currency.delete({ where: { id } });
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
   },
 };
 
