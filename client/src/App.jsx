@@ -77,6 +77,8 @@ import Success from "./components/common/Succes/Success";
 import Failed from "./components/common/Failed/Failed";
 import LegalDocs from "./Pages/Admin/CMS/LegalDocs/LegalDocs";
 import FooterCmsPage from "./Pages/FooterCmsPage/FooterCmsPage";
+import Currency from "./Pages/Admin/CMS/Currency/Currency";
+import Shipping from "./Pages/Admin/CMS/Shipping/Shipping";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -217,6 +219,8 @@ function App() {
                   <Route path="master-panel/occasion" element={<Occasion />} />
                   <Route path="cms/banners" element={<Banners />} />
                   <Route path="cms/important-links" element={<LegalDocs />} />
+                  <Route path="cms/currency" element={<Currency />} />
+                  <Route path="cms/shipping-charges" element={<Shipping />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}

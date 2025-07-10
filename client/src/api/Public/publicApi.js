@@ -154,3 +154,7 @@ export const fetchFooterCmsPage = (slug) => {
 export const getAllPublicCurrencies = (params = {}) => {
     return axiosPrivate.get(`/currency/public/fetch`, { params });
 };
+
+export const getPublicShippingCharges = () => {
+    return axiosPrivate.get('/shipping/public/data');
+}

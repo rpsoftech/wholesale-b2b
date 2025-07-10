@@ -66,6 +66,8 @@ import {
 import { BsBox } from "react-icons/bs";
 import { TfiLink } from "react-icons/tfi";
 import { GiBigDiamondRing } from "react-icons/gi";
+import { MdCurrencyExchange } from "react-icons/md";
+import { LiaShippingFastSolid } from "react-icons/lia";
 
 const menuItems = [
   {
@@ -333,6 +335,18 @@ const menuItems = [
         label: "Important Links",
         link: "/admin/cms/important-links",
         permission: "important-links",
+      },
+      {
+        icon: <MdCurrencyExchange className="size-4" />,
+        label: "Currency",
+        link: "/admin/cms/currency",
+        permission: "currency",
+      },
+      {
+        icon: <LiaShippingFastSolid className="size-4" />,
+        label: "Shipping Charges",
+        link: "/admin/cms/shipping-charges",
+        permission: "shipping-charges",
       },
     ],
   },
