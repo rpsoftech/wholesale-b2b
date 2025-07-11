@@ -529,7 +529,7 @@ model ProductVariant {
   returnPolicyText          String?
   note                      String?
   sellingOutOfStock         Boolean                  @default(false)
-  OrderItem                 OrderItem[]
+  // OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
   ScrewOption               ScrewOption[]
@@ -782,13 +782,38 @@ model OrderItem {
   orderId String
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  productVariantId String
-  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  quantity         Int            @default(1)
+  productVariantId String?
+  // productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  quantity         Int     @default(1)
   priceAtPurchase  Float
-  discountValue    Int            @default(0)
-  gst              Int            @default(0)
+  discountValue    Int     @default(0)
+  gst              Int     @default(0)
   total            Float
+
+  productName               String?
+  metalType                 String?
+  purityLabel               String?
+  metalColorName            String?
+  metalPrice                Float?
+  metalWeight               Float?
+  origin                    String?
+  gemstoneShape             String?
+  gemstoneType              String?
+  gemstoneClarity           String?
+  gemstoneCut               String?
+  gemstoneColor             String?
+  gemstoneCenterCaratWeight Float?
+  gemstoneSideCaratWeight   Float?
+  sideStonePrice            Float?
+  gemstonePrice             Float?
+  certification             String?
+  imageUrl                  String?
+  size                      String?
+  couponName                String?
+  couponDiscountValue       Float?
+  discountName              String?
+  grossWeight               Float?
+  gstValue                  Float?
 
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @default(now()) @updatedAt
