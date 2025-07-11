@@ -41,6 +41,8 @@ import paymentRoutes from "./paymentRoute/paymentRoute.js";
 import footerImportantRoute from "./footer-important-cms/footerImportantRoute.js";
 import currencyRoutes from "./currency/currencyRoute.js";
 import shippingRoutes from "./shipping-charge/shippingRoute.js";
+import blogCategoryRoutes from "./blog-category/blogCategoryRoute.js";
+import blogRoutes from "./blog/blogRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -133,5 +135,8 @@ router.use("/contact", contactRoutes);
 router.use("/footer-cms", footerImportantRoute);
 router.use("/currency", currencyRoutes);
 router.use("/shipping", shippingRoutes);
+//blog module...............................
+router.use("/blogs/category", blogCategoryRoutes);
+router.use("/blogs", blogRoutes);
 
 export default router;
