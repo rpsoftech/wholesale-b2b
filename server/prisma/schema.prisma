@@ -502,7 +502,10 @@ model ProductVariant {
   productSize               ProductVariantSize[]     @relation("productSize")
   productId                 String
   sellingPrice              Float                    @default(0)
+  metalPrice                Float?
+  diamondPrice              Float?
   finalPrice                Float?
+  grossWeight               Float?
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique

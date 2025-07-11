@@ -1,10 +1,9 @@
 import prisma from "../../config/prismaClient.js";
+import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import calculateCharge from "../../utils/calculatingMakingPrice.js";
 import { generateSku } from "../../utils/generateSKU.js";
 import { paginate } from "../../utils/pagination.js";
-
-
 
 const productVariantService = {
   //  async createProductVariant({
@@ -155,9 +154,39 @@ const productVariantService = {
   //       data: productVariant,
   //     };
   //   },
-  async createProductVariant(
-    tx,
-    {
+  async createProductVariant(tx, variant) {
+    // console.log(
+    //   "data=>",
+    //   metalVariantId,
+    //   gemstoneVariantId,
+    //   globalMakingChargesId,
+    //   makingChargeWeightRangeId,
+    //   metalWeightInGram,
+    //   gemstoneWeightInCarat,
+    //   productSizeId, // assumed as JSON stringified array of IDs
+    //   productId,
+    //   globalDiscountId,
+    //   karigarId,
+    //   stock,
+    //   (gst = 0),
+    //   (isFeatured = false),
+    //   (isNewArrival = false),
+    //   (newArrivalUntil = null),
+    //   (returnPolicyText = null),
+    //   (screwOptions = []),
+    //   (numberOfDiamonds = 0),
+    //   (numberOfgemStones = 0),
+    //   (numberOfSideDiamonds = 0),
+    //   (sideDiamondPriceCarat = 0),
+    //   (sideDiamondWeight = 0),
+    //   (length = null),
+    //   (width = null),
+    //   (height = null),
+    //   (images = []), // array of strings or { imageUrl, displayOrder }
+    //   metalColorId
+    // );
+    // console.log("inside create variant==>", variant);
+    const {
       metalVariantId,
       gemstoneVariantId,
       globalMakingChargesId,
@@ -185,39 +214,8 @@ const productVariantService = {
       height = null,
       images = [], // array of strings or { imageUrl, displayOrder }
       metalColorId = null,
-    }
-  ) {
-    console.log(
-      "data=>",
-      metalVariantId,
-      gemstoneVariantId,
-      globalMakingChargesId,
-      makingChargeWeightRangeId,
-      metalWeightInGram,
-      gemstoneWeightInCarat,
-      productSizeId, // assumed as JSON stringified array of IDs
-      productId,
-      globalDiscountId,
-      karigarId,
-      stock,
-      (gst = 0),
-      (isFeatured = false),
-      (isNewArrival = false),
-      (newArrivalUntil = null),
-      (returnPolicyText = null),
-      (screwOptions = []),
-      (numberOfDiamonds = 0),
-      (numberOfgemStones = 0),
-      (numberOfSideDiamonds = 0),
-      (sideDiamondPriceCarat = 0),
-      (sideDiamondWeight = 0),
-      (length = null),
-      (width = null),
-      (height = null),
-      (images = []), // array of strings or { imageUrl, displayOrder }
-      metalColorId
-    );
-    console.log("metalColorId=", metalColorId);
+    } = variant;
+
     if (
       !productId ||
       !metalVariantId ||
@@ -272,31 +270,48 @@ const productVariantService = {
     }
 
     // Cost Calculation
-    const metalCost =
-      Number.parseFloat(metalWeightInGram) *
-      (metalVariant.metalPriceInGram || 0);
-    const gemstoneCost =
-      Number.parseFloat(gemstoneWeightInCarat || 0) *
-      (gemstoneVariant?.gemstonePrice || 0);
-    const sideDiamondCost =
-      Number.parseFloat(sideDiamondWeight || 0) *
-      Number.parseFloat(sideDiamondPriceCarat || 0);
-    console.log("sideDiamondCost=", sideDiamondCost);
-    const base = metalCost + gemstoneCost + sideDiamondCost;
+    const {
+      metalCost,
+      gemstoneCost,
+      sideDiamondCost,
+      base,
+      makingCharge,
+      gstAmount,
+      final,
+      finalWithGst,
+      grossWeight,
+    } = calculateFinalProductCost(
+      variant,
+      metalVariant,
+      gemstoneVariant,
+      chargeRange
+    );
 
-    const makingCharge = calculateCharge(base, {
-      type: chargeRange.chargeType,
-      chargeValue: chargeRange.chargeValue,
-      discountType: chargeRange.discountType,
-      discountValue: chargeRange.discountValue,
-      metalWeight: metalWeightInGram,
-    });
+    // const metalCost =
+    //   Number.parseFloat(metalWeightInGram) *
+    //   (metalVariant.metalPriceInGram || 0);
+    // const gemstoneCost =
+    //   Number.parseFloat(gemstoneWeightInCarat || 0) *
+    //   (gemstoneVariant?.gemstonePrice || 0);
+    // const sideDiamondCost =
+    //   Number.parseFloat(sideDiamondWeight || 0) *
+    //   Number.parseFloat(sideDiamondPriceCarat || 0);
+    // console.log("sideDiamondCost=", sideDiamondCost);
+    // const base = metalCost + gemstoneCost + sideDiamondCost;
 
-    let final = base + makingCharge;
+    // const makingCharge = calculateCharge(base, {
+    //   type: chargeRange.chargeType,
+    //   chargeValue: chargeRange.chargeValue,
+    //   discountType: chargeRange.discountType,
+    //   discountValue: chargeRange.discountValue,
+    //   metalWeight: metalWeightInGram,
+    // });
 
-    const gstPercentage = parseInt(gst) || 0;
-    const gstAmount = (final * gstPercentage) / 100;
-    const finalWithGst = final + gstAmount;
+    // let final = base + makingCharge;
+
+    // const gstPercentage = parseInt(gst) || 0;
+    // const gstAmount = (final * gstPercentage) / 100;
+    // const finalWithGst = final + gstAmount;
 
     const generateSkuCode = generateSku(
       product.jewelryType.name,
@@ -337,11 +352,17 @@ const productVariantService = {
             ? JSON.parse(productSizeId).map((id) => ({ id }))
             : [],
         },
+        // sellingPrice: Math.round(base + makingCharge),
+        // finalPrice: Math.round(finalWithGst),
+        metalPrice: metalCost,
+        diamondPrice: gemstoneCost + sideDiamondCost,
         sellingPrice: Math.round(base + makingCharge),
         finalPrice: Math.round(finalWithGst),
+        grossWeight: grossWeight,
+
         stock: parseInt(stock) || 0,
         sku: generateSkuCode,
-        gst: gstPercentage,
+        gst: variant.gst,
         isFeatured: isFeatured === "false" ? false : Boolean(isFeatured),
         isNewArrival: isNewArrival === "false" ? false : Boolean(isNewArrival),
         newArrivalUntil,
@@ -870,8 +891,6 @@ const productVariantService = {
     }
   },
 
-  
-
   //public api..........................................
   async getPublicProductVariant(query) {
     try {
@@ -902,7 +921,7 @@ const productVariantService = {
         jewelryTypeSlug,
       } = query;
       console.log("query===>", query);
-      
+
       let whereFilter = { isActive: true };
 
       //product variant searching..............................................
