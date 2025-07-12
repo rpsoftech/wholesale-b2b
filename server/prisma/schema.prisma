@@ -156,16 +156,17 @@ model Admin {
   isActive Boolean   @default(true)
   Session  Session[]
 
-  verifyToken       String?
-  verifyTokenExpiry DateTime?
-  resetToken        String?
-  resetTokenExpiry  DateTime?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  role              Roles?       @relation(fields: [rolesId], references: [id])
-  rolesId           String?
-  extraPermissions  Permission[]
-  BlogPost          BlogPost[]
+  verifyToken         String?
+  verifyTokenExpiry   DateTime?
+  resetToken          String?
+  resetTokenExpiry    DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  role                Roles?                @relation(fields: [rolesId], references: [id])
+  rolesId             String?
+  extraPermissions    Permission[]
+  BlogPost            BlogPost[]
+  MetalVariantHistory MetalVariantHistory[]
 }
 
 model Roles {
@@ -262,8 +263,25 @@ model MetalVariant {
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   MakingChargeWeightRange MakingChargeWeightRange[]
+  metalHistory            MetalVariantHistory[]
 
   @@index([metalTypeId, purityLabel])
+}
+
+model MetalVariantHistory {
+  id               String   @id @default(uuid())
+  metalVariantId   String // FK reference to original MetalVariant
+  metalTypeId      String
+  purityLabel      String
+  metalPriceInGram Float
+  byBackPrice      Float?
+  staffId          String
+  updatedBy        Admin    @relation(fields: [staffId], references: [id])
+  updatedAt        DateTime @default(now())
+
+  metalVariant MetalVariant @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+
+  @@index([metalVariantId])
 }
 
 //gemstoneType enum

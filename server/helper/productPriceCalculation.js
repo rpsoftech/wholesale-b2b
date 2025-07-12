@@ -6,7 +6,7 @@ export const calculateFinalProductCost = (
   gemstoneVariant,
   chargeRange
 ) => {
-  console.log("variant=>", variant);
+  // console.log("variant=>", variant);
   // --- Step 1: Individual Cost Calculations ---
   const metalWeight = parseFloat(variant.metalWeightInGram) || 0;
   const gemstoneCarat = parseFloat(variant.gemstoneWeightInCarat) || 0;
@@ -52,9 +52,9 @@ export const calculateFinalProductCost = (
     sideDiamondCost,
     base,
     makingCharge,
-    gstAmount,
-    final,
-    finalWithGst,
+    gstAmount: Math.round(gstAmount),
+    final: Math.round(final),
+    finalWithGst: Math.round(finalWithGst),
     metalWeight,
     gemstoneWeight,
     sideDiamondWeight,

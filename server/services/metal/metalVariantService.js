@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
 import { paginate } from "../../utils/pagination.js";
@@ -74,6 +75,76 @@ const metalVariantService = {
     return metalVariantById;
   },
 
+  async fetchMetalHistory(id, query) {
+    try {
+      const { search } = query;
+      let whereFilter = { metalVariantId: id };
+
+      if (search !== "" && search !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { purityLabel: { contains: search, mode: "insensitive" } },
+            {
+              metalPriceInGram: parseFloat(search),
+            },
+          ],
+        };
+      }
+
+      if (!id) {
+        throw { statusCode: 404, message: "MetalVariant id is required!" };
+      }
+
+      const totalCount = await prisma.metalVariantHistory.count({
+        where: whereFilter,
+      });
+
+      console.log("totalCount=", totalCount);
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const metalVariantHistory = await prisma.metalVariantHistory.findMany({
+        where: whereFilter,
+
+        include: {
+          updatedBy: {
+            select: {
+              name: true,
+            },
+          },
+          metalVariant: {
+            select: {
+              metalType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+        skip,
+        take: limit,
+        orderBy: {
+          updatedAt: "desc",
+        },
+      });
+
+      if (!metalVariantHistory) {
+        throw { message: "Metal not found" };
+      }
+      return {
+        metalVariantHistory,
+        pagination: { page, limit, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
+  },
+
   async createMetalVariant({
     metalTypeId,
     purityLabel,
@@ -140,6 +211,7 @@ const metalVariantService = {
     metalPriceInGram,
     metalVariantSlug,
     byBackPrice,
+    staffId,
   }) {
     try {
       if (!metalTypeId || !purityLabel || !metalPriceInGram) {
@@ -150,6 +222,18 @@ const metalVariantService = {
         prisma.metalType.findUnique({ where: { id: metalTypeId } }),
         prisma.metalVariant.findUnique({ where: { id } }),
       ]);
+
+      // Save to history before updating
+      await prisma.metalVariantHistory.create({
+        data: {
+          metalVariantId: findMetalVariant.id,
+          metalTypeId: findMetalVariant.metalTypeId,
+          purityLabel: findMetalVariant.purityLabel,
+          metalPriceInGram: Number(findMetalVariant.metalPriceInGram),
+          byBackPrice: Number(findMetalVariant.byBackPrice) || 0,
+          staffId: staffId,
+        },
+      });
 
       if (!metalTypeExists)
         throw { statusCode: 404, message: "MetalType not found" };
@@ -185,6 +269,7 @@ const metalVariantService = {
         include: {
           gemstoneVariant: true,
           MakingChargeWeightRange: true,
+          GlobalDiscount: true,
         },
       });
 
@@ -192,20 +277,19 @@ const metalVariantService = {
 
       await Promise.all(
         relatedVariants.map((variant) => {
-          const pricing = calculateProductPricing({
-            metalPriceInGram,
-            metalWeightInGram: variant.metalWeightInGram,
-            gemstonePrice: variant.gemstoneVariant?.gemstonePrice || 0,
-            gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
-            chargeRange: variant.MakingChargeWeightRange,
-            gst: variant.gst || 0,
-          });
+          const metalVariant = { metalPriceInGram };
+          const { final, finalWithGst } = calculateFinalProductCost(
+            variant,
+            metalVariant,
+            variant.gemstoneVariant,
+            variant.MakingChargeWeightRange
+          );
 
           return prisma.productVariant.update({
             where: { id: variant.id },
             data: {
-              sellingPrice: pricing.sellingPrice,
-              finalPrice: pricing.finalPrice,
+              sellingPrice: final,
+              finalPrice: finalWithGst,
             },
           });
         })

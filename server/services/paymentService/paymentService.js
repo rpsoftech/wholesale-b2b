@@ -54,7 +54,7 @@ const paymentService = {
         where: { id: orderId },
         data: {
           isPaid: status === "SUCCESS",
-          paymentStatus: status,
+          paymentStatus: status === "SUCCESS" ? status : "FAILED",
           razorpayOrderId: razorpayOrderId,
           paidAt: status === "SUCCESS" ? new Date() : null,
         },

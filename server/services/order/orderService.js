@@ -43,6 +43,19 @@ const orderService = {
             },
           });
 
+          // ✅ Stock Validation
+          if (!variant) {
+            throw new Error(
+              `Product variant not found: ${item.productVariantId}`
+            );
+          }
+
+          if (variant.stock < item.quantity) {
+            throw new Error(
+              `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
+            );
+          }
+
           return {
             productVariantId: variant.id,
             quantity: Number(item.quantity),
@@ -52,7 +65,7 @@ const orderService = {
             total: Number(item.total),
 
             // Snapshot fields
-            productName: variant.products?.name || null,
+            productName: variant?.productVariantTitle || null,
             metalType: variant.metalVariant?.metalType?.name || null,
             purityLabel: variant.metalVariant?.purityLabel || null,
             metalColorName: variant.metalColor?.name || null,
@@ -118,24 +131,12 @@ const orderService = {
           paymentMethod,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(finalAmount),
-          gstAmount: Number.parseFloat(gstAmount),
-          discountAmount: Number.parseFloat(discountAmount),
+          gstAmount: Number.parseFloat(gstAmountPrice),
+          discountAmount: Number.parseFloat(discountAmountPrice),
           couponId,
           orderItems: {
             create: enrichedOrderItems,
           },
-          // orderItems: {
-          //   create: orderItems.map((item) => ({
-          //     productVariant: {
-          //       connect: { id: item.productVariantId },
-          //     },
-          //     quantity: Number.parseInt(item.quantity) || 1,
-          //     priceAtPurchase: Number.parseFloat(item.priceAtPurchase),
-          //     discountValue: Number.parseFloat(item.discountValue) || 0,
-          //     gst: Number.parseFloat(item.gst) || 0,
-          //     total: Number.parseFloat(item.total),
-          //   })),
-          // },
         },
         include: {
           orderItems: {
@@ -167,7 +168,9 @@ const orderService = {
       return { ...order, orderDetail };
     } catch (error) {
       console.log("error=", error);
-      throw new Error("Something went wrong while creating the order.");
+      throw new Error(
+        "Something went wrong while creating the order, " + error.message
+      );
     }
   },
   //fetch admin all Order...........................................................

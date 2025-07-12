@@ -44,6 +44,31 @@ const metalVariantController = {
     }
   },
 
+  async fetchUpdateHistoryByMetal(request, response) {
+    const { id } = request.params;
+
+    try {
+      const result = await metalVariantService.fetchMetalHistory(
+        id,
+        request.query
+      );
+      response.status(200).json({
+        success: true,
+        message: "metal history fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting metalVariant: ${error}`);
+      // const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
+
   async createMetalVariant(request, response) {
     const { metalTypeId, purityLabel, metalPriceInGram, byBackPrice } =
       request.body;
@@ -75,6 +100,7 @@ const metalVariantController = {
 
   async updateMetalVariant(request, response) {
     const { id } = request.params;
+    const staffId = request.session?.admin?.id;
     const {
       metalTypeId,
       purityLabel,
@@ -91,6 +117,7 @@ const metalVariantController = {
         metalPriceInGram,
         metalVariantSlug,
         byBackPrice,
+        staffId,
       });
 
       return response.status(201).json({
