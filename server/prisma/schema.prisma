@@ -156,15 +156,17 @@ model Admin {
   isActive Boolean   @default(true)
   Session  Session[]
 
-  verifyToken       String?
-  verifyTokenExpiry DateTime?
-  resetToken        String?
-  resetTokenExpiry  DateTime?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  role              Roles?       @relation(fields: [rolesId], references: [id])
-  rolesId           String?
-  extraPermissions  Permission[]
+  verifyToken         String?
+  verifyTokenExpiry   DateTime?
+  resetToken          String?
+  resetTokenExpiry    DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  role                Roles?                @relation(fields: [rolesId], references: [id])
+  rolesId             String?
+  extraPermissions    Permission[]
+  BlogPost            BlogPost[]
+  MetalVariantHistory MetalVariantHistory[]
 }
 
 model Roles {
@@ -261,8 +263,25 @@ model MetalVariant {
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   MakingChargeWeightRange MakingChargeWeightRange[]
+  metalHistory            MetalVariantHistory[]
 
   @@index([metalTypeId, purityLabel])
+}
+
+model MetalVariantHistory {
+  id               String   @id @default(uuid())
+  metalVariantId   String // FK reference to original MetalVariant
+  metalTypeId      String
+  purityLabel      String
+  metalPriceInGram Float
+  byBackPrice      Float?
+  staffId          String
+  updatedBy        Admin    @relation(fields: [staffId], references: [id])
+  updatedAt        DateTime @default(now())
+
+  metalVariant MetalVariant @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
+
+  @@index([metalVariantId])
 }
 
 //gemstoneType enum
@@ -502,7 +521,10 @@ model ProductVariant {
   productSize               ProductVariantSize[]     @relation("productSize")
   productId                 String
   sellingPrice              Float                    @default(0)
+  metalPrice                Float?
+  diamondPrice              Float?
   finalPrice                Float?
+  grossWeight               Float?
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique
@@ -525,7 +547,7 @@ model ProductVariant {
   returnPolicyText          String?
   note                      String?
   sellingOutOfStock         Boolean                  @default(false)
-  OrderItem                 OrderItem[]
+  // OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
   ScrewOption               ScrewOption[]
@@ -778,13 +800,38 @@ model OrderItem {
   orderId String
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  productVariantId String
-  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  quantity         Int            @default(1)
+  productVariantId String?
+  // productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  quantity         Int     @default(1)
   priceAtPurchase  Float
-  discountValue    Int            @default(0)
-  gst              Int            @default(0)
+  discountValue    Int     @default(0)
+  gst              Int     @default(0)
   total            Float
+
+  productName               String?
+  metalType                 String?
+  purityLabel               String?
+  metalColorName            String?
+  metalPrice                Float?
+  metalWeight               Float?
+  origin                    String?
+  gemstoneShape             String?
+  gemstoneType              String?
+  gemstoneClarity           String?
+  gemstoneCut               String?
+  gemstoneColor             String?
+  gemstoneCenterCaratWeight Float?
+  gemstoneSideCaratWeight   Float?
+  sideStonePrice            Float?
+  gemstonePrice             Float?
+  certification             String?
+  imageUrl                  String?
+  size                      String?
+  couponName                String?
+  couponDiscountValue       Float?
+  discountName              String?
+  grossWeight               Float?
+  gstValue                  Float?
 
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @default(now()) @updatedAt
@@ -902,6 +949,33 @@ model shippingCharge {
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  slug        String     @unique
+  isActive    Boolean    @default(true)
+  blogs       BlogPost[]
+}
+
+model BlogPost {
+  id          String    @id @default(uuid())
+  title       String
+  slug        String    @unique
+  content     String
+  coverImage  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  authorId String
+  author   Admin  @relation(fields: [authorId], references: [id])
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  isActive   Boolean  @default(true)
 }
 
 enum OrderStatusEnum {

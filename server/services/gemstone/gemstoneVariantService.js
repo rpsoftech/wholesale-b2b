@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { calculateProductPricing } from "../../utils/metalPriceProductRecalculate.js";
@@ -219,6 +220,8 @@ const gemstoneVariantService = {
         where: { gemstoneVariantId: id },
         include: {
           metalVariant: true,
+          gemstoneVariant: true,
+          GlobalDiscount: true,
           MakingChargeWeightRange: true,
         },
       });
@@ -230,20 +233,29 @@ const gemstoneVariantService = {
 
       await Promise.all(
         relatedVariants.map((variant) => {
-          const pricing = calculateProductPricing({
-            metalPriceInGram: variant.metalVariant?.metalPriceInGram || 0,
-            metalWeightInGram: variant.metalWeightInGram,
-            gemstonePrice,
-            gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
-            chargeRange: variant.MakingChargeWeightRange,
-            gst: variant.gst || 0,
-          });
+          // const pricing = calculateProductPricing({
+          //   metalPriceInGram: variant.metalVariant?.metalPriceInGram || 0,
+          //   metalWeightInGram: variant.metalWeightInGram,
+          //   gemstonePrice,
+          //   gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
+          //   chargeRange: variant.MakingChargeWeightRange,
+          //   gst: variant.gst || 0,
+          // });
+          const metalVariant = { gemstonePrice };
+          const { final, finalWithGst } = calculateFinalProductCost(
+            variant,
+            variant.metalVariant,
+            metalVariant,
+            variant.MakingChargeWeightRange
+          );
+
+          console.log("final, finalWithGst=", final, finalWithGst);
 
           return prisma.productVariant.update({
             where: { id: variant.id },
             data: {
-              sellingPrice: pricing.sellingPrice,
-              finalPrice: pricing.finalPrice,
+              sellingPrice: final,
+              finalPrice: finalWithGst,
             },
           });
         })

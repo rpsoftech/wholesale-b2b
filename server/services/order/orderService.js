@@ -23,7 +23,80 @@ const orderService = {
         couponId = null,
       } = data;
 
-      console.log("data=", data);
+      const enrichedOrderItems = await Promise.all(
+        orderItems.map(async (item) => {
+          const variant = await prisma.productVariant.findUnique({
+            where: { id: item.productVariantId },
+            include: {
+              products: true,
+              metalVariant: { include: { metalType: true } },
+              metalColor: true,
+              gemstoneVariant: { include: { gemstoneType: true } },
+              productVariantImage: {
+                take: 1,
+                orderBy: { displayOrder: "asc" },
+              },
+              productSize: {
+                take: 1,
+              },
+              GlobalDiscount: true,
+            },
+          });
+
+          // ✅ Stock Validation
+          if (!variant) {
+            throw new Error(
+              `Product variant not found: ${item.productVariantId}`
+            );
+          }
+
+          if (variant.stock < item.quantity) {
+            throw new Error(
+              `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
+            );
+          }
+
+          return {
+            productVariantId: variant.id,
+            quantity: Number(item.quantity),
+            priceAtPurchase: Number(item.priceAtPurchase),
+            discountValue: Number(item.discountValue) || 0,
+            gst: Number(item.gst),
+            total: Number(item.total),
+
+            // Snapshot fields
+            productName: variant?.productVariantTitle || null,
+            metalType: variant.metalVariant?.metalType?.name || null,
+            purityLabel: variant.metalVariant?.purityLabel || null,
+            metalColorName: variant.metalColor?.name || null,
+            metalPrice: variant.metalVariant?.metalPriceInGram || null,
+            metalWeight: variant.metalWeightInGram || null,
+
+            origin: variant.gemstoneVariant?.origin || null,
+            gemstoneShape: variant.gemstoneVariant?.shape || null,
+            gemstoneType: variant.gemstoneVariant?.gemstoneType?.name || null,
+            gemstoneClarity: variant.gemstoneVariant?.clarity || null,
+            gemstoneCut: variant.gemstoneVariant?.cut || null,
+            gemstoneColor: variant.gemstoneVariant?.color || null,
+            gemstoneCenterCaratWeight: variant.gemstoneWeightInCarat || null,
+            gemstoneSideCaratWeight: variant.sideDiamondWeight || null,
+            sideStonePrice: variant.sideDiamondPriceCarat || null,
+            gemstonePrice: variant.gemstoneVariant?.gemstonePrice || null,
+            certification: variant.gemstoneVariant?.certification || null,
+
+            imageUrl: variant.productVariantImage[0]?.imageUrl || null,
+            size: variant.productSize[0]?.label?.toString() || null,
+
+            discountName: variant.GlobalDiscount?.title || null,
+            grossWeight: variant.grossWeight || null,
+            gstValue: variant.gst || null,
+
+            // Coupon (optional): inject from outer scope
+            couponName: item.couponName || null,
+            couponDiscountValue: item.couponDiscountValue || null,
+          };
+        })
+      );
 
       const {
         itemDetails,
@@ -58,27 +131,18 @@ const orderService = {
           paymentMethod,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(finalAmount),
-          gstAmount: Number.parseFloat(gstAmount),
-          discountAmount: Number.parseFloat(discountAmount),
+          gstAmount: Number.parseFloat(gstAmountPrice),
+          discountAmount: Number.parseFloat(discountAmountPrice),
           couponId,
           orderItems: {
-            create: orderItems.map((item) => ({
-              productVariant: {
-                connect: { id: item.productVariantId },
-              },
-              quantity: Number.parseInt(item.quantity) || 1,
-              priceAtPurchase: Number.parseFloat(item.priceAtPurchase),
-              discountValue: Number.parseFloat(item.discountValue) || 0,
-              gst: Number.parseFloat(item.gst) || 0,
-              total: Number.parseFloat(item.total),
-            })),
+            create: enrichedOrderItems,
           },
         },
         include: {
           orderItems: {
             select: {
               id: true,
-              productVariant: true,
+              // productVariant: true,
               quantity: true,
               gst: true,
               total: true,
@@ -87,11 +151,11 @@ const orderService = {
         },
       });
       //cart delete from customer.......................
-      await prisma.cart.delete({
-        where: {
-          customerId,
-        },
-      });
+      // await prisma.cart.delete({
+      //   where: {
+      //     customerId,
+      //   },
+      // });
 
       let orderDetail;
       if (paymentMethod === "RAZORPAY") {
@@ -104,7 +168,9 @@ const orderService = {
       return { ...order, orderDetail };
     } catch (error) {
       console.log("error=", error);
-      throw new Error("Something went wrong while creating the order.");
+      throw new Error(
+        "Something went wrong while creating the order, " + error.message
+      );
     }
   },
   //fetch admin all Order...........................................................

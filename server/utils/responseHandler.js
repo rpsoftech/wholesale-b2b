@@ -1,6 +1,6 @@
 export const successResponse = (
   response,
-  statusCode = 200,
+  statusCode = 200 || 201,
   message = "Success",
   data = {}
 ) => {

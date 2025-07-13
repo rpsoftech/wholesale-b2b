@@ -8,6 +8,7 @@ import { generateSku } from "../../utils/generateSKU.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
 import productVariantService from "../productVariant/productVariantService.js";
+import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 
 const productService = {
   async createProduct(data) {
@@ -72,7 +73,7 @@ const productService = {
 
       // if (existing)
       //   throw { statusCode: 409, message: "Product already exists." };
-      console.log("jewelryTypeId=====>", jewelryTypeId);
+      // console.log("jewelryTypeId=====>", jewelryTypeId);
       return await prisma.$transaction(async (tx) => {
         const product = existingProduct
           ? existingProduct
@@ -98,6 +99,10 @@ const productService = {
 
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
+            if (!variant.makingChargeWeightRangeId) {
+              throw new Error("Making charge is required for each variant.");
+            }
+
             const [
               metalVariant,
               gemstoneVariant,
@@ -150,13 +155,6 @@ const productService = {
               };
             }
 
-            // if (variant.globalDiscountId && !discount) {
-            //   throw {
-            //     statusCode: 404,
-            //     message: "Global discount not found",
-            //   };
-            // }
-
             if (!metalVariant)
               throw {
                 message: "Invalid metalVariant not found!",
@@ -168,52 +166,24 @@ const productService = {
               gemstoneVariant ? gemstoneVariant.clarity : null
             );
 
-            // console.log(
-            //   "gemstoneWeightInCarat=",
-            //   variant.sideDiamondPriceCarat
-            // );
-            const metalCost =
-              (Number.parseFloat(variant.metalWeightInGram) || 0) *
-              (metalVariant.metalPriceInGram || 0);
-            const gemstoneCost =
-              (Number.parseFloat(variant.gemstoneWeightInCarat) || 0) *
-              (gemstoneVariant?.gemstonePrice || 0);
-            const sideDiamondCost =
-              Number.parseFloat(variant.sideDiamondWeight) *
-              Number.parseInt(variant.sideDiamondPriceCarat);
-            // console.log("metal cost=", metalCost);
-            // console.log("gemstoneCost=", gemstoneCost);
-            // console.log("sideDiamondCost=", sideDiamondCost);
+            //Here start price calculation.............................................
+            const {
+              metalCost,
+              gemstoneCost,
+              sideDiamondCost,
+              base,
+              makingCharge,
+              gstAmount,
+              final,
+              finalWithGst,
+              grossWeight,
+            } = calculateFinalProductCost(
+              variant,
+              metalVariant,
+              gemstoneVariant,
+              chargeRange
+            );
 
-            const base = metalCost + gemstoneCost + sideDiamondCost;
-
-            // console.log("total cost=", base);
-            const makingCharge = calculateCharge(base, {
-              type: chargeRange?.chargeType,
-              chargeValue: chargeRange?.chargeValue,
-              discountType: chargeRange?.discountType,
-              discountValue: chargeRange?.discountValue,
-              metalWeight: variant.metalWeightInGram,
-            });
-
-            let final = base + makingCharge;
-            // console.log("makingCharge=", makingCharge);
-            // if (
-            //   discount?.isActive &&
-            //   (!discount.validTo || new Date(discount.validTo) > new Date())
-            // ) {
-            //   final -=
-            //     discount.discountType === "PERCENTAGE"
-            //       ? (final * discount.discountValue) / 100
-            //       : discount.discountValue;
-            //   if (final < 0) final = 0;
-            // }
-
-            // Calculate GST (default 0%)
-            const gstPercentage = Number.parseInt(variant.gst) ?? 0;
-            const gstAmount = (final * gstPercentage) / 100;
-            const finalWithGst = final + gstAmount;
-            // console.log("finalWithGst==>", finalWithGst);
             const productVariantSlug = generateSlug(
               name,
               metalVariant.purityLabel || "",
@@ -259,8 +229,11 @@ const productService = {
                       }))
                     : [],
                 },
+                metalPrice: metalCost,
+                diamondPrice: gemstoneCost + sideDiamondCost,
                 sellingPrice: Math.round(base + makingCharge),
                 finalPrice: Math.round(finalWithGst),
+                grossWeight: grossWeight,
                 stock: Number.parseInt(variant.stock) ?? 0,
                 sku: generateSkuCode,
                 length: variant.length,
@@ -828,29 +801,23 @@ const productService = {
                   : null,
               ]);
 
-            const metalCost =
-              (parseFloat(variant.metalWeightInGram) || 0) *
-              (metalVariant?.metalPriceInGram || 0);
-            const gemstoneCost =
-              (parseFloat(variant.gemstoneWeightInCarat) || 0) *
-              (gemstoneVariant?.gemstonePrice || 0);
-            const sideDiamondCost =
-              (parseFloat(variant.sideDiamondWeight) || 0) *
-              (parseFloat(variant.sideDiamondPriceCarat) || 0);
-            const basePrice = metalCost + gemstoneCost + sideDiamondCost;
+            const {
+              metalCost,
+              gemstoneCost,
+              sideDiamondCost,
+              base,
+              makingCharge,
+              gstAmount,
+              final,
+              finalWithGst,
+              grossWeight,
+            } = calculateFinalProductCost(
+              variant,
+              metalVariant,
+              gemstoneVariant,
+              chargeRange
+            );
 
-            const makingCharge = calculateCharge(basePrice, {
-              type: chargeRange?.chargeType,
-              chargeValue: chargeRange?.chargeValue,
-              discountType: chargeRange?.discountType,
-              discountValue: chargeRange?.discountValue,
-              metalWeight: variant.metalWeightInGram,
-            });
-
-            const finalPrice = basePrice + makingCharge;
-            const gst = parseInt(variant.gst) || 0;
-            const gstAmount = (finalPrice * gst) / 100;
-            const finalWithGst = finalPrice + gstAmount;
             const sku = generateSku(
               jewelryType,
               metalVariant?.purityLabel,
@@ -962,14 +929,21 @@ const productService = {
                   gemstoneWeightInCarat: parseFloat(
                     variant.gemstoneWeightInCarat
                   ),
-                  sellingPrice: Math.round(finalPrice),
+                  // sellingPrice: Math.round(finalPrice),
+                  // finalPrice: Math.round(finalWithGst),
+
+                  metalPrice: metalCost,
+                  diamondPrice: gemstoneCost + sideDiamondCost,
+                  sellingPrice: Math.round(base + makingCharge),
                   finalPrice: Math.round(finalWithGst),
+                  grossWeight: grossWeight,
+
                   stock: parseInt(variant.stock) || 0,
                   sku,
                   length: variant.length,
                   width: variant.width,
                   height: variant.height,
-                  gst,
+                  gst: variant.gst,
                   isFeatured: !!variant.isFeatured,
                   isNewArrival: !!variant.isNewArrival,
                   newArrivalUntil: variant.newArrivalUntil || null,

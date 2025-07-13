@@ -1,0 +1,134 @@
+import slugify from "slugify";
+import blogService from "../../services/blog/blogService.js";
+import { successResponse } from "../../utils/responseHandler.js";
+
+const blogController = {
+  async createBlogPost(req, res) {
+    const authorId = req.session?.admin?.id;
+    const { title, content, coverImage, categoryId } = req.body;
+    console.log(req.body);
+    console.log(authorId);
+    try {
+      if (!title || !content || !categoryId || !authorId) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Missing fields" });
+      }
+
+      const slug = slugify(title, { lower: true, strict: true });
+
+      const result = await blogService.createBlogPost({
+        title,
+        slug,
+        content,
+        coverImage,
+        categoryId,
+        authorId,
+      });
+
+      return successResponse(res, 201, "Blog created successfully", result);
+    } catch (error) {
+      return res.json({
+        statusCode: error.statusCode || 500,
+        message: error.message || "Failed to create blog",
+        success: false,
+      });
+    }
+  },
+
+  async getAllBlogs(req, res) {
+    try {
+      const blogs = await blogService.getAllBlogs();
+      return successResponse(res, 200, "All blogs fetched", blogs);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+  async getPublicFetchBlogs(req, res) {
+    try {
+      const blogs = await blogService.getPublicFetchBlogs(req.query);
+      return successResponse(res, 200, "All blogs fetched", blogs);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
+  async getBlogById(req, res) {
+    try {
+      const blog = await blogService.getBlogById(req.params.id);
+      return successResponse(res, 200, "Blog fetched", blog);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
+  async getBlogsByCategory(req, res) {
+    try {
+      const blogs = await blogService.getBlogsByCategorySlug(
+        req.params.categorySlug
+      );
+      return successResponse(res, 200, "Blogs by category fetched", blogs);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
+  async updateBlogPost(req, res) {
+    try {
+      const updated = await blogService.updateBlogPost(req.params.id, req.body);
+      return successResponse(res, 200, "Blog updated successfully", updated);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
+  async deleteBlogPost(req, res) {
+    try {
+      const deleted = await blogService.deleteBlogPost(req.params.id);
+      return successResponse(res, 200, "Blog deleted successfully", deleted);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+  async toggleBlogStatus(req, res) {
+    const id = req.params.id;
+    try {
+      if (!id) {
+        return res.status(400).json({
+          success: false,
+          message: "Blog ID is required to perform this operation",
+        });
+      }
+      const blog = await blogService.toggleBlogStatus(req.params.id);
+      return successResponse(res, 200, "Blog status updated", blog);
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  },
+};
+
+export default blogController;
