@@ -79,6 +79,8 @@ import LegalDocs from "./Pages/Admin/CMS/LegalDocs/LegalDocs";
 import FooterCmsPage from "./Pages/FooterCmsPage/FooterCmsPage";
 import Currency from "./Pages/Admin/CMS/Currency/Currency";
 import Shipping from "./Pages/Admin/CMS/Shipping/Shipping";
+import BlogPage from "./Pages/Admin/CMS/BlogPage/BlogPage";
+import BlogCategory from "./Pages/Admin/CMS/BlogCategory/BlogCategory";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -221,6 +223,8 @@ function App() {
                   <Route path="cms/important-links" element={<LegalDocs />} />
                   <Route path="cms/currency" element={<Currency />} />
                   <Route path="cms/shipping-charges" element={<Shipping />} />
+                  <Route path="cms/blog-page" element={<BlogPage />} />
+                  <Route path="cms/blog-category" element={<BlogCategory />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}
