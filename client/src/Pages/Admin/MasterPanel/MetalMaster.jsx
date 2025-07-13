@@ -367,16 +367,18 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity", "unitPrice", "Slug", "action"].map((field) => (
-                <TableHead
-                  key={field}
-                  className="text-black cursor-pointer text-center"
-                >
-                  {field === "unitPrice"
-                    ? "Unit Price/gm"
-                    : field.charAt(0).toUpperCase() + field.slice(1)}
-                </TableHead>
-              ))}
+              {["purity", "unitPrice", "Slug", "Created At", "action"].map(
+                (field) => (
+                  <TableHead
+                    key={field}
+                    className="text-black cursor-pointer text-center"
+                  >
+                    {field === "unitPrice"
+                      ? "Unit Price/gm"
+                      : field.charAt(0).toUpperCase() + field.slice(1)}
+                  </TableHead>
+                )
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -427,6 +429,15 @@ const MetalMaster = () => {
                         </svg>
                       </button>
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-center gap-2">

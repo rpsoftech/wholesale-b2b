@@ -31,12 +31,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../../components/ui/dialog";
-import { 
-  createShippingCharge, 
-  getShippingChargeById, 
+import {
+  createShippingCharge,
+  getShippingChargeById,
   updateShippingCharge,
-  deleteShippingCharge, 
-  getAllShippingCharges 
+  deleteShippingCharge,
+  getAllShippingCharges,
 } from "../../../../api/Admin/ShippingApi";
 
 // Validation schema
@@ -173,11 +173,15 @@ const Shipping = () => {
         toast.success("Shipping charge deleted successfully");
         fetchData();
       } else {
-        toast.error(response.data.message || "Failed to delete shipping charge");
+        toast.error(
+          response.data.message || "Failed to delete shipping charge"
+        );
       }
     } catch (error) {
       console.error("Delete error:", error);
-      toast.error(error.response?.data?.message || "Failed to delete shipping charge");
+      toast.error(
+        error.response?.data?.message || "Failed to delete shipping charge"
+      );
     }
   };
 
@@ -228,15 +232,23 @@ const Shipping = () => {
               ) : shipping?.length > 0 ? (
                 shipping.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{index + 1}.</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {index + 1}.
+                    </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[100px]">{item.content}</TableCell>
-                    <TableCell className="min-w-[100px]">{item.price}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.content}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.price}
+                    </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
@@ -377,8 +389,8 @@ const Shipping = () => {
           <DialogHeader>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this shipping charge? This action cannot
-              be undone.
+              Are you sure you want to delete this shipping charge? This action
+              cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

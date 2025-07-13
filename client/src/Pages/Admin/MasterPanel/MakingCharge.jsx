@@ -619,6 +619,7 @@ const MakingCharge = () => {
                     "Charge",
                     "Discount",
                     "Slug",
+                    "Created At",
                     "Status",
                     "Action",
                   ].map((header) => (
@@ -729,6 +730,15 @@ const MakingCharge = () => {
                             </svg>
                           </button>
                         </div>
+                      </TableCell>
+                      <TableCell className="min-w-[120px]">
+                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                       </TableCell>
                       <TableCell className="min-w-[80px]">
                         <Switch

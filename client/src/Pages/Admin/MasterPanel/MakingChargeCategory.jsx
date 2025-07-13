@@ -304,13 +304,13 @@ const MakingChargeCategory = () => {
                       {item.description || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
+                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center justify-center gap-2">

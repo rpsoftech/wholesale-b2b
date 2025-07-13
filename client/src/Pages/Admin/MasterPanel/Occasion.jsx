@@ -389,7 +389,7 @@ const Occasion = () => {
                       )}
                     </TableCell>
                     <TableCell className="min-w-[80px] max-w-[150px] ">
-                      <div className="flex items-center justify-start gap-1">
+                      <div className="flex items-start justify-start gap-1 truncate">
                         {item.occasionSlug}
                         <button
                           onClick={() => {
@@ -424,13 +424,14 @@ const Occasion = () => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
+                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch

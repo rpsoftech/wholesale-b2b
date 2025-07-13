@@ -254,18 +254,24 @@ const Currency = () => {
               ) : currency?.length > 0 ? (
                 currency.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">{index + 1}.</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {index + 1}.
+                    </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
                     <TableCell className="min-w-[100px]">{item.code}</TableCell>
-                    <TableCell className="min-w-[100px]">{item.symbol}</TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.symbol}
+                    </TableCell>
                     <TableCell className="min-w-[100px]">
                       {item.exchangeRate}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">

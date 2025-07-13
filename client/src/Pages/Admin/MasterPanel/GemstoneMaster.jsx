@@ -84,11 +84,10 @@ const GemstoneMaster = () => {
       const response = await getGemstoneVariant({
         page: filters.page || 1,
         limit: 10,
-        search: debouncedSearch,        
+        search: debouncedSearch,
       });
       setGemstone(response.data.data.gemstoneVariant);
       setPagination(response.data.data.pagination);
-      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch products");
@@ -115,7 +114,7 @@ const GemstoneMaster = () => {
     fetchGemstoneType();
   }, [debouncedSearch, filters.page, filters.limit]);
 
-   const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -158,10 +157,10 @@ const GemstoneMaster = () => {
         });
 
         console.log("Form Data:", formData);
-        
+
         const res = await createGemstoneVariant(formData);
         console.log("Response:", res);
-        
+
         if (res.status === 201) {
           toast.success("Gemstone variant added successfully");
           setIsDialogOpen(false);
@@ -574,6 +573,7 @@ const GemstoneMaster = () => {
                   "Certification",
                   "Certificate No.",
                   "Slug",
+                  "Created At",
                   "Actions",
                 ].map((header) => (
                   <TableHead
@@ -588,7 +588,7 @@ const GemstoneMaster = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="h-20 text-center">
+                  <TableCell colSpan={12} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -636,7 +636,7 @@ const GemstoneMaster = () => {
                     <TableCell className="min-w-[80px]">
                       {item.certificateNumber || "N/A"}
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
+                    <TableCell className="min-w-[160px]">
                       <div className="flex items-center justify-center gap-1">
                         {item.gemstoneVariantSlug || "N/A"}
                         <button
@@ -672,6 +672,15 @@ const GemstoneMaster = () => {
                           </svg>
                         </button>
                       </div>
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[150px]">
                       <div className="flex justify-center gap-2">
@@ -728,7 +737,7 @@ const GemstoneMaster = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={10} className="h-24 text-center">
+                  <TableCell colSpan={12} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>

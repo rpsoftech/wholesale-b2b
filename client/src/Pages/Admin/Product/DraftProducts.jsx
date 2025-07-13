@@ -158,7 +158,7 @@ const DraftProducts = () => {
                   <TableCell >
                     {drafts.indexOf(draft) +
                       1 +
-                      (currentPage - 1) * rowsPerPage}
+                      (currentPage - 1) * rowsPerPage}.
                   </TableCell>
                   <TableCell className="font-medium">
                     {draft.id.slice(-6)}
@@ -178,7 +178,13 @@ const DraftProducts = () => {
                   </TableCell>
                   <TableCell>{getStatusBadge(draft)}</TableCell>
                   <TableCell>
-                    {new Date(draft.updatedAt).toLocaleString()}
+                      {new Date(draft.updatedAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

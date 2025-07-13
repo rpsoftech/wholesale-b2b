@@ -18,7 +18,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../../components/ui/dialog";
-import { FiSearch, FiTrash2, FiX, FiImage, FiEdit, FiPlus } from "react-icons/fi";
+import {
+  FiSearch,
+  FiTrash2,
+  FiX,
+  FiImage,
+  FiEdit,
+  FiPlus,
+} from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import useFiltration from "../../../../Hooks/useFilteration";
 import { Switch } from "../../../../components/ui/switch";
@@ -149,7 +156,7 @@ const Banners = () => {
       setFilePreview({
         url: URL.createObjectURL(file),
         type: fileType,
-        isNew: true
+        isNew: true,
       });
     } else {
       const reader = new FileReader();
@@ -158,7 +165,7 @@ const Banners = () => {
         setFilePreview({
           url: reader.result,
           type: fileType,
-          isNew: true
+          isNew: true,
         });
       };
       reader.readAsDataURL(file);
@@ -177,7 +184,7 @@ const Banners = () => {
       setMobileFilePreview({
         url: URL.createObjectURL(file),
         type: fileType,
-        isNew: true
+        isNew: true,
       });
     } else {
       const reader = new FileReader();
@@ -186,7 +193,7 @@ const Banners = () => {
         setMobileFilePreview({
           url: reader.result,
           type: fileType,
-          isNew: true
+          isNew: true,
         });
       };
       reader.readAsDataURL(file);
@@ -230,19 +237,19 @@ const Banners = () => {
       if (bannerData.imageUrl) {
         setFilePreview({
           url: bannerData.imageUrl,
-          type: bannerData.imageUrl.match(/\.(mp4|mov|avi)$/i) 
-            ? "video/mp4" 
+          type: bannerData.imageUrl.match(/\.(mp4|mov|avi)$/i)
+            ? "video/mp4"
             : "image/jpeg",
-          isNew: false
+          isNew: false,
         });
       }
       if (bannerData.mobileFiles) {
         setMobileFilePreview({
           url: bannerData.mobileFiles,
-          type: bannerData.mobileFiles.match(/\.(mp4|mov|avi)$/i) 
-            ? "video/mp4" 
+          type: bannerData.mobileFiles.match(/\.(mp4|mov|avi)$/i)
+            ? "video/mp4"
             : "image/jpeg",
-          isNew: false
+          isNew: false,
         });
       }
 
@@ -307,7 +314,10 @@ const Banners = () => {
     if (filePreview?.isNew && filePreview?.type?.startsWith("video/")) {
       URL.revokeObjectURL(filePreview.url);
     }
-    if (mobileFilePreview?.isNew && mobileFilePreview?.type?.startsWith("video/")) {
+    if (
+      mobileFilePreview?.isNew &&
+      mobileFilePreview?.type?.startsWith("video/")
+    ) {
       URL.revokeObjectURL(mobileFilePreview.url);
     }
     setSelectedFile(null);
@@ -348,13 +358,10 @@ const Banners = () => {
   // Render media preview (image or video)
   const renderMediaPreview = (preview, alt) => {
     if (!preview) return null;
-    
+
     if (preview.type?.startsWith("video/")) {
       return (
-        <video 
-          controls 
-          className="w-full h-48 object-contain bg-gray-100"
-        >
+        <video controls className="w-full h-48 object-contain bg-gray-100">
           <source src={preview.url} type={preview.type} />
           Your browser does not support the video tag.
         </video>
@@ -374,13 +381,10 @@ const Banners = () => {
   // Render table media (image or video)
   const renderTableMedia = (url, alt) => {
     if (!url) return null;
-    
+
     if (url.match(/\.(mp4|mov|avi)$/i)) {
       return (
-        <video 
-          controls 
-          className="rounded h-14 w-auto object-cover"
-        >
+        <video controls className="rounded h-14 w-auto object-cover">
           <source src={url} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
@@ -410,7 +414,7 @@ const Banners = () => {
                   className="addButton truncate bg-Lime  flex items-center gap-2"
                   onClick={openAddDialog}
                 >
-               <FiPlus/>   Create Banner
+                  <FiPlus /> Create Banner
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[625px]">
@@ -562,7 +566,10 @@ const Banners = () => {
                       ) : (
                         <div className="relative group">
                           <div className="border rounded-lg overflow-hidden">
-                            {renderMediaPreview(mobileFilePreview, "Mobile Preview")}
+                            {renderMediaPreview(
+                              mobileFilePreview,
+                              "Mobile Preview"
+                            )}
                           </div>
                           <button
                             type="button"
@@ -630,6 +637,7 @@ const Banners = () => {
                   "Sub Title",
                   "Button Name",
                   "Redirect URL",
+                  "Created At",
                   "Status",
                   "Action",
                 ].map((header) => (
@@ -691,6 +699,15 @@ const Banners = () => {
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.redirectUrl}
+                    </TableCell>
+                    <TableCell className="min-w-[140px] text-balance">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch

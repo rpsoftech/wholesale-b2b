@@ -253,13 +253,15 @@ const LegalDocs = () => {
                           )}
                         </TableCell>
 
-                        <TableCell className="min-w-[100px] text-balance">
+                        <TableCell className="min-w-[140px] text-balance">
                           {new Date(item.createdAt).toLocaleDateString(
                             "en-US",
                             {
-                              year: "numeric",
+                              day: "2-digit",
                               month: "short",
-                              day: "numeric",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
                             }
                           )}
                         </TableCell>

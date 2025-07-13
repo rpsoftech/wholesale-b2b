@@ -49,7 +49,7 @@ const Support = () => {
   const [contact, setContact] = useState([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
-  const [ pagination, setPagination ]= useState({});
+  const [pagination, setPagination] = useState({});
 
   const fetchData = async () => {
     setLoading(true);
@@ -60,7 +60,6 @@ const Support = () => {
       });
       setContact(response.data.data.contactData || []);
       setPagination(response.data.data.pagination || {});
-      
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -159,7 +158,7 @@ const Support = () => {
     );
   }
 
-   const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -210,7 +209,7 @@ const Support = () => {
                       {item.email}
                     </TableCell>
                     <TableCell className="min-w-[80px]">{item.phone}</TableCell>
-                    <TableCell className="min-w-[120px] text-left">
+                    <TableCell className="min-w-[170px] text-left">
                       {item.subject}
                     </TableCell>
                     <ExpandableCell message={item.message} />
@@ -238,10 +237,12 @@ const Support = () => {
                       </Select>
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">

@@ -870,14 +870,16 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
-                    <TableCell className="min-w-[100px]">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
+                    <TableCell className="min-w-[140px] truncate">
+                    
+
+                          {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       <Switch

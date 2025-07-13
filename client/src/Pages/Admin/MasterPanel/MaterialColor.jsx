@@ -26,7 +26,13 @@ import { Input } from "../../../components/ui/input";
 import { toast } from "sonner";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { createMetalColor, deleteMetalColor, getMetalColor, getMetalColorById, updateMetalColor } from "../../../api/Admin/MetalApi";
+import {
+  createMetalColor,
+  deleteMetalColor,
+  getMetalColor,
+  getMetalColorById,
+  updateMetalColor,
+} from "../../../api/Admin/MetalApi";
 
 const MaterialColor = () => {
   const { clearFilters, filters, handleFilterChangeHook, debouncedSearch } =
@@ -284,7 +290,9 @@ const MaterialColor = () => {
               metalColors.map((item, index) => (
                 <TableRow key={item.id} className="text-center">
                   <TableCell className="min-w-[50px]">{index + 1}.</TableCell>
-                  <TableCell className="min-w-[150px] capitalize">{item.name}</TableCell>
+                  <TableCell className="min-w-[150px] capitalize">
+                    {item.name}
+                  </TableCell>
                   <TableCell className="min-w-[150px]">
                     <div className="flex items-center justify-center gap-1">
                       {item.metalColorSlug}
@@ -321,13 +329,13 @@ const MaterialColor = () => {
                     </div>
                   </TableCell>
                   <TableCell className="min-w-[100px]">
-                    {new Date(item.createdAt)
-                      .toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })
-                      .replace(/ /g, "-")}
+                    {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </TableCell>
                   <TableCell className="min-w-[120px]">
                     <div className="flex items-center justify-center gap-2">

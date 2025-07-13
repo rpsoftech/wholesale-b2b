@@ -45,7 +45,7 @@ const UserManagement = () => {
     setLoading(true);
     try {
       const response = await fetchUser({
-       page: filters.page || 1,
+        page: filters.page || 1,
         limit: 10,
         search: debouncedSearch,
         startDate: filters.startDate,
@@ -57,7 +57,6 @@ const UserManagement = () => {
       });
       setUsers(response.data.customer || []);
       setPagination(response.data.pagination || {});
-      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch user");
@@ -82,7 +81,7 @@ const UserManagement = () => {
     filters.role,
   ]);
 
-   const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -158,7 +157,7 @@ const UserManagement = () => {
               ) : users?.length > 0 ? (
                 users.map((item, index) => (
                   <TableRow key={index} className="">
-                    <TableCell className="min-w-[140px] sm:max-w-[180px]">
+                    <TableCell className="min-w-[140px] sm:max-w-[140px]">
                       <div className="flex items-center gap-2">
                         {item.profileImage ? (
                           <img
@@ -190,8 +189,23 @@ const UserManagement = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      <Switch checked={item.status} />
+                      <span
+                        className={`inline-block px-2 py-1 text-xs font-semibold rounded-full ${
+                          item.status === "ACTIVE"
+                            ? "bg-green-100 text-green-800"
+                            : item.status === "INACTIVE"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {item.status === "ACTIVE"
+                          ? "Active"
+                          : item.status === "INACTIVE"
+                          ? "Inactive"
+                          : "Banned"}
+                      </span>
                     </TableCell>
+
                     <TableCell className=" flex items-center justify-center gap-2">
                       <Dialog>
                         <DialogTrigger asChild>
@@ -447,7 +461,7 @@ const UserManagement = () => {
         </div>
 
         <div className="p-2 md:p-4 border-t">
-           <PaginationComponent
+          <PaginationComponent
             currentPage={Number(pagination.currentPage || filters.page)}
             totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
