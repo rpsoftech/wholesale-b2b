@@ -37,7 +37,7 @@ export const getPublicProductVariant = (filters) => {
     makingChargeWeightRangeId,
     makingChargeCategorySetId,
     debounceSearch,
-   
+
     caratWeight,
   } = filters;
 
@@ -72,7 +72,7 @@ export const getPublicProductVariant = (filters) => {
     params.makingChargeWeightRangeId = makingChargeWeightRangeId;
   if (makingChargeCategorySetId)
     params.makingChargeCategorySetId = makingChargeCategorySetId;
-  
+
   if (caratWeight) params.caratWeight = caratWeight;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
@@ -142,23 +142,29 @@ export const fetchReviewsByVariant = (variantId) => {
   return axios.get(`/product-review/fetch/${variantId}`);
 };
 
-
 export const verifyRazorpayPayment = (data) => {
   return axiosPrivate.post(`/payment/verify`, data);
-}
+};
 
 export const fetchFooterCmsPage = (slug) => {
   return axios.get(`/footer-cms/fetch/${slug}`);
-}
+};
 
 export const getAllPublicCurrencies = (params = {}) => {
-    return axiosPrivate.get(`/currency/public/fetch`, { params });
+  return axiosPrivate.get(`/currency/public/fetch`, { params });
 };
 
 export const getPublicShippingCharges = () => {
-    return axiosPrivate.get('/shipping/public/data');
-}
+  return axiosPrivate.get("/shipping/public/data");
+};
 
 export const fetchBlogs = () => {
   return axios.get(`/blogs/public/fetch`);
-}
+};
+
+
+export const fetchGlobalNotifications = () => {
+  return axiosPrivate.get(`/global/notification/fetch`, {
+    withCredentials: true,
+  });
+};

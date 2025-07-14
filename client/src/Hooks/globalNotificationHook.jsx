@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { axiosPrivate } from "../api/axios";
 import { toast } from "sonner";
+import { fetchGlobalNotifications } from "../api/Public/publicApi";
+const audio = new Audio("/Sound/happy-pop.mp3");
 
-const socket = io("http://localhost:3000", {
+const socket = io(import.meta.env.VITE_SOCKET_URL, {
     withCredentials: true,
     transports: ["websocket"],
 });
@@ -23,13 +25,11 @@ export function useGlobalAdminNotifications() {
         // 1. Fetch initial notifications
         const fetchNotifications = async () => {
             try {
-                const res = await axiosPrivate.get(
-                    `${import.meta.env.VITE_BASE_URL}/global/notification/fetch`,
-                    { withCredentials: true }
-                );
-                setNotifications(Array.isArray(res.data) ? res.data : []);
+                const res = await fetchGlobalNotifications();
+                setNotifications(Array.isArray(res.data?.data) ? res.data?.data : []);
+                
             } catch (err) {
-                console.error("Failed to fetch notifications:", err);
+                console.log("Failed to fetch notifications:", err);
                 setNotifications([]);
             }
         };
@@ -42,6 +42,10 @@ export function useGlobalAdminNotifications() {
             setNotifications((prev) =>
                 Array.isArray(prev) ? [data, ...prev] : [data]
             );
+
+             audio.play().catch(error => {
+                console.warn("Audio playback failed:", error);
+            });
         });
 
         // 3. Cleanup socket event
