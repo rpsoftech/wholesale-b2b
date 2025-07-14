@@ -158,3 +158,7 @@ export const getAllPublicCurrencies = (params = {}) => {
 export const getPublicShippingCharges = () => {
     return axiosPrivate.get('/shipping/public/data');
 }
+
+export const fetchBlogs = () => {
+  return axios.get(`/blogs/public/fetch`);
+}

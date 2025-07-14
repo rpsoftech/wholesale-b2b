@@ -19,3 +19,28 @@ export const deleteBlogCategory = (id) => {
 export const toggleBlogCategoryStatus = (id) => {
   return axiosPrivate.patch(`/blogs/category/status/${id}`);
 }
+
+
+export const createBlog = (data) => {
+  return axiosPrivate.post(`/blogs/create`, data);
+};
+
+export const fetchAllBlogs = () => {
+  return axiosPrivate.get(`/blogs/fetch/all`);
+}
+export const fetchBlogById = (id) => {
+  return axiosPrivate.get(`/blogs/fetch/${id}`);
+}
+export const fetchBlogsByCategory = (categorySlug) => {
+  return axiosPrivate.get(`/blogs/category/${categorySlug}`);
+}
+export const updateBlog = (id, data) => {
+  return axiosPrivate.patch(`/blogs/update/${id}`, data);
+};
+export const deleteBlog = (id) => {
+  return axiosPrivate.delete(`/blogs/delete/${id}`);
+}
+export const toggleBlogStatus = (id) => {
+  return axiosPrivate.patch(`/blogs/status/blog/${id}`);
+}
+

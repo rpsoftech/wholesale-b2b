@@ -16,8 +16,15 @@ import { createOrder, verifyRazorpayPayment } from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
 import PayPalButton from "./PayPalButton";
+import Select from "react-select";
+import countryList from "country-list";
 
 const Checkout = () => {
+  const countryOptions = countryList.getData().map((country) => ({
+    label: country.name,
+    value: country.name,
+    code: country.code,
+  }));
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
 
@@ -84,7 +91,7 @@ const Checkout = () => {
       street: "",
       city: "",
       state: "",
-      country: "India",
+      country: "",
       postalCode: "",
       phone: user?.phone || "",
       isBilling: false,
@@ -97,9 +104,7 @@ const Checkout = () => {
       state: Yup.string().required("State is required"),
       country: Yup.string().required("Country is required"),
       postalCode: Yup.string().required("Postal code is required"),
-      phone: Yup.string()
-        .required("Phone number is required")
-        .matches(/^[0-9]{10}$/, "Phone number must be 10 digits"),
+      phone: Yup.string().required("Phone number is required"),
     }),
     onSubmit: async (values) => {
       setFormLoading(true);
@@ -461,14 +466,33 @@ const Checkout = () => {
 
                   <div className="flex gap-2">
                     <div className="flex-1">
-                      <input
-                        type="text"
+                      <Select
                         name="country"
-                        placeholder="Country"
-                        className="w-full border-2 border-gray px-4 py-2"
-                        value={addressForm.values.country}
-                        onChange={addressForm.handleChange}
-                        onBlur={addressForm.handleBlur}
+                        options={countryOptions}
+                        value={countryOptions.find(
+                          (opt) => opt.value === addressForm.values.country
+                        )}
+                        onChange={(selected) =>
+                          addressForm.setFieldValue("country", selected.value)
+                        }
+                        onBlur={addressForm.handleBlur("country")}
+                        placeholder="Select country"
+                        className="country-select "
+                        classNamePrefix="select"
+                        styles={{
+                          control: (base) => ({
+                            ...base,
+                            border: "2px solid #868686",
+                            padding: "0px 8px",
+                            minHeight: "auto",
+                            borderRadius: "0",
+                            boxShadow: "none",
+                            "&:hover": {
+                              border: "2px solid #868686",
+                            },
+                           
+                          }),
+                        }}
                       />
                       {addressForm.touched.country &&
                       addressForm.errors.country ? (
@@ -477,6 +501,7 @@ const Checkout = () => {
                         </div>
                       ) : null}
                     </div>
+
                     <div className="flex-1">
                       <input
                         type="text"
@@ -656,7 +681,7 @@ const Checkout = () => {
             {showPayPalButton && (
               <PayPalButton
                 amount={convertPrice(cartData?.cartSummery.grandTotal)}
-               currency={currency === "INR" ? "USD" : currency}
+                currency={currency === "INR" ? "USD" : currency}
                 onSuccess={async (details) => {
                   try {
                     // Create the order after successful PayPal payment

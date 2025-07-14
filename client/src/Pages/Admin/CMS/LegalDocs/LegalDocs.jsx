@@ -182,7 +182,7 @@ const LegalDocs = () => {
       </div>
       <div className="mb-4">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex items-center gap-4 w-full overflow-x-auto py-2 no-scrollbar">
+          <div className="flex items-center justify-between gap-4 w-full overflow-x-auto py-2 no-scrollbar">
             <TabsList className="flex-shrink-0">
               <TabsTrigger value="list">Page List</TabsTrigger>
               <TabsTrigger
@@ -245,7 +245,7 @@ const LegalDocs = () => {
                           {item.content.length > 100 && (
                             <Button
                               variant="link"
-                              className="text-blue-500 p-0 ml-1 h-auto"
+                              className="text-blue-500 p-0 ml-1 h-auto text-xs"
                               onClick={() => openEditForm(item.id)}
                             >
                               Show More

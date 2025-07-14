@@ -30,8 +30,7 @@ export default function Signup() {
       .email("Please provide a valid email address")
       .required("Email is required"),
     phone: yup
-      .string()
-      .matches(/^\+?[1-9]\d{9,14}$/, "Please provide a valid phone number")
+      .number()
       .required("Phone number is required"),
     password: yup
       .string()
@@ -218,7 +217,6 @@ export default function Signup() {
                   <input
                     type="tel"
                     name="phone"
-                    maxLength={10}
                     placeholder="Phone number"
                     value={formData.phone}
                     onChange={handleChange}

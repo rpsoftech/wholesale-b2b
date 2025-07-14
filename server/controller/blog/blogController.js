@@ -1,13 +1,15 @@
 import slugify from "slugify";
 import blogService from "../../services/blog/blogService.js";
 import { successResponse } from "../../utils/responseHandler.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const blogController = {
   async createBlogPost(req, res) {
     const authorId = req.session?.admin?.id;
-    const { title, content, coverImage, categoryId } = req.body;
-    console.log(req.body);
-    console.log(authorId);
+    const { title, content, categoryId } = req.body;
+    const coverImage = req.files && (await uploadFilesToS3(req.files));
+    const coverImageUrl = coverImage?.[0]?.url || null;
+
     try {
       if (!title || !content || !categoryId || !authorId) {
         return res
@@ -21,7 +23,7 @@ const blogController = {
         title,
         slug,
         content,
-        coverImage,
+        coverImage: coverImageUrl,
         categoryId,
         authorId,
       });
@@ -89,9 +91,34 @@ const blogController = {
     }
   },
 
+  // async updateBlogPost(req, res) {
+  //   try {
+  //     const updated = await blogService.updateBlogPost(req.params.id, req.body);
+  //     return successResponse(res, 200, "Blog updated successfully", updated);
+  //   } catch (error) {
+  //     return res.json({
+  //       statusCode: 500,
+  //       message: error.message,
+  //       success: false,
+  //     });
+  //   }
+  // },
+
   async updateBlogPost(req, res) {
     try {
-      const updated = await blogService.updateBlogPost(req.params.id, req.body);
+      const { id } = req.params;
+      const { title, content, categoryId } = req.body;
+
+      const coverImages = req.files && (await uploadFilesToS3(req.files));
+      const coverImageUrl = coverImages?.[0]?.url || req.body.coverImage;
+
+      const updated = await blogService.updateBlogPost(id, {
+        title,
+        content,
+        categoryId,
+        coverImage: coverImageUrl, // Pass only the URL string
+      });
+
       return successResponse(res, 200, "Blog updated successfully", updated);
     } catch (error) {
       return res.json({

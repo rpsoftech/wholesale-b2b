@@ -5,14 +5,7 @@ import { FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../../components/ui/select";
-import useFiltration from "../../../../Hooks/useFilteration";
+
 import { Button } from "../../../../components/ui/button";
 import {
   Table,
@@ -41,14 +34,12 @@ import {
 } from "../../../../api/Admin/BlogApi";
 import { Switch } from "../../../../components/ui/switch";
 
-// Validation schema
 const blogCategorySchema = Yup.object().shape({
   name: Yup.string().required("Name is required"),
   description: Yup.string().required("Description is required"),
 });
 
 const BlogCategory = () => {
-  const { clearFilters, filters, handleFilterChangeHook } = useFiltration();
 
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
