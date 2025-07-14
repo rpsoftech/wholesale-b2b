@@ -365,31 +365,7 @@ const orderService = {
             select: { id: true, firstName: true, lastName: true, phone: true },
           },
           address: true,
-          orderItems: {
-            select: {
-              id: true,
-              quantity: true,
-              total: true,
-              productVariant: {
-                select: {
-                  id: true,
-                  productVariantTitle: true,
-                  metalVariant: {
-                    select: {
-                      metalType: true,
-                      purityLabel: true,
-                    },
-                  },
-                  gemstoneVariant: {
-                    select: {
-                      gemstoneType: true,
-                      clarity: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
+          orderItems: true,
           paymentHistory: true,
         },
       });
