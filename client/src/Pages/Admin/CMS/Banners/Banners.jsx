@@ -71,7 +71,7 @@ const Banners = () => {
     handleSubmit,
     reset,
     setValue,
-    formState: { errors },
+    // formState: { errors },
   } = useForm();
 
   const currentPage = pagination.page;
@@ -434,62 +434,54 @@ const Banners = () => {
                       <Label htmlFor="title">Title</Label>
                       <Input
                         id="title"
-                        {...register("title", {
-                          required: "Title is required",
-                        })}
+                        {...register("title")}
                         placeholder="Enter banner title"
                       />
-                      {errors.title && (
+                      {/* {errors.title && (
                         <p className="text-sm text-red-500">
                           {errors.title.message}
                         </p>
-                      )}
+                      )} */}
                     </div>
 
                     <div className="grid gap-2">
                       <Label htmlFor="subtitle">Subtitle</Label>
                       <Input
                         id="subtitle"
-                        {...register("subtitle", {
-                          required: "Subtitle is required",
-                        })}
+                        {...register("subtitle")}
                         placeholder="Enter subtitle"
                       />
-                      {errors.subtitle && (
+                      {/* {errors.subtitle && (
                         <p className="text-sm text-red-500">
                           {errors.subtitle.message}
                         </p>
-                      )}
+                      )} */}
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="redirectUrl">Redirect URL</Label>
                       <Input
                         id="redirectUrl"
-                        {...register("redirectUrl", {
-                          required: "Redirect URL is required",
-                        })}
+                        {...register("redirectUrl")}
                         placeholder="Enter redirect URL"
                       />
-                      {errors.redirectUrl && (
+                      {/* {errors.redirectUrl && (
                         <p className="text-sm text-red-500">
                           {errors.redirectUrl.message}
                         </p>
-                      )}
+                      )} */}
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="buttonName">Button Name</Label>
                       <Input
                         id="buttonName"
-                        {...register("buttonName", {
-                          required: "Button name is required",
-                        })}
+                        {...register("buttonName")}
                         placeholder="Enter button name (e.g., 'Shop Now')"
                       />
-                      {errors.buttonName && (
+                      {/* {errors.buttonName && (
                         <p className="text-sm text-red-500">
                           {errors.buttonName.message}
                         </p>
-                      )}
+                      )} */}
                     </div>
 
                     <div className="grid gap-2">
@@ -671,13 +663,13 @@ const Banners = () => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px] text-balance">
-                      {item.title}
+                      {item.title || '-'}
                     </TableCell>
                     <TableCell className="min-w-[80px] max-w-[200px] text-left">
                       <div
                         className={expandedRows[item.id] ? "" : "line-clamp-2"}
                       >
-                        {item.subtitle}
+                        {item.subtitle || '-'}
                       </div>
                       {item.subtitle.split(/\s+/).length > 10 && (
                         <button
@@ -695,10 +687,10 @@ const Banners = () => {
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
-                      {item.buttonName}
+                      {item.buttonName || '-'}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      {item.redirectUrl}
+                      {item.redirectUrl || '-'}
                     </TableCell>
                     <TableCell className="min-w-[140px] text-balance">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
