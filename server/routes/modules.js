@@ -44,6 +44,7 @@ import shippingRoutes from "./shipping-charge/shippingRoute.js";
 import blogCategoryRoutes from "./blog-category/blogCategoryRoute.js";
 import blogRoutes from "./blog/blogRoute.js";
 import notification from "./notification/notification.js";
+import delhiveryRoutes from "./one-delivery/deliveryRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -142,5 +143,7 @@ router.use("/blogs/category", blogCategoryRoutes);
 router.use("/blogs", blogRoutes);
 
 router.use("/global/notification", notification);
+
+router.use("/delhivery", delhiveryRoutes);
 
 export default router;
