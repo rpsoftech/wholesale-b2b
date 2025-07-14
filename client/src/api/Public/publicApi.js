@@ -164,7 +164,5 @@ export const fetchBlogs = () => {
 
 
 export const fetchGlobalNotifications = () => {
-  return axiosPrivate.get(`/global/notification/fetch`, {
-    withCredentials: true,
-  });
+  return axiosPrivate.get(`/global/notification/fetch`);
 };
