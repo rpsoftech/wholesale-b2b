@@ -69,7 +69,7 @@ const Home = React.memo(() => {
           "handcrafted jewelry",
           "premium jewelry collection",
         ]}
-        image="/jupi-logo.webp"
+        image="/jupi-logo.png"
         url={window.location.href}
       />
       <Banner banners={pageData.banner} />
