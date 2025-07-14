@@ -302,9 +302,19 @@ export default function ProductDetailPage() {
                 <span className="text-black text-base sm:text-lg md:text-xl">
                   {displayPrice(currentVariant.finalPrice)}
                 </span>
-                {/* <span className="brown text-white text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
-                    {discountPercentage}% OFF
-                  </span> */}
+                <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
+                  {currentVariant.GlobalDiscount && (
+                    <>
+                      {" "}
+                      {currentVariant.GlobalDiscount?.discountType ===
+                        "FIXED" && "Flat ₹"}
+                      {currentVariant.GlobalDiscount?.discountValue}{" "}
+                      {currentVariant.GlobalDiscount?.discountType ===
+                        "PERCENTAGE" && "%"}{" "}
+                      OFF
+                    </>
+                  )}
+                </span>
               </>
             </div>
 
@@ -504,8 +514,7 @@ export default function ProductDetailPage() {
                                 Gross Weight (Product)
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {currentVariant?.grossWeight }{" "}
-                                Grams
+                                {currentVariant?.grossWeight} Grams
                               </td>
                             </tr>
                             <tr className="bg-white">
@@ -735,7 +744,7 @@ export default function ProductDetailPage() {
                           )}
                         </span>
                       </div> */}
-                      {currentVariant.GlobalDiscount > 0 && (
+                      {currentVariant.GlobalDiscount && (
                         <>
                           <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                             <span>Discount</span>

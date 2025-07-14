@@ -345,12 +345,12 @@ const generateShopAllUrl = (params) => {
       <header>
         <TopBar />
         <nav className="bg-white px-0 md:px-8 lg:px-4 py-4 flex items-center justify-between gap-5 border-b relative ">
-          <Link to="/" className=" items-center hidden sm:flex">
+          <Link to="/" className=" items-center hidden sm:flex ">
             <img
-              src="/jupi-logo.webp"
+              src="/jupi_logos.png"
               alt="Jupi Logo"
               loading="lazy"
-              className="w-full h-12 xl:h-14"
+              className="w-full h-12 xl:h-14 "
             />
           </Link>
 
@@ -447,10 +447,10 @@ const generateShopAllUrl = (params) => {
             <div className="items-center justify-center flex sm:hidden">
               <Link to="/" className="flex items-center mr-4 ">
                 <img
-                  src="/jupi-logo.webp"
+                  src="/jupi_logos.png"
                   alt="Jupi Logo"
                   loading="lazy"
-                  className="h-12 sm:h-16 w-auto max-w-[100%] -mt-2"
+                  className="h-8 sm:h-14 w-auto max-w-[100%] "
                 />
               </Link>
             </div>

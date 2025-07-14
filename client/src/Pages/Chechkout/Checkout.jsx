@@ -293,7 +293,7 @@ const Checkout = () => {
               amount: convertPrice(orderData.finalAmount) * 100,
               currency: currency === "INR" ? "INR" : "USD",
               name: "Jupi Diamonds",
-              image: "/jupi-logo.webp",
+              image: "/jupi-logo.png",
               description: "Order Payment",
               order_id: orderResponse?.data?.data?.orderDetail?.id,
               handler: async function (response) {

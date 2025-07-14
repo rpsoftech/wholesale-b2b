@@ -6,9 +6,14 @@ import useAuth from "../../../Hooks/useAuth";
 import { Link } from "react-router-dom";
 import { FaUserLarge } from "react-icons/fa6";
 import useLogout from "../../../Hooks/useLogout";
+import { useGlobalAdminNotifications } from "../../../Hooks/globalNotificationHook";
+import NotificationDropdown from "../../../components/NotificationDropdown/NotificationDropdown";
 
 const DashboardHeader = ({ toggleSidebar }) => {
   const [showCalendar, setShowCalendar] = useState(false);
+  const { notifications } = useGlobalAdminNotifications();
+
+console.log("Notifications:", notifications);
 
   const toggleCalendar = () => {
     setShowCalendar(!showCalendar);
@@ -76,9 +81,10 @@ const DashboardHeader = ({ toggleSidebar }) => {
 
       <div className="relative">
         <div className="flex items-center space-x-2 md:space-x-4">
-          <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 flex items-center justify-center bg-Lime rounded-full">
+          {/* <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 flex items-center justify-center bg-Lime rounded-full">
             <GoBellFill className="text-black size-4 md:size-4 xl:size-5" />
-          </div>
+          </div> */}
+          <NotificationDropdown notifications={notifications} />
 
           <button
             onClick={toggleCalendar}

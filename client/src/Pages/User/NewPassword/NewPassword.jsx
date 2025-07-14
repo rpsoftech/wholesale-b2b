@@ -85,12 +85,12 @@ export default function NewPassword() {
   return (
     <>
       <div className="relative 2xl:container mx-auto">
-        <Link to="/" className="absolute top-4 md:top-6 left-2 md:left-6">
+        <Link to="/" className="absolute top-4 md:top-6 left-4 md:left-6">
           <img
-            src="/jupi-logo.webp"
+            src="/jupi-logo.png"
             loading="lazy"
             alt="Jupi Logo"
-            className="h-10 sm:h-14"
+            className="h-14 sm:h-14"
           />
         </Link>
         <div className="min-h-screen text-xs xl:text-sm flex justify-between">

@@ -74,13 +74,13 @@ export default function AdminLogin() {
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
       <Link
         to="/"
-        className="absolute top-4 left-1 sm:top-6 sm:left-6 lg:top-8 lg:left-8 z-10"
+        className="absolute top-4 left-3 sm:top-6 sm:left-6 lg:top-8 lg:left-8 z-10"
       >
         <img
-          src="/Jupi_Logo.png"
+          src="/jupi-logo-transparent.png"
           alt="Jupi Logo"
           loading="lazy"
-          className="h-10 sm:h-12 lg:h-14"
+          className="h-14 sm:h-14 lg:h-20"
         />
       </Link>
 

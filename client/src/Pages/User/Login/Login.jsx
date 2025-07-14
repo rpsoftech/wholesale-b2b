@@ -75,12 +75,12 @@ export default function Login() {
 
   return (
     <div className="relative 2xl:container mx-auto">
-      <Link to="/" className="absolute top-4 md:top-6 left-1 md:left-6 z-10">
+      <Link to="/" className="absolute top-4 md:top-6 left-4 md:left-6 z-10">
         <img
-          src="/jupi-logo.webp"
+          src="/jupi-logo.png"
           loading="lazy"
           alt="Jupi Logo"
-          className="h-10 sm:h-14"
+          className="h-14 sm:h-14"
         />
       </Link>
 

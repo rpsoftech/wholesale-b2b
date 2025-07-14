@@ -407,7 +407,7 @@ const ProductPage = React.memo(() => {
           "diamond jewellery",
           "luxury jewellery",
         ]}
-        image="/jupi-logo.webp"
+        image="/jupi-logo.png"
         url={window.location.href}
       />
       <div className="flex flex-col py-4 md:py-8">
