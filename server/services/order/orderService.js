@@ -6,6 +6,7 @@ import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
 import { createRazorpayOrder } from "../../utils/razorPay.js";
+import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 
 const orderService = {
   async createOrder(data) {
@@ -54,6 +55,10 @@ const orderService = {
             throw new Error(
               `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
             );
+          }
+
+          if (variant.stock <= 5) {
+            await sendStockLowAlert(item.productVariantId);
           }
 
           return {

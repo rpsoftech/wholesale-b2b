@@ -22,7 +22,7 @@ const adminController = {
   },
   async fetchStaff(request, response) {
     try {
-    const result = await adminService.fetchStaff(request.query);
+      const result = await adminService.fetchStaff(request.query);
       return response.status(201).json({
         message: "Admin registration successfully",
         data: result,
@@ -99,7 +99,7 @@ const adminController = {
       console.log("user=", req.session?.user);
       const adminId = req.session?.admin?.id;
       const session = await adminService.checkAdminSession(adminId);
-      console.log("session=>", session);
+      // console.log("session=>", session);
       return res.status(200).json({
         message: "Active session found",
         isLoggedIn: true,
