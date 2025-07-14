@@ -86,7 +86,7 @@ const adminService = {
           _count: true,
           where: {
             paymentStatus: {
-              in: ["PENDING", "SUCCESS", "CANCELED", "REFUNDED"],
+              in: ["PENDING", "SUCCESS", "REFUNDED"],
             },
           },
         }),
@@ -146,6 +146,7 @@ const adminService = {
       throw { status: 500, message: "Error fetching dashboard count" };
     }
   },
+  
   async fetchStaffById(id) {
     try {
       if (!id) {
