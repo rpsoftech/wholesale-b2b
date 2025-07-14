@@ -37,6 +37,23 @@ const adminController = {
       });
     }
   },
+  async fetchDashboardCount(request, response) {
+    try {
+      const result = await adminService.fetchDashboardCount(request.query);
+      return response.status(201).json({
+        message: "Admin registration successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in adminRegister:", error);
+      // const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        code: error.code,
+      });
+    }
+  },
   //fetch by id...............................................
   async fetchStaffById(request, response) {
     try {
