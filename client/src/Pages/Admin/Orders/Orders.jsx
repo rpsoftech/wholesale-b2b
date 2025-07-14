@@ -136,7 +136,7 @@ const Orders = () => {
                   "Pay Status",
                   "Paid",
                   "Total Amt",
-                  "GST Amt",
+                  "GST",
                   "Discount Amt",
                   "Final Amt",
                   "Status",
@@ -251,7 +251,7 @@ const Orders = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      {item.gstAmount ? `₹${item.gstAmount.toFixed(2)}` : "N/A"}
+                      {item.gstAmount ? `${item.gstAmount}%` : "N/A"}
                     </TableCell>
 
                     <TableCell className="text-center">

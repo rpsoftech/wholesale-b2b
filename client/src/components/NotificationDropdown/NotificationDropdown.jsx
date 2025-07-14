@@ -1,38 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, memo } from "react";
 import { GoBellFill, GoDotFill } from "react-icons/go";
 
-const NotificationDropdown = ({ notifications }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    // Calculate unread notifications count
-    const count = notifications.filter(
-      (notification) => notification.status === "UNREAD"
-    ).length;
-    setUnreadCount(count);
-  }, [notifications]);
-
-  const toggleDropdown = () => {
-    setIsOpen(!isOpen);
-  };
-
-  const handleClickOutside = (e) => {
-    if (
-      !e.target.closest(".notification-dropdown-trigger") &&
-      !e.target.closest(".notification-dropdown-content")
-    ) {
-      setIsOpen(false);
-    }
-  };
-
-  React.useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
+const NotificationItem = memo(({ notification }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString([], {
@@ -44,7 +13,72 @@ const NotificationDropdown = ({ notifications }) => {
   };
 
   return (
+    <div
+      className={`p-3 border-b border-gray-100 hover:bg-lime-50 ${
+        notification.status === "UNREAD" ? "bg-slate-50" : ""
+      }`}
+    >
+      <div className="flex justify-between items-start">
+        <div className="flex-1">
+          <h4 className="font-semibold text-xs lg:text-xs xl:text-sm text-gray-800">
+            {notification.title}
+          </h4>
+          <p className="text-[10px] lg:text-[10px] xl:text-[12px] text-gray-600 mt-1">
+            {notification.message}
+          </p>
+        </div>
+        {notification.status === "UNREAD" && (
+          <GoDotFill className="text-blue-500 ml-2 mt-1 flex-shrink-0" />
+        )}
+      </div>
+      <p className="text-[8px] lg:text-[8px] xl:text-[10px] text-gray-900 font-medium mt-1 sm:mt-2">
+        {formatDate(notification.createdAt)}
+      </p>
+    </div>
+  );
+});
+
+const NotificationDropdown = ({ notifications }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Calculate unread count only when notifications change
+  useEffect(() => {
+    const count = notifications.filter(
+      (notification) => notification.status === "UNREAD"
+    ).length;
+    setUnreadCount(count);
+  }, [notifications]);
+
+  const toggleDropdown = useCallback(() => {
+    setIsOpen((prev) => !prev);
+  }, []);
+
+  const handleClickOutside = useCallback((e) => {
+    if (
+      !e.target.closest(".notification-dropdown-trigger") &&
+      !e.target.closest(".notification-dropdown-content")
+    ) {
+      setIsOpen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [handleClickOutside]);
+
+  return (
     <div className="relative">
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50  z-50"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+
       <button
         onClick={toggleDropdown}
         className="notification-dropdown-trigger relative flex items-center justify-center"
@@ -52,15 +86,15 @@ const NotificationDropdown = ({ notifications }) => {
         <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 flex items-center justify-center cp bg-Lime rounded-full relative">
           <GoBellFill className="text-black size-5 md:size-4 xl:size-5" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-black text-white text-[9px] font-medium  rounded-full h-4 w-4 flex items-center justify-center">
-              {unreadCount > 9 ? unreadCount : unreadCount}
+            <span className="absolute -top-1 -right-1 bg-black text-white text-[9px] font-medium rounded-full h-4 w-4 flex items-center justify-center">
+              {unreadCount}
             </span>
           )}
         </div>
       </button>
 
       {isOpen && (
-        <div className="notification-dropdown-content absolute -right-14 md:-right-14 lg:right-0 mt-2 w-72 md:w-96 lg:w-80 xl:w-96  bg-white rounded-md shadow-lg z-50 border border-gray-200">
+        <div className="notification-dropdown-content fixed md:absolute right-4 md:-right-14 lg:right-0 mt-2 w-72 md:w-96 lg:w-80 xl:w-96 bg-white rounded-md shadow-lg z-50 border border-gray-200">
           <div className="p-3 border-b border-gray-200">
             <h3 className="font-semibold text-gray-800">Notifications</h3>
             <p className="text-[10px] sm:text-xs text-gray-500">
@@ -68,32 +102,16 @@ const NotificationDropdown = ({ notifications }) => {
             </p>
           </div>
 
-          <div className="max-h-72 cp overflow-y-auto">
+          <div
+            className="max-h-72 cp overflow-y-auto"
+            key={`notifications-list-${notifications.length}`}
+          >
             {notifications.length > 0 ? (
               notifications.map((notification) => (
-                <div
+                <NotificationItem
                   key={notification.id}
-                  className={`p-3 border-b border-gray-100 hover:bg-lime-50 ${
-                    notification.status === "UNREAD" ? "bg-slate-50" : ""
-                  }`}
-                >
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-xs lg:text-xs xl:text-sm text-gray-800">
-                        {notification.title}
-                      </h4>
-                      <p className="text-[10px] lg:text-[10px] xl:text-[12px] text-gray-600 mt-1">
-                        {notification.message}
-                      </p>
-                    </div>
-                    {notification.status === "UNREAD" && (
-                      <GoDotFill className="text-blue-500 ml-2 mt-1  flex-shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-[8px] lg:text-[8px] xl:text-[10px] text-gray-900 font-medium mt-1 sm:mt-2">
-                    {formatDate(notification.createdAt)}
-                  </p>
-                </div>
+                  notification={notification}
+                />
               ))
             ) : (
               <div className="p-4 text-center text-gray-500 text-sm">
@@ -115,4 +133,4 @@ const NotificationDropdown = ({ notifications }) => {
   );
 };
 
-export default NotificationDropdown;
+export default React.memo(NotificationDropdown);

@@ -9,7 +9,14 @@ import {
 } from "../../../../components/ui/table";
 import { Label } from "../../../../components/ui/label";
 import DataLoading from "../../../../components/Loaders/DataLoading";
-import { FiTrash2, FiEdit, FiPlus, FiImage, FiX } from "react-icons/fi";
+import {
+  FiTrash2,
+  FiEdit,
+  FiPlus,
+  FiImage,
+  FiX,
+  FiSearch,
+} from "react-icons/fi";
 import { toast } from "sonner";
 import { Button } from "../../../../components/ui/button";
 import { Input } from "../../../../components/ui/input";
@@ -29,11 +36,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../../components/ui/tabs";
-import { updatePage } from "../../../../api/Admin/FooterApi.js";
-import { createPage } from "../../../../api/Admin/FooterApi.js";
-import { fetchAllPages } from "../../../../api/Admin/FooterApi.js";
-import { deletePage } from "../../../../api/Admin/FooterApi.js";
-import { getPageById } from "../../../../api/Admin/FooterApi.js";
+
 import {
   fetchAllBlogs,
   fetchBlogCategory,
@@ -43,10 +46,27 @@ import {
   deleteBlog,
 } from "../../../../api/Admin/BlogApi.js";
 import { Switch } from "../../../../components/ui/switch.jsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../../components/ui/dialog.jsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../../components/ui/dialog.jsx";
+import useFiltration from "../../../../Hooks/useFilteration.js";
+import PaginationComponent from "../../../../components/PaginationComponent/PaginationComponent.jsx";
 
 const BlogPage = () => {
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
   const [blogs, setBlogs] = useState([]);
+  const [pagination, setPagination] = useState({});
   const [blogCategories, setBlogCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -132,22 +152,27 @@ const BlogPage = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchAllBlogs();
-      setBlogs(response.data.data);
+      const response = await fetchAllBlogs({
+        page: filters.page || 1,
+        limit: 10,
+        search: debouncedSearch,
+      });
+      setBlogs(response.data.data?.blogs);
+
+      setPagination(response.data.data.pagination || {});
 
       const res = await fetchBlogCategory();
       setBlogCategories(res.data.data);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch blogs");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(filters.page);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const openAddForm = () => {
     setCurrentEditId(null);
@@ -224,7 +249,6 @@ const BlogPage = () => {
     }
   };
 
-
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [blogToDelete, setBlogToDelete] = useState(null);
 
@@ -248,19 +272,19 @@ const BlogPage = () => {
         toast.success("Blog deleted successfully");
         fetchData();
       } else {
-        toast.error(
-          response.data.message || "Failed to delete Blog"
-        );
+        toast.error(response.data.message || "Failed to delete Blog");
       }
     } catch (error) {
       console.error("Delete error:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to delete Blog"
-      );
+      toast.error(error.response?.data?.message || "Failed to delete Blog");
     }
   };
 
-  
+  const handlePageChange = (page) => {
+    handlePaginationChange(page);
+    fetchData(page);
+  };
+
   return (
     <div className="w-full">
       <div className="mb-4 flex justify-between items-center">
@@ -281,12 +305,36 @@ const BlogPage = () => {
                 {currentEditId ? "Edit Blog" : "Create Blog"}
               </TabsTrigger>
             </TabsList>
-            <Button
-              className="flex-shrink-0 addButton truncate bg-Lime flex items-center gap-2"
-              onClick={openAddForm}
-            >
-              <FiPlus /> Create Blog
-            </Button>
+            <div className="flex items-center gap-4">
+              <div className="relative flex items-center w-full max-w-[250px]">
+                <div className="absolute left-3 text-gray-400">
+                  <FiSearch className="w-5 h-5" />
+                </div>
+                <input
+                  type="text"
+                  name="search"
+                  value={filters.search}
+                  onChange={handleFilterChangeHook}
+                  placeholder="Search ..."
+                  autoComplete="off"
+                  className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+                />
+                {filters.search && (
+                  <button
+                    onClick={clearFilters}
+                    className="absolute right-3 text-gray-400 hover:text-gray-600"
+                  >
+                    <FiX className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+              <Button
+                className="flex-shrink-0 addButton truncate bg-Lime flex items-center gap-2"
+                onClick={openAddForm}
+              >
+                <FiPlus /> Create Blog
+              </Button>
+            </div>
           </div>
         </Tabs>
       </div>
@@ -351,7 +399,7 @@ const BlogPage = () => {
                           {item.content.length > 100
                             ? `${item.content.substring(0, 100)}...`
                             : item.content}
-                             {item.content.length > 100 && (
+                          {item.content.length > 100 && (
                             <Button
                               variant="link"
                               className="text-blue-500 p-0 ml-1 h-auto text-xs"
@@ -453,6 +501,14 @@ const BlogPage = () => {
                   )}
                 </TableBody>
               </Table>
+            </div>
+            <div className="p-2 md:p-4 border-t">
+              <PaginationComponent
+                currentPage={Number(pagination.page) || 1}
+                totalPages={pagination.totalPages || 1}
+                totalCount={pagination.totalCount || 0}
+                onPageChange={handlePageChange}
+              />
             </div>
           </div>
         </TabsContent>

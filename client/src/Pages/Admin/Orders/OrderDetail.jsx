@@ -24,7 +24,31 @@ import {
 } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
-import { ArrowLeft, Package, CreditCard, User, MapPin, Hash, Currency, ShieldCheck, RefreshCw, CheckCircle, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  Package,
+  CreditCard,
+  User,
+  MapPin,
+  Hash,
+  Currency,
+  ShieldCheck,
+  RefreshCw,
+  CheckCircle,
+  Clock,
+  Gift,
+  Tag,
+  Gem,
+  Scale,
+  Award,
+  Layers,
+  Scissors,
+  Palette,
+  Box,
+  Calendar,
+  AlertCircle,
+  FileText,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const OrderDetail = () => {
@@ -39,8 +63,6 @@ const OrderDetail = () => {
       try {
         const response = await getOrderById(id);
         setOrderDetail(response.data.data);
-        console.log("Order Details:", response);
-        
       } catch (error) {
         toast.error("Failed to fetch order details");
         console.log("Error fetching order details:", error);
@@ -108,7 +130,7 @@ const OrderDetail = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto  py-8">
+      <div className="container mx-auto py-8">
         <div className="flex flex-col gap-6">
           <Skeleton className="h-10 w-48" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -131,11 +153,11 @@ const OrderDetail = () => {
   }
 
   return (
-    <div className="container mx-auto  py-8">
+    <div className="container mx-auto py-8 text-xs sm:text-sm">
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold">Order Details</h1>
+          <div className="flex flex-col md:flex-row items-center gap-2 sm:gap-4">
+            <h1 className="text-xl sm:text-2xl font-bold">Order Details</h1>
             <Badge
               variant="outline"
               className="bg-white rounded-full shadow-md border-none"
@@ -146,17 +168,16 @@ const OrderDetail = () => {
           <Button
             variant="edit"
             size="sm"
-            className="rounded-full "
+            className="rounded-full text-xs sm:text-sm "
             onClick={() => navigate("/admin/orders")}
           >
-            <ArrowLeft className="mr-2 h-4 w-4 " />
+            <ArrowLeft className=" mr-2 h-4 w-4" />
             Back to Orders
           </Button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            {/* Order Items */}
+          <div className="lg:col-span-3 space-y-6">
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -166,37 +187,134 @@ const OrderDetail = () => {
               </CardHeader>
               <CardContent>
                 <Table>
-                  <TableHeader>
+                  <TableHeader className="text-xs ">
                     <TableRow>
-                      <TableHead>Product</TableHead>
+                      <TableHead className="pl-4">Product</TableHead>
+                      <TableHead>Details</TableHead>
                       <TableHead>Metal</TableHead>
                       <TableHead>Gemstone</TableHead>
-                      <TableHead className="text-right">Qty</TableHead>
+                      <TableHead>Price</TableHead>
                       <TableHead className="text-right">Total</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <TableBody className="text-xs">
                     {orderDetail.orderItems.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="font-medium">
-                          {item.productVariant.productVariantTitle}
+                          <div className="flex items-center gap-4">
+                            <img
+                              src={item.imageUrl}
+                              alt={item.productName}
+                              className="w-16 h-16 object-cover rounded"
+                            />
+                            <div>
+                              <p className="font-medium">{item.productName}</p>
+                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                <Box className="h-3 w-3" />
+                                <span>Qty: {item.quantity}</span>
+                              </div>
+                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                <Scale className="h-3 w-3" />
+                                <span>Gross Weight: {item.grossWeight}g</span>
+                              </div>
+                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                <Hash className="h-3 w-3" />
+                                <span>Size: {item.size}</span>
+                              </div>
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell>
-                          {item.productVariant.metalVariant
-                            ? `${item.productVariant.metalVariant.metalType.name} ${item.productVariant.metalVariant.purityLabel}`
-                            : "-"}
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Award className="h-3 w-3" />
+                              <span>Certification: {item.certification}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Layers className="h-3 w-3" />
+                              <span>
+                                Origin: {item.origin.replace("_", " ")}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Scissors className="h-3 w-3" />
+                              <span>Cut: {item.gemstoneCut}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Palette className="h-3 w-3" />
+                              <span>Shape: {item.gemstoneShape}</span>
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell>
-                          {item.productVariant.gemstoneVariant
-                            ? `${item.productVariant.gemstoneVariant.gemstoneType.name} ${item.productVariant.gemstoneVariant.clarity}`
-                            : "-"}
+                          <div className="space-y-1">
+                            <div>
+                              <span className="font-medium">
+                                {item.metalType}
+                              </span>{" "}
+                              <span>{item.purityLabel}</span>
+                            </div>
+                            <div>{item.metalColorName}</div>
+                            <div className="text-muted-foreground">
+                              {item.metalWeight}g × ₹{item.metalPrice}/g
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <div className="font-medium">
+                              {item.gemstoneType}
+                            </div>
+                            <div>{item.gemstoneColor}</div>
+                            <div className="text-muted-foreground">
+                              {item.gemstoneClarity}
+                            </div>
+                            <div className="text-muted-foreground">
+                              Center: {item.gemstoneCenterCaratWeight}ct
+                            </div>
+                            <div className="text-muted-foreground">
+                              Side: {item.gemstoneSideCaratWeight}ct
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-2">
+                            <div>
+                              <div className="text-muted-foreground">
+                                Gemstone Price
+                              </div>
+                              <div>
+                                ₹{item.gemstonePrice.toLocaleString("en-IN")}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-muted-foreground">
+                                Side Stone Price
+                              </div>
+                              <div>
+                                ₹{item.sideStonePrice.toLocaleString("en-IN")}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-muted-foreground">
+                                Metal Price
+                              </div>
+                              <div>
+                                ₹
+                                {(
+                                  item.metalPrice * item.metalWeight
+                                ).toLocaleString("en-IN")}
+                              </div>
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          {item.quantity}
-                        </TableCell>
-                        
-                        <TableCell className="text-right">
-                          ₹{item.total.toLocaleString("en-IN")}
+                          <div className="font-bold text-sm">
+                            ₹{item.total.toLocaleString("en-IN")}
+                          </div>
+                          <div className="text-muted-foreground text-xs mt-1">
+                            (incl. {item.gstValue}% GST)
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -204,244 +322,323 @@ const OrderDetail = () => {
                 </Table>
               </CardContent>
             </Card>
-
-            {/* Payment History */}
-           <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <CreditCard className="h-5 w-5" />
-                  <CardTitle>Payment Details</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4 text-xs">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <Hash className="h-4 w-4" />
-                        Transaction ID
-                      </p>
-                      <p className="font-medium">{orderDetail.paymentHistory[0].transactionId}</p>
-                    </div>
-                    
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <Currency className="h-4 w-4" />
-                        Amount Paid
-                      </p>
-                      <p className="font-medium">
-                        {/* ₹{orderDetail.paymentHistory[0].amountPaid.toLocaleString("en-IN")} {orderDetail.paymentHistory[0].currency} */}
-                      </p>
-                    </div>
-                    
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4" />
-                        Payment Status
-                      </p>
-                      <div className="mt-1">
-                        {/* {getPaymentStatusBadge(orderDetail.paymentHistory[0].status)} */}
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Additional Payment Details */}
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <RefreshCw className="h-4 w-4" />
-                        Attempt Number
-                      </p>
-                      {/* <p className="font-medium">{orderDetail.paymentHistory[0].attemptNumber}</p> */}
-                    </div>
-                    
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <CheckCircle className="h-4 w-4" />
-                        Refund Status
-                      </p>
-                      <p className="font-medium">
-                        {/* {orderDetail.paymentHistory[0].refunded ? (
-                          <Badge className="bg-teal-500">Refunded</Badge>
-                        ) : (
-                          <Badge variant="secondary">Not Refunded</Badge>
-                        )} */}
-                      </p>
-                    </div>
-                    
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        Paid At
-                      </p>
-                      <p className="font-medium">
-                        {/* {format(new Date(orderDetail.paymentHistory[0].paidAt), "dd MMM yyyy, h:mm a")} */}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Gateway Response */}
-                {/* {orderDetail.paymentHistory[0].gatewayResponse && ( */}
-                  <div className="mt-6">
-                    <h3 className="text-sm font-medium mb-2">Gateway Response</h3>
-                    <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Razorpay Order ID</p>
-                          <p className="font-medium text-sm">
-                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_order_id} */}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">Razorpay Payment ID</p>
-                          <p className="font-medium text-sm">
-                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_payment_id} */}
-                          </p>
-                        </div>
-                        <div className="md:col-span-2">
-                          <p className="text-sm text-muted-foreground">Signature</p>
-                          <p className="font-medium text-sm break-all">
-                            {/* {orderDetail.paymentHistory[0].gatewayResponse.razorpay_signature} */}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                {/* )} */}
-              </CardContent>
-            </Card>
           </div>
 
           {/* Right Column */}
-          <div className="space-y-6">
-            {/* Order Summary */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">Status</span>
-                  <span>{getStatusBadge(orderDetail.status)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    Payment Status
-                  </span>
-                  <span>
-                    {getPaymentStatusBadge(orderDetail.paymentStatus)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    Payment Method
-                  </span>
-                  <span>
-                    {getPaymentMethodBadge(orderDetail.paymentMethod)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    Transaction ID
-                  </span>
-                  <span className="font-medium text-end text-xs">
-                    {orderDetail.transactionId}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    Subtotal
-                  </span>
-                  <span>
-                    ₹{orderDetail.totalAmount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">GST</span>
-                  <span>₹{orderDetail.gstAmount.toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    Discount
-                  </span>
-                  <span>
-                    -₹{orderDetail.discountAmount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex justify-between font-medium">
-                  <span>Total</span>
-                  <span>
-                    ₹{orderDetail.finalAmount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <span className="text-xs text-muted-foreground font-medium">
-                  Ordered Time:{" "}
-                  {format(
-                    new Date(orderDetail.createdAt),
-                    "dd MMM yyyy, h:mm a"
+          <div className="space-y-6 lg:col-span-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                {/* Payment History */}
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <CreditCard className="h-5 w-5" />
+                      <CardTitle>Payment Details</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <Hash className="h-4 w-4" />
+                            Transaction ID
+                          </p>
+                          <p className="font-medium ml-6">
+                            {orderDetail.paymentHistory.transactionId}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <Currency className="h-4 w-4" />
+                            Amount Paid
+                          </p>
+                          <p className="font-medium ml-6">
+                            ₹
+                            {orderDetail.paymentHistory.amountPaid.toLocaleString(
+                              "en-IN"
+                            )}{" "}
+                            {orderDetail.paymentHistory.currency}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4" />
+                            Payment Status
+                          </p>
+                          <div className="mt-1 ml-6">
+                            {getPaymentStatusBadge(
+                              orderDetail.paymentHistory.status
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <RefreshCw className="h-4 w-4" />
+                            Attempt Number
+                          </p>
+                          <p className="font-medium ml-6">
+                            {orderDetail.paymentHistory.attemptNumber}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <CheckCircle className="h-4 w-4" />
+                            Refund Status
+                          </p>
+                          <p className="font-medium ml-6">
+                            {orderDetail.paymentHistory.refunded ? (
+                              <Badge className="bg-teal-500">Refunded</Badge>
+                            ) : (
+                              <Badge variant="secondary">Not Refunded</Badge>
+                            )}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            Paid At
+                          </p>
+                          <p className="font-medium ml-6 text-sm">
+                            {format(
+                              new Date(orderDetail.paymentHistory.paidAt),
+                              "dd MMM yyyy, h:mm a"
+                            )}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <Calendar className="h-4 w-4" />
+                            Created At
+                          </p>
+                          <p className="font-medium ml-6 text-sm">
+                            {format(
+                              new Date(orderDetail.paymentHistory.createdAt),
+                              "dd MMM yyyy, h:mm a"
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Separator className="my-4" />
+
+                    <div className="grid grid-cols-1  w-full gap-6">
+                      <div className="">
+                        <h3 className="text-sm font-medium  mb-2 flex items-center gap-2">
+                          <FileText className="h-4 w-4" />
+                          Razorpay Details
+                        </h3>
+                        <div className="bg-gray-50  rounded-lg p-4  flex flex-col md:flex-row gap-4 w-full justify-between ">
+                          <div className="w-full md:w-1/2">
+                            <p className="text-sm text-muted-foreground">
+                              Order ID
+                            </p>
+                            <p className="font-medium  text-sm">
+                              {orderDetail.paymentHistory.razorpayOrderId}
+                            </p>
+                          </div>
+                          <div className="w-full md:w-1/2">
+                            <p className="text-sm text-muted-foreground">
+                              Payment ID
+                            </p>
+                            <p className="font-medium  text-sm">
+                              {orderDetail.paymentHistory.razorpayPaymentId}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              {/* Order Summary */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Order Summary</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      Status
+                    </span>
+                    <span>{getStatusBadge(orderDetail.status)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      Payment Status
+                    </span>
+                    <span>
+                      {getPaymentStatusBadge(orderDetail.paymentStatus)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      Payment Method
+                    </span>
+                    <span>
+                      {getPaymentMethodBadge(orderDetail.paymentMethod)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      Is Paid
+                    </span>
+                    <span>
+                      {orderDetail.isPaid ? (
+                        <Badge className="bg-green-500">Yes</Badge>
+                      ) : (
+                        <Badge variant="secondary">No</Badge>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      Paid At
+                    </span>
+                    <span className="font-medium">
+                      {orderDetail.paidAt
+                        ? format(
+                            new Date(orderDetail.paidAt),
+                            "dd MMM yyyy, h:mm a"
+                          )
+                        : "N/A"}
+                    </span>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">GST</span>
+                    <span>
+                      {orderDetail.gstAmount.toLocaleString("en-IN")}%
+                    </span>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex justify-between font-medium">
+                    <span>Total</span>
+                    <span>
+                      ₹{orderDetail.finalAmount.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <Separator />
+                  {orderDetail.couponId && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Gift className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">
+                          Coupon Applied
+                        </span>
+                      </div>
+                      {orderDetail.couponId ? (
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                          <div className="flex justify-between">
+                            <span className="font-medium">
+                              {orderDetail.code}
+                            </span>
+                            <div className=" text-sm">
+                              Discount:{""}
+                              {orderDetail.discountType === "FIXED" && "₹"}
+                              {orderDetail.discountValue.toLocaleString(
+                                "en-IN"
+                              )}
+                              {orderDetail.discountType === "PERCENTAGE" && "%"}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          No coupon applied
+                        </p>
+                      )}
+                    </div>
                   )}
-                </span>
-              </CardFooter>
-            </Card>
-          </div>
+                </CardContent>
+                <CardFooter className="flex flex-col items-start gap-2">
+                  <div className="text-xs text-muted-foreground font-medium">
+                    Ordered:{" "}
+                    {format(
+                      new Date(orderDetail.createdAt),
+                      "dd MMM yyyy, h:mm a"
+                    )}
+                  </div>
+                </CardFooter>
+              </Card>
+            </div>
 
-          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Customer Information */}
-            <Card className="h-full">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
-                  <CardTitle>Customer Information</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Name</p>
-                  <p className="font-medium">
-                    {orderDetail.customer.firstName}{" "}
-                    {orderDetail.customer.lastName}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="font-medium">{orderDetail.customer.phone}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <User className="h-5 w-5" />
+                    <CardTitle>Customer Information</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Name</p>
+                    <p className="font-medium">
+                      {orderDetail.customer.firstName}{" "}
+                      {orderDetail.customer.lastName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Phone</p>
+                    <p className="font-medium">{orderDetail.customer.phone}</p>
+                  </div>
+                </CardContent>
+              </Card>
 
-            {/* Shipping Address */}
-            <Card className="h-full">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-5 w-5" />
-                  <CardTitle>Shipping Address</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="font-medium">
-                    {orderDetail.address.houseNo}, {orderDetail.address.street}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {orderDetail.address.landMark}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    {orderDetail.address.city}, {orderDetail.address.state} -{" "}
-                    {orderDetail.address.postalCode}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {orderDetail.address.country}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+              {/* Shipping Address */}
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-5 w-5" />
+                    <CardTitle>Shipping Address</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <p className="font-medium">
+                      {orderDetail.address.houseNo},{" "}
+                      {orderDetail.address.street}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {orderDetail.address.landMark}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">
+                      {orderDetail.address.city}, {orderDetail.address.state} -{" "}
+                      {orderDetail.address.postalCode}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {orderDetail.address.country}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">
+                      Billing Address
+                    </p>
+                    <p className="font-medium">
+                      {orderDetail.address.isBilling ? "Yes" : "No"}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>

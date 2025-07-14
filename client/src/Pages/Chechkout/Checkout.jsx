@@ -12,12 +12,17 @@ import useAuth from "../../Hooks/useAuth";
 import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { createOrder, verifyRazorpayPayment } from "../../api/Public/publicApi";
+import {
+  applyCoupon,
+  createOrder,
+  verifyRazorpayPayment,
+} from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
 import PayPalButton from "./PayPalButton";
 import Select from "react-select";
 import countryList from "country-list";
+import { toast } from "sonner";
 
 const Checkout = () => {
   const countryOptions = countryList.getData().map((country) => ({
@@ -27,10 +32,16 @@ const Checkout = () => {
   }));
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
-
+  const [couponCode, setCouponCode] = useState("");
+  const [couponId, setCouponId] = useState("");
+  const [couponMessage, setCouponMessage] = useState(null);
+  const [isCouponApplied, setIsCouponApplied] = useState(false);
+  const [couponData, setCouponData] = useState(false);
+  const [couponLoading, setCouponLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { cartData, loading } = useCart();
+  const [payLoading, setPayLoading] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
@@ -249,6 +260,44 @@ const Checkout = () => {
     </div>
   );
 
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponMessage("Please enter a coupon code");
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponMessage(null);
+
+    try {
+      const response = await applyCoupon({
+        code: couponCode,
+        cartId: cartData?.cart?.id,
+      });
+
+      if (response.data.success) {
+        setCouponMessage("Coupon applied successfully!");
+        setIsCouponApplied(true);
+        setCouponId(response.data?.data?.couponId);
+        setCouponData(response.data?.data);
+        console.log("Coupon data:", response.data?.data);
+
+        toast.success("Coupon applied successfully!");
+
+        // You might want to update cart data here if the API returns updated cart info
+      } else {
+        toast.error(response.data.message || "Failed to apply coupon");
+      }
+    } catch (error) {
+      console.error("Error applying coupon:", error);
+      setCouponMessage(
+        error.response?.data?.message || "Failed to apply coupon"
+      );
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
       setError("Please select a shipping address");
@@ -260,8 +309,13 @@ const Checkout = () => {
       return;
     }
     setError(null);
-
+    setPayLoading(true);
     try {
+
+       const finalAmount = isCouponApplied 
+      ? couponData?.finalAmount 
+      : cartData?.cartSummery.grandTotal;
+
       const orderData = {
         customerId: user?.id,
         addressId: selectedAddress.id,
@@ -270,8 +324,8 @@ const Checkout = () => {
         gstAmount: "0",
         currency: currency === "INR" ? "INR" : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
-        finalAmount: cartData?.cartSummery.grandTotal,
-        couponId: null,
+        finalAmount: finalAmount ,
+        couponId: isCouponApplied ? couponId : null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
           quantity: item.quantity,
@@ -352,6 +406,8 @@ const Checkout = () => {
     } catch (error) {
       console.log("Error creating order:", error);
       setError("Failed to create order. Please try again.");
+    } finally {
+      setPayLoading(false);
     }
   };
 
@@ -490,7 +546,6 @@ const Checkout = () => {
                             "&:hover": {
                               border: "2px solid #868686",
                             },
-                           
                           }),
                         }}
                       />
@@ -718,10 +773,14 @@ const Checkout = () => {
           <button
             type="button"
             onClick={handleOrderSubmit}
+            disabled={payLoading || !selectedAddress || !cartData?.cart?.cartItems?.length}
             className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
-            disabled={!selectedAddress}
           >
-            Pay Now
+            {payLoading ? (
+              <span className="animate-pulse">Processing...</span>
+            ) : (
+              "Place Order"
+            )}
           </button>
         )}
       </div>
@@ -781,29 +840,38 @@ const Checkout = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-5 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5 text-xs sm:text-sm">
             <div className="flex flex-col w-full sm:w-[70%] gap-0">
               <input
                 type="text"
                 placeholder="Discount/Voucher/Referral Code"
-                className="w-full border-2 bg-white border-gray px-3 py-2 "
+                className="w-full border-2 bg-white border-gray px-3 py-2"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                disabled={isCouponApplied}
               />
-              <div className="flex border-2 -mt-1 border-gray bg-white overflow-hidden">
-                <input
-                  type="text"
-                  placeholder="Referred By :"
-                  className="px-3 py-2 border-r border-gray outline-none w-[60%] "
-                  readOnly
-                />
-                <input
-                  type="text"
-                  placeholder="Name of the Person"
-                  className="flex-1 px-3 py-2 outline-none "
-                />
-              </div>
+              {couponMessage && (
+                <p
+                  className={`text-xs mt-1 ${
+                    isCouponApplied ? "text-green-600" : "text-red-500"
+                  }`}
+                >
+                  {couponMessage}
+                </p>
+              )}
             </div>
-            <button className="bg-lightBrown cursor-pointer py-2 w-[30%] border border-black">
-              Apply
+            <button
+              onClick={handleApplyCoupon}
+              disabled={couponLoading || isCouponApplied}
+              className={`${
+                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
+            >
+              {couponLoading
+                ? "Applying..."
+                : isCouponApplied
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
         </div>
@@ -822,13 +890,23 @@ const Checkout = () => {
               <span>-{displayPrice(cartData?.cartSummery.totalDiscount)}</span>
             </div>
           )}
+          {isCouponApplied && (
+            <div className="flex justify-between">
+              <span>Coupon discount:</span>
+              <span>-{displayPrice(couponData.discountAmount)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span>Shipping:</span>
             <span>Free</span>
           </div>
           <div className="flex justify-between font-medium text-black text-md sm:text-lg">
             <span>Total:</span>
-            <span>{displayPrice(cartData?.cartSummery.grandTotal)}</span>
+            <span>
+              {isCouponApplied
+                ? displayPrice(couponData?.finalAmount)
+                : displayPrice(cartData?.cartSummery.grandTotal)}
+            </span>{" "}
           </div>
         </div>
       </div>
