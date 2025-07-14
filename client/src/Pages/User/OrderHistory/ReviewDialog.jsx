@@ -143,16 +143,16 @@ const ReviewDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] rounded-none">
+      <DialogContent className="sm:max-w-[600px]  rounded-none">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold">
+          <DialogTitle className="text-lg sm:text-xl font-semibold">
             Write a Review
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={formik.handleSubmit} className="space-y-4">
+        <form onSubmit={formik.handleSubmit} className="space-y-4 ">
           <div>
-            <Label htmlFor="rating">Rating</Label>
+            <Label htmlFor="rating" className="text-xs sm:text-sm">Rating</Label>
             <div className="flex items-center mt-1 gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -162,7 +162,7 @@ const ReviewDialog = ({
                   className="focus:outline-none"
                 >
                   <IoStar
-                    className={`h-7 w-7 ${
+                    className={`h-4 sm:h-7 w-4 sm:w-7 ${
                       star <= formik.values.rating
                         ? "fill-yellow-400 text-yellow-400"
                         : "text-gray-300"
@@ -179,7 +179,7 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label htmlFor="reviewTitle">Review Title</Label>
+            <Label htmlFor="reviewTitle" className="text-xs sm:text-sm">Review Title</Label>
             <Input
               id="reviewTitle"
               name="reviewTitle"
@@ -188,7 +188,7 @@ const ReviewDialog = ({
               onBlur={formik.handleBlur}
               value={formik.values.reviewTitle}
               placeholder="Summarize your experience"
-              className="mt-1"
+              className="mt-1 text-xs sm:text-sm"
             />
             {formik.touched.reviewTitle && formik.errors.reviewTitle ? (
               <p className="mt-1 text-xs text-red-600">
@@ -198,7 +198,7 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label htmlFor="reviewBody">Review Content</Label>
+            <Label htmlFor="reviewBody" className="text-xs sm:text-sm">Review Content</Label>
             <Textarea
               id="reviewBody"
               name="reviewBody"
@@ -207,7 +207,7 @@ const ReviewDialog = ({
               onBlur={formik.handleBlur}
               value={formik.values.reviewBody}
               placeholder="Share details about your experience with this product"
-              className="mt-1 focus:outline-none focus:ring-0"
+              className="mt-1 focus:outline-none focus:ring-0 text-xs sm:text-sm"
             />
             {formik.touched.reviewBody && formik.errors.reviewBody ? (
               <p className="mt-1 text-xs text-red-600">
@@ -217,14 +217,14 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label className={"mb-2"}>Upload Images (Optional, max 5)</Label>
+            <Label className={"mb-2 text-xs sm:text-sm"} >Upload Images (Optional, max 5)</Label>
             <input
               id="images"
               name="images"
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
+              className="hidden text-xs sm:text-sm"
               onChange={handleFileChange}
             />
 
@@ -241,10 +241,10 @@ const ReviewDialog = ({
                 }`}
               >
                 <ImageIcon className="h-10 w-10 text-gray-400 mb-3" />
-                <p className="text-sm text-gray-500 mb-1">
+                <p className="text-xs sm:text-sm text-gray-500 mb-1">
                   Click to upload or drag and drop
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-[10px] sm:text-xs text-gray-400">
                   PNG, JPG (Max. 5MB each)
                 </p>
               </div>
@@ -274,7 +274,7 @@ const ReviewDialog = ({
                   <button
                     type="button"
                     onClick={() => document.getElementById("images").click()}
-                    className="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
+                    className="text-xs sm:text-sm text-primary hover:text-primary/80 flex items-center gap-1"
                   >
                     <ImageIcon className="h-4 w-4" />
                     Add more images ({5 - imagePreviews.length} remaining)
@@ -294,13 +294,13 @@ const ReviewDialog = ({
                 setImagePreviews([]);
               }}
               disabled={isSubmitting}
-              className={"rounded-none bg-white text-brown hover:bg-gray-100"}
+              className={"rounded-none text-xs sm:text-sm bg-white text-brown hover:bg-gray-100"}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="rounded-none bg-brown"
+              className="rounded-none bg-brown text-xs sm:text-sm"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Submit Review"}

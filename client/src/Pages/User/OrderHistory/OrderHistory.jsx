@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { fetchOrdersByUser } from "../../../api/Public/publicApi";
 import useAuth from "../../../Hooks/useAuth";
 import ReviewDialog from "./ReviewDialog";
 import { IoStar } from "react-icons/io5";
 import useFiltration from "../../../Hooks/useFilteration";
+import { CurrencyContext } from "../../../Context/CurrencyContext";
+import OrderHistorySkeleton from "./OrderHistorySkeleton";
 
-const OrderCard = ({ order }) => {
+const OrderCard = ({ order, displayPrice }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
 
@@ -74,7 +76,7 @@ const OrderCard = ({ order }) => {
           </div>
           <div>
             <p className="text-gray-500">TOTAL</p>
-            <p className="font-medium">₹{order.finalAmount.toFixed(2)}</p>
+            <p className="font-medium">{displayPrice(order.finalAmount)}</p>
           </div>
           <div>
             <p className="text-gray-500">SHIP TO</p>
@@ -107,17 +109,17 @@ const OrderCard = ({ order }) => {
             />
 
             <div className="flex-1 ">
-              <h2 className="font-normal text-xs md:text-sm xl:text-base max-w-xs">
+              <h2 className="font-normal text-xs md:text-sm xl:text-sm max-w-xs">
                 {item?.productName}
               </h2>
 
               <div className="flex flex-row sm:flex-row items-start sm:items-center justify-between gap-2 mt-2">
                 <div>
-                  <div className="mt-2 text-sm text-gray-500">
+                  <div className="mt-2 text-xs text-gray-500">
                     Quantity: {item.quantity}
                   </div>
-                  <div className="text-xs md:text-sm xl:text-base font-medium mt-1">
-                    Price: ₹ {item.total.toFixed(2)}
+                  <div className="text-xs md:text-sm xl:text-sm font-medium mt-1">
+                    Price: {displayPrice(item.total)}
                   </div>
                 </div>
 
@@ -196,7 +198,7 @@ const OrderCard = ({ order }) => {
             <div className="text-right">
               <p className="text-gray-500 text-xs">Total</p>
               <p className="font-medium text-xs">
-                ₹{order.finalAmount.toFixed(2)}
+                ({displayPrice(order.finalAmount)})
               </p>
             </div>
           </div>
@@ -222,7 +224,7 @@ const OrderCard = ({ order }) => {
                   Qty: {item.quantity}
                 </div>
                 <div className="mt-1 text-xs sm:text-sm font-medium">
-                  ₹{item.total.toFixed(2)}
+                  {displayPrice(item.total)}
                 </div>
 
                 {/* Rating Section */}
@@ -290,6 +292,8 @@ const StarIcon = ({ className }) => (
 );
 
 export default function OrderHistory() {
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [orderHistory, setOrderHistory] = useState([]);
@@ -301,9 +305,19 @@ export default function OrderHistory() {
     debouncedSearch,
   } = useFiltration({
     initialFilters: {
-      status: "ALL", // Default to show all orders
+      status: "ALL",
     },
   });
+
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
 
   const orderStatusOptions = [
     { value: "ALL", label: "All Orders" },
@@ -375,15 +389,15 @@ export default function OrderHistory() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <p>Loading orders...</p>
-        </div>
+        <OrderHistorySkeleton />
       ) : orderHistory.length === 0 ? (
         <div className="flex justify-center items-center h-64">
           <p>No orders found for this status</p>
         </div>
       ) : (
-        orderHistory.map((order) => <OrderCard key={order.id} order={order} />)
+        orderHistory.map((order) => (
+          <OrderCard displayPrice={displayPrice} key={order.id} order={order} />
+        ))
       )}
     </div>
   );

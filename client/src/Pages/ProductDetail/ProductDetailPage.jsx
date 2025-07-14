@@ -201,7 +201,7 @@ export default function ProductDetailPage() {
 
   return (
     <>
-      <div className="2xl:container mx-auto px-4 lg:px-14 py-4">
+      <div className=" max-w-[1450px] mx-auto px-4 lg:px-14 py-4">
         <>
           <SEOProvider
             title={product.metaTitle || product.name}
