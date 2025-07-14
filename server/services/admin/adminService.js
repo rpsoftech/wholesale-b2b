@@ -45,9 +45,10 @@ const adminService = {
     }
   },
 
-  async fetchStaff(query) {
+  async fetchDashboardCount(query) {
     try {
       const { search } = query;
+
       let whereFilter = {
         role: {
           NOT: {
@@ -58,51 +59,91 @@ const adminService = {
         },
       };
 
-      if (search !== null && search !== undefined && search !== "") {
+      if (search?.trim()) {
         whereFilter = {
           ...whereFilter,
           OR: [{ purityLabel: { contains: search, mode: "insensitive" } }],
         };
       }
 
-      const totalCount = await prisma.admin.count({
-        where: { ...whereFilter },
-      });
-      const { page, limit, skip, totalPages, currentPage } = paginate(
-        query,
-        totalCount
-      );
-
-      const staff = await prisma.admin.findMany({
-        where: whereFilter,
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: {
-            select: {
-              id: true,
-              name: true,
+      const [
+        earningData,
+        orderItemCount,
+        orderStatusCounts,
+        customerCount,
+        productCount,
+        recentOrders,
+        lowStockProducts,
+      ] = await Promise.all([
+        prisma.order.aggregate({
+          _sum: {
+            finalAmount: true,
+          },
+        }),
+        prisma.orderItem.count(),
+        prisma.order.groupBy({
+          by: ["paymentStatus"],
+          _count: true,
+          where: {
+            paymentStatus: {
+              in: ["PENDING", "SUCCESS", "CANCELED", "REFUNDED"],
             },
           },
-          extraPermissions: true,
-          isActive: true,
-          createdAt: true,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        skip,
-        take: limit,
-      });
+        }),
+        prisma.customer.count(),
+        prisma.productVariant.count(),
+        prisma.order.findMany({
+          orderBy: { createdAt: "desc" },
+          take: 5,
+          select: {
+            id: true,
+            createdAt: true,
+            finalAmount: true,
+            paymentStatus: true,
+            customer: {
+              select: {
+                firstName: true,
+                lastName: true,
+                phone: true,
+                email: true,
+              },
+            },
+          },
+        }),
+        prisma.productVariant.findMany({
+          where: {
+            stock: {
+              lt: 5,
+            },
+          },
+          select: {
+            productVariantTitle: true,
+            finalPrice: true,
+            productVariantImage: true,
+          },
+          orderBy: { createdAt: "desc" },
+        }),
+      ]);
+
+      // Map order status counts to separate fields
+      const orderStatusMap = Object.fromEntries(
+        orderStatusCounts.map((item) => [item.paymentStatus, item._count])
+      );
 
       return {
-        staff,
-        pagination: { page, limit, totalCount, totalPages, currentPage },
+        earning: earningData._sum.finalAmount || 0,
+        totalOrderItems: orderItemCount,
+        pendingOrder: orderStatusMap["PENDING"] || 0,
+        completedOrder: orderStatusMap["SUCCESS"] || 0,
+        refundedOrder: orderStatusMap["REFUNDED"] || 0,
+        customer: customerCount,
+        product: productCount,
+        recentOrder: recentOrders,
+        lowStock: lowStockProducts,
       };
     } catch (error) {
-      console.error("Error in fetchStaff:", error);
-      throw { status: 500, message: "Error fetching staff" };
+      console.error("Error in fetchDashboardCount:", error);
+      throw { status: 500, message: "Error fetching dashboard count" };
     }
   },
   async fetchStaffById(id) {

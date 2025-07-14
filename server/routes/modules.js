@@ -53,6 +53,7 @@ router.use("/permission", permissionRoutes);
 router.use("/role", roleRoutes);
 router.use("/auth/password", userRouter);
 
+router.use("/admin/dashboard", adminRouter);
 router.use("/address", addressRouter);
 // public all api api's
 router.use("/public", publicRoutes);
