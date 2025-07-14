@@ -34,8 +34,9 @@ const orderController = {
   },
 
   async getOrdersByUser(req, res) {
+    const customerId = req.session?.user?.id;
     try {
-      const result = await orderService.getOrdersByCustomer(req.params.userId);
+      const result = await orderService.getOrdersByCustomer(customerId);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
