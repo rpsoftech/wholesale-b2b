@@ -36,10 +36,12 @@ const Checkout = () => {
   const [couponId, setCouponId] = useState("");
   const [couponMessage, setCouponMessage] = useState(null);
   const [isCouponApplied, setIsCouponApplied] = useState(false);
+  const [couponData, setCouponData] = useState(false);
   const [couponLoading, setCouponLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { cartData, loading } = useCart();
+  const [payLoading, setPayLoading] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
@@ -277,9 +279,11 @@ const Checkout = () => {
         setCouponMessage("Coupon applied successfully!");
         setIsCouponApplied(true);
         setCouponId(response.data?.data?.couponId);
-        console.log("Coupon applied:", isCouponApplied.couponId);
+        setCouponData(response.data?.data);
+        console.log("Coupon data:", response.data?.data);
+
         toast.success("Coupon applied successfully!");
-        
+
         // You might want to update cart data here if the API returns updated cart info
       } else {
         toast.error(response.data.message || "Failed to apply coupon");
@@ -305,8 +309,13 @@ const Checkout = () => {
       return;
     }
     setError(null);
-
+    setPayLoading(true);
     try {
+
+       const finalAmount = isCouponApplied 
+      ? couponData?.finalAmount 
+      : cartData?.cartSummery.grandTotal;
+
       const orderData = {
         customerId: user?.id,
         addressId: selectedAddress.id,
@@ -315,7 +324,7 @@ const Checkout = () => {
         gstAmount: "0",
         currency: currency === "INR" ? "INR" : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
-        finalAmount: cartData?.cartSummery.grandTotal,
+        finalAmount: finalAmount ,
         couponId: isCouponApplied ? couponId : null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
@@ -397,6 +406,8 @@ const Checkout = () => {
     } catch (error) {
       console.log("Error creating order:", error);
       setError("Failed to create order. Please try again.");
+    } finally {
+      setPayLoading(false);
     }
   };
 
@@ -762,10 +773,14 @@ const Checkout = () => {
           <button
             type="button"
             onClick={handleOrderSubmit}
+            disabled={payLoading || !selectedAddress || !cartData?.cart?.cartItems?.length}
             className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
-            disabled={!selectedAddress}
           >
-            Pay Now
+            {payLoading ? (
+              <span className="animate-pulse">Processing...</span>
+            ) : (
+              "Place Order"
+            )}
           </button>
         )}
       </div>
@@ -875,13 +890,23 @@ const Checkout = () => {
               <span>-{displayPrice(cartData?.cartSummery.totalDiscount)}</span>
             </div>
           )}
+          {isCouponApplied && (
+            <div className="flex justify-between">
+              <span>Coupon discount:</span>
+              <span>-{displayPrice(couponData.discountAmount)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span>Shipping:</span>
             <span>Free</span>
           </div>
           <div className="flex justify-between font-medium text-black text-md sm:text-lg">
             <span>Total:</span>
-            <span>{displayPrice(cartData?.cartSummery.grandTotal)}</span>
+            <span>
+              {isCouponApplied
+                ? displayPrice(couponData?.finalAmount)
+                : displayPrice(cartData?.cartSummery.grandTotal)}
+            </span>{" "}
           </div>
         </div>
       </div>

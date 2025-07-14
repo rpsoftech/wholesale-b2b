@@ -13,7 +13,6 @@ const DashboardHeader = ({ toggleSidebar }) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const { notifications } = useGlobalAdminNotifications();
 
-console.log("Notifications:", notifications);
 
   const toggleCalendar = () => {
     setShowCalendar(!showCalendar);
