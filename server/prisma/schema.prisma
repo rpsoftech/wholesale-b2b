@@ -782,8 +782,11 @@ model Order {
   discountAmount Float? @default(0)
   finalAmount    Float
 
-  couponId String?
+  couponId      String?
   // coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  code          String?
+  discountType  String?
+  discountValue Float?
 
   orderItems     OrderItem[]
   paymentHistory PaymentHistory? @relation("OrderPayment")

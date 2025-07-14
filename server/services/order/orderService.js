@@ -103,6 +103,10 @@ const orderService = {
         })
       );
 
+      const findCoupon = await prisma.coupon.findFirst({
+        where: { id: couponId },
+      });
+
       const {
         itemDetails,
         totalAmountPrice,
@@ -139,6 +143,9 @@ const orderService = {
           gstAmount: Number.parseFloat(gstAmountPrice),
           discountAmount: Number.parseFloat(discountAmountPrice),
           couponId,
+          code: findCoupon.code,
+          discountType: findCoupon.discountType,
+          discountValue: findCoupon.discountValue,
           orderItems: {
             create: enrichedOrderItems,
           },
