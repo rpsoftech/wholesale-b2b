@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import slugify from "slugify";
+import { paginate } from "../../utils/pagination.js";
 
 const prisma = new PrismaClient();
 
@@ -15,32 +16,78 @@ const blogService = {
     });
   },
 
-  async getAllBlogs() {
-    return await prisma.blogPost.findMany({
-      orderBy: { publishedAt: "desc" },
-      include: {
-        author: { select: { id: true, name: true } },
-        category: { select: { id: true, name: true, slug: true } },
-      },
-    });
+  async getAllBlogs(query) {
+    const { search, categorySlug } = query;
+    try {
+      let whereFilter = {};
+      if (search !== undefined && search !== "") {
+        whereFilter = {
+          OR: [{ title: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      if (categorySlug !== "" && categorySlug !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          category: { slug: categorySlug },
+        };
+      }
+
+      const totalCount = await prisma.blogPost.count({ where: whereFilter });
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const blogs = await prisma.blogPost.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: { select: { id: true, name: true } },
+          category: { select: { id: true, name: true, slug: true } },
+        },
+      });
+      if (blogs.length === 0) throw new Error("No blogs found!");
+      return {
+        blogs,
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
   },
   async getPublicFetchBlogs(query) {
     try {
-      const { categoryId } = query;
+      const { search, categorySlug } = query;
       let whereFilter = {
         AND: [{ isActive: true }, { category: { isActive: true } }],
       };
 
-      if (categoryId !== "" && categoryId !== undefined) {
+      if (search !== undefined && search !== "") {
         whereFilter = {
-          ...whereFilter,
-          categoryId,
+          OR: [{ title: { contains: search, mode: "insensitive" } }],
         };
       }
+      
+      if (categorySlug !== "" && categorySlug !== undefined) {
+        whereFilter = {
+          ...whereFilter,
+          category: { slug: categorySlug },
+        };
+      }
+      const totalCount = await prisma.blogPost.count({ where: whereFilter });
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
 
       const blogs = await prisma.blogPost.findMany({
         where: whereFilter,
-        orderBy: { publishedAt: "desc" },
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
         include: {
           author: { select: { id: true, name: true } },
           category: { select: { id: true, name: true, slug: true } },
@@ -48,7 +95,10 @@ const blogService = {
       });
 
       if (blogs.length === 0) throw new Error("No blogs found!");
-      return blogs;
+      return {
+        blogs,
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+      };
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }

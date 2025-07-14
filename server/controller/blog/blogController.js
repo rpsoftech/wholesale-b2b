@@ -40,7 +40,7 @@ const blogController = {
 
   async getAllBlogs(req, res) {
     try {
-      const blogs = await blogService.getAllBlogs();
+      const blogs = await blogService.getAllBlogs(req.query);
       return successResponse(res, 200, "All blogs fetched", blogs);
     } catch (error) {
       return res.json({
