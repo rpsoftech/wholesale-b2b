@@ -8,7 +8,7 @@ router.get("/admin/fetch", orderController.fetchAdminAllOrder);
 // public order api....................................................................
 router.post("/create", orderController.createOrder);
 router.get("/fetch/:orderId", orderController.getOrderById);
-router.get("/user/:userId", orderController.getOrdersByUser);
+router.get("/user/all", orderController.getOrdersByUser);
 router.patch("/update/:orderId/status", orderController.updateOrderStatus);
 router.post("/pay/:orderId/payment", orderController.addPayment);
 router.get("/fetch/:orderId/payments", orderController.getPayments);
