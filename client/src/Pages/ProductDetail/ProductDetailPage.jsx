@@ -302,8 +302,8 @@ export default function ProductDetailPage() {
                 <span className="text-black text-base sm:text-lg md:text-xl">
                   {displayPrice(currentVariant.finalPrice)}
                 </span>
-                <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
-                  {currentVariant.GlobalDiscount && (
+                {currentVariant.GlobalDiscount && (
+                  <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                     <>
                       {" "}
                       {currentVariant.GlobalDiscount?.discountType ===
@@ -313,8 +313,8 @@ export default function ProductDetailPage() {
                         "PERCENTAGE" && "%"}{" "}
                       OFF
                     </>
-                  )}
-                </span>
+                  </span>
+                )}
               </>
             </div>
 
@@ -541,7 +541,7 @@ export default function ProductDetailPage() {
                         {gemstoneVariant && (
                           <>
                             <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1">
-                              Diamond and Gemstone
+                              Diamond / Gemstone
                             </h3>
                             <table className="w-full text-xs sm:text-xs table-auto text-left">
                               <tbody className="">

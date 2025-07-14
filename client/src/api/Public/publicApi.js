@@ -117,8 +117,8 @@ export const createOrder = (data) => {
 export const fetchOrderById = (orderId) => {
   return axiosPrivate.get(`/order/fetch/${orderId}`);
 };
-export const fetchOrdersByUser = (userId) => {
-  return axiosPrivate.get(`/order/user/${userId}`);
+export const fetchOrdersByUser = () => {
+  return axiosPrivate.get(`/order/user/all`);
 };
 export const updateOrderStatus = (orderId, status) => {
   return axiosPrivate.patch(`/order/update/${orderId}/status`, { status });
@@ -151,7 +151,7 @@ export const fetchFooterCmsPage = (slug) => {
 };
 
 export const getAllPublicCurrencies = (params = {}) => {
-  return axiosPrivate.get(`/currency/public/fetch`, { params });
+  return axios.get(`/currency/public/fetch`, { params });
 };
 
 export const getPublicShippingCharges = () => {

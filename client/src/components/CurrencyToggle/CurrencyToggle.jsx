@@ -4,19 +4,22 @@ import { IoIosArrowDown } from "react-icons/io";
 import { LuIndianRupee } from "react-icons/lu";
 import { CurrencyContext } from "../../Context/CurrencyContext";
 
-const CurrencyToggle = () => {
+const CurrencyToggle = ({ currencyList }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { currency: selectedCurrency, switchCurrency } =
     useContext(CurrencyContext);
 
-  const currencies = [
-    { code: "INR", symbol: <LuIndianRupee />, name: "Indian Rupee" },
-    { code: "USD", symbol: <FaDollarSign />, name: "US Dollar" },
-  ];
+  // Map currency codes to their corresponding icons
+  const currencyIcons = {
+    INR: <LuIndianRupee />,
+    USD: <FaDollarSign />,
+    EUR: <>€</>, 
+    GBP: <>£</>  
+  };
 
   const toggleDropdown = () => setIsOpen(!isOpen);
-  const selectCurrency = (currency) => {
-    switchCurrency(currency.code);
+  const selectCurrency = (currencyCode) => {
+    switchCurrency(currencyCode);
     setIsOpen(false);
   };
 
@@ -28,7 +31,7 @@ const CurrencyToggle = () => {
       >
         <span className="hidden sm:block">({selectedCurrency})</span>
         <span className="-mt-0.5 text-[17px] xl:text-md">
-          {currencies.find((c) => c.code === selectedCurrency)?.symbol}
+          {currencyIcons[selectedCurrency] || currencyList.find(c => c.code === selectedCurrency)?.symbol}
         </span>
         <IoIosArrowDown
           size={14}
@@ -40,10 +43,10 @@ const CurrencyToggle = () => {
 
       {isOpen && (
         <div className="absolute text-xs xl:text-md -right-20 sm:right-0 mt-2 w-40 bg-white rounded-md shadow-lg z-50 cursor-pointer">
-          {currencies.map((currency) => (
+          {currencyList.map((currency) => (
             <div
               key={currency.code}
-              onClick={() => selectCurrency(currency)}
+              onClick={() => selectCurrency(currency.code)}
               className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
                 selectedCurrency === currency.code
                   ? "bg-gray-100 text-[#C68B73]"
@@ -51,7 +54,7 @@ const CurrencyToggle = () => {
               }`}
             >
               <div className="flex items-center gap-2">
-                <span>{currency.symbol}</span>
+                <span>{currencyIcons[currency.code] || currency.symbol}</span>
                 <span>{currency.code}</span>
                 <span className="text-xs text-gray-500">{currency.name}</span>
               </div>

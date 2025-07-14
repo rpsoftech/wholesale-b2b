@@ -3,20 +3,24 @@ import { fetchOrdersByUser } from "../../../api/Public/publicApi";
 import useAuth from "../../../Hooks/useAuth";
 import ReviewDialog from "./ReviewDialog";
 import { IoStar } from "react-icons/io5";
+import useFiltration from "../../../Hooks/useFilteration";
 
 const OrderCard = ({ order }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
+
     return date.toLocaleDateString("en-US", {
-      day: "numeric",
+      day: "2-digit",
       month: "short",
       year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
   const getFirstProductImage = (orderItem) => {
-    if (orderItem.productVariant?.productVariantImage?.length > 0) {
-      return orderItem.productVariant.productVariantImage[0].imageUrl;
+    if (orderItem.imageUrl.length > 0) {
+      return orderItem.imageUrl;
     }
     return "/placeholder-product.png"; // fallback image
   };
@@ -61,9 +65,9 @@ const OrderCard = ({ order }) => {
 
   return (
     <>
-      <div className="mx-auto border rounded shadow-sm bg-white text-[#1c1e22] mb-4">
+      <div className="hidden lg:block mx-auto border-b border-brown shadow  bg-white text-[#1c1e22] mb-4">
         {/* Top Summary Row */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-4 py-3 border-b bg-[#F1EEEE] text-sm gap-4 sm:gap-0">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-4 py-3 border-b bg-[#F1EEEE] text-xs md:text-[8px] lg:text-xs xl:text-sm gap-4 sm:gap-0">
           <div>
             <p className="text-gray-500">ORDER PLACED</p>
             <p className="font-medium">{formatDate(order.createdAt)}</p>
@@ -75,12 +79,16 @@ const OrderCard = ({ order }) => {
           <div>
             <p className="text-gray-500">SHIP TO</p>
             <p className="font-medium">
-              {order.shippingAddress?.firstName || "Customer"}
+              {order.customer?.firstName} {order.customer?.lastName}
             </p>
           </div>
           <div className="text-right">
             <p className="text-gray-500">ORDER #{order.orderNumber}</p>
-            <p className={`${getPaymentStatusColor(order.paymentStatus)} font-bold`}>
+            <p
+              className={`${getPaymentStatusColor(
+                order.paymentStatus
+              )} font-medium text-start sm:text-center`}
+            >
               {getPaymentStatusText(order.paymentStatus)}
             </p>
           </div>
@@ -88,42 +96,47 @@ const OrderCard = ({ order }) => {
 
         {/* Product Items */}
         {order.orderItems.map((item, index) => (
-          <div key={index} className="flex flex-col md:flex-row gap-4 p-4 border-b last:border-b-0">
+          <div
+            key={index}
+            className="flex flex-col md:flex-row  gap-4 p-4 border-b last:border-b-0"
+          >
             <img
               src={getFirstProductImage(item)}
               alt={item.productVariant?.productVariantTitle || "Product"}
-              className="w-28 h-28 object-contain"
+              className="w-20 h-20 lg:w-24 lg:h-24  xl:w-28 xl:h-28 object-fill bg-gray-100"
             />
 
-            <div className="flex-1">
-              <h2 className="font-semibold">
-                {item.productVariant?.productVariantTitle}
+            <div className="flex-1 ">
+              <h2 className="font-normal text-xs md:text-sm xl:text-base max-w-xs">
+                {item?.productName}
               </h2>
 
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mt-2">
+              <div className="flex flex-row sm:flex-row items-start sm:items-center justify-between gap-2 mt-2">
                 <div>
                   <div className="mt-2 text-sm text-gray-500">
                     Quantity: {item.quantity}
                   </div>
-                  <div className="text-base font-semibold mt-1">
+                  <div className="text-xs md:text-sm xl:text-base font-medium mt-1">
                     Price: ₹ {item.total.toFixed(2)}
                   </div>
                 </div>
 
                 {/* Rating */}
-                {item.productVariant?.ProductReview?.length > 0 ? (
+                {item.ProductReview ? (
                   <div className="flex flex-col items-center gap-1 mt-3">
                     <div className="flex items-center gap-1">
-                      {[...Array(item.productVariant.ProductReview[0]?.rating || 0)].map((_, i) => (
-                        <svg
-                          key={i}
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-5 w-5 fill-yellow-400 text-yellow-400"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M12 .587l3.668 7.431L24 9.748l-6 5.848L19.335 24 12 19.897 4.665 24 6 15.596 0 9.748l8.332-1.73z" />
-                        </svg>
-                      ))}
+                      {[...Array(item.ProductReview?.rating || 0)].map(
+                        (_, i) => (
+                          <svg
+                            key={i}
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 fill-yellow-400 text-yellow-400"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M12 .587l3.668 7.431L24 9.748l-6 5.848L19.335 24 12 19.897 4.665 24 6 15.596 0 9.748l8.332-1.73z" />
+                          </svg>
+                        )
+                      )}
                     </div>
                     <span className="text-xs text-gray-500">Your Review</span>
                   </div>
@@ -158,6 +171,100 @@ const OrderCard = ({ order }) => {
         ))}
       </div>
 
+      <div className="block lg:hidden mx-auto border-b border-brown  shadow overflow-hidden bg-white mb-4">
+        {/* Order Header */}
+        <div className="bg-[#F1EEEE] p-4">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs text-gray-500">
+              ORDER #{order.orderNumber}
+            </span>
+            <span
+              className={`text-xs px-2 py-1 rounded-full ${getPaymentStatusColor(
+                order.paymentStatus
+              )}`}
+            >
+              {getPaymentStatusText(order.paymentStatus)}
+            </span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <div>
+              <p className="text-gray-500 text-xs">Date</p>
+              <p className="font-medium text-xs">
+                {formatDate(order.createdAt)}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-gray-500 text-xs">Total</p>
+              <p className="font-medium text-xs">
+                ₹{order.finalAmount.toFixed(2)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Product Items */}
+        <div className="divide-y divide-gray-100">
+          {order.orderItems.map((item, index) => (
+            <div key={index} className="p-4 flex gap-3">
+              <div className="flex-shrink-0">
+                <img
+                  src={getFirstProductImage(item)}
+                  alt={item.productVariant?.productVariantTitle || "Product"}
+                  className="w-20 h-20 rounded-lg object-cover border border-gray-200"
+                />
+              </div>
+
+              <div className="flex-1">
+                <h3 className="font-medium text-xs sm:text-sm line-clamp-2">
+                  {item?.productName}
+                </h3>
+                <div className="mt-1 text-[10px] sm:text-xs text-gray-500">
+                  Qty: {item.quantity}
+                </div>
+                <div className="mt-1 text-xs sm:text-sm font-medium">
+                  ₹{item.total.toFixed(2)}
+                </div>
+
+                {/* Rating Section */}
+                {item.ProductReview ? (
+                  <div className="mt-2 flex items-center">
+                    <div className="flex">
+                      {[...Array(item.ProductReview?.rating || 0)].map(
+                        (_, i) => (
+                          <StarIcon
+                            key={i}
+                            className="h-4 w-4 text-yellow-400"
+                          />
+                        )
+                      )}
+                    </div>
+                    <span className="ml-1 text-xs text-gray-500">Reviewed</span>
+                  </div>
+                ) : (
+                  order.paymentStatus === "SUCCESS" && (
+                    <button
+                      onClick={() => handleReviewClick(item)}
+                      className="mt-2 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1 rounded-full flex items-center"
+                    >
+                      <StarIcon className="h-3 w-3 mr-1" />
+                      Rate Product
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Footer */}
+        <div className="bg-gray-50 px-4 py-3 flex justify-between items-center">
+          <div className="text-xs text-gray-500">
+            <span className="font-medium text-black">Shipped to:</span>{" "}
+            {order.customer?.firstName} {order.customer?.lastName}
+          </div>
+        </div>
+      </div>
+
       {selectedOrderItem && (
         <ReviewDialog
           open={isReviewDialogOpen}
@@ -171,11 +278,32 @@ const OrderCard = ({ order }) => {
   );
 };
 
+const StarIcon = ({ className }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path d="M12 .587l3.668 7.431L24 9.748l-6 5.848L19.335 24 12 19.897 4.665 24 6 15.596 0 9.748l8.332-1.73z" />
+  </svg>
+);
+
 export default function OrderHistory() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [orderHistory, setOrderHistory] = useState([]);
-  const [filter, setFilter] = useState("ALL");
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration({
+    initialFilters: {
+      status: "ALL", // Default to show all orders
+    },
+  });
 
   const orderStatusOptions = [
     { value: "ALL", label: "All Orders" },
@@ -192,7 +320,9 @@ export default function OrderHistory() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchOrdersByUser(user?.id);
+      const response = await fetchOrdersByUser({
+        status: filters.status === "ALL" ? undefined : filters.status,
+      });
       setOrderHistory(response.data.data);
     } catch (err) {
       console.log(err.message);
@@ -203,22 +333,27 @@ export default function OrderHistory() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [filters.status]); // Refetch when status filter changes
 
-  const filteredOrders = orderHistory.filter((order) => {
-    if (filter === "ALL") return true;
-    return order.status === filter;
-  });
+  const handleStatusChange = (e) => {
+    handleFilterChangeHook({
+      target: {
+        name: "status",
+        value: e.target.value,
+      },
+    });
+  };
 
   return (
     <div className="max-w-4xl">
-      <div className="flex justify-between items-center mb-4 border-b border-brown pb-4">
+      <div className="flex justify-between items-center mb-4  pb-4">
         <h2 className="text-lg font-medium">Orders</h2>
         <div className="relative">
           <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="appearance-none bg-white border border-gray-300 rounded-md pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c98d73] focus:border-[#c98d73]"
+            name="status"
+            value={filters.status}
+            onChange={handleStatusChange}
+            className="appearance-none bg-white text-black border border-gray-300  pl-3 pr-8 py-2 text-xs sm:text-sm focus:outline-none "
           >
             {orderStatusOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -228,9 +363,10 @@ export default function OrderHistory() {
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
             <svg
-              className="fill-current h-4 w-4"
+              className=" h-4 w-4"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
+              fill="#000"
             >
               <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
             </svg>
@@ -242,14 +378,12 @@ export default function OrderHistory() {
         <div className="flex justify-center items-center h-64">
           <p>Loading orders...</p>
         </div>
-      ) : filteredOrders.length === 0 ? (
+      ) : orderHistory.length === 0 ? (
         <div className="flex justify-center items-center h-64">
           <p>No orders found for this status</p>
         </div>
       ) : (
-        filteredOrders.map((order) => (
-          <OrderCard key={order.id} order={order} />
-        ))
+        orderHistory.map((order) => <OrderCard key={order.id} order={order} />)
       )}
     </div>
   );
