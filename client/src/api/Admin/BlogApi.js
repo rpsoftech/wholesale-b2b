@@ -25,8 +25,8 @@ export const createBlog = (data) => {
   return axiosPrivate.post(`/blogs/create`, data);
 };
 
-export const fetchAllBlogs = () => {
-  return axiosPrivate.get(`/blogs/fetch/all`);
+export const fetchAllBlogs = (params={}) => {
+  return axiosPrivate.get(`/blogs/fetch/all`,{params});
 }
 export const fetchBlogById = (id) => {
   return axiosPrivate.get(`/blogs/fetch/${id}`);

@@ -12,12 +12,17 @@ import useAuth from "../../Hooks/useAuth";
 import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { createOrder, verifyRazorpayPayment } from "../../api/Public/publicApi";
+import {
+  applyCoupon,
+  createOrder,
+  verifyRazorpayPayment,
+} from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
 import PayPalButton from "./PayPalButton";
 import Select from "react-select";
 import countryList from "country-list";
+import { toast } from "sonner";
 
 const Checkout = () => {
   const countryOptions = countryList.getData().map((country) => ({
@@ -27,7 +32,11 @@ const Checkout = () => {
   }));
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
-
+  const [couponCode, setCouponCode] = useState("");
+  const [couponId, setCouponId] = useState("");
+  const [couponMessage, setCouponMessage] = useState(null);
+  const [isCouponApplied, setIsCouponApplied] = useState(false);
+  const [couponLoading, setCouponLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { cartData, loading } = useCart();
@@ -249,6 +258,42 @@ const Checkout = () => {
     </div>
   );
 
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponMessage("Please enter a coupon code");
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponMessage(null);
+
+    try {
+      const response = await applyCoupon({
+        code: couponCode,
+        cartId: cartData?.cart?.id,
+      });
+
+      if (response.data.success) {
+        setCouponMessage("Coupon applied successfully!");
+        setIsCouponApplied(true);
+        setCouponId(response.data?.data?.couponId);
+        console.log("Coupon applied:", isCouponApplied.couponId);
+        toast.success("Coupon applied successfully!");
+        
+        // You might want to update cart data here if the API returns updated cart info
+      } else {
+        toast.error(response.data.message || "Failed to apply coupon");
+      }
+    } catch (error) {
+      console.error("Error applying coupon:", error);
+      setCouponMessage(
+        error.response?.data?.message || "Failed to apply coupon"
+      );
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
       setError("Please select a shipping address");
@@ -271,7 +316,7 @@ const Checkout = () => {
         currency: currency === "INR" ? "INR" : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: cartData?.cartSummery.grandTotal,
-        couponId: null,
+        couponId: isCouponApplied ? couponId : null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
           quantity: item.quantity,
@@ -490,7 +535,6 @@ const Checkout = () => {
                             "&:hover": {
                               border: "2px solid #868686",
                             },
-                           
                           }),
                         }}
                       />
@@ -781,29 +825,38 @@ const Checkout = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-5 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5 text-xs sm:text-sm">
             <div className="flex flex-col w-full sm:w-[70%] gap-0">
               <input
                 type="text"
                 placeholder="Discount/Voucher/Referral Code"
-                className="w-full border-2 bg-white border-gray px-3 py-2 "
+                className="w-full border-2 bg-white border-gray px-3 py-2"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                disabled={isCouponApplied}
               />
-              <div className="flex border-2 -mt-1 border-gray bg-white overflow-hidden">
-                <input
-                  type="text"
-                  placeholder="Referred By :"
-                  className="px-3 py-2 border-r border-gray outline-none w-[60%] "
-                  readOnly
-                />
-                <input
-                  type="text"
-                  placeholder="Name of the Person"
-                  className="flex-1 px-3 py-2 outline-none "
-                />
-              </div>
+              {couponMessage && (
+                <p
+                  className={`text-xs mt-1 ${
+                    isCouponApplied ? "text-green-600" : "text-red-500"
+                  }`}
+                >
+                  {couponMessage}
+                </p>
+              )}
             </div>
-            <button className="bg-lightBrown cursor-pointer py-2 w-[30%] border border-black">
-              Apply
+            <button
+              onClick={handleApplyCoupon}
+              disabled={couponLoading || isCouponApplied}
+              className={`${
+                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
+            >
+              {couponLoading
+                ? "Applying..."
+                : isCouponApplied
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
         </div>

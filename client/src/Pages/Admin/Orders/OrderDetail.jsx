@@ -179,17 +179,17 @@ const OrderDetail = () => {
                     {orderDetail.orderItems.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="font-medium">
-                          {item.productVariant.productVariantTitle}
+                          {/* {item.productVariant.productVariantTitle} */}
                         </TableCell>
                         <TableCell>
-                          {item.productVariant.metalVariant
+                          {/* {item.productVariant.metalVariant
                             ? `${item.productVariant.metalVariant.metalType.name} ${item.productVariant.metalVariant.purityLabel}`
-                            : "-"}
+                            : "-"} */}
                         </TableCell>
                         <TableCell>
-                          {item.productVariant.gemstoneVariant
+                          {/* {item.productVariant.gemstoneVariant
                             ? `${item.productVariant.gemstoneVariant.gemstoneType.name} ${item.productVariant.gemstoneVariant.clarity}`
-                            : "-"}
+                            : "-"} */}
                         </TableCell>
                         <TableCell className="text-right">
                           {item.quantity}
@@ -221,7 +221,9 @@ const OrderDetail = () => {
                         <Hash className="h-4 w-4" />
                         Transaction ID
                       </p>
-                      <p className="font-medium">{orderDetail.paymentHistory[0].transactionId}</p>
+                      <p className="font-medium">
+                        {/* {orderDetail.paymentHistory[0].transactionId} */}
+                        </p>
                     </div>
                     
                     <div>
