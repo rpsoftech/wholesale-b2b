@@ -43,6 +43,7 @@ import currencyRoutes from "./currency/currencyRoute.js";
 import shippingRoutes from "./shipping-charge/shippingRoute.js";
 import blogCategoryRoutes from "./blog-category/blogCategoryRoute.js";
 import blogRoutes from "./blog/blogRoute.js";
+import notification from "./notification/notification.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -138,5 +139,7 @@ router.use("/shipping", shippingRoutes);
 //blog module...............................
 router.use("/blogs/category", blogCategoryRoutes);
 router.use("/blogs", blogRoutes);
+
+router.use("/global/notification", notification);
 
 export default router;

@@ -978,6 +978,39 @@ model BlogPost {
   isActive   Boolean  @default(true)
 }
 
+model Notification {
+  id            String               @id @default(uuid())
+  title         String
+  message       String
+  type          NotificationType
+  status        NotificationStatus   @default(UNREAD)
+  referenceId   String?
+  referenceType ReferenceEntityType?
+  createdAt     DateTime             @default(now())
+  readAt        DateTime?
+  isDeleted     Boolean              @default(false)
+}
+
+enum NotificationType {
+  STOCK_ALERT
+  ORDER_PLACED
+  ORDER_CANCELLED
+  RETURN_REQUEST
+  CUSTOM_MESSAGE
+}
+
+enum NotificationStatus {
+  READ
+  UNREAD
+}
+
+enum ReferenceEntityType {
+  PRODUCT_VARIANT
+  ORDER
+  CUSTOMER
+  SYSTEM
+}
+
 enum OrderStatusEnum {
   PENDING
   CONFIRMED

@@ -1,8 +1,10 @@
 import React from 'react';
 import { FaCode } from 'react-icons/fa';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
+import { useGlobalAdminNotifications } from '../../../Hooks/globalNotificationHook';
 
 const WindowHeader = () => {
+  const { notifications } = useGlobalAdminNotifications();
   return (
     <div className="flex items-center h-7 bg-white  shadow-sm px-4 z-50">
       <div className="flex items-center px-2">
