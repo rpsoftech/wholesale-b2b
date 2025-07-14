@@ -400,7 +400,22 @@ const orderService = {
         finalAmount: true,
         paymentStatus: true,
         createdAt: true,
-        orderItems: true,
+        orderItems: {
+          include: {
+            ProductReview: {
+              select: {
+                customer: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                  },
+                },
+                rating: true,
+                reviewTitle: true,
+              },
+            },
+          },
+        },
       },
     });
   },
