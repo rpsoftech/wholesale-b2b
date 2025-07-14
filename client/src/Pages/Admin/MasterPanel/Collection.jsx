@@ -69,7 +69,7 @@ const Collection = () => {
     setLoading(true);
     try {
       const response = await getCollection({
-         page: filters.page || 1,
+        page: filters.page || 1,
         limit: 10,
         search: debouncedSearch,
       });
@@ -88,7 +88,7 @@ const Collection = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page,filters.limit]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
@@ -100,17 +100,17 @@ const Collection = () => {
     gender: Yup.string().required("Gender is required"),
     description: Yup.string(),
     thumbnailImage: Yup.mixed().test(
-    "fileOrUrl",
-    "Thumbnail is required",
-    function (value) {
-      // In edit mode, we accept either a File object or a string URL
-      if (this.parent.editMode) {
-        return value instanceof File || typeof value === 'string';
+      "fileOrUrl",
+      "Thumbnail is required",
+      function (value) {
+        // In edit mode, we accept either a File object or a string URL
+        if (this.parent.editMode) {
+          return value instanceof File || typeof value === "string";
+        }
+        // In create mode, we require a File object
+        return value instanceof File;
       }
-      // In create mode, we require a File object
-      return value instanceof File;
-    }
-  ),
+    ),
   });
 
   const [open, setOpen] = useState(false);
@@ -445,6 +445,7 @@ const Collection = () => {
                   "Details",
                   "Gender",
                   "Slug",
+                  "Created At",
                   "Status",
                   "Action",
                 ].map((header) => (
@@ -519,6 +520,15 @@ const Collection = () => {
                           </svg>
                         </button>
                       </div>
+                    </TableCell>
+                    <TableCell className="min-w-[180px] truncate">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch

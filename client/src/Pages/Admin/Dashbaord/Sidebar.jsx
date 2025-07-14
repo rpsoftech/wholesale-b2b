@@ -31,6 +31,8 @@ import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
 import { BsBox } from "react-icons/bs";
+import { MdCurrencyExchange } from "react-icons/md";
+import { LiaShippingFastSolid } from "react-icons/lia";
 
 const menuItems = [
   {
@@ -294,10 +296,65 @@ const menuItems = [
         permission: "banners",
       },
       {
+        icon: (
+          <svg
+            className="nav-icon size-4"
+            viewBox="0 0 25 25"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              style={{
+                textIndent: "0",
+                textAlign: "start",
+                lineHeight: "normal",
+                textTransform: "none",
+                blockProgression: "tb",
+                marker: "none",
+                InkscapeFontSpecification: "Sans",
+              }}
+              d="M12.5 0C5.602 0 0 5.602 0 12.5S5.602 25 12.5 25 25 19.398 25 12.5 19.398 0 12.5 0zm0 .969A11.519 11.519 0 0124.031 12.5c0 6.378-5.153 11.563-11.531 11.563C6.122 24.063.969 18.878.969 12.5A11.519 11.519 0 0112.5.969zm3.688 4.656a.5.5 0 00-.282.281L14.97 7.75 7 12.063V19h.5l6.469.031 4.219-7.843a.5.5 0 00.156-.063l1.812-1a.5.5 0 00.094-.813l-3.531-3.53a.5.5 0 00-.375-.157.5.5 0 00-.094 0 .5.5 0 00-.063 0zm.312 1.344l2.594 2.593-.907.5L16 7.906l.5-.937zM6 7v1h5.031V7H6zm9.344 1.656l2 2L13.375 18H8.719l2.375-2.344a1.48 1.48 0 001.687-.281 1.512 1.512 0 000-2.125 1.512 1.512 0 00-2.125 0 1.482 1.482 0 00-.281 1.688L8 17.343v-4.688l7.344-4zm-3.625 5.156c.127 0 .275.026.375.126.2.199.2.519 0 .718-.2.2-.52.2-.719 0-.2-.2-.2-.519 0-.719.1-.1.217-.124.344-.124z"
+            />
+          </svg>
+        ),
+        label: "Blogs",
+        link: "/admin/cms/blog-page",
+        permission: "blog-page",
+      },
+      {
+        icon: (
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M0 0h24v24H0z" fill="none" />
+            <path
+              d="M15.278 20.72a3.086 3.086 0 01-.621-.9H8.409a2.706 2.706 0 01-2.7-2.7V8.267a3 3 0 01.895-5.865 3 3 0 01.908 5.859v1.951h7.025a2.99 2.99 0 11.006 1.8H7.512v5.106a.9.9 0 00.9.9h6.047a3 3 0 11.822 2.7zm.922-2.121a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm0-7.5a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm-10.8-5.7a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197z"
+              fill="#525863"
+            />
+          </svg>
+        ),
+        label: "Blog Categories",
+        link: "/admin/cms/blog-category",
+        permission: "blog-category",
+      },
+      {
         icon: <IoDocumentAttachOutline className="size-4" />,
-        label: "Legal Docs",
-        link: "/admin/cms/legal-docs",
-        permission: "legal-docs",
+        label: "Important Links",
+        link: "/admin/cms/important-links",
+        permission: "important-links",
+      },
+      {
+        icon: <MdCurrencyExchange className="size-4" />,
+        label: "Currency",
+        link: "/admin/cms/currency",
+        permission: "currency",
+      },
+      {
+        icon: <LiaShippingFastSolid className="size-4" />,
+        label: "Shipping Charges",
+        link: "/admin/cms/shipping-charges",
+        permission: "shipping-charges",
       },
     ],
   },
@@ -461,12 +518,12 @@ const menuItems = [
       },
     ],
   },
-  {
-    icon: <FiBarChart2 />,
-    label: "Report & Analytics",
-    link: "/admin/analytics",
-    permission: "analytics",
-  },
+  // {
+  //   icon: <FiBarChart2 />,
+  //   label: "Report & Analytics",
+  //   link: "/admin/analytics",
+  //   permission: "analytics",
+  // },
 ];
 
 const Sidebar = () => {

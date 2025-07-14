@@ -150,3 +150,15 @@ export const verifyRazorpayPayment = (data) => {
 export const fetchFooterCmsPage = (slug) => {
   return axios.get(`/footer-cms/fetch/${slug}`);
 }
+
+export const getAllPublicCurrencies = (params = {}) => {
+    return axiosPrivate.get(`/currency/public/fetch`, { params });
+};
+
+export const getPublicShippingCharges = () => {
+    return axiosPrivate.get('/shipping/public/data');
+}
+
+export const fetchBlogs = () => {
+  return axios.get(`/blogs/public/fetch`);
+}

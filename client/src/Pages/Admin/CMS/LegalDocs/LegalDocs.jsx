@@ -29,11 +29,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../../components/ui/tabs";
-import { updatePage } from "../../../../api/Admin/FooterApi,js";
-import { createPage } from "../../../../api/Admin/FooterApi,js";
-import { fetchAllPages } from "../../../../api/Admin/FooterApi,js";
-import { deletePage } from "../../../../api/Admin/FooterApi,js";
-import { getPageById } from "../../../../api/Admin/FooterApi,js";
+import { updatePage } from "../../../../api/Admin/FooterApi.js";
+import { createPage } from "../../../../api/Admin/FooterApi.js";
+import { fetchAllPages } from "../../../../api/Admin/FooterApi.js";
+import { deletePage } from "../../../../api/Admin/FooterApi.js";
+import { getPageById } from "../../../../api/Admin/FooterApi.js";
 
 const LegalDocs = () => {
   const [pages, setPages] = useState([]);
@@ -177,13 +177,13 @@ const LegalDocs = () => {
       <div className="mb-4 flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-semibold mb-1">CMS</h2>
-          <p className="text-md font-semibold">Legal Documents</p>
+          <p className="text-md font-semibold">Important Links</p>
         </div>
       </div>
       <div className="mb-4">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex items-center justify-between gap-4">
-            <TabsList className="grid grid-cols-2 max-w-[300px]">
+          <div className="flex items-center justify-between gap-4 w-full overflow-x-auto py-2 no-scrollbar">
+            <TabsList className="flex-shrink-0">
               <TabsTrigger value="list">Page List</TabsTrigger>
               <TabsTrigger
                 value="create"
@@ -193,7 +193,7 @@ const LegalDocs = () => {
               </TabsTrigger>
             </TabsList>
             <Button
-              className="addButton truncate bg-Lime flex items-center gap-2"
+              className="flex-shrink-0 addButton truncate bg-Lime flex items-center gap-2"
               onClick={openAddForm}
             >
               <FiPlus /> Create Page
@@ -235,21 +235,33 @@ const LegalDocs = () => {
                           {index + 1}.
                         </TableCell>
 
-                        <TableCell className="min-w-[100px] text-balance">
+                        <TableCell className="min-w-[160px]  text-left ">
                           {item.slug}
                         </TableCell>
-                        <TableCell className="min-w-[80px] max-w-[200px] text-left">
-                          {item.content.substring(0, 1000) +
-                            (item.content.length > 1000 ? "..." : "")}
+                        <TableCell className="min-w-[180px]  text-left">
+                          {item.content.length > 100
+                            ? `${item.content.substring(0, 100)}...`
+                            : item.content}
+                          {item.content.length > 100 && (
+                            <Button
+                              variant="link"
+                              className="text-blue-500 p-0 ml-1 h-auto text-xs"
+                              onClick={() => openEditForm(item.id)}
+                            >
+                              Show More
+                            </Button>
+                          )}
                         </TableCell>
 
-                        <TableCell className="min-w-[100px] text-balance">
+                        <TableCell className="min-w-[140px] text-balance">
                           {new Date(item.createdAt).toLocaleDateString(
                             "en-US",
                             {
-                              year: "numeric",
+                              day: "2-digit",
                               month: "short",
-                              day: "numeric",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
                             }
                           )}
                         </TableCell>
@@ -293,10 +305,10 @@ const LegalDocs = () => {
         </TabsContent>
 
         <TabsContent value="create">
-          <div className="rounded-xl border p-6">
+          <div className="rounded-xl border p-3 sm:p-6">
             <form onSubmit={formik.handleSubmit}>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
+                <div className="grid grid-cols-3 items-center gap-4">
                   <Label htmlFor="slug" className="text-right">
                     Slug
                   </Label>
@@ -327,7 +339,7 @@ const LegalDocs = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-4 items-start gap-4">
+                <div className="grid grid-cols-3 items-start gap-4">
                   <Label htmlFor="content" className="text-right mt-2">
                     Content
                   </Label>

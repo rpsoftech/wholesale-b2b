@@ -319,8 +319,8 @@ const Coupon = () => {
                   "Discount Type",
                   "Valid From",
                   "Valid To",
-                  "Status",
                   "Created At",
+                  "Status",
                   "Action",
                 ].map((header) => (
                   <TableHead
@@ -368,6 +368,15 @@ const Coupon = () => {
                       })}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
@@ -376,13 +385,7 @@ const Coupon = () => {
                         disabled={togglingIds[item.id]}
                       />
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </TableCell>
+                    
                     <TableCell className="min-w-[80px]">
                       <div className="flex items-center justify-center gap-2">
                         <Button

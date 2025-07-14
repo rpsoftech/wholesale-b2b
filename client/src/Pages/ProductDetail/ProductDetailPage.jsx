@@ -504,9 +504,7 @@ export default function ProductDetailPage() {
                                 Gross Weight (Product)
                               </td>
                               <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {currentVariant?.metalWeightInGram +
-                                  currentVariant?.gemstoneWeightInCarat +
-                                  currentVariant.sideDiamondWeight}{" "}
+                                {currentVariant?.grossWeight }{" "}
                                 Grams
                               </td>
                             </tr>
@@ -665,10 +663,7 @@ export default function ProductDetailPage() {
                           <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                             <span>{currentVariant.metalWeightInGram} gms</span>
                             <span className="text-right">
-                              {displayPrice(
-                                metalVariant.metalPriceInGram *
-                                  currentVariant.metalWeightInGram
-                              )}{" "}
+                              {displayPrice(currentVariant?.metalPrice)}{" "}
                             </span>
                           </div>
                         </div>
@@ -691,11 +686,7 @@ export default function ProductDetailPage() {
                                 {gemstoneVariant.clarity}
                               </span>
                               <span className="text-right">
-                                {displayPrice(
-                                  gemstoneVariant.gemstonePrice +
-                                    currentVariant.gemstoneWeightInCarat *
-                                      currentVariant.sideDiamondWeight
-                                )}
+                                {displayPrice(currentVariant.diamondPrice)}
                               </span>
                             </div>
                           </div>

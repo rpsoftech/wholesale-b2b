@@ -491,8 +491,8 @@ const GlobalDiscount = () => {
                 </TableRow>
               ) : discounts?.length > 0 ? (
                 discounts.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[120px] max-w-[180px] px-2">
+                  <TableRow key={item.id} className="text-center ">
+                    <TableCell className="min-w-[120px] max-w-[180px] px-2 text-left pl-7">
                       <div className="truncate">{item.title || "No Title"}</div>
                     </TableCell>
                     <TableCell className="min-w-[150px] max-w-[250px] px-2 text-left">
@@ -539,14 +539,14 @@ const GlobalDiscount = () => {
                         <Switch checked={item.isActive} />
                       </div>
                     </TableCell> */}
-                    <TableCell className="min-w-[100px] max-w-[150px] px-2">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
+                    <TableCell className="min-w-[160px] max-w-[160px] truncate px-2">
+                       {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell className="min-w-[120px] max-w-[180px] px-2">
                       <div className="flex items-center justify-center gap-2">

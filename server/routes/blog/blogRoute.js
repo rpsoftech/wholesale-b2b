@@ -1,10 +1,11 @@
 import express from "express";
 import blogController from "../../controller/blog/blogController.js";
+import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = express.Router();
 
 // CREATE
-router.post("/create", blogController.createBlogPost);
+router.post("/create", upload.any(), blogController.createBlogPost);
 
 // Public fetch blog..........................................
 router.get("/public/fetch", blogController.getPublicFetchBlogs);
@@ -15,7 +16,7 @@ router.get("/fetch/:id", blogController.getBlogById);
 router.get("/category/:categorySlug", blogController.getBlogsByCategory);
 
 // UPDATE
-router.patch("/update/:id", blogController.updateBlogPost);
+router.patch("/update/:id", upload.any(), blogController.updateBlogPost);
 
 // DELETE
 router.delete("/delete/:id", blogController.deleteBlogPost);

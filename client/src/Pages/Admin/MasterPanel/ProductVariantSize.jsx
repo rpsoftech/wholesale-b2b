@@ -490,13 +490,13 @@ const ProductVariantSize = () => {
                     </div>
                   </TableCell>
                   <TableCell className="min-w-[100px]">
-                    {new Date(item.createdAt)
-                      .toLocaleDateString("en-GB", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
-                      })
-                      .replace(/ /g, "-")}
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                   </TableCell>
                   <TableCell className="min-w-[120px]">
                     <div className="flex items-center justify-center gap-2">

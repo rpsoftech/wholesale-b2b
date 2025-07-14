@@ -175,8 +175,25 @@ const MobileFooter = () => {
           </ul>
           <p className="font-medium mb-2 text-sm">Contact Details:</p>
 
-          <p className="text-xs">(+91) 95606 58306</p>
-          <p className="text-xs mb-4">support@jupidiamonds.com</p>
+          <p className="text-xs">
+            <a
+              href="tel:+919560658306"
+              title="Call Jupi Diamonds"
+              aria-label="Call Jupi Diamonds at +91 95606 58306"
+            >
+              (+91) 95606 58306
+            </a>
+          </p>
+          <p className="text-xs mb-4">
+            {" "}
+            <a
+              href="mailto:support@jupidiamonds.com"
+              title="Email Jupi Diamonds Support"
+              aria-label="Email Jupi Diamonds Support at support@jupidiamonds.com"
+            >
+              support@jupidiamonds.com
+            </a>
+          </p>
         </div>
       </FooterDropdown>
     </div>
@@ -282,11 +299,7 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Shopping</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link
-                  to={'/shop-all'}
-                >
-                  Diamond Jewellery
-                </Link>
+                <Link to={"/shop-all"}>Diamond Jewellery</Link>
               </li>
               <li>
                 <Link to={generateShopAllUrl({ jewelryTypeSlug: "ring" })}>
@@ -304,7 +317,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "bracelet,bangles" })}>
+                <Link
+                  to={generateShopAllUrl({
+                    jewelryTypeSlug: "bracelet,bangles",
+                  })}
+                >
                   Bangles And Bracelets
                 </Link>
               </li>
@@ -356,8 +373,25 @@ const Footer = () => {
             </ul>
             <p className="font-medium mb-2 text-sm">Contact Details:</p>
 
-            <p className="text-sm">(+91) 95606 58306</p>
-            <p className="text-sm mb-4">support@jupidiamonds.com</p>
+            <p className="text-sm">
+              <a
+                href="tel:+919560658306"
+                title="Call Jupitia Diamonds"
+                aria-label="Call Jupitia Diamonds at +91 95606 58306"
+              >
+                (+91) 95606 58306
+              </a>
+            </p>
+            <p className="text-sm mb-4">
+              {" "}
+              <a
+                href="mailto:support@jupidiamonds.com"
+                title="Email Jupitia Diamonds Support"
+                aria-label="Email Jupitia Diamonds Support at support@jupidiamonds.com"
+              >
+                support@jupidiamonds.com
+              </a>
+            </p>
           </div>
 
           <MobileFooter />

@@ -264,7 +264,13 @@ const Reviews = () => {
                       </button>
                     </TableCell>
                     <TableCell>
-                      {format(new Date(item.createdAt), "MMM dd, yyyy")}
+                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-2">
