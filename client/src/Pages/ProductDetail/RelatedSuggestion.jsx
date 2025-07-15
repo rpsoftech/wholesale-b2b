@@ -26,7 +26,7 @@ const RelatedSuggestions = React.memo(({ product }) => {
     return null;
   }
   return (
-    <div className="px-0 py-8 relative w-full">
+    <div className="px-0 pt-8 relative w-full">
       <h2 className="text-xl sm:text-2xl font-medium mb-3 sm:mb-6 text-black">
         Related Suggestions
       </h2>
@@ -84,7 +84,7 @@ const RelatedSuggestions = React.memo(({ product }) => {
               )}
             </div>
             
-            <h3 className="mt-2 py-1 px-3 line-clamp-2 text-[10px] md:text-sm xl:text-sm font-normal h-16 leading-snug text-gray-700 text-wrap">
+            <h3 className="mt-2 py-1 px-3 line-clamp-2 text-[10px] md:text-sm xl:text-sm font-normal-snug text-gray-700 text-wrap">
              {product.productVariantTitle.slice(0, 50) + "..."}
             </h3>
             <div className="mt-0 sm:mt-2 p-1 font-normal">

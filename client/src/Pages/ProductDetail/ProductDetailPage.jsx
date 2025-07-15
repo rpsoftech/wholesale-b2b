@@ -213,191 +213,225 @@ export default function ProductDetailPage() {
             url={window.location.href}
           />
         </>
-
-        <h3 className="flex lg:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
-          <span className="text-brown flex items-center flex-wrap">
-            <Link to="/" className="whitespace-nowrap">
-              Home
-            </Link>
-            <MdKeyboardArrowRight className="mx-1" />
-            <span className="whitespace-nowrap">
-              {product.jewelryType?.name}
+        <div className=" md:max-w-[1450px] md:mx-auto">
+          <h3 className="flex lg:sticky top-2 flex-wrap items-center  text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
+            <span className="text-brown flex items-center flex-wrap">
+              <Link to="/" className="whitespace-nowrap">
+                Home
+              </Link>
+              <MdKeyboardArrowRight className="mx-1" />
+              <span className="whitespace-nowrap">
+                {product.jewelryType?.name}
+              </span>
+              <MdKeyboardArrowRight className="mx-1" />
             </span>
-            <MdKeyboardArrowRight className="mx-1" />
-          </span>
-          <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
-        </h3>
+            <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
+          </h3>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
-          <div className="lg:sticky md:top-10 self-start lg:col-span-2">
-            <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
-              <div className="w-full lg:aspect-square flex justify-center items-start">
-                {selectedImage ? (
-                  selectedImage.endsWith(".mp4") ? (
-                    <video
-                      src={selectedImage}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
-                      alt={product.name}
-                    />
-                  ) : (
-                    <img
-                      src={selectedImage}
-                      alt={product.name}
-                      loading="lazy"
-                      className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
-                    />
-                  )
-                ) : (
-                  <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                    <span>No image available</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
-                {currentVariant?.productVariantImage?.map((img, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => setSelectedImage(img.imageUrl)}
-                    className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-20 flex-shrink-0 border cursor-pointer ${
-                      selectedImage === img.imageUrl
-                        ? "border-brown"
-                        : "border-gray-300"
-                    }`}
-                  >
-                    {img.imageUrl.endsWith(".mp4") ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
+            <div className="lg:sticky md:top-10 self-start lg:col-span-2">
+              <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
+                <div className="w-full lg:aspect-square flex justify-center items-start">
+                  {selectedImage ? (
+                    selectedImage.endsWith(".mp4") ? (
                       <video
-                        src={img.imageUrl}
+                        src={selectedImage}
+                        autoPlay
+                        loop
                         muted
                         playsInline
-                        className="w-full h-full object-fill"
-                        alt={`Thumbnail ${idx + 1}`}
+                        className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
+                        alt={product.name}
                       />
                     ) : (
                       <img
-                        src={img.imageUrl}
-                        alt={`Thumbnail ${idx + 1}`}
+                        src={selectedImage}
+                        alt={product.name}
                         loading="lazy"
-                        className="w-full h-full object-fill"
+                        className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       />
-                    )}
-                  </div>
-                ))}
+                    )
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                      <span>No image available</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
+                  {currentVariant?.productVariantImage?.map((img, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => setSelectedImage(img.imageUrl)}
+                      className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-20 flex-shrink-0 border cursor-pointer ${
+                        selectedImage === img.imageUrl
+                          ? "border-brown"
+                          : "border-gray-300"
+                      }`}
+                    >
+                      {img.imageUrl.endsWith(".mp4") ? (
+                        <video
+                          src={img.imageUrl}
+                          muted
+                          playsInline
+                          className="w-full h-full object-fill"
+                          alt={`Thumbnail ${idx + 1}`}
+                        />
+                      ) : (
+                        <img
+                          src={img.imageUrl}
+                          alt={`Thumbnail ${idx + 1}`}
+                          loading="lazy"
+                          className="w-full h-full object-fill"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Product Info Section */}
-          <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
-            <h1 className="text-md sm:text-lg md:text-2xl font-medium">
-              {currentVariant?.productVariantTitle || product.name}
-            </h1>
+            {/* Product Info Section */}
+            <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
+              <h1 className="text-md sm:text-lg md:text-2xl font-medium">
+                {currentVariant?.productVariantTitle || product.name}
+              </h1>
 
-            <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
-              <>
-                <span className="text-black text-base sm:text-lg md:text-xl">
-                  {displayPrice(currentVariant.finalPrice)}
-                </span>
-                {currentVariant.GlobalDiscount && (
-                  <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
-                    <>
-                      {" "}
-                      {currentVariant.GlobalDiscount?.discountType ===
-                        "FIXED" && "Flat ₹"}
-                      {currentVariant.GlobalDiscount?.discountValue}{" "}
-                      {currentVariant.GlobalDiscount?.discountType ===
-                        "PERCENTAGE" && "%"}{" "}
-                      OFF
-                    </>
+              <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
+                <>
+                  <span className="text-black text-base sm:text-lg md:text-xl">
+                    {displayPrice(currentVariant.finalPrice)}
                   </span>
-                )}
-              </>
-            </div>
-
-            <div className="space-y-3 sm:space-y-4 md:space-y-5">
-              {/* Metal Variant Selection */}
-              <div>
-                <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
-                  Jewellery Material
-                </label>
-                <select
-                  value={selectedMetalVariant?.id}
-                  onChange={(e) => {
-                    const selected = product.groupedVariants.find(
-                      (g) => g.metalVariant.id === e.target.value
-                    )?.metalVariant;
-                    if (selected) handleMetalVariantChange(selected);
-                  }}
-                  className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
-                >
-                  {product.groupedVariants.map((group) => (
-                    <option
-                      key={group.metalVariant.id}
-                      value={group.metalVariant.id}
-                    >
-                      {group.metalVariant.purityLabel}{" "}
-                      {group.metalVariant.metalType?.name}
-                    </option>
-                  ))}
-                </select>
+                  {currentVariant.GlobalDiscount && (
+                    <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
+                      <>
+                        {" "}
+                        {currentVariant.GlobalDiscount?.discountType ===
+                          "FIXED" && "Flat ₹"}
+                        {currentVariant.GlobalDiscount?.discountValue}{" "}
+                        {currentVariant.GlobalDiscount?.discountType ===
+                          "PERCENTAGE" && "%"}{" "}
+                        OFF
+                      </>
+                    </span>
+                  )}
+                </>
               </div>
 
-              {/* Color Selection */}
-              <div>
-                <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
-                  Metal Color
-                </label>
-                <select
-                  value={selectedColor?.color}
-                  onChange={(e) => {
-                    const selected = currentGroup?.colors.find(
-                      (c) => c.color === e.target.value
-                    );
-                    if (selected) handleColorChange(selected);
-                  }}
-                  className="w-full border-2 border-brown bg-[#ce967e]/10 capitalize px-3 py-2 focus:outline-none text-sm sm:text-sm"
-                >
-                  {currentGroup?.colors.map((colorOption) => (
-                    <option key={colorOption.color} value={colorOption.color}>
-                      {colorOption.color}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {currentVariant?.productSize?.length > 0 && (
+              <div className="space-y-3 sm:space-y-4 md:space-y-5">
+                {/* Metal Variant Selection */}
                 <div>
-                  <label className="mb-1 sm:mb-1 font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
-                    Select Ring Size
-                    <a
-                      href="/ring-size-chart"
-                      className="text-brown text-xs sm:text-sm md:text-sm"
-                    >
-                      Ring Size Chart
-                    </a>
+                  <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
+                    Jewellery Material
                   </label>
                   <select
-                    value={selectedProductSizeId}
-                    onChange={(e) => setSelectedProductSizeId(e.target.value)}
+                    value={selectedMetalVariant?.id}
+                    onChange={(e) => {
+                      const selected = product.groupedVariants.find(
+                        (g) => g.metalVariant.id === e.target.value
+                      )?.metalVariant;
+                      if (selected) handleMetalVariantChange(selected);
+                    }}
                     className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                   >
-                    <option value="">Select Size</option>
-                    {currentVariant.productSize.map((size) => (
-                      <option key={size.id} value={size.id}>
-                        {size.label} {size.unit}
+                    {product.groupedVariants.map((group) => (
+                      <option
+                        key={group.metalVariant.id}
+                        value={group.metalVariant.id}
+                      >
+                        {group.metalVariant.purityLabel}{" "}
+                        {group.metalVariant.metalType?.name}
                       </option>
                     ))}
                   </select>
                 </div>
-              )}
-            </div>
 
-            <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
-              <div className="flex gap-2 sm:gap-2 md:gap-3 text-xs md:text-xs xl:text-sm">
+                {/* Color Selection */}
+                <div>
+                  <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
+                    Metal Color
+                  </label>
+                  <select
+                    value={selectedColor?.color}
+                    onChange={(e) => {
+                      const selected = currentGroup?.colors.find(
+                        (c) => c.color === e.target.value
+                      );
+                      if (selected) handleColorChange(selected);
+                    }}
+                    className="w-full border-2 border-brown bg-[#ce967e]/10 capitalize px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                  >
+                    {currentGroup?.colors.map((colorOption) => (
+                      <option key={colorOption.color} value={colorOption.color}>
+                        {colorOption.color}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {currentVariant?.productSize?.length > 0 && (
+                  <div>
+                    <label className="mb-1 sm:mb-1 font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
+                      Select Ring Size
+                      <a
+                        href="/ring-size-chart"
+                        className="text-brown text-xs sm:text-sm md:text-sm"
+                      >
+                        Ring Size Chart
+                      </a>
+                    </label>
+                    <select
+                      value={selectedProductSizeId}
+                      onChange={(e) => setSelectedProductSizeId(e.target.value)}
+                      className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                    >
+                      <option value="">Select Size</option>
+                      {currentVariant.productSize.map((size) => (
+                        <option key={size.id} value={size.id}>
+                          {size.label} {size.unit}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
+                <div className="flex gap-2 sm:gap-2 md:gap-3 text-xs md:text-xs xl:text-sm">
+                  <button
+                    onClick={async () => {
+                      if (
+                        !selectedProductSizeId &&
+                        currentVariant?.productSize?.length > 0
+                      ) {
+                        toast.error("Please select a ring size");
+                        return;
+                      }
+
+                      const result = await addToCart(
+                        currentVariant.id,
+                        selectedProductSizeId || null,
+                        1
+                      );
+                      if (result.success) {
+                        setIsCartOpen(true);
+                      }
+                    }}
+                    disabled={isInCart}
+                    className={`flex-1  ${
+                      isInCart
+                        ? "bg-[#ce967e]  text-white cursor-not-allowed"
+                        : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
+                    } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                  >
+                    {isInCart ? "Added to Cart" : "Add To Cart"}
+                  </button>
+                  <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
+                    <FaRegHeart className="text-sm sm:text-sm" /> Add To
+                    Wishlist
+                  </button>
+                </div>
+
                 <button
                   onClick={async () => {
                     if (
@@ -408,335 +442,310 @@ export default function ProductDetailPage() {
                       return;
                     }
 
-                    const result = await addToCart(
+                    const result = await buyNow(
                       currentVariant.id,
                       selectedProductSizeId || null,
                       1
                     );
+
                     if (result.success) {
-                      setIsCartOpen(true);
+                      navigate("/checkout");
                     }
                   }}
-                  disabled={isInCart}
-                  className={`flex-1  ${
-                    isInCart
-                      ? "bg-[#ce967e]  text-white cursor-not-allowed"
-                      : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
-                  } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                  className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm"
                 >
-                  {isInCart ? "Added to Cart" : "Add To Cart"}
+                  Buy Now
                 </button>
-                <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
-                  <FaRegHeart className="text-sm sm:text-sm" /> Add To Wishlist
-                </button>
-              </div>
 
-              <button
-                onClick={async () => {
-                  if (
-                    !selectedProductSizeId &&
-                    currentVariant?.productSize?.length > 0
-                  ) {
-                    toast.error("Please select a ring size");
-                    return;
-                  }
+                <div className="mt-3 sm:mt-4 md:mt-5">
+                  <div className="max-w-4xl mx-auto p-0 sm:py-2 md:py-4 space-y-4 md:space-y-5 text-gray-800 text-xs sm:text-xs">
+                    <section>
+                      <h2
+                        className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t pt-2 sm:pt-2 mb-1 sm:mb-2 cursor-pointer"
+                        onClick={() => toggleSection("description")}
+                      >
+                        Product Description
+                        {openSections.description ? (
+                          <FaAngleUp />
+                        ) : (
+                          <FaAngleDown />
+                        )}
+                      </h2>
+                      {openSections.description && (
+                        <>
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: product.description,
+                            }}
+                            className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
+                          />
 
-                  const result = await buyNow(
-                    currentVariant.id,
-                    selectedProductSizeId || null,
-                    1
-                  );
-
-                  if (result.success) {
-                    navigate("/checkout");
-                  }
-                }}
-                className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm"
-              >
-                Buy Now
-              </button>
-
-              <div className="mt-3 sm:mt-4 md:mt-5">
-                <div className="max-w-4xl mx-auto p-0 sm:py-2 md:py-4 space-y-4 md:space-y-5 text-gray-800 text-xs sm:text-xs">
-                  <section>
-                    <h2
-                      className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t pt-2 sm:pt-2 mb-1 sm:mb-2 cursor-pointer"
-                      onClick={() => toggleSection("description")}
-                    >
-                      Product Description
-                      {openSections.description ? (
-                        <FaAngleUp />
-                      ) : (
-                        <FaAngleDown />
-                      )}
-                    </h2>
-                    {openSections.description && (
-                      <>
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: product.description,
-                          }}
-                          className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
-                        />
-
-                        <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1 text-[#595959]">
-                          Item Details
-                        </h3>
-                        <table className="w-full text-xs sm:text-xs mb-2 sm:mb-3 table-auto text-left stripe">
-                          <tbody className="">
-                            <tr className="bg-gray">
-                              <td className="py-1 sm:py-2 font-normal text-gray w-1/2 px-1 sm:px-2">
-                                SKU
-                              </td>
-                              <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {currentVariant?.sku}
-                              </td>
-                            </tr>
-                            {product.productStyle > 0 && (
-                              <tr className="bg-white">
-                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                  Style
+                          <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1 text-[#595959]">
+                            Item Details
+                          </h3>
+                          <table className="w-full text-xs sm:text-xs mb-2 sm:mb-3 table-auto text-left stripe">
+                            <tbody className="">
+                              <tr className="bg-gray">
+                                <td className="py-1 sm:py-2 font-normal text-gray w-1/2 px-1 sm:px-2">
+                                  SKU
                                 </td>
                                 <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                  {product.productStyle?.map((style, idx) => (
-                                    <span key={idx}>
-                                      {style.name}
-                                      {idx !== product.productStyle.length - 1
-                                        ? ", "
-                                        : ""}
-                                    </span>
-                                  ))}
+                                  {currentVariant?.sku}
                                 </td>
                               </tr>
-                            )}
-                            <tr className="bg-gray">
-                              <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                Gross Weight (Product)
-                              </td>
-                              <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {currentVariant?.grossWeight} Grams
-                              </td>
-                            </tr>
-                            <tr className="bg-white">
-                              <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                Collection
-                              </td>
-                              <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {product.collection?.name}
-                              </td>
-                            </tr>
-                            <tr className="bg-gray">
-                              <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                Metal Type & Color
-                              </td>
-                              <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                {metalVariant?.purityLabel}{" "}
-                                {metalVariant?.metalType?.name} -{" "}
-                                {selectedColor?.color}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
+                              {product.productStyle > 0 && (
+                                <tr className="bg-white">
+                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    Style
+                                  </td>
+                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    {product.productStyle?.map((style, idx) => (
+                                      <span key={idx}>
+                                        {style.name}
+                                        {idx !== product.productStyle.length - 1
+                                          ? ", "
+                                          : ""}
+                                      </span>
+                                    ))}
+                                  </td>
+                                </tr>
+                              )}
+                              <tr className="bg-gray">
+                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  Gross Weight (Product)
+                                </td>
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  {currentVariant?.grossWeight} Grams
+                                </td>
+                              </tr>
+                              <tr className="bg-white">
+                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  Collection
+                                </td>
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  {product.collection?.name}
+                                </td>
+                              </tr>
+                              <tr className="bg-gray">
+                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  Metal Type & Color
+                                </td>
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  {metalVariant?.purityLabel}{" "}
+                                  {metalVariant?.metalType?.name} -{" "}
+                                  {selectedColor?.color}
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
 
-                        {gemstoneVariant && (
-                          <>
-                            <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1">
-                              Diamond / Gemstone
-                            </h3>
-                            <table className="w-full text-xs sm:text-xs table-auto text-left">
-                              <tbody className="">
-                                <tr className="bg-gray">
-                                  <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
-                                    Total Carat Weight
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {currentVariant?.gemstoneWeightInCarat}{" "}
-                                    Carat
-                                  </td>
-                                </tr>
-                                <tr className="bg-gray">
-                                  <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
-                                    Main Diamond Shape
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant?.shape}
-                                  </td>
-                                </tr>
-                                <tr className="bg-white">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                    Main Diamond Color
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant.color}
-                                  </td>
-                                </tr>
-                                <tr className="bg-gray">
-                                  <td className="py-1 sm:py-2 font-normal text-gray bg-gray px-1 sm:px-2">
-                                    Main Diamond Clarity
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant.clarity}
-                                  </td>
-                                </tr>
-                                <tr className="bg-white">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                    Main Diamond Cut
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant.cut}
-                                  </td>
-                                </tr>
-                                {gemstoneVariant.certification && (
+                          {gemstoneVariant && (
+                            <>
+                              <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1">
+                                Diamond / Gemstone
+                              </h3>
+                              <table className="w-full text-xs sm:text-xs table-auto text-left">
+                                <tbody className="">
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                      Certification
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                      Total Carat Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {gemstoneVariant.certification}
+                                      {currentVariant?.gemstoneWeightInCarat}{" "}
+                                      Carat
                                     </td>
                                   </tr>
-                                )}
-                                <tr className="bg-gray">
-                                  <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
-                                    Main Diamond Type
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {gemstoneVariant.gemstoneType?.name}
-                                  </td>
-                                </tr>
+                                  <tr className="bg-gray">
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                      Main Diamond Shape
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant?.shape}
+                                    </td>
+                                  </tr>
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Main Diamond Color
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant.color}
+                                    </td>
+                                  </tr>
+                                  <tr className="bg-gray">
+                                    <td className="py-1 sm:py-2 font-normal text-gray bg-gray px-1 sm:px-2">
+                                      Main Diamond Clarity
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant.clarity}
+                                    </td>
+                                  </tr>
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Main Diamond Cut
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant.cut}
+                                    </td>
+                                  </tr>
+                                  {gemstoneVariant.certification && (
+                                    <tr className="bg-gray">
+                                      <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                        Certification
+                                      </td>
+                                      <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                        {gemstoneVariant.certification}
+                                      </td>
+                                    </tr>
+                                  )}
+                                  <tr className="bg-gray">
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                      Main Diamond Type
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {gemstoneVariant.gemstoneType?.name}
+                                    </td>
+                                  </tr>
 
-                                <tr className="bg-white">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                    Side Diamond Weight
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {currentVariant.sideDiamondWeight} Carat
-                                  </td>
-                                </tr>
-                                <tr className="bg-white">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                    Number of Diamonds
-                                  </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {currentVariant.numberOfDiamonds}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </>
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Side Diamond Weight
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {currentVariant.sideDiamondWeight} Carat
+                                    </td>
+                                  </tr>
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Number of Diamonds
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {currentVariant.numberOfDiamonds}
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </>
+                          )}
+                          {currentVariant?.note && (
+                            <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
+                              <span className="font-semibold">NOTE:</span>{" "}
+                              {currentVariant?.note}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </section>
+
+                    <section>
+                      <h2
+                        className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t-2 pt-2 mb-1 sm:mb-2 cursor-pointer"
+                        onClick={() => toggleSection("shipping")}
+                      >
+                        Shipping and Returns
+                        {openSections.shipping ? (
+                          <FaAngleUp />
+                        ) : (
+                          <FaAngleDown />
                         )}
-                        {currentVariant?.note && (
-                          <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                            <span className="font-semibold">NOTE:</span>{" "}
-                            {currentVariant?.note}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </section>
+                      </h2>
+                      {openSections.shipping && (
+                        <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
+                          {currentVariant?.returnPolicyText}
+                        </p>
+                      )}
+                    </section>
 
-                  <section>
-                    <h2
-                      className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t-2 pt-2 mb-1 sm:mb-2 cursor-pointer"
-                      onClick={() => toggleSection("shipping")}
-                    >
-                      Shipping and Returns
-                      {openSections.shipping ? <FaAngleUp /> : <FaAngleDown />}
-                    </h2>
-                    {openSections.shipping && (
-                      <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                        {currentVariant?.returnPolicyText}
-                      </p>
-                    )}
-                  </section>
-
-                  <section>
-                    <h2
-                      className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t-2 pt-2 mb-1 sm:mb-2 cursor-pointer"
-                      onClick={() => toggleSection("price")}
-                    >
-                      Price Breakup
-                      {openSections.price ? <FaAngleUp /> : <FaAngleDown />}
-                    </h2>
-                    {openSections.price && (
-                      <>
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                          <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
-                            <span className="text-center">Metal Details</span>
-                          </div>
-                          <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                            <span>Gold Weight</span>
-                            <span className="text-right">Value</span>
-                          </div>
-
-                          <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
-                            <span>{currentVariant.metalWeightInGram} gms</span>
-                            <span className="text-right">
-                              {displayPrice(currentVariant?.metalPrice)}{" "}
-                            </span>
-                          </div>
-                        </div>
-
-                        {gemstoneVariant && (
+                    <section>
+                      <h2
+                        className="text-sm sm:text-sm md:text-base font-normal flex justify-between items-center border-t-2 pt-2 mb-1 sm:mb-2 cursor-pointer"
+                        onClick={() => toggleSection("price")}
+                      >
+                        Price Breakup
+                        {openSections.price ? <FaAngleUp /> : <FaAngleDown />}
+                      </h2>
+                      {openSections.price && (
+                        <>
                           <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
                             <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
-                              <span className="text-center">
-                                Diamond/Gemstone Details
-                              </span>
+                              <span className="text-center">Metal Details</span>
                             </div>
                             <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                              <span>Diamond/Gemstone</span>
+                              <span>Gold Weight</span>
                               <span className="text-right">Value</span>
                             </div>
 
                             <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                               <span>
-                                {gemstoneVariant.shape} {"- "}
-                                {gemstoneVariant.clarity}
+                                {currentVariant.metalWeightInGram} gms
                               </span>
                               <span className="text-right">
-                                {displayPrice(currentVariant.diamondPrice)}
+                                {displayPrice(currentVariant?.metalPrice)}{" "}
                               </span>
                             </div>
                           </div>
-                        )}
 
-                        <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                          <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
-                            <span className="text-center">Making Details</span>
+                          {gemstoneVariant && (
+                            <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
+                              <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                                <span className="text-center">
+                                  Diamond/Gemstone Details
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                                <span>Diamond/Gemstone</span>
+                                <span className="text-right">Value</span>
+                              </div>
+
+                              <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                                <span>
+                                  {gemstoneVariant.shape} {"- "}
+                                  {gemstoneVariant.clarity}
+                                </span>
+                                <span className="text-right">
+                                  {displayPrice(currentVariant.diamondPrice)}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
+                            <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                              <span className="text-center">
+                                Making Details
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                              <span>Components</span>
+                              <span className="text-right">Value</span>
+                            </div>
+
+                            <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                              <span>Making & Wastage</span>
+                              <span className="text-right">
+                                {currentVariant.MakingChargeWeightRange
+                                  ?.chargeType === "FIXED" &&
+                                  `${displayPrice(
+                                    currentVariant.MakingChargeWeightRange
+                                      ?.chargeValue
+                                  )}`}
+
+                                {currentVariant.MakingChargeWeightRange
+                                  ?.chargeType === "PERCENTAGE" &&
+                                  `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}
+
+                                {currentVariant.MakingChargeWeightRange
+                                  ?.chargeType === "PER_GRAM_WEIGHT" &&
+                                  `${displayPrice(
+                                    currentVariant.MakingChargeWeightRange
+                                      ?.chargeValue
+                                  )}/gm`}
+                              </span>
+                            </div>
                           </div>
-                          <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                            <span>Components</span>
-                            <span className="text-right">Value</span>
-                          </div>
-
-                          <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
-                            <span>Making & Wastage</span>
-                            <span className="text-right">
-                              {currentVariant.MakingChargeWeightRange
-                                ?.chargeType === "FIXED" &&
-                                `${displayPrice(
-                                  currentVariant.MakingChargeWeightRange
-                                    ?.chargeValue
-                                )}`}
-
-                              {currentVariant.MakingChargeWeightRange
-                                ?.chargeType === "PERCENTAGE" &&
-                                `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}
-
-                              {currentVariant.MakingChargeWeightRange
-                                ?.chargeType === "PER_GRAM_WEIGHT" &&
-                                `${displayPrice(
-                                  currentVariant.MakingChargeWeightRange
-                                    ?.chargeValue
-                                )}/gm`}
-                            </span>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                    <div className="border-t text-xs sm:text-xs border-brown overflow-hidden font-normal bg-white">
-                      {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
+                        </>
+                      )}
+                      <div className="border-t text-xs sm:text-xs border-brown overflow-hidden font-normal bg-white">
+                        {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
                         <span>Net Value</span>
                         <span className="text-right">
                           {displayPrice(
@@ -744,36 +753,37 @@ export default function ProductDetailPage() {
                           )}
                         </span>
                       </div> */}
-                      {currentVariant.GlobalDiscount && (
-                        <>
+                        {currentVariant.GlobalDiscount && (
+                          <>
+                            <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                              <span>Discount</span>
+                              <span className="text-right">
+                                {currentVariant.GlobalDiscount?.discountType ===
+                                  "FIXED" && "₹"}
+                                {currentVariant.GlobalDiscount?.discountValue}{" "}
+                                {currentVariant.GlobalDiscount?.discountType ===
+                                  "PERCENTAGE" && "%"}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                        {currentVariant.gst > 0 && (
                           <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                            <span>Discount</span>
+                            <span>GST</span>
                             <span className="text-right">
-                              {currentVariant.GlobalDiscount?.discountType ===
-                                "FIXED" && "₹"}
-                              {currentVariant.GlobalDiscount?.discountValue}{" "}
-                              {currentVariant.GlobalDiscount?.discountType ===
-                                "PERCENTAGE" && "%"}
+                              {currentVariant.gst}%
                             </span>
                           </div>
-                        </>
-                      )}
-                      {currentVariant.gst > 0 && (
+                        )}
                         <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                          <span>GST</span>
+                          <span>Grand Total</span>
                           <span className="text-right">
-                            {currentVariant.gst}%
+                            {displayPrice(currentVariant.finalPrice)}
                           </span>
                         </div>
-                      )}
-                      <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
-                        <span>Grand Total</span>
-                        <span className="text-right">
-                          {displayPrice(currentVariant.finalPrice)}
-                        </span>
                       </div>
-                    </div>
-                  </section>
+                    </section>
+                  </div>
                 </div>
               </div>
             </div>

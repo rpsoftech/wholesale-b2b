@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { fetchReviewsByVariant } from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
+import Zoom from "react-medium-image-zoom";
+import "react-medium-image-zoom/dist/styles.css";
 
 const ReviewCard = ({ variantId }) => {
   const [reviews, setReviews] = useState([]);
@@ -108,7 +110,7 @@ const ReviewCard = ({ variantId }) => {
             </div>
           </div>
 
-          <div className="p-4 flex flex-col xl:flex-row justify-between items-start gap-4">
+          <div className="p-4 flex flex-col xl:flex-row justify-between items-start sm:gap-4">
             <div className="max-w-4xl">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
                 <div className="flex text-brown">
@@ -124,31 +126,35 @@ const ReviewCard = ({ variantId }) => {
                     />
                   ))}
                 </div>
-                <span className="text-sm font-semibold">
+                <span className="text-xs sm:text-sm font-semibold">
                   {review.reviewTitle || "No title"}
                 </span>
               </div>
 
-              <p className="text-gray-700 text-xs sm:text-sm mb-4">
+              <p className="text-gray-700 text-[10px] sm:text-sm mb-4">
                 {review.reviewBody || "No review text provided"}
               </p>
             </div>
 
             {review.images && review.images.length > 0 && (
               <div>
-                <p className="text-sm font-semibold mb-2">Image Uploaded</p>
+                <p className="text-xs sm:text-sm font-semibold mb-2">
+                  Image Uploaded
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {review.images.map((image, index) => (
-                    <img
-                      key={index}
-                      src={image}
-                      alt={`Review ${index + 1}`}
-                      className="w-20 h-20 object-cover rounded"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = "https://via.placeholder.com/80";
-                      }}
-                    />
+                    <Zoom  key={index}>
+                      <img
+                       
+                        src={image}
+                        alt={`Review ${index + 1}`}
+                        className="w-16 h-16 object-cover rounded"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = "https://via.placeholder.com/80";
+                        }}
+                      />
+                    </Zoom>
                   ))}
                 </div>
               </div>
