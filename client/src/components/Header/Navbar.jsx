@@ -14,7 +14,7 @@ import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
-import { getSideFilterData } from "../../api/Public/publicApi";
+import { getAllPublicCurrencies, getSideFilterData } from "../../api/Public/publicApi";
 
 const Navbar = () => {
   const { cartCount } = useCart();
@@ -22,6 +22,7 @@ const Navbar = () => {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const { user, setUser } = useAuth();
+   const [currencyList, setCurrencyList] = useState([]);
 
   const logout = useLogout();
 
@@ -71,6 +72,9 @@ const Navbar = () => {
     try {
       const response = await getSideFilterData();
       setNavbarData(response.data.data);
+
+       const res = await getAllPublicCurrencies();
+        setCurrencyList(res.data.data);
     } catch (err) {
       console.log(err.message);
     }
@@ -79,6 +83,8 @@ const Navbar = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+   
 
 const generateShopAllUrl = (params) => {
   const baseUrl = "/shop-all";
@@ -441,7 +447,7 @@ const generateShopAllUrl = (params) => {
             <div className="flex items-center sm:hidden absolute left-4 gap-5">
               <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
               <SearchBar />
-              <CurrencyToggle className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
+              <CurrencyToggle currencyList={currencyList} className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
