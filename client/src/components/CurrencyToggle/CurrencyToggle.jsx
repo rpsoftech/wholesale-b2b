@@ -8,6 +8,9 @@ const CurrencyToggle = ({ currencyList }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { currency: selectedCurrency, switchCurrency } =
     useContext(CurrencyContext);
+    if (!currencyList || currencyList.length === 0) {
+    return null; 
+  }
 
   // Map currency codes to their corresponding icons
   const currencyIcons = {
@@ -29,7 +32,7 @@ const CurrencyToggle = ({ currencyList }) => {
         onClick={toggleDropdown}
         className="flex items-center gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
       >
-        <span className="hidden sm:block">({selectedCurrency})</span>
+        <span className="hidden sm:block">({selectedCurrency })</span>
         <span className="-mt-0.5 text-[17px] xl:text-md">
           {currencyIcons[selectedCurrency] || currencyList.find(c => c.code === selectedCurrency)?.symbol}
         </span>

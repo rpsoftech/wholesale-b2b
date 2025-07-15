@@ -72,16 +72,16 @@ const Home = React.memo(() => {
         image="/jupi-logo.png"
         url={window.location.href}
       />
-      <Banner banners={pageData.banner} />
+      <Banner banners={pageData?.banner} />
       <FeaturesSection />
-      <TrendingCollection products={pageData.collections} />
-      <DiamondShape shapes={pageData.shpByDiamondShape} />
-      <RingStyle styles={pageData.shopByRingStyle} />
+      <TrendingCollection products={pageData?.collections} />
+      <DiamondShape shapes={pageData?.shpByDiamondShape} />
+      <RingStyle styles={pageData?.shopByRingStyle} />
       <Caret />
-      <MensCollection collections={pageData.menCollection} />
+      <MensCollection collections={pageData?.menCollection} />
       <GiftsByOccasion />
       <DailyWear />
-      <TestimonialCarousel reviews={pageData.reviewFeedBack} />
+      <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
     </div>
   );
 });
