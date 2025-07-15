@@ -56,6 +56,7 @@ import {
 } from "../../../../components/ui/dialog.jsx";
 import useFiltration from "../../../../Hooks/useFilteration.js";
 import PaginationComponent from "../../../../components/PaginationComponent/PaginationComponent.jsx";
+import { Textarea } from "../../../../components/ui/textarea.jsx";
 
 const BlogPage = () => {
   const {
@@ -88,17 +89,19 @@ const BlogPage = () => {
     []
   );
 
-  // Form validation schema
   const validationSchema = Yup.object().shape({
     title: Yup.string().required("Title is required"),
+    description: Yup.string()
+      .max(80, "Description must be at most 80 characters")
+      .required("Description is required"),
     content: Yup.string().required("Content is required"),
     categoryId: Yup.string().required("Category is required"),
   });
 
-  // Formik form
   const formik = useFormik({
     initialValues: {
       title: "",
+      description: "",
       content: "",
       categoryId: "",
       coverImage: null,
@@ -109,6 +112,7 @@ const BlogPage = () => {
       try {
         const formData = new FormData();
         formData.append("title", values.title);
+        formData.append("description", values.description);
         formData.append("content", values.content);
         formData.append("categoryId", values.categoryId);
         if (selectedFile) {
@@ -189,6 +193,7 @@ const BlogPage = () => {
         setCurrentEditId(id);
         formik.setValues({
           title: blog.title,
+          description: blog.description,
           content: blog.content,
           categoryId: blog.category?.id || "",
         });
@@ -349,6 +354,7 @@ const BlogPage = () => {
                     {[
                       "Image",
                       "Title",
+                      "Description",
                       "Content",
                       "Category",
                       "Created At",
@@ -393,6 +399,9 @@ const BlogPage = () => {
 
                         <TableCell className="min-w-[160px] text-left">
                           {item.title}
+                        </TableCell>
+                        <TableCell className="min-w-[160px] text-left">
+                          {item.description || "-"}
                         </TableCell>
 
                         <TableCell className="min-w-[180px] text-left">
@@ -536,6 +545,28 @@ const BlogPage = () => {
                         {formik.errors.title}
                       </div>
                     )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 items-center gap-4">
+                  <Label htmlFor="description" className="text-right">
+                    Description
+                  </Label>
+                  <div className="col-span-3">
+                    <Textarea
+                      id="description"
+                      name="description"
+                      value={formik.values.description}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      placeholder="Enter blog description"
+                    />
+                    {formik.touched.description &&
+                      formik.errors.description && (
+                        <div className="text-red-500 text-sm mt-1">
+                          {formik.errors.description}
+                        </div>
+                      )}
                   </div>
                 </div>
 

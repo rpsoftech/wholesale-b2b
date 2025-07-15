@@ -53,6 +53,9 @@ const MobileFooter = () => {
             <Link to="/about-us">About Us</Link>
           </li>
           <li>
+            <Link to="/blogs">Blogs</Link>
+          </li>
+          <li>
             <Link to="/contact-us">Contact Us</Link>
           </li>
           <li>
@@ -229,6 +232,9 @@ const Footer = () => {
             <ul className="space-y-4 text-sm">
               <li>
                 <Link to="/about-us">About Us</Link>
+              </li>
+              <li>
+                <Link to="/blogs">Blogs</Link>
               </li>
               <li>
                 <Link to="/contact-us">Contact Us</Link>

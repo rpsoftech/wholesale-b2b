@@ -9,6 +9,7 @@ router.post("/create", upload.any(), blogController.createBlogPost);
 
 // Public fetch blog..........................................
 router.get("/public/fetch", blogController.getPublicFetchBlogs);
+router.get("/public/fetch/:slug", blogController.getBlogBySlug);
 
 // admin access router........................................
 router.get("/fetch/all", blogController.getAllBlogs);

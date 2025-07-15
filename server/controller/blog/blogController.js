@@ -6,12 +6,12 @@ import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 const blogController = {
   async createBlogPost(req, res) {
     const authorId = req.session?.admin?.id;
-    const { title, content, categoryId } = req.body;
+    const { title,description, content, categoryId } = req.body;
     const coverImage = req.files && (await uploadFilesToS3(req.files));
     const coverImageUrl = coverImage?.[0]?.url || null;
 
     try {
-      if (!title || !content || !categoryId || !authorId) {
+      if (!title ||!description || !content || !categoryId || !authorId) {
         return res
           .status(400)
           .json({ success: false, message: "Missing fields" });
@@ -21,6 +21,7 @@ const blogController = {
 
       const result = await blogService.createBlogPost({
         title,
+        description,
         slug,
         content,
         coverImage: coverImageUrl,
@@ -54,6 +55,19 @@ const blogController = {
     try {
       const blogs = await blogService.getPublicFetchBlogs(req.query);
       return successResponse(res, 200, "All blogs fetched", blogs);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
+  async getBlogBySlug(req, res) {
+    try {
+      const blog = await blogService.getBlogBySlug(req.params.slug);
+      return successResponse(res, 200, "Blog fetched", blog);
     } catch (error) {
       return res.json({
         statusCode: 500,
@@ -107,16 +121,17 @@ const blogController = {
   async updateBlogPost(req, res) {
     try {
       const { id } = req.params;
-      const { title, content, categoryId } = req.body;
+      const { title,description, content, categoryId } = req.body;
 
       const coverImages = req.files && (await uploadFilesToS3(req.files));
       const coverImageUrl = coverImages?.[0]?.url || req.body.coverImage;
 
       const updated = await blogService.updateBlogPost(id, {
         title,
+        description,
         content,
         categoryId,
-        coverImage: coverImageUrl, // Pass only the URL string
+        coverImage: coverImageUrl, 
       });
 
       return successResponse(res, 200, "Blog updated successfully", updated);

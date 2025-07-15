@@ -104,6 +104,22 @@ const blogService = {
     }
   },
 
+  async getBlogBySlug(slug) {
+    const blog = await prisma.blogPost.findUnique({
+      where: { slug },
+      include: {
+        author: {
+          select: {
+            name: true,
+          },
+        },
+        category: true,
+      },
+    });
+    if (!blog) throw new Error("Blog not found");
+    return blog;
+  },
+
   async getBlogById(id) {
     const blog = await prisma.blogPost.findUnique({
       where: { id },
@@ -142,6 +158,7 @@ const blogService = {
       where: { id },
       data: {
         title: data.title,
+        description: data.description,
         content: data.content,
         coverImage: data.coverImage,
         categoryId: data.categoryId,

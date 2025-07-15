@@ -81,6 +81,8 @@ import Currency from "./Pages/Admin/CMS/Currency/Currency";
 import Shipping from "./Pages/Admin/CMS/Shipping/Shipping";
 import BlogPage from "./Pages/Admin/CMS/BlogPage/BlogPage";
 import BlogCategory from "./Pages/Admin/CMS/BlogCategory/BlogCategory";
+import Blog from "./Pages/Blog/Blog";
+import BlogDetail from "./Pages/BlogDetail/BlogDetail";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -151,6 +153,8 @@ function App() {
               <Route path="/bracelet-size-chart" element={<BraceletSizeGuide />} />
               <Route path="/necklace-size-chart" element={<NecklacesSizeGuide />} />
               <Route path="/:slug" element={<FooterCmsPage />} />
+              <Route path="/blogs" element={<Blog />} />
+              <Route path="/blogs/:slug" element={<BlogDetail />} />
               <Route
                 path="/lab-grown-vs-natural-diamonds"
                 element={<LabGrownVsNaturalDiamond />}

@@ -967,6 +967,7 @@ model BlogPost {
   id          String    @id @default(uuid())
   title       String
   slug        String    @unique
+  description String?
   content     String
   coverImage  String?
   createdAt   DateTime  @default(now())

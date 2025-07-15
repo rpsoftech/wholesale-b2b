@@ -523,7 +523,10 @@ body {
 .montserrat {
   font-family: "Montserrat", sans-serif !important;
 }
-c .bg-cream {
+.barlow {
+  font-family: "Barlow", sans-serif !important;
+}
+.bg-cream {
   background-color: #fee698 !important;
 }
 
@@ -624,6 +627,13 @@ c .bg-cream {
   width: 100% !important;
 }
 
+@media screen and (max-width: 768px) {
+  .jodit-wysiwyg * {
+    font-size: 12px !important;
+  }
+  
+}
+
 .no-scrollbar {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
@@ -631,4 +641,3 @@ c .bg-cream {
 .no-scrollbar::-webkit-scrollbar {
   display: none; /* Chrome, Safari and Opera */
 }
-
