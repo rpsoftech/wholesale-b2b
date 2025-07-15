@@ -1,40 +1,49 @@
 import React from "react";
 import { FaWallet, FaShoppingCart, FaUsers, FaBoxOpen } from "react-icons/fa";
 
-const stats = [
-  {
-    title: "Total Earnings",
-    value: "₹118,594",
-    icon: <FaWallet className="text-md" />,
-    bgColor: "bg-Lime",
-  },
-  {
-    title: "Total Orders",
-    value: "2,450",
-    icon: <FaShoppingCart className="text-md" />,
-    bgColor: "bg-white",
-  },
-  {
-    title: "Total Customers",
-    value: "361",
-    icon: <FaUsers className="text-md" />,
-    bgColor: "bg-white",
-  },
-  {
-    title: "Product",
-    value: "12,850",
-    icon: <FaBoxOpen className="text-md" />,
-    bgColor: "bg-white",
-  },
-];
+const DashboardStats = ({ earnings, orders, customers, product, loading }) => {
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
 
-const DashboardStats = () => {
+  const stats = [
+    {
+      title: "Total Earnings",
+      value: loading ? "..." : formatPrice(earnings) || 0,
+      icon: <FaWallet className="text-md" />,
+      bgColor: "bg-Lime",
+    },
+    {
+      title: "Total Orders",
+      value: loading ? "..." : orders || 0,
+      icon: <FaShoppingCart className="text-md" />,
+      bgColor: "bg-white",
+    },
+    {
+      title: "Total Customers",
+      value: loading ? "..." : customers || 0,
+      icon: <FaUsers className="text-md" />,
+      bgColor: "bg-white",
+    },
+    {
+      title: "Product",
+      value: loading ? "..." : product || 0,
+      icon: <FaBoxOpen className="text-md" />,
+      bgColor: "bg-white",
+      bgHoverColor: "bg-Lime",
+    },
+  ];
+
   return (
     <div className="grid grid-cols-2 xs:grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
       {stats.map((stat, index) => (
         <div
           key={index}
-          className={`p-3 sm:p-4 rounded-lg sm:rounded-xl shadow-sm flex flex-col gap-1 sm:gap-2 ${stat.bgColor}`}
+          className={`p-3 sm:p-4 rounded-lg sm:rounded-xl shadow-sm flex flex-col gap-1 sm:gap-2 ${stat.bgColor} hover:bg-[#CCFE8C] hover:shadow-sm hover:scale-105 transition-all duration-300 ease-in-out cp`}
         >
           <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-semibold text-black">
             <span className="bg-white p-1 sm:p-2 rounded-full shadow-sm">

@@ -118,6 +118,7 @@ const adminService = {
           },
           select: {
             productVariantTitle: true,
+            stock: true,
             finalPrice: true,
             productVariantImage: true,
           },

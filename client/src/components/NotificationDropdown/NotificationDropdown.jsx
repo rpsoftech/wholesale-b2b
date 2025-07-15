@@ -74,7 +74,7 @@ const NotificationDropdown = ({ notifications }) => {
     <div className="relative">
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50  z-50"
+          className="fixed inset-0 backdrop-blur-sm  z-50"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -83,8 +83,10 @@ const NotificationDropdown = ({ notifications }) => {
         onClick={toggleDropdown}
         className="notification-dropdown-trigger relative flex items-center justify-center"
       >
-        <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 flex items-center justify-center cp bg-Lime rounded-full relative">
-          <GoBellFill className="text-black size-5 md:size-4 xl:size-5" />
+        <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
+          <GoBellFill className={`${
+            isOpen ? "rotate-12" : "group-hover:rotate-12 "
+          } text-black size-5 md:size-4 xl:size-5`} />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 bg-black text-white text-[9px] font-medium rounded-full h-4 w-4 flex items-center justify-center">
               {unreadCount}
@@ -95,15 +97,17 @@ const NotificationDropdown = ({ notifications }) => {
 
       {isOpen && (
         <div className="notification-dropdown-content fixed md:absolute right-4 md:-right-14 lg:right-0 mt-2 w-72 md:w-96 lg:w-80 xl:w-96 bg-white rounded-md shadow-lg z-50 border border-gray-200">
-          <div className="p-3 border-b border-gray-200">
-            <h3 className="font-semibold text-gray-800">Notifications</h3>
-            <p className="text-[10px] sm:text-xs text-gray-500">
-              {unreadCount} unread notifications
-            </p>
+          <div className="p-3 border-b bg-Lime rounded-md border-gray-200">
+            <h3 className="font-semibold text-black">Notifications</h3>
+            {unreadCount > 0 && (
+              <p className="text-[10px] sm:text-xs text-gray-500">
+                {unreadCount} unread notifications
+              </p>
+            )}
           </div>
 
           <div
-            className="max-h-72 cp overflow-y-auto"
+            className="max-h-72 cp overflow-y-auto scrollbarWidthThinAdmin"
             key={`notifications-list-${notifications.length}`}
           >
             {notifications.length > 0 ? (
