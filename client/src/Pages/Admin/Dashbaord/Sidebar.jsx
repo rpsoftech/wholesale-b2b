@@ -295,6 +295,24 @@ const menuItems = [
         link: "/admin/cms/banners",
         permission: "banners",
       },
+        {
+        icon: (
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M0 0h24v24H0z" fill="none" />
+            <path
+              d="M15.278 20.72a3.086 3.086 0 01-.621-.9H8.409a2.706 2.706 0 01-2.7-2.7V8.267a3 3 0 01.895-5.865 3 3 0 01.908 5.859v1.951h7.025a2.99 2.99 0 11.006 1.8H7.512v5.106a.9.9 0 00.9.9h6.047a3 3 0 11.822 2.7zm.922-2.121a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm0-7.5a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm-10.8-5.7a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197z"
+              fill="#525863"
+            />
+          </svg>
+        ),
+        label: "Blog Categories",
+        link: "/admin/cms/blog-category",
+        permission: "blog-category",
+      },
       {
         icon: (
           <svg
@@ -320,24 +338,7 @@ const menuItems = [
         link: "/admin/cms/blog-page",
         permission: "blog-page",
       },
-      {
-        icon: (
-          <svg
-            viewBox="0 0 24 24"
-            className="size-4"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M0 0h24v24H0z" fill="none" />
-            <path
-              d="M15.278 20.72a3.086 3.086 0 01-.621-.9H8.409a2.706 2.706 0 01-2.7-2.7V8.267a3 3 0 01.895-5.865 3 3 0 01.908 5.859v1.951h7.025a2.99 2.99 0 11.006 1.8H7.512v5.106a.9.9 0 00.9.9h6.047a3 3 0 11.822 2.7zm.922-2.121a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm0-7.5a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197zm-10.8-5.7a1.2 1.2 0 101.2-1.2 1.2 1.2 0 00-1.2 1.197z"
-              fill="#525863"
-            />
-          </svg>
-        ),
-        label: "Blog Categories",
-        link: "/admin/cms/blog-category",
-        permission: "blog-category",
-      },
+    
       {
         icon: <IoDocumentAttachOutline className="size-4" />,
         label: "Important Links",
