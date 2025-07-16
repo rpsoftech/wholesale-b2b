@@ -48,6 +48,8 @@ const adminService = {
   async fetchDashboardCount(query) {
     try {
       const { search } = query;
+      const now = new Date();
+      const oneYearAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1); // Start of 12 months ago
 
       let whereFilter = {
         role: {
@@ -74,6 +76,7 @@ const adminService = {
         productCount,
         recentOrders,
         lowStockProducts,
+        monthlyOrders,
       ] = await Promise.all([
         prisma.order.aggregate({
           _sum: {
@@ -82,11 +85,18 @@ const adminService = {
         }),
         prisma.orderItem.count(),
         prisma.order.groupBy({
-          by: ["paymentStatus"],
+          by: ["status"],
           _count: true,
           where: {
-            paymentStatus: {
-              in: ["PENDING", "SUCCESS", "REFUNDED"],
+            status: {
+              in: [
+                "PENDING",
+                "CONFIRMED",
+                "DELIVERED",
+                "CANCELLED",
+                "SHIPPED",
+                "REFUNDED",
+              ],
             },
           },
         }),
@@ -97,7 +107,13 @@ const adminService = {
           take: 5,
           select: {
             id: true,
+            orderNumber: true,
             createdAt: true,
+            orderItems: {
+              select: {
+                quantity: true,
+              },
+            },
             finalAmount: true,
             paymentStatus: true,
             customer: {
@@ -124,7 +140,53 @@ const adminService = {
           },
           orderBy: { createdAt: "desc" },
         }),
+        prisma.order.findMany({
+          where: {
+            createdAt: {
+              gte: oneYearAgo,
+            },
+            status: {
+              notIn: ["CANCELLED", "REFUNDED"],
+            },
+          },
+          select: {
+            createdAt: true,
+            finalAmount: true,
+          },
+        }),
       ]);
+
+      // Group monthly sales manually without date-fns
+      const monthlySalesMap = {};
+      const monthNames = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      for (const order of monthlyOrders) {
+        const createdAt = new Date(order.createdAt);
+        const monthKey = monthNames[createdAt.getMonth()]; // e.g., "Jul"
+
+        if (!monthlySalesMap[monthKey]) {
+          monthlySalesMap[monthKey] = 0;
+        }
+        monthlySalesMap[monthKey] += Number(order.finalAmount);
+      }
+
+      const monthlySalesReport = monthNames.map((month) => ({
+        month,
+        totalSales: monthlySalesMap[month] || 0,
+      }));
 
       // Map order status counts to separate fields
       const orderStatusMap = Object.fromEntries(
@@ -135,19 +197,23 @@ const adminService = {
         earning: earningData._sum.finalAmount || 0,
         totalOrderItems: orderItemCount,
         pendingOrder: orderStatusMap["PENDING"] || 0,
-        completedOrder: orderStatusMap["SUCCESS"] || 0,
+        confirmOrder: orderStatusMap["CONFIRMED"] || 0,
+        shippedOrder: orderStatusMap["SHIPPED"] || 0,
+        completedOrder: orderStatusMap["DELIVERED"] || 0,
+        cancelledOrder: orderStatusMap["CANCELLED"] || 0,
         refundedOrder: orderStatusMap["REFUNDED"] || 0,
         customer: customerCount,
         product: productCount,
         recentOrder: recentOrders,
         lowStock: lowStockProducts,
+        monthlySalesReport,
       };
     } catch (error) {
       console.error("Error in fetchDashboardCount:", error);
       throw { status: 500, message: "Error fetching dashboard count" };
     }
   },
-  
+
   async fetchStaffById(id) {
     try {
       if (!id) {
