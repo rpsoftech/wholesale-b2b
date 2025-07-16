@@ -423,11 +423,24 @@ const orderService = {
   async updateOrderStatus(orderId, status) {
     if (!orderId || !status)
       throw new Error("Order ID and new status are required.");
-    return await prisma.order.update({
+
+    const order = await prisma.order.findFirst({ where: { id: orderId },select:{
+      customer:{
+        select:{
+          phone:true
+        }
+      }
+    } });
+  
+    const updated = await prisma.order.update({
       where: { id: orderId },
       data: { status },
       select: { id: true, status: true },
     });
+    if (updated) {
+      await sendTwilioSMS(phoneNumber, SmsTypes.ORDER_CONFIRM, orderData);
+    }
+    return updated;
   },
 
   async addPayment(orderId, payment) {

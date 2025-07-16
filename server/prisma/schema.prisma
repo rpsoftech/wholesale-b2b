@@ -61,6 +61,7 @@ model Customer {
   firstName         String
   lastName          String
   email             String
+  countryCode       String?
   phone             String
   alternatePhone    String?
   gender            String?
