@@ -6,8 +6,6 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-  PaginationPublicNext,
-  PaginationPublicPrevious,
 } from "../../components/ui/pagination";
 import { useCallback } from "react";
 
@@ -17,6 +15,9 @@ const PaginationPublic = ({
   onPageChange,
   maxVisiblePages = 5,
 }) => {
+// console.log("PaginationComponent Rendered", { currentPage, totalPages, maxVisiblePages });
+
+  
   const generatePageNumbers = useCallback(() => {
     const pages = [];
     const halfVisiblePages = Math.floor(maxVisiblePages / 2);
@@ -28,8 +29,7 @@ const PaginationPublic = ({
 
     if (currentPage <= halfVisiblePages + 1) {
       end = Math.min(maxVisiblePages - 1, totalPages - 1);
-    }
-    else if (currentPage >= totalPages - halfVisiblePages) {
+    } else if (currentPage >= totalPages - halfVisiblePages) {
       start = Math.max(2, totalPages - maxVisiblePages + 2);
     }
 
@@ -76,10 +76,10 @@ const PaginationPublic = ({
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPublicPrevious
+          <PaginationPrevious
             onClick={handlePrevious}
             disabled={currentPage === 1}
-            className="text-xs md:text-sm cursor-pointer"
+            className={`text-xs md:text-sm ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           />
         </PaginationItem>
 
@@ -93,8 +93,10 @@ const PaginationPublic = ({
               <PaginationLink
                 isActive={page === currentPage}
                 onClick={() => handlePageClick(page)}
-                className={`text-xs  md:text-sm ${
-                  page === currentPage ? "font-semibold bg-[#C68B73] text-white" : "cursor-pointer"
+                className={`text-xs md:text-sm ${
+                  page === currentPage
+                    ? "font-semibold bg-brown text-white"
+                    : "cursor-pointer hover:bg-gray-100"
                 }`}
               >
                 {page}
@@ -104,10 +106,10 @@ const PaginationPublic = ({
         )}
 
         <PaginationItem>
-          <PaginationPublicNext
+          <PaginationNext
             onClick={handleNext}
-            disabled={currentPage === totalPages}
-            className="text-xs md:text-sm cursor-pointer"
+            disabled={currentPage >= totalPages}
+            className={`text-xs md:text-sm ${currentPage >= totalPages ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           />
         </PaginationItem>
       </PaginationContent>

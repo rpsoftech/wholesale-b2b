@@ -158,8 +158,8 @@ export const getPublicShippingCharges = () => {
   return axiosPrivate.get("/shipping/public/data");
 };
 
-export const getBlogs = () => {
-  return axios.get(`/blogs/public/fetch`);
+export const getBlogs = (params={}) => {
+  return axios.get(`/blogs/public/fetch`, { params });
 };
 
 export const getBlogsBySlug = (slug) => {

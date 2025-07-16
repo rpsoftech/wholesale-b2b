@@ -9,7 +9,7 @@ import useLogout from "../../../Hooks/useLogout";
 import { useGlobalAdminNotifications } from "../../../Hooks/globalNotificationHook";
 import NotificationDropdown from "../../../components/NotificationDropdown/NotificationDropdown";
 
-const DashboardHeader = ({ toggleSidebar }) => {
+const DashboardHeader = ({ toggleSidebar ,sidebarCollapsed}) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const { notifications } = useGlobalAdminNotifications();
 
@@ -52,10 +52,10 @@ const DashboardHeader = ({ toggleSidebar }) => {
   }, []);
 
   return (
-    <div className="flex sticky top-0 z-auto  justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md ">
+    <div className={`flex sticky top-0  z-20 justify-between items-center px-4 py-3 md:px-6 md:py-4 bg-lightBlue rounded-md `}>
       <button
         onClick={toggleSidebar}
-        className="md:hidden text-gray-700 focus:outline-none text-xl"
+        className="md:hidden text-gray-700  focus:outline-none text-xl"
       >
         <RiMenu2Fill />
       </button>
@@ -83,7 +83,7 @@ const DashboardHeader = ({ toggleSidebar }) => {
           {/* <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 flex items-center justify-center bg-Lime rounded-full">
             <GoBellFill className="text-black size-4 md:size-4 xl:size-5" />
           </div> */}
-          <NotificationDropdown notifications={notifications} />
+          <NotificationDropdown notifications={notifications}  />
 
           <button
             onClick={toggleCalendar}

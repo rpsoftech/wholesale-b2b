@@ -86,6 +86,7 @@ const useFiltration = () => {
   const transactionId = searchParams.get("transactionId") || "";
   const initialMinAmount = searchParams.get("minAmount") || "";
   const initialMaxAmount = searchParams.get("maxAmount") || "";
+  const initialCategorySlug = searchParams.get("categorySlug") || "";
 
   // Change all array parameter initializations to ensure they're arrays
   const initialMetalVariantSlug =
@@ -209,6 +210,7 @@ const useFiltration = () => {
     collection: initialCollection,
 
     caratWeight: initialCaratWeight,
+    categorySlug: initialCategorySlug,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -373,6 +375,7 @@ const useFiltration = () => {
     if (filters.collection) params.set("collection", filters.collection);
 
     if (filters.caratWeight) params.set("caratWeight", filters.caratWeight);
+    if (filters.categorySlug) params.set("categorySlug", filters.categorySlug);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -631,6 +634,8 @@ const useFiltration = () => {
       occasion: "",
       collection: "",
       caratWeight: "",
+
+      categorySlug: "",
     });
   };
 

@@ -601,7 +601,7 @@ const Sidebar = () => {
 
   return (
     <div className="top-0 sticky">
-      <div className="w-64 md:w-56 xl:w-64 min-h-full bg-white px-4 py-6 ">
+      <div className="w-64 md:w-56  xl:w-64 min-h-full bg-white px-4 py-6 ">
         <div className="flex items-center space-x-2 mb-8 md:mb-4 xl:mb-8 ml-5">
           <img
             src="/admin/admin-logo.png"
