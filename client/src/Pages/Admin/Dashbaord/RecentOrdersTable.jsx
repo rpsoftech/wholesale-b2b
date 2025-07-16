@@ -147,7 +147,7 @@ const RecentOrdersTable = ({ loading, data }) => {
                   {order.customer.email}
                 </TableCell>
                 <TableCell className="px-4 py-3 font-medium">
-                  {formatCurrency(order.finalAmount)}
+                  {formatCurrency(order.finalAmount)} (incl. tax)
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   {new Date(order.createdAt).toLocaleDateString("en-US", {

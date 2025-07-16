@@ -61,7 +61,7 @@ const MainContent = () => {
       <RecentOrdersTable loading={loading} data={data?.recentOrder} />
       {/* <ProductInsights /> */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-10 mt-8 mb-6">
-        <SalesReport />
+        <SalesReport sales={data?.monthlySalesReport} />
         <LowStockProduct lowStock={data?.lowStock} />
       </div>
     </>
