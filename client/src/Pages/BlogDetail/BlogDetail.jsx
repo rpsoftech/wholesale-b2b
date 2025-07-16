@@ -12,9 +12,6 @@ const BlogDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -44,6 +41,7 @@ const BlogDetail = () => {
       }
     };
 
+    window.scrollTo(0, 0);
     fetchData();
   }, [slug]);
 
@@ -107,7 +105,7 @@ const BlogDetail = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
           <div className="lg:w-[70%]">
             <div
               className="prose jodit-wysiwyg max-w-none"
@@ -131,10 +129,12 @@ const BlogDetail = () => {
           </div>
 
           <div className="lg:w-[30%]">
-            <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-4 xl:mb-6">More Blogs</h3>
+            <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-2 sm:mb-4 xl:mb-6">
+              More Blogs
+            </h3>
 
             {otherBlogs.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6">
                 {otherBlogs.map((otherBlog) => (
                   <Link
                     to={`/blogs/${otherBlog.slug}`}

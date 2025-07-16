@@ -311,7 +311,7 @@ const Blog = () => {
                             {format(new Date(blog.publishedAt), "dd MMM, yyyy")}
                           </p>
                           <div
-                            className={`text-sm text-[#6A6A6A] mt-1 ${
+                            className={`text-[10px] sm:text-sm text-[#6A6A6A] mt-1 ${
                               expand[index] ? "" : ""
                             }`}
                           >
@@ -319,7 +319,7 @@ const Blog = () => {
                             {' '}
                               {!expand[index] && (
                             <span
-                              className="text-xs sm:text-sm text-[#0075FF] group-hover:underline  cursor-pointer"
+                              className="text-[10px] sm:text-sm text-[#0075FF] group-hover:underline  cursor-pointer"
                               onClick={() => handleExpand(index)}
                             >
                               More

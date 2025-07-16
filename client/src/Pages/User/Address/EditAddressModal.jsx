@@ -6,6 +6,8 @@ import {
 } from "../../../api/User/AddressApi";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { Skeleton } from "../../../components/ui/skeleton";
+import Select from "react-select";
+import countryList from "country-list";
 
 export default function EditAddressModal({
   isOpen,
@@ -15,7 +17,11 @@ export default function EditAddressModal({
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
-
+const countryOptions = countryList.getData().map((country) => ({
+    label: country.name,
+    value: country.name,
+    code: country.code,
+  }));
   const [formData, setFormData] = useState({
     houseNo: "",
     landMark: "",
@@ -56,6 +62,13 @@ export default function EditAddressModal({
     }));
   };
 
+    const handleCountryChange = (selectedOption) => {
+    setFormData((prev) => ({
+      ...prev,
+      country: selectedOption.value,
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -88,7 +101,7 @@ export default function EditAddressModal({
         </div>
         {isFetching ? (
           <div className="p-6 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div className="space-y-3">
                 <Skeleton className="h-4 w-[200px]" />
                 <Skeleton className="h-10 w-full" />
@@ -109,7 +122,7 @@ export default function EditAddressModal({
                 <Skeleton className="h-4 w-[200px]" />
                 <Skeleton className="h-10 w-full" />
               </div>
-               <div className="space-y-3">
+              <div className="space-y-3">
                 <Skeleton className="h-4 w-[200px]" />
                 <Skeleton className="h-10 w-full" />
               </div>
@@ -125,10 +138,10 @@ export default function EditAddressModal({
           </div>
         ) : (
           <form onSubmit={handleSubmit} autoComplete="off" className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div className="space-y-2 sm:space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     House No./Building
                   </label>
                   <input
@@ -136,13 +149,13 @@ export default function EditAddressModal({
                     name="houseNo"
                     value={formData.houseNo}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border text-sm border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border text-xs sm:text-sm border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Landmark
                   </label>
                   <input
@@ -150,13 +163,13 @@ export default function EditAddressModal({
                     name="landMark"
                     value={formData.landMark}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Street
                   </label>
                   <input
@@ -164,14 +177,14 @@ export default function EditAddressModal({
                     name="street"
                     value={formData.street}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     City
                   </label>
                   <input
@@ -179,13 +192,13 @@ export default function EditAddressModal({
                     name="city"
                     value={formData.city}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     State
                   </label>
                   <input
@@ -193,27 +206,71 @@ export default function EditAddressModal({
                     name="state"
                     value={formData.state}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Country
                   </label>
-                  <input
-                    type="text"
+                 
+                  <Select
                     name="country"
-                    value={formData.country}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                    required
+                    options={countryOptions}
+                    value={countryOptions.find(
+                      (opt) => opt.value === formData.country
+                    )}
+                    onChange={handleCountryChange}
+                    placeholder="Select country"
+                    className="country-select"
+                    classNamePrefix="select"
+                    styles={{
+                      control: (base) => ({
+                        ...base,
+                        border: "1px solid #d1d5db",
+                        padding: "0px 4px",
+                        minHeight: "38px",
+                        "@media (max-width: 640px)": {
+                          padding: "0px 1px",
+                          fontSize: "12px",
+                          minHeight: "34px",
+                        },
+
+                        borderRadius: "0",
+                        boxShadow: "none",
+                        "&:hover": {
+                          borderColor: "#d1d5db",
+                        },
+                        "&:focus-within": {
+                          borderColor: "#c98d73",
+                          boxShadow: "0 0 0 1px #c98d73",
+                        },
+                      }),
+                      dropdownIndicator: (base) => ({
+                        ...base,
+                        padding: "4px",
+                        "@media (min-width: 640px)": {
+                          padding: "2px",
+                        },
+                        color: "#6b7280",
+                      }),
+                      indicatorSeparator: () => ({}),
+                      option: (base, { isSelected }) => ({
+                        ...base,
+                        backgroundColor: isSelected ? "#f3f4f6" : "white",
+                        color: "#111827",
+                        "&:hover": {
+                          backgroundColor: "#f3f4f6",
+                        },
+                      }),
+                    }}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Postal Code
                   </label>
                   <input
@@ -221,7 +278,7 @@ export default function EditAddressModal({
                     name="postalCode"
                     value={formData.postalCode}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
                   />
                 </div>
@@ -239,7 +296,7 @@ export default function EditAddressModal({
               />
               <label
                 htmlFor="isBilling"
-                className="ml-2 block text-sm cp text-gray-700"
+                className="ml-2 block text-xs sm:text-sm cp text-gray-700"
               >
                 Use as billing address
               </label>
@@ -249,14 +306,14 @@ export default function EditAddressModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 cp border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="px-4 py-2 cp border border-gray-300 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="px-6 py-2 bg-[#c98d73] cp text-white text-sm font-medium hover:bg-[#b57d63]"
+                className="px-6 py-2 bg-[#c98d73] cp text-white text-xs sm:text-sm font-medium hover:bg-[#b57d63]"
               >
                 {isLoading ? <ButtonLoading /> : "Update Address"}
               </button>

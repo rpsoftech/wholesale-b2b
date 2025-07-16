@@ -90,7 +90,7 @@ const ReviewCard = ({ variantId }) => {
           key={review.id}
           className="bg-white rounded border-b border-brown mb-4"
         >
-          <div className="flex justify-between p-4 bg-[#F1EEEE] items-center mb-2">
+          <div className="flex justify-between p-4 bg-[#F1EEEE] items-center sm:mb-2">
             <div className="flex items-center text-sm sm:text-base gap-3">
               <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
                 {review.customer.firstName.charAt(0)}
