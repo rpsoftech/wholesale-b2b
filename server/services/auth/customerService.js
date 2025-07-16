@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import transporter from "../../utils/nodeMailer.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
+import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 
 export const registerCustomer = async (data, session) => {
   try {
@@ -13,6 +14,7 @@ export const registerCustomer = async (data, session) => {
       lastName,
       email,
       phone,
+      countryCode,
       alternatePhone,
       dob,
       gender,
@@ -27,8 +29,11 @@ export const registerCustomer = async (data, session) => {
     if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
       throw { status: 400, message: "Please provide a valid email address" };
     }
-    if (!phone || !phone.match(/^\+?[1-9]\d{9,14}$/)) {
+    if (!phone || !phone.match(/^\+?[1-9]\d{9,}$/)) {
       throw { status: 400, message: "Please provide a valid phone number" };
+    }
+    if (!countryCode) {
+      throw { status: 400, message: "Country code is required" };
     }
     if (!password) throw { status: 400, message: "Password is required" };
     if (password.length < 6) {
@@ -85,6 +90,7 @@ export const registerCustomer = async (data, session) => {
         firstName,
         lastName,
         email,
+        countryCode,
         phone,
         alternatePhone,
         dob,
@@ -105,6 +111,12 @@ export const registerCustomer = async (data, session) => {
       phone: newUser.phone,
       role: newUser.role,
     };
+
+    if (newUser) {
+      sendTwilioSMS(`+91${phone}`, SmsTypes.WELCOME, {
+        name: `${firstName} ${lastName}`,
+      });
+    }
 
     // ✅ Fire-and-forget email sending
     const verifyLink = `${process.env.FRONTEND_URL}/auth/verifyemail?token=${token}&role=${newUser.role}`;
@@ -383,6 +395,7 @@ export const updateCustomer = async (customerId, data) => {
       firstName,
       lastName,
       email,
+      countryCode,
       phone,
       alternatePhone,
       gender,
@@ -408,6 +421,9 @@ export const updateCustomer = async (customerId, data) => {
     if (phone && !/^\+?[1-9]\d{9,14}$/.test(phone)) {
       throw { status: 400, message: "Invalid phone number format" };
     }
+    if (!countryCode) {
+      throw { status: 400, message: "Country code is required!" };
+    }
 
     // ✅ Step 3: Build normalized update payload
     const updatedData = {
@@ -420,6 +436,7 @@ export const updateCustomer = async (customerId, data) => {
       ...(dob && { dob: new Date(dob) }),
       ...(profileImage && { profileImage }),
       ...(bio && { bio: bio.trim() }),
+      ...(countryCode && { countryCode: countryCode.trim() }),
     };
 
     // ✅ Step 4: Prevent restricted fields from being updated
@@ -461,6 +478,7 @@ export const updateCustomer = async (customerId, data) => {
         firstName: updatedUser.firstName,
         lastName: updatedUser.lastName,
         email: updatedUser.email,
+        countryCode: updatedUser.countryCode,
         phone: updatedUser.phone,
         alternatePhone: updatedUser.alternatePhone,
         gender: updatedUser.gender,
