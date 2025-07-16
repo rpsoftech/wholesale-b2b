@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "react-router-dom";
 
 const statusStyles = {
   PENDING: "bg-orange-100 text-orange-600",
@@ -41,13 +42,18 @@ const RecentOrdersTable = ({ loading, data }) => {
           <Table className="w-full bg-white rounded-xl overflow-hidden text-sm">
             <TableHeader>
               <TableRow className="bg-Lime text-black">
-                {["S.No.", "Order ID", "Customer", "Amount", "Date", "Status"].map(
-                  (header) => (
-                    <TableHead key={header} className="px-4 py-3">
-                      {header}
-                    </TableHead>
-                  )
-                )}
+                {[
+                  "S.No.",
+                  "Order ID",
+                  "Customer",
+                  "Amount",
+                  "Date",
+                  "Status",
+                ].map((header) => (
+                  <TableHead key={header} className="px-4 py-3">
+                    {header}
+                  </TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -67,7 +73,10 @@ const RecentOrdersTable = ({ loading, data }) => {
         {/* Mobile Skeleton */}
         <div className="md:hidden space-y-3">
           {[...Array(3)].map((_, index) => (
-            <div key={index} className="bg-white p-4 rounded-lg shadow-sm space-y-3">
+            <div
+              key={index}
+              className="bg-white p-4 rounded-lg shadow-sm space-y-3"
+            >
               <div className="flex justify-between">
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-4 w-20" />
@@ -99,13 +108,19 @@ const RecentOrdersTable = ({ loading, data }) => {
         <Table className="w-full bg-white rounded-xl overflow-hidden text-sm">
           <TableHeader>
             <TableRow className="bg-Lime text-black">
-              {["S.No.", "Order ID", "Customer", "Amount", "Date", "Status"].map(
-                (header) => (
-                  <TableHead key={header} className="px-4 py-3">
-                    {header}
-                  </TableHead>
-                )
-              )}
+              {[
+                "S.No.",
+                "Order ID",
+                "Customer",
+                "Email",
+                "Amount",
+                "Date",
+                "Status",
+              ].map((header) => (
+                <TableHead key={header} className="px-4 py-3">
+                  {header}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -116,7 +131,9 @@ const RecentOrdersTable = ({ loading, data }) => {
               >
                 <TableCell className="px-4 py-3">{index + 1}.</TableCell>
                 <TableCell className="px-4 py-3 font-medium">
-                  {order.id.split("-")[0]}
+                  <Link to={`/admin/orders/order-details/${order.id}`} className="font-medium text-lime-500 cp hover:font-semibold">
+                    {order.orderNumber}
+                  </Link>
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <div className="flex flex-col">
@@ -125,6 +142,9 @@ const RecentOrdersTable = ({ loading, data }) => {
                     </span>
                     <span className="text-xs"> {order.customer.phone}</span>
                   </div>
+                </TableCell>
+                <TableCell className="px-4 py-3 font-normal">
+                  {order.customer.email}
                 </TableCell>
                 <TableCell className="px-4 py-3 font-medium">
                   {formatCurrency(order.finalAmount)}
@@ -158,14 +178,14 @@ const RecentOrdersTable = ({ loading, data }) => {
       <div className="md:hidden space-y-3">
         {data.map((order, index) => (
           <div key={order.id} className="bg-white p-4 rounded-lg shadow-sm">
-            <div className="flex justify-between items-start mb-2">
-              <div className="font-medium">#{order.id.split("-")[0]}</div>
+            <div className="flex justify-between text-xs items-start mb-2">
+              <div className="font-medium">#{order.orderNumber}</div>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium ${
                   statusStyles[order.paymentStatus]
                 }`}
               >
-                <span className="w-2 h-2 bg-current text-xs rounded-full"></span>
+                <span className="w-2 h-2 bg-current text-[10px] rounded-full"></span>
                 {order.paymentStatus}
               </span>
             </div>
