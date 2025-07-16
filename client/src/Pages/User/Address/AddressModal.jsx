@@ -60,7 +60,7 @@ export default function AddressModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded w-full max-w-2xl">
-        <div className="flex justify-between items-center p-6 pb-0">
+        <div className="flex justify-between items-center p-3 sm:p-6 pb-0">
           <h3 className="text-lg font-medium">Add New Address</h3>
           <button
             onClick={onClose}
@@ -69,11 +69,11 @@ export default function AddressModal({
             &times;
           </button>
         </div>
-        <form onSubmit={handleSubmit} autoComplete="off" className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="p-3 sm:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div className="space-y-2 sm:space-y-4 ">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   House No./Building
                 </label>
                 <input
@@ -82,13 +82,13 @@ export default function AddressModal({
                   value={formData.houseNo}
                   onChange={handleChange}
                   placeholder="Enter your house no. or building name"
-                  className="w-full px-3 py-2 border text-sm border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border text-xs sm:text-sm border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Landmark
                 </label>
                 <input
@@ -97,13 +97,13 @@ export default function AddressModal({
                   value={formData.landMark}
                   onChange={handleChange}
                   placeholder="Enter a landmark"
-                  className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Street
                 </label>
                 <input
@@ -112,14 +112,14 @@ export default function AddressModal({
                   value={formData.street}
                   onChange={handleChange}
                   placeholder="Enter your street"
-                  className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   City
                 </label>
                 <input
@@ -128,13 +128,13 @@ export default function AddressModal({
                   value={formData.city}
                   onChange={handleChange}
                   placeholder="Enter your city"
-                  className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   State
                 </label>
                 <input
@@ -143,13 +143,13 @@ export default function AddressModal({
                   value={formData.state}
                   onChange={handleChange}
                   placeholder="Enter your state"
-                  className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+              <div className="">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Country
                 </label>
                 <Select
@@ -167,7 +167,13 @@ export default function AddressModal({
                       ...base,
                       border: "1px solid #d1d5db",
                       padding: "0px 4px",
-                   
+                      minHeight: "38px",
+                      "@media (max-width: 640px)": {
+                        padding: "0px 1px",
+                        fontSize:"12px",
+                        minHeight: "34px"
+                      },
+
                       borderRadius: "0",
                       boxShadow: "none",
                       "&:hover": {
@@ -181,6 +187,9 @@ export default function AddressModal({
                     dropdownIndicator: (base) => ({
                       ...base,
                       padding: "4px",
+                       "@media (min-width: 640px)": {
+                        padding: "2px",
+                      },
                       color: "#6b7280",
                     }),
                     indicatorSeparator: () => ({}),
@@ -197,7 +206,7 @@ export default function AddressModal({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Postal Code
                 </label>
                 <input
@@ -206,7 +215,7 @@ export default function AddressModal({
                   value={formData.postalCode}
                   onChange={handleChange}
                   placeholder="Enter your postal code"
-                  className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
                 />
               </div>
@@ -225,7 +234,7 @@ export default function AddressModal({
             />
             <label
               htmlFor="isBilling"
-              className="ml-2 block text-sm text-gray-700"
+              className="ml-2 block text-xs sm:text-sm text-gray-700"
             >
               Use as billing address
             </label>
@@ -235,14 +244,14 @@ export default function AddressModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="px-4 py-2 bg-[#c98d73] text-white text-sm font-medium hover:bg-[#b57d63]"
+              className="px-4 py-2 bg-[#c98d73] text-white text-xs sm:text-sm font-medium hover:bg-[#b57d63]"
             >
               {isLoading ? <ButtonLoading /> : "Save Address"}
             </button>

@@ -30,7 +30,7 @@ const validationSchema = Yup.object().shape({
   origin: Yup.string().required("Origin is required"),
   clarity: Yup.string().required("Clarity is required"),
   cut: Yup.string().required("Cut is required"),
-  // shape: Yup.string().required("Shape is required"),
+  shape: Yup.string().required("Shape is required"),
   // color: Yup.string().required("Color is required"),
   gemstonePrice: Yup.number()
     .required("Gemstone Price is required")

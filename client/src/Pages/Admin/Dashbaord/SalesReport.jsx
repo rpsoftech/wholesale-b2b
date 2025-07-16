@@ -11,19 +11,20 @@ import {
 } from "recharts";
 import { HiOutlineChartBar } from "react-icons/hi";
 
-const data = [
-  { name: "Jan", total: 40000, sales: 10000 },
-  { name: "Feb", total: 45000, sales: 15000 },
-  { name: "Mar", total: 32000, sales: 50000 },
-  { name: "Apr", total: 50000, sales: 12000 },
-  { name: "May", total: 37000, sales: 14000 },
-  { name: "Jun", total: 33000, sales: 21000 },
-  { name: "Jul", total: 43000, sales: 23000 },
-  { name: "Aug", total: 47000, sales: 15000 },
-  { name: "Sep", total: 35000, sales: 9000 },
-  { name: "Oct", total: 35000, sales: 9000 },
-  { name: "Nov", total: 35000, sales: 9000 },
-  { name: "Dec", total: 35000, sales: 9000 },
+// Default data in case no sales data is provided
+const defaultData = [
+  { name: "Jan", total: 50000, sales: 0 },
+  { name: "Feb", total: 45000, sales: 0 },
+  { name: "Mar", total: 32000, sales: 0 },
+  { name: "Apr", total: 50000, sales: 0 },
+  { name: "May", total: 37000, sales: 0 },
+  { name: "Jun", total: 33000, sales: 0 },
+  { name: "Jul", total: 43000, sales: 0 },
+  { name: "Aug", total: 47000, sales: 0 },
+  { name: "Sep", total: 35000, sales: 0 },
+  { name: "Oct", total: 35000, sales: 0 },
+  { name: "Nov", total: 35000, sales: 0 },
+  { name: "Dec", total: 35000, sales: 0 },
 ];
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -32,10 +33,7 @@ const CustomTooltip = ({ active, payload, label }) => {
       <div className="bg-white p-2 shadow-lg rounded-lg border border-gray-100">
         <p className="font-semibold text-black">{label}</p>
         <p className="text-sm text-gray-600">
-          Total: <span className="font-medium">₹{(payload[0].value).toLocaleString()}</span>
-        </p>
-        <p className="text-sm text-gray-600">
-          Sales: <span className="font-medium">₹{(payload[1].value).toLocaleString()}</span>
+          Total Sales: <span className="font-medium">₹{(payload[1].value).toLocaleString()}</span>
         </p>
       </div>
     );
@@ -43,7 +41,24 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-const SalesReport = () => {
+const SalesReport = ({ sales = [] }) => {
+  // Transform the incoming sales data to match the chart's structure
+  const transformData = () => {
+    if (!sales || sales.length === 0) return defaultData;
+    
+    return defaultData.map(item => {
+      const saleItem = sales.find(s => s.month === item.name);
+      return {
+        ...item,
+        sales: saleItem ? saleItem.totalSales : 0
+      };
+    });
+  };
+
+  const chartData = transformData();
+  const maxValue = Math.max(...chartData.map(item => item.sales), 5000000);
+  const yAxisTicks = [0, maxValue * 0.25, maxValue * 0.5, maxValue * 0.75, maxValue];
+  
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 w-full max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -68,7 +83,7 @@ const SalesReport = () => {
       <div className="h-[300px] md:h-[350px] hidden xl:block w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={data}
+            data={chartData}
             margin={{
               top: 5,
               right: 10,
@@ -79,13 +94,15 @@ const SalesReport = () => {
           >
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f0f0f0" />
             <YAxis
-              tickFormatter={(value) => `₹${value / 1500}k`}
+              ticks={yAxisTicks}
+              tickFormatter={(value) => `₹${(value / 100000).toFixed(1)}L`}
               fontSize={12}
               stroke="#000"
               className="font-semibold"
               axisLine={false}
               tickLine={false}
               tickMargin={10}
+              domain={[0, maxValue]}
             />
             <XAxis
               dataKey="name"
@@ -113,10 +130,10 @@ const SalesReport = () => {
         </ResponsiveContainer>
       </div>
 
-       <div className="h-[300px] md:h-[350px] block xl:hidden w-full">
+      <div className="h-[300px] md:h-[350px] block xl:hidden w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={data}
+            data={chartData}
             margin={{
               top: 5,
               right: 10,
@@ -127,13 +144,15 @@ const SalesReport = () => {
           >
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f0f0f0" />
             <YAxis
-              tickFormatter={(value) => `₹${value / 1500}k`}
+              ticks={yAxisTicks}
+              tickFormatter={(value) => `₹${(value / 100000).toFixed(1)}L`}
               fontSize={12}
               stroke="#000"
               className="font-semibold"
               axisLine={false}
               tickLine={false}
               tickMargin={10}
+              domain={[0, maxValue]}
             />
             <XAxis
               dataKey="name"

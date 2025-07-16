@@ -17,6 +17,7 @@ import { getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
 import OrderFilters from "./OrderFilters";
 import { format } from "date-fns";
+import { OrderStatusDialog } from "./OrderStatusDialog";
 
 const Orders = () => {
   const {
@@ -52,7 +53,6 @@ const Orders = () => {
 
       setPagination(response.data.data.pagination || {});
       console.log("Order Data:", response.data.data.pagination);
-      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch user");
@@ -78,7 +78,7 @@ const Orders = () => {
     filters.endDate,
   ]);
 
-  const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -141,6 +141,7 @@ const Orders = () => {
                   "Final Amt",
                   "Status",
                   "Date",
+                  "Action",
                 ].map((header) => (
                   <TableHead
                     key={header}
@@ -154,7 +155,7 @@ const Orders = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={13} className="h-20 text-center">
+                  <TableCell colSpan={14} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -267,23 +268,31 @@ const Orders = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs ${
-                          item.status === "DELIVERED"
-                            ? "bg-green-100 text-green-800"
-                            : item.status === "SHIPPED"
-                            ? "bg-blue-100 text-blue-800"
-                            : item.status === "PENDING"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : item.status === "CANCELLED"
-                            ? "bg-red-100 text-red-800"
-                            : item.status === "RETURNED"
-                            ? "bg-purple-100 text-purple-800"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        {item.status || "N/A"}
-                      </span>
+                      <div className="flex flex-col items-center gap-1">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs ${
+                            item.status === "PENDING"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : item.status === "CONFIRMED"
+                              ? "bg-blue-100 text-blue-800"
+                              : item.status === "SHIPPED"
+                              ? "bg-indigo-100 text-indigo-800"
+                              : item.status === "DELIVERED"
+                              ? "bg-green-100 text-green-800"
+                              : item.status === "CANCELLED"
+                              ? "bg-red-100 text-red-800"
+                              : item.status === "RETURN_REQUESTED"
+                              ? "bg-orange-100 text-orange-800"
+                              : item.status === "RETURNED"
+                              ? "bg-purple-100 text-purple-800"
+                              : item.status === "REFUNDED"
+                              ? "bg-gray-100 text-gray-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
+                        >
+                          {item.status || "N/A"}
+                        </span>
+                      </div>
                     </TableCell>
 
                     <TableCell className="text-center min-w-[120px]">
@@ -293,6 +302,13 @@ const Orders = () => {
                             "dd MMMM yyyy hh:mm a"
                           )
                         : "N/A"}
+                    </TableCell>
+                    <TableCell className="text-center min-w-[120px]">
+                      <OrderStatusDialog
+                        orderId={item.id}
+                        currentStatus={item.status}
+                        onStatusUpdate={fetchData}
+                      />
                     </TableCell>
                   </TableRow>
                 ))

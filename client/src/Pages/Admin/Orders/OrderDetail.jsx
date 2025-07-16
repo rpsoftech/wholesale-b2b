@@ -200,7 +200,7 @@ const OrderDetail = () => {
                   <TableBody className="text-xs">
                     {orderDetail.orderItems.map((item) => (
                       <TableRow key={item.id}>
-                        <TableCell className="font-medium">
+                        <TableCell className="font-medium min-w-sm">
                           <div className="flex items-center gap-4">
                             <img
                               src={item.imageUrl}
@@ -246,7 +246,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className='min-w-[120px]'>
                           <div className="space-y-1">
                             <div>
                               <span className="font-medium">
@@ -260,7 +260,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className='min-w-[120px]'>
                           <div className="space-y-1">
                             <div className="font-medium">
                               {item.gemstoneType}
@@ -277,7 +277,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className='min-w-[120px]'>
                           <div className="space-y-2">
                             <div>
                               <div className="text-muted-foreground">
@@ -308,7 +308,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-right max-w-[120px]">
                           <div className="font-bold text-sm">
                             ₹{item.total.toLocaleString("en-IN")}
                           </div>
@@ -345,7 +345,7 @@ const OrderDetail = () => {
                             Transaction ID
                           </p>
                           <p className="font-medium ml-6">
-                            {orderDetail.paymentHistory.transactionId}
+                            {orderDetail?.paymentHistory?.transactionId || 'N/A'}
                           </p>
                         </div>
 
@@ -356,10 +356,10 @@ const OrderDetail = () => {
                           </p>
                           <p className="font-medium ml-6">
                             ₹
-                            {orderDetail.paymentHistory.amountPaid.toLocaleString(
+                            {orderDetail.paymentHistory?.amountPaid.toLocaleString(
                               "en-IN"
                             )}{" "}
-                            {orderDetail.paymentHistory.currency}
+                            {orderDetail.paymentHistory?.currency}
                           </p>
                         </div>
 
@@ -370,7 +370,7 @@ const OrderDetail = () => {
                           </p>
                           <div className="mt-1 ml-6">
                             {getPaymentStatusBadge(
-                              orderDetail.paymentHistory.status
+                              orderDetail.paymentHistory?.status
                             )}
                           </div>
                         </div>
@@ -381,7 +381,7 @@ const OrderDetail = () => {
                             Attempt Number
                           </p>
                           <p className="font-medium ml-6">
-                            {orderDetail.paymentHistory.attemptNumber}
+                            {orderDetail.paymentHistory?.attemptNumber}
                           </p>
                         </div>
                       </div>
@@ -393,7 +393,7 @@ const OrderDetail = () => {
                             Refund Status
                           </p>
                           <p className="font-medium ml-6">
-                            {orderDetail.paymentHistory.refunded ? (
+                            {orderDetail.paymentHistory?.refunded ? (
                               <Badge className="bg-teal-500">Refunded</Badge>
                             ) : (
                               <Badge variant="secondary">Not Refunded</Badge>
@@ -408,7 +408,7 @@ const OrderDetail = () => {
                           </p>
                           <p className="font-medium ml-6 text-sm">
                             {format(
-                              new Date(orderDetail.paymentHistory.paidAt),
+                              new Date(orderDetail?.paymentHistory?.paidAt || "0"),
                               "dd MMM yyyy, h:mm a"
                             )}
                           </p>
@@ -421,7 +421,7 @@ const OrderDetail = () => {
                           </p>
                           <p className="font-medium ml-6 text-sm">
                             {format(
-                              new Date(orderDetail.paymentHistory.createdAt),
+                              new Date(orderDetail?.paymentHistory?.createdAt || "0"),
                               "dd MMM yyyy, h:mm a"
                             )}
                           </p>
@@ -443,7 +443,7 @@ const OrderDetail = () => {
                               Order ID
                             </p>
                             <p className="font-medium  text-sm">
-                              {orderDetail.paymentHistory.razorpayOrderId}
+                              {orderDetail.paymentHistory?.razorpayOrderId}
                             </p>
                           </div>
                           <div className="w-full md:w-1/2">
@@ -451,7 +451,7 @@ const OrderDetail = () => {
                               Payment ID
                             </p>
                             <p className="font-medium  text-sm">
-                              {orderDetail.paymentHistory.razorpayPaymentId}
+                              {orderDetail.paymentHistory?.razorpayPaymentId}
                             </p>
                           </div>
                         </div>

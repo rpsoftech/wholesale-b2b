@@ -49,12 +49,20 @@ const MainContent = () => {
         product={data?.product}
         loading={loading}
       />
-      <OrderStatusCards loading={loading} pendingOrder={data?.pendingOrder} refundedOrder={data?.refundedOrder} completedOrder={data?.completedOrder}  />
+      <OrderStatusCards
+        loading={loading}
+        pendingOrder={data?.pendingOrder}
+        refundedOrder={data?.refundedOrder}
+        completedOrder={data?.completedOrder}
+        cancelledOrder={data?.cancelledOrder}
+        confirmOrder={data?.confirmOrder}
+        shippedOrder={data?.shippedOrder}
+      />
       <RecentOrdersTable loading={loading} data={data?.recentOrder} />
       {/* <ProductInsights /> */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-10 mt-8 mb-6">
-        <SalesReport />
-        <LowStockProduct  lowStock={data?.lowStock}/>
+        <SalesReport sales={data?.monthlySalesReport} />
+        <LowStockProduct lowStock={data?.lowStock} />
       </div>
     </>
   );

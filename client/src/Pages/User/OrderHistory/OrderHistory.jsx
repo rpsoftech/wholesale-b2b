@@ -198,7 +198,7 @@ const OrderCard = ({ order, displayPrice }) => {
             <div className="text-right">
               <p className="text-gray-500 text-xs">Total</p>
               <p className="font-medium text-xs">
-                ({displayPrice(order.finalAmount)})
+                {displayPrice(order.finalAmount)}
               </p>
             </div>
           </div>
@@ -347,7 +347,7 @@ export default function OrderHistory() {
 
   useEffect(() => {
     fetchData();
-  }, [filters.status]); // Refetch when status filter changes
+  }, [filters.status]); 
 
   const handleStatusChange = (e) => {
     handleFilterChangeHook({
@@ -360,7 +360,7 @@ export default function OrderHistory() {
 
   return (
     <div className="max-w-4xl">
-      <div className="flex justify-between items-center mb-4  pb-4">
+      <div className="flex justify-between items-center sm:mb-4  pb-4">
         <h2 className="text-lg font-medium">Orders</h2>
         <div className="relative">
           <select

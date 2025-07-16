@@ -124,15 +124,15 @@ export default function Address() {
         <div className="flex justify-between items-start">
           <div>
             <p className="font-medium">{name}</p>
-            <p className="mt-1 text-sm whitespace-pre-line">{address}</p>
-            <p className="mt-2 font-medium">Mobile: {mobile}</p>
+            <p className="mt-1 text-xs sm:text-sm whitespace-pre-line">{address}</p>
+            <p className="mt-2 text-xs sm:text-sm font-medium">Mobile: {mobile}</p>
           </div>
           <span className="bg-gray-100 text-xs text-gray-600 px-3 py-1 rounded-full mt-1">
             {tag}
           </span>
         </div>
 
-        <div className="flex border-t mt-4 pt-3 text-sm text-[#c98d73] font-medium">
+        <div className="flex border-t mt-4 pt-3 text-xs sm:text-sm text-[#c98d73] font-medium">
           <button
             onClick={() => handleEditAddress(id)}
             className="w-1/2 text-center cp"
@@ -223,14 +223,14 @@ export default function Address() {
         <h2 className="text-lg font-medium">Address Book</h2>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="bg-[#c98d73] cp text-white px-4 py-2 text-sm"
+          className="bg-[#c98d73] cp text-white px-4 py-2 text-xs sm:text-sm"
         >
           + Add New Address
         </button>
       </div>
 
       <div>
-        <h3 className="text-sm text-gray-500 font-semibold mb-2">
+        <h3 className="text-xs sm:text-sm text-gray-500 font-semibold mb-2">
           {addresses.filter((a) => a.isDefault).length > 0
             ? "Default Address"
             : ""}
@@ -243,7 +243,7 @@ export default function Address() {
       </div>
 
       <div>
-        <h3 className="text-sm text-gray-500 font-semibold mb-2">
+        <h3 className="text-xs sm:text-sm text-gray-500 font-semibold mb-2">
           {addresses.filter((a) => !a.isDefault).length > 0
             ? "Other Addresses"
             : ""}

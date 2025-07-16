@@ -199,6 +199,25 @@ export default function ProductDetailPage() {
 
   const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
 
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
+
   return (
     <>
       <div className=" max-w-[1450px] mx-auto px-4 lg:px-14 py-4">
@@ -220,9 +239,14 @@ export default function ProductDetailPage() {
                 Home
               </Link>
               <MdKeyboardArrowRight className="mx-1" />
-              <span className="whitespace-nowrap">
+              <Link
+                to={generateShopAllUrl({
+                  jewelryTypeSlug: product.jewelryType?.name.toLowerCase(),
+                })}
+                className="whitespace-nowrap"
+              >
                 {product.jewelryType?.name}
-              </span>
+              </Link>
               <MdKeyboardArrowRight className="mx-1" />
             </span>
             <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
@@ -303,7 +327,7 @@ export default function ProductDetailPage() {
                     {displayPrice(currentVariant.finalPrice)}
                   </span>
                   {currentVariant.GlobalDiscount && (
-                    <span className="brown text-white rounded-full text-xs sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
+                    <span className="brown text-white rounded-full text-[10px] sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                       <>
                         {" "}
                         {currentVariant.GlobalDiscount?.discountType ===

@@ -155,7 +155,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                   </div>
 
                   {openIndex === idx && category.links.length > 0 && (
-                    <div className="bg-cream px-6 py-4 space-y-4">
+                    <div className="bg-gray-100 px-6 py-4 space-y-4">
                       {category.links.map((link, i) => (
                         <Link
                           key={i}
