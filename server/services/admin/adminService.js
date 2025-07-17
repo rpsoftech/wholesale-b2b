@@ -88,16 +88,23 @@ const adminService = {
           by: ["status"],
           _count: true,
           where: {
-            status: {
-              in: [
-                "PENDING",
-                "CONFIRMED",
-                "DELIVERED",
-                "CANCELLED",
-                "SHIPPED",
-                "REFUNDED",
-              ],
-            },
+            AND: [
+              {
+                status: {
+                  in: [
+                    "PENDING",
+                    "CONFIRMED",
+                    "DELIVERED",
+                    "CANCELLED",
+                    "SHIPPED",
+                    "REFUNDED",
+                  ],
+                },
+              },
+              {
+                isPaid: true,
+              },
+            ],
           },
         }),
         prisma.customer.count(),
@@ -188,9 +195,11 @@ const adminService = {
         totalSales: monthlySalesMap[month] || 0,
       }));
 
+      console.log("product count =", orderStatusCounts);
+
       // Map order status counts to separate fields
       const orderStatusMap = Object.fromEntries(
-        orderStatusCounts.map((item) => [item.paymentStatus, item._count])
+        orderStatusCounts.map((item) => [item.status, item._count])
       );
 
       return {
