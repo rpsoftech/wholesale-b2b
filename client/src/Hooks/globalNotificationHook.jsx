@@ -13,47 +13,40 @@ export function useGlobalAdminNotifications() {
   const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const refreshNotifications = async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetchGlobalNotifications();
+      setNotifications(res.data?.data ?? []);
+    } catch (err) {
+      console.log("Failed to fetch notifications:", err);
+      setNotifications([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    // socket.on("connect", () => {
-    //     console.log("✅ Connected to socket:", socket.id);
-    // });
-
-    // socket.on("disconnect", () => {
-    //     console.warn("❌ Disconnected from socket.");
-    // });
-
-    // 1. Fetch initial notifications
     const fetchNotifications = async () => {
-      try {
-        setIsLoading(true);
-        const res = await fetchGlobalNotifications();
-         setNotifications(res.data?.data ?? []);
-      } catch (err) {
-        console.log("Failed to fetch notifications:", err);
-        setNotifications([]);
-      } finally {
-        setIsLoading(false);
-      }
+      await refreshNotifications();
     };
 
     fetchNotifications();
 
-    // 2. Handle real-time notification via socket
     socket.on("admin-notification", (data) => {
       console.log("New notification received:", data);
       toast.warning(`${data.title}: ${data.message}`);
-     setNotifications(prev => [data, ...(Array.isArray(prev) ? prev : [])]);
+      setNotifications(prev => [data, ...(Array.isArray(prev) ? prev : [])]);
 
       audio.play().catch((error) => {
         console.warn("Audio playback failed:", error);
       });
     });
 
-    // 3. Cleanup socket event
     return () => {
       socket.off("admin-notification");
     };
   }, []);
 
-  return { notifications, isLoading };
+  return { notifications, isLoading, refreshNotifications,setNotifications };
 }

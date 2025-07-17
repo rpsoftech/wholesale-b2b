@@ -170,6 +170,11 @@ export const fetchGlobalNotifications = () => {
   return axiosPrivate.get(`/global/notification/fetch`);
 };
 
+
+export const deleteNotification = (id) => {
+  return axiosPrivate.delete(`/global/notification/read/${id}`);
+}
+
 export const applyCoupon = (data) => {
   return axiosPrivate.post(`/coupon/applied`, data);
 };
