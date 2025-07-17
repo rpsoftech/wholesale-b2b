@@ -5,8 +5,38 @@ import { userRegister } from "../../../api/User/AuthApi";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { toast } from "sonner";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
+import countryData from "country-telephone-data";
+import Select from "react-select";
+import ReactCountryFlag from "react-country-flag";
 
 export default function Signup() {
+  const allCountries = countryData.allCountries;
+
+  const defaultCountryIndex = allCountries.findIndex(
+    (country) => country.iso2 === "in"
+  );
+
+  const defaultCountry =
+    allCountries[defaultCountryIndex >= 0 ? defaultCountryIndex : 0];
+
+  const countryOptions = allCountries.map((country) => ({
+    label: (
+      <div className="flex items-center gap-2">
+        <ReactCountryFlag
+          countryCode={country.iso2}
+          svg
+          loading="lazy"
+          style={{ width: "1.5em", height: "1.5em" }}
+        />
+        <span>+{country.dialCode}</span>
+      </div>
+    ),
+    value: country.dialCode,
+    name: country.name,
+    iso2: country.iso2,
+  }));
+
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -14,6 +44,7 @@ export default function Signup() {
     lastName: "",
     email: "",
     phone: "",
+    countryCode: defaultCountry.dialCode,
     password: "",
     confirmPassword: "",
     terms: false,
@@ -30,7 +61,8 @@ export default function Signup() {
       .email("Please provide a valid email address")
       .required("Email is required"),
     phone: yup
-      .number()
+      .string()
+      .min(10, "Phone number must be at least 10 digits")
       .required("Phone number is required"),
     password: yup
       .string()
@@ -75,7 +107,12 @@ export default function Signup() {
 
       const { confirmPassword, ...userData } = formData;
 
-      const response = await userRegister(userData);
+       const payload = {
+      ...userData,
+      countryCode: `+${userData.countryCode}`
+    };
+
+      const response = await userRegister(payload);
 
       if (response.status === 201) {
         toast.success(
@@ -89,6 +126,7 @@ export default function Signup() {
           password: "",
           confirmPassword: "",
           phone: "",
+          countryCode: "",
           terms: false,
         });
       } else if (response.status === 200) {
@@ -126,7 +164,6 @@ export default function Signup() {
   return (
     <>
       <div className="relative 2xl:container mx-auto">
-        {/* Logo - positioned absolutely at the top left */}
         <Link to="/" className="absolute top-4 md:top-6 left-4 md:left-6 z-10">
           <img
             src="/jupi-logo.png"
@@ -146,7 +183,6 @@ export default function Signup() {
                 autoComplete="off"
                 onSubmit={handleSubmit}
               >
-                {/* Name fields - stacked on mobile, side by side on md+ */}
                 <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block  font-medium text-gray-700 mb-1">
@@ -163,9 +199,7 @@ export default function Signup() {
                       }`}
                     />
                     {errors.firstName && (
-                      <p className="mt-1  text-red-600">
-                        {errors.firstName}
-                      </p>
+                      <p className="mt-1  text-red-600">{errors.firstName}</p>
                     )}
                   </div>
                   <div>
@@ -183,9 +217,7 @@ export default function Signup() {
                       }`}
                     />
                     {errors.lastName && (
-                      <p className="mt-1  text-red-600">
-                        {errors.lastName}
-                      </p>
+                      <p className="mt-1  text-red-600">{errors.lastName}</p>
                     )}
                   </div>
                 </div>
@@ -214,18 +246,46 @@ export default function Signup() {
                   <label className="block  font-medium text-gray-700 mb-1">
                     Phone Number
                   </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Phone number"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className={`w-full border rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
-                      errors.phone ? "border-red-500" : ""
-                    }`}
-                  />
+                  <div className="flex gap-1">
+                    <div className="min-w-[120px] sm:min-w-[130px] xl:w-[140px]">
+                      <Select
+                        options={countryOptions}
+                        value={countryOptions.find(
+                          (opt) => opt.value === formData.countryCode
+                        )}
+                        onChange={(selected) =>
+                          setFormData({
+                            ...formData,
+                            countryCode: selected.value,
+                          })
+                        }
+                        formatOptionLabel={(option) => option.label}
+                        styles={{
+                          control: (base) => ({
+                            ...base,
+                            border: "1px solid #d1d5db",
+                            borderRadius: "0.25rem 0 0 0.25rem",
+                            boxShadow: "none",
+                            "&:hover": {
+                              borderColor: "#d1d5db",
+                            },
+                          }),
+                        }}
+                      />
+                    </div>
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="Phone number"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className={`w-full border rounded-r px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#ce967e] ${
+                        errors.phone ? "border-red-500" : ""
+                      }`}
+                    />
+                  </div>
                   {errors.phone && (
-                    <p className="mt-1  text-red-600">{errors.phone}</p>
+                    <p className="mt-1 text-red-600">{errors.phone}</p>
                   )}
                 </div>
 
@@ -257,9 +317,7 @@ export default function Signup() {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="mt-1  text-red-600">
-                      {errors.password}
-                    </p>
+                    <p className="mt-1  text-red-600">{errors.password}</p>
                   )}
                 </div>
 
@@ -357,7 +415,7 @@ export default function Signup() {
             </div>
           </div>
 
-         <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
+          <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
             <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
               <img
                 src="/home/LoginBanner.jpg"

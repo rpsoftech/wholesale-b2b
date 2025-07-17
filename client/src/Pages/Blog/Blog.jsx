@@ -6,6 +6,9 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import ButtonLoading from "@/components/Loaders/ButtonLoading";
 import { getBlogs } from "../../api/Public/publicApi";
 import { CiCalendar } from "react-icons/ci";
+import useFiltration from "../../Hooks/useFilteration";
+import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
+import { fetchBlogCategory } from "../../api/Admin/BlogApi";
 
 const Blog = () => {
   const [open, setOpen] = useState(false);
@@ -15,43 +18,40 @@ const Blog = () => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [blogs, setBlogs] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeCategory, setActiveCategory] = useState(null);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    fetchBlogs();
-  }, []);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
   const fetchBlogs = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await getBlogs();
+      const response = await getBlogs({
+        categorySlug: filters.categorySlug,
+        page: filters.page || 1,
+        limit: filters.pageSize || 10,
+      });
 
       const blogsFromAPI = response?.data?.data?.blogs;
-      console.log("Fetched blogs:", blogsFromAPI); // Debugging line to check fetched blogs
 
       if (!blogsFromAPI) {
         throw new Error("Invalid API response structure");
       }
 
       setBlogs(blogsFromAPI);
+      setPagination(response.data.data.pagination || {});
 
-      // Extract unique categories from blogs
-      const uniqueCategories = [];
-      blogsFromAPI.forEach((blog) => {
-        if (
-          blog.category &&
-          !uniqueCategories.some((cat) => cat.id === blog.category.id)
-        ) {
-          uniqueCategories.push(blog.category);
-        }
-      });
+      const res = await fetchBlogCategory();
 
-      setCategories(uniqueCategories);
+      setCategories(res.data.data || []);
     } catch (err) {
       console.error("Error fetching blogs:", err);
       setError(err.message || "Failed to load blogs");
@@ -62,14 +62,47 @@ const Blog = () => {
     }
   };
 
-  // Only apply category filter to the "All Blogs" section, not the featured content
-  const filteredBlogs = activeCategory
-    ? blogs.filter((blog) => blog.category?.id === activeCategory.id)
-    : blogs;
+  const fetchCategories = async () => {
+    try {
+      const res = await fetchBlogCategory();
+      setCategories(res.data.data || []);
+    } catch (err) {
+      console.log("Error fetching categories:", err);
+      setCategories([]);
+    }
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    fetchCategories();
+    fetchBlogs();
+  }, []);
+
+  useEffect(() => {
+    fetchBlogs();
+  }, [filters.limit, filters.page, filters.categorySlug]);
 
   const handleCategoryClick = (category) => {
-    setActiveCategory(category);
+    handleFilterChangeHook({
+      target: {
+        name: "categorySlug",
+        value: category?.slug || "",
+      },
+    });
   };
+
+  const handleClearFilter = () => {
+    handleFilterChangeHook({
+      target: {
+        name: "categorySlug",
+        value: "",
+      },
+    });
+  };
+
+  const activeCategory = filters.categorySlug
+    ? categories.find((cat) => cat.slug === filters.categorySlug)
+    : null;
 
   if (loading) {
     return (
@@ -79,21 +112,13 @@ const Blog = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex justify-center items-center h-screen text-red-500">
-        {error}
-      </div>
-    );
+  if (blogs.length === 0) {
+    return null;
   }
 
-  if (blogs.length === 0) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        No blogs found
-      </div>
-    );
-  }
+  const handlePageChange = (page) => {
+    handlePaginationChange(page, filters.pageSize);
+  };
 
   return (
     <div className={` bg-white`}>
@@ -252,7 +277,7 @@ const Blog = () => {
               </h2>
               <div className="mb-6 bg-white  flex flex-wrap gap-2">
                 <button
-                  onClick={() => setActiveCategory(null)}
+                  onClick={handleClearFilter}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm cursor-pointer ${
                     !activeCategory
                       ? "bg-[#CE967E] text-white"
@@ -279,65 +304,82 @@ const Blog = () => {
 
             {/* Regular Blogs - Only this section will be filtered */}
             <div>
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg sm:text-xl font-normal">
-                  {activeCategory ? activeCategory.name : "All"} Blogs
-                </h2>
-                {activeCategory && (
-                  <button
-                    onClick={() => setActiveCategory(null)}
-                    className="text-xs sm:text-sm text-brown hover:underline cursor-pointer"
-                  >
-                    Clear filter
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {filteredBlogs.length > 0 ? (
-                  filteredBlogs.map((blog, index) => (
-                    <Link to={`/blogs/${blog.slug}`} key={index}>
-                      <div className="bg-white overflow-hidden group hover:scale-105 hover:shadow-sm transition-all duration-300 ease-in-out">
-                        <img
-                          src={blog.coverImage}
-                          alt={blog.title}
-                          className="w-full h-[150px] md:h-[190px] object-cover "
-                        />
-                        <div className="p-2 sm:p-4">
-                          <h2 className="text-xs sm:text-sm text-black font-medium sm:font-semibold mb-2 line-clamp-3">
-                            {blog.title}
-                          </h2>
-                          <p className="text-[10px] sm:text-sm flex items-center gap-1 barlow tracking-wider text-[#6A6A6A] mb-2">
-                            <CiCalendar className="size-4" />
-                            {format(new Date(blog.publishedAt), "dd MMM, yyyy")}
-                          </p>
-                          <div
-                            className={`text-[10px] sm:text-sm text-[#6A6A6A] mt-1 ${
-                              expand[index] ? "" : ""
-                            }`}
-                          >
-                            {blog.description || ""}
-                            {' '}
-                              {!expand[index] && (
-                            <span
-                              className="text-[10px] sm:text-sm text-[#0075FF] group-hover:underline  cursor-pointer"
-                              onClick={() => handleExpand(index)}
-                            >
-                              More
-                            </span>
-                          )}
-                          </div>
+              <>
+                {blogs.slice(4) && (
+                  <>
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="text-lg sm:text-xl font-normal">
+                        {activeCategory ? activeCategory.name : "All"} Blogs
+                      </h2>
+                      {activeCategory && (
+                        <button
+                          onClick={handleClearFilter}
+                          className="text-xs sm:text-sm text-brown hover:underline cursor-pointer"
+                        >
+                          Clear filter
+                        </button>
+                      )}
+                    </div>
 
-                        
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      {blogs.length > 0 ? (
+                        blogs.slice(4).map((blog, index) => (
+                          <Link to={`/blogs/${blog.slug}`} key={index}>
+                            <div className="bg-white overflow-hidden group hover:scale-105 hover:shadow-sm transition-all duration-300 ease-in-out">
+                              <img
+                                src={blog.coverImage}
+                                alt={blog.title}
+                                className="w-full h-[150px] md:h-[190px] object-cover "
+                              />
+                              <div className="p-2 sm:p-4">
+                                <h2 className="text-xs sm:text-sm text-black font-medium sm:font-semibold mb-2 line-clamp-3">
+                                  {blog.title}
+                                </h2>
+                                <p className="text-[10px] sm:text-sm flex items-center gap-1 barlow tracking-wider text-[#6A6A6A] mb-2">
+                                  <CiCalendar className="size-4" />
+                                  {format(
+                                    new Date(blog.publishedAt),
+                                    "dd MMM, yyyy"
+                                  )}
+                                </p>
+                                <div
+                                  className={`text-[10px] sm:text-sm text-[#6A6A6A] mt-1 ${
+                                    expand[index] ? "" : ""
+                                  }`}
+                                >
+                                  {blog.description || ""}{" "}
+                                  {!expand[index] && (
+                                    <span
+                                      className="text-[10px] sm:text-sm text-[#0075FF] group-hover:underline  cursor-pointer"
+                                      onClick={() => handleExpand(index)}
+                                    >
+                                      More
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </Link>
+                        ))
+                      ) : (
+                        <div className="col-span-3 text-center py-10 text-gray-500">
+                          No blogs found in this category
                         </div>
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <div className="col-span-3 text-center py-10 text-gray-500">
-                    No blogs found in this category
-                  </div>
+                      )}
+                    </div>
+                    {/* <div className="p-2 md:p-4 border-t">
+                      <PaginationPublic
+                        currentPage={Number(
+                          pagination.currentPage || filters.page
+                        )}
+                        totalPages={Number(pagination.totalPages)}
+                        onPageChange={handlePageChange}
+                        pageSize={Number(filters.pageSize)}
+                      />
+                    </div> */}
+                  </>
                 )}
-              </div>
+              </>
             </div>
           </div>
 
@@ -346,7 +388,7 @@ const Blog = () => {
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
               <div className="mb-6 bg-white  space-y-2 text-sm xl:text-base">
                 <button
-                  onClick={() => setActiveCategory(null)}
+                  onClick={handleClearFilter}
                   className={`w-full text-left cp px-4 py-2  ${
                     !activeCategory
                       ? "bg-brown text-white"

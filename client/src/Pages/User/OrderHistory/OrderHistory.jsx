@@ -21,10 +21,17 @@ const OrderCard = ({ order, displayPrice }) => {
   };
 
   const getFirstProductImage = (orderItem) => {
-    if (orderItem.imageUrl.length > 0) {
-      return orderItem.imageUrl;
+    if (!orderItem.imageUrl) return "/placeholder-product.png";
+
+    // If it's a video, use a placeholder or extract a thumbnail if possible
+    if (
+      orderItem.imageUrl.toLowerCase().endsWith(".mp4") ||
+      orderItem.imageUrl.toLowerCase().endsWith(".mov")
+    ) {
+      return "/placeholder-product.png";
     }
-    return "/placeholder-product.png"; // fallback image
+
+    return orderItem.imageUrl;
   };
 
   const getPaymentStatusText = (status) => {
@@ -102,11 +109,23 @@ const OrderCard = ({ order, displayPrice }) => {
             key={index}
             className="flex flex-col md:flex-row  gap-4 p-4 border-b last:border-b-0"
           >
-            <img
-              src={getFirstProductImage(item)}
-              alt={item.productVariant?.productVariantTitle || "Product"}
-              className="w-20 h-20 lg:w-24 lg:h-24  xl:w-28 xl:h-28 object-fill bg-gray-100"
-            />
+            {item.imageUrl.toLowerCase().endsWith(".mp4") ||
+            item.imageUrl.toLowerCase().endsWith(".mov") ? (
+              <video
+                src={item.imageUrl}
+                className="w-20 h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28 object-fill bg-gray-100"
+                muted
+                autoPlay
+                loop
+                playsInline
+              />
+            ) : (
+              <img
+                src={item.imageUrl || "/placeholder-product.png"}
+                alt={item.productName || "Product"}
+                className="w-20 h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28 object-fill bg-gray-100"
+              />
+            )}
 
             <div className="flex-1 ">
               <h2 className="font-normal text-xs md:text-sm xl:text-sm max-w-xs">
@@ -209,11 +228,23 @@ const OrderCard = ({ order, displayPrice }) => {
           {order.orderItems.map((item, index) => (
             <div key={index} className="p-4 flex gap-3">
               <div className="flex-shrink-0">
-                <img
-                  src={getFirstProductImage(item)}
-                  alt={item.productVariant?.productVariantTitle || "Product"}
-                  className="w-20 h-20 rounded-lg object-cover border border-gray-200"
-                />
+                {item.imageUrl.toLowerCase().endsWith(".mp4") ||
+                item.imageUrl.toLowerCase().endsWith(".mov") ? (
+                  <video
+                    src={item.imageUrl}
+                    className="w-20 h-20 rounded-lg object-cover border border-gray-200"
+                    muted
+                    autoPlay
+                    loop
+                    playsInline
+                  />
+                ) : (
+                  <img
+                    src={item.imageUrl || "/placeholder-product.png"}
+                    alt={item.productVariant?.productVariantTitle || "Product"}
+                    className="w-20 h-20 rounded-lg object-cover border border-gray-200"
+                  />
+                )}
               </div>
 
               <div className="flex-1">
@@ -347,7 +378,7 @@ export default function OrderHistory() {
 
   useEffect(() => {
     fetchData();
-  }, [filters.status]); 
+  }, [filters.status]);
 
   const handleStatusChange = (e) => {
     handleFilterChangeHook({

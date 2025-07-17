@@ -12,7 +12,6 @@ const BlogDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -28,14 +27,13 @@ const BlogDetail = () => {
             const filteredBlogs = blogsResponse.data.data.blogs.filter(
               (b) => b.slug !== blogResponse.data.data.slug // Compare by slug now
             );
-            setOtherBlogs(filteredBlogs.slice(0, 4));
+            setOtherBlogs(filteredBlogs.slice(0, 3));
           }
         } else {
           setError("Blog not found");
         }
       } catch (err) {
-        console.error("Error fetching data:", err);
-        setError(err.response?.data?.message || "Failed to load data");
+        console.log("Error fetching data:", err);
       } finally {
         setLoading(false);
       }
@@ -80,7 +78,7 @@ const BlogDetail = () => {
       <div className="pt-6 pb-6 md:px-10 px-4 w-full  mx-auto">
         <div className="mb-4">
           <h3 className=" text-sm font-medium border-b border-black pb-2">
-            Blogs / {blog.category?.name}
+            <Link to="/blogs">Blogs</Link> / {blog.category?.name}
           </h3>
           <h1 className="text-lg md:text-2xl xl:text-3xl  font-medium pt-2 ">
             {blog.title}
@@ -129,42 +127,44 @@ const BlogDetail = () => {
           </div>
 
           <div className="lg:w-[30%]">
-            <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-2 sm:mb-4 xl:mb-6">
-              More Blogs
-            </h3>
+            <div className="lg:sticky top-1 lg:h-[calc(100vh-1rem)] overflow-y-auto">
+              <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-2 sm:mb-4 xl:mb-6">
+                More Blogs
+              </h3>
 
-            {otherBlogs.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6">
-                {otherBlogs.map((otherBlog) => (
-                  <Link
-                    to={`/blogs/${otherBlog.slug}`}
-                    key={otherBlog.id}
-                    className="block group "
-                  >
-                    <div className="relative rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
-                      <img
-                        src={otherBlog.coverImage}
-                        alt={otherBlog.title}
-                        className="w-full h-40 object-cover group-hover:scale-105 transition-all duration-300"
-                      />
-                      <div className="absolute bottom-0 text-xs space-y-2  left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                        <h4 className="text-white font-medium group-hover:text-white transition-colors">
-                          {otherBlog.title}
-                        </h4>
-                        <p className="text-xs lg:text-[10px] xl:text-xs text-white font-normal">
-                          {format(
-                            new Date(otherBlog.publishedAt),
-                            "MMM dd, yyyy"
-                          )}
-                        </p>
+              {otherBlogs.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6">
+                  {otherBlogs.map((otherBlog) => (
+                    <Link
+                      to={`/blogs/${otherBlog.slug}`}
+                      key={otherBlog.id}
+                      className="block group "
+                    >
+                      <div className="relative rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
+                        <img
+                          src={otherBlog.coverImage}
+                          alt={otherBlog.title}
+                          className="w-full h-40 object-cover group-hover:scale-105 transition-all duration-300"
+                        />
+                        <div className="absolute bottom-0 text-xs space-y-2  left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                          <h4 className="text-white font-medium group-hover:text-white transition-colors">
+                            {otherBlog.title}
+                          </h4>
+                          <p className="text-xs lg:text-[10px] xl:text-xs text-white font-normal">
+                            {format(
+                              new Date(otherBlog.publishedAt),
+                              "MMM dd, yyyy"
+                            )}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="text-gray-500">No other blogs available</p>
-            )}
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500">No other blogs available</p>
+              )}
+            </div>
           </div>
         </div>
       </div>
