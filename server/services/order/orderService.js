@@ -7,6 +7,7 @@ import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
 import { createRazorpayOrder } from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
+import { sendTwilioSMS } from "../../utils/twilioSendSMS.js";
 
 const orderService = {
   async createOrder(data) {
@@ -102,6 +103,7 @@ const orderService = {
           };
         })
       );
+
       let findCoupon;
       if (couponId) {
         findCoupon = await prisma.coupon.findFirst({
@@ -114,19 +116,19 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-      } = await calculateOrderPricing(orderItems, couponId);
+      } = await calculateOrderPricing(orderItems, couponId, currency);
       let frontendAmountToMatch = finalAmount;
-      // if (currency !== "INR") {
-      //   frontendAmountToMatch = await convertCurrency(
-      //     finalAmount,
-      //     currency,
-      //     "INR"
-      //   );
-      // }
+      if (currency !== "INR") {
+        frontendAmountToMatch = await convertCurrency(
+          finalAmount,
+          "INR",
+          currency
+        );
+      }
 
-      // if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
-      //   throw new Error("Total amount mismatch. Please verify your cart.");
-      // }
+      if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
+        throw new Error("Total amount mismatch. Please verify your cart.");
+      }
 
       const payment = { totalAmountPrice, currency, paymentMethod };
 
@@ -173,7 +175,7 @@ const orderService = {
 
       let orderDetail;
       if (paymentMethod === "RAZORPAY") {
-        orderDetail = await createRazorpayOrder(order.id, currency);
+        orderDetail = await createRazorpayOrder(payment, order.id);
         orderService.addPayment(order.id, payment);
       } else {
         orderDetail = await createPaypalOrder(order.id, currency);
@@ -424,21 +426,29 @@ const orderService = {
     if (!orderId || !status)
       throw new Error("Order ID and new status are required.");
 
-    const order = await prisma.order.findFirst({ where: { id: orderId },select:{
-      customer:{
-        select:{
-          phone:true
-        }
-      }
-    } });
-  
+    const order = await prisma.order.findFirst({
+      where: { id: orderId },
+      select: {
+        customer: {
+          select: {
+            countryCode: true,
+            phone: true,
+          },
+        },
+      },
+    });
+
     const updated = await prisma.order.update({
       where: { id: orderId },
       data: { status },
       select: { id: true, status: true },
     });
     if (updated) {
-      await sendTwilioSMS(phoneNumber, SmsTypes.ORDER_CONFIRM, orderData);
+      await sendTwilioSMS(
+        `${order.customer.countryCode}${order.customer.phone}`,
+        SmsTypes.ORDER_CONFIRM,
+        orderData
+      );
     }
     return updated;
   },

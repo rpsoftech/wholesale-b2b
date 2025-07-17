@@ -1,10 +1,25 @@
-const staticExchangeRates = {
-  INR: 1,
-  USD: 0.012,
-  EUR: 0.011,
+import prisma from "../config/prismaClient.js";
+
+let staticExchangeRates = {};
+const findCurrency = async () => {
+  try {
+    const currencies = await prisma.currency.findMany();
+    currencies.forEach((currency) => {
+      staticExchangeRates[currency.code] = currency.exchangeRate;
+    });
+    return currencies;
+  } catch (error) {
+    throw new Error("Error in finding currency");
+  }
 };
 
 async function convertCurrency(amount, from = "INR", to = "INR") {
+  if (!amount || isNaN(amount)) {
+    throw new Error("Invalid amount");
+  }
+
+  await findCurrency();
+
   const fromRate = staticExchangeRates[from.toUpperCase()];
   const toRate = staticExchangeRates[to.toUpperCase()];
 
@@ -13,7 +28,7 @@ async function convertCurrency(amount, from = "INR", to = "INR") {
   }
 
   const converted = (amount / fromRate) * toRate;
-  console.log("converted=", converted);
   return parseFloat(converted.toFixed(2));
 }
+
 export default convertCurrency;
