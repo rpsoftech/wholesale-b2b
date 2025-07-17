@@ -22,7 +22,6 @@ const FooterCmsPage = () => {
        setError(null);
       setPageData(null);
       const response = await fetchFooterCmsPage(slug);
-      console.log("Response from server:", response.data.data);
 
       if (response.status === 200) {
         setPageData(response.data.data);
@@ -157,7 +156,7 @@ const FooterCmsPage = () => {
   }
 
   return (
-    <div className="container max-w-7xl mx-auto px-6 sm:px-4 py-6 sm:py-12 bg-white  text-[#27282C] tracking-wide leading-relaxed">
+    <div className="container  max-w-7xl mx-auto px-6 sm:px-4 lg:px-12 py-6 sm:py-12 bg-white  text-[#27282C] tracking-wide leading-relaxed">
       <div
         className="prose max-w-none"
         dangerouslySetInnerHTML={{ __html: pageData.content }}
