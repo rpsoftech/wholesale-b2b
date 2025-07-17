@@ -108,6 +108,8 @@ const useFiltration = () => {
   const initialOccasion = searchParams.get("occasion") || "";
   const initialCollection = searchParams.get("collection") || "";
   const initialCaratWeight = searchParams.get("caratWeight") || "";
+  const initialDate = searchParams.get("date") || "";
+
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -211,6 +213,7 @@ const useFiltration = () => {
 
     caratWeight: initialCaratWeight,
     categorySlug: initialCategorySlug,
+    date: initialDate,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -376,6 +379,7 @@ const useFiltration = () => {
 
     if (filters.caratWeight) params.set("caratWeight", filters.caratWeight);
     if (filters.categorySlug) params.set("categorySlug", filters.categorySlug);
+    if (filters.date) params.set("date", filters.date);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -636,6 +640,7 @@ const useFiltration = () => {
       caratWeight: "",
 
       categorySlug: "",
+      date :" ",
     });
   };
 

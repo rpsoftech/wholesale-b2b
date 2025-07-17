@@ -78,7 +78,7 @@ const NotificationDropdown = () => {
         onClick={toggleDropdown}
         className="notification-dropdown-trigger relative flex items-center justify-center"
       >
-        <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
+        <div className="w-8 h-8 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
           <GoBellFill
             className={`${
               isOpen ? "rotate-12" : "group-hover:rotate-12 "
