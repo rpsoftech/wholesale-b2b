@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback, memo } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { GoBellFill, GoDotFill } from "react-icons/go";
+import { useGlobalAdminNotifications } from "../../Hooks/globalNotificationHook";
 
-const NotificationItem = memo(({ notification }) => {
+const NotificationItem = ({ notification }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString([], {
@@ -36,19 +37,13 @@ const NotificationItem = memo(({ notification }) => {
       </p>
     </div>
   );
-});
+};
 
-const NotificationDropdown = ({ notifications }) => {
+const NotificationDropdown = () => {
+  const { notifications, isLoading } = useGlobalAdminNotifications();
   const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  // Calculate unread count only when notifications change
-  useEffect(() => {
-    const count = notifications.filter(
-      (notification) => notification.status === "UNREAD"
-    ).length;
-    setUnreadCount(count);
-  }, [notifications]);
+ 
+  
 
   const toggleDropdown = useCallback(() => {
     setIsOpen((prev) => !prev);
@@ -74,7 +69,7 @@ const NotificationDropdown = ({ notifications }) => {
     <div className="relative">
       {isOpen && (
         <div
-          className="fixed inset-0 backdrop-blur-sm  z-50"
+          className="fixed inset-0 backdrop-blur-sm z-50"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -84,12 +79,14 @@ const NotificationDropdown = ({ notifications }) => {
         className="notification-dropdown-trigger relative flex items-center justify-center"
       >
         <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
-          <GoBellFill className={`${
-            isOpen ? "rotate-12" : "group-hover:rotate-12 "
-          } text-black size-5 md:size-4 xl:size-5`} />
-          {unreadCount > 0 && (
+          <GoBellFill
+            className={`${
+              isOpen ? "rotate-12" : "group-hover:rotate-12 "
+            } text-black size-5 md:size-4 xl:size-5`}
+          />
+          {notifications.length > 0 && (
             <span className="absolute -top-1 -right-1 bg-black text-white text-[9px] font-medium rounded-full h-4 w-4 flex items-center justify-center">
-              {unreadCount}
+              {notifications.length}
             </span>
           )}
         </div>
@@ -99,9 +96,9 @@ const NotificationDropdown = ({ notifications }) => {
         <div className="notification-dropdown-content fixed md:absolute right-4 md:-right-14 lg:right-0 mt-2 w-72 md:w-96 lg:w-80 xl:w-96 bg-white rounded-md shadow-lg z-50 border border-gray-200">
           <div className="p-3 border-b bg-Lime rounded-md border-gray-200">
             <h3 className="font-semibold text-black">Notifications</h3>
-            {unreadCount > 0 && (
+            {notifications.length > 0 && (
               <p className="text-[10px] sm:text-xs text-gray-500">
-                {unreadCount} unread notifications
+                {notifications.length} unread notification{notifications.length !== 1 ? "s" : ""}
               </p>
             )}
           </div>
@@ -110,7 +107,9 @@ const NotificationDropdown = ({ notifications }) => {
             className="max-h-72 cp overflow-y-auto scrollbarWidthThinAdmin"
             key={`notifications-list-${notifications.length}`}
           >
-            {notifications.length > 0 ? (
+            {isLoading ? (
+              <div className="p-4 text-center text-gray-500">Loading...</div>
+            ) : notifications.length > 0 ? (
               notifications.map((notification) => (
                 <NotificationItem
                   key={notification.id}
@@ -118,8 +117,8 @@ const NotificationDropdown = ({ notifications }) => {
                 />
               ))
             ) : (
-              <div className="p-4 text-center text-gray-500 text-sm">
-                No notifications available
+              <div className="p-4 text-center text-gray-500">
+                No notifications
               </div>
             )}
           </div>
@@ -137,4 +136,4 @@ const NotificationDropdown = ({ notifications }) => {
   );
 };
 
-export default React.memo(NotificationDropdown);
+export default NotificationDropdown;

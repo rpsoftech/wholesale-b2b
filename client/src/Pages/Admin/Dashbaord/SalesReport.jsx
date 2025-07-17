@@ -80,8 +80,8 @@ const SalesReport = ({ sales = [] }) => {
         </div>
       </div>
 
-      <div className="h-[300px] md:h-[350px] hidden xl:block w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[300px] md:h-[350px] hidden xl:block w-full min-w-0">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart
             data={chartData}
             margin={{
@@ -130,8 +130,8 @@ const SalesReport = ({ sales = [] }) => {
         </ResponsiveContainer>
       </div>
 
-      <div className="h-[300px] md:h-[350px] block xl:hidden w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[300px] md:h-[350px] block xl:hidden w-full min-w-0">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart
             data={chartData}
             margin={{
