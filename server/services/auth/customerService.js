@@ -113,7 +113,7 @@ export const registerCustomer = async (data, session) => {
     };
 
     if (newUser) {
-      sendTwilioSMS(`+91${phone}`, SmsTypes.WELCOME, {
+      sendTwilioSMS(`${countryCode}${phone}`, SmsTypes.WELCOME, {
         name: `${firstName} ${lastName}`,
       });
     }
@@ -164,6 +164,7 @@ export const getCustomer = async (customerId) => {
       select: {
         firstName: true,
         lastName: true,
+        countryCode: true,
         phone: true,
         alternatePhone: true,
         bio: true,

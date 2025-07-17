@@ -18,13 +18,13 @@ const SmsTypes = {
 // standard message templates
 const smsTemplates = {
   OTP: ({ code, validity = 10 }) =>
-    `Your OTP is ${code}. It is valid for ${validity} minutes. Do not share it. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
+    `Your one-time password (OTP) is ${code}. This code will expire in ${validity} minutes. For security reasons, please do not share this code with anyone. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
 
   WELCOME: ({ name }) =>
-    `Welcome ${name}! Your account has been registered. Please verify your account by checking your email. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
+    `Dear ${name}, welcome to our community! Your account has been successfully registered. To complete your registration, please verify your account through the confirmation email we've sent. Thank you for choosing us. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
 
   ORDER_CONFIRM: ({ orderId, trackingUrl }) =>
-    `Your order #${orderId} has been confirmed. Track here: ${trackingUrl} – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
+    `Thank you for your order! Your order #${orderId} has been confirmed and is being processed. Track your shipment here: ${trackingUrl}. For any assistance, please contact our support team. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
 
   PAYMENT_SUCCESS: ({ amount, orderId }) =>
     `Payment of ₹${amount} received successfully for Order #${orderId}. Thank you! – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
