@@ -436,21 +436,23 @@ const orderService = {
           },
         },
         finalAmount: true,
+        orderNumber: true,
       },
     });
-
-    const orderData = { title: order.finalAmount };
 
     const updated = await prisma.order.update({
       where: { id: orderId },
       data: { status },
       select: { id: true, status: true },
     });
-    if (updated) {
+    if (status === "CONFIRMED" && updated) {
       await sendTwilioSMS(
-        `${order.customer.countryCode}${order.customer.phone}`,
-        SmsTypes.ORDER_CONFIRM,
-        orderData
+        `${order?.customer?.countryCode}${order?.customer?.phone}`,
+        SmsTypes.ORDER_CONFIRM, // <-- Just pass the enum key, not as a function
+        {
+          orderId: order?.orderNumber,
+          trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+        }
       );
     }
     return updated;
