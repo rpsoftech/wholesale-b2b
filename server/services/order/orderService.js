@@ -435,8 +435,11 @@ const orderService = {
             phone: true,
           },
         },
+        finalAmount: true,
       },
     });
+
+    const orderData = { title: order.finalAmount };
 
     const updated = await prisma.order.update({
       where: { id: orderId },
