@@ -3,12 +3,16 @@ import { FaWallet, FaShoppingCart, FaUsers, FaBoxOpen } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 const DashboardStats = ({ earnings, orders, customers, product, loading }) => {
+
   const formatPrice = (price) => {
+    const num = Number(price);
+    if (isNaN(num)) return "₹0";
+    
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 0,
-    }).format(price);
+    }).format(num);
   };
 
   const stats = [

@@ -48,6 +48,10 @@ export const updateMetalVariant = (id, data) => {
   return axiosPrivate.patch(`/metal-variant/update/${id}`, data);
 };
 
+export const getMetalVariantUpdateHistory = (id,params={}) => {
+  return axiosPrivate.get(`/metal-variant/fetch/history/${id}`,{params});
+};
+
 export const getMetalColorVariant = () => {
   return axiosPrivate.get(`/metal-color-variant/fetch`);
 };
