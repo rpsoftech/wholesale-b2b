@@ -91,8 +91,33 @@ model Customer {
   ProductReview ProductReview[]
   ReviewComment ReviewComment[]
   CouponUsage   CouponUsage[]
+  // Gift cards assigned to this customer
+  GiftCards     GiftCard[]      @relation("AssignedGiftCards")
+
+  // Gift cards redeemed by this customer
+  RedeemedGiftCards GiftCard[] @relation("RedeemedGiftCards")
 
   @@index([firstName, phone, lastName, email])
+}
+
+model GiftCard {
+  id           String    @id @default(uuid())
+  code         String    @unique
+  value        Float // Voucher amount
+  currency     String    @default("INR")
+  isRedeemed   Boolean   @default(false)
+  expiresAt    DateTime?
+  assignedToId String
+  assignedTo   Customer  @relation("AssignedGiftCards", fields: [assignedToId], references: [id])
+
+  redeemedById String?
+  redeemedBy   Customer? @relation("RedeemedGiftCards", fields: [redeemedById], references: [id])
+  createdById  String? // Admin who issued it
+  createdBy    Admin?    @relation(fields: [createdById], references: [id])
+  orderId      String? // Order ID if redeemed during checkout
+  redeemedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 // enum AddressTypeEnum {
@@ -168,6 +193,7 @@ model Admin {
   extraPermissions    Permission[]
   BlogPost            BlogPost[]
   MetalVariantHistory MetalVariantHistory[]
+  GiftCard            GiftCard[]
 }
 
 model Roles {
@@ -548,6 +574,7 @@ model ProductVariant {
   returnPolicyText          String?
   note                      String?
   sellingOutOfStock         Boolean                  @default(false)
+  isGift                    Boolean                  @default(false)
   // OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
