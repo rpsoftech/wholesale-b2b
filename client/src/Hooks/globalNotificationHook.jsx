@@ -34,7 +34,6 @@ export function useGlobalAdminNotifications() {
     fetchNotifications();
 
     socket.on("admin-notification", (data) => {
-      console.log("New notification received:", data);
       toast.warning(`${data.title}: ${data.message}`);
       setNotifications(prev => [data, ...(Array.isArray(prev) ? prev : [])]);
 
