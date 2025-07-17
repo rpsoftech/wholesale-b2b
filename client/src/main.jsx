@@ -14,7 +14,7 @@ import ErrorBoundary from "./components/common/ErrorBoundary/ErrorBoundary.jsx";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
-      {/* <ErrorBoundary> */}
+      <ErrorBoundary>
       <CurrencyProvider>
         <CartProvider>
           <ToastContainer
@@ -34,7 +34,7 @@ createRoot(document.getElementById("root")).render(
           <App />
         </CartProvider>
       </CurrencyProvider>
-      {/* </ErrorBoundary> */}
+      </ErrorBoundary>
     </AuthContextProvider>
   </BrowserRouter>
 );
