@@ -21,6 +21,26 @@ const notificationController = {
       });
     }
   },
+  async deleteNotification(request, response) {
+    try {
+      const result = await notificationService.deleteNotification(
+        request.params.id
+      );
+      return successResponse(
+        response,
+        200,
+        "Notification deleted successfully",
+        result
+      );
+    } catch (error) {
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        success: false,
+        code: error.code,
+      });
+    }
+  },
 };
 
 export default notificationController;
