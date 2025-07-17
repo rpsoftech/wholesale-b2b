@@ -8,12 +8,39 @@ import useAuth from "../../../Hooks/useAuth";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { Skeleton } from "../../../components/ui/skeleton";
 import * as yup from "yup";
+import countryData from "country-telephone-data";
+import Select from "react-select";
+import ReactCountryFlag from "react-country-flag";
+
 
 export default function Profile() {
+
+  const allCountries = countryData.allCountries;
+  
+   
+  
+    const countryOptions = allCountries.map((country) => ({
+      label: (
+        <div className="flex items-center gap-2">
+          <ReactCountryFlag
+            countryCode={country.iso2}
+            svg
+            loading="lazy"
+            style={{ width: "1.5em", height: "1.5em" }}
+          />
+          <span>+{country.dialCode}</span>
+        </div>
+      ),
+        value: `+${country.dialCode}`, 
+      name: country.name,
+      iso2: country.iso2,
+    }));
+
   const initialFormState = {
     firstName: "",
     lastName: "",
     phone: "",
+    countryCode: "+91", 
     alternatePhone: "",
     email: "",
     dob: "",
@@ -25,18 +52,21 @@ export default function Profile() {
   const profileSchema = yup.object().shape({
     firstName: yup.string().optional(),
     lastName: yup.string().optional(),
-    phone: yup.string()
+    phone: yup
+      .string()
       .optional()
       .matches(/^[0-9]+$/, "Phone number must contain only digits")
       .min(10, "Phone number must be at least 10 digits")
       .max(15, "Phone number can't be longer than 15 digits"),
-    alternatePhone: yup.string()
+    alternatePhone: yup
+      .string()
       .optional()
       .matches(/^[0-9]+$/, "Alternate phone must contain only digits")
       .min(10, "Alternate phone must be at least 10 digits")
       .max(15, "Alternate phone can't be longer than 15 digits"),
     email: yup.string().email("Invalid email").optional(),
-    dob: yup.date()
+    dob: yup
+      .date()
       .optional()
       .max(new Date(), "Date of birth cannot be in the future"),
     gender: yup.string().optional(),
@@ -61,6 +91,7 @@ export default function Profile() {
           firstName: customerData.firstName || "",
           lastName: customerData.lastName || "",
           phone: customerData.phone || "",
+          countryCode: customerData.countryCode || "",
           alternatePhone: customerData.alternatePhone || "",
           email: customerData.email || "",
           dob: customerData.dob ? formatDate(customerData.dob) : "",
@@ -72,8 +103,7 @@ export default function Profile() {
       } catch (err) {
         setError(err.response?.data?.message || "Failed to fetch profile");
         toast.error("Failed to load profile data");
-      } 
-      finally {
+      } finally {
         setIsProfileLoading(false);
       }
     };
@@ -216,18 +246,47 @@ export default function Profile() {
 
         <div>
           <label className="block text-sm text-gray-400 mb-1">Phone</label>
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="Enter your phone number"
-            className="w-full border border-gray-800 px-3 py-2 outline-none"
-            disabled={!isEditing}
-          />
-          {errors.phone && (
-            <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
-          )}
+          <div className="flex gap-1">
+            <div className="min-w-[120px] lg:min-w-[125px] xl:min-w-[125px] ">
+              <Select
+                options={countryOptions}
+                value={countryOptions.find(
+                  (opt) => opt.value === formData.countryCode
+                )}
+                onChange={(selected) =>
+                  setFormData({
+                    ...formData,
+                    countryCode: selected.value,
+                  })
+                }
+                formatOptionLabel={(option) => option.label}
+                styles={{
+                  control: (base) => ({
+                    ...base,
+                    border: "1px solid #d1d5db",
+                    borderRadius: "0.25rem 0 0 0.25rem",
+                    boxShadow: "none",
+                    "&:hover": {
+                      borderColor: "#d1d5db",
+                    },
+                  }),
+                }}
+                 isDisabled={!isEditing}
+              />
+            </div>
+            <input
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="Enter your phone number"
+              className="w-full border border-gray-800 px-3 py-2 outline-none"
+              disabled={!isEditing}
+            />
+            {errors.phone && (
+              <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+            )}
+          </div>
         </div>
 
         <div>

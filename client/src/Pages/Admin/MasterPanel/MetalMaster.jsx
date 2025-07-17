@@ -41,6 +41,7 @@ import { Input } from "../../../components/ui/input";
 import EditMetalVariantDialog from "./EditMetalVariantDialog";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useNavigate } from "react-router-dom";
 
 const validationSchema = Yup.object().shape({
   metalTypeId: Yup.string().required("Metal type is required"),
@@ -60,6 +61,8 @@ const MetalMaster = () => {
     handlePaginationChange,
     debouncedSearch,
   } = useFiltration();
+
+  const navigate = useNavigate();
 
   const [pagination, setPagination] = useState({});
   const [metalVariants, setMetalVariants] = useState([]);
@@ -447,6 +450,16 @@ const MetalMaster = () => {
                         fetchData={fetchData}
                         activeTab={activeTab}
                       />
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                        onClick={() =>
+                          navigate(`/admin/master-panel/metal-variant-history/${item.id}`)
+                        }
+                      >
+                        View History
+                      </Button>
                       <Button
                         variant="edit"
                         size="sm"

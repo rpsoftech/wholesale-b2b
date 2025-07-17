@@ -258,7 +258,6 @@ const OrderCard = ({ order, displayPrice }) => {
                   {displayPrice(item.total)}
                 </div>
 
-                {/* Rating Section */}
                 {item.ProductReview ? (
                   <div className="mt-2 flex items-center">
                     <div className="flex">

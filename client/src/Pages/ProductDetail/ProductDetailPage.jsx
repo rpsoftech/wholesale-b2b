@@ -325,6 +325,8 @@ export default function ProductDetailPage() {
                 <>
                   <span className="text-black text-base sm:text-lg md:text-xl">
                     {displayPrice(currentVariant.finalPrice)}
+                                        <span className="text-[12px]">(Incl. taxes)</span>
+
                   </span>
                   {currentVariant.GlobalDiscount && (
                     <span className="brown text-white rounded-full text-[10px] sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
@@ -340,6 +342,7 @@ export default function ProductDetailPage() {
                     </span>
                   )}
                 </>
+                
               </div>
 
               <div className="space-y-3 sm:space-y-4 md:space-y-5">

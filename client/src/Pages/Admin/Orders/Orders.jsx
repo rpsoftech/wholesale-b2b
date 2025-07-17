@@ -162,7 +162,7 @@ const Orders = () => {
               ) : order?.length > 0 ? (
                 order.map((item, index) => (
                   <TableRow key={index}>
-                    <TableCell className=" text-center min-w-[160px]">
+                    <TableCell className=" text-center min-w-[190px]">
                       <Link
                         to={`/admin/orders/order-details/${item.id}`}
                         className="font-medium text-lime-500 cp hover:font-semibold"
@@ -183,8 +183,8 @@ const Orders = () => {
                       </div>
                     </TableCell>
 
-                    <TableCell className="min-w-[160px]">
-                      <div className="flex flex-col text-center">
+                    <TableCell className="min-w-[160px] ">
+                      <div className="flex flex-col text-left">
                         {item.address?.houseNo || "N/A"}{" "}
                         {item.address?.street || "N/A"}
                         <span className="text-xs">
@@ -262,9 +262,17 @@ const Orders = () => {
                     </TableCell>
 
                     <TableCell className="text-center font-medium">
-                      {item.finalAmount
-                        ? `₹${item.finalAmount.toFixed(2)}`
-                        : "N/A"}
+                      {item.paymentStatus === "SUCCESS" ? (
+                        <span className="text-green-500">
+                          {item.finalAmount
+                            ? `₹${item.finalAmount.toFixed(2)}`
+                            : "N/A"}
+                        </span>
+                      ) : item.finalAmount ? (
+                        `₹${item.finalAmount.toFixed(2)}`
+                      ) : (
+                        "N/A"
+                      )}
                     </TableCell>
 
                     <TableCell className="text-center">

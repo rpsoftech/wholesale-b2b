@@ -83,6 +83,7 @@ import BlogPage from "./Pages/Admin/CMS/BlogPage/BlogPage";
 import BlogCategory from "./Pages/Admin/CMS/BlogCategory/BlogCategory";
 import Blog from "./Pages/Blog/Blog";
 import BlogDetail from "./Pages/BlogDetail/BlogDetail";
+import MetalVariantHistory from "./Pages/Admin/MasterPanel/MetalVariantHistory";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -185,6 +186,10 @@ function App() {
                   <Route
                     path="master-panel/metal-master"
                     element={<MetalMaster />}
+                  />
+                  <Route
+                    path="master-panel/metal-variant-history/:id"
+                    element={<MetalVariantHistory />}
                   />
                   <Route
                     path="master-panel/material-color"
