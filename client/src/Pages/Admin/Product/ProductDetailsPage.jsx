@@ -33,6 +33,11 @@ export default function ProductDetailsPage() {
     }
   }, [id, navigate]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  
+
   const extractTextFromHTML = (html) => {
     if (!html) return "";
     const doc = new DOMParser().parseFromString(html, "text/html");

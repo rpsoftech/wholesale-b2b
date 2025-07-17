@@ -6,16 +6,10 @@ import ProductInsights from "./ProductInsights";
 import LowStockProduct from "./LowStockProduct";
 import SalesReport from "./SalesReport";
 import { fetchDashboardCount } from "../../../api/Admin/DashboardApi";
-import useFiltration from "../../../Hooks/useFilteration";
+import { useDashboard } from "../../../Context/DashboardContext";
 
 const MainContent = () => {
-  const {
-    clearFilters,
-    filters,
-    handleFilterChangeHook,
-    handlePaginationChange,
-    debouncedSearch,
-  } = useFiltration();
+  const { selectedDate } = useDashboard();
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -24,11 +18,9 @@ const MainContent = () => {
     setLoading(true);
     try {
       const response = await fetchDashboardCount({
-        search: debouncedSearch,
+        date: selectedDate,
       });
       setData(response.data.data);
-
-      console.log("response", response.data.data);
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -38,7 +30,7 @@ const MainContent = () => {
 
   useEffect(() => {
     fetchData();
-  }, [debouncedSearch]);
+  }, [selectedDate]);
 
   return (
     <>

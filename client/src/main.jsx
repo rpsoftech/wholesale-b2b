@@ -10,30 +10,33 @@ import { AuthContextProvider } from "./Context/Auth.jsx";
 import { CurrencyProvider } from "./Context/CurrencyContext.jsx";
 import { CartProvider } from "./Context/CartContext.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary/ErrorBoundary.jsx";
+import { DashboardProvider } from "./Context/DashboardContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
       {/* <ErrorBoundary> */}
-      <CurrencyProvider>
-        <CartProvider>
-          <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={true}
-            newestOnTop={false}
-            closeOnClick={false}
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-            transition={Slide}
-          />
-          <Toaster richColors position="top-right" />
-          <App />
-        </CartProvider>
-      </CurrencyProvider>
+      <DashboardProvider>
+        <CurrencyProvider>
+          <CartProvider>
+            <ToastContainer
+              position="top-right"
+              autoClose={3000}
+              hideProgressBar={true}
+              newestOnTop={false}
+              closeOnClick={false}
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="light"
+              transition={Slide}
+            />
+            <Toaster richColors position="top-right" />
+            <App />
+          </CartProvider>
+        </CurrencyProvider>
+      </DashboardProvider>
       {/* </ErrorBoundary> */}
     </AuthContextProvider>
   </BrowserRouter>

@@ -1,8 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { GoBellFill, GoDotFill } from "react-icons/go";
 import { useGlobalAdminNotifications } from "../../Hooks/globalNotificationHook";
+import { Link, useNavigate } from "react-router-dom";
+import { deleteNotification } from "../../api/Public/publicApi";
+import { toast } from "sonner";
 
-const NotificationItem = ({ notification }) => {
+const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
+  const navigate = useNavigate();
+
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString([], {
@@ -13,13 +18,27 @@ const NotificationItem = ({ notification }) => {
     });
   };
 
+  const handleClick = async (e) => {
+    e.preventDefault();
+    if (notification.status === "UNREAD") {
+      await markAsRead(notification.id);
+    }
+    closeDropdown();
+     if (!notification.referenceId) {
+    toast.error('No referenceId found in notification');
+    return;
+  }
+    navigate(`/admin/product/product-details/${notification.referenceId}`);
+  };
+
   return (
     <div
-      className={`p-3 border-b border-gray-100 hover:bg-lime-50 ${
-        notification.status === "UNREAD" ? "bg-slate-50" : ""
-      }`}
+      className={`p-3 border-b border-gray-100 hover:bg-lime-50 bg-slate-50 `}
     >
-      <div className="flex justify-between items-start">
+      <div
+        onClick={handleClick}
+        className="flex justify-between items-start cursor-pointer"
+      >
         <div className="flex-1">
           <h4 className="font-semibold text-xs lg:text-xs xl:text-sm text-gray-800">
             {notification.title}
@@ -40,13 +59,35 @@ const NotificationItem = ({ notification }) => {
 };
 
 const NotificationDropdown = () => {
-  const { notifications, isLoading } = useGlobalAdminNotifications();
+  const { notifications, isLoading, refreshNotifications, setNotifications } =
+    useGlobalAdminNotifications();
   const [isOpen, setIsOpen] = useState(false);
- 
-  
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Update unread count when notifications change
+  useEffect(() => {
+    const count = notifications.filter((n) => n.status === "UNREAD").length;
+    setUnreadCount(count);
+  }, [notifications]);
+
+  const markAsRead = async (id) => {
+    try {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, status: "READ" } : n))
+      );
+      await deleteNotification(id);
+      await refreshNotifications();
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+    }
+  };
 
   const toggleDropdown = useCallback(() => {
     setIsOpen((prev) => !prev);
+  }, []);
+
+  const closeDropdown = useCallback(() => {
+    setIsOpen(false);
   }, []);
 
   const handleClickOutside = useCallback((e) => {
@@ -70,7 +111,7 @@ const NotificationDropdown = () => {
       {isOpen && (
         <div
           className="fixed inset-0 backdrop-blur-sm z-50"
-          onClick={() => setIsOpen(false)}
+          onClick={closeDropdown}
         />
       )}
 
@@ -78,7 +119,7 @@ const NotificationDropdown = () => {
         onClick={toggleDropdown}
         className="notification-dropdown-trigger relative flex items-center justify-center"
       >
-        <div className="w-7 h-7 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
+        <div className="w-8 h-8 md:w-6 md:h-6 xl:w-8 xl:h-8 z-50 flex items-center justify-center cp bg-Lime rounded-full relative">
           <GoBellFill
             className={`${
               isOpen ? "rotate-12" : "group-hover:rotate-12 "
@@ -98,13 +139,14 @@ const NotificationDropdown = () => {
             <h3 className="font-semibold text-black">Notifications</h3>
             {notifications.length > 0 && (
               <p className="text-[10px] sm:text-xs text-gray-500">
-                {notifications.length} unread notification{notifications.length !== 1 ? "s" : ""}
+                {notifications.length} unread notification
+                {notifications.length !== 1 ? "s" : ""}
               </p>
             )}
           </div>
 
           <div
-            className="max-h-72 cp overflow-y-auto scrollbarWidthThinAdmin"
+            className="max-h-80 cp overflow-y-auto scrollbarWidthThinAdmin"
             key={`notifications-list-${notifications.length}`}
           >
             {isLoading ? (
@@ -114,6 +156,8 @@ const NotificationDropdown = () => {
                 <NotificationItem
                   key={notification.id}
                   notification={notification}
+                  markAsRead={markAsRead}
+                  closeDropdown={closeDropdown}
                 />
               ))
             ) : (
@@ -122,14 +166,6 @@ const NotificationDropdown = () => {
               </div>
             )}
           </div>
-
-          {notifications.length > 0 && (
-            <div className="p-2 border-t border-gray-200 text-center">
-              <button className="text-[10px] lg:text-[10px] xl:text-xs text-lime-500 hover:text-lime-700 font-medium">
-                Mark all as read
-              </button>
-            </div>
-          )}
         </div>
       )}
     </div>

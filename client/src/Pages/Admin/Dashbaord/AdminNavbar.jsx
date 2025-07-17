@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { RiMenu2Fill } from "react-icons/ri";
 import { GoBellFill, GoDotFill } from "react-icons/go";
 import Calendar from "./Calendar";
@@ -6,17 +6,18 @@ import useAuth from "../../../Hooks/useAuth";
 import { Link } from "react-router-dom";
 import { FaUserLarge } from "react-icons/fa6";
 import useLogout from "../../../Hooks/useLogout";
-import { useGlobalAdminNotifications } from "../../../Hooks/globalNotificationHook";
 import NotificationDropdown from "../../../components/NotificationDropdown/NotificationDropdown";
 
 const DashboardHeader = ({ toggleSidebar }) => {
   const [showCalendar, setShowCalendar] = useState(false);
+  const calendarRef = useRef(null);
+  const buttonRef = useRef(null);
 
   const toggleCalendar = () => {
     setShowCalendar(!showCalendar);
   };
-  // Set the current date to January 2025
-  const [currentDate, setCurrentDate] = useState(new Date());
+
+  const [currentDate] = useState(new Date());
   const formatDate = (date) => {
     return date.toLocaleString("default", { month: "long", year: "numeric" });
   };
@@ -34,20 +35,32 @@ const DashboardHeader = ({ toggleSidebar }) => {
     setIsLoginDropdownOpen(!isLoginDropdownOpen);
   };
 
-  const handleClickOutside = (e) => {
-    if (
-      !e.target.closest(".login-dropdown-trigger") &&
-      !e.target.closest(".login-dropdown-content")
-    ) {
-      setIsLoginDropdownOpen(false);
-    }
-  };
-  React.useEffect(() => {
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        showCalendar &&
+        calendarRef.current &&
+        !calendarRef.current.contains(event.target) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target)
+      ) {
+        setShowCalendar(false);
+      }
+
+      if (
+        isLoginDropdownOpen &&
+        !event.target.closest(".login-dropdown-trigger") &&
+        !event.target.closest(".login-dropdown-content")
+      ) {
+        setIsLoginDropdownOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [showCalendar, isLoginDropdownOpen]);
 
   return (
     <div
@@ -86,14 +99,15 @@ const DashboardHeader = ({ toggleSidebar }) => {
           <NotificationDropdown />
 
           <button
+            ref={buttonRef}
             onClick={toggleCalendar}
-            className="relative font-semibold  sm:flex items-center px-2 py-1 md:px-2 md:py-1 xl:px-3 xl:py-1 bg-white rounded-full border shadow-sm text-xs  text-black cursor-pointer"
+            className="relative font-semibold  sm:flex items-center px-2 py-2 md:px-2 md:py-1 xl:px-3 xl:py-1 bg-white rounded-full border shadow-sm text-xs  text-black cursor-pointer"
           >
             <svg
               fill="none"
               viewBox="0 0 24 25"
               xmlns="http://www.w3.org/2000/svg"
-              className="mr-1 md:mr-2 size-7 md:size-5 xl:size-7"
+              className=" md:mr-2 size-6 md:size-5 xl:size-7"
             >
               <path
                 d="M7 4.866v-1.5m10 1.5v-1.5"
@@ -168,11 +182,11 @@ const DashboardHeader = ({ toggleSidebar }) => {
         </div>
 
         {showCalendar && (
-          <div className="absolute w-[250%] sm:w-[180%] right-0 mt-2 z-50">
-            <Calendar
-              currentDate={currentDate}
-              onClose={() => setShowCalendar(false)}
-            />
+          <div
+            ref={calendarRef}
+            className="absolute w-[250%] sm:w-[180%] right-0 mt-2 z-50"
+          >
+            <Calendar onClose={() => setShowCalendar(false)} />
           </div>
         )}
       </div>

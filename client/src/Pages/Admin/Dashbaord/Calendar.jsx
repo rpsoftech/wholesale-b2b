@@ -1,87 +1,215 @@
-import React, { useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import React from "react";
+import {  X } from "lucide-react";
+import {
+  format,
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  isSameMonth,
+  isSameDay,
+  addMonths,
+  subMonths,
+  parseISO,
+} from "date-fns";
+import { useDashboard } from "../../../Context/DashboardContext";
 
 const Calendar = ({ onClose }) => {
-  const [selectedRange, setSelectedRange] = useState("July - December");
-
-  const days = ["S", "M", "T", "W", "T", "F", "S"];
-  const dates = Array.from({ length: 35 }, (_, i) => i + 1);
+  const { selectedDate, setSelectedDate, filters, handleFilterChangeHook } =
+    useDashboard();
+  const [currentMonth, setCurrentMonth] = React.useState(
+    selectedDate ? new Date(selectedDate) : new Date()
+  );
 
   const highlightColors = {
-    green: [2, 5, 6, 8, 14, 20, 23, 24, 28],
-    black: [10, 25],
-    orange: [16]
+    green: [
+      "2023-07-02",
+      "2023-07-05",
+      "2023-07-06",
+      "2023-07-08",
+      "2023-07-14",
+      "2023-07-20",
+      "2023-07-23",
+      "2023-07-24",
+      "2023-07-28",
+    ],
+    black: ["2023-07-10", "2023-07-25"],
+    orange: ["2023-07-16"],
   };
+
+  const monthStart = startOfMonth(currentMonth);
+  const monthEnd = endOfMonth(currentMonth);
+  const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+
+  const startDay = monthStart.getDay();
+  const endDay = monthEnd.getDay();
+  const daysToShow = [];
+
+  for (let i = 0; i < startDay; i++) {
+    const prevDate = new Date(monthStart);
+    prevDate.setDate(prevDate.getDate() - (startDay - i));
+    daysToShow.push(prevDate);
+  }
+
+  daysToShow.push(...monthDays);
+
+  const remainingDays = 42 - daysToShow.length;
+  for (let i = 1; i <= remainingDays; i++) {
+    const nextDate = new Date(monthEnd);
+    nextDate.setDate(nextDate.getDate() + i);
+    daysToShow.push(nextDate);
+  }
+
+  const days = ["S", "M", "T", "W", "T", "F", "S"];
 
   const getBgColor = (date) => {
-    if (highlightColors.green.includes(date)) return "bg-lime-300";
-    if (highlightColors.black.includes(date)) return "bg-black text-white";
-    if (highlightColors.orange.includes(date)) return "bg-orange-500 text-white";
-    return "bg-gray-100";
+    const dateString = format(date, "yyyy-MM-dd");
+    if (highlightColors.green.includes(dateString)) return "bg-lime-300";
+    if (highlightColors.black.includes(dateString))
+      return "bg-black text-white";
+    if (highlightColors.orange.includes(dateString))
+      return "bg-orange-500 text-white";
+    return isSameMonth(date, currentMonth)
+      ? "bg-gray-100"
+      : "bg-gray-50 text-gray-400";
   };
 
+  const handleDateClick = (date) => {
+    if (isSameMonth(date, currentMonth)) {
+      const dateString = format(date, "yyyy-MM-dd");
+
+      if (selectedDate && isSameDay(date, selectedDate)) {
+        setSelectedDate(null);
+        handleFilterChangeHook({
+          target: {
+            name: "date",
+            value: null,
+          },
+        });
+      } else {
+        setSelectedDate(date);
+        handleFilterChangeHook({
+          target: {
+            name: "date",
+            value: dateString,
+          },
+        });
+      }
+
+      if (onClose) onClose();
+    }
+  };
+  const handlePrevMonth = () => {
+    const newMonth = subMonths(currentMonth, 1);
+    setCurrentMonth(newMonth);
+  };
+
+  const handleNextMonth = () => {
+    const newMonth = addMonths(currentMonth, 1);
+    setCurrentMonth(newMonth);
+  };
   return (
-    <div className="w-full mx-auto bg-white p-6 rounded-3xl shadow-lg relative ">
-     
-      
+    <div className="w-full mx-auto bg-white p-2 sm:p-4 rounded-3xl shadow-lg relative">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="p-1 bg-gray-100 rounded-full">
-           <svg
-            fill="none"
-            viewBox="0 0 24 25"
-            xmlns="http://www.w3.org/2000/svg"
-            className=" size-6"
-          >
-            <path
-              d="M7 4.866v-1.5m10 1.5v-1.5"
-              stroke="#000"
-              strokeLinecap="round"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M9 15.366l1.5-1.5v4"
-              stroke="#000"
-              strokeLinecap="round"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M21.5 9.866H10.75m-8.75 0h3.875m7.125 7v-2a1 1 0 012 0v2a1 1 0 01-2 0z"
-              stroke="#000"
-              strokeLinecap="round"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M14 22.866h-4c-3.771 0-5.657 0-6.828-1.172C2.001 20.522 2 18.637 2 14.866v-2c0-3.77 0-5.657 1.172-6.828C4.344 4.868 6.229 4.866 10 4.866h4c3.771 0 5.657 0 6.828 1.172C21.999 7.21 22 9.095 22 12.866v2c0 3.771 0 5.657-1.172 6.828-.653.654-1.528.943-2.828 1.07"
-              stroke="#000"
-              strokeLinecap="round"
-              strokeWidth="1.5"
-            />
-          </svg>
+            <svg
+              fill="none"
+              viewBox="0 0 24 25"
+              xmlns="http://www.w3.org/2000/svg"
+              className="size-6"
+            >
+              <path
+                d="M7 4.866v-1.5m10 1.5v-1.5"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M9 15.366l1.5-1.5v4"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M21.5 9.866H10.75m-8.75 0h3.875m7.125 7v-2a1 1 0 012 0v2a1 1 0 01-2 0z"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M14 22.866h-4c-3.771 0-5.657 0-6.828-1.172C2.001 20.522 2 18.637 2 14.866v-2c0-3.77 0-5.657 1.172-6.828C4.344 4.868 6.229 4.866 10 4.866h4c3.771 0 5.657 0 6.828 1.172C21.999 7.21 22 9.095 22 12.866v2c0 3.771 0 5.657-1.172 6.828-.653.654-1.528.943-2.828 1.07"
+                stroke="#000"
+                strokeLinecap="round"
+                strokeWidth="1.5"
+              />
+            </svg>
           </div>
           <h2 className="text-lg font-semibold">Calendar</h2>
         </div>
-        <div className="flex items-center gap-1 px-3 py-1 bg-gray-100 rounded-full text-xs cursor-pointer">
-          {selectedRange} <ChevronDown className="w-4 h-4" />
+        <div className="flex items-center gap-4">
+          <button
+            onClick={handlePrevMonth}
+            className="p-1 hover:bg-gray-100 rounded-full"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <span className="text-[10px] sm:text-xs font-medium">
+            {format(currentMonth, "MMMM yyyy")}
+          </span>
+          <button
+            onClick={handleNextMonth}
+            className="p-1 hover:bg-gray-100 rounded-full"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
       </div>
 
       <div className="grid grid-cols-7 gap-3 sm:gap-0 text-center text-xs font-semibold text-gray-500 mb-2">
-        {days.map((day) => (
-          <div key={day}>{day}</div>
+        {days.map((day, index) => (
+          <div key={index}>{day}</div>
         ))}
       </div>
 
       <div className="grid grid-cols-7 gap-2">
-        {dates.map((date) => (
-          <div
-            key={date}
+        {daysToShow.map((date, index) => (
+          <button
+            key={index}
+            onClick={() => handleDateClick(date)}
             className={`w-7 sm:w-10 h-7 sm:h-10 flex items-center justify-center rounded-full text-[10px] sm:text-xs font-medium ${getBgColor(
               date
-            )}`}
+            )} ${
+              selectedDate && isSameDay(date, selectedDate)
+                ? "!bg-lime-500 text-white"
+                : ""
+            }`}
           >
-            {date <= 30 ? date : ""}
-          </div>
+            {format(date, "d")}
+          </button>
         ))}
       </div>
     </div>
