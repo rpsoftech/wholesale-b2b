@@ -7,7 +7,7 @@ import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
 import { createRazorpayOrder } from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
-import { sendTwilioSMS } from "../../utils/twilioSendSMS.js";
+import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 
 const orderService = {
   async createOrder(data) {
