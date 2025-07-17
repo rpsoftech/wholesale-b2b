@@ -164,6 +164,7 @@ export const getCustomer = async (customerId) => {
       select: {
         firstName: true,
         lastName: true,
+        countryCode: true,
         phone: true,
         alternatePhone: true,
         bio: true,
