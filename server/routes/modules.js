@@ -46,6 +46,7 @@ import blogRoutes from "./blog/blogRoute.js";
 import notification from "./notification/notification.js";
 import delhiveryRoutes from "./one-delivery/deliveryRoute.js";
 import giftVoucher from "./gift/giftRoute.js";
+import wishlistRoutes from "./wishlist/wishlistRoute.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -124,6 +125,7 @@ router.use("/global-discount", globalDiscountRouter);
 
 //cart api
 router.use("/cart", cartRouter);
+router.use("/wishlist", authMiddleware, wishlistRoutes);
 
 //cartItem API
 router.use("/cart-item", cartItemRouter);
