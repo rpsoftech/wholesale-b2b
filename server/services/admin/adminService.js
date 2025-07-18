@@ -77,14 +77,15 @@ const adminService = {
         recentOrders,
         lowStockProducts,
         monthlyOrders,
+        topCategory,
       ] = await Promise.all([
         prisma.order.aggregate({
           _sum: {
             finalAmount: true,
           },
           where: {
-            isPaid: true
-          }
+            isPaid: true,
+          },
         }),
         prisma.orderItem.count(),
         prisma.order.groupBy({
@@ -164,8 +165,20 @@ const adminService = {
             finalAmount: true,
           },
         }),
+        prisma.orderItem.groupBy({
+          by: ["jewelryType"],
+          _count: {
+            _all: true,
+          },
+          where: {
+            jewelryType: {
+              not: null,
+            },
+          },
+        }),
       ]);
 
+      console.log("category order=>", topCategory);
       // Group monthly sales manually without date-fns
       const monthlySalesMap = {};
       const monthNames = [
@@ -219,6 +232,10 @@ const adminService = {
         recentOrder: recentOrders,
         lowStock: lowStockProducts,
         monthlySalesReport,
+        topCategory: topCategory.map((category) => ({
+          name: category.jewelryType,
+          count: category._count._all,
+        })),
       };
     } catch (error) {
       console.error("Error in fetchDashboardCount:", error);

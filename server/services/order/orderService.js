@@ -98,14 +98,14 @@ const orderService = {
             total: Number(item.total),
 
             // Snapshot fields
-            jewelryType: variant?.products?.jewelryType,
-            jewelryTypeId: variant?.products?.jewelryTypeId,
-            styleName: variant?.products?.productStyle,
-            styleTypeId: variant?.products?.productStyleId,
-            collection: variant?.products?.collection,
-            collectionId: variant?.products?.collectionId,
-            occasion: variant?.products?.occasion,
-            occasionId: variant?.products?.occasionId,
+            jewelryType: variant?.products?.jewelryType?.name,
+            jewelryTypeId: variant?.products?.jewelryType?.id,
+            styleName: variant?.products?.productStyle?.name,
+            styleTypeId: variant?.products?.productStyle?.id,
+            collection: variant?.products?.collection?.name,
+            collectionId: variant?.products?.collection?.id,
+            occasion: variant?.products?.occasion?.name,
+            occasionId: variant?.products?.occasion?.id,
 
             productName: variant?.productVariantTitle || null,
             metalType: variant.metalVariant?.metalType?.name || null,
