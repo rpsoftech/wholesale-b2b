@@ -1,48 +1,115 @@
-import React from 'react';
+import React from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
 
-const LowStockProduct = ({ lowStock }) => {
+const LowStockProduct = ({ stock }) => {
+  console.log(stock);
+
   // Transform the provided product data to match the expected format
   const products = [
     {
       id: "85d89ef6-b173-4efe-8b3b-1fd74dda4b19",
       name: "Fancy Pink Solitaire Ring",
-      image: "https://d1ulitffoosai1.cloudfront.net/jupi-files/Baby-Pink-color-diamond.jpg",
+      image:
+        "https://d1ulitffoosai1.cloudfront.net/jupi-files/Baby-Pink-color-diamond.jpg",
       stock: 1,
-      price: 81113
-    }
+      price: 81113,
+    },
   ];
 
   // Format price with commas for better readability
   const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-IN').format(price);
+    return new Intl.NumberFormat("en-IN").format(price);
   };
+
+  const renderProductImages = (productVariant) => (
+    <div
+      className={`relative w-14 h-14 sm:w-20 sm:h-20 md:w-14 md:h-14
+      }`}
+    >
+      <Swiper
+        loop={true}
+        pagination={false}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        modules={[Pagination, Autoplay]}
+        className={`w-full aspect-square`}
+      >
+        {productVariant.productVariantImage.length === 0 ? (
+          <SwiperSlide>
+            <div className="flex items-center bg-gray-200 justify-center h-full w-full">
+              <span className="text-gray-400 text-xs sm:text-sm font-semibold">
+                No Image
+              </span>
+            </div>
+          </SwiperSlide>
+        ) : (
+          productVariant.productVariantImage.map((image, index) => (
+            <SwiperSlide key={`${image.imageUrl}-${index}`}>
+              {image.imageUrl.endsWith(".mp4") ? (
+                <video
+                  src={image.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                  aria-label={`${productVariant.productVariantTitle} video ${
+                    index + 1
+                  }`}
+                />
+              ) : (
+                <img
+                  src={image.imageUrl}
+                  alt={`${productVariant.productVariantTitle} - ${index + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              )}
+            </SwiperSlide>
+          ))
+        )}
+      </Swiper>
+    </div>
+  );
 
   return (
     <div className="bg-white p-3 sm:p-6 rounded-2xl shadow-md">
-      <h2 className="text-lg md:text-md xl:text-lg font-semibold mb-4">Low Stock Product</h2>
+      <h2 className="text-lg md:text-md xl:text-lg font-semibold mb-4">
+        Low Stock Product
+      </h2>
       <ul className="space-y-4">
-        {products.map((product) => (
-          <li key={product.id} className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 sm:gap-4">
-              <img
-                src={product.image}
-                alt={product.name}
-                loading="lazy"
-                className="w-12 h-12 rounded-lg object-cover"
-              />
+        {stock?.map((product) => (
+          <li
+            key={product?.id}
+            className="flex items-start justify-between gap-4"
+          >
+            <div className="flex items-start gap-2 sm:gap-4">
+              {renderProductImages(product || "")}
               <div>
-                <p className="font-semibold text-xs lg:text-xs xl:text-sm text-[#242424]">{product.name}</p>
-                <p className="text-xs lg:text-xs xl:text-sm font-semibold text-[#242424]">{product.desc}</p>
-                <p className="text-xs lg:text-xs xl:text-sm text-[#242424]">₹{formatPrice(product.price)}</p>
+                <p className="font-semibold text-xs lg:text-xs xl:text-sm text-[#242424] w-[180px] lg:w-[180px] xl:w-[300px]">
+                  {product?.productVariantTitle}
+                </p>
+
+                <p className="text-xs lg:text-xs xl:text-xs text-[#242424]">
+                  ₹{formatPrice(product?.finalPrice)}
+                </p>
               </div>
             </div>
-            <div className='flex items-center gap-2 truncate pr-2'>
+            <div
+              className="flex items-center gap-2 w-auto truncate pr-2  text-xs lg:text-xs xl:text-xs"
+            >
               {product.stock > 0 ? (
-                <span className="bg-[#fddfdc] text-black text-xs lg:text-xs xl:text-sm font-medium px-3 py-1 rounded-full">
-                  {product.stock} left in stock
+                <span className="bg-[#fddfdc] text-black flex items-center gap-1  font-medium px-3 py-1 rounded-full">
+                  {product?.stock} left <span className="hidden sm:block lg:hidden xl:block"> in stock</span>
                 </span>
               ) : (
-                <span className="bg-[#f06c6c] text-white text-xs lg:text-xs xl:text-sm font-medium px-3 py-1 rounded-full">
+                <span className="bg-[#f06c6c] text-white  font-medium px-3 py-1 rounded-full">
                   Out of Stock
                 </span>
               )}
