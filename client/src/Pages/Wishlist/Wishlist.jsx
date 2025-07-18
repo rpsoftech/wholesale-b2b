@@ -1,116 +1,251 @@
 import React from "react";
+import { useWishlist } from "../../Context/WishlistContext";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
+import { Skeleton } from "../../components/ui/skeleton";
 
-const wishlistItems = [
-  {
-    id: 1,
-    title: "North Star Diamond Ring",
-    price: "₹3,64,841.00",
-    quantity: 1,
-    image: "/home/Related3.png",
-  },
-  {
-    id: 2,
-    title: "Intricate Wonder Diamond Bracelet",
-    price: "₹41,356.00",
-    quantity: 1,
-    image: "/home/Related3.png",
-  },
-  {
-    id: 3,
-    title: "Alluring Diamond Drop Pendant",
-    price: "₹7,596.00",
-    quantity: 1,
-    image: "/home/Related3.png",
-  },
-];
+export function WishlistTableSkeleton() {
+  return (
+    <div className="hidden lg:block overflow-x-auto">
+      <table className="min-w-full border-collapse">
+        <thead>
+          <tr className="bg-[#F1CEC0] text-center text-sm uppercase">
+            <th className="p-4 font-medium">Remove</th>
+            <th className="p-4 font-medium">Image</th>
+            <th className="p-4 font-medium">Title</th>
+            <th className="p-4 font-medium">Price</th>
+            <th className="p-4 font-medium">Quantity</th>
+            <th className="p-4 font-medium">Add to Cart</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...Array(5)].map((_, index) => (
+            <tr
+              key={index}
+              className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
+            >
+              <td className="p-4 text-center">
+                <Skeleton className="h-6 w-6 mx-auto" />
+              </td>
+              <td className="p-4">
+                <div className="flex justify-center items-center">
+                  <Skeleton className="h-16 w-16 rounded" />
+                </div>
+              </td>
+              <td className="p-4">
+                <Skeleton className="h-4 w-32 mx-auto" />
+              </td>
+              <td className="p-4">
+                <Skeleton className="h-4 w-20 mx-auto" />
+              </td>
+              <td className="p-4">
+                <Skeleton className="h-4 w-8 mx-auto" />
+              </td>
+              <td className="p-4">
+                <div className="flex justify-center items-center">
+                  <Skeleton className="h-10 w-32" />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function MobileWishlistSkeleton() {
+  return (
+    <div className="lg:hidden border-t-2">
+      {[...Array(3)].map((_, index) => (
+        <div key={index} className="border-b py-4">
+          <div className="flex justify-between">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-16 w-16 rounded" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            </div>
+            <Skeleton className="h-6 w-6 rounded-full" />
+          </div>
+          <div className="mt-4 flex justify-between items-center">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-10 w-24 rounded" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const Wishlist = ({ onClose }) => {
+  const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
+    useWishlist();
+
+  console.log("wishlistItems", wishlistItems);
+
+  if (error) return <div>Error: {error}</div>;
+
+  const renderProductImages = (productVariant) => (
+    <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-16 md:h-16 aspect-square">
+      <Swiper
+        loop={true}
+        pagination={false}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        modules={[Pagination, Autoplay]}
+        className="w-full h-full"
+      >
+        {productVariant.productVariantImage.length === 0 ? (
+          <SwiperSlide>
+            <div className="flex items-center bg-gray-200 justify-center h-full w-full">
+              <span className="text-gray-400 text-xs sm:text-sm font-semibold">
+                No Image
+              </span>
+            </div>
+          </SwiperSlide>
+        ) : (
+          productVariant.productVariantImage.map((image, index) => (
+            <SwiperSlide key={`${image.imageUrl}-${index}`}>
+              <div className="w-full h-full flex items-center justify-center aspect-square">
+                {image.imageUrl.endsWith(".mp4") ? (
+                  <video
+                    src={image.imageUrl}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-fill aspect-square"
+                    aria-label={`${productVariant.productVariantTitle} video ${
+                      index + 1
+                    }`}
+                  >
+                    <source src={image.imageUrl} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                ) : (
+                  <img
+                    src={image.imageUrl}
+                    alt={`${productVariant.productVariantTitle} - ${index + 1}`}
+                    className="w-full h-full object-fill aspect-square"
+                    loading="lazy"
+                  />
+                )}
+              </div>
+            </SwiperSlide>
+          ))
+        )}
+      </Swiper>
+    </div>
+  );
+
   return (
-    <div className="container mx-auto px-6 py-8">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-medium">Wishlist (4)</h2>
-        <button 
-          onClick={onClose} 
-          className="text-3xl cursor-pointer lg:hidden"
+    <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
+      <div className="flex justify-between items-center mb-2 md:mb-6">
+        <h2 className="text-md md:text-sm xl:text-lg  font-medium">Wishlist ({wishlistCount})</h2>
+        <button
+          onClick={onClose}
+          className="text-3xl cp cursor-pointer lg:hidden"
         >
           ×
         </button>
       </div>
-      
+
       {/* Mobile View */}
-      <div className="lg:hidden border-t-2">
-        {wishlistItems.map((item) => (
-          <div key={item.id} className="border-b py-4">
-            <div className="flex justify-between">
-              <div className="flex items-center gap-4">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-16 h-16 object-contain"
-                />
-                <div>
-                  <h3 className="text-sm font-medium">{item.title}</h3>
-                  <p className="text-sm">From {item.price}</p>
+      {loading ? (
+        <MobileWishlistSkeleton />
+      ) : (
+        <div className="lg:hidden border-t-2">
+          {wishlistItems.map((item) => (
+            <div key={item.id} className="border-b py-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-4">
+                  {renderProductImages(item.productVariant)}
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-medium">
+                      {item.productVariant?.productVariantTitle}
+                    </h3>
+                    <p className="text-xs sm:text-sm">
+                      From ₹{item.productVariant?.finalPrice?.toLocaleString()}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  className="text-md -mt-1 md:text-sm xl:text-lg hover:rotate-180 transform transition-all duration-300 ease-in-out"
+                  onClick={() => removeFromWishlist(item.id)}
+                >
+                  ×
+                </button>
               </div>
-              <button className="text-xl">×</button>
+              <div className="mt-4 flex text-xs sm:text-sm justify-between items-center">
+                <div className="">Qty: 1</div>
+                <button className="bg-brown  hover:shadow-md text-white py-2 px-4">
+                  Add To Cart
+                </button>
+              </div>
             </div>
-            <div className="mt-4 flex justify-between items-center">
-              <div className="text-sm">Qty: {item.quantity}</div>
-              <button className="bg-brown text-sm hover:shadow-md text-white py-2 px-4">
-                Add To Cart
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      
+          ))}
+        </div>
+      )}
+
       {/* Desktop View */}
-      <div className="hidden lg:block overflow-x-auto">
-        <table className="min-w-full border-collapse">
-          <thead>
-            <tr className="bg-[#F1CEC0] text-center text-sm uppercase">
-              <th className="p-4 font-medium">Remove</th>
-              <th className="p-4 font-medium">Image</th>
-              <th className="p-4 font-medium">Title</th>
-              <th className="p-4 font-medium">Price</th>
-              <th className="p-4 font-medium">Quantity</th>
-              <th className="p-4 font-medium">Add to Cart</th>
-            </tr>
-          </thead>
-          <tbody>
-            {wishlistItems.map((item, index) => (
-              <tr
-                key={item.id}
-                className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
-              >
-                <td className="p-4 text-center text-xl cursor-pointer">×</td>
-                <td className="p-4 text-sm">
-                  <div className="flex justify-center items-center">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-16 h-16 object-contain"
-                    />
-                  </div>
-                </td>
-                <td className="p-4 text-sm text-center">{item.title}</td>
-                <td className="p-4 text-sm text-center">From {item.price}</td>
-                <td className="p-4 text-sm text-center">{item.quantity}</td>
-                <td className="p-4 text-sm">
-                  <div className="flex justify-center items-center">
-                    <button className="bg-brown text-sm hover:shadow-md text-white py-3 px-6">
-                      Add To Cart
-                    </button>
-                  </div>
-                </td>
+      {loading ? (
+        <WishlistTableSkeleton />
+      ) : (
+        <div className="hidden lg:block overflow-x-auto">
+          <table className="min-w-full border-collapse">
+            <thead>
+              <tr className="bg-[#F1CEC0] text-center text-sm uppercase">
+                <th className="p-4 font-medium">Remove</th>
+                <th className="p-4 font-medium">Image</th>
+                <th className="p-4 font-medium">Title</th>
+                <th className="p-4 font-medium">Price</th>
+                <th className="p-4 font-medium">Quantity</th>
+                <th className="p-4 font-medium">Add to Cart</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {wishlistItems.map((item, index) => (
+                <tr
+                  key={item.id}
+                  className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
+                >
+                  <td className="p-4 text-center text-xl cursor-pointer">
+                    <button onClick={() => removeFromWishlist(item.id)}>
+                      ×
+                    </button>
+                  </td>
+                  <td className="p-4 text-sm">
+                    <div className="flex justify-center items-center">
+                      {renderProductImages(item.productVariant)}
+                    </div>
+                  </td>
+                  <td className="p-4 text-sm text-center">
+                    {item.productVariant?.productVariantTitle}
+                  </td>
+                  <td className="p-4 text-sm text-center">
+                    ₹{item.productVariant?.finalPrice?.toLocaleString()}
+                  </td>
+                  <td className="p-4 text-sm text-center">1</td>
+                  <td className="p-4 text-sm">
+                    <div className="flex justify-center items-center">
+                      <button className="bg-brown text-xs xl:text-sm hover:shadow-md text-white py-3 px-3 xl:px-6">
+                        Add To Cart
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

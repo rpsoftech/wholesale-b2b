@@ -1,5 +1,5 @@
-import React, { useCallback, useContext, useState } from "react";
-import { FaAngleRight, FaRegHeart } from "react-icons/fa6";
+import React, { useCallback, useContext, useRef, useState } from "react";
+import { FaAngleRight, FaHeart, FaRegHeart } from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
@@ -33,10 +33,14 @@ import {
 } from "../../components/ui/select";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { CurrencyContext } from "../../Context/CurrencyContext";
+import { useWishlist } from "../../Context/WishlistContext";
+import { gsap } from "gsap";
 
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlistItems } =
+    useWishlist();
 
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
@@ -62,6 +66,70 @@ const ProductPage = React.memo(() => {
   const [sideFilterData, setSideFilterData] = useState({});
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const wishlistRefs = useRef({});
+
+  const handleWishlistClick = (e, productId) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const heartIcon = wishlistRefs.current[productId];
+
+    if (!heartIcon) return;
+
+    if (isInWishlist(productId)) {
+      // Remove from wishlist animation
+      gsap
+        .timeline()
+        .to(heartIcon, {
+          scale: 1.2,
+          duration: 0.1,
+          ease: "power1.out",
+        })
+        .to(heartIcon, {
+          scale: 0.8,
+          duration: 0.2,
+          ease: "back.in",
+        })
+        .to(heartIcon, {
+          scale: 1,
+          duration: 0.1,
+          ease: "power1.out",
+          onComplete: () => {
+            const wishlistItem = wishlistItems.find(
+              (item) => item.productVariantId === productId
+            );
+            if (wishlistItem) {
+              removeFromWishlist(wishlistItem.id);
+            }
+          },
+        });
+    } else {
+      // Add to wishlist animation
+      gsap
+        .timeline()
+        .to(heartIcon, {
+          scale: 0.8,
+          duration: 0.1,
+          ease: "power1.out",
+        })
+        .to(heartIcon, {
+          scale: 1.5,
+          duration: 0.2,
+          ease: "back.out",
+          onComplete: () => {
+            addToWishlist(productId);
+          },
+        })
+        .to(heartIcon, {
+          scale: 1,
+          duration: 0.1,
+          ease: "power1.in",
+        });
+    }
+  };
+
   // Handle price slider change
   const handlePriceSliderChange = (value) => {
     handleFilterChangeHook({
@@ -698,58 +766,72 @@ const ProductPage = React.memo(() => {
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
                 ) : allProducts?.length > 0 ? (
-                  allProducts.map((product) => (
-                    <Link
-                      to={`/shop-all/details/${product.products?.productSlug}`}
-                      key={product.id}
-                      className="bg-white hover:shadow-md transition duration-200 overflow-hidden relative"
-                    >
-                      <button className="absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-transparent rounded-full cursor-pointer transition">
-                        <FaRegHeart className="text-gray-600" />
-                      </button>
+                  allProducts.map((product) => {
+                    const isProductWishlisted = isInWishlist(product.id);
+                    return (
+                      <Link
+                        to={`/shop-all/details/${product.products?.productSlug}`}
+                        key={product.id}
+                        className="bg-white  hover:shadow-md transition duration-200 overflow-hidden relative"
+                      >
+                        <button
+                          ref={(el) => (wishlistRefs.current[product.id] = el)}
+                          className="absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200"
+                          onClick={(e) => handleWishlistClick(e, product.id)}
+                          aria-label={
+                            isProductWishlisted
+                              ? "Remove from wishlist"
+                              : "Add to wishlist"
+                          }
+                        >
+                          {isProductWishlisted ? (
+                            <FaHeart className="text-red-500 fill-red-500 w-4 h-4 md:w-5 md:h-5" />
+                          ) : (
+                            <FaRegHeart className="text-gray-600 w-4 h-4 md:w-5 md:h-5 hover:text-red-500 transition-colors duration-200" />
+                          )}
+                        </button>
 
-                      {renderProductImages(product)}
+                        {renderProductImages(product)}
 
-                      <div className="p-2">
-                        <div>
-                          <h3 className="text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
-                            {product.productVariantTitle}
-                          </h3>
-                          <h3 className="text-xs text-black font-normal h-16 block md:hidden line-clamp-2">
-                            {product.productVariantTitle
-                              .split(" ")
-                              .slice(0, 10)
-                              .join(" ")}
-                          </h3>
+                        <div className="p-2">
+                          <div>
+                            <h3 className="text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
+                              {product.productVariantTitle}
+                            </h3>
+                            <h3 className="text-xs text-black font-normal h-16 block md:hidden line-clamp-2">
+                              {product.productVariantTitle
+                                .split(" ")
+                                .slice(0, 10)
+                                .join(" ")}
+                            </h3>
 
-                          <div className="items-center space-x-2 hidden md:flex">
-                            <span className="text-lg font-semibold text-gray-900">
-                              {getCurrencySymbol(currency)}
-                              {convertPrice(product.finalPrice).toLocaleString(
-                                "en-IN",
-                                {
+                            <div className="items-center space-x-2 hidden md:flex">
+                              <span className="text-lg font-semibold text-gray-900">
+                                {getCurrencySymbol(currency)}
+                                {convertPrice(
+                                  product.finalPrice
+                                ).toLocaleString("en-IN", {
                                   minimumFractionDigits: 2,
                                   maximumFractionDigits: 2,
-                                }
-                              )}
-                            </span>
-                          </div>
-                          <div className="items-start space-x-2 flex flex-col md:hidden">
-                            <span className="text-gray-900 font-semibold text-xs">
-                              {getCurrencySymbol(currency)}
-                              {convertPrice(product.finalPrice).toLocaleString(
-                                "en-IN",
-                                {
+                                })}
+                              </span>
+                            </div>
+                            <div className="items-start space-x-2 flex flex-col md:hidden">
+                              <span className="text-gray-900 font-semibold text-xs">
+                                {getCurrencySymbol(currency)}
+                                {convertPrice(
+                                  product.finalPrice
+                                ).toLocaleString("en-IN", {
                                   minimumFractionDigits: 2,
                                   maximumFractionDigits: 2,
-                                }
-                              )}
-                            </span>
+                                })}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </Link>
-                  ))
+                      </Link>
+                    );
+                  })
                 ) : !isInitialLoad ? (
                   <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
                     <img
