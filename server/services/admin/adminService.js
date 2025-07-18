@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
+import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
 
 const adminService = {
   async adminRegisteration(data) {
@@ -47,19 +48,34 @@ const adminService = {
 
   async fetchDashboardCount(query) {
     try {
-      const { search } = query;
+      const { search, date } = query;
+      const startDate = getTodayUTCDate(date);
+      const endDate = getEndOfDayUTCDate(date);
       const now = new Date();
       const oneYearAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1); // Start of 12 months ago
 
       let whereFilter = {
-        role: {
-          NOT: {
-            name: {
-              equals: "admin",
-            },
-          },
-        },
+        // role: {
+        //   NOT: {
+        //     name: {
+        //       equals: "admin",
+        //     },
+        //   },
+        // },
       };
+
+      //date wise filter - for specific date only
+      if (date !== null && date !== undefined && date !== "") {
+        console.log("date=", startDate, endDate);
+
+        whereFilter = {
+          ...whereFilter,
+          createdAt: {
+            gte: startDate,
+            lte: endDate,
+          },
+        };
+      }
 
       if (search?.trim()) {
         whereFilter = {
@@ -77,20 +93,23 @@ const adminService = {
         recentOrders,
         lowStockProducts,
         monthlyOrders,
+        topCategory,
       ] = await Promise.all([
         prisma.order.aggregate({
           _sum: {
             finalAmount: true,
           },
           where: {
-            isPaid: true
-          }
+            ...whereFilter,
+            isPaid: true,
+          },
         }),
-        prisma.orderItem.count(),
+        prisma.orderItem.count({ where: whereFilter }),
         prisma.order.groupBy({
           by: ["status"],
           _count: true,
           where: {
+            ...whereFilter,
             AND: [
               {
                 status: {
@@ -110,9 +129,14 @@ const adminService = {
             ],
           },
         }),
-        prisma.customer.count(),
-        prisma.productVariant.count(),
+        prisma.customer.count({
+          where: whereFilter,
+        }),
+        prisma.productVariant.count({
+          where: whereFilter,
+        }),
         prisma.order.findMany({
+          where: whereFilter,
           orderBy: { createdAt: "desc" },
           take: 5,
           select: {
@@ -138,6 +162,7 @@ const adminService = {
         }),
         prisma.productVariant.findMany({
           where: {
+            ...whereFilter,
             stock: {
               lt: 5,
             },
@@ -152,6 +177,8 @@ const adminService = {
         }),
         prisma.order.findMany({
           where: {
+            ...whereFilter,
+            isPaid: true,
             createdAt: {
               gte: oneYearAgo,
             },
@@ -164,8 +191,21 @@ const adminService = {
             finalAmount: true,
           },
         }),
+        prisma.orderItem.groupBy({
+          by: ["jewelryType"],
+          _count: {
+            _all: true,
+          },
+          where: {
+            ...whereFilter,
+            jewelryType: {
+              not: null,
+            },
+          },
+        }),
       ]);
 
+      console.log("category order=>", topCategory);
       // Group monthly sales manually without date-fns
       const monthlySalesMap = {};
       const monthNames = [
@@ -219,6 +259,10 @@ const adminService = {
         recentOrder: recentOrders,
         lowStock: lowStockProducts,
         monthlySalesReport,
+        topCategory: topCategory.map((category) => ({
+          name: category.jewelryType,
+          count: category._count._all,
+        })),
       };
     } catch (error) {
       console.error("Error in fetchDashboardCount:", error);
