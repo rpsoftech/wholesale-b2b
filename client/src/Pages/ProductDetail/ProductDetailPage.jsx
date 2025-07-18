@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { FaAngleDown, FaAngleUp, FaRegHeart } from "react-icons/fa6";
+import { FaAngleDown, FaAngleUp, FaHeart, FaRegHeart } from "react-icons/fa6";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
@@ -11,10 +11,13 @@ import { toast } from "sonner";
 import { CurrencyContext } from "../../Context/CurrencyContext";
 import Cart from "../../components/Cart/Cart";
 import ReviewCard from "./ReviewCard";
+import { useWishlist } from "../../Context/WishlistContext";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlistCount } =
+    useWishlist();
 
   const { addToCart, buyNow, isItemInCart, cartData } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -325,8 +328,7 @@ export default function ProductDetailPage() {
                 <>
                   <span className="text-black text-base sm:text-lg md:text-xl">
                     {displayPrice(currentVariant.finalPrice)}
-                                        <span className="text-[12px]">(Incl. taxes)</span>
-
+                    <span className="text-[12px]">(Incl. taxes)</span>
                   </span>
                   {currentVariant.GlobalDiscount && (
                     <span className="brown text-white rounded-full text-[10px] sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
@@ -342,7 +344,6 @@ export default function ProductDetailPage() {
                     </span>
                   )}
                 </>
-                
               </div>
 
               <div className="space-y-3 sm:space-y-4 md:space-y-5">
@@ -453,9 +454,31 @@ export default function ProductDetailPage() {
                   >
                     {isInCart ? "Added to Cart" : "Add To Cart"}
                   </button>
-                  <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
-                    <FaRegHeart className="text-sm sm:text-sm" /> Add To
-                    Wishlist
+                  <button
+                    onClick={async () => {
+                      if (isInWishlist(currentVariant.id)) {
+                        await removeFromWishlist(currentVariant.id);
+                      } else {
+                        await addToWishlist(currentVariant.id);
+                      }
+                    }}
+                    className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
+                      isInWishlist(currentVariant.id)
+                        ? "border-brown bg-brown text-white"
+                        : "border-black text-black hover:bg-black hover:text-white"
+                    } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                  >
+                    {isInWishlist(currentVariant.id) ? (
+                      <>
+                        <FaHeart className="text-sm sm:text-sm" /> Added To
+                        Wishlist
+                      </>
+                    ) : (
+                      <>
+                        <FaRegHeart className="text-sm sm:text-sm" /> Add To
+                        Wishlist
+                      </>
+                    )}
                   </button>
                 </div>
 
