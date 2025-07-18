@@ -24,7 +24,7 @@ const renderProductImages = (productVariant, isCartItem = false) => (
   <div
     className={`relative ${
       isCartItem
-        ? "w-24 h-24 sm:w-20 sm:h-20 md:w-24 md:h-24"
+        ? "w-24 h-24 sm:w-20 sm:h-20 md:w-24 md:h-24 "
         : "w-full aspect-square"
     }`}
   >

@@ -195,11 +195,11 @@ const Wishlist = ({ onClose }) => {
                   <div className="flex items-start gap-4">
                     {renderProductImages(item?.productVariant)}
                     <div>
-                      <h3 className="text-xs sm:text-sm font-medium pb-2 w-[190px]">
+                      <h3 className="text-[13px] sm:text-sm font-medium pb-2 w-[200px] text-pretty">
                         {item?.productVariant?.productVariantTitle}
                       </h3>
                       <p className="text-xs sm:text-sm">
-                        From ₹
+                        From ₹ 
                         {item?.productVariant?.finalPrice?.toLocaleString()}
                       </p>
                     </div>
