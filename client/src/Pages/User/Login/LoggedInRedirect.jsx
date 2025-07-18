@@ -9,7 +9,7 @@ const LoggedInRedirect = () => {
 
   if (user && user?.role === 'CUSTOMER') {
     // If user is logged in, redirect to home page
-    return <PersistLoader path="/" />;
+    return  <Navigate to="/" replace />;
   }
 
   return <Outlet />;

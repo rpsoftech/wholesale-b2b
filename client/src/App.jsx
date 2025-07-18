@@ -279,7 +279,7 @@ function App() {
             </Routes>
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
-        )}
+         )} 
       </div>
     </>
   );
