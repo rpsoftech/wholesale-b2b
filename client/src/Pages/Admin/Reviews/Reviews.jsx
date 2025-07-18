@@ -30,6 +30,8 @@ import { format } from "date-fns";
 import { LucideImage } from "lucide-react";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import useFiltration from "../../../Hooks/useFilteration";
+import Zoom from "react-medium-image-zoom";
+import "react-medium-image-zoom/dist/styles.css";
 
 const Reviews = () => {
   const {
@@ -138,10 +140,10 @@ const Reviews = () => {
   };
 
   return (
-    <div className="w-full">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-2xl font-semibold mb-4">Reviews & Ratings</h2>
-        <div className="relative flex items-center w-full max-w-[250px]">
+    <div className="w-full ">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h2 className="text-lg sm:text-2xl font-semibold">Reviews & Ratings</h2>
+        <div className="relative flex items-center w-full sm:max-w-[250px]">
           <div className="absolute left-3 text-gray-400">
             <FiSearch className="w-5 h-5" />
           </div>
@@ -150,9 +152,9 @@ const Reviews = () => {
             name="search"
             value={filters.search}
             onChange={handleFilterChangeHook}
-            placeholder="Search occasions..."
+            placeholder="Search ..."
             autoComplete="off"
-            className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+            className="w-full py-2 pl-10 text-xs sm:text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
           />
           {filters.search && (
             <button
@@ -176,7 +178,7 @@ const Reviews = () => {
                   "Rating",
                   "Customer",
                   "Verified",
-                  "Helpfull Count",
+                  // "Helpfull Count",
                   "Status",
                   "Date",
                   "Actions",
@@ -200,7 +202,7 @@ const Reviews = () => {
               ) : reviews?.length > 0 ? (
                 reviews.map((item) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="max-w-[200px] truncate">
+                    <TableCell className="min-w-[100px] truncate">
                       <div className="flex items-center    justify-center gap-2">
                         {item.images?.[0] ? (
                           <>
@@ -224,15 +226,15 @@ const Reviews = () => {
                       </div>
                     </TableCell>
 
-                    <TableCell className="max-w-[200px] text-left">
+                    <TableCell className="min-w-[120px] text-left">
                       {item.productVariant?.productVariantTitle || "N/A"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className='min-w-[80px]'>
                       <span className="border-2 flex items-center justify-center gap-4 border-gray-200 rounded-full px-0 py-1 text-sm text-center bg-white">
                         {item.rating || "N/A"} <FaStar />
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className='min-w-[120px]'>
                       {item.customer?.firstName
                         ? `${item.customer.firstName} ${
                             item.customer.lastName || ""
@@ -246,7 +248,7 @@ const Reviews = () => {
                         {item.isVerifiedBuyer ? "Verified" : "Guest"}
                       </Badge>
                     </TableCell>
-                    <TableCell>{item.helpfulCount || 0}</TableCell>
+                    {/* <TableCell>{item.helpfulCount || 0}</TableCell> */}
                     <TableCell>
                       <button
                         className="text-xs font-medium text-white border-none rounded-md cp px-4 py-2"
@@ -263,8 +265,8 @@ const Reviews = () => {
                         {item.isApproved ? "Approved" : "Disapproved"}
                       </button>
                     </TableCell>
-                    <TableCell>
-                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                    <TableCell className="min-w-[140px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
@@ -319,7 +321,7 @@ const Reviews = () => {
 
       {/* Review Details Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="max-w-3xl p-6 bg-white rounded-lg shadow-xl">
+        <DialogContent className="sm:max-w-3xl   p-3 sm:p-6 bg-white rounded-lg shadow-xl ">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-gray-800">
               Review Details
@@ -327,13 +329,13 @@ const Reviews = () => {
           </DialogHeader>
           {selectedReview && (
             <div className="space-y-4 mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 items-start  md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
                     <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Product
                     </h4>
-                    <p className="text-sm text-gray-700">
+                    <p className="text-xs text-gray-700">
                       {selectedReview.productVariant?.productVariantTitle}
                     </p>
                   </div>
@@ -341,7 +343,7 @@ const Reviews = () => {
                     <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Customer
                     </h4>
-                    <p className="text-sm text-gray-700">
+                    <p className="text-xs text-gray-700">
                       {selectedReview.customer?.firstName
                         ? `${selectedReview.customer.firstName} ${
                             selectedReview.customer.lastName || ""
@@ -368,7 +370,7 @@ const Reviews = () => {
                           />
                         ))}
                       </div>
-                      <span className="text-sm font-medium text-gray-700">
+                      <span className="text-xs font-medium text-gray-700">
                         {selectedReview.rating}/5
                       </span>
                     </div>
@@ -377,7 +379,7 @@ const Reviews = () => {
                     <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Date
                     </h4>
-                    <p className="text-sm text-gray-700">
+                    <p className="text-xs text-gray-700">
                       {format(
                         new Date(selectedReview.createdAt),
                         "MMM dd, yyyy HH:mm"
@@ -387,12 +389,12 @@ const Reviews = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 items-center md:grid-cols-2 gap-6">
                 <div>
                   <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Verified Buyer
                   </h4>
-                  <p className="text-sm text-gray-700">
+                  <p className="text-xs sm:text-sm text-gray-700">
                     {selectedReview.isVerifiedBuyer ? "Yes" : "No"}
                   </p>
                 </div>
@@ -401,7 +403,7 @@ const Reviews = () => {
                     Status
                   </h4>
                   <Badge
-                    className={`px-3 py-1 text-xs font-medium rounded-full ${
+                    className={`px-3 py-1 text-[10px] sm:text-xs font-medium rounded-full ${
                       selectedReview.isApproved
                         ? "bg-green-100 text-green-800"
                         : "bg-gray-100 text-gray-800"
@@ -412,42 +414,48 @@ const Reviews = () => {
                 </div>
               </div>
 
-              <div className="border-t border-gray-100 pt-2">
-                <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Review Title
-                </h4>
-                <p className="text-base font-medium text-gray-800 mt-1">
-                  {selectedReview.reviewTitle}
-                </p>
-              </div>
+              <div className="flex justify-between gap-4 items-start">
+                <div className="space-y-4 w-[80%]">
+                  <div className="border-t border-gray-100 pt-2">
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Review Title
+                    </h4>
+                    <p className="text-xs sm:text-sm font-medium text-gray-800 mt-1">
+                      {selectedReview.reviewTitle}
+                    </p>
+                  </div>
 
-              <div>
-                <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Review
-                </h4>
-                <p className="text-sm text-gray-700 leading-snug bg-gray-50 p-3 rounded mt-1">
-                  {selectedReview.reviewBody}
-                </p>
-              </div>
-
-              {selectedReview.images?.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
-                    Images ({selectedReview.images.length})
-                  </h4>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                    {selectedReview.images.map((img, index) => (
-                      <div key={index} className="relative aspect-square">
-                        <img
-                          src={img}
-                          alt={`Review ${index + 1}`}
-                          className="w-full h-full object-cover rounded border border-gray-200"
-                        />
-                      </div>
-                    ))}
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Review
+                    </h4>
+                    <p className="text-xs h-[150px] overflow-y-auto text-gray-700 leading-snug bg-gray-50 p-3 rounded mt-1">
+                      {selectedReview.reviewBody}
+                    </p>
                   </div>
                 </div>
-              )}
+
+                {selectedReview.images?.length > 0 && (
+                  <div className="w-[20%]">
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+                      Images ({selectedReview.images.length})
+                    </h4>
+                    <div className="grid grid-cols-1  gap-3 max-h-[200px] overflow-x-auto">
+                      {selectedReview.images.map((img, index) => (
+                        <Zoom key={index}>
+                          <div className="relative aspect-square">
+                            <img
+                              src={img}
+                              alt={`Review ${index + 1}`}
+                              className="w-full h-full object-cover rounded border border-gray-200"
+                            />
+                          </div>
+                        </Zoom>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </DialogContent>
@@ -458,7 +466,9 @@ const Reviews = () => {
           <DialogHeader>
             <DialogTitle>Confirm Delete</DialogTitle>
           </DialogHeader>
-          <p>Are you sure you want to delete this review?</p>
+          <p className="text-sm sm:text-base">
+            Are you sure you want to delete this review?
+          </p>
           <div className="flex justify-end gap-2 mt-4">
             <Button
               variant="outline"

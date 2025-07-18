@@ -84,6 +84,7 @@ import BlogCategory from "./Pages/Admin/CMS/BlogCategory/BlogCategory";
 import Blog from "./Pages/Blog/Blog";
 import BlogDetail from "./Pages/BlogDetail/BlogDetail";
 import MetalVariantHistory from "./Pages/Admin/MasterPanel/MetalVariantHistory";
+import Gifts from "./Pages/Admin/Gifts/Gifts";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -259,6 +260,7 @@ function App() {
                   <Route path="rbac/staff" element={<Staff />} />
                   <Route path="rbac/permissions" element={<Permission />} />
                   <Route path="orders" element={<Orders />} />
+                  <Route path="gifts" element={<Gifts />} />
                   <Route
                     path="orders/order-details/:id"
                     element={<OrderDetail />}
@@ -277,7 +279,7 @@ function App() {
             </Routes>
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
-        )}
+         )} 
       </div>
     </>
   );
