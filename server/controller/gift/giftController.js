@@ -15,9 +15,9 @@ export const adminGiftCardController = {
       }
       const giftCard = await giftCardService.createGiftCard({
         assignedToId,
-        value,
+        value: parseFloat(value),
         expiresAt,
-        createdById: req?.session?.user?.id,
+        createdById: req?.session?.admin?.id,
       });
       return successResponse(
         res,
