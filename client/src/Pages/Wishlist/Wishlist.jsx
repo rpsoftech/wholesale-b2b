@@ -234,7 +234,6 @@ const Wishlist = ({ onClose }) => {
                 <th className="p-4 font-medium">Image</th>
                 <th className="p-4 font-medium">Title</th>
                 <th className="p-4 font-medium">Price</th>
-                <th className="p-4 font-medium">Quantity</th>
                 <th className="p-4 font-medium">Add to Cart</th>
               </tr>
             </thead>
@@ -267,7 +266,6 @@ const Wishlist = ({ onClose }) => {
                     <td className="p-4 text-sm text-center">
                       ₹{item?.productVariant?.finalPrice?.toLocaleString()}
                     </td>
-                    <td className="p-4 text-sm text-center">1</td>
                     <td className="p-4 text-sm">
                       <div className="flex justify-center items-center">
                         <button className="bg-brown text-xs xl:text-sm hover:shadow-md text-white py-3 px-3 xl:px-6">
