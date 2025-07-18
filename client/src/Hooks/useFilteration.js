@@ -109,6 +109,7 @@ const useFiltration = () => {
   const initialCollection = searchParams.get("collection") || "";
   const initialCaratWeight = searchParams.get("caratWeight") || "";
   const initialDate = searchParams.get("date") || "";
+  const initialIsRedeemed = searchParams.get("isRedeemed") || "";
 
 
   const [filters, setFilters] = useState({
@@ -214,6 +215,7 @@ const useFiltration = () => {
     caratWeight: initialCaratWeight,
     categorySlug: initialCategorySlug,
     date: initialDate,
+    isRedeemed: initialIsRedeemed,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -380,6 +382,7 @@ const useFiltration = () => {
     if (filters.caratWeight) params.set("caratWeight", filters.caratWeight);
     if (filters.categorySlug) params.set("categorySlug", filters.categorySlug);
     if (filters.date) params.set("date", filters.date);
+    if (filters.isRedeemed) params.set("isRedeemed", filters.isRedeemed);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -641,6 +644,7 @@ const useFiltration = () => {
 
       categorySlug: "",
       date :" ",
+      isRedeemed:"",
     });
   };
 

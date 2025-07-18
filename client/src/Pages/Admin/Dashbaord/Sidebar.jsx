@@ -32,7 +32,7 @@ import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
 import { BsBox } from "react-icons/bs";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaShippingFastSolid } from "react-icons/lia";
+import { LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
 
 const menuItems = [
   {
@@ -295,7 +295,7 @@ const menuItems = [
         link: "/admin/cms/banners",
         permission: "banners",
       },
-        {
+      {
         icon: (
           <svg
             viewBox="0 0 24 24"
@@ -338,7 +338,7 @@ const menuItems = [
         link: "/admin/cms/blog-page",
         permission: "blog-page",
       },
-    
+
       {
         icon: <IoDocumentAttachOutline className="size-4" />,
         label: "Important Links",
@@ -518,6 +518,12 @@ const menuItems = [
         permission: "staff",
       },
     ],
+  },
+  {
+    icon: <LiaGiftSolid />,
+    label: "Gifts",
+    link: "/admin/gifts",
+    permission: "gifts",
   },
   // {
   //   icon: <FiBarChart2 />,

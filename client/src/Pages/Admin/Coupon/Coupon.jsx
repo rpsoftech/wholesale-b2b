@@ -291,7 +291,7 @@ const Coupon = () => {
                 name="search"
                 value={filters.search}
                 onChange={handleFilterChangeHook}
-                placeholder="Search occasions..."
+                placeholder="Search ..."
                 autoComplete="off"
                 className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
               />

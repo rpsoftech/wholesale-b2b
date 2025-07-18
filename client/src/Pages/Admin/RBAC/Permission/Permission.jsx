@@ -67,7 +67,7 @@ import { BsBox } from "react-icons/bs";
 import { TfiLink } from "react-icons/tfi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaShippingFastSolid } from "react-icons/lia";
+import { LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
 
 const menuItems = [
   {
@@ -552,6 +552,12 @@ const menuItems = [
         permission: "staff",
       },
     ],
+  },
+   {
+    icon: <LiaGiftSolid />,
+    label: "Gifts",
+    link: "/admin/gifts",
+    permission: "gifts",
   },
   // {
   //   icon: <FiBarChart2 />,

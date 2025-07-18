@@ -162,6 +162,7 @@ export const getCustomer = async (customerId) => {
     const customer = await prisma.customer.findFirst({
       where: { id: customerId },
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         countryCode: true,
@@ -258,6 +259,7 @@ export const getAllCustomer = async (query) => {
       take: limit,
       orderBy,
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         phone: true,
