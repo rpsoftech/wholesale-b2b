@@ -30,7 +30,34 @@ const orderService = {
           const variant = await prisma.productVariant.findUnique({
             where: { id: item.productVariantId },
             include: {
-              products: true,
+              products: {
+                include: {
+                  jewelryType: {
+                    select: {
+                      name: true,
+                      id: true,
+                    },
+                  },
+                  productStyle: {
+                    select: {
+                      name: true,
+                      id: true,
+                    },
+                  },
+                  collection: {
+                    select: {
+                      name: true,
+                      id: true,
+                    },
+                  },
+                  occasion: {
+                    select: {
+                      name: true,
+                      id: true,
+                    },
+                  },
+                },
+              },
               metalVariant: { include: { metalType: true } },
               metalColor: true,
               gemstoneVariant: { include: { gemstoneType: true } },
@@ -71,6 +98,15 @@ const orderService = {
             total: Number(item.total),
 
             // Snapshot fields
+            jewelryType: variant?.products?.jewelryType,
+            jewelryTypeId: variant?.products?.jewelryTypeId,
+            styleName: variant?.products?.productStyle,
+            styleTypeId: variant?.products?.productStyleId,
+            collection: variant?.products?.collection,
+            collectionId: variant?.products?.collectionId,
+            occasion: variant?.products?.occasion,
+            occasionId: variant?.products?.occasionId,
+
             productName: variant?.productVariantTitle || null,
             metalType: variant.metalVariant?.metalType?.name || null,
             purityLabel: variant.metalVariant?.purityLabel || null,
