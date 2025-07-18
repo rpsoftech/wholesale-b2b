@@ -85,9 +85,9 @@ const Wishlist = ({ onClose }) => {
   const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
     useWishlist();
 
-  console.log("wishlistItems", wishlistItems);
 
-  if (error) return <div>Error: {error}</div>;
+  if (error) return null;
+  
 
   const renderProductImages = (productVariant) => (
     <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-16 md:h-16 aspect-square">
@@ -148,7 +148,9 @@ const Wishlist = ({ onClose }) => {
   return (
     <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
       <div className="flex justify-between items-center mb-2 md:mb-6">
-        <h2 className="text-md md:text-sm xl:text-lg  font-medium">Wishlist ({wishlistCount})</h2>
+        <h2 className="text-md md:text-sm xl:text-lg  font-medium">
+          Wishlist ({wishlistCount})
+        </h2>
         <button
           onClick={onClose}
           className="text-3xl cp cursor-pointer lg:hidden"
@@ -162,35 +164,62 @@ const Wishlist = ({ onClose }) => {
         <MobileWishlistSkeleton />
       ) : (
         <div className="lg:hidden border-t-2">
-          {wishlistItems.map((item) => (
-            <div key={item.id} className="border-b py-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-4">
-                  {renderProductImages(item.productVariant)}
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-medium">
-                      {item.productVariant?.productVariantTitle}
-                    </h3>
-                    <p className="text-xs sm:text-sm">
-                      From ₹{item.productVariant?.finalPrice?.toLocaleString()}
-                    </p>
-                  </div>
+          {wishlistItems.length === 0 ? (
+            <>
+              <div
+                className="flex flex-col items-center justify-center h-96 bg-gray-50 rounded-lg"
+                aria-live="polite"
+                role="status"
+              >
+                <img
+                  src="/wishlistImg.webp"
+                  loading="lazy"
+                  alt=""
+                  className="w-32 h-32 opacity-90"
+                  aria-hidden="true"
+                />
+                <div className="text-center py-4 space-y-1">
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Your wishlist is empty
+                  </h3>
+                  <p className="text-sm text-gray-500">
+                    Start saving your favorite items here
+                  </p>
                 </div>
-                <button
-                  className="text-md -mt-1 md:text-sm xl:text-lg hover:rotate-180 transform transition-all duration-300 ease-in-out"
-                  onClick={() => removeFromWishlist(item.id)}
-                >
-                  ×
-                </button>
               </div>
-              <div className="mt-4 flex text-xs sm:text-sm justify-between items-center">
-                <div className="">Qty: 1</div>
-                <button className="bg-brown  hover:shadow-md text-white py-2 px-4">
-                  Add To Cart
-                </button>
+            </>
+          ) : (
+            wishlistItems.map((item) => (
+              <div key={item?.id} className="border-b py-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-4">
+                    {renderProductImages(item?.productVariant)}
+                    <div>
+                      <h3 className="text-xs sm:text-sm font-medium">
+                        {item?.productVariant?.productVariantTitle}
+                      </h3>
+                      <p className="text-xs sm:text-sm">
+                        From ₹
+                        {item?.productVariant?.finalPrice?.toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    className="text-md -mt-1 md:text-sm xl:text-lg hover:rotate-180 transform transition-all duration-300 ease-in-out"
+                    onClick={() => removeFromWishlist(item?.id)}
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="mt-4 flex text-xs sm:text-sm justify-between items-center">
+                  <div className="">Qty: 1</div>
+                  <button className="bg-brown  hover:shadow-md text-white py-2 px-4">
+                    Add To Cart
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       )}
 
@@ -211,37 +240,45 @@ const Wishlist = ({ onClose }) => {
               </tr>
             </thead>
             <tbody>
-              {wishlistItems.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
-                >
-                  <td className="p-4 text-center text-xl cursor-pointer">
-                    <button onClick={() => removeFromWishlist(item.id)}>
-                      ×
-                    </button>
-                  </td>
-                  <td className="p-4 text-sm">
-                    <div className="flex justify-center items-center">
-                      {renderProductImages(item.productVariant)}
-                    </div>
-                  </td>
-                  <td className="p-4 text-sm text-center">
-                    {item.productVariant?.productVariantTitle}
-                  </td>
-                  <td className="p-4 text-sm text-center">
-                    ₹{item.productVariant?.finalPrice?.toLocaleString()}
-                  </td>
-                  <td className="p-4 text-sm text-center">1</td>
-                  <td className="p-4 text-sm">
-                    <div className="flex justify-center items-center">
-                      <button className="bg-brown text-xs xl:text-sm hover:shadow-md text-white py-3 px-3 xl:px-6">
-                        Add To Cart
-                      </button>
-                    </div>
+              {wishlistItems.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="p-4 text-center">
+                    Your wishlist is empty.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                wishlistItems?.map((item, index) => (
+                  <tr
+                    key={item?.id}
+                    className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
+                  >
+                    <td className="p-4 text-center text-xl cursor-pointer">
+                      <button onClick={() => removeFromWishlist(item?.id)}>
+                        ×
+                      </button>
+                    </td>
+                    <td className="p-4 text-sm">
+                      <div className="flex justify-center item?s-center">
+                        {renderProductImages(item?.productVariant)}
+                      </div>
+                    </td>
+                    <td className="p-4 text-sm text-center">
+                      {item?.productVariant?.productVariantTitle}
+                    </td>
+                    <td className="p-4 text-sm text-center">
+                      ₹{item?.productVariant?.finalPrice?.toLocaleString()}
+                    </td>
+                    <td className="p-4 text-sm text-center">1</td>
+                    <td className="p-4 text-sm">
+                      <div className="flex justify-center items-center">
+                        <button className="bg-brown text-xs xl:text-sm hover:shadow-md text-white py-3 px-3 xl:px-6">
+                          Add To Cart
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

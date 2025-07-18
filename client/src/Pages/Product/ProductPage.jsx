@@ -79,7 +79,6 @@ const ProductPage = React.memo(() => {
     if (!heartIcon) return;
 
     if (isInWishlist(productId)) {
-      // Remove from wishlist animation
       gsap
         .timeline()
         .to(heartIcon, {
@@ -106,7 +105,6 @@ const ProductPage = React.memo(() => {
           },
         });
     } else {
-      // Add to wishlist animation
       gsap
         .timeline()
         .to(heartIcon, {

@@ -471,7 +471,7 @@ const Navbar = () => {
               <div className="hidden sm:block">
                 <SearchBar />
               </div>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <Link to="/wishlist" className="relative">
                   <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5 " />
                   {wishlistCount > 0 && (
@@ -481,7 +481,7 @@ const Navbar = () => {
                   )}
                 </Link>
               </div>
-              <div className="block md:hidden">
+              <div className="block lg:hidden">
                 <Link onClick={toggleWishlist} className="relative">
                   <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5" />
                   {wishlistCount > 0 && (
