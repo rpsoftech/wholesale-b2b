@@ -66,7 +66,6 @@ const ProductPage = React.memo(() => {
   const [sideFilterData, setSideFilterData] = useState({});
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const [isAnimating, setIsAnimating] = useState(false);
 
   const wishlistRefs = useRef({});
 
@@ -78,16 +77,23 @@ const ProductPage = React.memo(() => {
 
     if (!heartIcon) return;
 
+    const isMobile = window.innerWidth < 768; 
+    const scales = {
+      initialBump: isMobile ? 1.1 : 1.2,
+      shrink: isMobile ? 0.9 : 0.8,
+      expand: isMobile ? 1.2 : 1.5,
+    };
+
     if (isInWishlist(productId)) {
       gsap
         .timeline()
         .to(heartIcon, {
-          scale: 1.2,
+          scale: scales.initialBump,
           duration: 0.1,
           ease: "power1.out",
         })
         .to(heartIcon, {
-          scale: 0.8,
+          scale: scales.shrink,
           duration: 0.2,
           ease: "back.in",
         })
@@ -108,12 +114,12 @@ const ProductPage = React.memo(() => {
       gsap
         .timeline()
         .to(heartIcon, {
-          scale: 0.8,
+          scale: scales.shrink,
           duration: 0.1,
           ease: "power1.out",
         })
         .to(heartIcon, {
-          scale: 1.5,
+          scale: scales.expand,
           duration: 0.2,
           ease: "back.out",
           onComplete: () => {

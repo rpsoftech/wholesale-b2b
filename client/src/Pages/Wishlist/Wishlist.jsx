@@ -163,7 +163,7 @@ const Wishlist = ({ onClose }) => {
       {loading ? (
         <MobileWishlistSkeleton />
       ) : (
-        <div className="lg:hidden border-t-2">
+        <div className="lg:hidden border-t-2 overflow-y-auto h-[88vh] scrollbarWidthNone">
           {wishlistItems.length === 0 ? (
             <>
               <div
@@ -195,7 +195,7 @@ const Wishlist = ({ onClose }) => {
                   <div className="flex items-start gap-4">
                     {renderProductImages(item?.productVariant)}
                     <div>
-                      <h3 className="text-xs sm:text-sm font-medium">
+                      <h3 className="text-xs sm:text-sm font-medium pb-2 w-[190px]">
                         {item?.productVariant?.productVariantTitle}
                       </h3>
                       <p className="text-xs sm:text-sm">
@@ -211,8 +211,7 @@ const Wishlist = ({ onClose }) => {
                     ×
                   </button>
                 </div>
-                <div className="mt-4 flex text-xs sm:text-sm justify-between items-center">
-                  <div className="">Qty: 1</div>
+                <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">
                   <button className="bg-brown  hover:shadow-md text-white py-2 px-4">
                     Add To Cart
                   </button>
