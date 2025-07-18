@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useWishlist } from "../../Context/WishlistContext";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { Skeleton } from "../../components/ui/skeleton";
+import { CurrencyContext } from "../../Context/CurrencyContext";
+import { FiTrash2 } from "react-icons/fi";
 
 export function WishlistTableSkeleton() {
   return (
@@ -82,12 +84,12 @@ export function MobileWishlistSkeleton() {
 }
 
 const Wishlist = ({ onClose }) => {
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
   const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
     useWishlist();
 
-
   if (error) return null;
-  
 
   const renderProductImages = (productVariant) => (
     <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-16 md:h-16 aspect-square">
@@ -145,6 +147,16 @@ const Wishlist = ({ onClose }) => {
     </div>
   );
 
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
+
   return (
     <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
       <div className="flex justify-between items-center mb-2 md:mb-6">
@@ -199,16 +211,15 @@ const Wishlist = ({ onClose }) => {
                         {item?.productVariant?.productVariantTitle}
                       </h3>
                       <p className="text-xs sm:text-sm">
-                        From ₹ 
-                        {item?.productVariant?.finalPrice?.toLocaleString()}
+                        From {displayPrice(item?.productVariant?.finalPrice)}
                       </p>
                     </div>
                   </div>
                   <button
-                    className="text-md -mt-1 md:text-sm xl:text-lg hover:rotate-180 transform transition-all duration-300 ease-in-out"
+                    className=" -mt-1 text-gray-700  hover:text-red-500 transform transition-all duration-300 ease-in-out"
                     onClick={() => removeFromWishlist(item?.id)}
                   >
-                    ×
+                      <FiTrash2 className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">
@@ -250,9 +261,9 @@ const Wishlist = ({ onClose }) => {
                     key={item?.id}
                     className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
                   >
-                    <td className="p-4 text-center text-xl cursor-pointer">
-                      <button onClick={() => removeFromWishlist(item?.id)}>
-                        ×
+                    <td className="p-4 text-center text-xl cursor-pointer ">
+                      <button onClick={() => removeFromWishlist(item?.id)} className="hover:text-red-500 cp transition-colors duration-300 ">
+                        <FiTrash2 />
                       </button>
                     </td>
                     <td className="p-4 text-sm">
@@ -264,7 +275,7 @@ const Wishlist = ({ onClose }) => {
                       {item?.productVariant?.productVariantTitle}
                     </td>
                     <td className="p-4 text-sm text-center">
-                      ₹{item?.productVariant?.finalPrice?.toLocaleString()}
+                      {displayPrice(item?.productVariant?.finalPrice)}
                     </td>
                     <td className="p-4 text-sm">
                       <div className="flex justify-center items-center">
