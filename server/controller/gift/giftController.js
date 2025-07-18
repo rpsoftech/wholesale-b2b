@@ -5,7 +5,7 @@ export const adminGiftCardController = {
   // CREATE
   async createGiftCard(req, res) {
     try {
-      if (req?.session?.user?.id) {
+      if (req?.session?.admin?.id) {
         throw new Error("Unauthorized please login!");
       }
 
