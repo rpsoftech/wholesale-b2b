@@ -82,6 +82,9 @@ const adminService = {
           _sum: {
             finalAmount: true,
           },
+          where: {
+            isPaid: true
+          }
         }),
         prisma.orderItem.count(),
         prisma.order.groupBy({

@@ -829,16 +829,23 @@ model Order {
 }
 
 model OrderItem {
-  id      String @id @default(uuid())
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id               String   @id @default(uuid())
+  orderId          String
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  jewelryType      String?
+  jewelryTypeId    String?
+  styleId          String[]
+  styleName        String?
+  occasion         String?
+  occasionId       String?
+  collection       String?
+  collectionId     String?
   productVariantId String?
   // productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  quantity         Int     @default(1)
+  quantity         Int      @default(1)
   priceAtPurchase  Float
-  discountValue    Int     @default(0)
-  gst              Int     @default(0)
+  discountValue    Int      @default(0)
+  gst              Int      @default(0)
   total            Float
 
   productName               String?
