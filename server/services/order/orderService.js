@@ -415,6 +415,7 @@ const orderService = {
           address: true,
           orderItems: true,
           paymentHistory: true,
+          OrderStatusHistory: true,
         },
       });
       if (!order) throw new Error("Order not found.");
@@ -451,6 +452,11 @@ const orderService = {
               select: {
                 rating: true,
                 reviewTitle: true,
+              },
+            },
+            order: {
+              include: {
+                OrderStatusHistory: true,
               },
             },
           },
@@ -752,6 +758,33 @@ const orderService = {
         paymentMethod: true,
       },
     });
+  },
+  async trackCustomerOrder(orderNumber) {
+    if (!orderNumber)
+      throw new Error(
+        "Please provide a valid order number to track your order."
+      );
+
+    const order = await prisma.order.findFirst({
+      where: { orderNumber },
+      include: {
+        OrderStatusHistory: true,
+        address: true,
+        customer: {
+          select: {
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
+      },
+    });
+    if (!order) {
+      throw new Error(
+        "We were unable to locate the order with the provided tracking number. Please verify the order number and try again."
+      );
+    }
+    return order;
   },
 };
 
