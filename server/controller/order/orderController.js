@@ -80,6 +80,16 @@ const orderController = {
       res.status(400).json({ success: false, message: err.message });
     }
   },
+  async trackCustomerOrder(req, res) {
+    try {
+      const result = await orderService.trackCustomerOrder(
+        req.params.orderNumber
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
 };
 
 export default orderController;

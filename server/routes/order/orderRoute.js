@@ -13,4 +13,6 @@ router.patch("/update/:orderId/status", orderController.updateOrderStatus);
 router.post("/pay/:orderId/payment", orderController.addPayment);
 router.get("/fetch/:orderId/payments", orderController.getPayments);
 
+router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
+
 export default router;
