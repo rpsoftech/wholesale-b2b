@@ -436,6 +436,7 @@ const orderService = {
       select: {
         id: true,
         orderNumber: true,
+        OrderStatusHistory: true,
         status: true,
         finalAmount: true,
         paymentStatus: true,
@@ -452,11 +453,6 @@ const orderService = {
               select: {
                 rating: true,
                 reviewTitle: true,
-              },
-            },
-            order: {
-              include: {
-                OrderStatusHistory: true,
               },
             },
           },
