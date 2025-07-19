@@ -12,12 +12,14 @@ import { CurrencyContext } from "../../Context/CurrencyContext";
 import Cart from "../../components/Cart/Cart";
 import ReviewCard from "./ReviewCard";
 import { useWishlist } from "../../Context/WishlistContext";
+import ShareButton from "../../components/ShareButton/ShareButton";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
   const { addToWishlist, removeFromWishlist, isInWishlist, wishlistCount } =
     useWishlist();
+  const [showSharePopup, setShowSharePopup] = useState(false);
 
   const { addToCart, buyNow, isItemInCart, cartData } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -258,7 +260,7 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
             <div className="lg:sticky md:top-10 self-start lg:col-span-2">
               <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
-                <div className="w-full lg:aspect-square flex justify-center items-start">
+                <div className="w-full lg:aspect-square flex justify-center items-start relative">
                   {selectedImage ? (
                     selectedImage.endsWith(".mp4") ? (
                       <video
@@ -283,6 +285,15 @@ export default function ProductDetailPage() {
                       <span>No image available</span>
                     </div>
                   )}
+
+                  <ShareButton
+                    url={window.location.href}
+                    title={product.name}
+                    price={displayPrice(currentVariant.finalPrice)}
+                    variantTitle={currentVariant?.productVariantTitle}
+                    position="absolute"
+                    className="z-10"
+                  />
                 </div>
 
                 <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
