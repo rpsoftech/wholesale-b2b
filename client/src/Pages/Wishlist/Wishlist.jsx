@@ -160,16 +160,18 @@ const Wishlist = ({ onClose }) => {
   return (
     <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
       <div className="flex justify-between items-center mb-2 md:mb-6">
-        <h2 className="text-md md:text-sm xl:text-lg  font-medium">
+        <h2 className="text-[16px] md:text-sm xl:text-lg  font-medium">
           Wishlist ({wishlistCount})
         </h2>
         <button
           onClick={onClose}
-          className="text-3xl cp cursor-pointer lg:hidden"
+          className="text-xl xl:text-2xl cp cursor-pointer lg:hidden"
         >
           ×
         </button>
       </div>
+
+     
 
       {/* Mobile View */}
       {loading ? (
@@ -179,7 +181,7 @@ const Wishlist = ({ onClose }) => {
           {wishlistItems.length === 0 ? (
             <>
               <div
-                className="flex flex-col items-center justify-center h-96 bg-gray-50 rounded-lg"
+                className="flex flex-col items-center justify-center h-96 bg-white rounded-lg"
                 aria-live="polite"
                 role="status"
               >
@@ -187,7 +189,7 @@ const Wishlist = ({ onClose }) => {
                   src="/wishlistImg.webp"
                   loading="lazy"
                   alt=""
-                  className="w-32 h-32 opacity-90"
+                  className="w-40 h-32 opacity-90"
                   aria-hidden="true"
                 />
                 <div className="text-center py-4 space-y-1">
