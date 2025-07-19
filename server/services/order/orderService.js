@@ -384,6 +384,7 @@ const orderService = {
           address: true,
           orderItems: true,
           paymentHistory: true,
+          OrderStatusHistory: true,
         },
       });
       return {
@@ -457,42 +458,223 @@ const orderService = {
       },
     });
   },
-
   async updateOrderStatus(orderId, status) {
-    if (!orderId || !status)
-      throw new Error("Order ID and new status are required.");
+    try {
+      if (!orderId || !status) {
+        throw new Error("Order ID and new status are required.");
+      }
 
-    const order = await prisma.order.findFirst({
-      where: { id: orderId },
-      select: {
-        customer: {
-          select: {
-            countryCode: true,
-            phone: true,
+      const order = await prisma.order.findFirst({
+        where: { id: orderId },
+        select: {
+          customer: {
+            select: {
+              countryCode: true,
+              phone: true,
+            },
           },
+          finalAmount: true,
+          orderNumber: true,
         },
-        finalAmount: true,
-        orderNumber: true,
-      },
-    });
+      });
 
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: { status },
-      select: { id: true, status: true },
-    });
-    if (status === "CONFIRMED" && updated) {
-      await sendTwilioSMS(
-        `${order?.customer?.countryCode}${order?.customer?.phone}`,
-        SmsTypes.ORDER_CONFIRM, // <-- Just pass the enum key, not as a function
-        {
+      const existingHistory = await prisma.orderStatusHistory.findFirst({
+        where: { orderId, status },
+      });
+
+      if (existingHistory) {
+        await prisma.orderStatusHistory.update({
+          where: { id: existingHistory.id },
+          data: { updatedAt: new Date() },
+        });
+      } else {
+        await prisma.orderStatusHistory.create({
+          data: { orderId, status },
+        });
+      }
+
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { status },
+        select: { id: true, status: true },
+      });
+
+      // Map order status to SmsType
+      const StatusToSmsTypeMap = {
+        CONFIRMED: SmsTypes.ORDER_CONFIRM,
+        SHIPPED: SmsTypes.ORDER_SHIPPED,
+        DELIVERED: SmsTypes.ORDER_DELIVERED,
+        CANCELLED: SmsTypes.ORDER_CANCELLED,
+        RETURN_REQUESTED: SmsTypes.RETURN_REQUESTED,
+        RETURN_APPROVED: SmsTypes.RETURN_APPROVED,
+        RETURNED: SmsTypes.ORDER_RETURNED,
+        REFUNDED: SmsTypes.ORDER_REFUNDED,
+      };
+
+      const smsType = StatusToSmsTypeMap[status];
+
+      if (smsType && updated) {
+        const smsData = {
           orderId: order?.orderNumber,
-          trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
-        }
-      );
+          ...(smsType === SmsTypes.ORDER_CONFIRM ||
+          smsType === SmsTypes.ORDER_SHIPPED
+            ? {
+                trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+              }
+            : {}),
+          ...(smsType === SmsTypes.ORDER_REFUNDED
+            ? { amount: order?.finalAmount }
+            : {}),
+        };
+
+        await sendTwilioSMS(
+          `${order?.customer?.countryCode}${order?.customer?.phone}`,
+          smsType,
+          smsData
+        );
+      }
+
+      return updated;
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
     }
-    return updated;
   },
+  // async updateOrderStatus(orderId, status) {
+  //   console.log("status=", status);
+  //   try {
+  //     if (!orderId || !status)
+  //       throw new Error("Order ID and new status are required.");
+
+  //     const order = await prisma.order.findFirst({
+  //       where: { id: orderId },
+  //       select: {
+  //         customer: {
+  //           select: {
+  //             countryCode: true,
+  //             phone: true,
+  //           },
+  //         },
+  //         finalAmount: true,
+  //         orderNumber: true,
+  //       },
+  //     });
+
+  //     // if (order?.status !== status) {
+  //     const existingHistory = await prisma.orderStatusHistory.findFirst({
+  //       where: {
+  //         orderId: orderId,
+  //         status: status,
+  //       },
+  //     });
+
+  //     console.log("existingHistory==", existingHistory);
+
+  //     if (existingHistory) {
+  //       await prisma.orderStatusHistory.update({
+  //         where: {
+  //           id: existingHistory.id,
+  //         },
+  //         data: {
+  //           updatedAt: new Date(),
+  //         },
+  //       });
+  //     } else {
+  //       await prisma.orderStatusHistory.create({
+  //         data: {
+  //           orderId: orderId,
+  //           status: status || "PENDING",
+  //         },
+  //       });
+  //     }
+  //     // }
+
+  //     const updated = await prisma.order.update({
+  //       where: { id: orderId },
+  //       data: { status },
+  //       select: { id: true, status: true },
+  //     });
+
+  //     if (status === "CONFIRMED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_CONFIRM,
+  //         {
+  //           orderId: order?.orderNumber,
+  //           trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+  //         }
+  //       );
+  //     }
+  //     if (status === "SHIPPED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_SHIPPED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //           trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+  //         }
+  //       );
+  //     }
+  //     if (status === "DELIVERED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_DELIVERED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //         }
+  //       );
+  //     }
+  //     if (status === "CANCELLED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_CANCELLED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //         }
+  //       );
+  //     }
+  //     if (status === "RETURN_REQUESTED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.RETURN_REQUESTED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //         }
+  //       );
+  //     }
+  //     if (status === "RETURN_APPROVED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.RETURN_APPROVED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //         }
+  //       );
+  //     }
+  //     if (status === "RETURNED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_RETURNED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //         }
+  //       );
+  //     }
+  //     if (status === "REFUNDED" && updated) {
+  //       await sendTwilioSMS(
+  //         `${order?.customer?.countryCode}${order?.customer?.phone}`,
+  //         SmsTypes.ORDER_REFUNDED,
+  //         {
+  //           orderId: order?.orderNumber,
+  //           amount: order?.finalAmount,
+  //         }
+  //       );
+  //     }
+
+  //     return updated;
+  //   } catch (error) {
+  //     throw new Error("Something went wrong " + error.message);
+  //   }
+  // },
 
   async addPayment(orderId, payment) {
     try {

@@ -1046,167 +1046,6 @@ const productService = {
   //         },
   //       });
 
-  //       const variants = [];
-
-  //       for (let index = 0; index < productVariantData.length; index++) {
-  //         const variant = productVariantData[index];
-
-  //         // Ensure metalVariantId is present before Prisma call
-  //         if (!variant.metalVariantId) {
-  //           throw {
-  //             statusCode: 400,
-  //             message: `Missing metalVariantId at index ${index}`,
-  //           };
-  //         }
-
-  //         let productVariantId = variant.productVariantId;
-
-  //         // If no variant ID, create it via service
-  //         if (!productVariantId) {
-  //           const sizeIds =
-  //             typeof variant.productSizeId === "string"
-  //               ? JSON.parse(variant.productSizeId)
-  //               : variant.productSizeId || [];
-
-  //           const screwOptions = (() => {
-  //             try {
-  //               const parsed = JSON.parse(variant.screwOption);
-  //               return Array.isArray(parsed) ? parsed : [];
-  //             } catch (e) {
-  //               return [];
-  //             }
-  //           })();
-
-  //           const createResult =
-  //             await productVariantService.createProductVariant({
-  //               metalVariantId: variant.metalVariantId,
-  //               gemstoneVariantId: variant.gemstoneVariantId,
-  //               globalMakingChargesId: variant.globalMakingChargesId,
-  //               makingChargeWeightRangeId: variant.makingChargeWeightRangeId,
-  //               metalWeightInGram: variant.metalWeightInGram,
-  //               gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
-  //               productSizeId: JSON.stringify(sizeIds),
-  //               productId: id,
-  //               globalDiscountId: variant.globalDiscountId,
-  //               karigarId: variant.karigarId,
-  //               stock: variant.stock,
-  //               gst: variant.gst,
-  //               isFeatured: variant.isFeatured,
-  //               isNewArrival: variant.isNewArrival,
-  //               newArrivalUntil: variant.newArrivalUntil,
-  //               returnPolicyText: variant.returnPolicyText,
-  //               screwOptions,
-  //               numberOfDiamonds: variant.numberOfDiamonds,
-  //               numberOfgemStones: variant.numberOfgemStones,
-  //               numberOfSideDiamonds: variant.numberOfSideDiamonds,
-  //               sideDiamondPriceCarat: variant.sideDiamondPriceCarat,
-  //               sideDiamondWeight: variant.sideDiamondWeight,
-  //               length: variant.length,
-  //               width: variant.width,
-  //               height: variant.height,
-  //               images: variant.images || [],
-  //               metalColorId: variant.metalColorId,
-  //             });
-
-  //           productVariantId = createResult?.data?.id;
-
-  //           if (!productVariantId) {
-  //             throw {
-  //               statusCode: 500,
-  //               message: `Failed to create product variant at index ${index}`,
-  //             };
-  //           }
-  //         }
-
-  //         // Fetch the updated variant
-  //         const updatedVariant = await tx.productVariant.update({
-  //           where: { id: productVariantId },
-  //           data: { updatedAt: new Date() },
-  //           include: {
-  //             metalVariant: { include: { metalType: true } },
-  //             gemstoneVariant: { include: { gemstoneType: true } },
-  //             productSize: true,
-  //             MakingChargeWeightRange: true,
-  //             GlobalDiscount: true,
-  //             Karigar: true,
-  //             ScrewOption: true,
-  //           },
-  //         });
-
-  //         variants.push(updatedVariant);
-  //       }
-
-  //       return { product, variants };
-  //     });
-  //   } catch (error) {
-  //     console.error("Update Product Error:", error);
-  //     throw new Error(
-  //       "Something went wrong while updating the product: " +
-  //         (error.message || error)
-  //     );
-  //   }
-  // },
-
-  // async updateProduct(data) {
-  //   try {
-  //     const {
-  //       id,
-  //       name,
-  //       description,
-  //       jewelryTypeId,
-  //       collectionId,
-  //       productStyleId,
-  //       occasionId,
-  //       tags,
-  //       metaTitle,
-  //       metaDescription,
-  //       metaKeywords,
-  //       productVariantData = [],
-  //     } = data;
-
-  //     if (
-  //       !id ||
-  //       !name ||
-  //       !jewelryTypeId ||
-  //       !productStyleId ||
-  //       !productVariantData.length
-  //     ) {
-  //       throw {
-  //         statusCode: 400,
-  //         message: "Missing required fields or no variants provided.",
-  //       };
-  //     }
-
-  //     const [jewelryType, productStyle] = await Promise.all([
-  //       prisma.jewelryType.findUnique({ where: { id: jewelryTypeId } }),
-  //       prisma.productStyle.findUnique({ where: { id: productStyleId } }),
-  //     ]);
-
-  //     if (!jewelryType)
-  //       throw { statusCode: 404, message: "Jewelry type not found" };
-  //     if (!productStyle)
-  //       throw { statusCode: 404, message: "Product style not found" };
-
-  //     const productSlug = generateSlug(name);
-
-  //     return await prisma.$transaction(async (tx) => {
-  //       const product = await tx.product.update({
-  //         where: { id },
-  //         data: {
-  //           name,
-  //           productSlug,
-  //           description,
-  //           jewelryTypeId,
-  //           collectionId,
-  //           productStyleId,
-  //           occasionId,
-  //           tags,
-  //           metaTitle,
-  //           metaDescription,
-  //           metaKeywords,
-  //         },
-  //       });
-
   //       const variants = await Promise.all(
   //         productVariantData.map(async (variant, index) => {
   //           if (!variant.productVariantId) {
@@ -1631,7 +1470,7 @@ const productService = {
               globalMakingChargeSlug,
               globalDiscountSlug,
               metalWeightInGram: rawMetalWeight,
-              gemstoneWeightInCarat: rawGemstoneWeight,
+              gemstoneWeightInCarat: diamondInWeightCarat,
               stock,
               gst,
               isFeatured,
@@ -1643,7 +1482,7 @@ const productService = {
             } = variant;
 
             const metalWeightInGram = parseFloat(rawMetalWeight) || 0;
-            const gemstoneWeightInCarat = parseFloat(rawGemstoneWeight) || 0;
+            const gemstoneWeightInCarat = parseFloat(diamondInWeightCarat) || 0;
 
             const [
               metalVariant,

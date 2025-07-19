@@ -822,10 +822,19 @@ model Order {
   paymentHistory PaymentHistory? @relation("OrderPayment")
   paymentId      String?         @unique
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now()) @updatedAt
+  OrderStatusHistory OrderStatusHistory[]
 
   @@index([status, paymentMethod, paymentStatus])
+}
+
+model OrderStatusHistory {
+  id        String          @id @default(uuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatusEnum
+  updatedAt DateTime        @default(now())
 }
 
 model OrderItem {
@@ -1059,6 +1068,7 @@ enum OrderStatusEnum {
   DELIVERED
   CANCELLED
   RETURN_REQUESTED
+  RETURN_APPROVED
   RETURNED
   REFUNDED
 }
