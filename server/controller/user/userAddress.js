@@ -32,6 +32,7 @@ const userAddressController = {
       country,
       postalCode,
       isBilling,
+      addressType,
     } = request.body;
 
     try {
@@ -45,6 +46,7 @@ const userAddressController = {
         country,
         postalCode,
         isBilling,
+        addressType,
       });
 
       return response.status(201).json({
@@ -109,8 +111,16 @@ const userAddressController = {
   async updateUserAddress(request, response) {
     const { id } = request.params;
     const customerId = request.session?.user?.id;
-    const { houseNo, landMark, street, city, state, country, postalCode } =
-      request.body;
+    const {
+      houseNo,
+      landMark,
+      street,
+      city,
+      state,
+      country,
+      postalCode,
+      addressType,
+    } = request.body;
 
     try {
       const result = await userAddressService.updateUserAddress({
@@ -123,6 +133,7 @@ const userAddressController = {
         city,
         country,
         postalCode,
+        addressType,
       });
 
       return response.status(200).json({

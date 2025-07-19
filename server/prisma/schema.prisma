@@ -139,22 +139,28 @@ model Banner {
   updatedAt   DateTime @updatedAt
 }
 
+enum addressType {
+  OFFICE
+  HOME
+}
+
 //shipping address for customer and retailer
 model Address {
-  id         String    @id @default(uuid())
-  houseNo    String
-  landMark   String
-  street     String
-  postalCode String
-  city       String
-  state      String
-  country    String
-  isBilling  Boolean   @default(false)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  customerId String?
-  Order      Order[]
+  id          String       @id @default(uuid())
+  houseNo     String
+  landMark    String
+  street      String
+  postalCode  String
+  city        String
+  state       String
+  country     String
+  isBilling   Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId  String?
+  addressType addressType?
+  Order       Order[]
 }
 
 //schema for session
