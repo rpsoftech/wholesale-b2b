@@ -32,8 +32,7 @@ const ShareButton = ({
 
   const iconSizes = {
     small: 20,
-    default: 40,
-    large: 56,
+    default: 36,
   };
 
   const shareText = `${title} - ${variantTitle || title} for ${price}`;
@@ -74,6 +73,20 @@ const ShareButton = ({
                 <span className="text-[10px] sm:text-xs mt-2">WhatsApp</span>
               </div>
 
+              
+
+              <div className="flex flex-col items-center">
+                <TwitterShareButton
+                  url={url}
+                  title={shareText}
+                  className="rounded-full transition-transform hover:scale-110"
+                >
+                  <div className="flex items-center justify-center p-2 bg-black rounded-full">
+                    <FaXTwitter className='size-6 md:size-5 text-white' round />
+                  </div>
+                </TwitterShareButton>
+                <span className="text-[10px] sm:text-xs mt-2">Twitter</span>
+              </div>
               <div className="flex flex-col items-center">
                 <FacebookShareButton
                   url={url}
@@ -83,19 +96,6 @@ const ShareButton = ({
                   <FacebookIcon size={iconSizes[iconSize]} round />
                 </FacebookShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">Facebook</span>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <TwitterShareButton
-                  url={url}
-                  title={shareText}
-                  className="rounded-full transition-transform hover:scale-110"
-                >
-                  <div className="flex items-center justify-center p-2 bg-black rounded-full">
-                    <FaXTwitter className='size-6 text-white' round />
-                  </div>
-                </TwitterShareButton>
-                <span className="text-[10px] sm:text-xs mt-2">Twitter</span>
               </div>
 
               <div className="flex flex-col items-center">
