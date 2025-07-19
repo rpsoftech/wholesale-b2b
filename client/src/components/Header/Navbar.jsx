@@ -14,15 +14,20 @@ import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
-import { getAllPublicCurrencies, getSideFilterData } from "../../api/Public/publicApi";
+import {
+  getAllPublicCurrencies,
+  getSideFilterData,
+} from "../../api/Public/publicApi";
+import { useWishlist } from "../../Context/WishlistContext";
 
 const Navbar = () => {
+  const { wishlistCount } = useWishlist();
   const { cartCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const { user, setUser } = useAuth();
-   const [currencyList, setCurrencyList] = useState([]);
+  const [currencyList, setCurrencyList] = useState([]);
 
   const logout = useLogout();
 
@@ -73,8 +78,8 @@ const Navbar = () => {
       const response = await getSideFilterData();
       setNavbarData(response.data.data);
 
-       const res = await getAllPublicCurrencies();
-        setCurrencyList(res.data.data);
+      const res = await getAllPublicCurrencies();
+      setCurrencyList(res.data.data);
     } catch (err) {
       console.log(err.message);
     }
@@ -84,27 +89,25 @@ const Navbar = () => {
     fetchData();
   }, []);
 
-   
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
 
-const generateShopAllUrl = (params) => {
-  const baseUrl = "/shop-all";
-  const queryParams = new URLSearchParams();
-
-  // Convert all params to strings and handle arrays
-  Object.entries(params).forEach(([key, value]) => {
-    if (Array.isArray(value)) {
-      if (value.length > 0) {
-        queryParams.set(key, value.join(","));
+    // Convert all params to strings and handle arrays
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
       }
-    } else if (value) {
-      queryParams.set(key, value.toString());
-    }
-  });
+    });
 
-  return queryParams.toString() 
-    ? `${baseUrl}?${queryParams.toString()}`
-    : baseUrl;
-};
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
 
   const generateMegaMenuData = () => {
     return {
@@ -116,7 +119,7 @@ const generateShopAllUrl = (params) => {
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug:"ring",
+                jewelryTypeSlug: "ring",
               }),
             })),
           },
@@ -125,18 +128,18 @@ const generateShopAllUrl = (params) => {
             links: navbarData.shape.map((item) => ({
               name: item.shape,
               path: generateShopAllUrl({
-                gemstoneVariantSlug:item.gemstoneVariantSlug,
-                jewelryTypeSlug:"ring",
+                gemstoneVariantSlug: item.gemstoneVariantSlug,
+                jewelryTypeSlug: "ring",
               }),
             })),
           },
           {
             title: "Shop By Metal",
             links: navbarData.metalVariant.map((metal) => ({
-              name:`${metal.metalType.name} ${metal.purityLabel}`,
-              path:generateShopAllUrl({
-                metalVariantSlug:metal.metalVariantSlug,
-                jewelryTypeSlug:"ring",
+              name: `${metal.metalType.name} ${metal.purityLabel}`,
+              path: generateShopAllUrl({
+                metalVariantSlug: metal.metalVariantSlug,
+                jewelryTypeSlug: "ring",
               }),
             })),
           },
@@ -232,7 +235,7 @@ const generateShopAllUrl = (params) => {
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug:"bracelet",
+                jewelryTypeSlug: "bracelet",
               }),
             })),
           },
@@ -242,7 +245,7 @@ const generateShopAllUrl = (params) => {
               name: shape.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: shape.gemstoneVariantSlug,
-                jewelryTypeSlug:"bracelet",
+                jewelryTypeSlug: "bracelet",
               }),
             })),
           },
@@ -252,7 +255,7 @@ const generateShopAllUrl = (params) => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug:"bracelet",
+                jewelryTypeSlug: "bracelet",
               }),
             })),
           },
@@ -447,7 +450,10 @@ const generateShopAllUrl = (params) => {
             <div className="flex items-center sm:hidden absolute left-4 gap-5">
               <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
               <SearchBar />
-              <CurrencyToggle currencyList={currencyList} className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
+              <CurrencyToggle
+                currencyList={currencyList}
+                className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6"
+              />
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
@@ -465,14 +471,24 @@ const generateShopAllUrl = (params) => {
               <div className="hidden sm:block">
                 <SearchBar />
               </div>
-              <div className="hidden md:block">
-                <Link to="/wishlist">
+              <div className="hidden lg:block">
+                <Link to="/wishlist" className="relative">
                   <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5 " />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-brown text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                      {wishlistCount}
+                    </span>
+                  )}
                 </Link>
               </div>
-              <div className="block md:hidden">
-                <Link onClick={toggleWishlist}>
+              <div className="block lg:hidden">
+                <Link onClick={toggleWishlist} className="relative">
                   <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-brown text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+                      {wishlistCount}
+                    </span>
+                  )}
                 </Link>
               </div>
               <div
@@ -508,12 +524,12 @@ const generateShopAllUrl = (params) => {
                   />
                 </svg>
                 {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-brown text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="absolute -top-1.5 sm:-top-2 -right-2 bg-brown text-white text-[10px] sm:text-xs rounded-full w-4 sm:w-5 h-4 sm:h-5 flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
               </button>
-              
+
               <div className="relative ">
                 <button
                   onClick={toggleLoginDropdown}
@@ -521,7 +537,7 @@ const generateShopAllUrl = (params) => {
                 >
                   <BsPerson className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6" />
                 </button>
-                
+
                 {isLoginDropdownOpen && (
                   <div className="login-dropdown-content  absolute right-0 mt-2 w-32 md:w-28 xl:w-36  bg-white rounded-sm shadow-lg py-0 z-50 ">
                     {user ? (
@@ -568,15 +584,11 @@ const generateShopAllUrl = (params) => {
                     )}
                   </div>
                 )}
-                
               </div>
 
               <div className="hidden sm:block lg:hidden  mt-2">
-                  <MobileDrawer
-                    navItems={navItems}
-                    megaMenuData={megaMenuData}
-                  />
-                </div>
+                <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
+              </div>
             </div>
           </div>
 

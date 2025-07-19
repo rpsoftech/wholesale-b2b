@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { FaAngleDown, FaAngleUp, FaRegHeart } from "react-icons/fa6";
+import { FaAngleDown, FaAngleUp, FaHeart, FaRegHeart } from "react-icons/fa6";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
@@ -11,10 +11,15 @@ import { toast } from "sonner";
 import { CurrencyContext } from "../../Context/CurrencyContext";
 import Cart from "../../components/Cart/Cart";
 import ReviewCard from "./ReviewCard";
+import { useWishlist } from "../../Context/WishlistContext";
+import ShareButton from "../../components/ShareButton/ShareButton";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
+  const { addToWishlist, removeFromWishlist, isInWishlist, wishlistCount } =
+    useWishlist();
+  const [showSharePopup, setShowSharePopup] = useState(false);
 
   const { addToCart, buyNow, isItemInCart, cartData } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -255,7 +260,7 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
             <div className="lg:sticky md:top-10 self-start lg:col-span-2">
               <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
-                <div className="w-full lg:aspect-square flex justify-center items-start">
+                <div className="w-full lg:aspect-square flex justify-center items-start relative">
                   {selectedImage ? (
                     selectedImage.endsWith(".mp4") ? (
                       <video
@@ -280,6 +285,15 @@ export default function ProductDetailPage() {
                       <span>No image available</span>
                     </div>
                   )}
+
+                  <ShareButton
+                    url={window.location.href}
+                    title={product.name}
+                    price={displayPrice(currentVariant?.finalPrice)}
+                    variantTitle={currentVariant?.productVariantTitle}
+                    position="absolute"
+                    className="z-10"
+                  />
                 </div>
 
                 <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
@@ -324,25 +338,23 @@ export default function ProductDetailPage() {
               <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
                 <>
                   <span className="text-black text-base sm:text-lg md:text-xl">
-                    {displayPrice(currentVariant.finalPrice)}
-                                        <span className="text-[12px]">(Incl. taxes)</span>
-
+                    {displayPrice(currentVariant?.finalPrice)}
+                    <span className="text-[12px]">(Incl. taxes)</span>
                   </span>
-                  {currentVariant.GlobalDiscount && (
+                  {currentVariant?.GlobalDiscount && (
                     <span className="brown text-white rounded-full text-[10px] sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                       <>
                         {" "}
-                        {currentVariant.GlobalDiscount?.discountType ===
+                        {currentVariant?.GlobalDiscount?.discountType ===
                           "FIXED" && "Flat ₹"}
-                        {currentVariant.GlobalDiscount?.discountValue}{" "}
-                        {currentVariant.GlobalDiscount?.discountType ===
+                        {currentVariant?.GlobalDiscount?.discountValue}{" "}
+                        {currentVariant?.GlobalDiscount?.discountType ===
                           "PERCENTAGE" && "%"}{" "}
                         OFF
                       </>
                     </span>
                   )}
                 </>
-                
               </div>
 
               <div className="space-y-3 sm:space-y-4 md:space-y-5">
@@ -413,7 +425,7 @@ export default function ProductDetailPage() {
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                     >
                       <option value="">Select Size</option>
-                      {currentVariant.productSize.map((size) => (
+                      {currentVariant?.productSize.map((size) => (
                         <option key={size.id} value={size.id}>
                           {size.label} {size.unit}
                         </option>
@@ -436,7 +448,7 @@ export default function ProductDetailPage() {
                       }
 
                       const result = await addToCart(
-                        currentVariant.id,
+                        currentVariant?.id,
                         selectedProductSizeId || null,
                         1
                       );
@@ -453,9 +465,31 @@ export default function ProductDetailPage() {
                   >
                     {isInCart ? "Added to Cart" : "Add To Cart"}
                   </button>
-                  <button className="flex-1 cursor-pointer flex items-center bg-white hover:bg-black justify-center gap-1 sm:gap-1 border-2 border-black text-black hover:text-white px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out">
-                    <FaRegHeart className="text-sm sm:text-sm" /> Add To
-                    Wishlist
+                  <button
+                    onClick={async () => {
+                      if (isInWishlist(currentVariant?.id)) {
+                        await removeFromWishlist(currentVariant?.id);
+                      } else {
+                        await addToWishlist(currentVariant?.id);
+                      }
+                    }}
+                    className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
+                      isInWishlist(currentVariant?.id)
+                        ? "border-brown bg-brown text-white"
+                        : "border-black text-black hover:bg-black hover:text-white"
+                    } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
+                  >
+                    {isInWishlist(currentVariant?.id) ? (
+                      <>
+                        <FaHeart className="text-sm sm:text-sm" /> Added To
+                        Wishlist
+                      </>
+                    ) : (
+                      <>
+                        <FaRegHeart className="text-sm sm:text-sm" /> Add To
+                        Wishlist
+                      </>
+                    )}
                   </button>
                 </div>
 
@@ -470,7 +504,7 @@ export default function ProductDetailPage() {
                     }
 
                     const result = await buyNow(
-                      currentVariant.id,
+                      currentVariant?.id,
                       selectedProductSizeId || null,
                       1
                     );
@@ -703,7 +737,7 @@ export default function ProductDetailPage() {
 
                             <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                               <span>
-                                {currentVariant.metalWeightInGram} gms
+                                {currentVariant?.metalWeightInGram} gms
                               </span>
                               <span className="text-right">
                                 {displayPrice(currentVariant?.metalPrice)}{" "}
@@ -749,21 +783,21 @@ export default function ProductDetailPage() {
                             <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                               <span>Making & Wastage</span>
                               <span className="text-right">
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "FIXED" &&
                                   `${displayPrice(
-                                    currentVariant.MakingChargeWeightRange
+                                    currentVariant?.MakingChargeWeightRange
                                       ?.chargeValue
                                   )}`}
 
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "PERCENTAGE" &&
-                                  `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}
+                                  `${currentVariant?.MakingChargeWeightRange?.chargeValue}%`}
 
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "PER_GRAM_WEIGHT" &&
                                   `${displayPrice(
-                                    currentVariant.MakingChargeWeightRange
+                                    currentVariant?.MakingChargeWeightRange
                                       ?.chargeValue
                                   )}/gm`}
                               </span>
@@ -780,32 +814,32 @@ export default function ProductDetailPage() {
                           )}
                         </span>
                       </div> */}
-                        {currentVariant.GlobalDiscount && (
+                        {currentVariant?.GlobalDiscount && (
                           <>
                             <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                               <span>Discount</span>
                               <span className="text-right">
-                                {currentVariant.GlobalDiscount?.discountType ===
+                                {currentVariant?.GlobalDiscount?.discountType ===
                                   "FIXED" && "₹"}
-                                {currentVariant.GlobalDiscount?.discountValue}{" "}
-                                {currentVariant.GlobalDiscount?.discountType ===
+                                {currentVariant?.GlobalDiscount?.discountValue}{" "}
+                                {currentVariant?.GlobalDiscount?.discountType ===
                                   "PERCENTAGE" && "%"}
                               </span>
                             </div>
                           </>
                         )}
-                        {currentVariant.gst > 0 && (
+                        {currentVariant?.gst > 0 && (
                           <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                             <span>GST</span>
                             <span className="text-right">
-                              {currentVariant.gst}%
+                              {currentVariant?.gst}%
                             </span>
                           </div>
                         )}
                         <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                           <span>Grand Total</span>
                           <span className="text-right">
-                            {displayPrice(currentVariant.finalPrice)}
+                            {displayPrice(currentVariant?.finalPrice)}
                           </span>
                         </div>
                       </div>

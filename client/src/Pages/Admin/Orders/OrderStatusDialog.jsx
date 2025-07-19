@@ -11,10 +11,45 @@ import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../components/ui/select";
 import { updateOrderStatus } from "../../../api/Admin/OrderApi";
 
+// Define the order status flow
+const STATUS_FLOW = [
+  "PENDING",
+  "CONFIRMED",
+  "SHIPPED",
+  "DELIVERED",
+  // These can be selected from any previous state
+  "CANCELLED",
+  // "RETURN_REQUESTED",
+  "RETURNED",
+  "REFUNDED"
+];
+
 export function OrderStatusDialog({ orderId, currentStatus, onStatusUpdate }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(currentStatus);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // Get allowed next statuses based on current status
+  const getAllowedStatuses = () => {
+    const currentIndex = STATUS_FLOW.indexOf(currentStatus);
+    
+    // For these statuses, you can only move forward in the flow
+    if (currentIndex < STATUS_FLOW.indexOf("DELIVERED")) {
+      // Allow next status in flow plus any special statuses
+      return [
+        STATUS_FLOW[currentIndex + 1],
+        "CANCELLED",
+        // "RETURN_REQUESTED",
+        "RETURNED",
+        "REFUNDED"
+      ];
+    }
+    
+    // After delivered or for special statuses, allow all remaining options
+    return STATUS_FLOW.slice(STATUS_FLOW.indexOf(currentStatus) + 1);
+  };
+
+  const allowedStatuses = getAllowedStatuses();
 
   const handleStatusUpdate = async () => {
     try {
@@ -49,14 +84,18 @@ export function OrderStatusDialog({ orderId, currentStatus, onStatusUpdate }) {
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="PENDING" className='text-xs sm:text-sm'>Pending</SelectItem>
-                <SelectItem value="CONFIRMED"  className='text-xs sm:text-sm'>Confirmed</SelectItem>
-                <SelectItem value="SHIPPED"  className='text-xs sm:text-sm'>Shipped</SelectItem>
-                <SelectItem value="DELIVERED"  className='text-xs sm:text-sm'>Delivered</SelectItem>
-                <SelectItem value="CANCELLED"  className='text-xs sm:text-sm'>Cancelled</SelectItem>
-                <SelectItem value="RETURN_REQUESTED"  className='text-xs sm:text-sm'>Return Requested</SelectItem>
-                <SelectItem value="RETURNED"  className='text-xs sm:text-sm'>Returned</SelectItem>
-                <SelectItem value="REFUNDED"  className='text-xs sm:text-sm'>Refunded</SelectItem>
+                {STATUS_FLOW.map((statusOption) => (
+                  <SelectItem 
+                    key={statusOption}
+                    value={statusOption}
+                    className='text-xs sm:text-sm'
+                    disabled={!allowedStatuses.includes(statusOption)}
+                  >
+                    {statusOption.split('_').map(word => 
+                      word.charAt(0) + word.slice(1).toLowerCase()
+                    ).join(' ')}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -65,7 +104,11 @@ export function OrderStatusDialog({ orderId, currentStatus, onStatusUpdate }) {
           <Button variant="outline" onClick={() => setOpen(false)} className={"text-xs sm:text-sm"}>
             Cancel
           </Button>
-          <Button onClick={handleStatusUpdate} disabled={isUpdating} className={"text-xs sm:text-sm"}>
+          <Button 
+            onClick={handleStatusUpdate} 
+            disabled={isUpdating || !allowedStatuses.includes(status)}
+            className={"text-xs sm:text-sm"}
+          >
             {isUpdating ? "Updating..." : "Update Status"}
           </Button>
         </div>

@@ -178,3 +178,14 @@ export const deleteNotification = (id) => {
 export const applyCoupon = (data) => {
   return axiosPrivate.post(`/coupon/applied`, data);
 };
+
+
+export const getWishlistItems = () => {
+  return axiosPrivate.get(`/wishlist/customer/fetch`);
+}
+export const addToWish = (data) => {
+  return axiosPrivate.post(`/wishlist/create`, data);
+}
+export const removeFromWish = (itemId) => {
+  return axiosPrivate.delete(`/wishlist/customer/delete/${itemId}`);
+}

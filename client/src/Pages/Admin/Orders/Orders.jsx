@@ -12,12 +12,13 @@ import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
-import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import { FiPhoneCall, FiSearch, FiUser, FiX } from "react-icons/fi";
 import { getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
 import OrderFilters from "./OrderFilters";
 import { format } from "date-fns";
 import { OrderStatusDialog } from "./OrderStatusDialog";
+import { IoPersonCircleOutline } from "react-icons/io5";
 
 const Orders = () => {
   const {
@@ -173,11 +174,15 @@ const Orders = () => {
 
                     <TableCell className="text-center min-w-[140px]">
                       <div className="flex flex-col">
-                        <span>
-                          {item.customer?.firstName || "N/A"}{" "}
-                          {item.customer?.lastName || "N/A"}
+                        <span className="flex items-center gap-1">
+                          <IoPersonCircleOutline />
+                          <span>
+                            {item.customer?.firstName || "N/A"}{" "}
+                            {item.customer?.lastName || "N/A"}
+                          </span>
                         </span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-gray-500 flex items-center gap-1">
+                          <FiPhoneCall />
                           {item.customer?.phone || "N/A"}
                         </span>
                       </div>

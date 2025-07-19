@@ -238,6 +238,7 @@ const AllProducts = () => {
     filters.sortOrder,
     filters.isActive,
     filters.isFeatured,
+    filters.isGift,
     filters.isNewArrival,
     filters.minPrice,
     filters.maxPrice,
@@ -794,6 +795,7 @@ const AllProducts = () => {
                   "Created At",
                   "Status",
                   "Featured",
+                  "Gift",
                   "On Sale",
 
                   "Actions",
@@ -897,6 +899,18 @@ const AllProducts = () => {
                             item.id,
                             "isFeatured",
                             item.isFeatured
+                          )
+                        }
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
+                      <Switch
+                        checked={item.isGift}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isGift",
+                            item.isGift
                           )
                         }
                       />
