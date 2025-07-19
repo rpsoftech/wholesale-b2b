@@ -289,7 +289,7 @@ export default function ProductDetailPage() {
                   <ShareButton
                     url={window.location.href}
                     title={product.name}
-                    price={displayPrice(currentVariant.finalPrice)}
+                    price={displayPrice(currentVariant?.finalPrice)}
                     variantTitle={currentVariant?.productVariantTitle}
                     position="absolute"
                     className="z-10"
@@ -338,17 +338,17 @@ export default function ProductDetailPage() {
               <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
                 <>
                   <span className="text-black text-base sm:text-lg md:text-xl">
-                    {displayPrice(currentVariant.finalPrice)}
+                    {displayPrice(currentVariant?.finalPrice)}
                     <span className="text-[12px]">(Incl. taxes)</span>
                   </span>
-                  {currentVariant.GlobalDiscount && (
+                  {currentVariant?.GlobalDiscount && (
                     <span className="brown text-white rounded-full text-[10px] sm:text-sm md:text-sm px-2 sm:px-2 md:px-3 py-1">
                       <>
                         {" "}
-                        {currentVariant.GlobalDiscount?.discountType ===
+                        {currentVariant?.GlobalDiscount?.discountType ===
                           "FIXED" && "Flat ₹"}
-                        {currentVariant.GlobalDiscount?.discountValue}{" "}
-                        {currentVariant.GlobalDiscount?.discountType ===
+                        {currentVariant?.GlobalDiscount?.discountValue}{" "}
+                        {currentVariant?.GlobalDiscount?.discountType ===
                           "PERCENTAGE" && "%"}{" "}
                         OFF
                       </>
@@ -425,7 +425,7 @@ export default function ProductDetailPage() {
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
                     >
                       <option value="">Select Size</option>
-                      {currentVariant.productSize.map((size) => (
+                      {currentVariant?.productSize.map((size) => (
                         <option key={size.id} value={size.id}>
                           {size.label} {size.unit}
                         </option>
@@ -448,7 +448,7 @@ export default function ProductDetailPage() {
                       }
 
                       const result = await addToCart(
-                        currentVariant.id,
+                        currentVariant?.id,
                         selectedProductSizeId || null,
                         1
                       );
@@ -467,19 +467,19 @@ export default function ProductDetailPage() {
                   </button>
                   <button
                     onClick={async () => {
-                      if (isInWishlist(currentVariant.id)) {
-                        await removeFromWishlist(currentVariant.id);
+                      if (isInWishlist(currentVariant?.id)) {
+                        await removeFromWishlist(currentVariant?.id);
                       } else {
-                        await addToWishlist(currentVariant.id);
+                        await addToWishlist(currentVariant?.id);
                       }
                     }}
                     className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
-                      isInWishlist(currentVariant.id)
+                      isInWishlist(currentVariant?.id)
                         ? "border-brown bg-brown text-white"
                         : "border-black text-black hover:bg-black hover:text-white"
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
-                    {isInWishlist(currentVariant.id) ? (
+                    {isInWishlist(currentVariant?.id) ? (
                       <>
                         <FaHeart className="text-sm sm:text-sm" /> Added To
                         Wishlist
@@ -504,7 +504,7 @@ export default function ProductDetailPage() {
                     }
 
                     const result = await buyNow(
-                      currentVariant.id,
+                      currentVariant?.id,
                       selectedProductSizeId || null,
                       1
                     );
@@ -737,7 +737,7 @@ export default function ProductDetailPage() {
 
                             <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                               <span>
-                                {currentVariant.metalWeightInGram} gms
+                                {currentVariant?.metalWeightInGram} gms
                               </span>
                               <span className="text-right">
                                 {displayPrice(currentVariant?.metalPrice)}{" "}
@@ -783,21 +783,21 @@ export default function ProductDetailPage() {
                             <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
                               <span>Making & Wastage</span>
                               <span className="text-right">
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "FIXED" &&
                                   `${displayPrice(
-                                    currentVariant.MakingChargeWeightRange
+                                    currentVariant?.MakingChargeWeightRange
                                       ?.chargeValue
                                   )}`}
 
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "PERCENTAGE" &&
-                                  `${currentVariant.MakingChargeWeightRange?.chargeValue}%`}
+                                  `${currentVariant?.MakingChargeWeightRange?.chargeValue}%`}
 
-                                {currentVariant.MakingChargeWeightRange
+                                {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "PER_GRAM_WEIGHT" &&
                                   `${displayPrice(
-                                    currentVariant.MakingChargeWeightRange
+                                    currentVariant?.MakingChargeWeightRange
                                       ?.chargeValue
                                   )}/gm`}
                               </span>
@@ -814,32 +814,32 @@ export default function ProductDetailPage() {
                           )}
                         </span>
                       </div> */}
-                        {currentVariant.GlobalDiscount && (
+                        {currentVariant?.GlobalDiscount && (
                           <>
                             <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                               <span>Discount</span>
                               <span className="text-right">
-                                {currentVariant.GlobalDiscount?.discountType ===
+                                {currentVariant?.GlobalDiscount?.discountType ===
                                   "FIXED" && "₹"}
-                                {currentVariant.GlobalDiscount?.discountValue}{" "}
-                                {currentVariant.GlobalDiscount?.discountType ===
+                                {currentVariant?.GlobalDiscount?.discountValue}{" "}
+                                {currentVariant?.GlobalDiscount?.discountType ===
                                   "PERCENTAGE" && "%"}
                               </span>
                             </div>
                           </>
                         )}
-                        {currentVariant.gst > 0 && (
+                        {currentVariant?.gst > 0 && (
                           <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                             <span>GST</span>
                             <span className="text-right">
-                              {currentVariant.gst}%
+                              {currentVariant?.gst}%
                             </span>
                           </div>
                         )}
                         <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                           <span>Grand Total</span>
                           <span className="text-right">
-                            {displayPrice(currentVariant.finalPrice)}
+                            {displayPrice(currentVariant?.finalPrice)}
                           </span>
                         </div>
                       </div>

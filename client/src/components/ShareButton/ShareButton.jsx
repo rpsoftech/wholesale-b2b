@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FaShare, FaTimes } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import {
@@ -23,6 +23,7 @@ const ShareButton = ({
   position = "absolute"
 }) => {
   const [showSharePopup, setShowSharePopup] = useState(false);
+  const popupRef = useRef(null);
 
   const positionClasses = {
     absolute: "absolute right-4 top-4",
@@ -37,6 +38,22 @@ const ShareButton = ({
 
   const shareText = `${title} - ${variantTitle || title} for ${price}`;
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (popupRef.current && !popupRef.current.contains(event.target)) {
+        setShowSharePopup(false);
+      }
+    };
+
+    if (showSharePopup) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showSharePopup]);
+
   return (
     <>
       <button
@@ -49,12 +66,15 @@ const ShareButton = ({
 
       {showSharePopup && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg p-4 w-full max-w-md animate-fade-in">
+          <div 
+            ref={popupRef}
+            className="bg-white rounded-lg p-4 w-full max-w-md animate-fade-in"
+          >
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-md sm:text-lg font-semibold">Share this product</h3>
               <button
                 onClick={() => setShowSharePopup(false)}
-                className="text-gray-500  hover:text-gray-700 transition-colors"
+                className="text-gray-500 hover:text-gray-700 transition-colors"
                 aria-label="Close share menu"
               >
                 <FaTimes />
@@ -72,8 +92,6 @@ const ShareButton = ({
                 </WhatsappShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">WhatsApp</span>
               </div>
-
-              
 
               <div className="flex flex-col items-center">
                 <TwitterShareButton
