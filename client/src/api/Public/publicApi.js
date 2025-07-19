@@ -117,8 +117,8 @@ export const createOrder = (data) => {
 export const fetchOrderById = (orderId) => {
   return axiosPrivate.get(`/order/fetch/${orderId}`);
 };
-export const fetchOrdersByUser = () => {
-  return axiosPrivate.get(`/order/user/all`);
+export const fetchOrdersByUser = (params={}) => {
+  return axiosPrivate.get(`/order/user/all`,{ params });
 };
 export const updateOrderStatus = (orderId, status) => {
   return axiosPrivate.patch(`/order/update/${orderId}/status`, { status });

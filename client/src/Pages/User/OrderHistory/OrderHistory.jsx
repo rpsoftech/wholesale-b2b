@@ -6,6 +6,7 @@ import { IoStar } from "react-icons/io5";
 import useFiltration from "../../../Hooks/useFilteration";
 import { CurrencyContext } from "../../../Context/CurrencyContext";
 import OrderHistorySkeleton from "./OrderHistorySkeleton";
+import { Search } from "lucide-react";
 
 const OrderCard = ({ order, displayPrice }) => {
   const formatDate = (dateString) => {
@@ -366,6 +367,7 @@ export default function OrderHistory() {
     try {
       const response = await fetchOrdersByUser({
         status: filters.status === "ALL" ? undefined : filters.status,
+        search: debouncedSearch,
       });
       setOrderHistory(response.data.data);
     } catch (err) {
@@ -377,7 +379,7 @@ export default function OrderHistory() {
 
   useEffect(() => {
     fetchData();
-  }, [filters.status]);
+  }, [debouncedSearch, filters.status]);
 
   const handleStatusChange = (e) => {
     handleFilterChangeHook({
@@ -388,9 +390,13 @@ export default function OrderHistory() {
     });
   };
 
+  const handleSearchClick = () => {
+    fetchData();
+  };
+
   return (
     <div className="max-w-4xl">
-      <div className="flex justify-between items-center sm:mb-4  pb-4">
+      <div className="flex justify-between items-center mb-4  ">
         <h2 className="text-lg font-medium">Orders</h2>
         <div className="relative">
           <select
@@ -415,6 +421,26 @@ export default function OrderHistory() {
               <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
             </svg>
           </div>
+        </div>
+      </div>
+      <div className="w-full mx-auto shadow-md mb-4">
+        <div className="flex items-center bg-white ">
+          <input
+            type="text"
+            name="search"
+            value={filters.search}
+            onChange={handleFilterChangeHook}
+            autoComplete="off"
+            placeholder="Search your orders here"
+            className="w-full px-4 py-2 text-xs sm:text-base text-black placeholder-[#C68B73] focus:outline-none rounded-l-lg"
+          />
+          <button
+            onClick={handleSearchClick}
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 text-xs sm:text-base text-[#C68B73] border-2 border-[#C68B73] hover:bg-[#C68B73] hover:text-white transition-colors duration-300 ease-in-out "
+          >
+            <Search className="w-4 h-4" />
+            <span>Search</span>
+          </button>
         </div>
       </div>
 
