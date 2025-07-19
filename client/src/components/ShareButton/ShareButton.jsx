@@ -61,7 +61,7 @@ const ShareButton = ({
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-4 sm:gap-6 lg:gap-10 justify-center">
+            <div className="flex flex-wrap gap-6 sm:gap-6 lg:gap-10 justify-center">
               <div className="flex flex-col items-center">
                 <WhatsappShareButton
                   url={url}
@@ -82,7 +82,7 @@ const ShareButton = ({
                   className="rounded-full transition-transform hover:scale-110"
                 >
                   <div className="flex items-center justify-center p-2 bg-black rounded-full">
-                    <FaXTwitter className='size-6 md:size-5 text-white' round />
+                    <FaXTwitter className='size-5 sm:size-6 md:size-5 text-white' round />
                   </div>
                 </TwitterShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">Twitter</span>
