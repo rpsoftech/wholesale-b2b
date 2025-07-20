@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOrderById } from "../../../api/Admin/OrderApi";
@@ -6,12 +6,25 @@ import { useNavigate, useParams } from "react-router-dom";
 import OrderStatusTracker from "./OrderStatusTracker";
 import { format } from "date-fns";
 import { Skeleton } from "../../../components/ui/skeleton";
+import { CurrencyContext } from "../../../Context/CurrencyContext";
 
 const OrderHistoryDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [orderDetail, setOrderDetail] = useState(null);
   const [loading, setLoading] = useState(false);
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
+
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
 
   useEffect(() => {
     const fetchOrderDetails = async () => {
@@ -29,6 +42,7 @@ const OrderHistoryDetail = () => {
     if (id) {
       fetchOrderDetails();
     }
+    window.scrollTo(0,0);
   }, [id, navigate]);
 
   if (loading || !orderDetail) {
@@ -132,7 +146,10 @@ const OrderHistoryDetail = () => {
             <div className="flex justify-end ">
               {orderDetail.status !== "REFUNDED" && (
                 <>
-                  <Button variant="outline" className="text-xs sm:text-sm lg:text-xs xl:text-sm">
+                  <Button
+                    variant="outline"
+                    className="text-xs sm:text-sm lg:text-xs xl:text-sm"
+                  >
                     Cancel Order
                   </Button>
                 </>
@@ -179,7 +196,7 @@ const OrderHistoryDetail = () => {
                     Qty. - {item.quantity}
                   </p>
                   <p className="text-xs sm:text-sm font-semibold mt-2">
-                    Price - ₹ {item.priceAtPurchase.toLocaleString()}
+                    Price - {displayPrice(item.priceAtPurchase)}
                   </p>
                 </div>
               </div>
@@ -213,21 +230,21 @@ const OrderHistoryDetail = () => {
               </div>
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>₹ {orderDetail.finalAmount.toLocaleString()}</span>
+                <span> {displayPrice(orderDetail.finalAmount)}</span>
               </div>
               <div className="flex justify-between">
                 <span>GST</span>
-                <span>₹ {orderDetail.gstAmount.toLocaleString()}</span>
+                <span>{displayPrice(orderDetail.gstAmount)}</span>
               </div>
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
-                <span>- ₹ {orderDetail.discountAmount.toLocaleString()}</span>
+                <span>- {displayPrice(orderDetail.discountAmount)}</span>
               </div>
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">
                 <span>Total Amount</span>
-                <span>₹ {orderDetail.finalAmount.toLocaleString()}</span>
+                <span>{displayPrice(orderDetail.finalAmount)}</span>
               </div>
             </div>
           </div>
