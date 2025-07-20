@@ -745,7 +745,7 @@ const ProductPage = React.memo(() => {
                     </Select>
 
                     <Select value={sort} onValueChange={handleSortChange}>
-                      <SelectTrigger className="w-[180px] bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
+                      <SelectTrigger className="w-auto bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
                         <SelectValue placeholder="Sort by" />
                       </SelectTrigger>
                       <SelectContent className={"cp"}>
