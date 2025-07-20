@@ -24,6 +24,11 @@ import Select from "react-select";
 import countryList from "country-list";
 import { toast } from "sonner";
 
+const addressTypes = [
+  { value: "HOME", label: "Home" },
+  { value: "OFFICE", label: "Office" },
+];
+
 const Checkout = () => {
   const countryOptions = countryList.getData().map((country) => ({
     label: country.name,
@@ -63,7 +68,7 @@ const Checkout = () => {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}.`,
             mobile: address.phone || user.phone || "",
-            tag: address.tag || <ImHome3 />,
+            tag: address.addressType,
             isDefault: address.isBilling,
             rawAddress: address,
           }));
@@ -106,6 +111,7 @@ const Checkout = () => {
       postalCode: "",
       phone: user?.phone || "",
       isBilling: false,
+      addressType: "HOME",
     },
     validationSchema: Yup.object({
       houseNo: Yup.string().required("House number is required"),
@@ -116,6 +122,7 @@ const Checkout = () => {
       country: Yup.string().required("Country is required"),
       postalCode: Yup.string().required("Postal code is required"),
       phone: Yup.string().required("Phone number is required"),
+      addressType: Yup.string().required("Address type is required"),
     }),
     onSubmit: async (values) => {
       setFormLoading(true);
@@ -130,7 +137,7 @@ const Checkout = () => {
                 name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
                 address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}`,
                 mobile: address.phone || user.phone || "",
-                tag: address.tag || <ImHome3 />,
+                tag: address.addressType,
                 isDefault: address.isBilling,
                 rawAddress: address,
               })
@@ -173,7 +180,7 @@ const Checkout = () => {
             <p className="mt-2 font-medium">Mobile: {mobile}</p>
           </div>
           <span
-            className={`text-xs sm:text-sm p-1 sm:p-2 ${
+            className={`text-[10px] sm:text-xs  px-3 py-1 ${
               selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
             }  rounded-full text-white`}
           >
@@ -311,10 +318,9 @@ const Checkout = () => {
     setError(null);
     setPayLoading(true);
     try {
-
-       const finalAmount = isCouponApplied 
-      ? couponData?.finalAmount 
-      : cartData?.cartSummery.grandTotal;
+      const finalAmount = isCouponApplied
+        ? couponData?.finalAmount
+        : cartData?.cartSummery.grandTotal;
 
       const orderData = {
         customerId: user?.id,
@@ -324,7 +330,7 @@ const Checkout = () => {
         gstAmount: "0",
         currency: currency === "INR" ? "INR" : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
-        finalAmount: finalAmount ,
+        finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
@@ -428,16 +434,16 @@ const Checkout = () => {
           </div>
 
           {showAddressForm ? (
-            <div className="bg-white  p-4 mb-6">
+            <div className="bg-white  p-0 mb-6">
               <h3 className="font-medium mb-4">Add New Address</h3>
-              <form onSubmit={addressForm.handleSubmit}>
+              <form onSubmit={addressForm.handleSubmit} autoComplete="off">
                 <div className="space-y-4">
                   <div>
                     <input
                       type="text"
                       name="houseNo"
                       placeholder="House No/Building Name"
-                      className="w-full border-2 border-gray px-4 py-2"
+                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                       value={addressForm.values.houseNo}
                       onChange={addressForm.handleChange}
                       onBlur={addressForm.handleBlur}
@@ -451,11 +457,72 @@ const Checkout = () => {
                   </div>
 
                   <div>
+                    <Select
+                      name="addressType"
+                      options={addressTypes}
+                      value={addressTypes.find(
+                        (opt) => opt.value === addressForm.values.addressType
+                      )}
+                      onChange={(selected) =>
+                        addressForm.setFieldValue("addressType", selected.value)
+                      }
+                      onBlur={addressForm.handleBlur("addressType")}
+                      placeholder="Select address type"
+                      className="address-type-select"
+                      classNamePrefix="select"
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          border: "2px solid #868686",
+                          padding: "0px 4px",
+                          minHeight: "38px",
+                          "@media (max-width: 640px)": {
+                            padding: "0px 0px",
+                            fontSize: "12px",
+                            minHeight: "34px",
+                          },
+                          borderRadius: "0",
+                          boxShadow: "none",
+                          "&:hover": {
+                            borderColor: "#868686",
+                          },
+                          "&:focus-within": {
+                            borderColor: "#868686",
+                          },
+                        }),
+                        dropdownIndicator: (base) => ({
+                          ...base,
+                          padding: "4px",
+                          "@media (min-width: 640px)": {
+                            padding: "2px",
+                          },
+                          color: "#6b7280",
+                        }),
+                        indicatorSeparator: () => ({}),
+                        option: (base, { isSelected }) => ({
+                          ...base,
+                          backgroundColor: isSelected ? "#f3f4f6" : "white",
+                          color: "#111827",
+                          "&:hover": {
+                            backgroundColor: "#f3f4f6",
+                          },
+                        }),
+                      }}
+                    />
+                    {addressForm.touched.addressType &&
+                    addressForm.errors.addressType ? (
+                      <div className="text-red-500 text-xs mt-1">
+                        {addressForm.errors.addressType}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div>
                     <input
                       type="text"
                       name="landMark"
                       placeholder="Landmark"
-                      className="w-full border-2 border-gray px-4 py-2"
+                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                       value={addressForm.values.landMark}
                       onChange={addressForm.handleChange}
                       onBlur={addressForm.handleBlur}
@@ -473,7 +540,7 @@ const Checkout = () => {
                       type="text"
                       name="street"
                       placeholder="Street"
-                      className="w-full border-2 border-gray px-4 py-2"
+                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                       value={addressForm.values.street}
                       onChange={addressForm.handleChange}
                       onBlur={addressForm.handleBlur}
@@ -491,7 +558,7 @@ const Checkout = () => {
                         type="text"
                         name="city"
                         placeholder="City"
-                        className="w-full border-2 border-gray px-4 py-2"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                         value={addressForm.values.city}
                         onChange={addressForm.handleChange}
                         onBlur={addressForm.handleBlur}
@@ -507,7 +574,7 @@ const Checkout = () => {
                         type="text"
                         name="state"
                         placeholder="State"
-                        className="w-full border-2 border-gray px-4 py-2"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                         value={addressForm.values.state}
                         onChange={addressForm.handleChange}
                         onBlur={addressForm.handleBlur}
@@ -535,19 +602,44 @@ const Checkout = () => {
                         placeholder="Select country"
                         className="country-select "
                         classNamePrefix="select"
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            border: "2px solid #868686",
-                            padding: "0px 8px",
-                            minHeight: "auto",
-                            borderRadius: "0",
-                            boxShadow: "none",
-                            "&:hover": {
-                              border: "2px solid #868686",
-                            },
-                          }),
-                        }}
+                         styles={{
+                        control: (base) => ({
+                          ...base,
+                          border: "2px solid #868686",
+                          padding: "0px 4px",
+                          minHeight: "38px",
+                          "@media (max-width: 640px)": {
+                            padding: "0px 0px",
+                            fontSize: "12px",
+                            minHeight: "34px",
+                          },
+                          borderRadius: "0",
+                          boxShadow: "none",
+                          "&:hover": {
+                            borderColor: "#868686",
+                          },
+                          "&:focus-within": {
+                            borderColor: "#868686",
+                          },
+                        }),
+                        dropdownIndicator: (base) => ({
+                          ...base,
+                          padding: "4px",
+                          "@media (min-width: 640px)": {
+                            padding: "2px",
+                          },
+                          color: "#6b7280",
+                        }),
+                        indicatorSeparator: () => ({}),
+                        option: (base, { isSelected }) => ({
+                          ...base,
+                          backgroundColor: isSelected ? "#f3f4f6" : "white",
+                          color: "#111827",
+                          "&:hover": {
+                            backgroundColor: "#f3f4f6",
+                          },
+                        }),
+                      }}
                       />
                       {addressForm.touched.country &&
                       addressForm.errors.country ? (
@@ -562,7 +654,7 @@ const Checkout = () => {
                         type="text"
                         name="postalCode"
                         placeholder="Postal Code"
-                        className="w-full border-2 border-gray px-4 py-2"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                         value={addressForm.values.postalCode}
                         onChange={addressForm.handleChange}
                         onBlur={addressForm.handleBlur}
@@ -581,7 +673,7 @@ const Checkout = () => {
                       type="text"
                       name="phone"
                       placeholder="Phone Number"
-                      className="w-full border-2 border-gray px-4 py-2"
+                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
                       value={addressForm.values.phone}
                       onChange={addressForm.handleChange}
                       onBlur={addressForm.handleBlur}
@@ -773,7 +865,11 @@ const Checkout = () => {
           <button
             type="button"
             onClick={handleOrderSubmit}
-            disabled={payLoading || !selectedAddress || !cartData?.cart?.cartItems?.length}
+            disabled={
+              payLoading ||
+              !selectedAddress ||
+              !cartData?.cart?.cartItems?.length
+            }
             className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
           >
             {payLoading ? (

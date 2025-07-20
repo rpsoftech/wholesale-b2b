@@ -213,7 +213,7 @@ const UserManagement = () => {
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button
-                            className="text-[10px] md:text-sm px-6"
+                            className="text-[10px] md:text-xs "
                             variant="edit"
                           >
                             View
@@ -335,7 +335,7 @@ const UserManagement = () => {
                                     style={{ scrollbarWidth: "thin" }}
                                     ref={(el) => {
                                       if (el) {
-                                        el.scrollLeft = 0; // Reset scroll on render
+                                        el.scrollLeft = 0; 
                                       }
                                     }}
                                   >
@@ -345,8 +345,9 @@ const UserManagement = () => {
                                         className="p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 transition-all focus-within:border-gray-300 snap-start min-w-[250px] max-w-[300px]"
                                         tabIndex={0}
                                       >
-                                        <div className="flex items-center gap-2 mb-1">
-                                          <span className="text-xs font-semibold text-gray-700">
+                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                          <div className="flex items-center gap-2 ">
+                                            <span className="text-xs font-semibold text-gray-700">
                                             Address {idx + 1}
                                           </span>
                                           <span
@@ -359,6 +360,12 @@ const UserManagement = () => {
                                             {addr.isBilling
                                               ? "Billing"
                                               : "Non-Billing"}
+                                          </span>
+                                          </div>
+                                          <span
+                                            className={`text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-black`}
+                                          >
+                                            {addr.addressType}
                                           </span>
                                         </div>
                                         <p className="text-xs text-gray-600">

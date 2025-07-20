@@ -32,6 +32,7 @@ const userAddressService = {
     country,
     postalCode,
     isBilling = false,
+     addressType
   }) {
     // Validate all required fields in one check
     const requiredFields = {

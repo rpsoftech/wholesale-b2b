@@ -494,7 +494,7 @@ const Navbar = () => {
               <div
                 className={`fixed top-0 right-0 h-full w-full md:w-xl bg-white shadow-xl transform ${
                   isWishlistOpen ? "translate-x-0" : "translate-x-full"
-                } transition-transform duration-300 ease-in-out z-50 overflow-y-auto`}
+                } transition-transform duration-300 ease-in-out z-50 `}
               >
                 <Wishlist onClose={() => setIsWishlistOpen(false)} />
               </div>

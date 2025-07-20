@@ -158,16 +158,16 @@ const Wishlist = ({ onClose }) => {
   };
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
-      <div className="flex justify-between items-center mb-2 md:mb-6">
+    <div className="container mx-auto px-4 md:px-6  h-full">
+      <div className="top-0 sticky md:relative z-50 md:z-0 bg-white py-2 flex justify-between items-center ">
         <h2 className="text-[16px] md:text-sm xl:text-lg  font-medium">
-          Wishlist ({wishlistCount})
+          Wishlist  {wishlistCount === 0 ? "" :`(${wishlistCount})`}
         </h2>
         <button
           onClick={onClose}
-          className="text-xl xl:text-2xl cp cursor-pointer lg:hidden"
+          className="text-2xl xl:text-2xl cp cursor-pointer lg:hidden"
         >
-          ×
+            &times;
         </button>
       </div>
 
@@ -218,10 +218,10 @@ const Wishlist = ({ onClose }) => {
                     </div>
                   </div>
                   <button
-                    className=" -mt-1 text-gray-700  hover:text-red-500 transform transition-all duration-300 ease-in-out"
+                    className="  text-gray-700  hover:text-red-500 transform transition-all duration-300 ease-in-out"
                     onClick={() => removeFromWishlist(item?.id)}
                   >
-                      <FiTrash2 className="w-4 h-4" />
+                      <FiTrash2 className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">

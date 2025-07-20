@@ -42,7 +42,7 @@ export default function Address() {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
             mobile: user.phone || "",
-            tag: address.tag || <ImHome3  />,
+            tag: address.addressType || "",
             isDefault: address.isBilling,
           }));
           setAddresses(formattedAddresses);
@@ -72,6 +72,7 @@ export default function Address() {
         postalCode: newAddress.postalCode,
         phoneNumber: newAddress.mobile,
         isBilling: isFirstAddress ? true : newAddress.isBilling,
+        addressType: newAddress.addressType || "N/A",
       };
 
       const response = await createUserAddress(payload);
@@ -85,7 +86,7 @@ export default function Address() {
           name: `${user.firstName} ${user.lastName}`,
           address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
           mobile: user.phone,
-          tag: address.tag || "HOME",
+          tag: address.addressType,
           isDefault: address.isBilling,
         }));
         setAddresses(formattedAddresses);
@@ -124,12 +125,18 @@ export default function Address() {
         <div className="flex justify-between items-start">
           <div>
             <p className="font-medium">{name}</p>
-            <p className="mt-1 text-xs sm:text-sm whitespace-pre-line">{address}</p>
-            <p className="mt-2 text-xs sm:text-sm font-medium">Mobile: {mobile}</p>
+            <p className="mt-1 text-xs sm:text-sm whitespace-pre-line">
+              {address}
+            </p>
+            <p className="mt-2 text-xs sm:text-sm font-medium">
+              Mobile: {mobile}
+            </p>
           </div>
-          <span className="bg-gray-100 text-xs text-gray-600 px-3 py-1 rounded-full mt-1">
-            {tag}
-          </span>
+          {tag && (
+            <span className="bg-gray-100 text-xs !capitalize text-gray-600 px-3 py-1 rounded-full mt-1">
+              {tag}
+            </span>
+          )}
         </div>
 
         <div className="flex border-t mt-4 pt-3 text-xs sm:text-sm text-[#c98d73] font-medium">
@@ -211,7 +218,7 @@ export default function Address() {
       name: `${user.firstName} ${user.lastName}`,
       address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
       mobile: user.phone,
-      tag: address.tag || "HOME",
+      tag: address.addressType ,
       isDefault: address.isBilling,
     }));
     setAddresses(formattedAddresses);
@@ -262,7 +269,7 @@ export default function Address() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveAddress}
-         isFirstAddress={addresses.length === 0}
+        isFirstAddress={addresses.length === 0}
       />
       <EditAddressModal
         isOpen={isEditModalOpen}
