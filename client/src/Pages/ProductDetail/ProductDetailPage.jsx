@@ -13,12 +13,15 @@ import Cart from "../../components/Cart/Cart";
 import ReviewCard from "./ReviewCard";
 import { useWishlist } from "../../Context/WishlistContext";
 import ShareButton from "../../components/ShareButton/ShareButton";
+import RecentlyViewed from "./RecentlyViewed";
+import { AuthContext } from "../../Context/Auth";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
   const { addToWishlist, removeFromWishlist, isInWishlist, wishlistCount } =
     useWishlist();
+  const { addToRecentlyViewed } = useContext(AuthContext);
   const [showSharePopup, setShowSharePopup] = useState(false);
 
   const { addToCart, buyNow, isItemInCart, cartData } = useCart();
@@ -32,6 +35,79 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [openSections, setOpenSections] = useState({
+    description: true,
+    shipping: true,
+    price: true,
+  });
+
+  const extractTextFromHTML = (html) => {
+    if (!html) return "";
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || doc.body.innerText || "";
+  };
+
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
+
+  const toggleSection = (section) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [section]: !prev[section],
+    }));
+  };
+
+  const handleMetalVariantChange = (metalVariant) => {
+    setSelectedMetalVariant(metalVariant);
+    // Reset color selection when metal variant changes
+    const group = product.groupedVariants.find(
+      (g) => g.metalVariant.id === metalVariant.id
+    );
+    if (group && group.colors.length > 0) {
+      setSelectedColor(group.colors[0]);
+      if (group.colors[0].variant.productVariantImage?.length > 0) {
+        setSelectedImage(
+          group.colors[0].variant.productVariantImage[0].imageUrl
+        );
+      }
+    } else {
+      setSelectedColor(null);
+      setSelectedImage("");
+    }
+  };
+
+  const handleColorChange = (color) => {
+    setSelectedColor(color);
+    if (color.variant.productVariantImage?.length > 0) {
+      setSelectedImage(color.variant.productVariantImage[0].imageUrl);
+    }
+  };
+
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -66,66 +142,48 @@ export default function ProductDetailPage() {
     if (sku) {
       fetchProductDetails();
     }
+    window.scrollTo(0, 0);
   }, [sku, navigate]);
 
-  const extractTextFromHTML = (html) => {
-    if (!html) return "";
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.body.textContent || doc.body.innerText || "";
-  };
+  // Get the currently selected variant
+  const currentVariant = selectedColor?.variant;
+  const metalVariant = selectedMetalVariant;
+  const gemstoneVariant = currentVariant?.gemstoneVariant;
 
-  const displayPrice = (price) => {
-    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
-      "en-IN",
-      {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }
-    )}`;
-  };
+  // Get the current group of variants
+  const currentGroup = product?.groupedVariants?.find(
+    (group) => group.metalVariant.id === selectedMetalVariant?.id
+  );
+
+  const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    if (product && currentVariant) {
+      const viewedProduct = {
+        id: currentVariant.id,
+        productVariantTitle: currentVariant.productVariantTitle,
+        finalPrice: currentVariant.finalPrice,
+        productVariantImage: currentVariant.productVariantImage,
+        products: {
+          productSlug: product.productSlug,
+          name: product.name,
+        },
+      };
 
-  const [openSections, setOpenSections] = useState({
-    description: true,
-    shipping: true,
-    price: true,
-  });
+      // Add to context (if using server-side tracking)
+      addToRecentlyViewed(viewedProduct);
 
-  const toggleSection = (section) => {
-    setOpenSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
-  };
+      const storedItems = JSON.parse(
+        localStorage.getItem("recentlyViewed") || "[]"
+      );
+      const updatedItems = [
+        viewedProduct,
+        ...storedItems.filter((item) => item.id !== viewedProduct.id),
+      ].slice(0, 10); // Keep only the last 8 items
 
-  const handleMetalVariantChange = (metalVariant) => {
-    setSelectedMetalVariant(metalVariant);
-    // Reset color selection when metal variant changes
-    const group = product.groupedVariants.find(
-      (g) => g.metalVariant.id === metalVariant.id
-    );
-    if (group && group.colors.length > 0) {
-      setSelectedColor(group.colors[0]);
-      if (group.colors[0].variant.productVariantImage?.length > 0) {
-        setSelectedImage(
-          group.colors[0].variant.productVariantImage[0].imageUrl
-        );
-      }
-    } else {
-      setSelectedColor(null);
-      setSelectedImage("");
+      localStorage.setItem("recentlyViewed", JSON.stringify(updatedItems));
     }
-  };
-
-  const handleColorChange = (color) => {
-    setSelectedColor(color);
-    if (color.variant.productVariantImage?.length > 0) {
-      setSelectedImage(color.variant.productVariantImage[0].imageUrl);
-    }
-  };
+  }, [product, currentVariant, addToRecentlyViewed]);
 
   if (loading || !product) {
     return (
@@ -191,37 +249,6 @@ export default function ProductDetailPage() {
       </div>
     );
   }
-
-  // Get the currently selected variant
-  const currentVariant = selectedColor?.variant;
-  const metalVariant = selectedMetalVariant;
-  const gemstoneVariant = currentVariant?.gemstoneVariant;
-
-  // Get the current group of variants
-  const currentGroup = product.groupedVariants.find(
-    (group) => group.metalVariant.id === selectedMetalVariant?.id
-  );
-
-  const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
-
-  const generateShopAllUrl = (params) => {
-    const baseUrl = "/shop-all";
-    const queryParams = new URLSearchParams();
-
-    Object.entries(params).forEach(([key, value]) => {
-      if (Array.isArray(value)) {
-        if (value.length > 0) {
-          queryParams.set(key, value.join(","));
-        }
-      } else if (value) {
-        queryParams.set(key, value.toString());
-      }
-    });
-
-    return queryParams.toString()
-      ? `${baseUrl}?${queryParams.toString()}`
-      : baseUrl;
-  };
 
   return (
     <>
@@ -819,11 +846,11 @@ export default function ProductDetailPage() {
                             <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
                               <span>Discount</span>
                               <span className="text-right">
-                                {currentVariant?.GlobalDiscount?.discountType ===
-                                  "FIXED" && "₹"}
+                                {currentVariant?.GlobalDiscount
+                                  ?.discountType === "FIXED" && "₹"}
                                 {currentVariant?.GlobalDiscount?.discountValue}{" "}
-                                {currentVariant?.GlobalDiscount?.discountType ===
-                                  "PERCENTAGE" && "%"}
+                                {currentVariant?.GlobalDiscount
+                                  ?.discountType === "PERCENTAGE" && "%"}
                               </span>
                             </div>
                           </>
@@ -852,6 +879,7 @@ export default function ProductDetailPage() {
         </div>
 
         <RelatedSuggestions product={product.relatedSuggestion} />
+        <RecentlyViewed />
         <ReviewCard variantId={currentVariant?.id} />
         {isCartOpen && (
           <div className="fixed inset-0 bg-black/50 bg-opacity-50 z-50">

@@ -21,7 +21,6 @@ export const AuthContextProvider = ({ children }) => {
     const checkCustomer = axiosPrivate
       .get("/auth/customer/check/session")
       .then((res) => {
-        
         if (res.status === 200 && res.data.data?.user) {
           const userData = res.data.data.user;
           setUser(userData);
@@ -52,12 +51,15 @@ export const AuthContextProvider = ({ children }) => {
     setLoading(false);
   };
 
-  const addToRecentlyViewed = useCallback((product) => {
-    setRecentlyViewed((prev) => {
-      const updated = prev.filter((p) => p.id !== product.id);
-      return [product, ...updated].slice(0, 4);
-    });
-  }, [setRecentlyViewed]);
+  const addToRecentlyViewed = useCallback(
+    (product) => {
+      setRecentlyViewed((prev) => {
+        const updated = prev.filter((p) => p.id !== product.id);
+        return [product, ...updated].slice(0, 4);
+      });
+    },
+    [setRecentlyViewed]
+  );
 
   useEffect(() => {
     checkSessionAuth();
