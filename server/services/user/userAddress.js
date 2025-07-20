@@ -43,6 +43,7 @@ const userAddressService = {
       state,
       country,
       postalCode,
+      addressType,
     };
     if (Object.values(requiredFields).some((field) => !field)) {
       throw new Error("All fields are required");
@@ -78,10 +79,11 @@ const userAddressService = {
         country,
         postalCode,
         isBilling,
+        addressType,
       },
     });
   },
-  
+
   async getUserAddressById(id, customerId) {
     try {
       if (!id) {
@@ -141,6 +143,7 @@ const userAddressService = {
     city,
     country,
     postalCode,
+    addressType,
   }) {
     try {
       if (!customerId) {
@@ -188,6 +191,7 @@ const userAddressService = {
           city,
           country,
           postalCode,
+          addressType,
         },
       });
 
