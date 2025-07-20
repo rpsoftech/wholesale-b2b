@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 const Failed = () => {
   useEffect(() => {
+     window.scrollTo(0, 0);
     gsap.fromTo(".failed-container", 
       { 
         opacity: 0,

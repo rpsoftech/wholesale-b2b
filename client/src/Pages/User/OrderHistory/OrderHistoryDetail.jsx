@@ -3,6 +3,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOrderById } from "../../../api/Admin/OrderApi";
 import { useNavigate, useParams } from "react-router-dom";
+import OrderStatusTracker from "./OrderStatusTracker";
+import { format } from "date-fns";
+import { Skeleton } from "../../../components/ui/skeleton";
 
 const OrderHistoryDetail = () => {
   const { id } = useParams();
@@ -29,121 +32,153 @@ const OrderHistoryDetail = () => {
   }, [id, navigate]);
 
   if (loading || !orderDetail) {
-    return <div>Loading...</div>;
-  }
+    return (
+      <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row gap-10 !px-0">
+          <div className="w-full flex flex-col gap-6 md:w-2/3">
+            {[...Array(2)].map((_, index) => (
+              <div key={index} className="flex items-start gap-4">
+                <Skeleton className="w-20 sm:w-24 h-20 sm:h-24 rounded-md" />
+                <div className="space-y-2 w-full">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-3 w-1/4 mt-2" />
+                </div>
+              </div>
+            ))}
+          </div>
 
-  // Format date for display
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const options = { weekday: 'short', day: 'numeric', month: 'short' };
-    return date.toLocaleDateString('en-US', options);
-  };
+          <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
+            <Skeleton className="h-6 w-1/3 mb-4" />
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
 
-  // Create order steps from status history
-  const orderSteps = orderDetail.OrderStatusHistory.map(status => ({
-    label: status.status,
-    date: formatDate(status.updatedAt),
-    completed: true // Assuming all statuses in history are completed
-  }));
+              <Skeleton className="h-px w-full my-2" />
 
-  // Add current status if not in history
-  if (!orderSteps.some(step => step.label === orderDetail.status)) {
-    orderSteps.push({
-      label: orderDetail.status,
-      date: formatDate(orderDetail.updatedAt),
-      completed: orderDetail.status === 'REFUNDED' // Only mark as completed if refunded
-    });
+              <div className="flex justify-between">
+                <Skeleton className="h-5 w-1/3" />
+                <Skeleton className="h-5 w-1/4" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const OrderStatusCard = () => {
     return (
-      <Card className="p-6 shadow-md rounded-sm max-w-7xl mx-auto">
-        <CardContent className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+      <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
           <div className="w-full md:w-1/2 border-r-2">
-            <h2 className="text-lg font-semibold mb-2">Delivery Address</h2>
+            <h2 className="text-md sm:text-lg font-semibold mb-2">
+              Delivery Address
+            </h2>
             <p className="font-bold">{`${orderDetail.customer.firstName} ${orderDetail.customer.lastName}`}</p>
-            <p className="text-sm mt-1 font-semibold">Shipping Address</p>
-            <p className="text-sm">
+            <p className="text-xs sm:text-sm my-1 sm:mt-1 font-semibold">
+              Shipping Address
+            </p>
+            <p className="text-xs sm:text-sm">
               {`${orderDetail.address.houseNo}, ${orderDetail.address.street}, ${orderDetail.address.landMark}, ${orderDetail.address.city}, ${orderDetail.address.state}, ${orderDetail.address.country}`}
             </p>
-            <p className="text-sm mt-2 font-semibold">
-              Phone number - <span className="font-normal">{orderDetail.customer.phone}</span>
+            <p className="text-xs sm:text-sm mt-2 font-semibold">
+              Phone number -{" "}
+              <span className="font-normal">{orderDetail.customer.phone}</span>
             </p>
           </div>
 
           {/* Right Section: Progress Tracker */}
-          <div className="w-full md:w-1/2">
-            <div className="flex items-center justify-between mb-3 relative">
-              {orderSteps.map((step, index) => (
-                <div key={index} className="text-center flex-1 relative">
-                  {/* Dot */}
-                  <div
-                    className={`w-4 h-4 mx-auto rounded-full z-10 ${
-                      step.completed ? "bg-green-600" : "bg-gray-300"
-                    }`}
-                  ></div>
-                  {/* Line */}
-                  {index < orderSteps.length - 1 && (
-                    <div
-                      className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
-                        orderSteps[index + 1].completed ? "bg-green-600" : "bg-gray-300"
-                      }`}
-                    ></div>
-                  )}
-                  {/* Labels */}
-                  <div className="text-xs mt-1 text-gray-500">{step.label}</div>
-                  <div className="text-xs text-gray-400">{step.date}</div>
-                </div>
-              ))}
-            </div>
+          <div className="w-full md:w-1/2 ">
+            <OrderStatusTracker
+              historyStatus={orderDetail?.OrderStatusHistory}
+            />
 
             {/* Status Message */}
-            <p className="text-sm text-center mb-4 text-muted-foreground">
-              {orderDetail.status === 'REFUNDED' 
-                ? "Your refund has been processed." 
+            <p className="text-xs sm:text-sm lg:text-xs xl:text-sm text-center mb-4 text-muted-foreground mt-2">
+              {orderDetail.status === "REFUNDED"
+                ? "Your refund has been processed."
                 : `Your order is currently ${orderDetail.status.toLowerCase()}.`}
             </p>
 
             {/* Buttons */}
-            <div className="flex justify-end gap-4">
-              {orderDetail.status !== 'REFUNDED' && (
+            <div className="flex justify-end ">
+              {orderDetail.status !== "REFUNDED" && (
                 <>
-                  <Button variant="outline">Cancel Order</Button>
-                  <Button className="bg-[#D0886E] text-white hover:bg-[#c3785c]">
-                    Modify Order
+                  <Button variant="outline" className="text-xs sm:text-sm lg:text-xs xl:text-sm">
+                    Cancel Order
                   </Button>
                 </>
               )}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   };
 
   const OrderDetailsCard = () => {
     return (
-      <Card className="p-6 shadow-md rounded-sm max-w-7xl mx-auto">
-        <CardContent className="flex flex-col md:flex-row gap-10">
+      <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row gap-10 !px-0">
           {/* Left: Order Items */}
           <div className="w-full flex flex-col gap-6 md:w-2/3">
             {orderDetail.orderItems.map((item, index) => (
               <div key={index} className="flex items-start gap-4">
-                <img
-                  src={item.imageUrl}
-                  alt={item.productName}
-                  className="w-24 h-24 object-cover rounded-md border"
-                />
+                {item.imageUrl.endsWith(".mp4") ? (
+                  <video
+                    src={item.imageUrl}
+                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.productName}
+                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                  />
+                )}
                 <div>
-                  <h3 className="text-base font-medium">
+                  <h3 className="text-xs sm:text-base font-medium">
                     {item.productName}
                   </h3>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs sm:text-sm text-gray-500">
                     Gross weight - {item.grossWeight}g
                   </p>
-                  <p className="text-sm text-gray-500">Qty. - {item.quantity}</p>
-                  <p className="text-sm text-gray-500">Size - {item.size}</p>
-                  <p className="text-sm font-semibold mt-2">
+                  <p className="text-xs sm:text-sm text-gray-500">
+                    Qty. - {item.quantity}
+                  </p>
+                  <p className="text-xs sm:text-sm font-semibold mt-2">
                     Price - ₹ {item.priceAtPurchase.toLocaleString()}
                   </p>
                 </div>
@@ -152,18 +187,16 @@ const OrderHistoryDetail = () => {
           </div>
 
           {/* Right: Order Summary */}
-          <div className="w-full md:w-1/3 border-l pl-6">
+          <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
             <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span>Status</span>
-                <span className="font-medium">{orderDetail.status}</span>
+            <div className="space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between font-semibold">
+                <span>Order Status</span>
+                <span className="">{orderDetail.status}</span>
               </div>
               <div className="flex justify-between">
                 <span>Payment Status</span>
-                <span className="font-medium">
-                  {orderDetail.paymentStatus}
-                </span>
+                <span className="font-medium">{orderDetail.paymentStatus}</span>
               </div>
               <div className="flex justify-between">
                 <span>Payment Method</span>
@@ -172,9 +205,10 @@ const OrderHistoryDetail = () => {
               <div className="flex justify-between">
                 <span>Paid At</span>
                 <span className="font-medium">
-                  {orderDetail.paymentHistory?.paidAt 
-                    ? new Date(orderDetail.paymentHistory.paidAt).toLocaleString() 
-                    : 'N/A'}
+                  {format(
+                    orderDetail.paymentHistory?.paidAt,
+                    "dd MMM yyyy, hh:mm a"
+                  )}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -185,19 +219,20 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>₹ {orderDetail.gstAmount.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between font-semibold">
                 <span>Discount</span>
                 <span>- ₹ {orderDetail.discountAmount.toLocaleString()}</span>
               </div>
+
               <hr className="my-2" />
-              <div className="flex justify-between text-base font-bold">
+              <div className="flex justify-between text-sm sm:text-base font-bold">
                 <span>Total Amount</span>
                 <span>₹ {orderDetail.finalAmount.toLocaleString()}</span>
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   };
 

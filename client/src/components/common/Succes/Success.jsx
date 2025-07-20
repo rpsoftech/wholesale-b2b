@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 const Success = () => {
   useEffect(() => {
+    window.scrollTo(0, 0);
     // 3D perspective container animation
     gsap.fromTo(".success-container", 
       { 

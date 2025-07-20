@@ -209,7 +209,7 @@ const Checkout = () => {
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
       className={`relative ${
-        isCartItem ? "w-16 h-16  md:w-16 md:h-16" : "w-full aspect-square"
+        isCartItem ? "w-16 h-16  md:w-16 md:h-16 aspect-square" : "w-full aspect-square"
       }`}
     >
       <Swiper
