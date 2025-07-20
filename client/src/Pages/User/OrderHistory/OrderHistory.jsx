@@ -7,6 +7,7 @@ import useFiltration from "../../../Hooks/useFilteration";
 import { CurrencyContext } from "../../../Context/CurrencyContext";
 import OrderHistorySkeleton from "./OrderHistorySkeleton";
 import { Search } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const OrderCard = ({ order, displayPrice }) => {
   const formatDate = (dateString) => {
@@ -21,50 +22,37 @@ const OrderCard = ({ order, displayPrice }) => {
     });
   };
 
-  const getFirstProductImage = (orderItem) => {
-    if (!orderItem.imageUrl) return "/placeholder-product.png";
 
-    // If it's a video, use a placeholder or extract a thumbnail if possible
-    if (
-      orderItem.imageUrl.toLowerCase().endsWith(".mp4") ||
-      orderItem.imageUrl.toLowerCase().endsWith(".mov")
-    ) {
-      return "/placeholder-product.png";
-    }
 
-    return orderItem.imageUrl;
+  const orderStatusOptions = [
+    { value: "PENDING", label: "Pending", color: "text-yellow-600" },
+    { value: "CONFIRMED", label: "Confirmed", color: "text-blue-600" },
+    { value: "SHIPPED", label: "Shipped", color: "text-purple-600" },
+    { value: "DELIVERED", label: "Delivered", color: "text-green-600" },
+    { value: "CANCELLED", label: "Cancelled", color: "text-red-600" },
+    {
+      value: "RETURN_REQUESTED",
+      label: "Return Requested",
+      color: "text-orange-600",
+    },
+    {
+      value: "RETURN_APPROVED",
+      label: "Return Approved",
+      color: "text-blue-400",
+    },
+    { value: "RETURNED", label: "Returned", color: "text-yellow-600" },
+    { value: "REFUNDED", label: "Refunded", color: "text-teal-600" },
+  ];
+
+  const getStatusText = (status) => {
+    const option = orderStatusOptions.find((opt) => opt.value === status);
+    return option ? option.label : status;
   };
 
-  const getPaymentStatusText = (status) => {
-    switch (status) {
-      case "SUCCESS":
-        return "PAID";
-      case "PENDING":
-        return "PENDING";
-      case "FAILED":
-        return "FAILED";
-      case "REFUNDED":
-        return "REFUNDED";
-      default:
-        return status;
-    }
+  const getStatusColor = (status) => {
+    const option = orderStatusOptions.find((opt) => opt.value === status);
+    return option ? option.color : "text-gray-600";
   };
-
-  const getPaymentStatusColor = (status) => {
-    switch (status) {
-      case "SUCCESS":
-        return "text-green-600";
-      case "PENDING":
-        return "text-yellow-600";
-      case "FAILED":
-        return "text-red-600";
-      case "REFUNDED":
-        return "text-blue-600";
-      default:
-        return "text-gray-600";
-    }
-  };
-
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [selectedOrderItem, setSelectedOrderItem] = useState(null);
 
@@ -95,18 +83,18 @@ const OrderCard = ({ order, displayPrice }) => {
           <div className="text-right">
             <p className="text-gray-500">ORDER #{order.orderNumber}</p>
             <p
-              className={`${getPaymentStatusColor(
-                order.paymentStatus
+              className={`${getStatusColor(
+                order.status
               )} font-medium text-start sm:text-center`}
             >
-              {getPaymentStatusText(order.paymentStatus)}
+              {getStatusText(order.status)}
             </p>
           </div>
         </div>
 
         {/* Product Items */}
         {order.orderItems.map((item, index) => (
-          <div
+          <Link to={`/user/order-history/${order.id}`}
             key={index}
             className="flex flex-col md:flex-row  gap-4 p-4 border-b last:border-b-0"
           >
@@ -189,10 +177,11 @@ const OrderCard = ({ order, displayPrice }) => {
                 )}
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
+      {/* Mobile */}
       <div className="block lg:hidden mx-auto border-b border-brown  shadow overflow-hidden bg-white mb-4">
         {/* Order Header */}
         <div className="bg-[#F1EEEE] p-4">
@@ -200,12 +189,13 @@ const OrderCard = ({ order, displayPrice }) => {
             <span className="text-xs text-gray-500">
               ORDER #{order.orderNumber}
             </span>
+           
             <span
-              className={`text-xs px-2 py-1 rounded-full ${getPaymentStatusColor(
-                order.paymentStatus
-              )}`}
+              className={`${getStatusColor(
+                order.status
+              )} text-xs  rounded-full`}
             >
-              {getPaymentStatusText(order.paymentStatus)}
+              {getStatusText(order.status)}
             </span>
           </div>
           <div className="flex justify-between text-sm">
@@ -225,7 +215,7 @@ const OrderCard = ({ order, displayPrice }) => {
         </div>
 
         {/* Product Items */}
-        <div className="divide-y divide-gray-100">
+        <Link to={`/user/order-history/${order.id}`} className="divide-y divide-gray-100">
           {order.orderItems.map((item, index) => (
             <div key={index} className="p-4 flex gap-3">
               <div className="flex-shrink-0">
@@ -287,7 +277,7 @@ const OrderCard = ({ order, displayPrice }) => {
               </div>
             </div>
           ))}
-        </div>
+        </Link>
 
         {/* Footer */}
         <div className="bg-gray-50 px-4 py-3 flex justify-between items-center">
@@ -358,6 +348,7 @@ export default function OrderHistory() {
     { value: "DELIVERED", label: "Delivered" },
     { value: "CANCELLED", label: "Cancelled" },
     { value: "RETURN_REQUESTED", label: "Return Requested" },
+    { value: "RETURN_APPROVED", label: "Return Approved" },
     { value: "RETURNED", label: "Returned" },
     { value: "REFUNDED", label: "Refunded" },
   ];

@@ -1,6 +1,6 @@
 import React from "react";
 
-const ProductInsights = () => {
+const ProductInsights = ({topCategory}) => {
   const bestSelling = [
     { name: "A1 Jewellery embeded", rank: "#1", img: "/home/Related1.png" },
     {
@@ -121,7 +121,7 @@ const ProductInsights = () => {
               <p className="text-[12px] max-w-md md:text-sm font-semibold text-[#242424]">{cat.name}</p>
             </div>
             <span className="bg-lightBlue text-nowrap text-[10px] md:text-xs font-semibold px-4 py-1 rounded-full text-gray-700">
-              {cat.count} people Purchased
+              {cat.count} Purchased
             </span>
           </div>
         ))}

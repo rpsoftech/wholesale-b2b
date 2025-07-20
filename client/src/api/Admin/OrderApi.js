@@ -19,3 +19,5 @@ export const getOrderById = (orderId) => {
 export const updateOrderStatus = (orderId, data) => {
   return axiosPrivate.patch(`/order/update/${orderId}/status`, data);
 };
+
+

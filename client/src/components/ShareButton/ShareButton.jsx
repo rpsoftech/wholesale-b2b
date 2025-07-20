@@ -9,18 +9,18 @@ import {
   FacebookIcon,
   WhatsappIcon,
   EmailIcon,
-  TwitterIcon,
+  XIcon,
 } from "react-share";
 import { toast } from "sonner";
 
-const ShareButton = ({ 
-  url, 
-  title, 
-  price, 
+const ShareButton = ({
+  url,
+  title,
+  price,
   variantTitle,
   className = "",
   iconSize = "default",
-  position = "absolute"
+  position = "absolute",
 }) => {
   const [showSharePopup, setShowSharePopup] = useState(false);
   const popupRef = useRef(null);
@@ -58,7 +58,7 @@ const ShareButton = ({
     <>
       <button
         onClick={() => setShowSharePopup(true)}
-        className={`${positionClasses[position]} cp bg-white/80 hover:bg-white p-2 rounded-full shadow-md ${className}`}
+        className={`${positionClasses[position]} cp bg-white/60 hover:bg-white p-2 rounded-full shadow-md ${className}`}
         aria-label="Share product"
       >
         <FaShare className="text-brown" />
@@ -66,12 +66,14 @@ const ShareButton = ({
 
       {showSharePopup && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div 
+          <div
             ref={popupRef}
-            className="bg-white rounded-lg p-4 w-full max-w-md animate-fade-in"
+            className="bg-white rounded-md p-4 w-full max-w-md animate-fade-in"
           >
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-md sm:text-lg font-semibold">Share this product</h3>
+              <h3 className="text-md sm:text-lg font-semibold">
+                Share this product
+              </h3>
               <button
                 onClick={() => setShowSharePopup(false)}
                 className="text-gray-500 hover:text-gray-700 transition-colors"
@@ -86,9 +88,9 @@ const ShareButton = ({
                 <WhatsappShareButton
                   url={url}
                   title={shareText}
-                  className="rounded-full transition-transform hover:scale-110"
+                  className="rounded-sm transition-transform hover:scale-110"
                 >
-                  <WhatsappIcon size={iconSizes[iconSize]} round />
+                  <WhatsappIcon size={iconSizes[iconSize]} round={false} borderRadius={10} />
                 </WhatsappShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">WhatsApp</span>
               </div>
@@ -97,11 +99,9 @@ const ShareButton = ({
                 <TwitterShareButton
                   url={url}
                   title={shareText}
-                  className="rounded-full transition-transform hover:scale-110"
+                  className="rounded-sm transition-transform hover:scale-110"
                 >
-                  <div className="flex items-center justify-center p-2 bg-black rounded-full">
-                    <FaXTwitter className='size-5 sm:size-6 md:size-5 text-white' round />
-                  </div>
+                  <XIcon size={iconSizes[iconSize]} round={false} borderRadius={10} />
                 </TwitterShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">Twitter</span>
               </div>
@@ -109,9 +109,9 @@ const ShareButton = ({
                 <FacebookShareButton
                   url={url}
                   quote={shareText}
-                  className="rounded-full transition-transform hover:scale-110"
+                  className="rounded-sm transition-transform hover:scale-110"
                 >
-                  <FacebookIcon size={iconSizes[iconSize]} round />
+                  <FacebookIcon size={iconSizes[iconSize]} round={false} borderRadius={10} />
                 </FacebookShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">Facebook</span>
               </div>
@@ -121,9 +121,9 @@ const ShareButton = ({
                   url={url}
                   subject={`${title} - Jewelry Piece`}
                   body={`${shareText}\n\n`}
-                  className="rounded-full transition-transform hover:scale-110"
+                  className="rounded-sm transition-transform hover:scale-110"
                 >
-                  <EmailIcon size={iconSizes[iconSize]} round />
+                  <EmailIcon size={iconSizes[iconSize]} round={false} borderRadius={10} />
                 </EmailShareButton>
                 <span className="text-[10px] sm:text-xs mt-2">Email</span>
               </div>

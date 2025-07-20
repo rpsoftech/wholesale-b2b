@@ -85,6 +85,7 @@ import Blog from "./Pages/Blog/Blog";
 import BlogDetail from "./Pages/BlogDetail/BlogDetail";
 import MetalVariantHistory from "./Pages/Admin/MasterPanel/MetalVariantHistory";
 import Gifts from "./Pages/Admin/Gifts/Gifts";
+import OrderHistoryDetail from "./Pages/User/OrderHistory/OrderHistoryDetail";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -145,15 +146,24 @@ function App() {
               <Route path="/faqs" element={<FAQPage />} />
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
-              <Route path="/shop-all/details/:sku" element={<ProductDetailPage />} />
+              <Route
+                path="/shop-all/details/:sku"
+                element={<ProductDetailPage />}
+              />
               <Route
                 path="/lab-grown-diamond-grading-report"
                 element={<LabGrownDiamondReport />}
               />
               <Route path="/ring-size-chart" element={<RingSizeGuide />} />
               <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
-              <Route path="/bracelet-size-chart" element={<BraceletSizeGuide />} />
-              <Route path="/necklace-size-chart" element={<NecklacesSizeGuide />} />
+              <Route
+                path="/bracelet-size-chart"
+                element={<BraceletSizeGuide />}
+              />
+              <Route
+                path="/necklace-size-chart"
+                element={<NecklacesSizeGuide />}
+              />
               <Route path="/:slug" element={<FooterCmsPage />} />
               <Route path="/blogs" element={<Blog />} />
               <Route path="/blogs/:slug" element={<BlogDetail />} />
@@ -176,6 +186,10 @@ function App() {
                     element={<OrderHistory />}
                   />
                 </Route>
+                <Route
+                  path="/user/order-history/:id"
+                  element={<OrderHistoryDetail />}
+                />
               </Route>
               <Route element={<AdminPersist />}>
                 <Route path="/admin/login" element={<AdminLogin />} />
@@ -279,7 +293,7 @@ function App() {
             </Routes>
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
-         )} 
+        )}
       </div>
     </>
   );

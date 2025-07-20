@@ -5,21 +5,9 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 const LowStockProduct = ({ stock }) => {
-  console.log(stock);
 
-  // Transform the provided product data to match the expected format
-  const products = [
-    {
-      id: "85d89ef6-b173-4efe-8b3b-1fd74dda4b19",
-      name: "Fancy Pink Solitaire Ring",
-      image:
-        "https://d1ulitffoosai1.cloudfront.net/jupi-files/Baby-Pink-color-diamond.jpg",
-      stock: 1,
-      price: 81113,
-    },
-  ];
+  
 
-  // Format price with commas for better readability
   const formatPrice = (price) => {
     return new Intl.NumberFormat("en-IN").format(price);
   };

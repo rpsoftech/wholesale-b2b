@@ -235,14 +235,14 @@ const Shipping = () => {
                     <TableCell className="min-w-[100px]">
                       {index + 1}.
                     </TableCell>
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[100px]">
+                    <TableCell className="min-w-[120px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[160px] text-left">
                       {item.content}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
-                      {item.price}
+                      ₹{item.price}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
@@ -294,13 +294,13 @@ const Shipping = () => {
             <DialogTitle>
               {isEditMode ? "Edit Shipping Charge" : "Create Shipping Charge"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className={'text-xs sm:text-sm '}>
               {isEditMode
                 ? "Update the shipping charge details below."
                 : "Fill in the details to create a new shipping charge."}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={formik.handleSubmit}>
+          <form onSubmit={formik.handleSubmit} >
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-left">
@@ -314,6 +314,7 @@ const Shipping = () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="Enter shipping name"
+                    className='text-xs sm:text-sm'
                   />
                   {formik.touched.name && formik.errors.name ? (
                     <div className="mt-1 text-left text-xs text-red-500">
@@ -336,6 +337,7 @@ const Shipping = () => {
                     value={formik.values.price}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
+                      className='text-xs sm:text-sm'
                     placeholder="Enter shipping price"
                   />
                   {formik.touched.price && formik.errors.price ? (
@@ -357,6 +359,7 @@ const Shipping = () => {
                     value={formik.values.content}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
+                      className='text-xs sm:text-sm'
                     placeholder="Enter shipping description"
                   />
                   {formik.touched.content && formik.errors.content ? (
@@ -367,11 +370,11 @@ const Shipping = () => {
                 </div>
               </div>
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={resetForm}>
+            <DialogFooter >
+              <Button type="button" variant="outline"   className='text-xs sm:text-sm' onClick={resetForm}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting}   className='text-xs sm:text-sm'>
                 {isSubmitting
                   ? "Saving..."
                   : isEditMode

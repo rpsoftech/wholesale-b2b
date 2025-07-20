@@ -116,6 +116,7 @@ const Orders = () => {
               <OrderFilters
                 filters={filters}
                 handleFilterChangeHook={handleFilterChangeHook}
+                clearFilters={clearFilters}
                 onApplyFilters={() => fetchData(1)}
               />
             </div>
@@ -137,7 +138,6 @@ const Orders = () => {
                   "Pay Status",
                   "Paid",
                   "Total Amt",
-                  "GST",
                   "Discount Amt",
                   "Final Amt",
                   "Status",
@@ -166,7 +166,16 @@ const Orders = () => {
                     <TableCell className=" text-center min-w-[190px]">
                       <Link
                         to={`/admin/orders/order-details/${item.id}`}
-                        className="font-medium text-lime-500 cp hover:font-semibold"
+                        className={` font-medium  cp hover:font-semibold ${
+                          item.status === "PENDING" ||
+                          item.status === "CONFIRMED" ||
+                          item.status === "SHIPPED" ||
+                          item.status === "DELIVERED"
+                            ? " text-emerald-500"
+                            : item.status === "RETURNED"
+                            ? " text-yellow-800"
+                            : " text-red-500"
+                        }`}
                       >
                         {item.orderNumber || "N/A"}
                       </Link>
@@ -256,9 +265,7 @@ const Orders = () => {
                         : "N/A"}
                     </TableCell>
 
-                    <TableCell className="text-center">
-                      {item.gstAmount ? `${item.gstAmount}%` : "N/A"}
-                    </TableCell>
+                    
 
                     <TableCell className="text-center">
                       {item.discountAmount
@@ -296,6 +303,8 @@ const Orders = () => {
                               ? "bg-red-100 text-red-800"
                               : item.status === "RETURN_REQUESTED"
                               ? "bg-orange-100 text-orange-800"
+                              : item.status === "RETURN_APPROVED"
+                              ? "bg-green-100 text-green-800"
                               : item.status === "RETURNED"
                               ? "bg-purple-100 text-purple-800"
                               : item.status === "REFUNDED"

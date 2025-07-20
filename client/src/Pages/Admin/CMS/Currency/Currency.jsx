@@ -257,7 +257,7 @@ const Currency = () => {
                     <TableCell className="min-w-[100px]">
                       {index + 1}.
                     </TableCell>
-                    <TableCell className="min-w-[100px]">{item.name}</TableCell>
+                    <TableCell className="min-w-[140px]">{item.name}</TableCell>
                     <TableCell className="min-w-[100px]">{item.code}</TableCell>
                     <TableCell className="min-w-[100px]">
                       {item.symbol}
@@ -265,7 +265,7 @@ const Currency = () => {
                     <TableCell className="min-w-[100px]">
                       {item.exchangeRate}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

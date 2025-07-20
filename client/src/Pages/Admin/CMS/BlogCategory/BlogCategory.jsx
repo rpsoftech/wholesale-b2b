@@ -302,7 +302,7 @@ const BlogCategory = () => {
             <DialogTitle>
               {isEditMode ? "Edit Blog Category" : "Create Blog Category"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription   className='text-xs sm:text-sm'>
               {isEditMode
                 ? "Update the blog category details below."
                 : "Fill in the details to create a new blog category."}
@@ -310,7 +310,7 @@ const BlogCategory = () => {
           </DialogHeader>
           <form onSubmit={formik.handleSubmit}>
             <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
+              <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                 <Label htmlFor="name" className="text-left">
                   Name
                 </Label>
@@ -322,6 +322,7 @@ const BlogCategory = () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="Enter category name"
+                    className="text-xs sm:text-sm"
                   />
                   {formik.touched.name && formik.errors.name ? (
                     <div className="mt-1 text-left text-xs text-red-500">
@@ -331,7 +332,7 @@ const BlogCategory = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 items-center gap-4">
+              <div className="grid sm:grid-cols-4 items-center gap-2 sm:gap-4">
                 <Label htmlFor="description" className="text-left">
                   Description
                 </Label>
@@ -343,6 +344,7 @@ const BlogCategory = () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="Enter category description"
+                    className="text-xs sm:text-sm"
                   />
                   {formik.touched.description && formik.errors.description ? (
                     <div className="mt-1 text-left text-xs text-red-500">
@@ -353,10 +355,12 @@ const BlogCategory = () => {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={resetForm}>
+              <Button type="button" variant="outline" 
+              className='text-xs sm:text-sm'
+              onClick={resetForm}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} className='text-xs sm:text-sm'>
                 {isSubmitting
                   ? "Saving..."
                   : isEditMode

@@ -14,6 +14,7 @@ const statusStyles = {
   PENDING: "bg-orange-100 text-orange-600",
   SUCCESS: "bg-green-100 text-green-700",
   FAILED: "bg-red-100 text-red-600",
+  REFUNDED: "bg-green-100 text-green-700",
 };
 
 const formatDate = (dateString) => {
@@ -70,7 +71,6 @@ const RecentOrdersTable = ({ loading, data }) => {
           </Table>
         </div>
 
-        {/* Mobile Skeleton */}
         <div className="md:hidden space-y-3">
           {[...Array(3)].map((_, index) => (
             <div
@@ -130,12 +130,15 @@ const RecentOrdersTable = ({ loading, data }) => {
                 className="border-b last:border-b-0 hover:bg-gray-50"
               >
                 <TableCell className="px-4 py-3">{index + 1}.</TableCell>
-                <TableCell className="px-4 py-3 font-medium">
-                  <Link to={`/admin/orders/order-details/${order.id}`} className="font-medium text-lime-500 cp hover:font-semibold">
+                <TableCell className="px-4 py-3 font-medium min-w-[200px]">
+                  <Link
+                    to={`/admin/orders/order-details/${order.id}`}
+                    className="font-medium text-lime-500 cp hover:font-semibold"
+                  >
                     {order.orderNumber}
                   </Link>
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-4 py-3 min-w-[120px]">
                   <div className="flex flex-col">
                     <span>
                       {order.customer.firstName} {order.customer.lastName}
@@ -146,10 +149,10 @@ const RecentOrdersTable = ({ loading, data }) => {
                 <TableCell className="px-4 py-3 font-normal">
                   {order.customer.email}
                 </TableCell>
-                <TableCell className="px-4 py-3 font-medium">
+                <TableCell className="px-4 py-3 font-medium min-w-[120px]">
                   {formatCurrency(order.finalAmount)} (incl. tax)
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-4 py-3 min-w-[120px]">
                   {new Date(order.createdAt).toLocaleDateString("en-US", {
                     day: "2-digit",
                     month: "short",

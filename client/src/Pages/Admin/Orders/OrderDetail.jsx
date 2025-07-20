@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getOrderById } from "../../../api/Admin/OrderApi";
-import { toast } from "sonner";
 import {
   Card,
   CardHeader,
@@ -64,7 +63,6 @@ const OrderDetail = () => {
         const response = await getOrderById(id);
         setOrderDetail(response.data.data);
       } catch (error) {
-        toast.error("Failed to fetch order details");
         console.log("Error fetching order details:", error);
         navigate("/admin/orders");
       } finally {
@@ -151,6 +149,13 @@ const OrderDetail = () => {
   if (!orderDetail) {
     return <div className="container mx-auto px-4 py-8">Order not found</div>;
   }
+  const orderSteps = [
+    { label: "Order received", date: "Sun, 11th Aug", completed: true },
+    { label: "Confirmed", date: "Mon, 12th Aug", completed: true },
+    { label: "Packed", date: "Wed, 14th Aug", completed: true },
+    { label: "Delivered", date: "Sun, 18th Aug", completed: true },
+    { label: "Returned", date: "Sun, 18th Sep", completed: false },
+  ];
 
   return (
     <div className="container mx-auto py-8 text-xs sm:text-sm">
@@ -246,7 +251,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className='min-w-[120px]'>
+                        <TableCell className="min-w-[120px]">
                           <div className="space-y-1">
                             <div>
                               <span className="font-medium">
@@ -260,7 +265,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className='min-w-[120px]'>
+                        <TableCell className="min-w-[120px]">
                           <div className="space-y-1">
                             <div className="font-medium">
                               {item.gemstoneType}
@@ -277,7 +282,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className='min-w-[120px]'>
+                        <TableCell className="min-w-[120px]">
                           <div className="space-y-2">
                             <div>
                               <div className="text-muted-foreground">
@@ -345,7 +350,8 @@ const OrderDetail = () => {
                             Transaction ID
                           </p>
                           <p className="font-medium ml-6">
-                            {orderDetail?.paymentHistory?.transactionId || 'N/A'}
+                            {orderDetail?.paymentHistory?.transactionId ||
+                              "N/A"}
                           </p>
                         </div>
 
@@ -408,7 +414,9 @@ const OrderDetail = () => {
                           </p>
                           <p className="font-medium ml-6 text-sm">
                             {format(
-                              new Date(orderDetail?.paymentHistory?.paidAt || "0"),
+                              new Date(
+                                orderDetail?.paymentHistory?.paidAt || "0"
+                              ),
                               "dd MMM yyyy, h:mm a"
                             )}
                           </p>
@@ -421,7 +429,9 @@ const OrderDetail = () => {
                           </p>
                           <p className="font-medium ml-6 text-sm">
                             {format(
-                              new Date(orderDetail?.paymentHistory?.createdAt || "0"),
+                              new Date(
+                                orderDetail?.paymentHistory?.createdAt || "0"
+                              ),
                               "dd MMM yyyy, h:mm a"
                             )}
                           </p>
@@ -443,7 +453,8 @@ const OrderDetail = () => {
                               Order ID
                             </p>
                             <p className="font-medium  text-sm">
-                              {orderDetail.paymentHistory?.razorpayOrderId}
+                              {orderDetail.paymentHistory?.razorpayOrderId ||
+                                "N/A"}
                             </p>
                           </div>
                           <div className="w-full md:w-1/2">
@@ -451,7 +462,8 @@ const OrderDetail = () => {
                               Payment ID
                             </p>
                             <p className="font-medium  text-sm">
-                              {orderDetail.paymentHistory?.razorpayPaymentId}
+                              {orderDetail.paymentHistory?.razorpayPaymentId ||
+                                "N/A"}
                             </p>
                           </div>
                         </div>
@@ -517,9 +529,11 @@ const OrderDetail = () => {
                   <Separator />
 
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">GST</span>
+                    <span className="text-sm text-muted-foreground">
+                      GST Value
+                    </span>
                     <span>
-                      {orderDetail.gstAmount.toLocaleString("en-IN")}%
+                      ₹{orderDetail.gstAmount.toLocaleString("en-IN")}
                     </span>
                   </div>
 
@@ -640,6 +654,72 @@ const OrderDetail = () => {
               </Card>
             </div>
           </div>
+          {orderDetail?.OrderStatusHistory &&
+            orderDetail.OrderStatusHistory.length > 0 && (
+              <div className="lg:col-span-3 space-y-3 sm:space-y-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Package className="h-5 w-5" />
+                      <CardTitle>Order History</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between mb-3 pb-4 relative overflow-x-auto scrollbarWidthThinAdmin">
+                      <div className="flex w-full min-w-[600px]">
+                        {orderDetail?.OrderStatusHistory.map((step, index) => {
+                          let statusColor;
+                          if (
+                            [
+                              "CANCELLED",
+                              "RETURN_REQUESTED",
+                              "RETURN_APPROVED",
+                              "REFUNDED",
+                            ].includes(step.status)
+                          ) {
+                            statusColor = "bg-red-600";
+                          } else if (step.status === "RETURNED") {
+                            statusColor = "bg-yellow-500";
+                          } else {
+                            statusColor = "bg-green-600";
+                          }
+
+                          const isCompleted =
+                            index <= orderDetail.OrderStatusHistory.length - 1;
+
+                          return (
+                            <div
+                              key={step.id}
+                              className="text-center flex-1 relative px-2"
+                            >
+                              <div
+                                className={`w-4 h-4 mx-auto rounded-full z-10 ${
+                                  isCompleted ? statusColor : "bg-gray-300"
+                                }`}
+                              ></div>
+                              {index <
+                                orderDetail.OrderStatusHistory.length - 1 && (
+                                <div
+                                  className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
+                                    isCompleted ? statusColor : "bg-gray-300"
+                                  }`}
+                                ></div>
+                              )}
+                              <div className="text-xs mt-1 text-gray-500 truncate">
+                                {step.status.replace(/_/g, " ")}
+                              </div>
+                              <div className="text-xs text-gray-400 truncate">
+                                {format(step.updatedAt, "dd MMM yyyy, hh:mm a")}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
         </div>
       </div>
     </div>

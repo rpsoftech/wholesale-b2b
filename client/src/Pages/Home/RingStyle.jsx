@@ -90,7 +90,7 @@ const RingStyle = React.memo(({ styles }) => {
                       className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="absolute bottom-1 left-6 md:left-3 lg:left-6 text-black py-2 font-medium text-base sm:text-xl md:text-sm lg:text-xl">
+                  <div className="absolute bottom-1 left-4 sm:left-6 md:left-3 lg:left-6 text-black py-2 font-medium text-base sm:text-xl md:text-sm lg:text-xl">
                     {item.name}
                   </div>
                 </div>

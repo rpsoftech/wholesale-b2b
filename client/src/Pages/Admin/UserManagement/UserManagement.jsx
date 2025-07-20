@@ -157,18 +157,21 @@ const UserManagement = () => {
               ) : users?.length > 0 ? (
                 users.map((item, index) => (
                   <TableRow key={index} className="">
-                    <TableCell className="min-w-[140px] sm:max-w-[140px]">
+                    <TableCell className="min-w-[160px] ">
                       <div className="flex items-center gap-2">
                         {item.profileImage ? (
                           <img
                             src={item.profileImage}
                             alt="Profile"
                             className="w-10 h-10 rounded-full object-cover"
-                            onError={(e) => (e.target.style.display = "none")} // Optional: Hide broken image
+                            onError={(e) => (e.target.style.display = "none")}
                           />
                         ) : (
                           <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                            <PiUserDuotone className="text-gray-500 w-6 h-6" />
+                            <span className="text-gray-700 font-medium">
+                              {item.firstName?.[0]?.toUpperCase()}
+                              {item.lastName?.[0]?.toUpperCase()}
+                            </span>
                           </div>
                         )}
                         {item.firstName} {item.lastName || ""}
@@ -178,7 +181,7 @@ const UserManagement = () => {
                     <TableCell className="text-center">
                       {item.phone || "N/A"}
                     </TableCell>
-                    <TableCell className="min-w-[140px] sm:max-w-[160px]">
+                    <TableCell className="min-w-[100px] ">
                       {item.email || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[120px] text-center">

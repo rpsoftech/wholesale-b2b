@@ -4,18 +4,18 @@ import { MapPin, Phone, Globe, Mail } from "lucide-react";
 export default function HeadOfficeLocation() {
   return (
     <div className="p-4 sm:p-10 bg-white">
-      <h2 className="text-xl sm:text-3xl text-start font-normal mb-4 sm:mb-8">
+      <h2 className="text-lg sm:text-3xl lg:text-2xl xl:text-3xl text-start font-normal mb-4 sm:mb-4 xl:mb-8">
         Head Office Location
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10 text-center">
         <div className="flex flex-row items-center gap-4">
-          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+          <div className="bg-[#b67954] text-white p-3 sm:p-4 rounded-full mb-2">
             <MapPin className="w-6 h-6" />
           </div>
-          <div className="flex flex-col items-start">
-            <h3 className="text-md sm:text-lg font-medium">Our Location</h3>
-            <p className="text-sm mt-1">
+          <div className="flex flex-col items-start gap-1 w-full">
+            <h3 className="text-sm sm:text-lg font-medium">Our Location</h3>
+            <p className="text-xs sm:text-sm ">
               I-87 , SF , South City-2 , Sector-50
               <br />
               Gurugram , Haryana India - 122018
@@ -24,32 +24,32 @@ export default function HeadOfficeLocation() {
         </div>
 
         <div className="flex flex-row  gap-4 items-center">
-          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+          <div className="bg-[#b67954] text-white p-3 sm:p-4 rounded-full mb-2">
             <Phone className="w-6 h-6" />
           </div>
-          <div className="flex flex-col items-start">
-            <h3 className="text-md sm:text-lg font-medium">Mobile Number</h3>
-            <p className="text-sm mt-1">(+91) - 95606 58306</p>
+          <div className="flex flex-col items-start -mt-2">
+            <h3 className="text-sm sm:text-lg font-medium">Mobile Number</h3>
+            <p className="text-xs sm:text-sm mt-1">(+91) - 95606 58306</p>
           </div>
         </div>
 
         <div className="flex flex-row  gap-4 items-center">
-          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+          <div className="bg-[#b67954] text-white p-3 sm:p-4 rounded-full mb-2">
             <Globe className="w-6 h-6" />
           </div>
-          <div className="flex flex-col items-start">
-            <h3 className="text-md sm:text-lg font-medium">Have Quires ?</h3>
-            <p className="text-sm mt-1 lowercase">www.Jupdiamonds.Com</p>
+          <div className="flex flex-col items-start -mt-2">
+            <h3 className="text-sm sm:text-lg font-medium">Have Quires ?</h3>
+            <p className="text-xs sm:text-sm mt-1 lowercase">www.Jupdiamonds.Com</p>
           </div>
         </div>
 
         <div className="flex flex-row  gap-4 items-center">
-          <div className="bg-[#b67954] text-white p-4 rounded-full mb-2">
+          <div className="bg-[#b67954] text-white p-3 sm:p-4 rounded-full mb-2">
             <Mail className="w-6 h-6" />
           </div>
-          <div className="flex flex-col items-start">
-            <h3 className="text-md sm:text-lg font-medium">Contact Support</h3>
-            <p className="text-sm mt-1 lowercase">Support@Jupdiamonds.Com</p>
+          <div className="flex flex-col items-start -mt-1">
+            <h3 className="text-sm sm:text-lg font-medium">Contact Support</h3>
+            <p className="text-xs sm:text-sm mt-1 lowercase">Support@Jupdiamonds.Com</p>
           </div>
         </div>
       </div>

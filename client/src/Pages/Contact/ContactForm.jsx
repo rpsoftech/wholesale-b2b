@@ -57,7 +57,7 @@ export default function ContactForm() {
       <h2 className="text-xl sm:text-3xl text-start font-normal mb-3 sm:mb-6">
         Let's Connect With Us
       </h2>
-      <div className="bg-[#cc9378] p-4 sm:p-8 marcellus">
+      <div className="bg-[#cc9378] p-4 sm:p-8 marcellus text-xs  sm:text-sm">
         <form
           className="space-y-4"
           autoComplete="off"
@@ -75,7 +75,7 @@ export default function ContactForm() {
                 value={formik.values.name}
               />
               {formik.touched.name && formik.errors.name ? (
-                <div className="text-white text-start text-sm mt-1">
+                <div className="text-white text-start text-xs sm:text-sm mt-1">
                   {formik.errors.name} *
                 </div>
               ) : null}
@@ -91,7 +91,7 @@ export default function ContactForm() {
                 value={formik.values.subject}
               />
               {formik.touched.subject && formik.errors.subject ? (
-                <div className="text-white text-start text-sm mt-1">
+                <div className="text-white text-start text-xs sm:text-sm mt-1">
                   {formik.errors.subject} *
                 </div>
               ) : null}
@@ -109,7 +109,7 @@ export default function ContactForm() {
                 value={formik.values.phone}
               />
               {formik.touched.phone && formik.errors.phone ? (
-                <div className="text-white text-start text-sm mt-1">
+                <div className="text-white text-start text-xs sm:text-sm mt-1">
                   {formik.errors.phone} *
                 </div>
               ) : null}
@@ -125,7 +125,7 @@ export default function ContactForm() {
                 value={formik.values.email}
               />
               {formik.touched.email && formik.errors.email ? (
-                <div className="text-white text-start text-sm mt-1">
+                <div className="text-white text-start text-xs sm:text-sm mt-1">
                   {formik.errors.email} *
                 </div>
               ) : null}
@@ -142,13 +142,13 @@ export default function ContactForm() {
               value={formik.values.message}
             />
             {formik.touched.message && formik.errors.message ? (
-              <div className="text-white text-start text-sm mt-0">
+              <div className="text-white text-start text-xs sm:text-sm mt-0">
                 {formik.errors.message} *
               </div>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-5 items-center justify-between">
-            <label className="flex items-center text-sm text-white cursor-pointer">
+            <label className="flex items-center text-xs sm:text-sm text-white cursor-pointer">
               <input
                 type="checkbox"
                 name="agreeToTerms"

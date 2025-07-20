@@ -26,7 +26,7 @@ const disableBodyScroll = (disable) => {
   }
 };
 
-const OrderFilters = ({ filters, handleFilterChangeHook, onApplyFilters }) => {
+const OrderFilters = ({ filters, handleFilterChangeHook, onApplyFilters,clearFilters }) => {
   const [open, setOpen] = React.useState(false);
   const [localFilters, setLocalFilters] = React.useState(filters);
 
@@ -65,6 +65,7 @@ const OrderFilters = ({ filters, handleFilterChangeHook, onApplyFilters }) => {
       maxAmount: "",
       startDate: "",
       endDate: "",
+      clearFilters: "",
     };
     setLocalFilters(resetFilters);
     Object.entries(resetFilters).forEach(([name, value]) => {
@@ -80,6 +81,7 @@ const OrderFilters = ({ filters, handleFilterChangeHook, onApplyFilters }) => {
     { value: "DELIVERED", label: "Delivered" },
     { value: "CANCELLED", label: "Cancelled" },
     { value: "RETURN_REQUESTED", label: "Return Requested" },
+    { value: "RETURN_APPROVED", label: "Return Approved" },
     { value: "RETURNED", label: "Returned" },
     { value: "REFUNDED", label: "Refunded" },
   ];

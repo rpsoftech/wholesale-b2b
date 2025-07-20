@@ -4,20 +4,12 @@ import { useGlobalAdminNotifications } from "../../Hooks/globalNotificationHook"
 import { Link, useNavigate } from "react-router-dom";
 import { deleteNotification } from "../../api/Public/publicApi";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
   const navigate = useNavigate();
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
+ 
   const handleClick = async (e) => {
     e.preventDefault();
     if (notification.status === "UNREAD") {
@@ -51,8 +43,8 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
           <GoDotFill className="text-blue-500 ml-2 mt-1 flex-shrink-0" />
         )}
       </div>
-      <p className="text-[8px] lg:text-[8px] xl:text-[10px] text-gray-900 font-medium mt-1 sm:mt-2">
-        {formatDate(notification.createdAt)}
+      <p className="text-[10px] lg:text-[10px] xl:text-[11px] text-gray-900 font-medium mt-1 sm:mt-2">
+        {format(notification.createdAt,"MMM dd, yyyy 'at' hh:mm a")}
       </p>
     </div>
   );
