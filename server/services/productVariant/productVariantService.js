@@ -1793,6 +1793,47 @@ const productVariantService = {
 
     return scoredVariants;
   },
+  //product comparison...........................................
+  async productComparison(data) {
+    try {
+      const { productSlugs } = data;
+      const compare = await prisma.productVariant.findMany({
+        where: {
+          productVariantSlug: {
+            in: productSlugs,
+          },
+        },
+        include: {
+          gemstoneVariant: true,
+          metalVariant: {
+            include: {
+              metalType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+          GlobalDiscount: true,
+          Karigar: true,
+          products: true,
+          productVariantImage: true,
+          productSize: true,
+          ScrewOption: true,
+          metalColor: {
+            select: {
+              name: true,
+              metalColorSlug: true,
+            },
+          },
+        },
+      });
+
+      return compare;
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
+  },
 
   //remove product variant image......................
   async removeProductVariantImage(id) {
