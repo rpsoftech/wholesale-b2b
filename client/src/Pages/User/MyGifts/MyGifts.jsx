@@ -31,7 +31,6 @@ const MyGifts = () => {
     try {
       const response = await getMyGiftCards();
       setGifts(response.data?.data);
-      console.log("response", response.data?.data);
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -116,7 +115,7 @@ const MyGifts = () => {
                 key={gift.id}
                 className={`group relative cursor-pointer overflow-hidden ${
                   expired ? "bg-gray-100" : "bg-white"
-                } px-3 sm:px-6 lg:px-3 xl:px-6 pt-6 pb-4 shadow-lg ring-1 ${
+                } px-3 sm:px-6 lg:px-3 xl:px-6 pt-6 pb-2 sm:pb-4 shadow-lg ring-1 ${
                   expired ? "ring-gray-300" : "ring-gray-200"
                 } transition-all duration-300 ${
                   expired ? "" : "hover:-translate-y-1 hover:shadow-xl"
@@ -126,7 +125,7 @@ const MyGifts = () => {
                 )}`}
               >
                 <span
-                  className={`absolute top-6 right-3 sm:right-6 lg:right-3 xl:right-6 z-0 h-16 w-16 rounded-full ${
+                  className={`absolute top-6 right-3 sm:right-6 lg:right-3 xl:right-6 z-0 h-14 sm:h-16 w-14 sm:w-16 rounded-full ${
                     expired ? "bg-gray-400" : "bg-[#A3581A]"
                   } transition-all duration-500 ${
                     expired ? "" : "group-hover:scale-[12]"
@@ -160,7 +159,7 @@ const MyGifts = () => {
                       </p>
                     </div>
                     <span
-                      className={`grid h-16 w-16 flex-shrink-0 place-items-center rounded-full border-2 ${
+                      className={`grid h-14 sm:h-16 w-14 sm:w-16 flex-shrink-0 place-items-center rounded-full border-2 ${
                         expired ? "border-gray-400" : "border-[#A3581A]"
                       } bg-white transition-all duration-300 ${
                         expired ? "" : "group-hover:bg-white"
@@ -170,7 +169,7 @@ const MyGifts = () => {
                       <img
                         src="/gift.png"
                         alt=""
-                        className="h-14 w-auto"
+                        className="h-10 sm:h-14 w-auto"
                         loading="lazy"
                       />
                     </span>

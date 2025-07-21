@@ -50,7 +50,7 @@ const products = [
 
 const CompareProducts = () => {
   return (
-    <div className="p-4 overflow-x-auto">
+    <div className="p-4 overflow-x-auto max-w-7xl mx-auto">
       <h2 className="text-xl font-semibold mb-4">Compare Products</h2>
 
       <table className="w-full table-fixed border-collapse">
