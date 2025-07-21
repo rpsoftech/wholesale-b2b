@@ -24,6 +24,8 @@ const orderController = {
       res.status(404).json({ success: false, message: err.message });
     }
   },
+
+
   async getOrderById(req, res) {
     try {
       const result = await orderService.getOrderById(req.params.orderId);
@@ -80,6 +82,9 @@ const orderController = {
       res.status(400).json({ success: false, message: err.message });
     }
   },
+
+
+
   async trackCustomerOrder(req, res) {
     try {
       const result = await orderService.trackCustomerOrder(
@@ -90,6 +95,8 @@ const orderController = {
       res.status(400).json({ success: false, message: err.message });
     }
   },
+
+  
   async customerOrderCancel(req, res) {
     try {
       const result = await orderService.customerOrderCancel(req.params.orderId);

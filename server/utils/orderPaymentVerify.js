@@ -4,8 +4,12 @@ import convertCurrency from "./currency.js";
 export async function calculateOrderPricing(
   orderItems,
   couponId = null,
-  currency
+  currency,
+  giftCardId = null,
+  customerId
 ) {
+
+
   let totalAmountPrice = 0;
   let gstAmountPrice = 0;
   let discountAmountPrice = 0;
@@ -47,29 +51,63 @@ export async function calculateOrderPricing(
       };
     })
   );
+
+
+
+
   console.log("totalAmountPrice=", totalAmountPrice);
+
+
   // Optional: Apply coupon
-  // if (couponId) {
-  //   const coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
+  if (couponId) {
+    const coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
 
-  //   if (
-  //     coupon &&
-  //     coupon.isActive &&
-  //     (!coupon.validFrom || new Date() >= coupon.validFrom) &&
-  //     (!coupon.validTo || new Date() <= coupon.validTo) &&
-  //     (!coupon.minCartValue || totalAmountPrice >= coupon.minCartValue)
-  //   ) {
-  //     if (coupon.discountType === "PERCENTAGE") {
-  //       discountAmountPrice += (totalAmountPrice * coupon.discountValue) / 100;
-  //     } else if (coupon.discountType === "FLAT") {
-  //       discountAmountPrice += coupon.discountValue;
-  //     }
-  //   }
-  // }
+    if (
+      coupon &&
+      coupon.isActive &&
+      (!coupon.validFrom || new Date() >= coupon.validFrom) &&
+      (!coupon.validTo || new Date() <= coupon.validTo) &&
+      (!coupon.minCartValue || totalAmountPrice >= coupon.minCartValue)
+    ) {
+      if (coupon.discountType === "PERCENTAGE") {
+        discountAmountPrice += (totalAmountPrice * coupon.discountValue) / 100;
+      } else if (coupon.discountType === "FLAT") {
+        discountAmountPrice += coupon.discountValue;
+      }
+    }
+  }
 
-  // const finalAmountPrice =
-  //   totalAmountPrice + gstAmountPrice - discountAmountPrice;
+
+  if (giftCardId) {
+
+    const giftCard = await prisma.giftCard.findUnique({ where: { id: giftCardId } })
+
+    if (giftCard &&
+      !giftCard.isRedeemed &&
+      (!giftCard.expiresAt || giftCard.expiresAt > new Date()) &&
+      giftCard.assignedToId === customerId) {
+
+      discountAmountPrice += giftCard.value;
+
+      await prisma.giftCard.update({
+        where: { id: giftCardId },
+        data: {
+          isRedeemed: true,
+          redeemedById: customerId,
+          redeemedAt: new Date(),
+        }
+      });
+
+    }
+
+  }
+
+  const finalAmountPrice =
+    totalAmountPrice + gstAmountPrice - discountAmountPrice;
+
+
   const convertedAmt = await convertCurrency(totalAmountPrice, "INR", currency);
+
   console.log("convertedAmt=", convertedAmt);
   return {
     itemDetails,

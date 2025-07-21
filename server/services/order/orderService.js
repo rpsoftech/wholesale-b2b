@@ -23,6 +23,7 @@ const orderService = {
         gstAmount = 0,
         discountAmount = 0,
         couponId = null,
+        giftCardId=null
       } = data;
 
       const enrichedOrderItems = await Promise.all(
@@ -148,12 +149,24 @@ const orderService = {
         });
       }
 
+
+      let findGift
+
+      if(giftCardId){
+         findGift=await prisma.giftCard.findUnique({
+             where:{id:giftId}
+         })
+      }
+
       const {
         itemDetails,
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-      } = await calculateOrderPricing(orderItems, couponId, currency);
+        
+      } = await calculateOrderPricing(orderItems, couponId, currency,giftCardId,customerId);
+
+
       let frontendAmountToMatch = finalAmount;
       if (currency !== "INR") {
         frontendAmountToMatch = await convertCurrency(
@@ -184,6 +197,7 @@ const orderService = {
           gstAmount: Number.parseFloat(gstAmountPrice),
           discountAmount: Number.parseFloat(discountAmountPrice),
           couponId,
+          giftCardId,
           code: findCoupon?.code,
           discountType: findCoupon?.discountType,
           discountValue: findCoupon?.discountValue,
