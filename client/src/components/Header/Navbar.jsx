@@ -563,6 +563,13 @@ const Navbar = () => {
                         >
                           My Orders
                         </Link>
+                        <Link
+                          to="/user/my-gifts"
+                          className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
+                          onClick={() => setIsLoginDropdownOpen(false)}
+                        >
+                          My Gifts
+                        </Link>
                         <div className="border-t border-gray-200"></div>
                         <button
                           className="w-full text-left px-4 py-2 text-xs xl:text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"

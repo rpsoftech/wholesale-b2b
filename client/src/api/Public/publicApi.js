@@ -191,3 +191,10 @@ export const removeFromWish = (itemId) => {
 export const trackCustomerOrder = (orderNumber) => {
   return axios.get(`/order/customer/track/${orderNumber}`);
 };
+
+export const getMyGiftCards = () => {
+  return axiosPrivate.get(`/gift/voucher/my/card`);
+};
+export const redeemGiftCard = (data) => {
+  return axiosPrivate.post(`/gift/voucher/customer/redeem`, data);
+};

@@ -47,6 +47,18 @@ const Sidebar = () => {
             Order History
           </Link>
         </li>
+        <li className=" pb-2">
+          <Link
+            to="/user/my-gifts"
+            className={`text-sm block py-2 ${
+              isActive("/user/my-gifts")
+                ? "font-medium text-black border-b-2 border-black pb-1"
+                : "text-gray-400  border-b-2 hover:text-black"
+            }`}
+          >
+            My Gifts
+          </Link>
+        </li>
       </ul>
     </div>
   );
