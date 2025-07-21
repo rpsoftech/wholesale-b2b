@@ -1,146 +1,228 @@
-import React from "react";
-
-const products = [
-  {
-    id: 1,
-    name: "Minimal Diamond Cluster Pendant Set",
-    image: "/images/product1.jpg",
-    price: "₹94,990",
-    originalPrice: "₹99,000",
-    discount: "4% off",
-    rating: "4.6",
-    reviews: "830 Ratings & 78 Reviews",
-    shortDesc:
-      "Elegant and eye-catching, this ring showcases a central cluster of baguette-cut diamonds encased in a brilliant oval halo. Set on a diamond-studded band, its refined sparkle and timeless shape make it a perfect choice for special moments - from engagements to everyday luxury.",
-    weight: "1.758000 gm",
-    diamondWeight: "0.17",
-    stoneDetail: "22950.00",
-  },
-  {
-    id: 2,
-    name: "Chain Design Diamond and Rose Gold Pendant Set",
-    image: "/images/product2.jpg",
-    price: "₹56,990",
-    originalPrice: "₹82,789",
-    discount: "31% off",
-    rating: "4.5",
-    reviews: "9,009 Ratings & 779 Reviews",
-    shortDesc:
-      "Our diamond pendant set exudes charm and allure, adding a touch of sparkle to any occasion.",
-    weight: "3.380000 gm",
-    diamondWeight: "0.24",
-    stoneDetail: "25200.00",
-  },
-  {
-    id: 3,
-    name: "Elegant Cluster Diamond Ring",
-    image: "/images/product3.jpg",
-    price: "₹99,990",
-    originalPrice: "₹1,54,990",
-    discount: "35% off",
-    rating: "4.3",
-    reviews: "52 Ratings & 3 Reviews",
-    shortDesc:
-      "This sleek 14KT rose gold pendant set with diamonds, is the perfect accessory for adding a touch of elegance to your evening outfit.",
-    weight: "4.150000 gm",
-    diamondWeight: "0.25",
-    stoneDetail: "33135",
-  },
-];
+import React, { useEffect, useState } from "react";
+import { useCompare } from "../../Context/CompareContext";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { getProductComparison } from "../../api/Public/publicApi";
 
 const CompareProducts = () => {
+  const { compareProducts, clearCompare } = useCompare();
+  const [comparisonData, setComparisonData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const fetchComparisonData = async () => {
+      try {
+        setLoading(true);
+
+        // Get slugs from URL parameters if they exist
+        const slugsFromParams = searchParams.get("compare")?.split(",") || [];
+
+        // Use compareProducts if available, otherwise fall back to URL params
+        const slugsToCompare =
+          compareProducts.length > 0
+            ? compareProducts.map((p) => p.productVariantSlug)
+            : slugsFromParams;
+
+        if (slugsToCompare.length > 1) {
+          const response = await getProductComparison(slugsToCompare);
+          setComparisonData(response.data.data);
+
+          // Update URL with current comparison slugs
+          navigate(
+            {
+              search: `?compare=${slugsToCompare.join(",")}`,
+            },
+            { replace: true }
+          );
+        } else {
+          setComparisonData([]);
+        }
+      } catch (error) {
+        console.error("Error fetching comparison data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchComparisonData();
+  }, [compareProducts, searchParams, navigate]);
+
+  if (compareProducts.length < 2  && !searchParams.get('compare')) {
+    return (
+      <div className="p-4 max-w-7xl mx-auto text-center">
+        <h2 className="text-xl font-semibold mb-4">Compare Products</h2>
+        <p className="mb-4">You need at least 2 products to compare</p>
+        <Button onClick={() => navigate(-1)}>Go Back</Button>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="p-4 max-w-7xl mx-auto">
+        <h2 className="text-xl font-semibold mb-4">Compare Products</h2>
+        <div className="animate-pulse space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/4"></div>
+          <div className="grid grid-cols-3 gap-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="space-y-2">
+                <div className="h-64 bg-gray-200 rounded"></div>
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Define the attributes to compare
+  const attributes = [
+    {
+      key: "finalPrice",
+      label: "Price",
+      format: (value) => `₹${value?.toLocaleString("en-IN")}`,
+      accessor: (product) => product.finalPrice,
+    },
+    {
+      key: "metalWeightInGram",
+      label: "Metal Weight",
+      format: (value) => `${value} gm`,
+      accessor: (product) => product.metalWeightInGram,
+    },
+    {
+      key: "gemstoneWeightInCarat",
+      label: "Gemstone Weight",
+      format: (value) => `${value} ct`,
+      accessor: (product) => product.gemstoneWeightInCarat,
+    },
+    {
+      key: "grossWeight",
+      label: "Gross Weight",
+      format: (value) => `${value} gm`,
+      accessor: (product) => product.grossWeight,
+    },
+    {
+      key: "metalType",
+      label: "Metal Type",
+      accessor: (product) => product.metalVariant?.metalType?.name,
+    },
+    {
+      key: "metalPurity",
+      label: "Metal Purity",
+      accessor: (product) => product.metalVariant?.purityLabel,
+    },
+    {
+      key: "metalColor",
+      label: "Metal Color",
+      accessor: (product) => product.metalColor?.name,
+    },
+    {
+      key: "gemstoneType",
+      label: "Gemstone Type",
+      accessor: (product) =>
+        product.gemstoneVariant?.gemstoneTypeId ? "Diamond" : "-",
+    },
+    {
+      key: "gemstoneClarity",
+      label: "Gemstone Clarity",
+      accessor: (product) => product.gemstoneVariant?.clarity || "-",
+    },
+    {
+      key: "gemstoneCut",
+      label: "Gemstone Cut",
+      accessor: (product) => product.gemstoneVariant?.cut || "-",
+    },
+    {
+      key: "numberOfDiamonds",
+      label: "Number of Diamonds",
+      accessor: (product) => product.numberOfDiamonds,
+    },
+    {
+      key: "description",
+      label: "Description",
+      accessor: (product) => product.products?.description,
+    },
+    {
+      key: "stock",
+      label: "Stock",
+      accessor: (product) => product.stock,
+    },
+  ];
+
   return (
     <div className="p-4 overflow-x-auto max-w-7xl mx-auto">
-      <h2 className="text-xl font-semibold mb-4">Compare Products</h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Compare Products</h2>
+        <Button variant="outline" onClick={clearCompare}>
+          Clear Comparison
+        </Button>
+      </div>
 
-      <table className="w-full table-fixed border-collapse">
-        <thead>
-          <tr>
-            <th className="w-1/5"></th>
-            {products.map((product) => (
-              <th key={product.id} className="text-center px-4 py-2">
-                <div className="relative w-full flex justify-center">
-                  <img src={product.image} alt={product.name} className="h-24 object-cover rounded-md" />
-                  <button className="absolute top-0 right-2 bg-white rounded-full text-sm px-2 py-1 shadow">✕</button>
-                </div>
-                <p className="mt-2 text-sm underline text-gray-800">{product.name}</p>
-              </th>
-            ))}
-            <th className="w-1/5 text-center text-gray-400">Add a product</th>
-          </tr>
-        </thead>
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed border-collapse">
+          <thead>
+            <tr>
+              <th className="w-1/5"></th>
+              {comparisonData.map((product) => (
+                <th key={product.id} className="text-center px-4 py-2">
+                  <div className="relative w-full flex justify-center">
+                    <img
+                      src={
+                        product.productVariantImage[0]?.imageUrl ||
+                        "/placeholder.jpg"
+                      }
+                      alt={product.productVariantTitle}
+                      className="h-24 object-cover rounded-md"
+                    />
+                  </div>
+                  <p className="mt-2 text-sm underline text-gray-800">
+                    {product.productVariantTitle}
+                  </p>
+                </th>
+              ))}
+            </tr>
+          </thead>
 
-        <tbody className="text-sm">
-          <tr className="border-t">
-            <td className="font-semibold p-2">Price</td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-2">
-                <p className="font-semibold text-lg">{product.price}</p>
-                <p className="line-through text-gray-400 text-sm">{product.originalPrice}</p>
-                <p className="text-red-500 text-sm">{product.discount}</p>
-              </td>
+          <tbody className="text-sm">
+            {attributes.map((attr) => (
+              <tr key={attr.key} className="border-t">
+                <td className="font-semibold p-2">{attr.label}</td>
+                {comparisonData.map((product) => {
+                  const value = attr.accessor
+                    ? attr.accessor(product)
+                    : product[attr.key];
+                  return (
+                    <td
+                      key={`${product.id}-${attr.key}`}
+                      className="text-center p-2"
+                    >
+                      {attr.format ? attr.format(value) : value || "-"}
+                    </td>
+                  );
+                })}
+              </tr>
             ))}
-            <td></td>
-          </tr>
 
-          <tr className="border-t">
-            <td className="font-semibold p-2">Ratings & Reviews</td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-2">
-                <p className="bg-orange-100 text-orange-600 rounded-md inline-block px-2 py-1 font-medium text-sm">
-                  ★ {product.rating}
-                </p>
-                <p className="mt-1 text-gray-700">{product.reviews}</p>
-              </td>
-            ))}
-            <td></td>
-          </tr>
-
-          <tr className="border-t">
-            <td className="font-semibold p-2">Short Description</td>
-            {products.map((product) => (
-              <td key={product.id} className="p-2 text-justify text-gray-600">{product.shortDesc}</td>
-            ))}
-            <td></td>
-          </tr>
-
-          <tr className="border-t">
-            <td className="font-semibold p-2">Weight</td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-2">{product.weight}</td>
-            ))}
-            <td></td>
-          </tr>
-
-          <tr className="border-t">
-            <td className="font-semibold p-2">Diamond Weight (ct)</td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-2">{product.diamondWeight}</td>
-            ))}
-            <td></td>
-          </tr>
-
-          <tr className="border-t">
-            <td className="font-semibold p-2">Stone Detail</td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-2">{product.stoneDetail}</td>
-            ))}
-            <td></td>
-          </tr>
-
-          <tr className="border-t">
-            <td className="font-semibold p-2"></td>
-            {products.map((product) => (
-              <td key={product.id} className="text-center p-4">
-                <button className="bg-rose-400 hover:bg-rose-500 text-white px-4 py-2 rounded-md shadow">
-                  ₹ BUY NOW
-                </button>
-              </td>
-            ))}
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
+            <tr className="border-t">
+              <td className="font-semibold p-2"></td>
+              {comparisonData.map((product) => (
+                <td key={`${product.id}-action`} className="text-center p-4">
+                  <Button asChild>
+                    <a href={`/shop-all/details/${product.productVariantSlug}`}>
+                      Buy Now
+                    </a>
+                  </Button>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

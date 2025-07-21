@@ -37,7 +37,7 @@ router.patch(
 router.get("/trending/fetch", productVariantController.getTrendingProducts);
 
 //product comparison...................................................
-router.get("/comparison/fetch", productVariantController.productComparison);
+router.post("/comparison/fetch", productVariantController.productComparison);
 
 // public fetch all product variants........................................................
 router.get(

@@ -199,9 +199,8 @@ export const redeemGiftCard = (data) => {
   return axiosPrivate.post(`/gift/voucher/customer/redeem`, data);
 };
 
-
-export const getProductComparison = (productSlugs) => {
-  return axios.get(`/product-variant/comparison/fetch`, {
-    params: { productSlugs: productSlugs.join(',') }
+export const getProductComparison = (slugs) => {
+  return axios.post(`/product-variant/comparison/fetch`, {
+    productSlugs: slugs,
   });
 };
