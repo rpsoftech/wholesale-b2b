@@ -198,3 +198,10 @@ export const getMyGiftCards = () => {
 export const redeemGiftCard = (data) => {
   return axiosPrivate.post(`/gift/voucher/customer/redeem`, data);
 };
+
+
+export const getProductComparison = (productSlugs) => {
+  return axios.get(`/product-variant/comparison/fetch`, {
+    params: { productSlugs: productSlugs.join(',') }
+  });
+};
