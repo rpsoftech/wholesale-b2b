@@ -66,7 +66,7 @@ const Tracking = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8 bg-white">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-14 xl:px-6 py-4 sm:py-8 bg-white">
       <div className="flex flex-col lg:flex-row items-center justify-between">
         <h2 className="text-lg sm:text-2xl font-semibold text-gray-800 mb-6">Tracking</h2>
         <div className="flex items-center w-full sm:max-w-md border rounded shadow-sm">
@@ -115,7 +115,7 @@ const Tracking = () => {
 
 const TrackingSidebar = ({ trackingData }) => {
   return (
-    <div className="lg:w-[400px] border-r bg-white p-4 overflow-y-auto border border-gray-200">
+    <div className="lg:w-[350px] xl:w-[400px] border-r bg-white p-4 overflow-y-auto border border-gray-200">
       {/* Tracking ID */}
       <div className="mb-4">
         <div className="flex items-center ">
