@@ -1,10 +1,13 @@
 import slugify from "slugify";
 import categoryService from "../../services/blog-category/blogCategoryService.js";
 import { successResponse } from "../../utils/responseHandler.js";
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 
 const categoryController = {
   async createCategory(req, res) {
     const { name, description } = req.body;
+
+    const image = req.files && (await uploadFilesToS3(req.files));
 
     try {
       if (!name) {
@@ -20,6 +23,7 @@ const categoryController = {
         name,
         slug,
         description,
+        image,
       });
 
       return successResponse(res, 201, "Category created successfully", result);
@@ -65,10 +69,12 @@ const categoryController = {
 
   async updateCategory(req, res) {
     try {
-      const updated = await categoryService.updateCategory(
-        req.params.id,
-        req.body
-      );
+      const image = req.files && (await uploadFilesToS3(req.files));
+
+      const updated = await categoryService.updateCategory(req.params.id, {
+        ...req.body,
+        image,
+      });
       return successResponse(res, 200, "Category updated", updated);
     } catch (error) {
       return res.json({

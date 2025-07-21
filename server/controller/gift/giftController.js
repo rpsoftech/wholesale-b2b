@@ -152,7 +152,7 @@ export const adminGiftCardController = {
   // Get my gift cards
   async getMyGiftCards(req, res) {
     try {
-      const customerId = req.user.id;
+      const customerId = req?.session?.user?.id;
       const giftCards =
         await giftCardService.getGiftCardsByCustomer(customerId);
       return successResponse(

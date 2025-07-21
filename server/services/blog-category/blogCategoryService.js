@@ -3,12 +3,20 @@ import prisma from "../../config/prismaClient.js";
 
 const categoryService = {
   async createCategory(data) {
+    const { name, slug, description, image } = data;
     const existing = await prisma.category.findUnique({
       where: { slug: data.slug },
     });
     if (existing) throw new Error("Category with similar name already exists");
 
-    return await prisma.category.create({ data });
+    return await prisma.category.create({
+      data: {
+        name,
+        slug,
+        description,
+        imageUrl: image[0]?.url,
+      },
+    });
   },
 
   async getAllCategories() {
@@ -32,6 +40,7 @@ const categoryService = {
           ? slugify(data.name, { lower: true, strict: true })
           : undefined,
         description: data.description,
+        imageUrl: data?.image[0]?.url,
       },
     });
     return updated;

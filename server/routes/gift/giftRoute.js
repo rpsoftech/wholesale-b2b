@@ -1,5 +1,6 @@
 import express from "express";
 import { adminGiftCardController } from "../../controller/gift/giftController.js";
+import { authMiddleware } from "../../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -9,7 +10,7 @@ router.get("/fetch/:id", adminGiftCardController.getGiftCardById);
 router.patch("/update/:id", adminGiftCardController.updateGiftCard);
 router.delete("/delete/:id", adminGiftCardController.deleteGiftCard);
 
-router.get("/my/card", adminGiftCardController.getMyGiftCards);
+router.get("/my/card", authMiddleware, adminGiftCardController.getMyGiftCards);
 router.post("/customer/redeem", adminGiftCardController.redeemGiftCard);
 
 export default router;

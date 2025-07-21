@@ -836,17 +836,19 @@ model Order {
 }
 
 model OrderStatusHistory {
-  id        String          @id @default(uuid())
-  orderId   String
-  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  status    OrderStatusEnum
-  updatedAt DateTime        @default(now())
+  id          String          @id @default(uuid())
+  orderId     String?
+  order       Order?          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      OrderStatusEnum
+  updatedAt   DateTime        @default(now())
+  OrderItem   OrderItem?      @relation(fields: [orderItemId], references: [id])
+  orderItemId String?
 }
 
 model OrderItem {
-  id               String   @id @default(uuid())
+  id               String          @id @default(uuid())
   orderId          String
-  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   jewelryType      String?
   jewelryTypeId    String?
   styleId          String[]
@@ -856,11 +858,12 @@ model OrderItem {
   collection       String?
   collectionId     String?
   productVariantId String?
+  status           OrderStatusEnum @default(PENDING)
   // productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  quantity         Int      @default(1)
+  quantity         Int             @default(1)
   priceAtPurchase  Float
-  discountValue    Int      @default(0)
-  gst              Int      @default(0)
+  discountValue    Int             @default(0)
+  gst              Int             @default(0)
   total            Float
 
   productName               String?
@@ -887,10 +890,10 @@ model OrderItem {
   discountName              String?
   grossWeight               Float?
   gstValue                  Float?
-
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @default(now()) @updatedAt
-  ProductReview ProductReview?
+  orderStatusHistory        OrderStatusHistory[]
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @default(now()) @updatedAt
+  ProductReview             ProductReview?
 }
 
 model ProductReview {
@@ -1012,6 +1015,7 @@ model Category {
   description String?
   slug        String     @unique
   isActive    Boolean    @default(true)
+  imageUrl    String?
   blogs       BlogPost[]
 }
 
