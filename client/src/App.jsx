@@ -86,6 +86,7 @@ import BlogDetail from "./Pages/BlogDetail/BlogDetail";
 import MetalVariantHistory from "./Pages/Admin/MasterPanel/MetalVariantHistory";
 import Gifts from "./Pages/Admin/Gifts/Gifts";
 import OrderHistoryDetail from "./Pages/User/OrderHistory/OrderHistoryDetail";
+import Tracking from "./Pages/Tracking/Tracking";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -176,6 +177,7 @@ function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/payment/success" element={<Success />} />
               <Route path="/payment/failed" element={<Failed />} />
+              <Route path="/track-order/:id" element={<Tracking />} />
 
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>

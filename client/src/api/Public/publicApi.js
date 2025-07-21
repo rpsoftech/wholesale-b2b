@@ -117,8 +117,8 @@ export const createOrder = (data) => {
 export const fetchOrderById = (orderId) => {
   return axiosPrivate.get(`/order/fetch/${orderId}`);
 };
-export const fetchOrdersByUser = (params={}) => {
-  return axiosPrivate.get(`/order/user/all`,{ params });
+export const fetchOrdersByUser = (params = {}) => {
+  return axiosPrivate.get(`/order/user/all`, { params });
 };
 export const updateOrderStatus = (orderId, status) => {
   return axiosPrivate.patch(`/order/update/${orderId}/status`, { status });
@@ -158,7 +158,7 @@ export const getPublicShippingCharges = () => {
   return axiosPrivate.get("/shipping/public/data");
 };
 
-export const getBlogs = (params={}) => {
+export const getBlogs = (params = {}) => {
   return axios.get(`/blogs/public/fetch`, { params });
 };
 
@@ -170,22 +170,24 @@ export const fetchGlobalNotifications = () => {
   return axiosPrivate.get(`/global/notification/fetch`);
 };
 
-
 export const deleteNotification = (id) => {
   return axiosPrivate.delete(`/global/notification/read/${id}`);
-}
+};
 
 export const applyCoupon = (data) => {
   return axiosPrivate.post(`/coupon/applied`, data);
 };
 
-
 export const getWishlistItems = () => {
   return axiosPrivate.get(`/wishlist/customer/fetch`);
-}
+};
 export const addToWish = (data) => {
   return axiosPrivate.post(`/wishlist/create`, data);
-}
+};
 export const removeFromWish = (itemId) => {
   return axiosPrivate.delete(`/wishlist/customer/delete/${itemId}`);
-}
+};
+
+export const trackCustomerOrder = (orderNumber) => {
+  return axios.get(`/order/customer/track/${orderNumber}`);
+};
