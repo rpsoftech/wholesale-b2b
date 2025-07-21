@@ -137,9 +137,8 @@ const Orders = () => {
                   "Pay Method",
                   "Pay Status",
                   "Paid",
-                  "Total Amt",
                   "Discount Amt",
-                  "Final Amt",
+                  "Total Amt",
                   "Status",
                   "Date",
                   "Action",
@@ -258,14 +257,6 @@ const Orders = () => {
                         {item.isPaid ? "Yes" : "No"}
                       </span>
                     </TableCell>
-
-                    <TableCell className="text-center">
-                      {item.totalAmount
-                        ? `₹${item.totalAmount.toFixed(2)}`
-                        : "N/A"}
-                    </TableCell>
-
-                    
 
                     <TableCell className="text-center">
                       {item.discountAmount

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOrderById } from "../../../api/Admin/OrderApi";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import OrderStatusTracker from "./OrderStatusTracker";
 import { format } from "date-fns";
 import { Skeleton } from "../../../components/ui/skeleton";
@@ -42,7 +42,7 @@ const OrderHistoryDetail = () => {
     if (id) {
       fetchOrderDetails();
     }
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
   }, [id, navigate]);
 
   if (loading || !orderDetail) {
@@ -144,16 +144,16 @@ const OrderHistoryDetail = () => {
 
             {/* Buttons */}
             <div className="flex justify-end ">
-              {orderDetail.status !== "REFUNDED" && (
-                <>
+              <>
+                <Link to={`/track-order/${orderDetail.orderNumber}`}>
                   <Button
-                    variant="outline"
-                    className="text-xs sm:text-sm lg:text-xs xl:text-sm"
+                    variant="edit"
+                    className="text-xs border-2 border-gray-300 hover:bg-gray-100"
                   >
-                    Cancel Order
+                    Track your Order
                   </Button>
-                </>
-              )}
+                </Link>
+              </>
             </div>
           </div>
         </div>
