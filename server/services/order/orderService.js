@@ -27,6 +27,7 @@ const orderService = {
 
       const enrichedOrderItems = await Promise.all(
         orderItems.map(async (item) => {
+          console.log("item==>", item);
           const variant = await prisma.productVariant.findUnique({
             where: { id: item.productVariantId },
             include: {
@@ -92,10 +93,10 @@ const orderService = {
           return {
             productVariantId: variant.id,
             quantity: Number(item.quantity),
-            priceAtPurchase: Number(item.priceAtPurchase),
-            discountValue: Number(item.discountValue) || 0,
-            gst: Number(item.gst),
-            total: Number(item.total),
+            priceAtPurchase: Number(variant.finalPrice),
+            discountValue: Number(variant?.GlobalDiscount?.discountValue) || 0,
+            gst: Number(variant.gst),
+            total: Number(variant.finalPrice * item.quantity),
 
             // Snapshot fields
             jewelryType: variant?.products?.jewelryType?.name,
@@ -781,6 +782,68 @@ const orderService = {
       );
     }
     return order;
+  },
+
+  //cancel order........................................................
+  async customerOrderCancel(orderId) {
+    console.log("orderid=", orderId);
+    try {
+      if (!orderId) {
+        throw new Error("Please provide valid order ID to cancel.");
+      }
+
+      // Get order and update in single transaction
+      const [order, updatedOrder] = await prisma.$transaction([
+        prisma.orderItem.findFirst({
+          where: {
+            id: orderId,
+          },
+          include: {
+            order: {
+              select: {
+                id: true,
+                finalAmount: true,
+              },
+            },
+          },
+        }),
+        
+
+        // Update order status
+        prisma.orderItem.update({
+          where: { id: orderId },
+          data: {
+            status: "CANCELLED",
+            orderStatusHistory: {
+              create: {
+                status: "CANCELLED",
+              },
+            },
+          },
+        }),
+      ]);
+
+      console.log("order=", order);
+
+      if (!order) {
+        throw new Error("No valid order found to cancel.");
+      }
+
+      // Update main order amount
+      await prisma.order.update({
+        where: { id: order.order.id },
+        data: {
+          finalAmount: {
+            decrement: order.priceAtPurchase,
+          },
+        },
+      });
+
+      return updatedOrder;
+    } catch (error) {
+      console.log("error=", error);
+      throw new Error("Something went wrong " + error.message);
+    }
   },
 };
 

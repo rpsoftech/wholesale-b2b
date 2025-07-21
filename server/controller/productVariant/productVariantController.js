@@ -10,8 +10,8 @@ function normalizeQuery(query) {
   for (const key in query) {
     if (Object.prototype.hasOwnProperty.call(query, key)) {
       // Remove [] from array keys
-      const normalizedKey = key.replace(arrayPattern, '');
-      
+      const normalizedKey = key.replace(arrayPattern, "");
+
       // If the key already exists in the normalized object, merge the values
       if (normalized.hasOwnProperty(normalizedKey)) {
         if (!Array.isArray(normalized[normalizedKey])) {
@@ -54,10 +54,8 @@ const productVariantController = {
   async getPublicProductVariant(request, response) {
     try {
       const query = normalizeQuery(request.query);
-      const result = await productVariantService.getPublicProductVariant(
-        query
-      );
-      
+      const result = await productVariantService.getPublicProductVariant(query);
+
       return response.status(200).json({
         success: true,
         message: "ProductVariant fetched successfully",
@@ -300,6 +298,28 @@ const productVariantController = {
   async getTrendingProducts(request, response) {
     try {
       const products = await productVariantService.getTrendingProducts();
+      return response.status(200).json({
+        success: true,
+        message: "Trending products fetched successfully",
+        data: products,
+      });
+    } catch (error) {
+      console.error("Error fetching trending products:", error);
+      const prismaError = handlePrismaError(error);
+      return response.status(500).json({
+        success: false,
+        message: prismaError.message,
+        code: prismaError.code,
+      });
+    }
+  },
+
+  //product compare......................................................
+  async productComparison(request, response) {
+    try {
+      const products = await productVariantService.productComparison(
+        request.body
+      );
       return response.status(200).json({
         success: true,
         message: "Trending products fetched successfully",
