@@ -210,7 +210,7 @@ const OrderHistoryDetail = () => {
                       className="bg-red-200 text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
                       size="sm"
                     >
-                      Cancel order
+                      Cancel  Order
                     </Button>
                   </div>
                 </div>

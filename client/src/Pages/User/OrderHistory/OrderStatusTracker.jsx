@@ -44,7 +44,7 @@ const OrderStatusTracker = ({ historyStatus }) => {
     
       {/* Desktop - Horizontal Layout */}
       <div className="hidden md:flex items-center justify-between mb-3 pb-4 relative overflow-x-auto scrollbarWidthThin">
-        <div className="flex w-full min-w-[400px] xl:min-w-[600px]">
+        <div className="flex  min-w-[600px]">
           {mergedStatuses.map((step, index) => {
             let statusColor;
             if (
@@ -75,7 +75,7 @@ const OrderStatusTracker = ({ historyStatus }) => {
                 ></div>
                 {index < mergedStatuses.length - 1 && (
                   <div
-                    className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
+                    className={`absolute top-2 left-1/2 w-full h-[2px] -z-10 ${
                       isCompleted ? statusColor : "bg-gray-300"
                     }`}
                   ></div>
