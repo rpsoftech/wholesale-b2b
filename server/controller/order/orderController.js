@@ -96,10 +96,15 @@ const orderController = {
     }
   },
 
-  
+
+
+
   async customerOrderCancel(req, res) {
     try {
-      const result = await orderService.customerOrderCancel(req.params.orderId);
+   
+      const {cancelledReason}=req.body
+
+      const result = await orderService.customerOrderCancel(req.params.orderId,cancelledReason);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });

@@ -163,7 +163,6 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-        
       } = await calculateOrderPricing(orderItems, couponId, currency,giftCardId,customerId);
 
 
@@ -799,7 +798,7 @@ const orderService = {
   },
 
   //cancel order........................................................
-  async customerOrderCancel(orderId) {
+  async customerOrderCancel(orderId,cancelledReason) {
     console.log("orderid=", orderId);
     try {
       if (!orderId) {
@@ -850,6 +849,7 @@ const orderService = {
           finalAmount: {
             decrement: order.priceAtPurchase,
           },
+          cancelledReason: cancelledReason || "NO REASON PROVIDED"
         },
       });
 

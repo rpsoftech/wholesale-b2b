@@ -883,6 +883,7 @@ model OrderItem {
   sideStonePrice            Float?
   gemstonePrice             Float?
   certification             String?
+  cancelledReason           String?
   imageUrl                  String?
   size                      String?
   couponName                String?
