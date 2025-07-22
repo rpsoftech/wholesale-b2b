@@ -110,11 +110,15 @@ model GiftCard {
   expiresAt    DateTime?
   assignedToId String
   assignedTo   Customer  @relation("AssignedGiftCards", fields: [assignedToId], references: [id])
+  order         Order?
 
   redeemedById String?
   redeemedBy   Customer? @relation("RedeemedGiftCards", fields: [redeemedById], references: [id])
   createdById  String? // Admin who issued it
   createdBy    Admin?    @relation(fields: [createdById], references: [id])
+
+
+
   orderId      String? // Order ID if redeemed during checkout
   redeemedAt   DateTime?
   createdAt    DateTime  @default(now())
@@ -812,6 +816,11 @@ model Order {
   isPaid          Boolean           @default(false)
   paidAt          DateTime?
   gatewayResponse Json?
+
+
+  giftCardId String? @unique
+giftCard   GiftCard? @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+
 
   totalAmount    Float
   gstAmount      Float? @default(0)
