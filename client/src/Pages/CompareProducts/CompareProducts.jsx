@@ -447,13 +447,13 @@ const CompareProducts = () => {
           <div className="min-w-[600px] sm:min-w-[500px]">
             {/* Product Headers */}
             <div className="flex ">
-              <div className="w-30 p-2 sticky left-0 bg-white z-10">
+              <div className="w-36 p-2 sticky left-0 bg-white z-10">
                 <p className="text-sm font-semibold text-gray-800">Attribute</p>
               </div>
               {comparisonData.map((product) => (
                 <div
                   key={product.id}
-                  className="w-1/3 p-2 flex flex-col items-center border"
+                  className={` ${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 flex flex-col items-center border`}
                 >
                   <div className=" mb-2">
                     {renderProductComapreImages(product)}
@@ -468,7 +468,7 @@ const CompareProducts = () => {
             {/* Attributes */}
             {attributes.map((attr) => (
               <div key={attr.key} className="flex ">
-                <div className="w-30 p-2 sticky left-0 bg-white z-10 border">
+                <div className="w-36 p-2 sticky left-0 bg-white z-10 border">
                   <span className="text-xs font-medium text-gray-700">
                     {attr.label}
                   </span>
@@ -480,7 +480,7 @@ const CompareProducts = () => {
                   return (
                     <div
                       key={`${product.id}-${attr.key}`}
-                      className="w-1/3 p-2 text-center border"
+                      className={`${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 text-center border`}
                     >
                       <span className="text-xs text-gray-600">
                         {attr.format ? attr.format(value) : value || "-"}
@@ -493,9 +493,9 @@ const CompareProducts = () => {
 
             {/* Buy Now Buttons */}
             <div className="flex border-b">
-              <div className="w-30 p-2 sticky left-0 bg-white"></div>
+              <div className="w-36 p-2 sticky left-0 bg-white"></div>
               {comparisonData.map((product) => (
-                <div key={`${product.id}-action`} className="w-1/3 p-2">
+                <div key={`${product.id}-action`} className={`${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 border`}>
                   <Button
                     asChild
                     className="text-xs bg-brown text-white rounded-none w-full py-1.5"
