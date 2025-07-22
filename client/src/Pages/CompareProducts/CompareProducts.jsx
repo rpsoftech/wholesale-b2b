@@ -166,13 +166,9 @@ const CompareProducts = () => {
     {
       key: "productVariantTitle",
       label: "Product Title",
-      accessor: (product) => product.productVariantTitle,
+      accessor: (product) => (<span className="font-semibold text-xs sm:text-sm">{product.productVariantTitle}</span>),
     },
-    {
-      key: "sku",
-      label: "SKU",
-      accessor: (product) => product.sku,
-    },
+    
     {
       key: "finalPrice",
       label: "Price",
@@ -393,9 +389,7 @@ const CompareProducts = () => {
                   <div className="relative w-full flex justify-center">
                     {renderProductComapreImages(product)}
                   </div>
-                  <p className="mt-2 text-sm text-gray-800">
-                    {product.productVariantTitle}
-                  </p>
+                 
                 </th>
               ))}
             </tr>
@@ -458,9 +452,7 @@ const CompareProducts = () => {
                   <div className=" mb-2">
                     {renderProductComapreImages(product)}
                   </div>
-                  <p className="text-xs font-medium text-gray-800 text-center">
-                    {product.productVariantTitle}
-                  </p>
+                  
                 </div>
               ))}
             </div>
