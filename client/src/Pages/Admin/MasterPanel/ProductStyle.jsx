@@ -83,9 +83,10 @@ const ProductStyle = () => {
     setLoading(true);
     try {
       const response = await getProductStyle({
-       page: filters.page || 1,
+        page: filters.page || 1,
         limit: 10,
         search: debouncedSearch,
+         jewelryTypeId: filters.jewelryTypeId || "",
       });
       const res = await getJewelleryType();
       setJewelleryType(res.data.data.jewelryType);
@@ -94,7 +95,6 @@ const ProductStyle = () => {
       setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch product styles");
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ const ProductStyle = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page,filters.limit]);
+  }, [debouncedSearch,filters.jewelryTypeId, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
@@ -269,9 +269,34 @@ const ProductStyle = () => {
     <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ">
           <p className="text-md font-semibold">Product Style</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto overflow-y-auto scrollbarWidthThinAdmin">
+            <div className="w-auto  bg-white rounded-full">
+              <Select
+                onValueChange={(value) => {
+                  handleFilterChangeHook({
+                    target: {
+                      name: "jewelryTypeId",
+                      value: value === "all" ? "" : value,
+                    },
+                  });
+                }}
+                value={filters.jewelryTypeId || "all"}
+              >
+                <SelectTrigger className="w-full px-4 rounded-full font-medium">
+                  <SelectValue placeholder="Filter by type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Jewelry Types</SelectItem>
+                  {jewelleryType.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      {type.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="addButton truncate " onClick={openAddDialog}>
@@ -410,7 +435,7 @@ const ProductStyle = () => {
                 </form>
               </DialogContent>
             </Dialog>
-            <div className="relative flex items-center w-full max-w-[250px]">
+            <div className="relative flex items-center w-full min-w-[200px] sm:max-w-[250px]">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
               </div>
@@ -533,7 +558,7 @@ const ProductStyle = () => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[140px] truncate">
-                       {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",

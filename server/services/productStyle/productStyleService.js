@@ -4,7 +4,7 @@ import { paginate } from "../../utils/pagination.js";
 
 const productStyleService = {
   async getProductStyle(query) {
-    const { search, jewelryType } = query;
+    const { search, jewelryTypeId } = query;
     let whereFilter = {};
     if (search !== undefined && search !== "") {
       whereFilter = {
@@ -18,11 +18,11 @@ const productStyleService = {
         ],
       };
     }
-    if (jewelryType !== undefined && jewelryType !== "") {
+    if (jewelryTypeId !== undefined && jewelryTypeId !== "") {
       whereFilter = {
         ...whereFilter,
         jewelryType: {
-          id: jewelryType,
+          id: jewelryTypeId,
         },
       };
     }
