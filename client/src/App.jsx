@@ -87,6 +87,8 @@ import MetalVariantHistory from "./Pages/Admin/MasterPanel/MetalVariantHistory";
 import Gifts from "./Pages/Admin/Gifts/Gifts";
 import OrderHistoryDetail from "./Pages/User/OrderHistory/OrderHistoryDetail";
 import Tracking from "./Pages/Tracking/Tracking";
+import MyGifts from "./Pages/User/MyGifts/MyGifts";
+import CompareProducts from "./Pages/CompareProducts/CompareProducts";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -178,11 +180,13 @@ function App() {
               <Route path="/payment/success" element={<Success />} />
               <Route path="/payment/failed" element={<Failed />} />
               <Route path="/track-order/:id" element={<Tracking />} />
+              <Route path="/compare" element={<CompareProducts />} />
 
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
                   <Route path="/user/profile" element={<Profile />} />
                   <Route path="/user/address-book" element={<Address />} />
+                  <Route path="/user/my-gifts" element={<MyGifts />} />
                   <Route
                     path="/user/order-history"
                     element={<OrderHistory />}

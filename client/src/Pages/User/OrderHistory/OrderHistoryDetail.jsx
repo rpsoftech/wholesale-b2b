@@ -168,7 +168,7 @@ const OrderHistoryDetail = () => {
           {/* Left: Order Items */}
           <div className="w-full flex flex-col gap-6 md:w-2/3">
             {orderDetail.orderItems.map((item, index) => (
-              <div key={index} className="flex items-start gap-4">
+              <div key={index} className="flex items-start gap-4 w-full">
                 {item.imageUrl.endsWith(".mp4") ? (
                   <video
                     src={item.imageUrl}
@@ -185,19 +185,34 @@ const OrderHistoryDetail = () => {
                     className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
                   />
                 )}
-                <div>
-                  <h3 className="text-xs sm:text-base font-medium">
-                    {item.productName}
-                  </h3>
+                <div className="w-full">
+                  <div className="flex flex-row items-start justify-between w-full">
+                    <h3 className="text-xs sm:text-sm font-medium max-w-xs ">
+                      {item.productName}
+                    </h3>
+                    <p>
+                      <span className="text-xs bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
+                        {item.status}
+                      </span>
+                    </p>
+                  </div>
                   <p className="text-xs sm:text-sm text-gray-500">
                     Gross weight - {item.grossWeight}g
                   </p>
                   <p className="text-xs sm:text-sm text-gray-500">
                     Qty. - {item.quantity}
                   </p>
-                  <p className="text-xs sm:text-sm font-semibold mt-2">
-                    Price - {displayPrice(item.priceAtPurchase)}
-                  </p>
+                  <div className="flex flex-row items-start justify-between w-full">
+                    <p className="text-xs sm:text-sm font-semibold mt-2">
+                      Price - {displayPrice(item.priceAtPurchase)}
+                    </p>
+                    <Button
+                      className="bg-red-200 text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+                      size="sm"
+                    >
+                      Cancel  Order
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -222,10 +237,12 @@ const OrderHistoryDetail = () => {
               <div className="flex justify-between">
                 <span>Paid At</span>
                 <span className="font-medium">
-                  {format(
-                    orderDetail.paymentHistory?.paidAt,
-                    "dd MMM yyyy, hh:mm a"
-                  )}
+                  {orderDetail?.paymentHistory?.paidAt
+                    ? format(
+                        new Date(orderDetail.paymentHistory.paidAt),
+                        "dd MMM yyyy, hh:mm a"
+                      )
+                    : "N/A"}
                 </span>
               </div>
               <div className="flex justify-between">

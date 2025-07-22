@@ -35,6 +35,21 @@ import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { CurrencyContext } from "../../Context/CurrencyContext";
 import { useWishlist } from "../../Context/WishlistContext";
 import { gsap } from "gsap";
+import { useCompare } from "../../Context/CompareContext";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "../../components/ui/drawer";
+import { Button } from "../../components/ui/button";
+import { FaBalanceScale } from "react-icons/fa";
+import { toast } from "sonner";
+import { ScaleIcon, TrashIcon } from "lucide-react";
 
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -49,6 +64,8 @@ const ProductPage = React.memo(() => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const { compareProducts, addToCompare, removeFromCompare } = useCompare();
+  const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
   // const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const {
@@ -77,7 +94,7 @@ const ProductPage = React.memo(() => {
 
     if (!heartIcon) return;
 
-    const isMobile = window.innerWidth < 768; 
+    const isMobile = window.innerWidth < 768;
     const scales = {
       initialBump: isMobile ? 1.1 : 1.2,
       shrink: isMobile ? 0.9 : 0.8,
@@ -465,6 +482,36 @@ const ProductPage = React.memo(() => {
     );
   };
 
+  const handleCompareClick = (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const isInCompare = compareProducts.some(
+      (p) => p.productVariantSlug === product.productVariantSlug
+    );
+
+    if (isInCompare) {
+      removeFromCompare(product.productVariantSlug);
+      toast.success("Removed from comparison", {
+        position: "top-right",
+        duration: 2000,
+      });
+    } else {
+      if (compareProducts.length >= 3) {
+        toast.error("You can compare up to 3 products", {
+          position: "top-right",
+          duration: 2000,
+        });
+        return;
+      }
+      addToCompare(product);
+      toast.success("Added to comparison", {
+        position: "top-right",
+        duration: 2000,
+      });
+    }
+  };
+
   return (
     <>
       <SEOProvider
@@ -794,6 +841,39 @@ const ProductPage = React.memo(() => {
                             <FaRegHeart className="text-gray-600 w-4 h-4 md:w-5 md:h-5 hover:text-red-500 transition-colors duration-200" />
                           )}
                         </button>
+                        <button
+                          className={`absolute top-12 md:top-16 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200 ${
+                            compareProducts.some(
+                              (p) =>
+                                p.productVariantSlug ===
+                                product.productVariantSlug
+                            )
+                              ? "text-blue-500 fill-blue-500"
+                              : "text-gray-600"
+                          }`}
+                          onClick={(e) => handleCompareClick(e, product)}
+                          aria-label={
+                            compareProducts.some(
+                              (p) =>
+                                p.productVariantSlug ===
+                                product.productVariantSlug
+                            )
+                              ? "Remove from comparison"
+                              : "Add to comparison"
+                          }
+                        >
+                          <FaBalanceScale
+                            className={`w-4 h-4 md:w-5 md:h-5 ${
+                              compareProducts.some(
+                                (p) =>
+                                  p.productVariantSlug ===
+                                  product.productVariantSlug
+                              )
+                                ? "fill-current"
+                                : ""
+                            }`}
+                          />
+                        </button>
 
                         {renderProductImages(product)}
 
@@ -904,6 +984,97 @@ const ProductPage = React.memo(() => {
           />
         </div>
       </div>
+
+      <Drawer open={isCompareDrawerOpen} onOpenChange={setIsCompareDrawerOpen}>
+        <DrawerTrigger asChild>
+          {compareProducts.length > 0 && (
+            <Button
+              variant="outline"
+              className="fixed bottom-20 sm:bottom-4 right-4 z-50 flex items-center gap-2"
+              onClick={() => {
+                setIsCompareDrawerOpen(true);
+                toast.info(`Comparing ${compareProducts.length} products`, {
+                  position: "top-right",
+                  duration: 2000,
+                });
+              }}
+            >
+              <FaBalanceScale />
+              Compare ({compareProducts.length})
+            </Button>
+          )}
+        </DrawerTrigger>
+        <DrawerContent>
+          <div className="mx-auto w-full max-w-2xl">
+            <DrawerHeader className="border-b">
+              <DrawerTitle className="text-lg font-semibold">
+                Compare Products
+              </DrawerTitle>
+              <DrawerDescription className="text-sm text-muted-foreground">
+                Select up to 3 products to compare
+              </DrawerDescription>
+            </DrawerHeader>
+
+            <div className="p-6">
+              {compareProducts.length > 0 ? (
+                <div className="space-y-3">
+                  {compareProducts.map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 truncate">
+                        <span className="text-sm font-medium truncate">
+                          {product.productVariantTitle}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => removeFromCompare(product.id)}
+                      >
+                        <TrashIcon className="h-4 w-4 mr-1" />
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 space-y-2">
+                  <ScaleIcon className="h-8 w-8 text-muted-foreground" />
+                  <p className="text-muted-foreground text-center">
+                    No products selected for comparison
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <DrawerFooter className="border-t px-6">
+              <div className="flex flex-row items-center justify-between w-full gap-3">
+                <DrawerClose asChild>
+                  <Button variant="outline" className="flex-1">
+                    Cancel
+                  </Button>
+                </DrawerClose>
+                {compareProducts.length > 1 && (
+                  <Button asChild className="flex-1">
+                    <Link
+                      to={`/compare?compare=${compareProducts
+                        .map((p) => p.productVariantSlug)
+                        .join(",")}`}
+                      className="flex items-center"
+                    >
+                      {/* <CompareIcon className="h-4 w-4 mr-2" /> */}
+                      Compare Now
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </DrawerFooter>
+          </div>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 });

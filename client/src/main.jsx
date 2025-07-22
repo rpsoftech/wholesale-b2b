@@ -12,12 +12,14 @@ import { CartProvider } from "./Context/CartContext.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary/ErrorBoundary.jsx";
 import { DashboardProvider } from "./Context/DashboardContext.jsx";
 import { WishlistProvider } from "./Context/WishlistContext.jsx";
+import { CompareProvider } from "./Context/CompareContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
       {/* <ErrorBoundary> */}
       <DashboardProvider>
+        <CompareProvider>
         <WishlistProvider>
           <CurrencyProvider>
             <CartProvider>
@@ -39,6 +41,7 @@ createRoot(document.getElementById("root")).render(
             </CartProvider>
           </CurrencyProvider>
         </WishlistProvider>
+        </CompareProvider>
       </DashboardProvider>
       {/* </ErrorBoundary> */}
     </AuthContextProvider>

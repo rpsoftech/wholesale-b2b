@@ -8,6 +8,7 @@ import { CurrencyContext } from "../../../Context/CurrencyContext";
 import OrderHistorySkeleton from "./OrderHistorySkeleton";
 import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
+import { FaRegImage } from "react-icons/fa6";
 
 const OrderCard = ({ order, displayPrice }) => {
   const formatDate = (dateString) => {
@@ -21,8 +22,6 @@ const OrderCard = ({ order, displayPrice }) => {
       minute: "2-digit",
     });
   };
-
-
 
   const orderStatusOptions = [
     { value: "PENDING", label: "Pending", color: "text-yellow-600" },
@@ -94,14 +93,21 @@ const OrderCard = ({ order, displayPrice }) => {
 
         {/* Product Items */}
         {order.orderItems.map((item, index) => (
-          <Link to={`/user/order-history/${order.id}`}
+          <Link
+            to={`/user/order-history/${order.id}`}
             key={index}
             className="flex flex-col md:flex-row  gap-4 p-4 border-b last:border-b-0"
           >
-            {item.imageUrl.toLowerCase().endsWith(".mp4") ||
-            item.imageUrl.toLowerCase().endsWith(".mov") ? (
+            {item.imageUrl === null ? (
+              <div className="flex items-center bg-gray-200 w-20 h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28 justify-center  border-2 border-dashed border-gray-300  aspect-square">
+                <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                  <FaRegImage />
+                </span>
+              </div>
+            ) : item?.imageUrl?.toLowerCase().endsWith(".mp4") ||
+              item?.imageUrl?.toLowerCase().endsWith(".mov") ? (
               <video
-                src={item.imageUrl}
+                src={item?.imageUrl}
                 className="w-20 h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28 object-fill bg-gray-100"
                 muted
                 autoPlay
@@ -110,8 +116,8 @@ const OrderCard = ({ order, displayPrice }) => {
               />
             ) : (
               <img
-                src={item.imageUrl || "/placeholder-product.png"}
-                alt={item.productName || "Product"}
+                src={item?.imageUrl || "/placeholder-product.png"}
+                alt={item?.productName || "Product"}
                 className="w-20 h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28 object-fill bg-gray-100"
               />
             )}
@@ -189,7 +195,7 @@ const OrderCard = ({ order, displayPrice }) => {
             <span className="text-xs text-gray-500">
               ORDER #{order.orderNumber}
             </span>
-           
+
             <span
               className={`${getStatusColor(
                 order.status
@@ -215,14 +221,23 @@ const OrderCard = ({ order, displayPrice }) => {
         </div>
 
         {/* Product Items */}
-        <Link to={`/user/order-history/${order.id}`} className="divide-y divide-gray-100">
+        <Link
+          to={`/user/order-history/${order.id}`}
+          className="divide-y divide-gray-100"
+        >
           {order.orderItems.map((item, index) => (
             <div key={index} className="p-4 flex gap-3">
               <div className="flex-shrink-0">
-                {item.imageUrl.toLowerCase().endsWith(".mp4") ||
-                item.imageUrl.toLowerCase().endsWith(".mov") ? (
+                {item.imageUrl === null ? (
+                  <div className="flex items-center bg-gray-200 w-20 h-20 justify-center rounded-md border-2 border-dashed border-gray-300  aspect-square">
+                    <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                      <FaRegImage />
+                    </span>
+                  </div>
+                ) : item?.imageUrl?.toLowerCase().endsWith(".mp4") ||
+                  item?.imageUrl?.toLowerCase().endsWith(".mov") ? (
                   <video
-                    src={item.imageUrl}
+                    src={item?.imageUrl}
                     className="w-20 h-20 rounded-lg object-cover border border-gray-200"
                     muted
                     autoPlay
@@ -231,8 +246,8 @@ const OrderCard = ({ order, displayPrice }) => {
                   />
                 ) : (
                   <img
-                    src={item.imageUrl || "/placeholder-product.png"}
-                    alt={item.productVariant?.productVariantTitle || "Product"}
+                    src={item?.imageUrl || "/placeholder-product.png"}
+                    alt={item?.productVariant?.productVariantTitle || "Product"}
                     className="w-20 h-20 rounded-lg object-cover border border-gray-200"
                   />
                 )}

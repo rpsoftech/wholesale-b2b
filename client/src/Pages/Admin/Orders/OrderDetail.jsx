@@ -199,13 +199,14 @@ const OrderDetail = () => {
                       <TableHead>Metal</TableHead>
                       <TableHead>Gemstone</TableHead>
                       <TableHead>Price</TableHead>
+                      <TableHead>Quantity</TableHead>
                       <TableHead className="text-right">Total</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="text-xs">
                     {orderDetail.orderItems.map((item) => (
                       <TableRow key={item.id}>
-                        <TableCell className="font-medium min-w-sm">
+                        <TableCell className="font-medium min-w-[120px]">
                           <div className="flex items-center gap-4">
                             <img
                               src={item.imageUrl}
@@ -214,10 +215,7 @@ const OrderDetail = () => {
                             />
                             <div>
                               <p className="font-medium">{item.productName}</p>
-                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
-                                <Box className="h-3 w-3" />
-                                <span>Qty: {item.quantity}</span>
-                              </div>
+
                               <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                 <Scale className="h-3 w-3" />
                                 <span>Gross Weight: {item.grossWeight}g</span>
@@ -229,7 +227,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="min-w-[200px]">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <Award className="h-3 w-3" />
@@ -265,7 +263,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="min-w-[120px]">
+                        <TableCell className="min-w-[140px]">
                           <div className="space-y-1">
                             <div className="font-medium">
                               {item.gemstoneType}
@@ -283,35 +281,10 @@ const OrderDetail = () => {
                           </div>
                         </TableCell>
                         <TableCell className="min-w-[120px]">
-                          <div className="space-y-2">
-                            <div>
-                              <div className="text-muted-foreground">
-                                Gemstone Price
-                              </div>
-                              <div>
-                                ₹{item.gemstonePrice.toLocaleString("en-IN")}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-muted-foreground">
-                                Side Stone Price
-                              </div>
-                              <div>
-                                ₹{item.sideStonePrice.toLocaleString("en-IN")}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-muted-foreground">
-                                Metal Price
-                              </div>
-                              <div>
-                                ₹
-                                {(
-                                  item.metalPrice * item.metalWeight
-                                ).toLocaleString("en-IN")}
-                              </div>
-                            </div>
-                          </div>
+                          ₹{item.priceAtPurchase.toLocaleString("en-IN")}
+                        </TableCell>
+                        <TableCell className="min-w-[120px]">
+                          <span> {item.quantity}</span>
                         </TableCell>
                         <TableCell className="text-right max-w-[120px]">
                           <div className="font-bold text-sm">

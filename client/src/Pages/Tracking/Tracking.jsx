@@ -48,15 +48,13 @@ const Tracking = () => {
     }
   };
 
-  // Fetch data when component mounts with the ID from URL
   useEffect(() => {
     if (id) {
-      setSearchInput(id); // Set the search input to show the order number
+      setSearchInput(id); 
       fetchData(id);
     }
   }, [id]);
 
-  // This is for manual searches
   const handleSearch = () => {
     if (!searchInput.trim()) {
       toast.error("Please enter a tracking number");
@@ -73,13 +71,13 @@ const Tracking = () => {
           <input
             type="text"
             placeholder="Enter Order ID"
-            className="flex-1 px-4 py-2 text-xs sm:text-sm text-purple-700 placeholder-purple-400 outline-none"
+            className="flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm text-purple-700 placeholder-purple-400 outline-none"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && handleSearch()}
           />
           <button
-            className="flex items-center px-4 py-2 border text-xs sm:text-sm text-[#C68B73] border-brown hover:bg-[#C68B73] hover:text-white transition duration-300 ease-in-out"
+            className="flex items-center px-2  sm:px-4 py-2 border text-xs sm:text-sm text-[#C68B73] border-brown hover:bg-[#C68B73] hover:text-white transition duration-300 ease-in-out"
             onClick={handleSearch}
             disabled={loading}
           >
@@ -195,7 +193,7 @@ const TrackingMap = ({ trackingData }) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-2">
               <div className="flex items-center gap-2 ">
                 <div className="text-xs text-gray-500">Order ID:</div>
-                <div className="text-sm text-brown font-medium ">
+                <div className="text-xs sm:text-sm text-brown font-medium ">
                   #{trackingData.orderNumber}
                 </div>
                 <button
@@ -231,7 +229,7 @@ const TrackingMap = ({ trackingData }) => {
               </div>
               <div>
                 <span className="text-xs text-gray-500">Shipping Status :</span>{" "}
-                <span className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded-sm">
+                <span className="text-[10px] sm:text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded-sm">
                   {trackingData.status}
                 </span>
               </div>
