@@ -23,124 +23,127 @@ const orderService = {
         gstAmount = 0,
         discountAmount = 0,
         couponId = null,
-        giftCardId=null
+        giftCardId = null
       } = data;
 
-      const enrichedOrderItems = await Promise.all(
-        orderItems.map(async (item) => {
-          console.log("item==>", item);
-          const variant = await prisma.productVariant.findUnique({
-            where: { id: item.productVariantId },
-            include: {
-              products: {
-                include: {
-                  jewelryType: {
-                    select: {
-                      name: true,
-                      id: true,
-                    },
-                  },
-                  productStyle: {
-                    select: {
-                      name: true,
-                      id: true,
-                    },
-                  },
-                  collection: {
-                    select: {
-                      name: true,
-                      id: true,
-                    },
-                  },
-                  occasion: {
-                    select: {
-                      name: true,
-                      id: true,
-                    },
+
+      const orderResult = await prisma.$transaction(async (tx) => {
+        const enrichedOrderItems = await Promise.all(
+          orderItems.map(async (item) => {
+            console.log("item==>", item);
+            const variant = await tx.productVariant.findUnique({
+              where: { id: item.productVariantId },
+              include: {
+                products: {
+                  include: {
+                    jewelryType: { select: { name: true, id: true } },
+                    productStyle: { select: { name: true, id: true } },
+                    collection: { select: { name: true, id: true } },
+                    occasion: { select: { name: true, id: true } },
                   },
                 },
+                metalVariant: { include: { metalType: true } },
+                metalColor: true,
+                gemstoneVariant: { include: { gemstoneType: true } },
+                productVariantImage: {
+                  take: 1,
+                  orderBy: { displayOrder: "asc" },
+                },
+                productSize: {
+                  take: 1,
+                },
+                GlobalDiscount: true,
               },
-              metalVariant: { include: { metalType: true } },
-              metalColor: true,
-              gemstoneVariant: { include: { gemstoneType: true } },
-              productVariantImage: {
-                take: 1,
-                orderBy: { displayOrder: "asc" },
+            });
+
+            console.log(variant);
+
+
+            // Stock validation
+            if (!variant) {
+              throw new Error(`Product variant not found: ${item.productVariantId}`);
+            }
+
+            if (variant.stock < item.quantity) {
+              throw new Error(
+                `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
+              );
+            }
+
+            if (variant.stock <= 5) {
+              await sendStockLowAlert(item.productVariantId);
+            }
+
+            // Stock decrement inside transaction
+            const res = await tx.productVariant.update({
+              where: { id: item.productVariantId },
+              data: {
+                stock: { decrement: item.quantity },
               },
-              productSize: {
-                take: 1,
-              },
-              GlobalDiscount: true,
-            },
-          });
+            });
 
-          // ✅ Stock Validation
-          if (!variant) {
-            throw new Error(
-              `Product variant not found: ${item.productVariantId}`
-            );
-          }
 
-          if (variant.stock < item.quantity) {
-            throw new Error(
-              `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
-            );
-          }
+            console.log("ayush-result is", res);
 
-          if (variant.stock <= 5) {
-            await sendStockLowAlert(item.productVariantId);
-          }
 
-          return {
-            productVariantId: variant.id,
-            quantity: Number(item.quantity),
-            priceAtPurchase: Number(variant.finalPrice),
-            discountValue: Number(variant?.GlobalDiscount?.discountValue) || 0,
-            gst: Number(variant.gst),
-            total: Number(variant.finalPrice * item.quantity),
+            return {
+              productVariantId: variant.id,
+              quantity: Number(item.quantity),
+              priceAtPurchase: Number(variant.finalPrice),
+              discountValue: Number(variant?.GlobalDiscount?.discountValue) || 0,
+              gst: Number(variant.gst),
+              total: Number(variant.finalPrice * item.quantity),
 
-            // Snapshot fields
-            jewelryType: variant?.products?.jewelryType?.name,
-            jewelryTypeId: variant?.products?.jewelryType?.id,
-            styleName: variant?.products?.productStyle?.name,
-            styleTypeId: variant?.products?.productStyle?.id,
-            collection: variant?.products?.collection?.name,
-            collectionId: variant?.products?.collection?.id,
-            occasion: variant?.products?.occasion?.name,
-            occasionId: variant?.products?.occasion?.id,
+              // Snapshot fields
+              jewelryType: variant?.products?.jewelryType?.name,
+              jewelryTypeId: variant?.products?.jewelryType?.id,
+              styleName: variant?.products?.productStyle?.name,
+              styleTypeId: variant?.products?.productStyle?.id,
+              collection: variant?.products?.collection?.name,
+              collectionId: variant?.products?.collection?.id,
+              occasion: variant?.products?.occasion?.name,
+              occasionId: variant?.products?.occasion?.id,
 
-            productName: variant?.productVariantTitle || null,
-            metalType: variant.metalVariant?.metalType?.name || null,
-            purityLabel: variant.metalVariant?.purityLabel || null,
-            metalColorName: variant.metalColor?.name || null,
-            metalPrice: variant.metalVariant?.metalPriceInGram || null,
-            metalWeight: variant.metalWeightInGram || null,
+              productName: variant?.productVariantTitle || null,
+              metalType: variant.metalVariant?.metalType?.name || null,
+              purityLabel: variant.metalVariant?.purityLabel || null,
+              metalColorName: variant.metalColor?.name || null,
+              metalPrice: variant.metalVariant?.metalPriceInGram || null,
+              metalWeight: variant.metalWeightInGram || null,
 
-            origin: variant.gemstoneVariant?.origin || null,
-            gemstoneShape: variant.gemstoneVariant?.shape || null,
-            gemstoneType: variant.gemstoneVariant?.gemstoneType?.name || null,
-            gemstoneClarity: variant.gemstoneVariant?.clarity || null,
-            gemstoneCut: variant.gemstoneVariant?.cut || null,
-            gemstoneColor: variant.gemstoneVariant?.color || null,
-            gemstoneCenterCaratWeight: variant.gemstoneWeightInCarat || null,
-            gemstoneSideCaratWeight: variant.sideDiamondWeight || null,
-            sideStonePrice: variant.sideDiamondPriceCarat || null,
-            gemstonePrice: variant.gemstoneVariant?.gemstonePrice || null,
-            certification: variant.gemstoneVariant?.certification || null,
+              origin: variant.gemstoneVariant?.origin || null,
+              gemstoneShape: variant.gemstoneVariant?.shape || null,
+              gemstoneType: variant.gemstoneVariant?.gemstoneType?.name || null,
+              gemstoneClarity: variant.gemstoneVariant?.clarity || null,
+              gemstoneCut: variant.gemstoneVariant?.cut || null,
+              gemstoneColor: variant.gemstoneVariant?.color || null,
+              gemstoneCenterCaratWeight: variant.gemstoneWeightInCarat || null,
+              gemstoneSideCaratWeight: variant.sideDiamondWeight || null,
+              sideStonePrice: variant.sideDiamondPriceCarat || null,
+              gemstonePrice: variant.gemstoneVariant?.gemstonePrice || null,
+              certification: variant.gemstoneVariant?.certification || null,
 
-            imageUrl: variant.productVariantImage[0]?.imageUrl || null,
-            size: variant.productSize[0]?.label?.toString() || null,
+              imageUrl: variant.productVariantImage[0]?.imageUrl || null,
+              size: variant.productSize[0]?.label?.toString() || null,
 
-            discountName: variant.GlobalDiscount?.title || null,
-            grossWeight: variant.grossWeight || null,
-            gstValue: variant.gst || null,
+              discountName: variant.GlobalDiscount?.title || null,
+              grossWeight: variant.grossWeight || null,
+              gstValue: variant.gst || null,
 
-            // Coupon (optional): inject from outer scope
-            couponName: item.couponName || null,
-            couponDiscountValue: item.couponDiscountValue || null,
-          };
-        })
-      );
+              couponName: item.couponName || null,
+              couponDiscountValue: item.couponDiscountValue || null,
+            };
+
+
+          })
+        );
+
+        return enrichedOrderItems;
+      });
+
+
+      const enrichedOrderItems = await orderResult;
+
 
       let findCoupon;
       if (couponId) {
@@ -152,10 +155,10 @@ const orderService = {
 
       let findGift
 
-      if(giftCardId){
-         findGift=await prisma.giftCard.findUnique({
-             where:{id:giftId}
-         })
+      if (giftCardId) {
+        findGift = await prisma.giftCard.findUnique({
+          where: { id: giftId }
+        })
       }
 
       const {
@@ -163,7 +166,7 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-      } = await calculateOrderPricing(orderItems, couponId, currency,giftCardId,customerId);
+      } = await calculateOrderPricing(orderItems, couponId, currency, giftCardId, customerId);
 
 
       let frontendAmountToMatch = finalAmount;
@@ -196,7 +199,11 @@ const orderService = {
           gstAmount: Number.parseFloat(gstAmountPrice),
           discountAmount: Number.parseFloat(discountAmountPrice),
           couponId,
-          giftCardId,
+          ...(giftCardId && {
+            giftCard: {
+              connect: { id: giftCardId },
+            },
+          }),
           code: findCoupon?.code,
           discountType: findCoupon?.discountType,
           discountValue: findCoupon?.discountValue,
@@ -239,6 +246,10 @@ const orderService = {
       );
     }
   },
+
+
+
+
   //fetch admin all Order...........................................................
   async fetchAdminAllOrder(query) {
     const {
@@ -417,6 +428,8 @@ const orderService = {
       );
     }
   },
+
+
   async getOrderById(orderId) {
     try {
       if (!orderId) throw new Error("Order ID is required.");
@@ -474,6 +487,9 @@ const orderService = {
       },
     });
   },
+
+
+
   async updateOrderStatus(orderId, status) {
     try {
       if (!orderId || !status) {
@@ -533,10 +549,10 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-          smsType === SmsTypes.ORDER_SHIPPED
+            smsType === SmsTypes.ORDER_SHIPPED
             ? {
-                trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
-              }
+              trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+            }
             : {}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
@@ -555,6 +571,8 @@ const orderService = {
       throw new Error("Something went wrong " + error.message);
     }
   },
+
+
   // async updateOrderStatus(orderId, status) {
   //   console.log("status=", status);
   //   try {
@@ -769,6 +787,9 @@ const orderService = {
       },
     });
   },
+
+
+
   async trackCustomerOrder(orderNumber) {
     if (!orderNumber)
       throw new Error(
@@ -798,33 +819,36 @@ const orderService = {
   },
 
   //cancel order........................................................
-  async customerOrderCancel(orderId,cancelledReason) {
-    console.log("orderid=", orderId);
+  async customerOrderCancel(orderId, cancelledReason) {
+    console.log("orderId =", orderId);
     try {
       if (!orderId) {
-        throw new Error("Please provide valid order ID to cancel.");
+        throw new Error("Please provide a valid order ID.");
       }
 
-      // Get order and update in single transaction
-      const [order, updatedOrder] = await prisma.$transaction([
-        prisma.orderItem.findFirst({
-          where: {
-            id: orderId,
-          },
-          include: {
-            order: {
-              select: {
-                id: true,
-                finalAmount: true,
-              },
-            },
-          },
-        }),
-        
+      // Step 1: Fetch order item with related info
+      const orderItem = await prisma.orderItem.findFirst({
+        where: { id: orderId },
+        include: {
+          order: true,
+          productVariant: true, // Required for stock update
+        },
+      });
 
-        // Update order status
+      if (!orderItem) {
+        throw new Error("Order item not found.");
+      }
+
+      // Step 2: Check if already cancelled or not confirmed
+      if (orderItem.status !== "CONFIRMED") {
+        throw new Error("Only confirmed orders can be cancelled.");
+      }
+
+      // Step 3: Perform transaction
+      const [updatedOrderItem, updatedOrder, updatedProductVariant] = await prisma.$transaction([
+        // Update order item status
         prisma.orderItem.update({
-          where: { id: orderId },
+          where: { id: orderItem.id },
           data: {
             status: "CANCELLED",
             orderStatusHistory: {
@@ -834,31 +858,100 @@ const orderService = {
             },
           },
         }),
+
+        // Update order amount and reason
+        prisma.order.update({
+          where: { id: orderItem.order.id },
+          data: {
+            finalAmount: {
+              decrement: orderItem.priceAtPurchase || 0,
+            },
+            cancelledReason: cancelledReason || "NO REASON PROVIDED",
+          },
+        }),
+
+        // Step 4: Revert stock
+        prisma.productVariant.update({
+          where: { id: orderItem.productVariantId },
+          data: {
+            stock: {
+              increment: orderItem.quantity,
+            },
+          },
+        }),
       ]);
 
-      console.log("order=", order);
-
-      if (!order) {
-        throw new Error("No valid order found to cancel.");
-      }
-
-      // Update main order amount
-      await prisma.order.update({
-        where: { id: order.order.id },
-        data: {
-          finalAmount: {
-            decrement: order.priceAtPurchase,
-          },
-          cancelledReason: cancelledReason || "NO REASON PROVIDED"
-        },
-      });
-
-      return updatedOrder;
+      return updatedOrderItem;
     } catch (error) {
-      console.log("error=", error);
-      throw new Error("Something went wrong " + error.message);
+      console.log("error =", error);
+      throw new Error("Something went wrong: " + error.message);
     }
   },
+
+
+
+
+
+
+  async cancelledOrder(req, res) {
+    const { orderId, cancelledReason } = req.body;
+
+    try {
+      const cancelledOrder = await prisma.$transaction(async (tx) => {
+        // 1. Get the order
+        const order = await tx.order.findUnique({
+          where: { id: orderId },
+          include: {
+            items: true, // Assuming order has items array
+          },
+        });
+
+        if (!order) {
+          throw new Error("Order not found");
+        }
+
+        // 2. Loop through each item and update stock if order was CONFIRMED
+        if (order.status === "CONFIRMED") {
+          for (const item of order.items) {
+            await tx.productVariant.update({
+              where: { id: item.productVariantId },
+              data: {
+                stock: { increment: item.quantity },
+              },
+            });
+          }
+        }
+
+        // 3. Update the order status to CANCELLED
+        const updatedOrder = await tx.order.update({
+          where: { id: orderId },
+          data: {
+            status: "CANCELLED",
+            cancelledReason,
+          },
+        });
+
+        return updatedOrder;
+      });
+
+      res.status(200).json({
+        success: true,
+        message: "Order cancelled successfully",
+        data: cancelledOrder,
+      });
+    } catch (error) {
+      console.error("Cancel order error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Error cancelling order",
+        error: error.message,
+      });
+    }
+  }
+
+
+
+
 };
 
 export default orderService;
