@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { format } from "date-fns";
 import ButtonLoading from "@/components/Loaders/ButtonLoading";
 import { getBlogs, getBlogsBySlug } from "../../api/Public/publicApi";
+import { Skeleton } from "../../components/ui/skeleton";
 
 const BlogDetail = () => {
   const { slug } = useParams();
@@ -45,9 +46,62 @@ const BlogDetail = () => {
 
   if (loading) {
     return (
-      <div className={`pt-[90px] bg-white`}>
-        <div className="flex justify-center items-center h-screen">
-          <ButtonLoading />
+      <div className="bg-white max-w-[1500px] mx-auto">
+        <div className="pt-6 pb-6 md:px-10 px-4 w-full mx-auto">
+          <div className="mb-4 space-y-2">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-8 w-full md:h-10 xl:h-12" />
+          </div>
+
+          <div className="mb-8 space-y-4">
+            <Skeleton className="w-full h-64 sm:h-80 md:h-[500px]" />
+            <div className="flex justify-between">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-4 w-1/4" />
+            </div>
+          </div>
+
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
+            <div className="lg:w-[70%] space-y-4">
+              <div className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+
+              <div className="mt-12 pt-6 border-t border-gray-200">
+                <div className="flex items-start gap-4">
+                  <Skeleton className="w-16 h-16 rounded-full" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-1/4" />
+                    <Skeleton className="h-3 w-full" />
+                    <Skeleton className="h-3 w-2/3" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:w-[30%]">
+              <div className="lg:sticky top-1 lg:h-[calc(100vh-1rem)]">
+                <Skeleton className="h-6 w-1/3 mb-4" />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6">
+                  {[...Array(3)].map((_, index) => (
+                    <div key={index} className="relative overflow-hidden">
+                      <Skeleton className="w-full h-40" />
+                      <div className="absolute bottom-0 left-0 right-0 p-3 space-y-2">
+                        <Skeleton className="h-3 w-full bg-white/80" />
+                        <Skeleton className="h-3 w-1/2 bg-white/80" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -74,7 +128,7 @@ const BlogDetail = () => {
   }
 
   return (
-    <div className={` bg-white`}>
+    <div className={` bg-white max-w-[1500px] mx-auto`}>
       <div className="pt-6 pb-6 md:px-10 px-4 w-full  mx-auto">
         <div className="mb-4">
           <h3 className=" text-sm font-medium border-b border-black pb-2">
