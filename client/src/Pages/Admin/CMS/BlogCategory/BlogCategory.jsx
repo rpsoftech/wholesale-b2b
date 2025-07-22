@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { FiTrash2 } from "react-icons/fi";
+import { FiImage, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
@@ -33,14 +33,23 @@ import {
   deleteBlogCategory,
 } from "../../../../api/Admin/BlogApi";
 import { Switch } from "../../../../components/ui/switch";
+import { FaRegImage } from "react-icons/fa6";
 
 const blogCategorySchema = Yup.object().shape({
   name: Yup.string().required("Name is required"),
   description: Yup.string().required("Description is required"),
+  image: Yup.mixed()
+    .test("fileSize", "File too large (max 5MB)", (value) => {
+      if (!value) return true;
+      return value.size <= 5 * 1024 * 1024;
+    })
+    .test("fileType", "Unsupported file format", (value) => {
+      if (!value) return true;
+      return ["image/jpeg", "image/png", "image/jpg"].includes(value.type);
+    }),
 });
 
 const BlogCategory = () => {
-
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -49,6 +58,10 @@ const BlogCategory = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
+
+  const fileInputRef = useRef(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [filePreview, setFilePreview] = useState(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -67,20 +80,65 @@ const BlogCategory = () => {
     fetchData();
   }, []);
 
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size should be less than 5MB");
+        return;
+      }
+
+      // Validate file type
+      const validTypes = ["image/jpeg", "image/png", "image/jpg"];
+      if (!validTypes.includes(file.type)) {
+        toast.error("Only JPG, JPEG, and PNG files are allowed");
+        return;
+      }
+
+      setSelectedFile(file);
+      formik.setFieldValue("image", file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFilePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeFile = () => {
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const formik = useFormik({
     initialValues: {
       name: "",
       description: "",
+      image: null,
     },
     validationSchema: blogCategorySchema,
     onSubmit: async (values) => {
       setIsSubmitting(true);
       try {
+        const formData = new FormData();
+        formData.append("name", values.name);
+        formData.append("description", values.description);
+        if (selectedFile) {
+          formData.append("files", selectedFile);
+        }
+
         let response;
         if (isEditMode) {
-          response = await updateBlogCategory(currentEditId, values);
+          response = await updateBlogCategory(currentEditId, formData);
         } else {
-          response = await createBlogCategory(values);
+          response = await createBlogCategory(formData);
         }
 
         if (response.data.success) {
@@ -116,7 +174,12 @@ const BlogCategory = () => {
       formik.setValues({
         name: categoryData.name,
         description: categoryData.description,
+        image: null,
       });
+
+      if (categoryData.imageUrl) {
+        setFilePreview(categoryData.imageUrl);
+      }
 
       setCurrentEditId(id);
       setIsEditMode(true);
@@ -139,6 +202,11 @@ const BlogCategory = () => {
     setIsDialogOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleDeleteClick = (id) => {
@@ -161,9 +229,7 @@ const BlogCategory = () => {
         toast.success("Blog category deleted successfully");
         fetchData();
       } else {
-        toast.error(
-          response.data.message || "Failed to delete blog category"
-        );
+        toast.error(response.data.message || "Failed to delete blog category");
       }
     } catch (error) {
       console.error("Delete error:", error);
@@ -216,6 +282,7 @@ const BlogCategory = () => {
               <TableRow>
                 {[
                   "S.No.",
+                  "Image",
                   "Name",
                   "Description",
                   "Slug",
@@ -243,6 +310,23 @@ const BlogCategory = () => {
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px]">
                       {index + 1}.
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      <div className="flex items-center justify-center">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="w-16 h-12 object-cover rounded"
+                          />
+                        ) : (
+                          <div className="flex items-center bg-gray-200 justify-center border-2 border-dashed border-gray-300 h-12 w-16 aspect-square">
+                            <span className="text-gray-400 font-semibold text-md sm:text-xl xl:text-xl">
+                              <FaRegImage />
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
                     <TableCell className="min-w-[100px]">
@@ -302,7 +386,7 @@ const BlogCategory = () => {
             <DialogTitle>
               {isEditMode ? "Edit Blog Category" : "Create Blog Category"}
             </DialogTitle>
-            <DialogDescription   className='text-xs sm:text-sm'>
+            <DialogDescription className="text-xs sm:text-sm">
               {isEditMode
                 ? "Update the blog category details below."
                 : "Fill in the details to create a new blog category."}
@@ -353,14 +437,73 @@ const BlogCategory = () => {
                   ) : null}
                 </div>
               </div>
+
+              <div>
+                <Label className="block mb-2 font-medium">
+                  Image {!isEditMode && <span className="text-red-500">*</span>}
+                </Label>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+
+                {!filePreview ? (
+                  <div
+                    onClick={triggerFileInput}
+                    className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                  >
+                    <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                    <p className="text-sm text-gray-500 mb-1">
+                      Click to upload or drag and drop
+                    </p>
+                    <p className="text-xs text-gray-400">PNG, JPG (Max. 5MB)</p>
+                  </div>
+                ) : (
+                  <div className="relative group">
+                    <div className="border rounded-lg overflow-hidden">
+                      <img
+                        src={filePreview}
+                        alt="Preview"
+                        loading="lazy"
+                        className="w-full h-48 object-contain bg-gray-100"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={removeFile}
+                      className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
+                    >
+                      <FiX className="h-4 w-4" />
+                    </button>
+                    <p className="text-xs text-gray-500 mt-1 truncate">
+                      {selectedFile?.name || "Current image"}
+                    </p>
+                  </div>
+                )}
+                {formik.touched.image && formik.errors.image && (
+                  <div className="mt-1 text-left text-xs text-red-500">
+                    {formik.errors.image}
+                  </div>
+                )}
+              </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" 
-              className='text-xs sm:text-sm'
-              onClick={resetForm}>
+              <Button
+                type="button"
+                variant="outline"
+                className="text-xs sm:text-sm"
+                onClick={resetForm}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting} className='text-xs sm:text-sm'>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="text-xs sm:text-sm"
+              >
                 {isSubmitting
                   ? "Saving..."
                   : isEditMode

@@ -197,7 +197,7 @@ const ProductStyle = () => {
       formData.append("jewelryTypeId", data.jewelryTypeId);
 
       if (selectedFile) {
-        formData.append("files", selectedFile);
+        formData.append("mp", selectedFile);
       }
 
       let response;

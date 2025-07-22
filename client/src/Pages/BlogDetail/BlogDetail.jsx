@@ -127,7 +127,7 @@ const BlogDetail = () => {
           </div>
 
           <div className="lg:w-[30%]">
-            <div className="lg:sticky top-1 lg:h-[calc(100vh-1rem)] overflow-y-auto">
+            <div className="lg:sticky top-1 lg:h-[calc(100vh-1rem)] overflow-y-auto scrollbarWidthNone">
               <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-2 sm:mb-4 xl:mb-6">
                 More Blogs
               </h3>
@@ -140,14 +140,14 @@ const BlogDetail = () => {
                       key={otherBlog.id}
                       className="block group "
                     >
-                      <div className="relative rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
+                      <div className="relative  overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
                         <img
                           src={otherBlog.coverImage}
                           alt={otherBlog.title}
                           className="w-full h-40 object-cover group-hover:scale-105 transition-all duration-300"
                         />
-                        <div className="absolute bottom-0 text-xs space-y-2  left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                          <h4 className="text-white font-medium group-hover:text-white transition-colors">
+                        <div className="absolute bottom-0 text-xs space-y-2  left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
+                          <h4 className="text-white font-medium text-xs lg:text-xs xl:text-sm group-hover:text-white transition-colors ">
                             {otherBlog.title}
                           </h4>
                           <p className="text-xs lg:text-[10px] xl:text-xs text-white font-normal">
