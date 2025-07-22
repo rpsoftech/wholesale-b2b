@@ -1822,6 +1822,7 @@ const productVariantService = {
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,
+          ProductReview: true,
           metalColor: {
             select: {
               name: true,

@@ -173,8 +173,11 @@ const OrderCard = ({ order, displayPrice }) => {
                         ))}
                       </div>
                       <button
-                        className="text-xs text-gray-500 hover:text-gray-700"
-                        onClick={() => handleReviewClick(item)}
+                        className="text-xs text-gray-500 hover:text-gray-700 cp"
+                        onClick={(e) => {
+                          e.preventDefault(); 
+                          handleReviewClick(item);
+                        }}
                       >
                         Rate & Review
                       </button>

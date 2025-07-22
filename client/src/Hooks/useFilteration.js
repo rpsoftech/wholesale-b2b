@@ -111,6 +111,7 @@ const useFiltration = () => {
   const initialDate = searchParams.get("date") || "";
   const initialIsRedeemed = searchParams.get("isRedeemed") || "";
   const initialOrderNumber = searchParams.get("orderNumber") || "";
+  
 
 
   const [filters, setFilters] = useState({

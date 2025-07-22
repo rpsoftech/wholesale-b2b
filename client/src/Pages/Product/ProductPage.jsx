@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useRef, useState } from "react";
-import { FaAngleRight, FaHeart, FaRegHeart } from "react-icons/fa6";
+import { FaAngleRight, FaHeart, FaRegHeart, FaRegImage } from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
@@ -50,6 +50,7 @@ import { Button } from "../../components/ui/button";
 import { FaBalanceScale } from "react-icons/fa";
 import { toast } from "sonner";
 import { ScaleIcon, TrashIcon } from "lucide-react";
+import { MdCompare } from "react-icons/md";
 
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -349,6 +350,55 @@ const ProductPage = React.memo(() => {
           <SwiperSlide>
             <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
               <span className="text-gray-400 font-semibold">No Image</span>
+            </div>
+          </SwiperSlide>
+        ) : (
+          product.productVariantImage.map((image, index) => (
+            <SwiperSlide key={`${image.imageUrl}-${index}`}>
+              {image.imageUrl.endsWith(".mp4") ? (
+                <video
+                  src={image.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover aspect-square"
+                  aria-label={`${product.productVariantTitle} video ${
+                    index + 1
+                  }`}
+                />
+              ) : (
+                <img
+                  src={image.imageUrl}
+                  alt={`${product.productVariantTitle} - ${index + 1}`}
+                  className="w-full h-full object-cover aspect-square"
+                  loading="lazy"
+                />
+              )}
+            </SwiperSlide>
+          ))
+        )}
+      </Swiper>
+    </div>
+  );
+
+  const renderProductComapreImages = (product) => (
+    <div className="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-16 lg:h-16 xl:w-20 xl:h-20 aspect-square">
+      <Swiper
+        loop={true}
+        pagination={false}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        modules={[Pagination, Autoplay]}
+        className="w-full aspect-square"
+      >
+        {product.productVariantImage.length === 0 ? (
+          <SwiperSlide>
+            <div className="flex items-center bg-gray-200 justify-center border-2 border-dashed border-gray-300 h-full w-full aspect-square">
+              <span className="text-gray-400 font-semibold text-md sm:text-xl"><FaRegImage /></span>
             </div>
           </SwiperSlide>
         ) : (
@@ -862,7 +912,7 @@ const ProductPage = React.memo(() => {
                               : "Add to comparison"
                           }
                         >
-                          <FaBalanceScale
+                          <MdCompare
                             className={`w-4 h-4 md:w-5 md:h-5 ${
                               compareProducts.some(
                                 (p) =>
@@ -990,7 +1040,7 @@ const ProductPage = React.memo(() => {
           {compareProducts.length > 0 && (
             <Button
               variant="outline"
-              className="fixed bottom-20 sm:bottom-4 right-4 z-50 flex items-center gap-2"
+              className="fixed bottom-20 text-xs sm:text-sm bg-brown text-white sm:bottom-4 right-4 z-50 flex items-center gap-2"
               onClick={() => {
                 setIsCompareDrawerOpen(true);
                 toast.info(`Comparing ${compareProducts.length} products`, {
@@ -999,42 +1049,42 @@ const ProductPage = React.memo(() => {
                 });
               }}
             >
-              <FaBalanceScale />
+              <MdCompare />
               Compare ({compareProducts.length})
             </Button>
           )}
         </DrawerTrigger>
         <DrawerContent>
-          <div className="mx-auto w-full max-w-2xl">
+          <div className="mx-auto w-full max-w-2xl lg:max-w-2xl xl:max-w-4xl overflow-visible">
             <DrawerHeader className="border-b">
-              <DrawerTitle className="text-lg font-semibold">
+              <DrawerTitle className="text-md sm:text-lg lg:text-md xl:text-lg font-semibold">
                 Compare Products
               </DrawerTitle>
-              <DrawerDescription className="text-sm text-muted-foreground">
+              <DrawerDescription className="text-xs sm:text-sm lg:text-xs xl:text-sm text-muted-foreground">
                 Select up to 3 products to compare
               </DrawerDescription>
             </DrawerHeader>
 
-            <div className="p-6">
+            <div className="p-2 sm:p-4">
               {compareProducts.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {compareProducts.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                      className="flex items-center justify-between p-0 border rounded-none hover:bg-muted/50 transition-colors"
                     >
                       <div className="flex items-center gap-3 truncate">
-                        <span className="text-sm font-medium truncate">
+                        {renderProductComapreImages(product)}
+                        <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance">
                           {product.productVariantTitle}
                         </span>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => removeFromCompare(product.id)}
+                        className="text-destructive text-xs sm:text-sm lg:text-xs xl:text-sm hover:text-destructive"
+                        onClick={() => removeFromCompare(product.productVariantSlug)}
                       >
-                        <TrashIcon className="h-4 w-4 mr-1" />
                         Remove
                       </Button>
                     </div>
@@ -1053,19 +1103,18 @@ const ProductPage = React.memo(() => {
             <DrawerFooter className="border-t px-6">
               <div className="flex flex-row items-center justify-between w-full gap-3">
                 <DrawerClose asChild>
-                  <Button variant="outline" className="flex-1">
+                  <Button variant="outline" className="flex-1 text-xs sm:text-sm lg:text-xs xl:text-sm rounded-sm">
                     Cancel
                   </Button>
                 </DrawerClose>
                 {compareProducts.length > 1 && (
-                  <Button asChild className="flex-1">
+                  <Button asChild className="flex-1 bg-brown">
                     <Link
                       to={`/compare?compare=${compareProducts
                         .map((p) => p.productVariantSlug)
                         .join(",")}`}
-                      className="flex items-center"
+                      className=" text-xs sm:text-sm lg:text-xs xl:text-sm rounded-sm"
                     >
-                      {/* <CompareIcon className="h-4 w-4 mr-2" /> */}
                       Compare Now
                     </Link>
                   </Button>
