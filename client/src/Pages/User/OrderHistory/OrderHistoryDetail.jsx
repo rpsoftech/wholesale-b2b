@@ -20,6 +20,7 @@ import {
 import { Textarea } from "../../../components/ui/textarea";
 import { FaRegImage } from "react-icons/fa6";
 
+
 const OrderHistoryDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -74,6 +75,8 @@ const OrderHistoryDetail = () => {
 
     setIsCancelling(true);
     try {
+    console.log(currentItemToCancel);
+    
       await cancelCustomerOrder(currentItemToCancel.id, cancelledReason);
       toast.success("Order item cancelled successfully");
       // Refresh order details
@@ -257,7 +260,7 @@ const OrderHistoryDetail = () => {
                       Price - {displayPrice(item.priceAtPurchase)}
                     </p>
                     {item.status === "PENDING" ||
-                    item.status === "PROCESSING" ? (
+                    item.status === "CANCELLED" ? (
                       <Button
                         className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
                         size="sm"
@@ -267,6 +270,7 @@ const OrderHistoryDetail = () => {
                       </Button>
                     ) : null}
                   </div>
+                 
                 </div>
               </div>
             ))}
