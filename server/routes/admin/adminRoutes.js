@@ -7,6 +7,7 @@ const router = Router();
 router.post("/admin/register", adminController.adminRegister);
 router.get("/admin/fetch", adminController.fetchStaff);
 router.get("/fetch/count", adminController.fetchDashboardCount);
+router.get("/fetch/outofstock", adminController.fetchOutOfStockProducts);
 router.get("/admin/fetch/by/:id", adminController.fetchStaffById);
 router.patch("/admin/update", adminController.updateAdminStaff);
 router.post("/admin/login", adminController.adminLogin);

@@ -184,3 +184,8 @@ export const deleteProductStyle = (id) => {
 export const toggleProductStyle = (id) => {
   return axiosPrivate.patch(`/product-style/toggle/${id}`);
 };
+
+
+export const getOutofStockProducts = (params={}) => {
+  return axiosPrivate.get(`/admin/dashboard/fetch/outofstock`, { params });
+}

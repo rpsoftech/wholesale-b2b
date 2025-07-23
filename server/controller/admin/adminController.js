@@ -54,6 +54,23 @@ const adminController = {
       });
     }
   },
+  async fetchOutOfStockProducts(request, response) {
+    try {
+      const result = await adminService.fetchLowStock(request.query);
+      return response.status(201).json({
+        message: "Fetched Out of Stock successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error("Error in fetched out of stock:", error);
+      // const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: error.statusCode,
+        message: error.message,
+        code: error.code,
+      });
+    }
+  },
   //fetch by id...............................................
   async fetchStaffById(request, response) {
     try {

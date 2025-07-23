@@ -270,6 +270,81 @@ const adminService = {
     }
   },
 
+  async fetchLowStock(query) {
+    const { search } = query;
+    try {
+      let whereFilter = {};
+
+      // Get total count for pagination
+      const totalCount = await prisma.productVariant.count({
+        where: {
+          stock: {
+            lt: 5,
+          },
+        },
+      });
+
+      // Searching
+      if (search) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { productVariantTitle: { contains: search, mode: "insensitive" } },
+            { sku: { contains: search, mode: "insensitive" } },
+          ],
+        };
+      }
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const lowStock = await prisma.productVariant.findMany({
+        where: {
+          ...whereFilter,
+          stock: {
+            lt: 5,
+          },
+        },
+        select: {
+          id: true,
+          productVariantTitle: true,
+          stock: true,
+          finalPrice: true,
+          productVariantImage: true,
+          sku: true,
+          products: {
+            select: {
+              name: true,
+              productSlug: true,
+              jewelryType: {
+                select: {
+                  id: true,
+                  name: true,
+                  jewelryTypeSlug: true,
+                },
+              },
+            },
+          },
+        },
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      });
+
+      return {
+        lowStock,
+        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while fetching low stock products: " +
+          error.message
+      );
+    }
+  },
+
   async fetchStaffById(id) {
     try {
       if (!id) {
