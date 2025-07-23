@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useCompare } from "../../Context/CompareContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
@@ -12,6 +12,7 @@ import { Pagination, Navigation, Autoplay } from "swiper/modules";
 import { AiFillThunderbolt } from "react-icons/ai";
 import { FaRegImage } from "react-icons/fa6";
 import { ScaleIcon } from "lucide-react";
+import { CurrencyContext } from "../../Context/CurrencyContext";
 
 const CompareProducts = () => {
   const { compareProducts, clearCompare } = useCompare();
@@ -19,6 +20,18 @@ const CompareProducts = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
+
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
 
   useEffect(() => {
     const fetchComparisonData = async () => {
@@ -166,14 +179,17 @@ const CompareProducts = () => {
     {
       key: "productVariantTitle",
       label: "Product Title",
-      accessor: (product) => (<span className="font-semibold text-xs sm:text-sm">{product.productVariantTitle}</span>),
+      accessor: (product) => (
+        <span className="font-semibold text-xs sm:text-sm">
+          {product.productVariantTitle}
+        </span>
+      ),
     },
-    
+
     {
       key: "finalPrice",
       label: "Price",
-      format: (value) => `₹${value?.toLocaleString("en-IN")}`,
-      accessor: (product) => product.finalPrice,
+      accessor: (product) => displayPrice(product.finalPrice),
     },
     {
       key: "rating",
@@ -204,8 +220,7 @@ const CompareProducts = () => {
     {
       key: "metalPrice",
       label: "Metal Price",
-      format: (value) => `₹${value?.toLocaleString("en-IN")}`,
-      accessor: (product) => product.metalPrice,
+      accessor: (product) => displayPrice(product.metalPrice),
     },
     {
       key: "metalWeightInGram",
@@ -216,8 +231,8 @@ const CompareProducts = () => {
     {
       key: "metalPriceInGram",
       label: "Metal Price/Gram",
-      format: (value) => `₹${value?.toLocaleString("en-IN")}`,
-      accessor: (product) => product.metalVariant?.metalPriceInGram,
+      accessor: (product) =>
+        displayPrice(product.metalVariant?.metalPriceInGram),
     },
 
     {
@@ -260,8 +275,10 @@ const CompareProducts = () => {
     {
       key: "gemstonePrice",
       label: "Gemstone Price",
-      format: (value) => (value ? `₹${value?.toLocaleString("en-IN")}` : "-"),
-      accessor: (product) => product.gemstoneVariant?.gemstonePrice,
+      accessor: (product) =>
+        product.gemstoneVariant?.gemstonePrice
+          ? displayPrice(product.gemstoneVariant.gemstonePrice)
+          : "-",
     },
     {
       key: "gemstoneWeightInCarat",
@@ -272,8 +289,8 @@ const CompareProducts = () => {
     {
       key: "diamondPrice",
       label: "Diamond Price",
-      format: (value) => (value ? `₹${value?.toLocaleString("en-IN")}` : "-"),
-      accessor: (product) => product.diamondPrice,
+      accessor: (product) =>
+        product.diamondPrice ? displayPrice(product.diamondPrice) : "-",
     },
 
     {
@@ -289,8 +306,10 @@ const CompareProducts = () => {
     {
       key: "sideDiamondPriceCarat",
       label: "Side Diamond Price/Carat",
-      format: (value) => (value ? `₹${value?.toLocaleString("en-IN")}` : "-"),
-      accessor: (product) => product.sideDiamondPriceCarat,
+      accessor: (product) =>
+        product.sideDiamondPriceCarat
+          ? displayPrice(product.sideDiamondPriceCarat)
+          : "-",
     },
     {
       key: "sideDiamondWeight",
@@ -301,8 +320,10 @@ const CompareProducts = () => {
     {
       key: "totalPriceSideDiamond",
       label: "Total Side Diamond Price",
-      format: (value) => (value ? `₹${value?.toLocaleString("en-IN")}` : "-"),
-      accessor: (product) => product.totalPriceSideDiamond,
+      accessor: (product) =>
+        product.totalPriceSideDiamond
+          ? displayPrice(product.totalPriceSideDiamond)
+          : "-",
     },
 
     {
@@ -389,7 +410,6 @@ const CompareProducts = () => {
                   <div className="relative w-full flex justify-center">
                     {renderProductComapreImages(product)}
                   </div>
-                 
                 </th>
               ))}
             </tr>
@@ -447,12 +467,13 @@ const CompareProducts = () => {
               {comparisonData.map((product) => (
                 <div
                   key={product.id}
-                  className={` ${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 flex flex-col items-center border`}
+                  className={` ${
+                    comparisonData.length === 2 ? "w-1/2" : "w-1/3"
+                  } p-2 flex flex-col items-center border`}
                 >
                   <div className=" mb-2">
                     {renderProductComapreImages(product)}
                   </div>
-                  
                 </div>
               ))}
             </div>
@@ -472,7 +493,9 @@ const CompareProducts = () => {
                   return (
                     <div
                       key={`${product.id}-${attr.key}`}
-                      className={`${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 text-center border`}
+                      className={`${
+                        comparisonData.length === 2 ? "w-1/2" : "w-1/3"
+                      } p-2 text-center border`}
                     >
                       <span className="text-xs text-gray-600">
                         {attr.format ? attr.format(value) : value || "-"}
@@ -487,7 +510,12 @@ const CompareProducts = () => {
             <div className="flex border-b">
               <div className="w-36 p-2 sticky left-0 bg-white"></div>
               {comparisonData.map((product) => (
-                <div key={`${product.id}-action`} className={`${comparisonData.length ===2 ? 'w-1/2': 'w-1/3'} p-2 border`}>
+                <div
+                  key={`${product.id}-action`}
+                  className={`${
+                    comparisonData.length === 2 ? "w-1/2" : "w-1/3"
+                  } p-2 border`}
+                >
                   <Button
                     asChild
                     className="text-xs bg-brown text-white rounded-none w-full py-1.5"

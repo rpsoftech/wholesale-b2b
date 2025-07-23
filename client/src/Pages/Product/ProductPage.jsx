@@ -398,7 +398,9 @@ const ProductPage = React.memo(() => {
         {product.productVariantImage.length === 0 ? (
           <SwiperSlide>
             <div className="flex items-center bg-gray-200 justify-center border-2 border-dashed border-gray-300 h-full w-full aspect-square">
-              <span className="text-gray-400 font-semibold text-md sm:text-xl"><FaRegImage /></span>
+              <span className="text-gray-400 font-semibold text-md sm:text-xl">
+                <FaRegImage />
+              </span>
             </div>
           </SwiperSlide>
         ) : (
@@ -1075,15 +1077,29 @@ const ProductPage = React.memo(() => {
                     >
                       <div className="flex items-center gap-3 truncate">
                         {renderProductComapreImages(product)}
-                        <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance">
+                        <div className="flex flex-col gap-2">
+                          <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance">
                           {product.productVariantTitle}
                         </span>
+                        <span className="text-xs  font-medium text-gray-500 text-balance">
+                          {getCurrencySymbol(currency)}
+                          {convertPrice(product.finalPrice).toLocaleString(
+                            "en-IN",
+                            {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            }
+                          )}
+                        </span>
+                        </div>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="text-destructive text-xs sm:text-sm lg:text-xs xl:text-sm hover:text-destructive"
-                        onClick={() => removeFromCompare(product.productVariantSlug)}
+                        onClick={() =>
+                          removeFromCompare(product.productVariantSlug)
+                        }
                       >
                         Remove
                       </Button>
@@ -1103,7 +1119,10 @@ const ProductPage = React.memo(() => {
             <DrawerFooter className="border-t px-6">
               <div className="flex flex-row items-center justify-between w-full gap-3">
                 <DrawerClose asChild>
-                  <Button variant="outline" className="flex-1 text-xs sm:text-sm lg:text-xs xl:text-sm rounded-sm">
+                  <Button
+                    variant="outline"
+                    className="flex-1 text-xs sm:text-sm lg:text-xs xl:text-sm rounded-sm"
+                  >
                     Cancel
                   </Button>
                 </DrawerClose>
