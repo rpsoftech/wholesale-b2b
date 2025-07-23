@@ -94,6 +94,7 @@ const adminService = {
         lowStockProducts,
         monthlyOrders,
         topCategory,
+        mostWishlistedProducts,
       ] = await Promise.all([
         prisma.order.aggregate({
           _sum: {
@@ -203,7 +204,71 @@ const adminService = {
             },
           },
         }),
+        prisma.wishlist.groupBy({
+          by: ["productVariantId"],
+          _count: {
+            productVariantId: true,
+          },
+          take: 5,
+          orderBy: {
+            _count: {
+              productVariantId: "desc",
+            },
+          },
+        }),
+       
       ]);
+
+      const topCategoriesWithImages = await Promise.all(
+        topCategory.map(async (category) => {
+          if (!category.jewelryType) return null;
+
+          const jewelryType = await prisma.jewelryType.findFirst({
+            where: {
+              name: category.jewelryType,
+            },
+            select: {
+              imageUrl: true,
+            },
+          });
+
+          return {
+            name: category.jewelryType,
+            count: category._count._all,
+            imageUrl: jewelryType?.imageUrl || null,
+          };
+        })
+      ).then((results) => results.filter(Boolean));
+
+      const mostWishlistedWithDetails = await Promise.all(
+        mostWishlistedProducts.map(async (wishlistItem) => {
+          const productVariant = await prisma.productVariant.findUnique({
+            where: {
+              id: wishlistItem.productVariantId,
+            },
+            select: {
+              productVariantTitle: true,
+              productVariantImage: true,
+              products: {
+                select: {
+                  name: true,
+                  productSlug: true,
+                },
+              },
+            },
+          });
+
+          return {
+            id: wishlistItem.productVariantId,
+            title: productVariant?.productVariantTitle || "Unknown Product",
+            image: productVariant?.productVariantImage[0]?.imageUrl || null,
+            productSlug: productVariant?.products?.productSlug || "",
+            wishlistCount: wishlistItem._count.productVariantId,
+          };
+        })
+      );
+
+     
 
       console.log("category order=>", topCategory);
       // Group monthly sales manually without date-fns
@@ -259,10 +324,8 @@ const adminService = {
         recentOrder: recentOrders,
         lowStock: lowStockProducts,
         monthlySalesReport,
-        topCategory: topCategory.map((category) => ({
-          name: category.jewelryType,
-          count: category._count._all,
-        })),
+        topCategory: topCategoriesWithImages,
+        mostWishlistedProducts: mostWishlistedWithDetails,
       };
     } catch (error) {
       console.error("Error in fetchDashboardCount:", error);

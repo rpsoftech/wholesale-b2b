@@ -22,7 +22,6 @@ const MainContent = () => {
       });
       setData(response.data.data);
       console.log("Dashboard Data:", response.data.data);
-      
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -53,7 +52,11 @@ const MainContent = () => {
         shippedOrder={data?.shippedOrder}
       />
       <RecentOrdersTable loading={loading} data={data?.recentOrder} />
-       <ProductInsights topCategory={data?.topCategory}/> 
+      <ProductInsights
+        loading={loading}
+        topCategory={data?.topCategory}
+        mostWishlistedProducts={data?.mostWishlistedProducts}
+      />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-3 xl:gap-5 md:gap-10 mt-8 mb-6">
         <SalesReport sales={data?.monthlySalesReport} />
         <LowStockProduct stock={data?.lowStock} />
