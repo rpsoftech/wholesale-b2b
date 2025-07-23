@@ -679,7 +679,7 @@ const OrderDetail = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center justify-between mb-3 pb-4 relative overflow-x-auto scrollbarWidthThinAdmin">
-                      <div className="flex w-full min-w-[600px]">
+                      <div className="flex w-full min-w-[600px] ">
                         {orderDetail?.OrderStatusHistory.map((step, index) => {
                           let statusColor;
                           if (

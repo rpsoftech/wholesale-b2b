@@ -14,6 +14,6 @@ router.post("/pay/:orderId/payment", orderController.addPayment);
 router.get("/fetch/:orderId/payments", orderController.getPayments);
 
 router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
-router.post("/customer/cancel/:orderId", orderController.customerOrderCancel);
+router.post("/customer/cancel/:orderId", orderController.customerSingleOrderCancel);
 
 export default router;

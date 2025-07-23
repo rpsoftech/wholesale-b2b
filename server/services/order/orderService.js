@@ -819,58 +819,103 @@ const orderService = {
   },
 
   //cancel order........................................................
-  async customerOrderCancel(orderId, cancelledReason) {
-    console.log("orderId =", orderId);
-    try {
-      if (!orderId) {
-        throw new Error("Please provide a valid order ID.");
-      }
 
-      // Step 1: Fetch order item with related info
-      const orderItem = await prisma.orderItem.findFirst({
-        where: { id: orderId },
-        include: {
-          order: true,
-          productVariant: true, // Required for stock update
-        },
+  // async customerOrderCancel(orderId, cancelledReason) {
+  //   console.log("orderId =", orderId);
+  //   try {
+  //     if (!orderId) {
+  //       throw new Error("Please provide a valid order ID.");
+  //     }
+
+  //     // Step 1: Fetch order item with related info
+  //     const orderItem = await prisma.orderItem.findFirst({
+  //       where: { id: orderId },
+  //       include: {
+  //         order: true,
+  //       },
+  //     });
+
+  //     if (!orderItem) {
+  //       throw new Error("Order item not found.");
+  //     }
+
+  //     // Step 2: Check if already cancelled or not confirmed
+  //     // if (orderItem.status !== "CONFIRMED" || orderItem.status!== "PENDING") {
+  //     //   throw new Error("Only confirmed orders and Pending  can be cancelled.");
+  //     // }
+
+  //     // Step 3: Perform transaction
+  //     const [updatedOrderItem, updatedOrder, updatedProductVariant] = await prisma.$transaction([
+  //       // Update order item status
+  //       prisma.orderItem.update({
+  //         where: { id: orderItem.id },
+  //         data: {
+  //           status: "CANCELLED",
+  //           orderStatusHistory: {
+  //             create: {
+  //               status: "CANCELLED",
+  //             },
+  //           },
+  //         },
+  //       }),
+
+  //       // Update order amount and reason
+  //       prisma.order.update({
+  //         where: { id: orderItem.orderId },
+  //         data: {
+  //           finalAmount: {
+  //             decrement: orderItem.priceAtPurchase || 0,
+  //           },
+  //           cancelledReason: cancelledReason || "NO REASON PROVIDED",
+  //         },
+  //       }),
+
+  //       // Step 4: Revert stock
+  //       prisma.productVariant.update({
+  //         where: { id: orderItem.productVariantId },
+  //         data: {
+  //           stock: {
+  //             increment: orderItem.quantity,
+  //           },
+  //         },
+  //       }),
+  //     ]);
+
+  //     return updatedOrderItem;
+  //   } catch (error) {
+  //     console.log("error =", error);
+  //     throw new Error("Something went wrong: " + error.message);
+  //   }
+  // },
+
+
+
+  async cancelSingleOrderItem(orderItemId, cancelledReason) {
+    try {
+
+      console.log(orderItemId);
+
+
+      const orderItem = await prisma.orderItem.findUnique({
+        where: { id: orderItemId },
       });
 
-      if (!orderItem) {
-        throw new Error("Order item not found.");
-      }
+      if (!orderItem) throw new Error("Order item not found.");
+      // if (orderItem.status !== "PENDING" && orderItem.status !== "CONFIRMED") {
+      //   throw new Error("Only PENDING or CONFIRMED items can be cancelled.");
+      // }
 
-      // Step 2: Check if already cancelled or not confirmed
-      if (orderItem.status !== "CONFIRMED") {
-        throw new Error("Only confirmed orders can be cancelled.");
-      }
-
-      // Step 3: Perform transaction
-      const [updatedOrderItem, updatedOrder, updatedProductVariant] = await prisma.$transaction([
-        // Update order item status
+      const [updatedOrderItem, revertStock, logStatus] = await prisma.$transaction([
+        // 1. Update orderItem with cancellation
         prisma.orderItem.update({
-          where: { id: orderItem.id },
+          where: { id: orderItemId },
           data: {
             status: "CANCELLED",
-            orderStatusHistory: {
-              create: {
-                status: "CANCELLED",
-              },
-            },
+            cancelledReason,
           },
         }),
 
-        // Update order amount and reason
-        prisma.order.update({
-          where: { id: orderItem.order.id },
-          data: {
-            finalAmount: {
-              decrement: orderItem.priceAtPurchase || 0,
-            },
-            cancelledReason: cancelledReason || "NO REASON PROVIDED",
-          },
-        }),
-
-        // Step 4: Revert stock
+        // 2. Revert product variant stock
         prisma.productVariant.update({
           where: { id: orderItem.productVariantId },
           data: {
@@ -879,18 +924,31 @@ const orderService = {
             },
           },
         }),
+
+        // 3. Log in OrderStatusHistory
+        prisma.orderStatusHistory.create({
+          data: {
+            status: "CANCELLED",
+            updatedAt: new Date(),
+            OrderItem: {
+              connect: { id: orderItemId }, // <-- Correct relation link
+            },
+            // Optional: if you also want to log order-level history
+            // order: {
+            //   connect: { id: orderId },
+            // },
+          },
+        })
+
+
       ]);
 
       return updatedOrderItem;
     } catch (error) {
-      console.log("error =", error);
+      console.error("error =", error);
       throw new Error("Something went wrong: " + error.message);
     }
   },
-
-
-
-
 
 
   async cancelledOrder(req, res) {
@@ -939,6 +997,8 @@ const orderService = {
         message: "Order cancelled successfully",
         data: cancelledOrder,
       });
+
+
     } catch (error) {
       console.error("Cancel order error:", error);
       res.status(500).json({

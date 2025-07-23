@@ -816,6 +816,7 @@ model Order {
   isPaid          Boolean           @default(false)
   paidAt          DateTime?
   gatewayResponse Json?
+    cancelledReason  String?  // ✅ Add this line
 
 
   giftCardId String? @unique
