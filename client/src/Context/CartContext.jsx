@@ -90,7 +90,6 @@ export const CartProvider = ({ children }) => {
         try {
           const res = await getProductDetails(productVariantId);
           const product = res.data?.data;
-          console.log("product", product);
 
           const existingItemIndex = guestCart.items.findIndex(
             (item) =>

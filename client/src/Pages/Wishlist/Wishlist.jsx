@@ -6,7 +6,10 @@ import "swiper/css";
 import "swiper/css/pagination";
 import { Skeleton } from "../../components/ui/skeleton";
 import { CurrencyContext } from "../../Context/CurrencyContext";
-import { FiTrash2 } from "react-icons/fi";
+import { FiShoppingBag, FiTrash2 } from "react-icons/fi";
+import { FaRegImage } from "react-icons/fa6";
+import { Link } from "react-router-dom";
+import { FaHeartBroken } from "react-icons/fa";
 
 export function WishlistTableSkeleton() {
   return (
@@ -89,6 +92,8 @@ const Wishlist = ({ onClose }) => {
   const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
     useWishlist();
 
+  console.log("Wishlist Items:", wishlistItems);
+
   if (error) return null;
 
   const renderProductImages = (productVariant) => (
@@ -106,9 +111,9 @@ const Wishlist = ({ onClose }) => {
       >
         {productVariant.productVariantImage.length === 0 ? (
           <SwiperSlide>
-            <div className="flex items-center bg-gray-200 justify-center h-full w-full">
-              <span className="text-gray-400 text-xs sm:text-sm font-semibold">
-                No Image
+            <div className="flex items-center bg-gray-200 justify-center h-full w-full border-2 border-dashed border-gray-300 ">
+              <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                <FaRegImage />
               </span>
             </div>
           </SwiperSlide>
@@ -158,20 +163,18 @@ const Wishlist = ({ onClose }) => {
   };
 
   return (
-    <div className="container mx-auto px-4 md:px-6  h-full">
+    <div className="container mx-auto px-4 md:px-6   h-full">
       <div className="top-0 sticky md:relative z-50 md:z-0 bg-white py-2 flex justify-between items-center ">
         <h2 className="text-[16px] md:text-sm xl:text-lg  font-medium">
-          Wishlist  {wishlistCount === 0 ? "" :`(${wishlistCount})`}
+          My Wishlist {wishlistCount === 0 ? "" : `(${wishlistCount})`}
         </h2>
         <button
           onClick={onClose}
           className="text-2xl xl:text-2xl cp cursor-pointer lg:hidden"
         >
-            &times;
+          &times;
         </button>
       </div>
-
-     
 
       {/* Mobile View */}
       {loading ? (
@@ -188,7 +191,7 @@ const Wishlist = ({ onClose }) => {
                 <img
                   src="/wishlistImg.webp"
                   loading="lazy"
-                  alt=""
+                  alt="Wishlist Empty"
                   className="w-40 h-32 opacity-90"
                   aria-hidden="true"
                 />
@@ -221,13 +224,18 @@ const Wishlist = ({ onClose }) => {
                     className="  text-gray-700  hover:text-red-500 transform transition-all duration-300 ease-in-out"
                     onClick={() => removeFromWishlist(item?.id)}
                   >
-                      <FiTrash2 className="w-5 h-5" />
+                    <FiTrash2 className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">
-                  <button className="bg-brown  hover:shadow-md text-white py-2 px-4">
-                    Add To Cart
-                  </button>
+                  <Link
+                    to={`/shop-all/details/${item.productVariant?.products?.productSlug}`}
+                  >
+                    <button className="w-full flex items-center justify-center gap-2 bg-brown hover:bg-brown-dark text-white py-2 px-4 rounded text-xs font-medium transition-colors">
+                      <FiShoppingBag className="w-4 h-4" />
+                      View Product
+                    </button>
+                  </Link>
                 </div>
               </div>
             ))
@@ -242,19 +250,23 @@ const Wishlist = ({ onClose }) => {
         <div className="hidden lg:block overflow-x-auto">
           <table className="min-w-full border-collapse">
             <thead>
-              <tr className="bg-[#F1CEC0] text-center text-sm uppercase">
+              <tr className="bg-[#F1CEC0] text-center text-sm lg:text-xs xl:text-sm uppercase">
                 <th className="p-4 font-medium">Remove</th>
                 <th className="p-4 font-medium">Image</th>
-                <th className="p-4 font-medium">Title</th>
+                <th className="p-4 font-medium">Product</th>
                 <th className="p-4 font-medium">Price</th>
-                <th className="p-4 font-medium">Add to Cart</th>
+                <th className="p-4 font-medium">Action</th>
               </tr>
             </thead>
             <tbody>
               {wishlistItems.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="p-4 text-center">
-                    Your wishlist is empty.
+                  <td colSpan="5" className="p-4 bg-gray-100 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <h3 className="text-md font-medium text-gray-900">
+                        Your wishlist is empty
+                      </h3>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -263,27 +275,36 @@ const Wishlist = ({ onClose }) => {
                     key={item?.id}
                     className={index % 2 === 0 ? "bg-white" : "bg-gray-100"}
                   >
-                    <td className="p-4 text-center text-xl cursor-pointer ">
-                      <button onClick={() => removeFromWishlist(item?.id)} className="hover:text-red-500 cp transition-colors duration-300 ">
+                    <td className="p-4 text-center  cursor-pointer ">
+                      <button
+                        onClick={() => removeFromWishlist(item?.id)}
+                        className="text-gray-500 hover:text-red-500 text-md cp transition-colors duration-300 "
+                      >
                         <FiTrash2 />
                       </button>
                     </td>
-                    <td className="p-4 text-sm">
+                    <td className="p-4 text-sm lg:text-xs xl:text-sm ">
                       <div className="flex justify-center item?s-center">
                         {renderProductImages(item?.productVariant)}
                       </div>
                     </td>
-                    <td className="p-4 text-sm text-center">
+                    <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
                       {item?.productVariant?.productVariantTitle}
                     </td>
-                    <td className="p-4 text-sm text-center">
+                    <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
                       {displayPrice(item?.productVariant?.finalPrice)}
                     </td>
-                    <td className="p-4 text-sm">
+                    <td className="p-4   ">
                       <div className="flex justify-center items-center">
-                        <button className="bg-brown text-xs xl:text-sm hover:shadow-md text-white py-3 px-3 xl:px-6">
-                          Add To Cart
-                        </button>
+                        <Link
+                          to={`/shop-all/details/${item.productVariant?.products?.productSlug}`}
+                          className="cursor-pointer"
+                        >
+                          <button className="flex items-center gap-2 cp bg-[#F1CEC0] hover:shadow-sm text-black py-2 px-5 rounded text-sm  lg:text-xs xl:text-sm font-medium transition-colors">
+                            <FiShoppingBag className="w-4 h-4" />
+                            View
+                          </button>
+                        </Link>
                       </div>
                     </td>
                   </tr>

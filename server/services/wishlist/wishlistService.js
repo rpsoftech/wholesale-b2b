@@ -91,6 +91,12 @@ const wishlistService = {
               },
             },
             productVariantImage: true,
+            products: {
+              select: {
+                id: true,
+                productSlug: true,
+              },
+            },
           },
         },
       },

@@ -95,13 +95,12 @@ export default function Login() {
         });
         setUser(response.data.data.data);
         const migrationSuccess = await migrateGuestCart();
-        console.log("Migration success:", migrationSuccess);
 
         if (migrationSuccess) {
-          localStorage.removeItem("guestCart"); // Explicitly remove here
+          localStorage.removeItem("guestCart"); 
         }
         setTimeout(() => {
-          navigate(from, { replace: true }); // Redirect to previous page or home
+          navigate(from, { replace: true }); 
         }, 2000);
       } else if (response.status === 401) {
         toast.error("Invalid email or password. Please try again.");
