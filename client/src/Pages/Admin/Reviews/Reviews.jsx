@@ -32,6 +32,13 @@ import PaginationComponent from "../../../components/PaginationComponent/Paginat
 import useFiltration from "../../../Hooks/useFilteration";
 import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 const Reviews = () => {
   const {
@@ -56,6 +63,7 @@ const Reviews = () => {
         page: filters.page || 1,
         limit: 10,
         search: debouncedSearch,
+        isApproved: filters.isApproved || "",
       });
       setReviews(response.data.data.reviews);
     } catch (err) {
@@ -68,7 +76,7 @@ const Reviews = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page, filters.limit]);
+  }, [debouncedSearch,filters.isApproved, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState(null);
@@ -143,6 +151,31 @@ const Reviews = () => {
     <div className="w-full ">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-lg sm:text-2xl font-semibold">Reviews & Ratings</h2>
+
+      <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="w-auto sm:w-auto bg-white rounded-full">
+          <Select
+            onValueChange={(value) => {
+              handleFilterChangeHook({
+                target: {
+                  name: "isApproved",
+                  value: value === "all" ? "" : value,
+                },
+              });
+            }}
+            aria-label="Filter by approved status"
+            value={filters.isApproved || "all"}
+          >
+            <SelectTrigger className="w-full rounded-full font-medium">
+              <SelectValue placeholder="Filter by approved status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="true">Approved</SelectItem>
+              <SelectItem value="false">Disapproved</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <div className="relative flex items-center w-full sm:max-w-[250px]">
           <div className="absolute left-3 text-gray-400">
             <FiSearch className="w-5 h-5" />
@@ -165,6 +198,7 @@ const Reviews = () => {
             </button>
           )}
         </div>
+      </div>
       </div>
 
       <div className="rounded-xl border">
@@ -229,12 +263,12 @@ const Reviews = () => {
                     <TableCell className="min-w-[120px] text-left">
                       {item.productVariant?.productVariantTitle || "N/A"}
                     </TableCell>
-                    <TableCell className='min-w-[80px]'>
+                    <TableCell className="min-w-[80px]">
                       <span className="border-2 flex items-center justify-center gap-4 border-gray-200 rounded-full px-0 py-1 text-sm text-center bg-white">
                         {item.rating || "N/A"} <FaStar />
                       </span>
                     </TableCell>
-                    <TableCell className='min-w-[120px]'>
+                    <TableCell className="min-w-[120px]">
                       {item.customer?.firstName
                         ? `${item.customer.firstName} ${
                             item.customer.lastName || ""

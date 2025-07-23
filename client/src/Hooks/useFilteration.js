@@ -111,6 +111,7 @@ const useFiltration = () => {
   const initialDate = searchParams.get("date") || "";
   const initialIsRedeemed = searchParams.get("isRedeemed") || "";
   const initialOrderNumber = searchParams.get("orderNumber") || "";
+  const initialIsApproved = searchParams.get("isApproved") || "";
   
 
 
@@ -219,6 +220,7 @@ const useFiltration = () => {
     date: initialDate,
     isRedeemed: initialIsRedeemed,
     orderNumber: initialOrderNumber,
+    isApproved: initialIsApproved,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -387,6 +389,7 @@ const useFiltration = () => {
     if (filters.date) params.set("date", filters.date);
     if (filters.isRedeemed) params.set("isRedeemed", filters.isRedeemed);
     if (filters.orderNumber) params.set("orderNumber", filters.orderNumber);
+    if (filters.isApproved) params.set("isApproved", filters.isApproved);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -650,6 +653,7 @@ const useFiltration = () => {
       date :" ",
       isRedeemed:"",
       orderNumber: "",
+      isApproved: "",
     });
   };
 
