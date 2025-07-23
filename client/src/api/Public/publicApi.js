@@ -95,7 +95,7 @@ export const fetchIndexPageData = () => {
 };
 
 export const fetchCartByCustomer = () => {
-  return  axiosPrivate.get(`/cart/fetch/customer`);
+  return axiosPrivate.get(`/cart/fetch/customer`);
 };
 
 export const addItemToCart = (data) => {
@@ -206,5 +206,11 @@ export const redeemGiftCard = (data) => {
 export const getProductComparison = (slugs) => {
   return axios.post(`/product-variant/comparison/fetch`, {
     productSlugs: slugs,
+  });
+};
+
+export const cancelCustomerOrder = (orderId, cancelledReason) => {
+  return axiosPrivate.post(`/order/customer/cancel/${orderId}`, {
+    cancelledReason,
   });
 };

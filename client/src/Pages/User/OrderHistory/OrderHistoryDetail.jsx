@@ -7,6 +7,18 @@ import OrderStatusTracker from "./OrderStatusTracker";
 import { format } from "date-fns";
 import { Skeleton } from "../../../components/ui/skeleton";
 import { CurrencyContext } from "../../../Context/CurrencyContext";
+import { cancelCustomerOrder } from "../../../api/Public/publicApi";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
+import { Textarea } from "../../../components/ui/textarea";
+import { FaRegImage } from "react-icons/fa6";
 
 const OrderHistoryDetail = () => {
   const { id } = useParams();
@@ -15,6 +27,10 @@ const OrderHistoryDetail = () => {
   const [loading, setLoading] = useState(false);
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [cancelledReason, setCancelledReason] = useState("");
+  const [currentItemToCancel, setCurrentItemToCancel] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const displayPrice = (price) => {
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
@@ -44,6 +60,34 @@ const OrderHistoryDetail = () => {
     }
     window.scrollTo(0, 0);
   }, [id, navigate]);
+
+  const handleCancelClick = (orderItem) => {
+    setCurrentItemToCancel(orderItem);
+    setIsCancelModalOpen(true);
+  };
+
+  const handleCancelOrder = async () => {
+    if (!cancelledReason.trim()) {
+      toast.error("Please provide a reason for cancellation");
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      await cancelCustomerOrder(currentItemToCancel.id, cancelledReason);
+      toast.success("Order item cancelled successfully");
+      // Refresh order details
+      const response = await getOrderById(id);
+      setOrderDetail(response.data.data);
+      setIsCancelModalOpen(false);
+      setCancelledReason("");
+    } catch (error) {
+      console.error("Error cancelling order:", error);
+      toast.error(error.response?.data?.message || "Failed to cancel order");
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   if (loading || !orderDetail) {
     return (
@@ -169,7 +213,13 @@ const OrderHistoryDetail = () => {
           <div className="w-full flex flex-col gap-6 md:w-2/3">
             {orderDetail.orderItems.map((item, index) => (
               <div key={index} className="flex items-start gap-4 w-full">
-                {item.imageUrl.endsWith(".mp4") ? (
+                {item.imageUrl.length === 0 ? (
+                  <div className="flex items-center bg-gray-200 justify-center w-20 sm:w-24 h-20 sm:h-24  border-2 border-dashed border-gray-300 ">
+                    <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                      <FaRegImage />
+                    </span>
+                  </div>
+                ) : item.imageUrl.endsWith(".mp4") ? (
                   <video
                     src={item.imageUrl}
                     className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
@@ -202,16 +252,20 @@ const OrderHistoryDetail = () => {
                   <p className="text-xs sm:text-sm text-gray-500">
                     Qty. - {item.quantity}
                   </p>
-                  <div className="flex flex-row items-start justify-between w-full">
+                  <div className="flex flex-col md:flex-row gap-2 items-start justify-between w-full">
                     <p className="text-xs sm:text-sm font-semibold mt-2">
                       Price - {displayPrice(item.priceAtPurchase)}
                     </p>
-                    <Button
-                      className="bg-red-200 text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
-                      size="sm"
-                    >
-                      Cancel  Order
-                    </Button>
+                    {item.status === "PENDING" ||
+                    item.status === "PROCESSING" ? (
+                      <Button
+                        className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+                        size="sm"
+                        onClick={() => handleCancelClick(item)}
+                      >
+                        Cancel Order
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -274,6 +328,81 @@ const OrderHistoryDetail = () => {
     <main className="p-4 md:p-10 space-y-4">
       <OrderStatusCard />
       <OrderDetailsCard />
+
+      <Dialog open={isCancelModalOpen} onOpenChange={setIsCancelModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className={'text-md sm:text-lg'}>Cancel Order Item</DialogTitle>
+            <DialogDescription className={'text-xs sm:text-sm lg:text-xs xl:text-sm'}>
+              Are you sure you want to cancel this order item? Please provide a
+              reason for cancellation.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {currentItemToCancel && (
+              <div className="flex items-center gap-3">
+                {currentItemToCancel.imageUrl.length === 0 ? (
+                  <div className="flex items-center bg-gray-200 justify-center w-12 h-12  border-2 border-dashed border-gray-300 ">
+                    <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                      <FaRegImage />
+                    </span>
+                  </div>
+                ) : currentItemToCancel.imageUrl.endsWith(".mp4") ? (
+                  <video
+                    src={currentItemToCancel.imageUrl}
+                    className="w-12 h-12 object-cover rounded-md border"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <img
+                    src={currentItemToCancel.imageUrl}
+                    alt={currentItemToCancel.productName}
+                    className="w-12 h-12 object-cover rounded-md border"
+                  />
+                )}
+                <div>
+                  <p className="font-medium text-xs sm:text-sm lg:text-xs xl:text-sm">
+                    {currentItemToCancel.productName}
+                  </p>
+                  <p className="text-[10px] sm:text-xs text-gray-500">
+                    Qty: {currentItemToCancel.quantity}
+                  </p>
+                </div>
+              </div>
+            )}
+            <Textarea
+              placeholder="Reason for cancellation..."
+              value={cancelledReason}
+              onChange={(e) => setCancelledReason(e.target.value)}
+              className="min-h-[100px] text-xs sm:text-sm lg:text-xs xl:text-sm"
+            />
+          </div>
+          <DialogFooter className={'flex flex-row justify-between items-center'}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsCancelModalOpen(false);
+                setCancelledReason("");
+              }}
+              className="text-xs sm:text-sm lg:text-xs xl:text-sm"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleCancelOrder}
+              disabled={isCancelling}
+                            className="text-xs sm:text-sm lg:text-xs xl:text-sm"
+
+            >
+              {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 };
