@@ -45,7 +45,7 @@ const renderProductImages = (productVariant, isCartItem = false) => (
       modules={[Pagination, Autoplay]}
       className={`${isCartItem ? "w-full h-full" : "w-full aspect-square"}`}
     >
-      {productVariant.productVariantImage.length === 0 ? (
+      {productVariant?.productVariantImage?.length === 0 ? (
         <SwiperSlide>
           <div className="flex items-center bg-gray-200 justify-center h-full w-full">
             <span className="text-gray-400 text-xs sm:text-sm font-semibold">
@@ -54,24 +54,24 @@ const renderProductImages = (productVariant, isCartItem = false) => (
           </div>
         </SwiperSlide>
       ) : (
-        productVariant.productVariantImage.map((image, index) => (
-          <SwiperSlide key={`${image.imageUrl}-${index}`}>
-            {image.imageUrl.endsWith(".mp4") ? (
+        productVariant?.productVariantImage?.map((image, index) => (
+          <SwiperSlide key={`${image?.imageUrl}-${index}`}>
+            {image?.imageUrl?.endsWith(".mp4") ? (
               <video
-                src={image.imageUrl}
+                src={image?.imageUrl}
                 autoPlay
                 loop
                 muted
                 playsInline
                 className="w-full h-full object-cover"
-                aria-label={`${productVariant.productVariantTitle} video ${
+                aria-label={`${productVariant?.productVariantTitle} video ${
                   index + 1
                 }`}
               />
             ) : (
               <img
-                src={image.imageUrl}
-                alt={`${productVariant.productVariantTitle} - ${index + 1}`}
+                src={image?.imageUrl}
+                alt={`${productVariant?.productVariantTitle} - ${index + 1}`}
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
@@ -86,7 +86,15 @@ const renderProductImages = (productVariant, isCartItem = false) => (
 const Cart = ({ onClose }) => {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
-  const { cartData, loading, updateItemQuantity, removeFromCart } = useCart();
+  const {
+    cartData,
+    loading,
+    updateItemQuantity,
+    removeFromCart,
+    isGuest,
+    guestCart,
+  } = useCart();
+
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
@@ -111,13 +119,40 @@ const Cart = ({ onClose }) => {
 
   const confirmDelete = async () => {
     if (itemToDelete) {
-      await removeFromCart(itemToDelete);
       setDeleteConfirmOpen(false);
+      await removeFromCart(itemToDelete);
       setItemToDelete(null);
     }
   };
 
-  if (loading) {
+  // Get the current cart items based on whether user is guest or logged in
+  const getCurrentCartItems = () => {
+    if (isGuest) {
+      return guestCart?.items || [];
+    }
+    return cartData?.cart?.cartItems || [];
+  };
+
+  // Get the current cart summary
+  const getCurrentCartSummary = () => {
+    if (isGuest) {
+      return {
+        cartItemsCount: guestCart?.count || 0,
+        grandTotal: guestCart?.total || 0,
+      };
+    }
+    return (
+      cartData?.cartSummery || {
+        cartItemsCount: 0,
+        grandTotal: 0,
+      }
+    );
+  };
+
+  const currentCartItems = getCurrentCartItems();
+  const currentCartSummary = getCurrentCartSummary();
+
+  if (loading && !isGuest) {
     return (
       <div className="max-w-5xl mx-auto p-6 bg-white rounded shadow">
         <div className="flex justify-between items-center border-b pb-4 mb-4">
@@ -156,9 +191,9 @@ const Cart = ({ onClose }) => {
       <div className="flex justify-between items-center border-b pb-2 sm:pb-4 mb-2 sm:mb-4">
         <h2 className="text-md md:text-sm xl:text-lg font-medium">
           Your Cart{" "}
-          {cartData?.cartSummery?.cartItemsCount === 0
+          {currentCartSummary?.cartItemsCount === 0
             ? ""
-            : `(${cartData?.cartSummery?.cartItemsCount})`}
+            : `(${currentCartSummary?.cartItemsCount})`}
         </h2>
         <button
           onClick={onClose}
@@ -168,8 +203,8 @@ const Cart = ({ onClose }) => {
         </button>
       </div>
       <div className="flex-1 overflow-y-auto">
-        {cartData?.cart?.cartItems?.length === 0 || !cartData ? (
-          <div className="flex flex-col items-center justify-center py-12 px-4  text-center">
+        {currentCartItems?.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
             <div className="relative w-full h-40 md:h-48 mb-6">
               <div className="absolute inset-4 flex items-center aspect-auto justify-center">
                 <img
@@ -192,93 +227,106 @@ const Cart = ({ onClose }) => {
             <Link
               onClick={onClose}
               to={"/shop-all"}
-              className="px-6 py-3 text-xs sm:text-sm bg-brown text-white rounded-full hover:bg-brown-dark transition-colors duration-300 shadow-sm hover:shadow-md "
+              className="px-6 py-3 text-xs sm:text-sm bg-brown text-white rounded-full hover:bg-brown-dark transition-colors duration-300 shadow-sm hover:shadow-md"
             >
               Start Shopping Now
             </Link>
           </div>
         ) : (
           <>
-            <div className="space-y-4  md:space-y-6  px-2">
-              {cartData?.cart?.cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex gap-3 md:gap-4 items-start border-b pb-3 md:pb-4"
-                >
-                  {renderProductImages(item.productVariant, true)}
-                  <div className="flex-1 overflow-hidden">
-                    <div className="flex flex-row sm:justify-between sm:items-start gap-1 md:gap-3">
-                      <div>
-                        <p className="text-xs xl:text-sm font-semibold text-gray-800">
-                          {item.productVariant.productVariantTitle}
-                        </p>
-                        {item.productSize && (
-                          <p className="text-xs  font-medium text-gray-500">
-                            Size: {item.productSize?.label}{" "}
-                            {item.productSize?.unit}
-                          </p>
-                        )}
-                      </div>
+            <div className="space-y-4 md:space-y-6 px-2">
+              {currentCartItems.map((item) => {
+                // For guest users, we need to handle the productVariant structure differently
+                const productVariant = isGuest
+                  ? item.productVariant
+                  : item.productVariant;
 
-                      <div className="flex flex-col items-end md:items-center">
-                        <div className="text-xs sm:text-sm xl:text-md font-bold text-black">
-                          {displayPrice(item.priceAtAddition)}
+                // Find the selected size for the item
+                const selectedSize = isGuest
+                  ? productVariant?.productSize?.find(
+                      (size) => size.id === item.productSizeId
+                    )
+                  : item.productSize;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="flex gap-3 md:gap-4 items-start border-b pb-3 md:pb-4"
+                  >
+                    {renderProductImages(productVariant, true)}
+                    <div className="flex-1 overflow-hidden">
+                      <div className="flex flex-row sm:justify-between sm:items-start gap-1 md:gap-3">
+                        <div>
+                          <p className="text-xs xl:text-sm font-semibold text-gray-800">
+                            {productVariant?.productVariantTitle}
+                          </p>
+                          {selectedSize && (
+                            <p className="text-xs font-medium text-gray-500">
+                              Size: {selectedSize?.label} {selectedSize?.unit}
+                            </p>
+                          )}
                         </div>
+
+                        <div className="flex flex-col items-end md:items-center">
+                          <div className="text-xs sm:text-sm xl:text-md font-bold text-black">
+                            {displayPrice(item.priceAtAddition)}
+                          </div>
+                          <button
+                            onClick={() => handleRemoveClick(item.id)}
+                            className="text-xs text-red-500 hover:text-red-700 mt-1"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2 md:mt-3 flex items-center border-2 w-20 md:w-20 justify-between px-2 md:px-2 py-0.5 md:py-1 rounded border-brown">
                         <button
-                          onClick={() => handleRemoveClick(item.id)}
-                          className="text-xs text-red-500 hover:text-red-700 mt-1"
+                          className={`text-sm ${
+                            item.quantity <= 1 ? "cursor-not-allowed" : "cp"
+                          } xl:text-sm text-gray-600 hover:text-black`}
+                          onClick={() =>
+                            handleQuantityChange(item.id, "decrement")
+                          }
+                          disabled={item.quantity <= 1}
                         >
-                          Remove
+                          −
+                        </button>
+                        <span className="text-xs xl:text-sm font-medium">
+                          {item.quantity}
+                        </span>
+                        <button
+                          className="text-sm xl:text-sm text-gray-600 hover:text-black cp"
+                          onClick={() =>
+                            handleQuantityChange(item.id, "increment")
+                          }
+                        >
+                          +
                         </button>
                       </div>
                     </div>
-                    <div className="mt-2 md:mt-3 flex items-center border-2 w-20 md:w-20 justify-between px-2 md:px-2 py-0.5 md:py-1 rounded border-brown">
-                      <button
-                        className={`text-sm ${
-                          item.quantity <= 1 ? "cursor-not-allowed" : "cp"
-                        } xl:text-sm text-gray-600 hover:text-black`}
-                        onClick={() =>
-                          handleQuantityChange(item.id, "decrement")
-                        }
-                        disabled={item.quantity <= 1}
-                      >
-                        −
-                      </button>
-                      <span className="text-xs xl:text-sm font-medium">
-                        {item.quantity}
-                      </span>
-                      <button
-                        className="text-sm  xl:text-sm text-gray-600 hover:text-black cp"
-                        onClick={() =>
-                          handleQuantityChange(item.id, "increment")
-                        }
-                      >
-                        +
-                      </button>
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
       </div>
 
-      {cartData?.cart?.cartItems?.length > 0 && (
+      {currentCartItems?.length > 0 && (
         <>
           <div className="flex justify-between mt-6 text-sm md:text-sm xl:text-lg font-semibold">
             <span className="text-brown">Subtotal:</span>
             <span className="text-brown">
-              {displayPrice(cartData?.cartSummery.grandTotal)}
+              {displayPrice(currentCartSummary.grandTotal)}
             </span>
           </div>
 
           <Link
-            to="/checkout"
+            to={isGuest ? "/login" : "/checkout"}
             onClick={onClose}
-            className=" mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3"
+            className="mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3"
           >
-            Checkout
+            {isGuest ? "Login to Checkout" : "Checkout"}
           </Link>
         </>
       )}
@@ -294,13 +342,13 @@ const Cart = ({ onClose }) => {
             <Button
               variant="outline"
               onClick={() => setDeleteConfirmOpen(false)}
-              className="text-xs md:text-sm "
+              className="text-xs md:text-sm"
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
-              className="text-xs md:text-sm "
+              className="text-xs md:text-sm"
               onClick={confirmDelete}
             >
               Remove

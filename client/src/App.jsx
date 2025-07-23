@@ -120,7 +120,7 @@ function App() {
           <>
             {!isAuthPage && !isAdminDashboard && <Navbar />}
             <Routes>
-              <Route element={<LoggedInRedirect />}>
+              {/* <Route element={<LoggedInRedirect />}> */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -132,7 +132,7 @@ function App() {
                   path="/customer/reset/password"
                   element={<NewPassword />}
                 />
-              </Route>
+              {/* </Route> */}
 
               <Route path="/" element={<Home />} />
               <Route path="/test" element={<Test />} />

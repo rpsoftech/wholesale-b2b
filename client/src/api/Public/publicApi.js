@@ -95,7 +95,7 @@ export const fetchIndexPageData = () => {
 };
 
 export const fetchCartByCustomer = () => {
-  return axiosPrivate.get(`/cart/fetch/customer`);
+  return  axiosPrivate.get(`/cart/fetch/customer`);
 };
 
 export const addItemToCart = (data) => {
@@ -109,6 +109,10 @@ export const updateCartItem = (cartId, cartItemId, data) => {
 };
 export const deleteCartItem = (cartItemId) => {
   return axiosPrivate.delete(`/cart-item/delete/${cartItemId}`);
+};
+
+export const getProductDetails = (productVariantId) => {
+  return axios.get(`/product-variant/fetch/${productVariantId}`);
 };
 
 export const createOrder = (data) => {

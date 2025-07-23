@@ -15,6 +15,7 @@ import { useWishlist } from "../../Context/WishlistContext";
 import ShareButton from "../../components/ShareButton/ShareButton";
 import RecentlyViewed from "./RecentlyViewed";
 import { AuthContext } from "../../Context/Auth";
+import ButtonLoading from "../../components/Loaders/ButtonLoading";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -24,7 +25,7 @@ export default function ProductDetailPage() {
   const { addToRecentlyViewed } = useContext(AuthContext);
   const [showSharePopup, setShowSharePopup] = useState(false);
 
-  const { addToCart, buyNow, isItemInCart, cartData } = useCart();
+  const { addToCart, buyNow, isItemInCart, addLoading, cartData } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
@@ -155,7 +156,7 @@ export default function ProductDetailPage() {
     (group) => group.metalVariant.id === selectedMetalVariant?.id
   );
 
-  const isInCart = currentVariant ? isItemInCart(currentVariant.id) : false;
+  const isInCart = currentVariant ? isItemInCart(currentVariant?.id) : false;
 
   useEffect(() => {
     if (product && currentVariant) {
@@ -483,14 +484,22 @@ export default function ProductDetailPage() {
                         setIsCartOpen(true);
                       }
                     }}
-                    disabled={isInCart}
+                    disabled={isInCart || addLoading}
                     className={`flex-1  ${
                       isInCart
                         ? "bg-[#ce967e]  text-white cursor-not-allowed"
                         : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
-                    {isInCart ? "Added to Cart" : "Add To Cart"}
+                    {addLoading ? (
+                      <span className="flex items-center justify-center">
+                        <ButtonLoading />
+                      </span>
+                    ) : isInCart ? (
+                      "Added to Cart"
+                    ) : (
+                      "Add To Cart"
+                    )}
                   </button>
                   <button
                     onClick={async () => {

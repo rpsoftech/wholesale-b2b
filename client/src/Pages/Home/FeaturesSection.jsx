@@ -1,38 +1,9 @@
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import React from "react";
 
-const FeaturesSection = React.memo(() => {
-  const featuresRef = useRef(null);
-
-  useEffect(() => {
-    const features = featuresRef.current?.children;
-    if (!features) return;
-
-    gsap.set(features, { autoAlpha: 0, y: 20 });
-
-    const tl = gsap.timeline({
-      defaults: { ease: "power3.out" },
-      scrollTrigger: {
-        trigger: featuresRef.current,
-        start: "top 80%",
-        toggleActions: "play none none none",
-      },
-    });
-
-    tl.to(features, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.6,
-      stagger: 0.15,
-    });
-  }, []);
-
+const FeaturesSection = () => {
   return (
     <div className="w-full border-t border-blue-400 py-8 bg-white">
-      <div
-        ref={featuresRef}
-        className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center"
-      >
+      <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
             src="/home/international-delivery.png"
@@ -89,7 +60,9 @@ const FeaturesSection = React.memo(() => {
             loading="lazy"
           />
           <div className="text-center text-xs sm:text-md sm:text-left space-y-1">
-            <h3 className="sm:text-md font-normal">Lifetime Returns and Exchange Policy</h3>
+            <h3 className="sm:text-md font-normal">
+              Lifetime Returns and Exchange Policy
+            </h3>
             <p className="sm:text-xs text-gray-600">
               100% on Gold and 80% on Diamond current market value
             </p>
@@ -98,6 +71,6 @@ const FeaturesSection = React.memo(() => {
       </div>
     </div>
   );
-});
+};
 
 export default FeaturesSection;

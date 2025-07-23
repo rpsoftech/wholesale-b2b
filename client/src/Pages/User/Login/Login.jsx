@@ -1,14 +1,20 @@
 import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { userLogin } from "../../../api/User/AuthApi";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { AuthContext } from "../../../Context/Auth";
 import useAuth from "../../../Hooks/useAuth";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
+import {
+  addItemToCart,
+  fetchCartByCustomer,
+} from "../../../api/Public/publicApi";
+import { useCart } from "../../../Context/CartContext";
 
 export default function Login() {
   const { setUser } = useAuth();
+
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -16,6 +22,44 @@ export default function Login() {
   });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { setCartData, setCartCount } = useCart();
+
+  // Get the previous path from state or default to home
+  const from =
+    (location.state && location.state.from && location.state.from.pathname) ||
+    "/";
+
+  // Function to migrate guest cart to user cart
+  const migrateGuestCart = async () => {
+    if (typeof window === "undefined") return false;
+
+    const guestCart = JSON.parse(localStorage.getItem("guestCart"));
+
+    if (!guestCart || !guestCart.items || guestCart.items.length === 0)
+      return true;
+
+    try {
+      // Add each item from guest cart to user's cart
+      const res = await Promise.all(
+        guestCart.items.map((item) =>
+          addItemToCart({
+            productVariantId: item.productVariantId,
+            productSizeId: item.productSizeId,
+            quantity: item.quantity.toString(),
+          })
+        )
+      );
+      const response = await fetchCartByCustomer();
+      setCartData(response.data.data);
+      setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
+
+      return true;
+    } catch (error) {
+      console.log("Failed to migrate guest cart:", error);
+      return false;
+    }
+  };
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -50,9 +94,14 @@ export default function Login() {
           description: "You are now being redirected...",
         });
         setUser(response.data.data.data);
+        const migrationSuccess = await migrateGuestCart();
+        console.log("Migration success:", migrationSuccess);
 
+        if (migrationSuccess) {
+          localStorage.removeItem("guestCart"); // Explicitly remove here
+        }
         setTimeout(() => {
-          navigate("/");
+          navigate(from, { replace: true }); // Redirect to previous page or home
         }, 2000);
       } else if (response.status === 401) {
         toast.error("Invalid email or password. Please try again.");
