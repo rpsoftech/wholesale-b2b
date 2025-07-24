@@ -70,8 +70,23 @@ const gemstoneVariantController = {
     } = request.body;
 
     try {
-      const image = request.files && (await uploadFilesToS3(request.files));
+      const imageFile = request.files?.find(
+        (file) => file.fieldname === "image"
+      );
+      const certificateFile = request.files?.find(
+        (file) => file.fieldname === "certificateFile"
+      );
 
+      // Upload files if they exist
+      const image = imageFile && (await uploadFilesToS3([imageFile]));
+      const certificate =
+        certificateFile && (await uploadFilesToS3([certificateFile]));
+
+      console.log("certificateFile=", certificateFile);
+      console.log("image=", image);
+      console.log(request.files);
+
+      const certificateUrl = certificate?.[0]?.url;
       const result = await gemstoneVariantService.createGemstoneVariant({
         gemstoneTypeId,
         clarity,
@@ -86,6 +101,7 @@ const gemstoneVariantController = {
         certification,
         certificateNumber,
         image,
+        certificateUrl,
       });
 
       return successResponse(
@@ -125,7 +141,23 @@ const gemstoneVariantController = {
     } = request.body;
 
     try {
-      const image = request.files && (await uploadFilesToS3(request.files));
+      const imageFile = request.files?.find(
+        (file) => file.fieldname === "image"
+      );
+      const certificateFile = request.files?.find(
+        (file) => file.fieldname === "certificateFile"
+      );
+
+      // Handle image upload - only if new file was uploaded
+      const image = imageFile
+        ? (await uploadFilesToS3([imageFile]))[0]?.url
+        : undefined;
+
+      // Handle certificate upload - only if new file was uploaded
+      const certificateUrl = certificateFile
+        ? (await uploadFilesToS3([certificateFile]))[0]?.url
+        : undefined;
+
       const result = await gemstoneVariantService.updateGemstoneVariant({
         id,
         gemstoneTypeId,
@@ -140,7 +172,8 @@ const gemstoneVariantController = {
         origin,
         certification,
         certificateNumber,
-        image,
+        imageUrl: image,
+        certificateUrl,
       });
 
       return successResponse(

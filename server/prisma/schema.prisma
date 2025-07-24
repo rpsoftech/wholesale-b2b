@@ -110,19 +110,17 @@ model GiftCard {
   expiresAt    DateTime?
   assignedToId String
   assignedTo   Customer  @relation("AssignedGiftCards", fields: [assignedToId], references: [id])
-  order         Order?
+  order        Order?
 
   redeemedById String?
   redeemedBy   Customer? @relation("RedeemedGiftCards", fields: [redeemedById], references: [id])
   createdById  String? // Admin who issued it
   createdBy    Admin?    @relation(fields: [createdById], references: [id])
 
-
-
-  orderId      String? // Order ID if redeemed during checkout
-  redeemedAt   DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  orderId    String? // Order ID if redeemed during checkout
+  redeemedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 }
 
 // enum AddressTypeEnum {
@@ -392,6 +390,7 @@ model GemstoneVariant {
   certificateNumber   String?
   productVariant      ProductVariant[]
   imageUrl            String?
+  certificateUrl      String?
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
@@ -816,12 +815,10 @@ model Order {
   isPaid          Boolean           @default(false)
   paidAt          DateTime?
   gatewayResponse Json?
-    cancelledReason  String?  // ✅ Add this line
+  cancelledReason String? // ✅ Add this line
 
-
-  giftCardId String? @unique
-giftCard   GiftCard? @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
-
+  giftCardId String?   @unique
+  giftCard   GiftCard? @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
 
   totalAmount    Float
   gstAmount      Float? @default(0)

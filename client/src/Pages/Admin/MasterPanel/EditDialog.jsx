@@ -23,7 +23,7 @@ import {
   getGemstoneVariantById,
   updateGemstoneVariant,
 } from "../../../api/Admin/GemstoneApi";
-import { FiImage, FiX } from "react-icons/fi";
+import { FiFile, FiImage, FiX } from "react-icons/fi";
 
 const validationSchema = Yup.object().shape({
   gemstoneTypeId: Yup.string().required("Gemstone Type is required"),
@@ -36,6 +36,16 @@ const validationSchema = Yup.object().shape({
     .required("Gemstone Price is required")
     .typeError("Must be a number")
     .positive("Must be greater than 0"),
+  certificateFile: Yup.mixed().test(
+    "fileType",
+    "Only PDF files are accepted",
+    (value) => {
+      if (!value) return true; // optional if not required
+      return (
+        value && (typeof value === "string" || value.type === "application/pdf")
+      );
+    }
+  ),
 
   // certification: Yup.string().required("Certification is required"),
   // certificateNumber: Yup.string().required("Certificate Number is required"),
@@ -51,6 +61,7 @@ const EditDialog = ({
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [currentImage, setCurrentImage] = useState(null);
+  const [currentCertificate, setCurrentCertificate] = useState(null);
 
   const formik = useFormik({
     initialValues: {
@@ -65,6 +76,7 @@ const EditDialog = ({
       certification: "",
       certificateNumber: "",
       image: null,
+      certificateFile: null,
     },
     validationSchema,
     enableReinitialize: true,
@@ -73,15 +85,30 @@ const EditDialog = ({
       try {
         const formData = new FormData();
 
-        Object.keys(values).forEach((key) => {
-          if (key === "image") {
-            if (values[key] && typeof values[key] !== "string") {
-              formData.append("files", values[key]);
-            }
-          } else {
-            formData.append(key, values[key]);
-          }
-        });
+        formData.append("gemstoneTypeId", values.gemstoneTypeId);
+        formData.append("origin", values.origin);
+        formData.append("clarity", values.clarity);
+        formData.append("cut", values.cut);
+        formData.append("shape", values.shape);
+        formData.append("color", values.color);
+        formData.append("gemstonePrice", values.gemstonePrice);
+        formData.append("certification", values.certification);
+        formData.append("certificateNumber", values.certificateNumber);
+
+        if (values.image && typeof values.image !== "string") {
+          formData.append("image", values.image);
+        }
+        if (
+          values.certificateFile &&
+          typeof values.certificateFile !== "string"
+        ) {
+          formData.append("certificateFile", values.certificateFile);
+        }
+
+        for (let [key, value] of formData.entries()) {
+          console.log(key, value);
+        }
+
         const res = await updateGemstoneVariant(gemstoneId, formData);
         if (res.status === 200) {
           toast.success("Gemstone variant updated successfully");
@@ -118,10 +145,14 @@ const EditDialog = ({
         certification: data.certification,
         certificateNumber: data.certificateNumber,
         image: data.imageUrl || null,
+        certificateFile: data.certificateUrl || null,
       });
       if (data.imageUrl) {
         setCurrentImage(data.imageUrl);
         setImagePreview(data.imageUrl);
+      }
+      if (data.certificateUrl) {
+        setCurrentCertificate(data.certificateUrl);
       }
     } catch (error) {
       console.log("Error fetching gemstone data:", error);
@@ -130,21 +161,33 @@ const EditDialog = ({
       setLoading(false);
     }
   };
-  const handleFileChange = (event) => {
+  const handleImageChange = (event) => {
     const file = event.currentTarget.files[0];
     if (file) {
       formik.setFieldValue("image", file);
-      // Create preview URL
       const previewUrl = URL.createObjectURL(file);
       setImagePreview(previewUrl);
+    }
+  };
+
+  const handleCertificateChange = (event) => {
+    const file = event.currentTarget.files[0];
+    if (file) {
+      formik.setFieldValue("certificateFile", file);
     }
   };
 
   const removeImage = () => {
     formik.setFieldValue("image", null);
     setImagePreview(null);
-    // Reset file input
     const fileInput = document.getElementById("image-edit");
+    if (fileInput) fileInput.value = "";
+  };
+
+  const removeCertificate = () => {
+    formik.setFieldValue("certificateFile", null);
+    setCurrentCertificate(null);
+    const fileInput = document.getElementById("certificateFile-edit");
     if (fileInput) fileInput.value = "";
   };
 
@@ -363,7 +406,7 @@ const EditDialog = ({
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={handleFileChange}
+                onChange={handleImageChange}
               />
 
               {!imagePreview ? (
@@ -404,6 +447,67 @@ const EditDialog = ({
                   {formik.errors.image}
                 </div>
               )}
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="certificateFile-edit">
+                Certificate File (PDF)
+              </Label>
+              <input
+                id="certificateFile-edit"
+                name="certificateFile"
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={handleCertificateChange}
+              />
+
+              <div
+                onClick={() =>
+                  document.getElementById("certificateFile-edit").click()
+                }
+                className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
+              >
+                <FiFile className="h-6 w-6 text-gray-400 mb-2" />
+                <p className="text-sm text-gray-500 mb-1">
+                  {formik.values.certificateFile?.name ||
+                    (currentCertificate
+                      ? "Current certificate file"
+                      : "Click to upload certificate (PDF)")}
+                </p>
+                {(formik.values.certificateFile || currentCertificate) && (
+                  <div className="flex gap-2">
+                    {currentCertificate && !formik.values.certificateFile && (
+                      <a
+                        href={currentCertificate}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-500 text-xs hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        View Current
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCertificate();
+                      }}
+                      className="text-red-500 text-xs hover:text-red-700"
+                    >
+                      Remove file
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {formik.touched.certificateFile &&
+                formik.errors.certificateFile && (
+                  <div className="text-red-500 text-xs mt-1">
+                    {formik.errors.certificateFile}
+                  </div>
+                )}
             </div>
           </div>
 

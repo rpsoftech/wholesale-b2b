@@ -93,6 +93,7 @@ const gemstoneVariantService = {
     certification,
     certificateNumber,
     image,
+    certificateUrl,
   }) {
     try {
       if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice || !origin) {
@@ -145,6 +146,7 @@ const gemstoneVariantService = {
           certification,
           certificateNumber,
           imageUrl: image[0]?.url,
+          certificateUrl,          
         },
       });
       return newGemstoneVariant;
@@ -166,7 +168,8 @@ const gemstoneVariantService = {
     origin,
     certification,
     certificateNumber,
-    image,
+    imageUrl,
+    certificateUrl,
   }) {
     try {
       if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
@@ -206,7 +209,8 @@ const gemstoneVariantService = {
           origin,
           certification,
           certificateNumber,
-          imageUrl: image[0]?.url,
+          imageUrl: imageUrl || existingVariant.imageUrl, // Use new URL or keep existing
+        certificateUrl: certificateUrl || existingVariant.certificateUrl,
         },
       });
 

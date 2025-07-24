@@ -17,7 +17,7 @@ import {
 } from "../../../api/Admin/GemstoneApi";
 import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
-import { FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { FiFile, FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
 import {
@@ -71,6 +71,14 @@ const GemstoneMaster = () => {
       .required("Price is required")
       .positive("Must be greater than zero"),
     image: Yup.mixed().required("Image is required"),
+    certificateFile: Yup.mixed().test(
+      "fileType",
+      "Only PDF files are accepted",
+      (value) => {
+        if (!value) return true; // optional if not required
+        return value && value.type === "application/pdf";
+      }
+    ),
 
     // certification: Yup.string().required("Certification is required"),
     // certificateNumber: Yup.string().required("Certificate number is required"),
@@ -131,35 +139,29 @@ const GemstoneMaster = () => {
       certification: "",
       certificateNumber: "",
       image: null,
+      certificateFile: null,
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       setLoading(true);
       try {
         const formData = new FormData();
-        const numericValues = {
-          ...values,
-          gemstonePrice: parseFloat(values.gemstonePrice),
-        };
 
-        Object.keys(numericValues).forEach((key) => {
-          if (key === "image") {
-            if (numericValues[key]) {
-              formData.append("files", numericValues[key]);
-            }
-          } else {
-            const value = numericValues[key];
-            formData.append(
-              key,
-              value !== null && value !== undefined ? value : ""
-            );
+        Object.keys(values).forEach((key) => {
+          if (key !== "image" && key !== "certificateFile") {
+            formData.append(key, values[key] !== null ? values[key] : "");
           }
         });
 
-        console.log("Form Data:", formData);
+        if (values.image) {
+          formData.append("image", values.image);
+        }
+        if (values.certificateFile) {
+          formData.append("certificateFile", values.certificateFile);
+        }
+
 
         const res = await createGemstoneVariant(formData);
-        console.log("Response:", res);
 
         if (res.status === 201) {
           toast.success("Gemstone variant added successfully");
@@ -505,6 +507,59 @@ const GemstoneMaster = () => {
                           </div>
                         )}
                       </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="certificateFile">
+                          Certificate File (PDF)
+                        </Label>
+                        <input
+                          id="certificateFile"
+                          name="certificateFile"
+                          type="file"
+                          accept="application/pdf"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.currentTarget.files[0];
+                            formik.setFieldValue("certificateFile", file);
+                          }}
+                        />
+
+                        <div
+                          onClick={() =>
+                            document.getElementById("certificateFile").click()
+                          }
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-4 cursor-pointer hover:border-primary transition-colors"
+                        >
+                          <FiFile className="h-6 w-6 text-gray-400 mb-2" />
+                          <p className="text-sm text-gray-500 mb-1">
+                            {formik.values.certificateFile
+                              ? formik.values.certificateFile.name
+                              : "Click to upload certificate (PDF)"}
+                          </p>
+                          {formik.values.certificateFile && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                formik.setFieldValue("certificateFile", null);
+                                document.getElementById(
+                                  "certificateFile"
+                                ).value = "";
+                              }}
+                              className="text-red-500 text-xs hover:text-red-700"
+                            >
+                              Remove file
+                            </button>
+                          )}
+                        </div>
+
+                        {formik.touched.certificateFile &&
+                          formik.errors.certificateFile && (
+                            <div className="text-red-500 text-xs mt-1">
+                              {formik.errors.certificateFile}
+                            </div>
+                          )}
+                      </div>
                     </div>
 
                     <div className="flex flex-col sm:flex-row justify-end gap-2 mt-4">
@@ -572,6 +627,7 @@ const GemstoneMaster = () => {
                   "Price",
                   "Certification",
                   "Certificate No.",
+                  "Certificate PDF",
                   "Slug",
                   "Created At",
                   "Actions",
@@ -625,16 +681,29 @@ const GemstoneMaster = () => {
                       {item.shape || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.cut}</TableCell>
-
                     <TableCell className="min-w-[100px]">
                       ₹ {item.gemstonePrice || "N/A"}
                     </TableCell>
-
                     <TableCell className="min-w-[80px]">
                       {item.certification || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.certificateNumber || "N/A"}
+                    </TableCell>
+
+                    <TableCell className="min-w-[140px]">
+                      {item.certificateUrl ? (
+                        <a
+                          href={item.certificateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 text-sm hover:underline hover:font-medium"
+                        >
+                          View Certificate
+                        </a>
+                      ) : (
+                        "N/A"
+                      )}
                     </TableCell>
                     <TableCell className="min-w-[160px]">
                       <div className="flex items-center justify-center gap-1">
