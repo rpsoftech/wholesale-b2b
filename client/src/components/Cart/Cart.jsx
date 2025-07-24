@@ -320,11 +320,17 @@ const Cart = ({ onClose }) => {
               {displayPrice(currentCartSummary.grandTotal)}
             </span>
           </div>
-
+          <Link
+            to={"/shop-all"}
+            onClick={onClose}
+            className="mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-white border-2 border-[#C68B73] text-[#C68B73] hover:bg-[#C68B73] hover:text-white transition-all duration-300 ease-in-out py-2"
+          >
+            Continue Shopping
+          </Link>
           <Link
             to={isGuest ? "/login" : "/checkout"}
             onClick={onClose}
-            className="mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-brown text-white py-3"
+            className="mx-auto text-center w-full mt-2 text-sm md:text-sm xl:text-lg bg-brown text-white py-2"
           >
             {isGuest ? "Login to Checkout" : "Checkout"}
           </Link>

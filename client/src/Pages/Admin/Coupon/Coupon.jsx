@@ -62,6 +62,10 @@ const couponSchema = Yup.object().shape({
       }
       return true;
     }),
+  minCartValue: Yup.number()
+    .min(0, "Minimum cart value cannot be negative")
+    .required("Minimum cart value is required"),
+  usageLimit: Yup.number().min(0, "Usage limit cannot be negative").nullable(),
   validFrom: Yup.date()
     .required("Valid from date is required")
     .min(new Date(), "Valid from date cannot be in the past"),
@@ -126,6 +130,8 @@ const Coupon = () => {
       code: "",
       discountType: "FIXED",
       discountValue: 0,
+      minCartValue: 0,
+      usageLimit: "",
       validFrom: "",
       validTo: "",
     },
@@ -136,6 +142,7 @@ const Coupon = () => {
         let response;
         const formattedValues = {
           ...values,
+          usageLimit: values.usageLimit === "" ? null : values.usageLimit,
           validFrom: new Date(values.validFrom).toISOString(),
           validTo: new Date(values.validTo).toISOString(),
         };
@@ -187,6 +194,8 @@ const Coupon = () => {
         code: couponData.code,
         discountType: couponData.discountType,
         discountValue: couponData.discountValue,
+         minCartValue: couponData.minCartValue || 0,
+  usageLimit: couponData.usageLimit || "",
         validFrom: formatDateForInput(couponData.validFrom),
         validTo: formatDateForInput(couponData.validTo),
       });
@@ -317,6 +326,9 @@ const Coupon = () => {
                   "Code",
                   "Discount",
                   "Discount Type",
+                  "Min Cart Value",
+                  "Usage Limit",
+                  "Used Count",
                   "Valid From",
                   "Valid To",
                   "Created At",
@@ -335,7 +347,7 @@ const Coupon = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-20 text-center">
+                  <TableCell colSpan={11} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -352,6 +364,15 @@ const Coupon = () => {
                       {item.discountType === "PERCENTAGE"
                         ? "Percentage"
                         : "Fixed Amount"}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      ₹{item.minCartValue || 0}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.usageLimit || "Unlimited"}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.usedCount || 0}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {new Date(item.validFrom).toLocaleDateString("en-GB", {
@@ -385,7 +406,7 @@ const Coupon = () => {
                         disabled={togglingIds[item.id]}
                       />
                     </TableCell>
-                    
+
                     <TableCell className="min-w-[80px]">
                       <div className="flex items-center justify-center gap-2">
                         <Button
@@ -410,7 +431,7 @@ const Coupon = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={11} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -517,6 +538,50 @@ const Coupon = () => {
                   formik.errors.discountValue ? (
                     <div className="mt-1 text-left text-xs text-red-500">
                       {formik.errors.discountValue}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="minCartValue" className="text-left">
+                  Min Cart Value
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="minCartValue"
+                    name="minCartValue"
+                    type="number"
+                    value={formik.values.minCartValue}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder="Enter minimum cart value"
+                  />
+                  {formik.touched.minCartValue && formik.errors.minCartValue ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.minCartValue}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="usageLimit" className="text-left">
+                  Usage Limit
+                </Label>
+                <div className="col-span-3">
+                  <Input
+                    id="usageLimit"
+                    name="usageLimit"
+                    type="number"
+                    value={formik.values.usageLimit}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder="Leave empty for unlimited"
+                  />
+                  {formik.touched.usageLimit && formik.errors.usageLimit ? (
+                    <div className="mt-1 text-left text-xs text-red-500">
+                      {formik.errors.usageLimit}
                     </div>
                   ) : null}
                 </div>

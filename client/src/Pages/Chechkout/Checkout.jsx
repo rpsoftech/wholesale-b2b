@@ -425,11 +425,11 @@ const Checkout = () => {
       <div className="md:col-span-3 text-xs sm:text-sm lg:col-span-2 xl:col-span-3 space-y-6">
         <div>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="font-medium text-md sm:text-lg">Shipping Address</h2>
+            <h2 className="font-medium text-[14px] sm:text-lg">Shipping Address</h2>
             {!showAddressForm && (
               <button
                 onClick={() => setShowAddressForm(true)}
-                className="bg-brown text-white px-4 py-2 rounded text-[9px] sm:text-sm"
+                className="bg-brown text-white px-4 py-2 rounded text-[10px] sm:text-sm"
               >
                 Add New Address
               </button>
@@ -885,7 +885,7 @@ const Checkout = () => {
       </div>
 
       <div className="bg-[#F6DCD3] p-4 md:col-span-2 lg:col-span-3 xl:col-span-2 space-y-4 h-fit">
-        <div className="space-y-2 py-5 px-0 sm:px-5 overflow-y-auto h-[200px] scrollbarWidthThin">
+        <div className="space-y-2 py-5 px-0 sm:px-5 overflow-y-auto h-auto sm:h-[200px] scrollbarWidthThin">
           {loading ? (
             <div className="space-y-2 overflow-y-auto h-[200px] scrollbarWidthThin">
               {[...Array(2)].map((_, idx) => (
@@ -939,7 +939,7 @@ const Checkout = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-5 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm">
             <div className="flex flex-col w-full sm:w-[70%] gap-0">
               <input
                 type="text"

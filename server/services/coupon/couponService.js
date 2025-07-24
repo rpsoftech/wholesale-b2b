@@ -12,7 +12,7 @@ const couponService = {
         validTo,
         discountType,
         minCartValue,
-        usedCount,
+        usedCount = 0,
         usageLimit,
       } = data;
       if (!code || !discountValue || !discountType) {
@@ -199,7 +199,6 @@ const couponService = {
         validTo,
         discountType,
         minCartValue,
-        usedCount,
         usageLimit,
       } = data;
       if (!id || !code || !discountValue || !discountType) {
@@ -226,8 +225,7 @@ const couponService = {
           validTo: validTo ? new Date(validTo) : null,
           couponSlug: slug,
           minCartValue: Number.parseFloat(minCartValue),
-          usedCount: Number.parseInt(usedCount),
-          usageLimit: Number.parseInt(usageLimit),
+          usageLimit: Number.parseInt(usageLimit) || 0,
         },
       });
 
