@@ -126,13 +126,13 @@ const orderController = {
   },
 
 
-  
+
   // Order Sales Report
   async orderSalesReport(req, res) {
 
     try {
       const year = new Date().getFullYear();
-      const data = await orderService.getOrderReportGrouped(year,req.query)
+      const data = await orderService.getOrderReportGrouped(year, req.query)
 
 
       res.status(200).json({
@@ -149,15 +149,64 @@ const orderController = {
         message: "Failed to generate grouped order report",
       });
     }
+  },
+
+  
+  // order report
+  async orderReport(req, res) {
+    try {
+      const year = new Date().getFullYear();
+      const { status } = req.query
+
+      if (!status) {
+        res.status(400).json({
+          success: true,
+          message: "Status is Required",
+        })
+      }
+
+      const OrderStatusEnum = [
+        "PENDING",
+        "CONFIRMED",
+        "SHIPPED",
+        "DELIVERED",
+        "CANCELLED",
+        "RETURN_REQUESTED",
+        "RETURN_APPROVED",
+        "RETURNED",
+        "REFUNDED",
+      ];
+
+
+      const isValidStatus = OrderStatusEnum.includes(status);
+
+      if (!isValidStatus) {
+         res.status(400).json({
+          sucess:false,
+          message:"Status is Not Valid"
+         })
+      }
+
+
+
+
+      const data = await orderService.getOrderReportByStatusFilter({ status, year, query: req.query })
+
+      res.status(200).json({
+        success: true,
+        message: "Order Report Are:-",
+        data
+      });
+
+
+    } catch (error) {
+      console.error("Error generating grouped report:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to generate grouped order report",
+      });
+    }
   }
-
-
-
-
-
-
-
-
 
 };
 

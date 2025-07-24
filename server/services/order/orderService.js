@@ -1018,11 +1018,11 @@ const orderService = {
     const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
     try {
-      
+
       const totalCount = await prisma.orderItem.count();
 
-      
-      const { page, limit, skip } = paginate(query,totalCount);
+
+      const { page, limit, skip } = paginate(query, totalCount);
       // group by order based on group by
       const orders = await prisma.orderItem.findMany({
         skip,
@@ -1090,7 +1090,75 @@ const orderService = {
       console.error("Error generating grouped report:", error);
       throw new Error(error.message, 500)
     }
+  },
+
+
+
+
+  async getOrderReportByStatusFilter({ status, year, query }) {
+    const startDate = new Date(`${year}-01-01T00:00:00.000Z`);
+    const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
+
+    try {
+
+
+      const whereFilter = {
+        status: status, // enum filter
+        createdAt: {
+          gte: startDate,
+          lte: endDate,
+        },
+      };
+
+
+
+      const totalCount = await prisma.orderItem.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip } = paginate(query, totalCount);
+
+      const items = await prisma.orderItem.findMany({
+        where: whereFilter,
+        select: {
+          id: true,
+          productVariantId: true,
+          productName: true,
+          jewelryType: true,
+          quantity: true,
+          total: true,
+          priceAtPurchase: true,
+          createdAt: true,
+          status: true,
+
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        skip,
+        take: limit,
+      });
+
+      const totalQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
+      const totalAmount = items.reduce((sum, i) => sum + Number(i.total), 0);
+
+      // return {
+      //   totalCount,
+      //   totalQuantity,
+      //   totalAmount,
+      //   currentPage: page,
+      //   totalPages: Math.ceil(totalCount / limit),
+      //   items,
+      // };
+
+      return items
+
+    } catch (err) {
+      console.error("Error generating filtered order report:", err);
+      throw new Error("Failed to get filtered order report");
+    }
   }
+
 
 
 
