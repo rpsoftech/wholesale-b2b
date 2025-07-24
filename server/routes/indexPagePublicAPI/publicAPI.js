@@ -10,5 +10,5 @@ router.post("/contact/create", contact.submitContactForm);
 
 //product page data filter jewellery type, style, shape, gold color, shape diamond color...................
 router.get("/side-filter", publicController.fetchFilterData);
-
+router.get('/product-styles/:jewelryTypeSlug', publicController.fetchProductStylesByJewelryType);
 export default router;

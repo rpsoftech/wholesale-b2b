@@ -37,6 +37,18 @@ const publicController = {
       });
     }
   },
+
+  async fetchProductStylesByJewelryType(request, response) {
+  try {
+    const { jewelryTypeSlug } = request.params;
+    const result = await publicService.fetchProductStylesByJewelryType(jewelryTypeSlug);
+    return successResponse(response, 200, "fetched successfully", result);
+  } catch (error) {
+    console.error(`Error in fetchProductStylesByJewelryType ${error}`);
+    return errorResponse(response, error.statusCode || 500, error.message);
+  }
+},
+
 };
 
 export default publicController;

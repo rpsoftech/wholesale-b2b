@@ -320,6 +320,37 @@ const publicService = {
       throw new Error("Error fetching filter data: " + error.message);
     }
   },
+
+  async fetchProductStylesByJewelryType(jewelryTypeSlug) {
+  try {
+    const productStyles = await prisma.productStyle.findMany({
+      where: {
+        jewelryType: {
+          jewelryTypeSlug: jewelryTypeSlug
+        }
+      },
+      select: {
+        name: true,
+        productStyleSlug: true,
+        _count: {
+          select: {
+            products: {
+              where: {
+                productVariant: {
+                  some: {},
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return productStyles;
+  } catch (error) {
+    throw new Error("Error fetching product styles by jewelry type: " + error.message);
+  }
+},
 };
 
 export default publicService;
