@@ -485,10 +485,17 @@ export default function ProductDetailPage() {
                         setIsCartOpen(true);
                       }
                     }}
-                    disabled={isInCart || addLoading}
-                    className={`flex-1  ${
+                    disabled={
+                      isInCart ||
+                      addLoading ||
+                      (currentVariant?.stock !== undefined &&
+                        currentVariant.stock <= 0)
+                    }
+                    className={`flex-1 ${
                       isInCart
-                        ? "bg-[#ce967e]  text-white cursor-not-allowed"
+                        ? "bg-[#ce967e] text-white cursor-not-allowed"
+                        : currentVariant?.stock <= 0
+                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                         : "bg-white hover:bg-[#ce967e] cursor-pointer border-2 border-brown text-[#ce967e] hover:text-white"
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
@@ -498,6 +505,8 @@ export default function ProductDetailPage() {
                       </span>
                     ) : isInCart ? (
                       "Added to Cart"
+                    ) : currentVariant?.stock <= 0 ? (
+                      "Out of Stock"
                     ) : (
                       "Add To Cart"
                     )}
@@ -550,7 +559,15 @@ export default function ProductDetailPage() {
                       navigate("/checkout");
                     }
                   }}
-                  className="w-full brown hover:shadow-md cursor-pointer text-white px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm"
+                  disabled={
+                    currentVariant?.stock !== undefined &&
+                    currentVariant.stock <= 0
+                  }
+                  className={`w-full ${
+                    currentVariant?.stock <= 0
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "brown hover:shadow-md cursor-pointer text-white"
+                  } px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm`}
                 >
                   Buy Now
                 </button>
@@ -697,16 +714,18 @@ export default function ProductDetailPage() {
                                           </span>
                                           {gemstoneVariant.certificateUrl && (
                                             <a
-  href={gemstoneVariant.certificateUrl}
-  target="_blank"
-  rel="noopener noreferrer"
-  download={`${gemstoneVariant.certification}_certificate.pdf`}
-  className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
-  title="Download Certificate"
->
-  Download{" "}
-  <ImDownload2 className="text-base transition-transform duration-200 group-hover:translate-y-0.5" />
-</a>
+                                              href={
+                                                gemstoneVariant.certificateUrl
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              download={`${gemstoneVariant.certification}_certificate.pdf`}
+                                              className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
+                                              title="Download Certificate"
+                                            >
+                                              Download{" "}
+                                              <ImDownload2 className="text-base transition-transform duration-200 group-hover:translate-y-0.5" />
+                                            </a>
                                           )}
                                         </div>
                                       </td>
