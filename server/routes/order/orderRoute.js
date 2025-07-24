@@ -1,5 +1,6 @@
 import { Router } from "express";
 import orderController from "../../controller/order/orderController.js";
+import { isAdmin } from "../../middleware/isAdmin.js";
 
 const router = Router();
 
@@ -15,5 +16,8 @@ router.get("/fetch/:orderId/payments", orderController.getPayments);
 
 router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
 router.post("/customer/cancel/:orderId", orderController.customerSingleOrderCancel);
+
+
+router.post("/sales-report",isAdmin,orderController.orderSalesReport)
 
 export default router;

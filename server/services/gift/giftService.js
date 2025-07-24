@@ -116,7 +116,6 @@ export const giftCardService = {
   // CUSTOMER: Redeem
   async redeemGiftCard({ code, customerId }) {
     const giftCard = await prisma.giftCard.findUnique({ where: { code } });
-    console.log(giftCard);
     
     if (!giftCard) throw new Error("Invalid gift card code");
     if (giftCard.isRedeemed) throw new Error("Gift card already redeemed");
@@ -126,10 +125,7 @@ export const giftCardService = {
       throw new Error("Gift card not assigned to this user");
  
 
-
       return {value:giftCard.value, currency:giftCard.currency}
-
-
 
   },
 };

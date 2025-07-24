@@ -115,15 +115,49 @@ const orderController = {
     try {
 
       const { cancelledReason } = req.body
-   
+
 
 
       const result = await orderService.cancelSingleOrderItem(req.params.orderId, cancelledReason);
-      res.status(200).json({ success: true,message:"Your Order is Cancelled ", data: result });
+      res.status(200).json({ success: true, message: "Your Order is Cancelled ", data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }
   },
+
+
+  
+  // Order Sales Report
+  async orderSalesReport(req, res) {
+
+    try {
+      const year = parseInt(req.query.year) || new Date().getFullYear();
+      const data = await orderService.getOrderReportGrouped(year)
+
+
+
+      res.status(200).json({
+        success: true,
+        message: "fetch Order Report",
+        data
+      });
+
+
+    } catch (error) {
+      console.error("Error generating grouped report:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to generate grouped order report",
+      });
+    }
+  }
+
+
+
+
+
+
+
 
 
 };

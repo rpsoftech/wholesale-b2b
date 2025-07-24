@@ -133,14 +133,13 @@ export const adminGiftCardController = {
         customerId: req?.session?.user?.id,
       });
 
-
-
       return successResponse(
         res,
         200,
         "Gift card redeemed successfully",
         result
       );
+      
     } catch (error) {
       return res.json({
         statusCode: error.statusCode,
