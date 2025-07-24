@@ -1028,9 +1028,7 @@ model Category {
   blogs       BlogPost[]
 }
 
-model test{
-   id: number,
-}
+
 
 model BlogPost {
   id          String    @id @default(uuid())

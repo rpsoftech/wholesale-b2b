@@ -55,6 +55,7 @@ const MainContent = () => {
       <ProductInsights
         loading={loading}
         topCategory={data?.topCategory}
+        bestSellingProducts={data?.bestSellingProductDetails}
         mostWishlistedProducts={data?.mostWishlistedProducts}
       />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-3 xl:gap-5 md:gap-10 mt-8 mb-6">

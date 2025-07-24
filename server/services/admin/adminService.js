@@ -95,6 +95,7 @@ const adminService = {
         monthlyOrders,
         topCategory,
         mostWishlistedProducts,
+        bestSellingProducts,
       ] = await Promise.all([
         prisma.order.aggregate({
           _sum: {
@@ -216,7 +217,24 @@ const adminService = {
             },
           },
         }),
-       
+        prisma.orderItem.groupBy({
+          by: ["productVariantId"],
+          _sum: {
+            quantity: true,
+          },
+          where: {
+            order: {
+              ...whereFilter,
+              status: "DELIVERED",
+            },
+          },
+          orderBy: {
+            _sum: {
+              quantity: "desc",
+            },
+          },
+          take: 5,
+        }),
       ]);
 
       const topCategoriesWithImages = await Promise.all(
@@ -268,7 +286,31 @@ const adminService = {
         })
       );
 
-     
+      const bestSellingProductDetails = await Promise.all(
+        bestSellingProducts.map(async (item) => {
+          const productVariant = await prisma.productVariant.findUnique({
+            where: { id: item.productVariantId },
+            select: {
+              productVariantTitle: true,
+              productVariantImage: true,
+              products: {
+                select: {
+                  name: true,
+                  productSlug: true,
+                },
+              },
+            },
+          });
+
+          return {
+            id: item.productVariantId,
+            title: productVariant?.productVariantTitle || "Unknown Product",
+            image: productVariant?.productVariantImage[0]?.imageUrl || null,
+            productSlug: productVariant?.products?.productSlug || "",
+            quantitySold: item._sum.quantity,
+          };
+        })
+      );
 
       console.log("category order=>", topCategory);
       // Group monthly sales manually without date-fns
@@ -326,6 +368,7 @@ const adminService = {
         monthlySalesReport,
         topCategory: topCategoriesWithImages,
         mostWishlistedProducts: mostWishlistedWithDetails,
+        bestSellingProductDetails: bestSellingProductDetails,
       };
     } catch (error) {
       console.error("Error in fetchDashboardCount:", error);
