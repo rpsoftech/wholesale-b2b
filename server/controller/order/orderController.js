@@ -25,7 +25,6 @@ const orderController = {
     }
   },
 
-
   async getOrderById(req, res) {
     try {
       const result = await orderService.getOrderById(req.params.orderId);
@@ -37,8 +36,12 @@ const orderController = {
 
   async getOrdersByUser(req, res) {
     const customerId = req.session?.user?.id;
+
     try {
-      const result = await orderService.getOrdersByCustomer(customerId);
+      const result = await orderService.getOrdersByCustomer(
+        req.query,
+        customerId
+      );
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
@@ -83,8 +86,6 @@ const orderController = {
     }
   },
 
-
-
   async trackCustomerOrder(req, res) {
     try {
       const result = await orderService.trackCustomerOrder(
@@ -96,52 +97,50 @@ const orderController = {
     }
   },
 
-
-
-
   async customerOrderCancel(req, res) {
     try {
-
-      const { cancelledReason } = req.body
-      const result = await orderService.customerOrderCancel(req.params.orderId, cancelledReason);
+      const { cancelledReason } = req.body;
+      const result = await orderService.customerOrderCancel(
+        req.params.orderId,
+        cancelledReason
+      );
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }
   },
 
-
   async customerSingleOrderCancel(req, res) {
     try {
+      const { cancelledReason } = req.body;
 
-      const { cancelledReason } = req.body
-
-
-
-      const result = await orderService.cancelSingleOrderItem(req.params.orderId, cancelledReason);
-      res.status(200).json({ success: true, message: "Your Order is Cancelled ", data: result });
+      const result = await orderService.cancelSingleOrderItem(
+        req.params.orderId,
+        cancelledReason
+      );
+      res
+        .status(200)
+        .json({
+          success: true,
+          message: "Your Order is Cancelled ",
+          data: result,
+        });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }
   },
 
-
-
   // Order Sales Report
   async orderSalesReport(req, res) {
-
     try {
       const year = new Date().getFullYear();
-      const data = await orderService.getOrderReportGrouped(year, req.query)
-
+      const data = await orderService.getOrderReportGrouped(year, req.query);
 
       res.status(200).json({
         success: true,
         message: "fetch Order Report",
-        data
+        data,
       });
-
-
     } catch (error) {
       console.error("Error generating grouped report:", error);
       res.status(500).json({
@@ -151,18 +150,17 @@ const orderController = {
     }
   },
 
-  
   // order report
   async orderReport(req, res) {
     try {
       const year = new Date().getFullYear();
-      const { status } = req.query
+      const { status } = req.query;
 
       if (!status) {
         res.status(400).json({
           success: true,
           message: "Status is Required",
-        })
+        });
       }
 
       const OrderStatusEnum = [
@@ -177,28 +175,26 @@ const orderController = {
         "REFUNDED",
       ];
 
-
       const isValidStatus = OrderStatusEnum.includes(status);
 
       if (!isValidStatus) {
-         res.status(400).json({
-          sucess:false,
-          message:"Status is Not Valid"
-         })
+        res.status(400).json({
+          sucess: false,
+          message: "Status is Not Valid",
+        });
       }
 
-
-
-
-      const data = await orderService.getOrderReportByStatusFilter({ status, year, query: req.query })
+      const data = await orderService.getOrderReportByStatusFilter({
+        status,
+        year,
+        query: req.query,
+      });
 
       res.status(200).json({
         success: true,
         message: "Order Report Are:-",
-        data
+        data,
       });
-
-
     } catch (error) {
       console.error("Error generating grouped report:", error);
       res.status(500).json({
@@ -206,8 +202,7 @@ const orderController = {
         message: "Failed to generate grouped order report",
       });
     }
-  }
-
+  },
 };
 
 export default orderController;

@@ -89,6 +89,8 @@ import OrderHistoryDetail from "./Pages/User/OrderHistory/OrderHistoryDetail";
 import Tracking from "./Pages/Tracking/Tracking";
 import MyGifts from "./Pages/User/MyGifts/MyGifts";
 import CompareProducts from "./Pages/CompareProducts/CompareProducts";
+import OrderReport from "./Pages/Admin/Analytics/OrderReport";
+import SalesReport from "./Pages/Admin/Analytics/SalesReport";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -287,11 +289,14 @@ function App() {
                   />
                   <Route path="my-profile" element={<AdminProfile />} />
                   <Route path="support" element={<Support />} />
-                  <Route path="custom-orders" element={<CustomOrder />} />
+                  {/* <Route path="custom-orders" element={<CustomOrder />} /> */}
                   <Route path="manage-customer" element={<UserManagement />} />
                   <Route path="coupon" element={<Coupon />} />
-                  <Route path="promotions" element={<Promotion />} />
+                  {/* <Route path="promotions" element={<Promotion />} /> */}
+                  <Route path="analytics/sales-reports" element={<SalesReport />} />
+                  <Route path="analytics/order-reports" element={<OrderReport />} />
                   <Route path="reviews-and-ratings" element={<Reviews />} />
+
                 </Route>
               </Route>
 

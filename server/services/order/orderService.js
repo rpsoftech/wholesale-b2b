@@ -455,10 +455,29 @@ const orderService = {
     }
   },
 
-  async getOrdersByCustomer(customerId) {
+  async getOrdersByCustomer(query, customerId) {
+    const { search, status } = query;
+
     if (!customerId) throw new Error("Customer ID is required.");
+
+    const whereClause = { customerId };
+
+    if (search) {
+      whereClause.OR = [
+        { orderNumber: search },
+        {
+          orderItems: {
+            some: {
+              productName: { contains: search, mode: "insensitive" },
+            },
+          },
+        },
+      ];
+    }
+    if (status) whereClause.status = status;
+
     return await prisma.order.findMany({
-      where: { customerId },
+      where: whereClause,
       orderBy: { createdAt: "desc" },
       select: {
         id: true,

@@ -1740,6 +1740,11 @@ const productVariantService = {
           where: { id },
           data: { isNewArrival: !existing.isNewArrival },
         });
+      } else if (status === "isGift") {
+        result = await prisma.productVariant.update({
+          where: { id },
+          data: { isGift: !existing.isGift },
+        });
       }
 
       return {
@@ -1797,8 +1802,8 @@ const productVariantService = {
   async productComparison(data) {
     try {
       const { productSlugs } = data;
-      console.log('data=>',productSlugs);
-      
+      console.log("data=>", productSlugs);
+
       const compare = await prisma.productVariant.findMany({
         where: {
           productVariantSlug: {
