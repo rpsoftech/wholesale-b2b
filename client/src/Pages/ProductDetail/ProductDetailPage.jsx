@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { FaAngleDown, FaAngleUp, FaHeart, FaRegHeart } from "react-icons/fa6";
-import { MdKeyboardArrowRight } from "react-icons/md";
+import { MdKeyboardArrowRight, MdOutlineDownloading } from "react-icons/md";
 import RelatedSuggestions from "./RelatedSuggestion";
 import { fetchProductBySlug } from "../../api/Public/publicApi";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -16,6 +16,7 @@ import ShareButton from "../../components/ShareButton/ShareButton";
 import RecentlyViewed from "./RecentlyViewed";
 import { AuthContext } from "../../Context/Auth";
 import ButtonLoading from "../../components/Loaders/ButtonLoading";
+import { ImDownload2 } from "react-icons/im";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -690,7 +691,26 @@ export default function ProductDetailPage() {
                                         Certification
                                       </td>
                                       <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                        {gemstoneVariant.certification}
+                                        <div className="flex items-center justify-between">
+                                          <span>
+                                            {gemstoneVariant.certification}
+                                          </span>
+                                          {gemstoneVariant.certificateUrl && (
+                                            <a
+                                              href={
+                                                gemstoneVariant.certificateUrl
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              download={`${gemstoneVariant.certification}_certificate.pdf`}
+                                              className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
+                                              title="Download Certificate"
+                                            >
+                                              Download{" "}
+                                              <ImDownload2 className="text-base opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                                            </a>
+                                          )}
+                                        </div>
                                       </td>
                                     </tr>
                                   )}
