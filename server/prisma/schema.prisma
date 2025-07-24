@@ -148,15 +148,15 @@ enum addressType {
 
 //shipping address for customer and retailer
 model Address {
-  id         String @id @default(uuid())
-  houseNo    String
-  landMark   String
-  street     String
-  postalCode String
-  city       String
-  state      String
-  country    String
-  phone      String?
+  id          String       @id @default(uuid())
+  houseNo     String
+  landMark    String
+  street      String
+  postalCode  String
+  city        String
+  state       String
+  country     String
+  phone       String?
   isBilling   Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -203,6 +203,7 @@ model Admin {
   extraPermissions    Permission[]
   BlogPost            BlogPost[]
   MetalVariantHistory MetalVariantHistory[]
+  gemstoneUpdates     GemstoneHistory[]     @relation("AdminToGemstoneHistories")
   GiftCard            GiftCard[]
 }
 
@@ -374,9 +375,9 @@ enum GemstoneOrigin {
 
 //schema for gemstoneVariant
 model GemstoneVariant {
-  id                  String           @id @default(uuid())
-  gemstoneVariantSlug String           @unique
-  gemstoneType        GemstoneType     @relation(fields: [gemstoneTypeId], references: [id], onDelete: Cascade)
+  id                  String            @id @default(uuid())
+  gemstoneVariantSlug String            @unique
+  gemstoneType        GemstoneType      @relation(fields: [gemstoneTypeId], references: [id], onDelete: Cascade)
   origin              GemstoneOrigin?
   gemstoneTypeId      String
   clarity             String // VVS1, VVS2, VS1 etc.
@@ -392,12 +393,30 @@ model GemstoneVariant {
   productVariant      ProductVariant[]
   imageUrl            String?
   certificateUrl      String?
+  gemstoneHistory     GemstoneHistory[]
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   MakingChargeWeightRange MakingChargeWeightRange[]
 
   @@index([gemstoneTypeId, clarity, cut, gemstonePrice])
+}
+
+model GemstoneHistory {
+  id                   String   @id @default(uuid()) // Unique identifier for each history record
+  gemstoneVariantId    String
+  gemstoneTypeId       String
+  colorLabel           String?
+  clarityLabel         String
+  gemstonePriceInCarat Float
+  byBackPrice          Float?
+  staffId              String
+  updatedBy            Admin    @relation("AdminToGemstoneHistories", fields: [staffId], references: [id])
+  updatedAt            DateTime @default(now()) // Timestamp when the record was updated
+
+  gemstoneVariant GemstoneVariant @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade) // Relation to original GemstoneVariant
+
+  @@index([gemstoneVariantId]) // Index for fast lookups by gemstone variant ID
 }
 
 //schema for jewelary type like  ring, necklace, bracelete, earring, toe Ring, Anclets, nose jewelry
@@ -1027,8 +1046,6 @@ model Category {
   imageUrl    String?
   blogs       BlogPost[]
 }
-
-
 
 model BlogPost {
   id          String    @id @default(uuid())
