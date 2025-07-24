@@ -92,7 +92,6 @@ const Wishlist = ({ onClose }) => {
   const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
     useWishlist();
 
-  console.log("Wishlist Items:", wishlistItems);
 
   if (error) return null;
 
@@ -230,6 +229,8 @@ const Wishlist = ({ onClose }) => {
                 <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">
                   <Link
                     to={`/shop-all/details/${item.productVariant?.products?.productSlug}`}
+                    onClick={onClose}
+                    className="cursor-pointer"
                   >
                     <button className="w-full flex items-center justify-center gap-2 bg-brown hover:bg-brown-dark text-white py-2 px-4 rounded text-xs font-medium transition-colors">
                       <FiShoppingBag className="w-4 h-4" />

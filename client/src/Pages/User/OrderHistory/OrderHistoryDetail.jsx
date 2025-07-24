@@ -20,7 +20,6 @@ import {
 import { Textarea } from "../../../components/ui/textarea";
 import { FaRegImage } from "react-icons/fa6";
 
-
 const OrderHistoryDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -75,8 +74,8 @@ const OrderHistoryDetail = () => {
 
     setIsCancelling(true);
     try {
-    console.log(currentItemToCancel);
-    
+      console.log(currentItemToCancel);
+
       await cancelCustomerOrder(currentItemToCancel.id, cancelledReason);
       toast.success("Order item cancelled successfully");
       // Refresh order details
@@ -164,15 +163,22 @@ const OrderHistoryDetail = () => {
               Delivery Address
             </h2>
             <p className="font-bold">{`${orderDetail.customer.firstName} ${orderDetail.customer.lastName}`}</p>
-            <p className="text-xs sm:text-sm my-1 sm:mt-1 font-semibold">
-              Shipping Address
-            </p>
-            <p className="text-xs sm:text-sm">
-              {`${orderDetail.address.houseNo}, ${orderDetail.address.street}, ${orderDetail.address.landMark}, ${orderDetail.address.city}, ${orderDetail.address.state}, ${orderDetail.address.country}`}
-            </p>
+            {orderDetail?.address && (
+              <>
+                <p className="text-xs sm:text-sm my-1 sm:mt-1 font-semibold">
+                  Shipping Address
+                </p>
+
+                <p className="text-xs sm:text-sm">
+                  {`${orderDetail?.address?.houseNo}, ${orderDetail?.address?.street}, ${orderDetail?.address?.landMark}, ${orderDetail?.address?.city}, ${orderDetail?.address?.state}, ${orderDetail?.address?.country}`}
+                </p>
+              </>
+            )}
             <p className="text-xs sm:text-sm mt-2 font-semibold">
               Phone number -{" "}
-              <span className="font-normal">{orderDetail.customer.phone}</span>
+              <span className="font-normal">
+                {orderDetail?.customer?.phone}
+              </span>
             </p>
           </div>
 
@@ -270,7 +276,6 @@ const OrderHistoryDetail = () => {
                       </Button>
                     ) : null}
                   </div>
-                 
                 </div>
               </div>
             ))}
@@ -336,8 +341,12 @@ const OrderHistoryDetail = () => {
       <Dialog open={isCancelModalOpen} onOpenChange={setIsCancelModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className={'text-md sm:text-lg'}>Cancel Order Item</DialogTitle>
-            <DialogDescription className={'text-xs sm:text-sm lg:text-xs xl:text-sm'}>
+            <DialogTitle className={"text-md sm:text-lg"}>
+              Cancel Order Item
+            </DialogTitle>
+            <DialogDescription
+              className={"text-xs sm:text-sm lg:text-xs xl:text-sm"}
+            >
               Are you sure you want to cancel this order item? Please provide a
               reason for cancellation.
             </DialogDescription>
@@ -384,7 +393,9 @@ const OrderHistoryDetail = () => {
               className="min-h-[100px] text-xs sm:text-sm lg:text-xs xl:text-sm"
             />
           </div>
-          <DialogFooter className={'flex flex-row justify-between items-center'}>
+          <DialogFooter
+            className={"flex flex-row justify-between items-center"}
+          >
             <Button
               variant="outline"
               onClick={() => {
@@ -399,8 +410,7 @@ const OrderHistoryDetail = () => {
               variant="destructive"
               onClick={handleCancelOrder}
               disabled={isCancelling}
-                            className="text-xs sm:text-sm lg:text-xs xl:text-sm"
-
+              className="text-xs sm:text-sm lg:text-xs xl:text-sm"
             >
               {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
             </Button>

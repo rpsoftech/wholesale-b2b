@@ -175,7 +175,7 @@ const OrderCard = ({ order, displayPrice }) => {
                       <button
                         className="text-xs text-gray-500 hover:text-gray-700 cp"
                         onClick={(e) => {
-                          e.preventDefault(); 
+                          e.preventDefault();
                           handleReviewClick(item);
                         }}
                       >
@@ -284,7 +284,10 @@ const OrderCard = ({ order, displayPrice }) => {
                 ) : (
                   order.paymentStatus === "SUCCESS" && (
                     <button
-                      onClick={() => handleReviewClick(item)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleReviewClick(item);
+                      }}
                       className="mt-2 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1 rounded-full flex items-center"
                     >
                       <StarIcon className="h-3 w-3 mr-1" />

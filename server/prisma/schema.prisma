@@ -148,14 +148,15 @@ enum addressType {
 
 //shipping address for customer and retailer
 model Address {
-  id          String       @id @default(uuid())
-  houseNo     String
-  landMark    String
-  street      String
-  postalCode  String
-  city        String
-  state       String
-  country     String
+  id         String @id @default(uuid())
+  houseNo    String
+  landMark   String
+  street     String
+  postalCode String
+  city       String
+  state      String
+  country    String
+  phone      String?
   isBilling   Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt

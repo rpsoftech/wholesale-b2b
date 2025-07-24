@@ -23,6 +23,7 @@ import PayPalButton from "./PayPalButton";
 import Select from "react-select";
 import countryList from "country-list";
 import { toast } from "sonner";
+import { IoImage } from "react-icons/io5";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -209,7 +210,9 @@ const Checkout = () => {
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
       className={`relative ${
-        isCartItem ? "w-16 h-16  md:w-16 md:h-16 aspect-square" : "w-full aspect-square"
+        isCartItem
+          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+          : "w-full aspect-square"
       }`}
     >
       <Swiper
@@ -231,9 +234,9 @@ const Checkout = () => {
       >
         {productVariant.productVariantImage.length === 0 ? (
           <SwiperSlide>
-            <div className="flex items-center bg-gray-200 justify-center h-full w-full">
-              <span className="text-gray-400 text-xs sm:text-sm font-semibold">
-                No Image
+            <div className="flex items-center bg-gray-200 justify-center border border-dashed border-gray-300 h-full w-full">
+              <span className="text-gray-400 text-xl font-semibold">
+                <IoImage />
               </span>
             </div>
           </SwiperSlide>
@@ -602,44 +605,44 @@ const Checkout = () => {
                         placeholder="Select country"
                         className="country-select "
                         classNamePrefix="select"
-                         styles={{
-                        control: (base) => ({
-                          ...base,
-                          border: "2px solid #868686",
-                          padding: "0px 4px",
-                          minHeight: "38px",
-                          "@media (max-width: 640px)": {
-                            padding: "0px 0px",
-                            fontSize: "12px",
-                            minHeight: "34px",
-                          },
-                          borderRadius: "0",
-                          boxShadow: "none",
-                          "&:hover": {
-                            borderColor: "#868686",
-                          },
-                          "&:focus-within": {
-                            borderColor: "#868686",
-                          },
-                        }),
-                        dropdownIndicator: (base) => ({
-                          ...base,
-                          padding: "4px",
-                          "@media (min-width: 640px)": {
-                            padding: "2px",
-                          },
-                          color: "#6b7280",
-                        }),
-                        indicatorSeparator: () => ({}),
-                        option: (base, { isSelected }) => ({
-                          ...base,
-                          backgroundColor: isSelected ? "#f3f4f6" : "white",
-                          color: "#111827",
-                          "&:hover": {
-                            backgroundColor: "#f3f4f6",
-                          },
-                        }),
-                      }}
+                        styles={{
+                          control: (base) => ({
+                            ...base,
+                            border: "2px solid #868686",
+                            padding: "0px 4px",
+                            minHeight: "38px",
+                            "@media (max-width: 640px)": {
+                              padding: "0px 0px",
+                              fontSize: "12px",
+                              minHeight: "34px",
+                            },
+                            borderRadius: "0",
+                            boxShadow: "none",
+                            "&:hover": {
+                              borderColor: "#868686",
+                            },
+                            "&:focus-within": {
+                              borderColor: "#868686",
+                            },
+                          }),
+                          dropdownIndicator: (base) => ({
+                            ...base,
+                            padding: "4px",
+                            "@media (min-width: 640px)": {
+                              padding: "2px",
+                            },
+                            color: "#6b7280",
+                          }),
+                          indicatorSeparator: () => ({}),
+                          option: (base, { isSelected }) => ({
+                            ...base,
+                            backgroundColor: isSelected ? "#f3f4f6" : "white",
+                            color: "#111827",
+                            "&:hover": {
+                              backgroundColor: "#f3f4f6",
+                            },
+                          }),
+                        }}
                       />
                       {addressForm.touched.country &&
                       addressForm.errors.country ? (

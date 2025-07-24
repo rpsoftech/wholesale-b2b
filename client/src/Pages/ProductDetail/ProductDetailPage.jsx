@@ -697,18 +697,16 @@ export default function ProductDetailPage() {
                                           </span>
                                           {gemstoneVariant.certificateUrl && (
                                             <a
-                                              href={
-                                                gemstoneVariant.certificateUrl
-                                              }
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              download={`${gemstoneVariant.certification}_certificate.pdf`}
-                                              className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
-                                              title="Download Certificate"
-                                            >
-                                              Download{" "}
-                                              <ImDownload2 className="text-base opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                                            </a>
+  href={gemstoneVariant.certificateUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  download={`${gemstoneVariant.certification}_certificate.pdf`}
+  className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
+  title="Download Certificate"
+>
+  Download{" "}
+  <ImDownload2 className="text-base transition-transform duration-200 group-hover:translate-y-0.5" />
+</a>
                                           )}
                                         </div>
                                       </td>

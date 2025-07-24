@@ -33,6 +33,7 @@ const userAddressController = {
       postalCode,
       isBilling,
       addressType,
+      phone  
     } = request.body;
 
     try {
@@ -47,6 +48,7 @@ const userAddressController = {
         postalCode,
         isBilling,
         addressType,
+        phone  
       });
 
       return response.status(201).json({

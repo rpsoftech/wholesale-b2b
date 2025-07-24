@@ -68,6 +68,7 @@ const CompareProducts = () => {
     ) {
       fetchComparisonData();
     }
+    window.scrollTo(0, 0); 
   }, [compareProducts, searchParams, navigate]);
 
   const handleClearCompare = () => {
