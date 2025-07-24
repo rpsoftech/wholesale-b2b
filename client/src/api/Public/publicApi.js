@@ -214,3 +214,8 @@ export const cancelCustomerOrder = (orderId, cancelledReason) => {
     cancelledReason,
   });
 };
+
+
+export const fetchProductStylesByJewelryType = (jewelryTypeSlug) => {
+  return axios.get(`/public/product-styles/${jewelryTypeSlug}`);
+} 

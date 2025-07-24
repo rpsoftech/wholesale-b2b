@@ -15,6 +15,7 @@ import useAuth from "../../Hooks/useAuth";
 import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
 import {
+  fetchProductStylesByJewelryType,
   getAllPublicCurrencies,
   getSideFilterData,
 } from "../../api/Public/publicApi";
@@ -28,7 +29,39 @@ const Navbar = () => {
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const { user, setUser } = useAuth();
   const [currencyList, setCurrencyList] = useState([]);
+  const [hoveredItem, setHoveredItem] = useState(null);
+  const [productStyles, setProductStyles] = useState({});
 
+  const fetchProductStyles = async (jewelryTypeSlug) => {
+    if (productStyles[jewelryTypeSlug]) return; // Already fetched
+
+    try {
+      const response = await fetchProductStylesByJewelryType(jewelryTypeSlug);
+      setProductStyles((prev) => ({
+        ...prev,
+        [jewelryTypeSlug]: response.data.data,
+      }));
+    } catch (err) {
+      console.error("Error fetching product styles:", err);
+    }
+  };
+
+  const handleItemHover = (item) => {
+    if (item.title === "RINGS") {
+      setHoveredItem("RINGS");
+      fetchProductStyles("ring");
+    } else if (item.title === "EARRINGS") {
+      setHoveredItem("EARRINGS");
+      fetchProductStyles("earring");
+    } else if (item.title === "NECKLACES") {
+      setHoveredItem("NECKLACES");
+      fetchProductStyles("necklace");
+    } else if (item.title === "BRACELETS") {
+      setHoveredItem("BRACELETS");
+      fetchProductStyles("bracelet");
+    }
+
+  };
   const logout = useLogout();
 
   const handleLogout = async () => {
@@ -115,7 +148,7 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: navbarData.style.map((style) => ({
+            links: (productStyles["ring"] || navbarData.style).map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
@@ -157,13 +190,16 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: navbarData.style.map((style) => ({
-              name: style.name,
-              path: generateShopAllUrl({
-                productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "earring",
-              }),
-            })),
+
+            links: (productStyles["earring"] || navbarData.style).map(
+              (style) => ({
+                name: style.name,
+                path: generateShopAllUrl({
+                  productStyleSlug: style.productStyleSlug,
+                  jewelryTypeSlug: "earring",
+                }),
+              })
+            ),
           },
           {
             title: "Shop By Shape",
@@ -199,13 +235,15 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: navbarData.style.map((style) => ({
-              name: style.name,
-              path: generateShopAllUrl({
-                productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "necklace",
-              }),
-            })),
+            links: (productStyles["necklace"] || navbarData.style).map(
+              (style) => ({
+                name: style.name,
+                path: generateShopAllUrl({
+                  productStyleSlug: style.productStyleSlug,
+                  jewelryTypeSlug: "necklace",
+                }),
+              })
+            ),
           },
           {
             title: "Shop By Metal",
@@ -231,13 +269,16 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: navbarData.style.map((style) => ({
-              name: style.name,
-              path: generateShopAllUrl({
-                productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "bracelet",
-              }),
-            })),
+
+            links: (productStyles["bracelet"] || navbarData.style).map(
+              (style) => ({
+                name: style.name,
+                path: generateShopAllUrl({
+                  productStyleSlug: style.productStyleSlug,
+                  jewelryTypeSlug: "bracelet",
+                }),
+              })
+            ),
           },
           {
             title: "Shop By Shape",
@@ -383,7 +424,12 @@ const Navbar = () => {
               }
 
               return (
-                <li key={index} className="group">
+                <li
+                  key={index}
+                  className="group"
+                  onMouseEnter={() => handleItemHover(item)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                >
                   <div className="flex items-center gap-1 hover:text-[#ce967e] transition cursor-pointer py-2">
                     <span>{item.title}</span>
                     <IoIosArrowDown

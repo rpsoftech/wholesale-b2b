@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { FaRegUser } from "react-icons/fa6";
 import { HiOutlineMenuAlt1, HiX } from "react-icons/hi";
 import useAuth from "../../Hooks/useAuth";
+import { fetchProductStylesByJewelryType } from "../../api/Public/publicApi";
 
 const MobileDrawer = ({ navItems, megaMenuData }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,6 +12,122 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   const [openIndex, setOpenIndex] = useState(null);
   const [showAuthDrawer, setShowAuthDrawer] = useState(false);
   const { user } = useAuth();
+  const [productStyles, setProductStyles] = useState({});
+
+  const fetchProductStyles = async (jewelryTypeSlug) => {
+    if (productStyles[jewelryTypeSlug]) return; // Already fetched
+
+    try {
+      const response = await fetchProductStylesByJewelryType(jewelryTypeSlug);
+      setProductStyles((prev) => ({
+        ...prev,
+        [jewelryTypeSlug]: response.data.data,
+      }));
+    } catch (err) {
+      console.error("Error fetching product styles:", err);
+    }
+  };
+
+  const handleMobileItemClick = (itemTitle) => {
+    setActiveTab(itemTitle);
+
+    // Map the item title to the corresponding jewelry type slug
+    const jewelryTypeMap = {
+      RINGS: "ring",
+      EARRINGS: "earring",
+      NECKLACES: "necklace",
+      BRACELETS: "bracelet",
+      "MEN'S COLLECTION": "mens-collection",
+      GIFTS: "gifts",
+    };
+
+    const jewelryTypeSlug = jewelryTypeMap[itemTitle];
+    if (jewelryTypeSlug) {
+      fetchProductStyles(jewelryTypeSlug);
+    }
+  };
+
+  const generateMegaMenuDataWithStyles = () => {
+    return {
+      RINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (
+              productStyles["ring"] || megaMenuData.RINGS.categories[0].links
+            ).map((style) => ({
+              name: style.name,
+              path:
+                megaMenuData.RINGS.categories[0].links.find(
+                  (link) => link.name === style.name
+                )?.path || "#",
+            })),
+          },
+          ...megaMenuData.RINGS.categories.slice(1),
+        ],
+        images: megaMenuData.RINGS.images,
+      },
+      EARRINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (
+              productStyles["earring"] ||
+              megaMenuData.EARRINGS.categories[0].links
+            ).map((style) => ({
+              name: style.name,
+              path:
+                megaMenuData.EARRINGS.categories[0].links.find(
+                  (link) => link.name === style.name
+                )?.path || "#",
+            })),
+          },
+          ...megaMenuData.EARRINGS.categories.slice(1),
+        ],
+        images: megaMenuData.EARRINGS.images,
+      },
+      NECKLACES: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (
+              productStyles["necklace"] ||
+              megaMenuData.NECKLACES.categories[0].links
+            ).map((style) => ({
+              name: style.name,
+              path:
+                megaMenuData.NECKLACES.categories[0].links.find(
+                  (link) => link.name === style.name
+                )?.path || "#",
+            })),
+          },
+          ...megaMenuData.NECKLACES.categories.slice(1),
+        ],
+        images: megaMenuData.NECKLACES.images,
+      },
+      BRACELETS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (
+              productStyles["bracelet"] ||
+              megaMenuData.BRACELETS.categories[0].links
+            ).map((style) => ({
+              name: style.name,
+              path:
+                megaMenuData.BRACELETS.categories[0].links.find(
+                  (link) => link.name === style.name
+                )?.path || "#",
+            })),
+          },
+          ...megaMenuData.BRACELETS.categories.slice(1),
+        ],
+        images: megaMenuData.BRACELETS.images,
+      },
+      "MEN'S COLLECTION": megaMenuData["MEN'S COLLECTION"],
+      GIFTS: megaMenuData.GIFTS,
+    };
+  };
 
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -46,6 +163,8 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   const megaMenuItems = navItems.filter(
     (item) => megaMenuData[item.title] && item.title !== "SHOP ALL"
   );
+
+  const currentMegaMenuData = generateMegaMenuDataWithStyles();
 
   return (
     <>
@@ -86,8 +205,8 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
               <a href="/user/profile">
                 <div className="flex items-center gap-3 px-1 py-2">
                   <div className="bg-white text-black rounded-full p-3">
-                     {user.firstName.charAt(0)}
-                     {user.lastName.charAt(0)} 
+                    {user.firstName?.charAt(0)}
+                    {user.lastName?.charAt(0)}
                   </div>
                   <div>
                     <p className="text-xs font-light">My Account</p>
@@ -106,24 +225,20 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
             </button>
           </div>
 
-          <div className="px-4 py-4 border-b-2 border-gray-300">
-            <Link
-              to="/shop-all"
-              className="text-sm font-medium text-gray-800"
-              onClick={() => setIsOpen(false)}
-            >
-              SHOP ALL
-            </Link>
-          </div>
+          <Link
+            to="/shop-all"
+            className="block px-4 py-4 border-b-2 border-gray-300"
+            onClick={() => setIsOpen(false)}
+          >
+            <span className="text-sm font-medium text-gray-800">SHOP ALL</span>
+          </Link>
 
           <div className="overflow-x-auto scrollbarWidthNone px-2 py-4 border-b-2 border-gray-300 whitespace-nowrap no-scrollbar">
             <div className="flex gap-4 w-max">
               {megaMenuItems.map((item) => (
                 <button
                   key={item.title}
-                  onClick={() =>
-                    setActiveTab(activeTab === item.title ? null : item.title)
-                  }
+                  onClick={() => handleMobileItemClick(item.title)}
                   className={`px-4 py-2 text-xs whitespace-nowrap  ${
                     activeTab === item.title
                       ? "bg-brown text-white"
@@ -136,40 +251,42 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
             </div>
           </div>
 
-          {activeTab && megaMenuData[activeTab] && (
+          {activeTab && currentMegaMenuData[activeTab] && (
             <div className="text-gray-800">
-              {megaMenuData[activeTab].categories.map((category, idx) => (
-                <div key={idx}>
-                  <div
-                    className="flex items-center justify-between px-4 py-5 text-sm cursor-pointer border-b border-gray-300"
-                    onClick={() => toggleAccordion(idx)}
-                  >
-                    <div className="flex items-center gap-5">
-                      <span className="text-sm text-[#818080]">
-                        {openIndex === idx ? "−" : "+"}
-                      </span>
-                      <span className="text-[#818080] font-light">
-                        {category.title}
-                      </span>
+              {currentMegaMenuData[activeTab].categories.map(
+                (category, idx) => (
+                  <div key={idx}>
+                    <div
+                      className="flex items-center justify-between px-4 py-5 text-sm cursor-pointer border-b border-gray-300"
+                      onClick={() => toggleAccordion(idx)}
+                    >
+                      <div className="flex items-center gap-5">
+                        <span className="text-sm text-[#818080]">
+                          {openIndex === idx ? "−" : "+"}
+                        </span>
+                        <span className="text-[#818080] font-light">
+                          {category.title}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  {openIndex === idx && category.links.length > 0 && (
-                    <div className="bg-gray-100 px-6 py-4 space-y-4">
-                      {category.links.map((link, i) => (
-                        <Link
-                          key={i}
-                          to={link.path}
-                          className="block text-xs text-[#818080] hover:text-brown"
-                          onClick={() => setIsOpen(false)}
-                        >
-                          {link.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+                    {openIndex === idx && category.links.length > 0 && (
+                      <div className="bg-gray-100 px-6 py-4 space-y-4">
+                        {category.links.map((link, i) => (
+                          <Link
+                            key={i}
+                            to={link.path}
+                            className="block text-xs text-[#818080] hover:text-brown"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            {link.name}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              )}
             </div>
           )}
 
