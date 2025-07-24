@@ -131,9 +131,8 @@ const orderController = {
   async orderSalesReport(req, res) {
 
     try {
-      const year = parseInt(req.query.year) || new Date().getFullYear();
-      const data = await orderService.getOrderReportGrouped(year)
-
+      const year = new Date().getFullYear();
+      const data = await orderService.getOrderReportGrouped(year,req.query)
 
 
       res.status(200).json({

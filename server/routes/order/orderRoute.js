@@ -18,6 +18,6 @@ router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
 router.post("/customer/cancel/:orderId", orderController.customerSingleOrderCancel);
 
 
-router.post("/sales-report",isAdmin,orderController.orderSalesReport)
+router.post("/sales-report",orderController.orderSalesReport)
 
 export default router;

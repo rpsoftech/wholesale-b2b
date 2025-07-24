@@ -1011,53 +1011,70 @@ const orderService = {
 
 
 
-  async getOrderReportGrouped(year) {
-   
+  async getOrderReportGrouped(year, query) {
+
     // fetch date based on year
     const startDate = new Date(`${year}-01-01T00:00:00.000Z`);
     const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
     try {
+      
+      const totalCount = await prisma.orderItem.count();
 
+      
+      const { page, limit, skip } = paginate(query,totalCount);
       // group by order based on group by
-      const orders = await prisma.order.groupBy({
-        by: ['createdAt'],
+      const orders = await prisma.orderItem.findMany({
+        skip,
+        take: limit,
         where: {
-          createdAt: {
-            gte: startDate,
-            lte: endDate,
+          order: {
+            paymentStatus: 'SUCCESS',
+            createdAt: {
+              gte: new Date(startDate),
+              lte: new Date(endDate),
+            },
           },
-          paymentStatus: 'SUCCESS',
         },
-        _sum: {
-          totalAmount: true,
+        select: {
+          productVariantId: true, // Product ID
+          jewelryType: true,
+          productName: true, // Product Name
+          createdAt: true, // Date
+          priceAtPurchase: true, // Per Rate
+          quantity: true,
+          total: true, // Total amount
+
         },
-        _count: {
-          _all: true,
+        orderBy: {
+          createdAt: 'desc',
         },
       });
 
-      console.log(orders);
+
+
+
+
 
 
       // Initialize array for Jan to Dec
-      const monthlySummary = Array.from({ length: 12 }, (_, i) => ({
-        month: new Date(year, i).toLocaleString('default', { month: 'long' }),
-        totalOrders: 0,
-        totalRevenue: 0,
-      }));
+      // const monthlySummary = Array.from({ length: 12 }, (_, i) => ({
+      //   month: new Date(year, i).toLocaleString('default', { month: 'long' }),
+      //   totalOrders: 0,
+      //   totalRevenue: 0,
+      // }));
 
 
 
       // Process each grouped order
-      orders.forEach(order => {
-        const date = new Date(order.createdAt);
-        const monthIndex = date.getUTCMonth(); // 0-11
-        monthlySummary[monthIndex].totalOrders += order._count._all;
-        monthlySummary[monthIndex].totalRevenue += Number(order._sum.totalAmount || 0);
-      });
+      // orders.forEach(order => {
+      //   const date = new Date(order.createdAt);
+      //   const monthIndex = date.getUTCMonth(); // 0-11
+      //   monthlySummary[monthIndex].totalOrders += order._count._all;
+      //   monthlySummary[monthIndex].totalRevenue += Number(order._sum.totalAmount || 0);
+      // });
 
-      return {year,monthlySummary}
+      return orders
 
       // res.status(200).json({
       //   success: true,
@@ -1071,7 +1088,7 @@ const orderService = {
 
     } catch (error) {
       console.error("Error generating grouped report:", error);
-       throw new Error(error.message,500)
+      throw new Error(error.message, 500)
     }
   }
 
