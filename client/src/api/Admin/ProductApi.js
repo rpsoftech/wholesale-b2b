@@ -193,3 +193,7 @@ export const getOutofStockProducts = (params={}) => {
 export const updateDailyWearStatus = (id, status) => {
   return axiosPrivate.patch(`/product-variant/update/${id}/status`, { status });
 }
+
+export const updateProductVariantStock = (id, stock) => {
+  return axiosPrivate.patch(`/product-variant/update-stock/${id}`, { stock });
+}

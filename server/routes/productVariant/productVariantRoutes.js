@@ -34,6 +34,7 @@ router.patch(
   "/update/status/:status/:id",
   productVariantController.toggleProductVariant
 );
+router.patch("/update-stock/:id", productVariantController.updateProductVariantStock);
 
 router.patch("/update/:id/status", productVariantController.updateDailyWear);
 

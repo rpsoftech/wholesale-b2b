@@ -59,6 +59,7 @@ import {
   removeDiscountHandler,
 } from "../../../api/Admin/DiscountApi";
 import { Checkbox } from "../../../components/ui/checkbox";
+import EditableStockCell from "./EditableStockCell";
 
 const AllProducts = () => {
   const {
@@ -337,7 +338,7 @@ const AllProducts = () => {
     try {
       const response = await updateDailyWearStatus(id, dailyWear);
       console.log("Daily wear update response:", response);
-      
+
       if (response.status === 200) {
         toast.success("Daily wear type updated successfully");
         // Update the local state to reflect the change
@@ -357,6 +358,14 @@ const AllProducts = () => {
         error.response?.data?.message || "Failed to update daily wear type"
       );
     }
+  };
+
+  const handleStockUpdate = (variantId, newStock) => {
+    setProduct((prevProducts) =>
+      prevProducts.map((item) =>
+        item.id === variantId ? { ...item, stock: newStock } : item
+      )
+    );
   };
 
   return (
@@ -868,7 +877,12 @@ const AllProducts = () => {
                     <TableCell className="min-w-[40px]">
                       {item.products?.jewelryType?.name}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">{item.stock}</TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <EditableStockCell
+                        variant={item}
+                        onStockUpdate={handleStockUpdate}
+                      />
+                    </TableCell>{" "}
                     <TableCell className="min-w-[120px]">
                       {item.metalVariant?.metalType?.name} -{" "}
                       {item.metalVariant?.purityLabel} - {item.metalColor?.name}
@@ -877,7 +891,6 @@ const AllProducts = () => {
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
                       {item.gemstoneVariant?.clarity}
                     </TableCell>
-
                     <TableCell className="min-w-[120px]">
                       <Select
                         value={item.dailyWear || ""}

@@ -295,6 +295,37 @@ const productVariantController = {
     }
   },
 
+  async updateProductVariantStock(request, response) {
+    const { id } = request.params;
+    const { stock } = request.body;
+
+    try {
+      if (!id || stock === undefined) {
+        return response.status(400).json({
+          success: false,
+          message: "Product variant ID and stock value are required",
+        });
+      }
+
+      const result = await productVariantService.updateProductVariantStock(
+        id,
+        stock
+      );
+
+      return response.status(200).json({
+        success: true,
+        message: "Product variant stock updated successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error updating product variant stock: ${error}`);
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Failed to update product variant stock",
+      });
+    }
+  },
+
   async getTrendingProducts(request, response) {
     try {
       const products = await productVariantService.getTrendingProducts();
@@ -434,10 +465,17 @@ const productVariantController = {
     }
   },
 
-   async updateDailyWear(req, res) {
+  async updateDailyWear(req, res) {
     try {
       const { status } = req.body;
-      if (!["WORK_WEAR", "EVERYDAY_WEAR", "PARTY_WEAR", "STATEMENT_WEAR"].includes(status)) {
+      if (
+        ![
+          "WORK_WEAR",
+          "EVERYDAY_WEAR",
+          "PARTY_WEAR",
+          "STATEMENT_WEAR",
+        ].includes(status)
+      ) {
         return res.status(400).json({ message: "Invalid status" });
       }
 
@@ -452,7 +490,5 @@ const productVariantController = {
         .json({ message: "Failed to update daily wear", error: error.message });
     }
   },
-
-
 };
 export default productVariantController;
