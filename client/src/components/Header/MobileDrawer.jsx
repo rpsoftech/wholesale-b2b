@@ -14,6 +14,10 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   const { user } = useAuth();
   const [productStyles, setProductStyles] = useState({});
 
+  useEffect(() => {
+    fetchProductStyles("rings");
+  }, []);
+  
   const fetchProductStyles = async (jewelryTypeSlug) => {
     if (productStyles[jewelryTypeSlug]) return; // Already fetched
 
@@ -33,10 +37,10 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
 
     // Map the item title to the corresponding jewelry type slug
     const jewelryTypeMap = {
-      RINGS: "ring",
-      EARRINGS: "earring",
-      NECKLACES: "necklace",
-      BRACELETS: "bracelet",
+      RINGS: "rings",
+      EARRINGS: "earrings",
+      NECKLACES: "necklaces",
+      BRACELETS: "bracelets",
       "MEN'S COLLECTION": "mens-collection",
       GIFTS: "gifts",
     };
@@ -54,7 +58,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           {
             title: "Shop By Style",
             links: (
-              productStyles["ring"] || megaMenuData.RINGS.categories[0].links
+              productStyles["rings"] || megaMenuData.RINGS.categories[0].links
             ).map((style) => ({
               name: style.name,
               path:
@@ -72,7 +76,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           {
             title: "Shop By Style",
             links: (
-              productStyles["earring"] ||
+              productStyles["earrings"] ||
               megaMenuData.EARRINGS.categories[0].links
             ).map((style) => ({
               name: style.name,
@@ -91,7 +95,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           {
             title: "Shop By Style",
             links: (
-              productStyles["necklace"] ||
+              productStyles["necklaces"] ||
               megaMenuData.NECKLACES.categories[0].links
             ).map((style) => ({
               name: style.name,
@@ -110,7 +114,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           {
             title: "Shop By Style",
             links: (
-              productStyles["bracelet"] ||
+              productStyles["bracelets"] ||
               megaMenuData.BRACELETS.categories[0].links
             ).map((style) => ({
               name: style.name,
@@ -124,7 +128,24 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
         ],
         images: megaMenuData.BRACELETS.images,
       },
-      "MEN'S COLLECTION": megaMenuData["MEN'S COLLECTION"],
+      "MEN'S COLLECTION": {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (
+              productStyles["mens-collection"] ||
+              megaMenuData["MEN'S COLLECTION"].categories[0].links
+            ).map((style) => ({
+              name: style.name,
+              path:
+                megaMenuData["MEN'S COLLECTION"].categories[0].links.find(
+                  (link) => link.name === style.name
+                )?.path || "#",
+            })),
+          },
+          ...megaMenuData["MEN'S COLLECTION"].categories.slice(1),
+        ],
+      },
       GIFTS: megaMenuData.GIFTS,
     };
   };

@@ -20,6 +20,7 @@ export const getPublicProductVariant = (filters) => {
     sortBy,
     sortOrder,
     isActive,
+    isGift,
     isFeatured,
     isNewArrival,
     minPrice,
@@ -53,6 +54,7 @@ export const getPublicProductVariant = (filters) => {
   if (sortBy) params.sortBy = sortBy;
   if (sortOrder) params.sortOrder = sortOrder;
   if (isActive !== undefined) params.isActive = isActive;
+  if (isGift !== undefined) params.isGift = isGift;
   if (isFeatured !== undefined) params.isFeatured = isFeatured;
   if (isNewArrival !== undefined) params.isNewArrival = isNewArrival;
   if (minPrice) params.minPrice = minPrice;

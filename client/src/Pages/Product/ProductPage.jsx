@@ -299,6 +299,7 @@ const ProductPage = React.memo(() => {
     filters.sortBy,
     filters.sortOrder,
     filters.isActive,
+    filters.isGift,
     filters.isFeatured,
     filters.isNewArrival,
     filters.minPrice,
