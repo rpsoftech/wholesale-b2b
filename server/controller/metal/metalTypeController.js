@@ -102,7 +102,6 @@ const metalConroller = {
   },
 
   //controller for deleting metal type
-
   async metalTypeDeleteController(request, response) {
     console.log(request);
     console.log(response);

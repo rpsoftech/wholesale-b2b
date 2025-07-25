@@ -158,6 +158,9 @@ const gemstoneVariantController = {
         ? (await uploadFilesToS3([certificateFile]))[0]?.url
         : undefined;
 
+
+      const staffId = request.session?.admin?.id;
+
       const result = await gemstoneVariantService.updateGemstoneVariant({
         id,
         gemstoneTypeId,
@@ -174,6 +177,7 @@ const gemstoneVariantController = {
         certificateNumber,
         imageUrl: image,
         certificateUrl,
+        staffId
       });
 
       return successResponse(
@@ -192,6 +196,8 @@ const gemstoneVariantController = {
       });
     }
   },
+
+
   async deleteGemstoneVariant(request, response) {
     const { id } = request.params;
 
@@ -215,6 +221,39 @@ const gemstoneVariantController = {
       });
     }
   },
+
+
+
+  async fetchUpdatedHistoryByGemestone(req, res) {
+    try {
+      const { id } = req.params
+
+      const result = await gemstoneVariantService.fetchGemstoneHistory(id, req.query)
+
+      return res.status(200).json({
+        sucess: true,
+        message: "Gamestone History",
+        data: result
+      })
+    } catch (error) {
+      console.log(error);
+      
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+
+
+  }
+
+
+
+
+
 };
 
 export default gemstoneVariantController;
