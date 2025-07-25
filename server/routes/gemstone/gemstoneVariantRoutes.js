@@ -12,6 +12,7 @@ router.post(
   upload.any(),
   gemstoneVariantController.createMetalVariant
 );
+
 router.patch(
   "/update/:id",
   upload.any(),
@@ -19,7 +20,7 @@ router.patch(
 );
 
 router.get(
-  "/fetch/history/:id",isAdmin,
+  "/fetch/history/:id",
   gemstoneVariantController.fetchUpdatedHistoryByGemestone
 );
 

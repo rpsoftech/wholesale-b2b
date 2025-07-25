@@ -32,9 +32,9 @@ async function applyCouponUtil({ userId, code, cartId }) {
     throw new Error("Coupon is not valid at this time");
   }
 
-  if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
-    throw new Error("Coupon usage limit reached");
-  }
+  // if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+  //   throw new Error("Coupon usage limit reached");
+  // }
 
   const alreadyUsed = await prisma.couponUsage.findUnique({
     where: {
@@ -45,9 +45,12 @@ async function applyCouponUtil({ userId, code, cartId }) {
     },
   });
 
-  if (alreadyUsed) {
-    throw new Error("You have already used this coupon");
-  }
+  // if (alreadyUsed) {
+  //   throw new Error("You have already used this coupon");
+  // }
+
+  console.log("finalCart is",findCart);
+  
 
   const total = Number.parseFloat(findCart.finalAmount);
   if (coupon.minCartValue && total < coupon.minCartValue) {

@@ -68,6 +68,7 @@ const cartService = {
                   productVariantTitle: true,
                   finalPrice: true,
                   stock: true,
+                  gst:true,
                   metalWeightInGram: true,
                   gemstoneWeightInCarat: true,
                   returnPolicyText: true,

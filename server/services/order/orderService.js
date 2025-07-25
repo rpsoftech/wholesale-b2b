@@ -56,8 +56,7 @@ const orderService = {
               },
             });
 
-            console.log(variant);
-
+    
 
             // Stock validation
             if (!variant) {
@@ -83,7 +82,7 @@ const orderService = {
             });
 
 
-            console.log("ayush-result is", res);
+     
 
 
             return {
@@ -169,6 +168,9 @@ const orderService = {
       } = await calculateOrderPricing(orderItems, couponId, currency, giftCardId, customerId);
 
 
+    
+
+
       let frontendAmountToMatch = finalAmount;
       if (currency !== "INR") {
         frontendAmountToMatch = await convertCurrency(
@@ -177,6 +179,12 @@ const orderService = {
           currency
         );
       }
+
+   
+      console.log("frontend amount is",frontendAmountToMatch, "total amonut mismatch is",totalAmountPrice);
+      
+
+
 
       if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
         throw new Error("Total amount mismatch. Please verify your cart.");

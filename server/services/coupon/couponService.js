@@ -234,6 +234,8 @@ const couponService = {
       throw new Error("Error updating coupon: " + error.message);
     }
   },
+
+  
   async updateCouponStatus(id) {
     try {
       if (!id) {

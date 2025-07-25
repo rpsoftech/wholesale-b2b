@@ -285,6 +285,9 @@ const Checkout = () => {
         cartId: cartData?.cart?.id,
       });
 
+      console.log(response);
+      
+
       if (response.data.success) {
         setCouponMessage("Coupon applied successfully!");
         setIsCouponApplied(true);
@@ -321,8 +324,10 @@ const Checkout = () => {
     setError(null);
     setPayLoading(true);
     try {
+      console.log(couponData);
+      
       const finalAmount = isCouponApplied
-        ? couponData?.finalAmount
+        ? couponData?.finalAmount 
         : cartData?.cartSummery.grandTotal;
 
       const orderData = {
@@ -419,6 +424,10 @@ const Checkout = () => {
       setPayLoading(false);
     }
   };
+
+
+  console.log(cartData);
+  
 
   return (
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -927,6 +936,8 @@ const Checkout = () => {
                     <p className="text-xs text-balance font-normal">
                       Qty: {item.quantity}
                     </p>
+                    <p>Gst</p>
+                    <p>{item?.productVariant?.gst}</p>
                   </div>
                 </div>
               </div>

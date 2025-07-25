@@ -32,6 +32,10 @@ export async function calculateOrderPricing(
       const gst = parseFloat(productVariant.gst) || 0;
       const discount =
         parseFloat(productVariant?.GlobalDiscount?.discountValue) || 0;
+  
+
+     
+        
 
       const itemSubtotal = finalPrice * quantity;
       const itemGst = gst * quantity;
@@ -54,8 +58,7 @@ export async function calculateOrderPricing(
 
 
 
-
-  console.log("totalAmountPrice=", totalAmountPrice);
+  
 
 
   // Optional: Apply coupon
@@ -70,9 +73,14 @@ export async function calculateOrderPricing(
       (!coupon.minCartValue || totalAmountPrice >= coupon.minCartValue)
     ) {
       if (coupon.discountType === "PERCENTAGE") {
+        console.log("hello developers",coupon);
+        
         discountAmountPrice += (totalAmountPrice * coupon.discountValue) / 100;
+        console.log("discountAmountPrice",discountAmountPrice);
+        
       } else if (coupon.discountType === "FLAT") {
         discountAmountPrice += coupon.discountValue;
+        console.log("float amout is", discountAmountPrice);
       }
     }
   }
@@ -106,7 +114,14 @@ export async function calculateOrderPricing(
     totalAmountPrice + gstAmountPrice - discountAmountPrice;
 
 
-  const convertedAmt = await convertCurrency(totalAmountPrice, "INR", currency);
+  console.log("fianl1-23", totalAmountPrice, finalAmountPrice);
+
+  console.log("discount 123", discountAmountPrice);
+
+
+
+
+  const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
 
   console.log("convertedAmt=", convertedAmt);
   return {
