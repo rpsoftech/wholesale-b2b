@@ -49,26 +49,20 @@ const SalesReport = () => {
     handlePaginationChange,
     debouncedSearch,
   } = useFiltration();
-  const [reviews, setReviews] = useState([]);
+  const [order, setOrder] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedReview, setSelectedReview] = useState(null);
-  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [pagination, setPagination] = useState({});
 
-  const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
   const fetchData = async (page = 1) => {
     setLoading(true);
     try {
       const response = await fetchSalesReport({
         page: filters.page || 1,
         limit: 10,
-       
       });
-      setReviews(response);
-      console.log("Sales Report Data:", response.data.data);
-      
-      setPagination(response.data.data.pagination);
+      setOrder(response?.data.data.orders);
+
+      setPagination(response?.data.data.pagination);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch reviews");
@@ -79,9 +73,7 @@ const SalesReport = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [ filters.page, filters.limit]);
-
- 
+  }, [filters.page, filters.limit]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
@@ -90,11 +82,11 @@ const SalesReport = () => {
 
   return (
     <div className="w-full ">
-      <h2 className="text-lg sm:text-2xl font-semibold mb-4">Report & Analytics</h2>
+      <h2 className="text-lg sm:text-2xl font-semibold mb-4">
+        Report & Analytics
+      </h2>
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h4 className="text-lg  font-semibold">Sales Report</h4>
-
-        
       </div>
 
       <div className="rounded-xl border">
@@ -103,15 +95,12 @@ const SalesReport = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "Image",
+                  "S.No.",
                   "Product",
-                  "Rating",
-                  "Customer",
-                  "Verified",
-                  // "Helpfull Count",
-                  "Status",
-                  "Date",
-                  "Actions",
+                  "Jewellery Type",
+                  "Price ",
+                  "Quantity",
+                  "Total Amount",
                 ].map((header) => (
                   <TableHead
                     key={header}
@@ -125,88 +114,41 @@ const SalesReport = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-20 text-center">
+                  <TableCell colSpan={6} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
-              ) : reviews?.length > 0 ? (
-                reviews.map((item) => (
+              ) : order?.length > 0 ? (
+                order.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px] truncate">
-                      <div className="flex items-center    justify-center gap-2">
-                        {item.images?.[0] ? (
-                          <>
-                            <div className="relative">
-                              <img
-                                src={item.images[0]}
-                                alt="Review image"
-                                loading="lazy"
-                                className="size-14 rounded bg-gray-200 object-contain "
-                              />
-                              <span className="absolute bottom-0 right-0 bg-black text-white text-xs rounded px-1">
-                                +{item.images.length - 1}
-                              </span>
-                            </div>
-                          </>
-                        ) : (
-                          <div className="size-14 rounded bg-gray-200 flex border border-dotted justify-center items-center">
-                            <LucideImage className="size-5 text-gray-400" />
-                          </div>
-                        )}
-                      </div>
+                      {(pagination.currentPage - 1) * pagination.skip +
+                        index +
+                        1}
+                      .
                     </TableCell>
 
                     <TableCell className="min-w-[120px] text-left">
-                      {item.productVariant?.productVariantTitle || "N/A"}
+                      {item.productName || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <span className="border-2 flex items-center justify-center gap-4 border-gray-200 rounded-full px-0 py-1 text-sm text-center bg-white">
-                        {item.rating || "N/A"} <FaStar />
-                      </span>
+                      {item.jewelryType || "N/A"}
+                    </TableCell>
+
+                    <TableCell>
+                      ₹{item.priceAtPurchase?.toLocaleString("en-IN") || "0"}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                      {item.customer?.firstName
-                        ? `${item.customer.firstName} ${
-                            item.customer.lastName || ""
-                          }`
-                        : "N/A"}
+                      {item.quantity || 0}
                     </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={item.isVerifiedBuyer ? "default" : "outline"}
-                      >
-                        {item.isVerifiedBuyer ? "Verified" : "Guest"}
-                      </Badge>
-                    </TableCell>
-                    {/* <TableCell>{item.helpfulCount || 0}</TableCell> */}
-                   
                     <TableCell className="min-w-[140px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-US", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-center gap-2">
-                       
-                        <Button
-                          variant="edit"
-                          size="sm"
-                          onClick={() => handleDeleteClick(item.id)}
-                          className="hover:bg-gray-100"
-                        >
-                          <FiTrash2 className="text-red-500" />
-                        </Button>
-                      </div>
+                      ₹{item.total?.toLocaleString("en-IN") || "0"}
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-24 text-center">
+                  <TableCell colSpan={6} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -219,15 +161,13 @@ const SalesReport = () => {
 
         <div className="p-2 md:p-4 border-t">
           <PaginationComponent
-            currentPage={Number(pagination.page) || 1}
+            currentPage={Number(pagination.currentPage) || 1}
             totalPages={pagination.totalPages || 1}
             totalCount={pagination.totalCount || 0}
             onPageChange={handlePageChange}
           />
         </div>
       </div>
-
-    
     </div>
   );
 };

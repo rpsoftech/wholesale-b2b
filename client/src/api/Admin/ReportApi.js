@@ -1,6 +1,9 @@
-import { axiosPrivate } from "../axios";
+import axios, { axiosPrivate } from "../axios";
 
+export const fetchSalesReport = async (params = {}) => {
+  return await axiosPrivate.get("/order/sales-report", { params });
+};
 
-export const fetchSalesReport = async () => {
-  return await axiosPrivate.get("/order/sales-report" );
-}   
+export const fetchOrderReport = async (params={}) => {
+  return await axios.get("/order/order-report",{ params });
+};
