@@ -156,7 +156,7 @@ const SearchBar = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products or pages..."
-              className="w-full py-2 sm:py-2 px-2 text-sm sm:text-md  sm:px-4 pr-12 text-gray-800 border bg-white border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#ce967e] focus:border-transparent"
+              className="w-full py-2 sm:py-2 px-2 text-[13px] sm:text-md  sm:px-4 pr-12 text-gray-800 border bg-white border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#ce967e] focus:border-transparent"
             />
             <button
               type="submit"
