@@ -1040,7 +1040,6 @@ const orderService = {
 
       const totalCount = await prisma.orderItem.count();
 
-
       const { page, limit, skip } = paginate(query, totalCount);
       // group by order based on group by
       const orders = await prisma.orderItem.findMany({
@@ -1071,11 +1070,6 @@ const orderService = {
       });
 
 
-
-
-
-
-
       // Initialize array for Jan to Dec
       // const monthlySummary = Array.from({ length: 12 }, (_, i) => ({
       //   month: new Date(year, i).toLocaleString('default', { month: 'long' }),
@@ -1093,7 +1087,13 @@ const orderService = {
       //   monthlySummary[monthIndex].totalRevenue += Number(order._sum.totalAmount || 0);
       // });
 
-      return orders
+      
+   
+      return{
+          orders,
+          pagination: { limit, skip, totalPages:Math.ceil(totalCount / limit), currentPage:page, totalCount },
+      }
+  
 
       // res.status(200).json({
       //   success: true,
@@ -1169,8 +1169,12 @@ const orderService = {
       //   totalPages: Math.ceil(totalCount / limit),
       //   items,
       // };
+      
 
-      return items
+      return {
+         items,
+          pagination: { limit, skip, totalPages:Math.ceil(totalCount / limit), currentPage:page, totalCount },
+      }
 
     } catch (err) {
       console.error("Error generating filtered order report:", err);

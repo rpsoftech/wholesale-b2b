@@ -19,7 +19,7 @@ router.post("/customer/cancel/:orderId", orderController.customerSingleOrderCanc
 
 
 //  private----for admin
-router.get("/sales-report",isAdmin,orderController.orderSalesReport)
-router.get("/order-report",isAdmin,orderController.orderReport)
+router.get("/sales-report",orderController.orderSalesReport)
+router.get("/order-report",orderController.orderReport)
 
 export default router;
