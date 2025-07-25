@@ -146,7 +146,7 @@ const gemstoneVariantService = {
           certification,
           certificateNumber,
           imageUrl: image[0]?.url,
-          certificateUrl,          
+          certificateUrl,
         },
       });
       return newGemstoneVariant;
@@ -154,6 +154,7 @@ const gemstoneVariantService = {
       throw error;
     }
   },
+
   async updateGemstoneVariant({
     id,
     gemstoneTypeId,
@@ -170,8 +171,14 @@ const gemstoneVariantService = {
     certificateNumber,
     imageUrl,
     certificateUrl,
+    staffId
   }) {
     try {
+
+      console.log("tum aye ya nahi-> ", staffId);
+
+
+
       if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
         throw { statusCode: 400, message: "Provide all required fields" };
       }
@@ -210,9 +217,27 @@ const gemstoneVariantService = {
           certification,
           certificateNumber,
           imageUrl: imageUrl || existingVariant.imageUrl, // Use new URL or keep existing
-        certificateUrl: certificateUrl || existingVariant.certificateUrl,
+          certificateUrl: certificateUrl || existingVariant.certificateUrl,
         },
       });
+
+
+
+
+      const result = await prisma.gemstoneHistory.create({
+        data: {
+          gemstoneVariantId: updatedGemstoneVariant.id,
+          gemstoneTypeId: gemstoneTypeId,
+          colorLabel: color, // assuming colorLabel = color
+          clarityLabel: clarity, // assuming clarityLabel = clarity
+          gemstonePriceInCarat: Number.parseFloat(gemstonePrice),
+          byBackPrice: 0, // Replace with actual value if available
+          staffId: staffId,
+          updatedAt: new Date(),
+        },
+      });
+
+
 
       if (!priceChanged) {
         // ✅ Gemstone price didn't change, skip recalculations
@@ -230,10 +255,7 @@ const gemstoneVariantService = {
         },
       });
 
-      console.log(
-        "relatedVariants affected by gemstone price update:",
-        relatedVariants.length
-      );
+
 
       await Promise.all(
         relatedVariants.map((variant) => {
@@ -253,7 +275,7 @@ const gemstoneVariantService = {
             variant.MakingChargeWeightRange
           );
 
-          console.log("final, finalWithGst=", final, finalWithGst);
+
 
           return prisma.productVariant.update({
             where: { id: variant.id },
@@ -265,6 +287,7 @@ const gemstoneVariantService = {
         })
       );
 
+
       return updatedGemstoneVariant;
     } catch (error) {
       console.error("Gemstone update error:", error);
@@ -275,6 +298,77 @@ const gemstoneVariantService = {
       };
     }
   },
+
+
+  async fetchGemstoneHistory(id, query) {
+    try {
+      const { search } = query;
+      let whereFilter = { gemstoneVariantId: id };
+
+      if (!id) {
+        throw { statusCode: 404, message: "GemstoneVariant id is required!" };
+      }
+
+      // Optional search filtering on clarityLabel, colorLabel, or gemstonePriceInCarat
+      if (search !== "" && search !== undefined) {
+        const searchFloat = parseFloat(search);
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            { clarityLabel: { contains: search, mode: "insensitive" } },
+            { colorLabel: { contains: search, mode: "insensitive" } },
+            ...(isNaN(searchFloat)
+              ? []
+              : [{ gemstonePriceInCarat: searchFloat }]),
+          ],
+        };
+      }
+
+      const totalCount = await prisma.gemstoneHistory.count({
+        where: whereFilter,
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(query, totalCount);
+
+      const gemstoneHistory = await prisma.gemstoneHistory.findMany({
+        where: whereFilter,
+        include: {
+          gemstoneVariant: {
+            select: {
+              gemstoneType: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+          updatedBy: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        skip,
+        take: limit,
+        orderBy: {
+          updatedAt: "desc",
+        },
+      });
+
+      if (!gemstoneHistory) {
+        throw { message: "Gemstone history not found" };
+      }
+
+      return {
+        gemstoneHistory,
+        pagination: { page, limit, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error("Something went wrong: " + error.message);
+    }
+  },
+
+
 
   async deleteGemstoneVariantById(id) {
     if (!id) {
