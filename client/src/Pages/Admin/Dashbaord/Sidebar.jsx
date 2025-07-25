@@ -30,9 +30,9 @@ import { IoMdInformationCircleOutline } from "react-icons/io";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
-import { BsBox } from "react-icons/bs";
+import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
+import { LiaBoxesSolid, LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
 
 const menuItems = [
   {
@@ -525,12 +525,26 @@ const menuItems = [
     link: "/admin/gifts",
     permission: "gifts",
   },
-  // {
-  //   icon: <FiBarChart2 />,
-  //   label: "Report & Analytics",
-  //   link: "/admin/analytics",
-  //   permission: "analytics",
-  // },
+  {
+    icon: <FiBarChart2 />,
+    label: "Report & Analytics",
+    link: "/admin/analytics",
+    permission: "analytics",
+    subItems: [
+      {
+        icon: <BsBarChartLine  />,
+        label: "Sales Reports",
+        link: "/admin/analytics/sales-reports",
+        permission: "sales-reports",
+      },
+      {
+        icon: <LiaBoxesSolid   />,
+        label: "Order Reports",
+        link: "/admin/analytics/order-reports",
+        permission: "order-reports",
+      },
+    ],
+  },
 ];
 
 const Sidebar = () => {
