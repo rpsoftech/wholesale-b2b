@@ -260,7 +260,7 @@ const ProductPage = React.memo(() => {
           setSideFilterData(res.data.data);
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
-            sections[index] = true;
+            sections[index] = index === 0;
           });
           setOpenSections(sections);
         }
