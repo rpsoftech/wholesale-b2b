@@ -612,6 +612,7 @@ model ProductVariant {
   ProductReview             ProductReview[]
   metalColor                MetalColor?              @relation(fields: [metalColorId], references: [id])
   metalColorId              String?
+  dailyWear                 DailyWear                @default(WORK_WEAR)
 
   @@index([productId, metalVariantId, gemstoneVariantId])
 }
@@ -1116,6 +1117,13 @@ enum PaymentStatusEnum {
   SUCCESS
   FAILED
   REFUNDED
+}
+
+enum DailyWear {
+  WORK_WEAR
+  EVERYDAY_WEAR
+  PARTY_WEAR
+  STATEMENT_WEAR
 }
 
 enum PaymentMethodEnum {

@@ -433,5 +433,26 @@ const productVariantController = {
       });
     }
   },
+
+   async updateDailyWear(req, res) {
+    try {
+      const { status } = req.body;
+      if (!["WORK_WEAR", "EVERYDAY_WEAR", "PARTY_WEAR", "STATEMENT_WEAR"].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      const data = await productVariantService.updateDailyWearStatus(
+        req.params.id,
+        status
+      );
+      res.status(200).json({ message: "Daily wear updated", data });
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Failed to update daily wear", error: error.message });
+    }
+  },
+
+
 };
 export default productVariantController;

@@ -113,6 +113,7 @@ const useFiltration = () => {
   const initialOrderNumber = searchParams.get("orderNumber") || "";
   const initialIsApproved = searchParams.get("isApproved") || "";
   const initialIsGift = searchParams.get("isGift") || "";
+  const initialDailyWear = searchParams.get("dailyWear") || "";
   
 
 
@@ -223,6 +224,7 @@ const useFiltration = () => {
     orderNumber: initialOrderNumber,
     isApproved: initialIsApproved,
     isGift: initialIsGift,
+    dailyWear: initialDailyWear,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -393,6 +395,7 @@ const useFiltration = () => {
     if (filters.orderNumber) params.set("orderNumber", filters.orderNumber);
     if (filters.isApproved) params.set("isApproved", filters.isApproved);
     if (filters.isGift) params.set("isGift", filters.isGift);
+    if (filters.dailyWear) params.set("dailyWear", filters.dailyWear);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -657,7 +660,8 @@ const useFiltration = () => {
       isRedeemed:"",
       orderNumber: "",
       isApproved: "",
-      isGift: ""
+      isGift: "",
+      dailyWear: "",
     });
   };
 

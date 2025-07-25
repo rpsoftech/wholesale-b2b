@@ -15,6 +15,7 @@ import {
   deleteProductVariant,
   getProductVariant,
   toggleProductVariantStatus,
+  updateDailyWearStatus,
 } from "../../../api/Admin/ProductApi";
 import { useEffect } from "react";
 import DataLoading from "../../../components/Loaders/DataLoading";
@@ -328,6 +329,32 @@ const AllProducts = () => {
       );
       toast.error(
         error.response?.data?.message || `Failed to update ${statusType}`
+      );
+    }
+  };
+
+  const handleDailyWearChange = async (id, dailyWear) => {
+    try {
+      const response = await updateDailyWearStatus(id, dailyWear);
+      console.log("Daily wear update response:", response);
+      
+      if (response.status === 200) {
+        toast.success("Daily wear type updated successfully");
+        // Update the local state to reflect the change
+        setProduct((prevProducts) =>
+          prevProducts.map((item) =>
+            item.id === id ? { ...item, dailyWear } : item
+          )
+        );
+      } else {
+        toast.error(
+          response.data.message || "Failed to update daily wear type"
+        );
+      }
+    } catch (error) {
+      console.error("Daily wear update error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to update daily wear type"
       );
     }
   };
@@ -790,6 +817,7 @@ const AllProducts = () => {
                   "Stock",
                   "Metal ",
                   "Gemstone ",
+                  "Daily Wear",
                   "Discount",
                   "Price",
                   "Created At",
@@ -837,11 +865,9 @@ const AllProducts = () => {
                         {item.products?.name} - {item.gemstoneVariant?.clarity}
                       </span>
                     </TableCell>
-
                     <TableCell className="min-w-[40px]">
                       {item.products?.jewelryType?.name}
                     </TableCell>
-
                     <TableCell className="min-w-[80px]">{item.stock}</TableCell>
                     <TableCell className="min-w-[120px]">
                       {item.metalVariant?.metalType?.name} -{" "}
@@ -850,6 +876,29 @@ const AllProducts = () => {
                     <TableCell className="min-w-[120px]">
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
                       {item.gemstoneVariant?.clarity}
+                    </TableCell>
+
+                    <TableCell className="min-w-[120px]">
+                      <Select
+                        value={item.dailyWear || ""}
+                        onValueChange={(value) =>
+                          handleDailyWearChange(item.id, value)
+                        }
+                      >
+                        <SelectTrigger className="w-[150px] text-xs">
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="WORK_WEAR">Work Wear</SelectItem>
+                          <SelectItem value="EVERYDAY_WEAR">
+                            Everyday Wear
+                          </SelectItem>
+                          <SelectItem value="PARTY_WEAR">Party Wear</SelectItem>
+                          <SelectItem value="STATEMENT_WEAR">
+                            Statement Wear
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                     </TableCell>
                     <TableCell className="min-w-[140px]">
                       {item.GlobalDiscount?.title} -
@@ -873,9 +922,7 @@ const AllProducts = () => {
                         : ""}
                     </TableCell> */}
                     <TableCell className="min-w-[140px] truncate">
-                    
-
-                          {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
@@ -907,11 +954,7 @@ const AllProducts = () => {
                       <Switch
                         checked={item.isGift}
                         onCheckedChange={() =>
-                          handleToggleStatus(
-                            item.id,
-                            "isGift",
-                            item.isGift
-                          )
+                          handleToggleStatus(item.id, "isGift", item.isGift)
                         }
                       />
                     </TableCell>
@@ -927,7 +970,6 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-
                     <TableCell className="min-w-[120px] text-center">
                       <div className="flex items-center justify-center gap-2">
                         <Link

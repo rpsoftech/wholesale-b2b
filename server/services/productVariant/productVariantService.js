@@ -920,6 +920,7 @@ const productVariantService = {
         startDate,
         endDate,
         jewelryTypeSlug,
+        dailyWear,
       } = query;
       console.log("query===>", query);
 
@@ -1037,7 +1038,7 @@ const productVariantService = {
         whereFilter = { ...whereFilter, isActive: isActive === "true" };
       }
 
-       if (isGift !== null && isGift !== undefined && isGift !== "") {
+      if (isGift !== null && isGift !== undefined && isGift !== "") {
         whereFilter = { ...whereFilter, isGift: isGift === "true" };
       }
 
@@ -1080,6 +1081,16 @@ const productVariantService = {
                   : productSizeSlug?.split(","),
               },
             },
+          },
+        };
+      }
+      
+      // Add daily wear filter
+      if (dailyWear !== null && dailyWear !== undefined && dailyWear !== "") {
+        whereFilter = {
+          ...whereFilter,
+          dailyWear: {
+            in: Array.isArray(dailyWear) ? dailyWear : dailyWear?.split(","),
           },
         };
       }
@@ -2049,6 +2060,13 @@ const productVariantService = {
     } catch (error) {
       throw error;
     }
+  },
+
+  async updateDailyWearStatus(id, status) {
+    return await prisma.productVariant.update({
+      where: { id },
+      data: { dailyWear: status },
+    });
   },
 };
 

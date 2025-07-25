@@ -322,6 +322,7 @@ const ProductPage = React.memo(() => {
     filters.occasion,
     filters.collection,
     filters.caratWeight,
+    filters.dailyWear,
   ]);
 
   const toggleSection = (index) => {
