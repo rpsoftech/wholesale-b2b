@@ -904,6 +904,7 @@ const productVariantService = {
         maxPrice,
         caratWeight,
         isActive,
+        isGift,
         isFeatured,
         isNewArrival,
         karigarId,
@@ -1034,6 +1035,10 @@ const productVariantService = {
       //filter by isActive.........................................................
       if (isActive !== null && isActive !== undefined && isActive !== "") {
         whereFilter = { ...whereFilter, isActive: isActive === "true" };
+      }
+
+       if (isGift !== null && isGift !== undefined && isGift !== "") {
+        whereFilter = { ...whereFilter, isGift: isGift === "true" };
       }
 
       //filter by isFeatured.......................................................

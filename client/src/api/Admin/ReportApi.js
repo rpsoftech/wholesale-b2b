@@ -1,6 +1,6 @@
 import { axiosPrivate } from "../axios";
 
 
-export const fetchSalesReport = async (reportData) => {
-  return await axiosPrivate.post("/order/sales-report", reportData);
+export const fetchSalesReport = async () => {
+  return await axiosPrivate.get("/order/sales-report" );
 }   

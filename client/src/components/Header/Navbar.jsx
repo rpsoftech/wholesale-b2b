@@ -49,16 +49,19 @@ const Navbar = () => {
   const handleItemHover = (item) => {
     if (item.title === "RINGS") {
       setHoveredItem("RINGS");
-      fetchProductStyles("ring");
+      fetchProductStyles("rings");
     } else if (item.title === "EARRINGS") {
       setHoveredItem("EARRINGS");
-      fetchProductStyles("earring");
+      fetchProductStyles("earrings");
     } else if (item.title === "NECKLACES") {
       setHoveredItem("NECKLACES");
-      fetchProductStyles("necklace");
+      fetchProductStyles("necklaces");
     } else if (item.title === "BRACELETS") {
       setHoveredItem("BRACELETS");
-      fetchProductStyles("bracelet");
+      fetchProductStyles("bracelets");
+    } else if (item.title === "MEN'S COLLECTION") {
+      setHoveredItem("MEN'S COLLECTION");
+      fetchProductStyles("mens-collection");
     }
 
   };
@@ -148,11 +151,11 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: (productStyles["ring"] || navbarData.style).map((style) => ({
+            links: (productStyles["rings"] || [] )?.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                jewelryTypeSlug: "ring",
+                jewelryTypeSlug: "rings",
               }),
             })),
           },
@@ -162,7 +165,7 @@ const Navbar = () => {
               name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
-                jewelryTypeSlug: "ring",
+                jewelryTypeSlug: "rings",
               }),
             })),
           },
@@ -172,7 +175,7 @@ const Navbar = () => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "ring",
+                jewelryTypeSlug: "rings",
               }),
             })),
           },
@@ -191,12 +194,12 @@ const Navbar = () => {
           {
             title: "Shop By Style",
 
-            links: (productStyles["earring"] || navbarData.style).map(
+            links: (productStyles["earrings"] || [] )?.map(
               (style) => ({
                 name: style.name,
                 path: generateShopAllUrl({
                   productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "earring",
+                  jewelryTypeSlug: "earrings",
                 }),
               })
             ),
@@ -207,7 +210,7 @@ const Navbar = () => {
               name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
-                jewelryTypeSlug: "earring",
+                jewelryTypeSlug: "earrings",
               }),
             })),
           },
@@ -217,7 +220,7 @@ const Navbar = () => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "earring",
+                jewelryTypeSlug: "earrings",
               }),
             })),
           },
@@ -235,12 +238,12 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: (productStyles["necklace"] || navbarData.style).map(
+            links: (productStyles["necklaces"] || [] )?.map(
               (style) => ({
                 name: style.name,
                 path: generateShopAllUrl({
                   productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "necklace",
+                  jewelryTypeSlug: "necklaces",
                 }),
               })
             ),
@@ -251,7 +254,7 @@ const Navbar = () => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "necklace",
+                jewelryTypeSlug: "necklaces",
               }),
             })),
           },
@@ -270,12 +273,12 @@ const Navbar = () => {
           {
             title: "Shop By Style",
 
-            links: (productStyles["bracelet"] || navbarData.style).map(
+            links: (productStyles["bracelets"] || [] )?.map(
               (style) => ({
                 name: style.name,
                 path: generateShopAllUrl({
                   productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "bracelet",
+                  jewelryTypeSlug: "bracelets",
                 }),
               })
             ),
@@ -286,7 +289,7 @@ const Navbar = () => {
               name: shape.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: shape.gemstoneVariantSlug,
-                jewelryTypeSlug: "bracelet",
+                jewelryTypeSlug: "bracelets",
               }),
             })),
           },
@@ -296,7 +299,7 @@ const Navbar = () => {
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
-                jewelryTypeSlug: "bracelet",
+                jewelryTypeSlug: "bracelets",
               }),
             })),
           },
@@ -314,11 +317,12 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: navbarData.style.map((style) => ({
+           
+             links: (productStyles["mens-collection"] || [] )?.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
-                collectionSlug: "mens-collection",
+                jewelryTypeSlug: "mens-collection",
               }),
             })),
           },
@@ -446,23 +450,23 @@ const Navbar = () => {
                             <h3 className="font-medium text-sm xl:text-base mb-2 xl:mb-4 text-black">
                               <Link
                                 to={
-                                  category.links[0]?.path?.replace(
+                                  category?.links[0]?.path?.replace(
                                     /\/[^/]+$/,
                                     ""
                                   ) || "#"
                                 }
                               >
-                                {category.title}
+                                {category?.title}
                               </Link>
                             </h3>
                             <ul className="space-y-2">
-                              {category.links.map((link, linkIndex) => (
+                              {category?.links.map((link, linkIndex) => (
                                 <li key={linkIndex}>
                                   <Link
-                                    to={link.path}
+                                    to={link?.path}
                                     className="text-gray-600 hover:text-black transition font-normal text-xs xl:text-sm"
                                   >
-                                    {link.name}
+                                    {link?.name}
                                   </Link>
                                 </li>
                               ))}

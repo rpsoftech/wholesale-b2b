@@ -45,6 +45,25 @@ const FooterDropdown = ({ title, children }) => {
 };
 
 const MobileFooter = () => {
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    // Convert all params to strings and handle arrays
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
+  };
   return (
     <div className="block md:hidden text-black space-y-0">
       <FooterDropdown title="Support Center">
@@ -125,28 +144,42 @@ const MobileFooter = () => {
       <FooterDropdown title="Shopping">
         <ul className="space-y-4 text-xs">
           <li>
-            <Link to="#">Diamond Jewellery</Link>
+            <Link to="/shop-all">Diamond Jewellery</Link>
           </li>
           <li>
-            <Link to="#">Diamond Rings</Link>
+            <Link to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}>
+              Diamond Rings
+            </Link>
           </li>
           <li>
-            <Link to="#">Diamond Earrings</Link>
+            <Link to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}>
+              Diamond Earrings
+            </Link>
           </li>
           <li>
-            <Link to="#">Diamond Necklaces</Link>
+            <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}>
+              Diamond Necklaces
+            </Link>
           </li>
           <li>
-            <Link to="#">Bangles And Bracelets</Link>
+            <Link to={generateShopAllUrl({ jewelryTypeSlug: "bracelets" })}>
+              Bangles And Bracelets
+            </Link>
           </li>
           <li>
-            <Link to="#">Solitaire</Link>
+            <Link to={generateShopAllUrl({ productStyleSlug: "solitaire" })}>
+              Solitaire
+            </Link>
           </li>
           <li>
-            <Link to="#">Men's Collections</Link>
+            <Link
+              to={generateShopAllUrl({ jewelryTypeSlug: "mens-collection" })}
+            >
+              Men's Collections
+            </Link>
           </li>
           <li>
-            <Link to="#">Gifts</Link>
+            <Link to={generateShopAllUrl({ isGift: "true" })}>Gifts</Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -308,7 +341,7 @@ const Footer = () => {
                 <Link to={"/shop-all"}>Diamond Jewellery</Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "ring" })}>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}>
                   Diamond Rings
                 </Link>
               </li>
@@ -318,7 +351,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklace" })}>
+                <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}>
                   Diamond Necklaces
                 </Link>
               </li>
@@ -340,15 +373,15 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  to={generateShopAllUrl({ collectionSlug: "mens-collection" })}
+                  to={generateShopAllUrl({
+                    jewelryTypeSlug: "mens-collection",
+                  })}
                 >
                   Men’s Collections
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ category: "gifts" })}>
-                  Gifts
-                </Link>
+                <Link to={generateShopAllUrl({ isGift: "true" })}>Gifts</Link>
               </li>
             </ul>
           </div>
