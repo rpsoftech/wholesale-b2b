@@ -7,21 +7,21 @@ import {
   getUserAddress,
 } from "../../../api/User/AddressApi";
 import useAuth from "../../../Hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import EditAddressModal from "./EditAddressModal";
+import { Skeleton } from "../../../components/ui/skeleton";
+import { ImHome3 } from "react-icons/im";
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import EditAddressModal from "./EditAddressModal";
-import { Skeleton } from "../../../components/ui/skeleton";
-import { ImHome3 } from "react-icons/im";
+  AlertDialogFooter,
+} from "../../../components/ui/alert-dialog";
 
 export default function Address() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -161,17 +161,17 @@ export default function Address() {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>
+                <AlertDialogTitle className={"text-base sm:text-lg"}>
                   Are you sure you want to delete this address?
                 </AlertDialogTitle>
-                <AlertDialogDescription>
+                <AlertDialogDescription className={"text-xs sm:text-sm"}>
                   This action cannot be undone. This will permanently remove the
                   address from your address book.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteAddress}>
+              <AlertDialogFooter >
+                <AlertDialogCancel className={'w-1/2 sm:w-auto text-xs sm:text-sm'}>Cancel</AlertDialogCancel>
+                <AlertDialogAction className={'w-1/2 sm:w-auto text-xs sm:text-sm'} onClick={handleDeleteAddress}>
                   Delete
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -218,7 +218,7 @@ export default function Address() {
       name: `${user.firstName} ${user.lastName}`,
       address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
       mobile: user.phone,
-      tag: address.addressType ,
+      tag: address.addressType,
       isDefault: address.isBilling,
     }));
     setAddresses(formattedAddresses);
