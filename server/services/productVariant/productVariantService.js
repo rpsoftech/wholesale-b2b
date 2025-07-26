@@ -915,6 +915,7 @@ const productVariantService = {
         sortBy = "createdAt",
         sortOrder = "desc",
         occasionId,
+        occasionSlug,
         productStyleSlug,
         collectionSlug,
         startDate,
@@ -1183,20 +1184,18 @@ const productVariantService = {
 
       //filter by occasion.......................................................
       if (
-        occasionId !== null &&
-        occasionId !== undefined &&
-        occasionId !== ""
+        occasionSlug !== null &&
+        occasionSlug !== undefined &&
+        occasionSlug !== ""
       ) {
         whereFilter = {
           ...whereFilter,
           products: {
             occasion: {
-              some: {
-                id: {
-                  in: Array.isArray(occasionId)
-                    ? occasionId
-                    : occasionId?.split(","),
-                },
+              occasionSlug: {
+                in: Array.isArray(occasionSlug)
+                  ? occasionSlug
+                  : occasionSlug?.split(","),
               },
             },
           },

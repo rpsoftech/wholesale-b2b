@@ -63,7 +63,6 @@ const Navbar = () => {
       setHoveredItem("MEN'S COLLECTION");
       fetchProductStyles("mens-collection");
     }
-
   };
   const logout = useLogout();
 
@@ -151,7 +150,7 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: (productStyles["rings"] || [] )?.map((style) => ({
+            links: (productStyles["rings"] || [])?.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
@@ -194,15 +193,13 @@ const Navbar = () => {
           {
             title: "Shop By Style",
 
-            links: (productStyles["earrings"] || [] )?.map(
-              (style) => ({
-                name: style.name,
-                path: generateShopAllUrl({
-                  productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "earrings",
-                }),
-              })
-            ),
+            links: (productStyles["earrings"] || [])?.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "earrings",
+              }),
+            })),
           },
           {
             title: "Shop By Shape",
@@ -238,15 +235,13 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-            links: (productStyles["necklaces"] || [] )?.map(
-              (style) => ({
-                name: style.name,
-                path: generateShopAllUrl({
-                  productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "necklaces",
-                }),
-              })
-            ),
+            links: (productStyles["necklaces"] || [])?.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "necklaces",
+              }),
+            })),
           },
           {
             title: "Shop By Metal",
@@ -273,15 +268,13 @@ const Navbar = () => {
           {
             title: "Shop By Style",
 
-            links: (productStyles["bracelets"] || [] )?.map(
-              (style) => ({
-                name: style.name,
-                path: generateShopAllUrl({
-                  productStyleSlug: style.productStyleSlug,
-                  jewelryTypeSlug: "bracelets",
-                }),
-              })
-            ),
+            links: (productStyles["bracelets"] || [])?.map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "bracelets",
+              }),
+            })),
           },
           {
             title: "Shop By Shape",
@@ -317,8 +310,8 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Style",
-           
-             links: (productStyles["mens-collection"] || [] )?.map((style) => ({
+
+            links: (productStyles["mens-collection"] || [])?.map((style) => ({
               name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
@@ -359,7 +352,7 @@ const Navbar = () => {
               name: occasion.name,
               path: generateShopAllUrl({
                 occasionSlug: occasion.occasionSlug,
-                category: "gifts",
+                isGift: "true",
               }),
             })),
           },
@@ -368,8 +361,8 @@ const Navbar = () => {
             links: navbarData?.collection.map((collection) => ({
               name: collection.name,
               path: generateShopAllUrl({
-                collection: collection.collectionSlug,
-                category: "gifts",
+                collectionSlug: collection.collectionSlug,
+                isGift: "true",
               }),
             })),
           },

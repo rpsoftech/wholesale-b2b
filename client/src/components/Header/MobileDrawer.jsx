@@ -19,7 +19,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   }, []);
   
   const fetchProductStyles = async (jewelryTypeSlug) => {
-    if (productStyles[jewelryTypeSlug]) return; // Already fetched
+    if (productStyles[jewelryTypeSlug]) return; 
 
     try {
       const response = await fetchProductStylesByJewelryType(jewelryTypeSlug);

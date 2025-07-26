@@ -158,7 +158,6 @@ const publicService = {
     try {
       const jewelryTypeSlug =
         query["jewelryTypeSlug[]"] || query.jewelryTypeSlug;
-      console.log("jewelryTypeSlug:", jewelryTypeSlug);
 
       // Execute all queries in parallel using Promise.all
       const [
@@ -224,7 +223,6 @@ const publicService = {
             },
           },
         }),
-        
 
         // Shape query
         prisma.gemstoneVariant.findMany({
@@ -327,8 +325,7 @@ const publicService = {
         }),
       ]);
 
-      console.log("style",style);
-      
+      console.log("style", style);
 
       return {
         jewelleryType,
