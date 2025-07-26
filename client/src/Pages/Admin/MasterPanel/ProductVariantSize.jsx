@@ -225,10 +225,10 @@ const ProductVariantSize = () => {
     <div className="w-full p-2 md:p-4">
       <div className="mb-4">
         <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4 overflow-x-auto w-full scrollbarWidthNone">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 ">
           <p className="text-md font-semibold w-full sm:w-auto"> Size Management</p>
-          <div className="flex flex-row-reverse items-center gap-2 :w-auto">
-            <div className="relative flex items-center w-full md:max-w-[250px]">
+          <div className="flex flex-row-reverse items-center gap-2 sm:w-auto py-1  overflow-x-auto w-full scrollbarWidthThinAdmin">
+            <div className="relative flex items-center w-full md:max-w-[250px] min-w-[180px]">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
               </div>
@@ -454,7 +454,7 @@ const ProductVariantSize = () => {
                   <TableCell className="min-w-[150px]">
                     {item.JewelryType?.name || "-"}
                   </TableCell>
-                  <TableCell className="min-w-[80px]">
+                  <TableCell className="min-w-[140px]">
                     <div className="flex items-center justify-center gap-1">
                       {item.productSizeSlug}
                       <button
@@ -489,7 +489,7 @@ const ProductVariantSize = () => {
                       </button>
                     </div>
                   </TableCell>
-                  <TableCell className="min-w-[100px]">
+                  <TableCell className="min-w-[140px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

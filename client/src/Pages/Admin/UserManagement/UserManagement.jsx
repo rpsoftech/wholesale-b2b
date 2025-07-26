@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -35,6 +35,19 @@ const UserManagement = () => {
     handlePaginationChange,
     debouncedSearch,
   } = useFiltration();
+  // Add this at the top of your component
+  const scrollContainerRef = useRef(null);
+
+  const handleScroll = (direction) => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = 300; // Adjust this value as needed
+      if (direction === "left") {
+        scrollContainerRef.current.scrollLeft -= scrollAmount;
+      } else {
+        scrollContainerRef.current.scrollLeft += scrollAmount;
+      }
+    }
+  };
 
   const [pagination, setPagination] = useState({});
   const [users, setUsers] = useState([]);
@@ -89,7 +102,7 @@ const UserManagement = () => {
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">User Management</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Users</p>
           <div className="flex items-center gap-2">
             <div className="relative flex items-center w-full max-w-[250px]">
@@ -269,7 +282,7 @@ const UserManagement = () => {
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                               <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                   <span className="w-28 text-xs font-semibold text-gray-700">
@@ -329,42 +342,36 @@ const UserManagement = () => {
                                 Addresses
                               </h4>
                               {item.address && item.address.length > 0 ? (
-                                <div className="relative">
+                                <div className="relative w-auto max-w-[300px] sm:max-w-[700px]">
                                   <div
-                                    className="flex gap-3 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory"
-                                    style={{ scrollbarWidth: "thin" }}
-                                    ref={(el) => {
-                                      if (el) {
-                                        el.scrollLeft = 0; 
-                                      }
-                                    }}
+                                    ref={scrollContainerRef}
+                                    className="flex gap-3 overflow-x-auto pb-2 snap-x hide-scrollbar"
+                                    style={{ scrollBehavior: "smooth" }}
                                   >
                                     {item.address.map((addr, idx) => (
                                       <div
                                         key={addr.id}
-                                        className="p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 transition-all focus-within:border-gray-300 snap-start min-w-[250px] max-w-[300px]"
+                                        className="p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 transition-all focus-within:border-gray-300 snap-start min-w-[250px] max-w-[300px] flex-shrink-0"
                                         tabIndex={0}
                                       >
                                         <div className="flex items-center justify-between gap-2 mb-1">
-                                          <div className="flex items-center gap-2 ">
+                                          <div className="flex items-center gap-2">
                                             <span className="text-xs font-semibold text-gray-700">
-                                            Address {idx + 1}
-                                          </span>
-                                          <span
-                                            className={`text-xs px-1.5 py-0.5 rounded-full ${
-                                              addr.isBilling
-                                                ? "bg-yellow-100 text-yellow-700"
-                                                : "bg-gray-100 text-gray-700"
-                                            }`}
-                                          >
-                                            {addr.isBilling
-                                              ? "Billing"
-                                              : "Non-Billing"}
-                                          </span>
+                                              Address {idx + 1}
+                                            </span>
+                                            <span
+                                              className={`text-xs px-1.5 py-0.5 rounded-full ${
+                                                addr.isBilling
+                                                  ? "bg-yellow-100 text-yellow-700"
+                                                  : "bg-gray-100 text-gray-700"
+                                              }`}
+                                            >
+                                              {addr.isBilling
+                                                ? "Billing"
+                                                : "Non-Billing"}
+                                            </span>
                                           </div>
-                                          <span
-                                            className={`text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-black`}
-                                          >
+                                          <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-black">
                                             {addr.addressType}
                                           </span>
                                         </div>
@@ -384,19 +391,11 @@ const UserManagement = () => {
                                       </div>
                                     ))}
                                   </div>
+
                                   {item.address.length > 2 && (
                                     <div className="flex justify-between mt-2">
                                       <button
-                                        onClick={() => {
-                                          const container =
-                                            document.querySelector(
-                                              ".overflow-x-auto"
-                                            );
-                                          container.scrollBy({
-                                            left: -250,
-                                            behavior: "smooth",
-                                          });
-                                        }}
+                                        onClick={() => handleScroll("left")}
                                         className="p-1 bg-gray-100 rounded-full hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
                                         aria-label="Scroll left"
                                       >
@@ -415,16 +414,7 @@ const UserManagement = () => {
                                         </svg>
                                       </button>
                                       <button
-                                        onClick={() => {
-                                          const container =
-                                            document.querySelector(
-                                              ".overflow-x-auto"
-                                            );
-                                          container.scrollBy({
-                                            left: 250,
-                                            behavior: "smooth",
-                                          });
-                                        }}
+                                        onClick={() => handleScroll("right")}
                                         className="p-1 bg-gray-100 rounded-full hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
                                         aria-label="Scroll right"
                                       >

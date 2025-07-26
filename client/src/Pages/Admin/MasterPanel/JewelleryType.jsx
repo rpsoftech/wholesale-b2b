@@ -203,7 +203,7 @@ const JewelleryType = () => {
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold ">Jewellery Type</p>
 
           <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ const JewelleryType = () => {
                       id="name"
                       type="text"
                       placeholder="e.g. Gold Necklace, Diamond Ring"
-                      className="w-full"
+                      className="w-full text-xs sm:text-sm xl:text-base"
                       {...register("name", {
                         required: "Name is required",
                         minLength: {
@@ -434,7 +434,7 @@ const JewelleryType = () => {
                         </button>
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                         {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

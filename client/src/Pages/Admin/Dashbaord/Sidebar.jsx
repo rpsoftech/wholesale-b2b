@@ -547,7 +547,7 @@ const menuItems = [
   },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
   const location = useLocation();
   const currentPath = location.pathname;
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -572,6 +572,13 @@ const Sidebar = () => {
     if (user.role === "staff") return "Staff Panel";
     return `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Panel`;
   };
+
+  const handleLinkClick = () => {
+    if (window.innerWidth < 768) {
+      toggleSidebar();
+    }
+  };
+
 
   useEffect(() => {
     const activeIndex = menuItems.findIndex(
@@ -681,6 +688,7 @@ const Sidebar = () => {
                           <li key={subIndex}>
                             <Link
                               to={subItem.link}
+                              onClick={handleLinkClick}
                               className={`flex items-center px-4 py-2 rounded-full text-sm md:text-xs xl:text-sm font-medium transition-colors ${
                                 currentPath === subItem.link
                                   ? "bg-gray-200 text-black"
@@ -702,6 +710,7 @@ const Sidebar = () => {
                 ) : (
                   <Link
                     to={item.link}
+                    onClick={handleLinkClick}
                     className={`flex items-center justify-between px-4 py-2 rounded-full text-sm md:text-xs xl:text-sm font-medium transition-colors ${
                       currentPath === item.link
                         ? "bg-black text-white"

@@ -200,12 +200,12 @@ const MetalMaster = () => {
       <p className="text-md font-semibold mb-4">Metal Master</p>
 
       <div className="flex flex-col-reverse md:flex-row justify-between items-center gap-4 mb-4">
-        <div className="flex items-center justify-between gap-4  w-full">
+        <div className="flex items-center justify-between gap-4  w-full overflow-x-auto scrollbarWidthThinAdmin">
           {metalTypes.map((metal) => (
             <button
               key={metal.id}
               onClick={() => setActiveTab(metal.id)}
-              className={`px-8 md:px-16 py-2 text-xs md:text-sm cp rounded-full font-semibold ${
+              className={`px-7 sm:px-8 md:px-16 py-2 text-xs md:text-sm cp rounded-full font-semibold ${
                 activeTab === metal.id
                   ? "bg-Lime text-black"
                   : "bg-white text-black "
@@ -222,7 +222,7 @@ const MetalMaster = () => {
                 onClick={() => {
                   formik.resetForm();
                 }}
-                className="md:ml-auto w-full md:w-auto addButton truncate"
+                className="md:ml-auto w-[200px] md:w-auto addButton truncate"
               >
                 Add More
               </button>
@@ -340,7 +340,7 @@ const MetalMaster = () => {
               </form>
             </DialogContent>
           </Dialog>
-          <div className="relative flex items-center w-full max-w-[250px]">
+          <div className="relative flex items-center w-full max-w-[250px] min-w-[150px]">
             <div className="absolute left-3 text-gray-400">
               <FiSearch className="w-5 h-5" />
             </div>
@@ -394,11 +394,11 @@ const MetalMaster = () => {
             ) : filteredMetalVariants?.length > 0 ? (
               filteredMetalVariants.map((item) => (
                 <TableRow key={item.id} className="text-center">
-                  <TableCell>{item.purityLabel}</TableCell>
+                  <TableCell className='min-w-[100px]'>{item.purityLabel}</TableCell>
 
-                  <TableCell>₹{item.metalPriceInGram}</TableCell>
+                  <TableCell className='min-w-[140px]'>₹{item.metalPriceInGram}</TableCell>
                   {/* <TableCell>₹{item.byBackPrice || "N/A"}</TableCell> */}
-                  <TableCell>
+                  <TableCell className='min-w-[150px]'>
                     <div className="flex items-center justify-center gap-1">
                       {item.metalVariantSlug}
                       <button
@@ -433,7 +433,7 @@ const MetalMaster = () => {
                       </button>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className='min-w-[100px]'>
                     {new Date(item.createdAt).toLocaleDateString("en-US", {
                       day: "2-digit",
                       month: "short",
@@ -442,7 +442,7 @@ const MetalMaster = () => {
                       minute: "2-digit",
                     })}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className='min-w-[100px]'>
                     <div className="flex items-center justify-center gap-2">
                       <EditMetalVariantDialog
                         variantId={item.id}

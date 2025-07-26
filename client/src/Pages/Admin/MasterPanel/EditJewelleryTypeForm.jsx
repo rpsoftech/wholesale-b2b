@@ -136,7 +136,7 @@ const EditJewelleryTypeForm = ({ jewelId, fetchData }) => {
                 id="name"
                 type="text"
                 placeholder="Enter jewellery type name"
-                className="w-full"
+                className="w-full text-xs sm:text-sm xl:text-base"
                 {...register("name", { 
                   required: "Name is required",
                   minLength: {

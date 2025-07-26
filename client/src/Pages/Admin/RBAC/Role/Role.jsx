@@ -62,7 +62,6 @@ const Role = () => {
       const res = await getAllPermissions();
       setPermissions(res.data);
       console.log("Fetched permissions:", res.data);
-      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch data. Please try again later.");
@@ -149,10 +148,10 @@ const Role = () => {
         return;
       }
       console.log("Assigning permissions:", {
-      roleId: selectedRoleId,
-      permissionIds: selectedPermissions,
-    });
-      
+        roleId: selectedRoleId,
+        permissionIds: selectedPermissions,
+      });
+
       const response = await assignPermissionsToRole(
         selectedRoleId,
         selectedPermissions
@@ -404,7 +403,9 @@ const Role = () => {
                   </Button>
                 </div>
 
-                <h2 className="text-lg font-semibold mb-2 capitalize truncate text-wrap">{role.name}</h2>
+                <h2 className="text-lg font-semibold mb-2 capitalize truncate text-wrap">
+                  {role.name}
+                </h2>
 
                 <div className="mb-3">
                   <ExpandableDescription description={role.description} />
@@ -452,7 +453,7 @@ const Role = () => {
             }
           }}
         >
-          <DialogContent className="max-w-md">
+          <DialogContent className="sm:max-w-md">
             {currentStep === 1 ? (
               <>
                 <DialogHeader>
@@ -460,7 +461,7 @@ const Role = () => {
                     <div className="text-black font-semibold">
                       {isEditMode ? "Update Role" : "Create Role"}
                     </div>
-                    <div className="mx-4 w-16 border-t border-gray-300"></div>
+                    <div className="mx-4 w-8 sm:w-16 border-t border-gray-300"></div>
                     <div className="text-gray-400">Assign Permissions</div>
                   </div>
                   <DialogTitle>
@@ -478,7 +479,7 @@ const Role = () => {
                       type="text"
                       name="name"
                       placeholder="Role Name"
-                      className="w-full px-4 py-3 rounded-md InputShadow focus:outline-none"
+                      className="w-full px-4 py-3 text-xs sm:text-sm rounded-md InputShadow focus:outline-none"
                       value={formik.values.name}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -495,7 +496,7 @@ const Role = () => {
                       name="description"
                       placeholder="Description..."
                       rows={4}
-                      className="w-full px-4 py-3 rounded-md InputShadow focus:outline-none resize-none"
+                      className="w-full px-4 py-3 text-xs sm:text-sm rounded-md InputShadow focus:outline-none resize-none"
                       value={formik.values.description}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -517,10 +518,11 @@ const Role = () => {
                         formik.resetForm();
                         setIsEditMode(false);
                       }}
+                      className={'text-xs sm:text-sm'}
                     >
                       Discard
                     </Button>
-                    <Button type="submit">
+                    <Button className={'text-xs sm:text-sm'} type="submit">
                       {isEditMode ? "Update Role" : "Create Role"}
                     </Button>
                   </DialogFooter>
@@ -533,7 +535,7 @@ const Role = () => {
                     <div className="text-gray-400">
                       {isEditMode ? "Update Role" : "Create Role"}
                     </div>
-                    <div className="mx-4 w-16 border-t border-gray-300"></div>
+                    <div className="mx-4 w-8 sm:w-16 border-t border-gray-300"></div>
                     <div className="text-black font-semibold">
                       Assign Permissions
                     </div>

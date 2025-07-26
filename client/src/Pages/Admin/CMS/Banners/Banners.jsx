@@ -405,7 +405,7 @@ const Banners = () => {
     <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">CMS</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Banners</p>
           <div className="flex items-center gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -500,13 +500,13 @@ const Banners = () => {
                       {!filePreview ? (
                         <div
                           onClick={triggerFileInput}
-                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-3 sm:p-8 cursor-pointer hover:border-primary transition-colors"
                         >
                           <FiImage className="h-10 w-10 text-gray-400 mb-3" />
                           <p className="text-xs text-gray-500 mb-1 text-center">
                             Click to upload or drag and drop
                           </p>
-                          <p className="text-xs text-gray-400">
+                          <p className="text-xs text-gray-400 text-center">
                             PNG, JPG, MP4 (Max. 5MB)
                           </p>
                         </div>
@@ -545,13 +545,13 @@ const Banners = () => {
                       {!mobileFilePreview ? (
                         <div
                           onClick={triggerMobileFileInput}
-                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-3 sm:p-8 cursor-pointer hover:border-primary transition-colors"
                         >
                           <FiImage className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-xs text-gray-500 mb-1">
+                          <p className="text-xs text-gray-500 mb-1 text-center">
                             Click to upload or drag and drop
                           </p>
-                          <p className="text-xs text-gray-400">
+                          <p className="text-xs text-gray-400 text-center">
                             PNG, JPG, MP4 (Max. 5MB)
                           </p>
                         </div>

@@ -188,7 +188,7 @@ const Categories = () => {
             >
               Add Category
             </Button> */}
-            <div className="relative flex items-center w-full max-w-[250px] ">
+            {/* <div className="relative flex items-center w-full max-w-[250px] ">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
               </div>
@@ -210,7 +210,7 @@ const Categories = () => {
                   <FiX className="w-5 h-5" />
                 </button>
               )}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

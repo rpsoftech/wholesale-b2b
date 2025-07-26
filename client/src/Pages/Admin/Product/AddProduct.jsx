@@ -800,15 +800,15 @@ const AddProduct = () => {
     <>
       <div className="w-full  mx-auto ">
         {/* Header Section */}
-        <div className="mb-6">
+        <div className="mb-3 sm:mb-6">
           <h2 className="text-2xl font-bold text-gray-800 mb-2">
             {" "}
             Add Product
           </h2>
-          <div className="flex flex-col md:flex-row items-center justify-between gap-2">
+          <div className="flex flex-row items-center justify-between gap-2">
             <p className="text-md font-medium text-gray-600">Product Listing</p>
             <Link to={"/admin/product/all-products"} className="group">
-              <button className="addButton text-md font-medium text-gray-600 flex items-center gap-2 group-hover:gap-4 transition-all duration-300">
+              <button className="addButton text-sm sm:text-md font-medium text-gray-600 flex items-center gap-2 group-hover:gap-4 transition-all duration-300">
                 <FaArrowLeftLong /> Back
               </button>
             </Link>
@@ -817,7 +817,7 @@ const AddProduct = () => {
 
         <form onSubmit={handleSubmit} autoComplete="off">
           {/* Main Product Form Card */}
-          <Card className="p-6 bg-white mb-6 shadow-sm rounded-lg">
+          <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Title */}
               <div className="space-y-2">
@@ -1043,7 +1043,7 @@ const AddProduct = () => {
           {formData.productVariantData.map((variant, index) => (
             <Card
               key={index}
-              className="p-6 bg-white shadow-sm mb-6 rounded-lg"
+              className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg"
             >
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">
@@ -1638,7 +1638,7 @@ const AddProduct = () => {
                   )}
                 </div>
 
-                <Card className="space-y-2 md:col-span-2 p-6 bg-white mb-6 shadow-sm rounded-lg">
+                <Card className="space-y-2 md:col-span-2 p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
                   <h2 className="text-lg font-semibold text-gray-800 mb-0">
                     Shipping
                   </h2>
@@ -1946,7 +1946,7 @@ const AddProduct = () => {
 
           {/* Karigar Section */}
           {showKarigarSection && (
-            <Card className="p-6 bg-white mb-6 shadow-sm rounded-lg">
+            <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
               <h2 className="text-lg font-semibold text-gray-800 mb-4">
                 Karigar
               </h2>
@@ -2016,7 +2016,7 @@ const AddProduct = () => {
           )}
 
           {/* SEO Section */}
-          <Card className="p-6 bg-white mb-6 shadow-sm rounded-lg">
+          <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">SEO</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">

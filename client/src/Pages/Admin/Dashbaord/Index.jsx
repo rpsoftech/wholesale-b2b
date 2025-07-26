@@ -36,18 +36,18 @@ const AdminDashboard = () => {
           ${sidebarCollapsed ? "-translate-x-full" : "translate-x-0"} 
           md:translate-x-0 md:relative`}
         >
-          <Sidebar />
+          <Sidebar
+            sidebarCollapsed={sidebarCollapsed}
+            toggleSidebar={toggleSidebar}
+          />
         </div>
 
         {!sidebarCollapsed && (
-          <div
-            className="fixed inset-0  md:hidden"
-            onClick={toggleSidebar}
-          />
+          <div className="fixed inset-0  md:hidden" onClick={toggleSidebar} />
         )}
 
         <div className="flex flex-col flex-1 ml-0 transition-all duration-300 ease-in-out overflow-hidden">
-          <DashboardHeader toggleSidebar={toggleSidebar}/>
+          <DashboardHeader toggleSidebar={toggleSidebar} />
           <div className="px-4 py-3  md:px-6 md:py-4 h-full overflow-y-auto min-h-screen bg-lightBlue ">
             <Outlet />
           </div>

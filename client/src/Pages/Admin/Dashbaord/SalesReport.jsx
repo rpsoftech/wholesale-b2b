@@ -60,7 +60,7 @@ const SalesReport = ({ sales = [] }) => {
   const yAxisTicks = [0, maxValue * 0.25, maxValue * 0.5, maxValue * 0.75, maxValue];
   
   return (
-    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 w-full max-w-6xl mx-auto">
+    <div className="bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100 w-full max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="bg-gray-50 p-2 rounded-full">
@@ -69,12 +69,12 @@ const SalesReport = ({ sales = [] }) => {
           <h2 className="text-lg md:text-xl font-semibold text-gray-800">Sales Report</h2>
         </div>
         <div className="flex gap-2">
-          <div className="flex items-center gap-1">
+          {/* <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded-full bg-gray-200"></div>
             <span className="text-xs text-gray-500">Total</span>
-          </div>
+          </div> */}
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 rounded-full bg-green-300"></div>
+            <div className="w-3 h-3 rounded-full bg-Lime"></div>
             <span className="text-xs text-gray-500">Sales</span>
           </div>
         </div>

@@ -311,7 +311,7 @@ const BlogPage = () => {
               </TabsTrigger>
             </TabsList>
             <div className="flex items-center gap-4">
-              <div className="relative flex items-center w-full max-w-[250px]">
+              <div className="relative flex items-center w-full max-w-[250px] min-w-[180px]">
                 <div className="absolute left-3 text-gray-400">
                   <FiSearch className="w-5 h-5" />
                 </div>

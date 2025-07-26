@@ -329,7 +329,7 @@ const BlogCategory = () => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.name}</TableCell>
-                    <TableCell className="min-w-[100px]">
+                    <TableCell className="min-w-[190px]">
                       {item.description}
                     </TableCell>
                     <TableCell className="min-w-[100px]">{item.slug}</TableCell>

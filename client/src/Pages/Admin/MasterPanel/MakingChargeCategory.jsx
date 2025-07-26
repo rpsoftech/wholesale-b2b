@@ -192,7 +192,7 @@ const MakingChargeCategory = () => {
         <div className="flex flex-row items-center gap-4 w-full md:w-auto">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <button className="addButton truncate ">Add More</button>
+              <button className="addButton w-full sm:w-auto  truncate ">Add More</button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
@@ -244,7 +244,7 @@ const MakingChargeCategory = () => {
               </form>
             </DialogContent>
           </Dialog>
-          <div className="relative flex items-center w-full md:max-w-[250px]">
+          <div className="relative flex items-center  min-w-[180px]">
             <div className="absolute left-3 text-gray-400">
               <FiSearch className="w-5 h-5" />
             </div>
@@ -303,7 +303,7 @@ const MakingChargeCategory = () => {
                     <TableCell className="min-w-[200px]">
                       {item.description || "N/A"}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[120px]">
                         {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

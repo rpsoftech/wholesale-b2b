@@ -267,7 +267,7 @@ const Collection = () => {
     <div className=" w-full ">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold ">Collections</p>
           <div className="flex items-center gap-2">
             <Dialog open={open} onOpenChange={setOpen}>
@@ -407,7 +407,7 @@ const Collection = () => {
                 </form>
               </DialogContent>
             </Dialog>
-            <div className="relative flex items-center w-full max-w-[250px] ">
+            <div className="relative flex items-center w-full max-w-[250px] min-w-[180px] ">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
               </div>
@@ -480,7 +480,7 @@ const Collection = () => {
                       {item.name}
                     </TableCell>
 
-                    <TableCell className="min-w-[80px] text-left">
+                    <TableCell className="min-w-[60px] text-left">
                       {item.description}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
