@@ -1,5 +1,6 @@
 import prisma from "../config/prismaClient.js";
 import cartService from "../services/cart/cartService.js";
+import { calculateCartSummery } from "./calculateCartSummery.js";
 
 async function applyCouponUtil({ userId, code, cartId }) {
   console.log("cartId=", cartId);
@@ -10,7 +11,88 @@ async function applyCouponUtil({ userId, code, cartId }) {
   const findCart = await prisma.cart.findUnique({
     where: { id: cartId },
   });
-  console.log("findCart=", findCart);
+
+
+
+  const cart = await prisma.cart.findUnique({
+    where: { customerId: userId },
+    select: {
+      id: true,
+      cartSlug: true,
+      customerId: true,
+      cartItems: {
+        select: {
+          id: true,
+          cartItemSlug: true,
+          quantity: true,
+          priceAtAddition: true,
+          productSize: {
+            select: {
+              id: true,
+              label: true,
+              unit: true,
+            },
+          },
+          productVariant: {
+            select: {
+              id: true,
+              productVariantSlug: true,
+              productVariantTitle: true,
+              finalPrice: true,
+              stock: true,
+              gst: true,
+              GlobalDiscount: true,
+              metalWeightInGram: true,
+              gemstoneWeightInCarat: true,
+              returnPolicyText: true,
+              metalVariant: {
+                select: {
+                  id: true,
+                  metalTypeId: true,
+                  purityLabel: true,
+                  metalPriceInGram: true,
+                  byBackPrice: true,
+                },
+              },
+              gemstoneVariant: {
+                select: {
+                  id: true,
+                  origin: true,
+                  clarity: true,
+                  color: true,
+                  cut: true,
+                  gemstonePrice: true,
+                  certification: true,
+                  certificateNumber: true,
+                  shape: true,
+                  imageUrl: true,
+                },
+              },
+              productVariantImage: {
+                select: {
+                  imageUrl: true,
+                  displayOrder: true,
+                },
+                orderBy: {
+                  displayOrder: "asc",
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!cart) {
+    throw { statusCode: 404, message: "Cart not found" };
+  }
+
+  console.log("cartitems is", cart.cartItems);
+
+
+
+  const cartSummery = calculateCartSummery(cart.cartItems);
 
   if (!findCart) {
     throw new Error("Cart not found");
@@ -49,10 +131,10 @@ async function applyCouponUtil({ userId, code, cartId }) {
   //   throw new Error("You have already used this coupon");
   // }
 
-  console.log("finalCart is",findCart);
-  
 
-  const total = Number.parseFloat(findCart.finalAmount);
+
+
+  const total = Number.parseFloat(findCart.totalAmount);
   if (coupon.minCartValue && total < coupon.minCartValue) {
     throw new Error(
       `Minimum cart value for this coupon is ₹${coupon.minCartValue}`
@@ -68,6 +150,17 @@ async function applyCouponUtil({ userId, code, cartId }) {
   } else {
     throw new Error("Invalid discount type. Allowed: FIXED, PERCENTAGE");
   }
+   
+  console.log("total is",total);
+  
+    console.log(cartSummery);
+  console.log("grandTotal=", cartSummery.grandTotal );
+  console.log("discountAmount=", discountAmount );
+
+  console.log("final carty is",findCart);
+  
+  
+
 
   await prisma.cart.update({
     where: {
@@ -88,7 +181,7 @@ async function applyCouponUtil({ userId, code, cartId }) {
     success: true,
     message: "Coupon applied successfully",
     discountAmount,
-    finalAmount: total - discountAmount,
+    finalAmount: cartSummery.grandTotal - discountAmount,
     couponId: coupon.id,
   };
 }

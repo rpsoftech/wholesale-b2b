@@ -29,14 +29,11 @@ export async function calculateOrderPricing(
 
       const quantity = parseInt(item.quantity) || 1;
       const finalPrice = parseFloat(productVariant.finalPrice);
+
       const gst = parseFloat(productVariant.gst) || 0;
       const discount =
         parseFloat(productVariant?.GlobalDiscount?.discountValue) || 0;
   
-
-     
-        
-
       const itemSubtotal = finalPrice * quantity;
       const itemGst = gst * quantity;
       const itemDiscount = discount * quantity;
@@ -110,13 +107,16 @@ export async function calculateOrderPricing(
 
   }
 
+
+  // console.log("totalAmountPrice=", totalAmountPrice);
+  // console.log("gstAmountPrice=", gstAmountPrice)
+  // console.log("discountAmountPrice=", discountAmountPrice);
+  // ;
+  
+  
+
   const finalAmountPrice =
-    totalAmountPrice + gstAmountPrice - discountAmountPrice;
-
-
-  console.log("fianl1-23", totalAmountPrice, finalAmountPrice);
-
-  console.log("discount 123", discountAmountPrice);
+    totalAmountPrice  - discountAmountPrice;
 
 
 

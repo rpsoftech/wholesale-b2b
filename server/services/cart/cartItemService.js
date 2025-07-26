@@ -8,7 +8,9 @@ const cartItemService = {
     productSizeId,
     quantity,
     finalPrice,
-    stock
+    stock,
+    gst,
+    GlobalDiscount
   ) {
     const existing = await prisma.cartItem.findUnique({
       where: {
@@ -18,8 +20,10 @@ const cartItemService = {
         },
       },
     });
-
-    console.log("productSizeId=>", productSizeId);
+ 
+    const itemGst=gst * Number.parseInt(quantity);
+    const itemDiscount = GlobalDiscount ? GlobalDiscount.discountValue * Number.parseInt(quantity) :0 
+    const grandTotal= (finalPrice * Number.parseInt(quantity)) + itemGst - itemDiscount;
 
     const newQuantity = existing
       ? existing.quantity + Number.parseInt(quantity)
@@ -47,7 +51,7 @@ const cartItemService = {
         where: { id: existing.id },
         data: {
           quantity: Number.parseInt(newQuantity),
-          priceAtAddition: finalPrice * newQuantity,
+          priceAtAddition: finalPrice * newQuantity   ,
         },
       });
     } else {

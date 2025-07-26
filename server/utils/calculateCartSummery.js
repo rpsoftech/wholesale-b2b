@@ -7,18 +7,21 @@ export const calculateCartSummery = (cartItems) => {
   cartItems.forEach((item) => {
     const { sellingPrice, finalPrice,gst ,GlobalDiscount} = item.productVariant;
 
-    const quantity = item.quantity;
-
-    // productVariant?.GlobalDiscount?.discountValue
-
-
+    const quantity = item.quantity;  
+    const totalPrice=finalPrice * quantity;
     const itemGst=gst*quantity
-    const discountValue=GlobalDiscount?.discountValue || 0
-
+    const discountValue=parseFloat(GlobalDiscount?.discountValue) || 0
+    const itemDiscount = discountValue * quantity;
 
     subTotal += sellingPrice * quantity;
     totalDiscount += (sellingPrice - finalPrice) * quantity;
-    grandTotal += (finalPrice * quantity)+itemGst-discountValue;
+    // grandTotal += (finalPrice * quantity) + itemGst - itemDiscount;
+    grandTotal += (finalPrice * quantity)  - itemDiscount;
+    
+     ;
+     
+    
+     
   });
 
   //the number of unique cart items
@@ -29,5 +32,6 @@ export const calculateCartSummery = (cartItems) => {
     subTotal,
     totalDiscount,
     grandTotal,
+ 
   };
 };

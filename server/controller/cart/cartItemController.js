@@ -32,7 +32,7 @@ const cartItemController = {
       const cart = await cartService.getOrCreateCart({ customerId, sessionId });
 
       // Get variant and add/update cart item
-      const { finalPrice, stock } =
+      const { finalPrice, stock ,gst,GlobalDiscount} =
         await cartService.getProductVariant(productVariantId);
       const item = await cartItemService.addItem(
         cart.id,
@@ -40,7 +40,9 @@ const cartItemController = {
         productSizeId,
         quantity,
         finalPrice,
-        stock
+        stock,
+        gst,
+        GlobalDiscount
       );
 
       return res.status(200).json({

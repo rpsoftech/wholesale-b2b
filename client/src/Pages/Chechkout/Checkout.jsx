@@ -426,7 +426,8 @@ const Checkout = () => {
   };
 
 
-  console.log(cartData);
+  console.log("couponData:", couponData );
+  
   
 
   return (
