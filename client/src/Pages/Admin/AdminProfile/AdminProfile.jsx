@@ -177,16 +177,7 @@ const AdminProfile = () => {
                   )}
                 </div>
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center text-sm text-gray-500">
-                  Last Login
-                </div>
-                <div className="text-sm font-medium text-gray-900">
-                  {admin.lastLogin
-                    ? format(new Date(admin.lastLogin), "MMMM d, yyyy")
-                    : "N/A"}
-                </div>
-              </div>
+              
             </div>
             {admin.extraPermissions.length > 0 && (
               <div className="space-y-3">
