@@ -17,6 +17,7 @@ import RecentlyViewed from "./RecentlyViewed";
 import { AuthContext } from "../../Context/Auth";
 import ButtonLoading from "../../components/Loaders/ButtonLoading";
 import { ImDownload2 } from "react-icons/im";
+import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouselModal";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -37,6 +38,8 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isCarouselOpen, setIsCarouselOpen] = useState(false);
+  const [carouselStartIndex, setCarouselStartIndex] = useState(0);
   const [openSections, setOpenSections] = useState({
     description: true,
     shipping: true,
@@ -303,10 +306,18 @@ export default function ProductDetailPage() {
                       />
                     ) : (
                       <img
+                        onClick={() => {
+                          setCarouselStartIndex(
+                            currentVariant?.productVariantImage?.findIndex(
+                              (img) => img.imageUrl === selectedImage
+                            ) || 0
+                          );
+                          setIsCarouselOpen(true);
+                        }}
                         src={selectedImage}
                         alt={product.name}
                         loading="lazy"
-                        className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
+                        className="cursor-zoom-in object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       />
                     )
                   ) : (
@@ -935,6 +946,14 @@ export default function ProductDetailPage() {
           </div>
         )}
       </div>
+
+      {isCarouselOpen && currentVariant?.productVariantImage && (
+        <ImageCarouselModal
+          images={currentVariant.productVariantImage.map((img) => img.imageUrl)}
+          initialIndex={carouselStartIndex}
+          onClose={() => setIsCarouselOpen(false)}
+        />
+      )}
     </>
   );
 }
