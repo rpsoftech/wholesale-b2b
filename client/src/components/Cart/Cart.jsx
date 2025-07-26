@@ -149,6 +149,7 @@ const Cart = ({ onClose }) => {
     );
   };
 
+
   const currentCartItems = getCurrentCartItems();
   const currentCartSummary = getCurrentCartSummary();
 
