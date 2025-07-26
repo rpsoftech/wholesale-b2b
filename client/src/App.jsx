@@ -91,6 +91,7 @@ import MyGifts from "./Pages/User/MyGifts/MyGifts";
 import CompareProducts from "./Pages/CompareProducts/CompareProducts";
 import OrderReport from "./Pages/Admin/Analytics/OrderReport";
 import SalesReport from "./Pages/Admin/Analytics/SalesReport";
+import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHistory";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -221,6 +222,10 @@ function App() {
                   <Route
                     path="master-panel/gemstone-master"
                     element={<GemstoneMaster />}
+                  />
+                  <Route
+                    path="master-panel/gemstone-master-history/:id"
+                    element={<GemstoneMasterHistory />}
                   />
                   <Route
                     path="master-panel/making-charge-master"

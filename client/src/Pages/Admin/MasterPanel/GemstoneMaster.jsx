@@ -41,6 +41,7 @@ import {
 import EditDialog from "./EditDialog";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useNavigate } from "react-router-dom";
 
 const GemstoneMaster = () => {
   const {
@@ -51,6 +52,7 @@ const GemstoneMaster = () => {
     debouncedSearch,
   } = useFiltration();
 
+  const navigate = useNavigate();
   const [pagination, setPagination] = useState({});
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedGemstoneId, setSelectedGemstoneId] = useState(null);
@@ -159,7 +161,6 @@ const GemstoneMaster = () => {
         if (values.certificateFile) {
           formData.append("certificateFile", values.certificateFile);
         }
-
 
         const res = await createGemstoneVariant(formData);
 
@@ -753,6 +754,18 @@ const GemstoneMaster = () => {
                     </TableCell>
                     <TableCell className="min-w-[150px]">
                       <div className="flex justify-center gap-2">
+                        <Button
+                          variant="edit"
+                          size="sm"
+                         
+                          onClick={() =>
+                            navigate(
+                              `/admin/master-panel/gemstone-master-history/${item.id}`
+                            )
+                          }
+                        >
+                          View History
+                        </Button>
                         <Button
                           variant="edit"
                           size="sm"

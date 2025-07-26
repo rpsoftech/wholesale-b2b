@@ -38,7 +38,7 @@ export const getPublicProductVariant = (filters) => {
     makingChargeWeightRangeId,
     makingChargeCategorySetId,
     debounceSearch,
-
+    dailyWear,
     caratWeight,
   } = filters;
 
@@ -75,6 +75,7 @@ export const getPublicProductVariant = (filters) => {
   if (makingChargeCategorySetId)
     params.makingChargeCategorySetId = makingChargeCategorySetId;
 
+  if (dailyWear) params.dailyWear = dailyWear;
   if (caratWeight) params.caratWeight = caratWeight;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
@@ -88,8 +89,8 @@ export const fetchProductBySlug = (productSlug) => {
   return axios.get(`/product/public/fetch/${productSlug}`);
 };
 
-export const getSideFilterData = (params) => {
-  return axios.get(`/public/side-filter`, { params });
+export const getSideFilterData = (jewelryTypeSlug) => {
+  return axios.get(`/public/side-filter`, { params: { jewelryTypeSlug } });
 };
 
 export const fetchIndexPageData = () => {
@@ -217,7 +218,6 @@ export const cancelCustomerOrder = (orderId, cancelledReason) => {
   });
 };
 
-
 export const fetchProductStylesByJewelryType = (jewelryTypeSlug) => {
   return axios.get(`/public/product-styles/${jewelryTypeSlug}`);
-} 
+};

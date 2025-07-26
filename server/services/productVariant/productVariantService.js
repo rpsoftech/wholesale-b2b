@@ -915,11 +915,13 @@ const productVariantService = {
         sortBy = "createdAt",
         sortOrder = "desc",
         occasionId,
+        occasionSlug,
         productStyleSlug,
         collectionSlug,
         startDate,
         endDate,
         jewelryTypeSlug,
+        dailyWear,
       } = query;
       console.log("query===>", query);
 
@@ -1037,7 +1039,7 @@ const productVariantService = {
         whereFilter = { ...whereFilter, isActive: isActive === "true" };
       }
 
-       if (isGift !== null && isGift !== undefined && isGift !== "") {
+      if (isGift !== null && isGift !== undefined && isGift !== "") {
         whereFilter = { ...whereFilter, isGift: isGift === "true" };
       }
 
@@ -1080,6 +1082,16 @@ const productVariantService = {
                   : productSizeSlug?.split(","),
               },
             },
+          },
+        };
+      }
+
+      // Add daily wear filter
+      if (dailyWear !== null && dailyWear !== undefined && dailyWear !== "") {
+        whereFilter = {
+          ...whereFilter,
+          dailyWear: {
+            in: Array.isArray(dailyWear) ? dailyWear : dailyWear?.split(","),
           },
         };
       }
@@ -1172,20 +1184,18 @@ const productVariantService = {
 
       //filter by occasion.......................................................
       if (
-        occasionId !== null &&
-        occasionId !== undefined &&
-        occasionId !== ""
+        occasionSlug !== null &&
+        occasionSlug !== undefined &&
+        occasionSlug !== ""
       ) {
         whereFilter = {
           ...whereFilter,
           products: {
             occasion: {
-              some: {
-                id: {
-                  in: Array.isArray(occasionId)
-                    ? occasionId
-                    : occasionId?.split(","),
-                },
+              occasionSlug: {
+                in: Array.isArray(occasionSlug)
+                  ? occasionSlug
+                  : occasionSlug?.split(","),
               },
             },
           },
@@ -1763,6 +1773,59 @@ const productVariantService = {
     }
   },
 
+  async updateProductVariantStock(id, stock) {
+    try {
+      if (!id || stock === undefined) {
+        throw {
+          message: "Product variant ID and stock value are required",
+          statusCode: 400,
+        };
+      }
+
+      // Validate stock is a number
+      const stockValue = Number(stock);
+      if (isNaN(stockValue)) {
+        throw {
+          message: "Stock must be a valid number",
+          statusCode: 400,
+        };
+      }
+
+      const existingVariant = await prisma.productVariant.findUnique({
+        where: { id },
+      });
+
+      if (!existingVariant) {
+        throw {
+          message: "Product variant not found",
+          statusCode: 404,
+        };
+      }
+
+      const updatedVariant = await prisma.productVariant.update({
+        where: { id },
+        data: { stock: stockValue },
+        include: {
+          products: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        success: true,
+        statusCode: 200,
+        message: "Product variant stock updated successfully",
+        data: updatedVariant,
+      };
+    } catch (error) {
+      console.error("Error updating product variant stock:", error);
+      throw error;
+    }
+  },
+
   async getTrendingProducts() {
     // Adjust these weights as per your business logic
     const ORDER_WEIGHT = 5;
@@ -2049,6 +2112,13 @@ const productVariantService = {
     } catch (error) {
       throw error;
     }
+  },
+
+  async updateDailyWearStatus(id, status) {
+    return await prisma.productVariant.update({
+      where: { id },
+      data: { dailyWear: status },
+    });
   },
 };
 

@@ -24,8 +24,8 @@ const publicController = {
   //product page data filter jewellery type, style, shape, gold color, shape diamond color...................
   async fetchFilterData(request, response) {
     try {
-      const result = await publicService.fetchFilterData();
-      
+      const result = await publicService.fetchFilterData(request.query);
+
       return successResponse(response, 200, "fetched successfully", result);
     } catch (error) {
       console.error(`Error in FetchingCollection ${error}`);
@@ -39,16 +39,16 @@ const publicController = {
   },
 
   async fetchProductStylesByJewelryType(request, response) {
-  try {
-    const { jewelryTypeSlug } = request.params;
-    const result = await publicService.fetchProductStylesByJewelryType(jewelryTypeSlug);
-    return successResponse(response, 200, "fetched successfully", result);
-  } catch (error) {
-    console.error(`Error in fetchProductStylesByJewelryType ${error}`);
-    return errorResponse(response, error.statusCode || 500, error.message);
-  }
-},
-
+    try {
+      const { jewelryTypeSlug } = request.params;
+      const result =
+        await publicService.fetchProductStylesByJewelryType(jewelryTypeSlug);
+      return successResponse(response, 200, "fetched successfully", result);
+    } catch (error) {
+      console.error(`Error in fetchProductStylesByJewelryType ${error}`);
+      return errorResponse(response, error.statusCode || 500, error.message);
+    }
+  },
 };
 
 export default publicController;

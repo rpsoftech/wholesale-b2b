@@ -17,6 +17,7 @@ import RecentlyViewed from "./RecentlyViewed";
 import { AuthContext } from "../../Context/Auth";
 import ButtonLoading from "../../components/Loaders/ButtonLoading";
 import { ImDownload2 } from "react-icons/im";
+import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouselModal";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -37,6 +38,8 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isCarouselOpen, setIsCarouselOpen] = useState(false);
+  const [carouselStartIndex, setCarouselStartIndex] = useState(0);
   const [openSections, setOpenSections] = useState({
     description: true,
     shipping: true,
@@ -303,10 +306,18 @@ export default function ProductDetailPage() {
                       />
                     ) : (
                       <img
+                        onClick={() => {
+                          setCarouselStartIndex(
+                            currentVariant?.productVariantImage?.findIndex(
+                              (img) => img.imageUrl === selectedImage
+                            ) || 0
+                          );
+                          setIsCarouselOpen(true);
+                        }}
                         src={selectedImage}
                         alt={product.name}
                         loading="lazy"
-                        className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
+                        className="cursor-zoom-in object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       />
                     )
                   ) : (
@@ -670,15 +681,15 @@ export default function ProductDetailPage() {
                                       Carat
                                     </td>
                                   </tr>
-                                  <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Shape
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant?.shape}
                                     </td>
                                   </tr>
-                                  <tr className="bg-white">
+                                  <tr className="bg-gray">
                                     <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Main Diamond Color
                                     </td>
@@ -686,15 +697,15 @@ export default function ProductDetailPage() {
                                       {gemstoneVariant.color}
                                     </td>
                                   </tr>
-                                  <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray bg-gray px-1 sm:px-2">
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray  px-1 sm:px-2">
                                       Main Diamond Clarity
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant.clarity}
                                     </td>
                                   </tr>
-                                  <tr className="bg-white">
+                                  <tr className="bg-gray">
                                     <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Main Diamond Cut
                                     </td>
@@ -703,7 +714,7 @@ export default function ProductDetailPage() {
                                     </td>
                                   </tr>
                                   {gemstoneVariant.certification && (
-                                    <tr className="bg-gray">
+                                    <tr className="bg-white">
                                       <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                         Certification
                                       </td>
@@ -720,7 +731,7 @@ export default function ProductDetailPage() {
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               download={`${gemstoneVariant.certification}_certificate.pdf`}
-                                              className="flex items-center gap-1 text-brown text-sm hover:font-medium ml-2 group"
+                                              className="flex items-center gap-1 text-brown text-xs hover:font-normal ml-2 group"
                                               title="Download Certificate"
                                             >
                                               Download{" "}
@@ -748,7 +759,7 @@ export default function ProductDetailPage() {
                                       {currentVariant.sideDiamondWeight} Carat
                                     </td>
                                   </tr>
-                                  <tr className="bg-white">
+                                  <tr className="bg-gray">
                                     <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Number of Diamonds
                                     </td>
@@ -935,6 +946,14 @@ export default function ProductDetailPage() {
           </div>
         )}
       </div>
+
+      {isCarouselOpen && currentVariant?.productVariantImage && (
+        <ImageCarouselModal
+          images={currentVariant.productVariantImage.map((img) => img.imageUrl)}
+          initialIndex={carouselStartIndex}
+          onClose={() => setIsCarouselOpen(false)}
+        />
+      )}
     </>
   );
 }

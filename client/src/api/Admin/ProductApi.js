@@ -189,3 +189,11 @@ export const toggleProductStyle = (id) => {
 export const getOutofStockProducts = (params={}) => {
   return axiosPrivate.get(`/admin/dashboard/fetch/outofstock`, { params });
 }
+
+export const updateDailyWearStatus = (id, status) => {
+  return axiosPrivate.patch(`/product-variant/update/${id}/status`, { status });
+}
+
+export const updateProductVariantStock = (id, stock) => {
+  return axiosPrivate.patch(`/product-variant/update-stock/${id}`, { stock });
+}

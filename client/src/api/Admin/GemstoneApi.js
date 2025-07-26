@@ -76,3 +76,8 @@ export const updateGemstoneColorVariant = (id, data) => {
 export const deleteGemstoneColorVariant = (id) => {
   return axiosPrivate.delete(`/gemstone-color-variant/delete/${id}`);
 };
+
+
+export const getGemstoneVariantUpdateHistory = (id, params = {}) => {
+  return axiosPrivate.get(`/gemstone-variant/fetch/history/${id}`, { params });
+}

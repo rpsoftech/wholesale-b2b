@@ -79,7 +79,7 @@ const Home = React.memo(() => {
       <RingStyle styles={pageData?.shopByRingStyle} />
       <Caret />
       <MensCollection collections={pageData?.menCollection} />
-      <GiftsByOccasion />
+      <GiftsByOccasion occasions={pageData?.occasions} />
       <DailyWear />
       <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
     </div>

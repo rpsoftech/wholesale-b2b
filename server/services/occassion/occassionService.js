@@ -70,7 +70,7 @@ const occassionService = {
     };
   },
 
-  async createOccassion({ name, description }) {
+  async createOccassion({ name, description, image }) {
     if (!name) {
       throw {
         message: "Please provide all the required fields",
@@ -91,12 +91,17 @@ const occassionService = {
       };
     }
     const result = await prisma.occasion.create({
-      data: { name: formattedName, description, occasionSlug: slug },
+      data: {
+        name: formattedName,
+        description,
+        occasionSlug: slug,
+        imageUrl: image[0]?.url,
+      },
     });
     return result;
   },
 
-  async updateOccassion({ id, name, description }) {
+  async updateOccassion({ id, name, description, image }) {
     if (!id || !name) {
       throw {
         message: "Please provide all the required fields",
@@ -117,7 +122,12 @@ const occassionService = {
     }
     const result = await prisma.occasion.update({
       where: { id },
-      data: { name: formattedName, description, occasionSlug: slug },
+      data: {
+        name: formattedName,
+        description,
+        occasionSlug: slug,
+        imageUrl: image[0]?.url,
+      },
     });
 
     return result;

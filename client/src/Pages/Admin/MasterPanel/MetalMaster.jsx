@@ -453,7 +453,6 @@ const MetalMaster = () => {
                       <Button
                         variant="edit"
                         size="sm"
-                        className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
                         onClick={() =>
                           navigate(`/admin/master-panel/metal-variant-history/${item.id}`)
                         }
