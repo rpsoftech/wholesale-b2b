@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const useFiltration = () => {
   const location = useLocation();
@@ -99,8 +99,13 @@ const useFiltration = () => {
     searchParams.get("productStyleSlug")?.split(",").filter(Boolean) || [];
   const initialCollectionSlug =
     searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
-  const initialJewelryTypeSlug =
-    searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
+  // const initialJewelryTypeSlug =
+  //   searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
+
+  const initialJewelryTypeSlug = useMemo(
+    () => searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [],
+    [searchParams]
+  );
   const initiallimit = searchParams.get("limit") || "";
   const initialShape = searchParams.get("shape") || "";
   const initialMetal = searchParams.get("metal") || "";
@@ -114,8 +119,6 @@ const useFiltration = () => {
   const initialIsApproved = searchParams.get("isApproved") || "";
   const initialIsGift = searchParams.get("isGift") || "";
   const initialDailyWear = searchParams.get("dailyWear") || "";
-  
-
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -359,8 +362,14 @@ const useFiltration = () => {
     if (filters.productStyleId)
       params.set("productStyleId", filters.productStyleId);
     if (filters.collectionId) params.set("collectionId", filters.collectionId);
-    if (filters.jewelryTypeId)
-      params.set("jewelryTypeId", filters.jewelryTypeId);
+    // if (filters.jewelryTypeId)
+    //   params.set("jewelryTypeId", filters.jewelryTypeId);
+
+    if (filters.jewelryTypeSlug?.length > 0) {
+      params.set("jewelryTypeSlug", filters.jewelryTypeSlug.join(","));
+    } else {
+      params.delete("jewelryTypeSlug");
+    }
     if (filters.status) params.set("status", filters.status);
     if (filters.paymentStatus)
       params.set("paymentStatus", filters.paymentStatus);
@@ -656,8 +665,8 @@ const useFiltration = () => {
       caratWeight: "",
 
       categorySlug: "",
-      date :" ",
-      isRedeemed:"",
+      date: " ",
+      isRedeemed: "",
       orderNumber: "",
       isApproved: "",
       isGift: "",

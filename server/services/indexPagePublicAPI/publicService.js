@@ -154,8 +154,12 @@ const publicService = {
     }
   },
   //product page data filter jewellery type, style, shape, gold color, shape diamond color...................
-  async fetchFilterData() {
+  async fetchFilterData(query) {
     try {
+      const jewelryTypeSlug =
+        query["jewelryTypeSlug[]"] || query.jewelryTypeSlug;
+      console.log("jewelryTypeSlug:", jewelryTypeSlug);
+
       // Execute all queries in parallel using Promise.all
       const [
         jewelleryType,
@@ -188,9 +192,25 @@ const publicService = {
 
         // Style query
         prisma.productStyle.findMany({
+          where: jewelryTypeSlug
+            ? {
+                jewelryType: {
+                  jewelryTypeSlug: {
+                    in: Array.isArray(jewelryTypeSlug)
+                      ? jewelryTypeSlug
+                      : [jewelryTypeSlug],
+                  },
+                },
+              }
+            : {},
           select: {
             name: true,
             productStyleSlug: true,
+            jewelryType: {
+              select: {
+                jewelryTypeSlug: true,
+              },
+            },
             _count: {
               select: {
                 products: {
@@ -204,6 +224,7 @@ const publicService = {
             },
           },
         }),
+        
 
         // Shape query
         prisma.gemstoneVariant.findMany({
@@ -306,6 +327,9 @@ const publicService = {
         }),
       ]);
 
+      console.log("style",style);
+      
+
       return {
         jewelleryType,
         style,
@@ -322,35 +346,37 @@ const publicService = {
   },
 
   async fetchProductStylesByJewelryType(jewelryTypeSlug) {
-  try {
-    const productStyles = await prisma.productStyle.findMany({
-      where: {
-        jewelryType: {
-          jewelryTypeSlug: jewelryTypeSlug
-        }
-      },
-      select: {
-        name: true,
-        productStyleSlug: true,
-        _count: {
-          select: {
-            products: {
-              where: {
-                productVariant: {
-                  some: {},
+    try {
+      const productStyles = await prisma.productStyle.findMany({
+        where: {
+          jewelryType: {
+            jewelryTypeSlug: jewelryTypeSlug,
+          },
+        },
+        select: {
+          name: true,
+          productStyleSlug: true,
+          _count: {
+            select: {
+              products: {
+                where: {
+                  productVariant: {
+                    some: {},
+                  },
                 },
               },
             },
           },
         },
-      },
-    });
+      });
 
-    return productStyles;
-  } catch (error) {
-    throw new Error("Error fetching product styles by jewelry type: " + error.message);
-  }
-},
+      return productStyles;
+    } catch (error) {
+      throw new Error(
+        "Error fetching product styles by jewelry type: " + error.message
+      );
+    }
+  },
 };
 
 export default publicService;

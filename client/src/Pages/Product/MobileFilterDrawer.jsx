@@ -55,7 +55,7 @@ const MobileFilterDrawer = ({
 
   return (
     <>
-      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-4 flex justify-between items-center md:hidden z-40">
+      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-6 flex justify-between items-center md:hidden z-40">
         <Drawer open={isShowDrawerOpen} onOpenChange={setIsShowDrawerOpen}>
           <DrawerTrigger asChild>
             <button className="flex items-center text-xs space-x-1">
@@ -229,8 +229,11 @@ const MobileFilterDrawer = ({
 
           <div className="py-4 px-6 text-xs sm:text-sm border-t flex justify-between items-center bg-white">
             <button
-              onClick={clearFilters}
-              className="px-6 py-3 w-full bg-white rounded-lg shadow-xl shadow-black/14 text-[#000] font-normal"
+              onClick={() => {
+                clearFilters();
+                setIsFilterDrawerOpen(false);
+              }}
+              className="px-6 py-3 w-full bg-white rounded-lg shadow-sm shadow-black/14 text-[#000] font-normal"
             >
               Clear All
             </button>
@@ -238,7 +241,7 @@ const MobileFilterDrawer = ({
 
             <button
               onClick={() => setIsFilterDrawerOpen(false)}
-              className="px-6 py-3 w-full bg-[#C28F77] text-white rounded-lg shadow-xl shadow-black/14 font-medium"
+              className="px-6 py-3 w-full bg-[#C28F77] text-white rounded-lg shadow-sm shadow-black/14 font-medium"
             >
               Apply Filters
             </button>

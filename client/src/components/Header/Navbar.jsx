@@ -161,7 +161,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Shape",
-            links: navbarData.shape.map((item) => ({
+            links: navbarData?.shape.map((item) => ({
               name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
@@ -171,7 +171,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Metal",
-            links: navbarData.metalVariant.map((metal) => ({
+            links: navbarData?.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
@@ -206,7 +206,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Shape",
-            links: navbarData.shape.map((item) => ({
+            links: navbarData?.shape.map((item) => ({
               name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
@@ -216,7 +216,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Metal",
-            links: navbarData.metalVariant.map((metal) => ({
+            links: navbarData?.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
@@ -250,7 +250,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Metal",
-            links: navbarData.metalVariant.map((metal) => ({
+            links: navbarData?.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
@@ -285,7 +285,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Shape",
-            links: navbarData.shape.map((shape) => ({
+            links: navbarData?.shape.map((shape) => ({
               name: shape.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: shape.gemstoneVariantSlug,
@@ -295,7 +295,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Metal",
-            links: navbarData.metalVariant.map((metal) => ({
+            links: navbarData?.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
@@ -329,7 +329,7 @@ const Navbar = () => {
 
           {
             title: "Shop By Metal",
-            links: navbarData.metalVariant.map((metal) => ({
+            links: navbarData?.metalVariant.map((metal) => ({
               name: `${metal.metalType.name} ${metal.purityLabel}`,
               path: generateShopAllUrl({
                 metalVariantSlug: metal.metalVariantSlug,
@@ -355,7 +355,7 @@ const Navbar = () => {
         categories: [
           {
             title: "Shop By Occasion",
-            links: navbarData.occasion.map((occasion) => ({
+            links: navbarData?.occasion.map((occasion) => ({
               name: occasion.name,
               path: generateShopAllUrl({
                 occasionSlug: occasion.occasionSlug,
@@ -365,7 +365,7 @@ const Navbar = () => {
           },
           {
             title: "Shop By Collection",
-            links: navbarData.collection.map((collection) => ({
+            links: navbarData?.collection.map((collection) => ({
               name: collection.name,
               path: generateShopAllUrl({
                 collection: collection.collectionSlug,

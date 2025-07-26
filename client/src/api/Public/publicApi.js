@@ -89,8 +89,8 @@ export const fetchProductBySlug = (productSlug) => {
   return axios.get(`/product/public/fetch/${productSlug}`);
 };
 
-export const getSideFilterData = (params) => {
-  return axios.get(`/public/side-filter`, { params });
+export const getSideFilterData = (jewelryTypeSlug) => {
+  return axios.get(`/public/side-filter`, { params: { jewelryTypeSlug } });
 };
 
 export const fetchIndexPageData = () => {

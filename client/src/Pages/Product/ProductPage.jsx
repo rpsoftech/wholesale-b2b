@@ -256,7 +256,7 @@ const ProductPage = React.memo(() => {
         });
 
         if (!loadMore) {
-          const res = await getSideFilterData();
+          const res = await getSideFilterData(filters.jewelryTypeSlug);
           setSideFilterData(res.data.data);
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
@@ -286,6 +286,7 @@ const ProductPage = React.memo(() => {
     const timer = setTimeout(() => {
       fetchProductData();
     }, 100);
+
     window.scrollTo(0, 0);
     return () => clearTimeout(timer);
   }, [
@@ -324,6 +325,20 @@ const ProductPage = React.memo(() => {
     filters.caratWeight,
     filters.dailyWear,
   ]);
+
+  useEffect(() => {
+  const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
+  if (jewelryTypeSlug) {
+    handleFilterMultipleChangeHook({
+      target: {
+        name: "jewelryTypeSlug",
+        value: jewelryTypeSlug.split(","),
+        type: "checkbox",
+        checked: true
+      }
+    });
+  }
+}, []);
 
   const toggleSection = (index) => {
     setOpenSections((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -456,6 +471,7 @@ const ProductPage = React.memo(() => {
             slug: style.productStyleSlug,
             label: style.name,
             count: style._count?.products || 0,
+            jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
       {
@@ -1081,18 +1097,18 @@ const ProductPage = React.memo(() => {
                         {renderProductComapreImages(product)}
                         <div className="flex flex-col gap-2">
                           <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance">
-                          {product.productVariantTitle}
-                        </span>
-                        <span className="text-xs  font-medium text-gray-500 text-balance">
-                          {getCurrencySymbol(currency)}
-                          {convertPrice(product.finalPrice).toLocaleString(
-                            "en-IN",
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            }
-                          )}
-                        </span>
+                            {product.productVariantTitle}
+                          </span>
+                          <span className="text-xs  font-medium text-gray-500 text-balance">
+                            {getCurrencySymbol(currency)}
+                            {convertPrice(product.finalPrice).toLocaleString(
+                              "en-IN",
+                              {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }
+                            )}
+                          </span>
                         </div>
                       </div>
                       <Button
