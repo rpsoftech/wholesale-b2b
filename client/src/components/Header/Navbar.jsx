@@ -124,18 +124,7 @@ const Navbar = () => {
     fetchData();
   }, []);
 
-  useEffect(() => {
-  if (isCartOpen || isWishlistOpen) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = 'auto';
-  }
-
-  // Cleanup function
-  return () => {
-    document.body.style.overflow = 'auto';
-  };
-}, [isCartOpen, isWishlistOpen]);
+  
 
   const generateShopAllUrl = (params) => {
     const baseUrl = "/shop-all";
