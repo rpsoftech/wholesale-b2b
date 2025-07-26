@@ -180,12 +180,8 @@ const orderService = {
         );
       }
 
-   
-      console.log("frontend amount is",frontendAmountToMatch, "total amonut mismatch is",totalAmountPrice);
-      
-
-
-
+ 
+  
       if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
         throw new Error("Total amount mismatch. Please verify your cart.");
       }

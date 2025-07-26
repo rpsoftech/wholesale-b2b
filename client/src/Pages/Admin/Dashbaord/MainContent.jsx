@@ -33,6 +33,8 @@ const MainContent = () => {
     fetchData();
   }, [selectedDate]);
 
+  
+
   return (
     <>
       <DashboardStats

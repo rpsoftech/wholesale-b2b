@@ -599,6 +599,11 @@ const productService = {
       },
     });
 
+    
+    console.log(product);
+    
+
+
     const relatedSuggestion = await prisma.productVariant.findMany({
       where: {
         products: {
@@ -608,6 +613,7 @@ const productService = {
       select: {
         productVariantTitle: true,
         finalPrice: true,
+        // finalWithGst:true,
         productVariantImage: {
           select: {
             imageUrl: true,

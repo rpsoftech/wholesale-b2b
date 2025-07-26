@@ -37,6 +37,8 @@ const adminController = {
       });
     }
   },
+
+
   async fetchDashboardCount(request, response) {
     try {
       const result = await adminService.fetchDashboardCount(request.query);
@@ -54,6 +56,8 @@ const adminController = {
       });
     }
   },
+
+
   async fetchOutOfStockProducts(request, response) {
     try {
       const result = await adminService.fetchLowStock(request.query);
@@ -71,6 +75,10 @@ const adminController = {
       });
     }
   },
+
+
+
+  
   //fetch by id...............................................
   async fetchStaffById(request, response) {
     try {
