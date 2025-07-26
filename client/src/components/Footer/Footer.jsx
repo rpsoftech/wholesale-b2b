@@ -258,50 +258,106 @@ const Footer = () => {
   };
   return (
     <>
-      <footer className="bg-gray-50 text-gray-800">
+      <footer className="bg-gray-50 ">
         <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12  pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
           <div className="hidden md:block">
             <h3 className="font-semibold text-lg mb-4">Support Center</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link to="/about-us">About Us</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/about-us"
+                >
+                  About Us
+                </Link>
               </li>
               <li>
-                <Link to="/blogs">Blogs</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/blogs"
+                >
+                  Blogs
+                </Link>
               </li>
               <li>
-                <Link to="/contact-us">Contact Us</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/contact-us"
+                >
+                  Contact Us
+                </Link>
               </li>
               <li>
-                <Link to="/payment-options">Payment Options</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/payment-options"
+                >
+                  Payment Options
+                </Link>
               </li>
               <li>
-                <Link to="/diamonds-4cs">4C's of Diamond</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/diamonds-4cs"
+                >
+                  4C's of Diamond
+                </Link>
               </li>
               <li>
-                <Link to="/lab-grown-vs-natural-diamonds">
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/lab-grown-vs-natural-diamonds"
+                >
                   Lab Grown Diamond Vs Natural Diamond
                 </Link>
               </li>
               <li>
-                <Link to="/ring-size-chart">Ring Size Chart</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/ring-size-chart"
+                >
+                  Ring Size Chart
+                </Link>
               </li>
               <li>
-                <Link to="/faqs">FAQs</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/faqs"
+                >
+                  FAQs
+                </Link>
               </li>
               <li>
-                <Link to="/lab-grown-diamond-grading-report">
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/lab-grown-diamond-grading-report"
+                >
                   IGI Lab Grown Diamond Grading Report
                 </Link>
               </li>
               <li>
-                <Link to="/bracelet-size-chart">Bracelet Size Chart</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/bracelet-size-chart"
+                >
+                  Bracelet Size Chart
+                </Link>
               </li>
               <li>
-                <Link to="/necklace-size-chart">Necklace Size Chart</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/necklace-size-chart"
+                >
+                  Necklace Size Chart
+                </Link>
               </li>
               <li>
-                <Link to="/bangles-size-chart">Bangles Size Chart</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/bangles-size-chart"
+                >
+                  Bangles Size Chart
+                </Link>
               </li>
             </ul>
           </div>
@@ -309,26 +365,50 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Important Links</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link to={`/privacy-policy`}>Privacy Policy</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/privacy-policy`}
+                >
+                  Privacy Policy
+                </Link>
               </li>
               <li>
-                <Link to={`/terms-and-conditions`}>Terms And Conditions</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/terms-and-conditions`}
+                >
+                  Terms And Conditions
+                </Link>
               </li>
               <li>
-                <Link to={`/exchange-return-and-refund-policy`}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/exchange-return-and-refund-policy`}
+                >
                   Exchange Return And Refund Policy
                 </Link>
               </li>
               <li>
-                <Link to={`/shipping-policy`}>Shipping Policy</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/shipping-policy`}
+                >
+                  Shipping Policy
+                </Link>
               </li>
               <li>
-                <Link to={`/lifetime-returns-and-exhange-policy`}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/lifetime-returns-and-exhange-policy`}
+                >
                   Lifetime Returns and Exchange Policy
                 </Link>
               </li>
               <li>
-                <Link to={`/diamond-color-customization-policy`}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={`/diamond-color-customization-policy`}
+                >
                   Diamond Color Customization Policy
                 </Link>
               </li>
@@ -338,25 +418,40 @@ const Footer = () => {
             <h3 className="font-semibold text-lg mb-4">Shopping</h3>
             <ul className="space-y-4 text-sm">
               <li>
-                <Link to={"/shop-all"}>Diamond Jewellery</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={"/shop-all"}
+                >
+                  Diamond Jewellery
+                </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}
+                >
                   Diamond Rings
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}
+                >
                   Diamond Earrings
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}
+                >
                   Diamond Necklaces
                 </Link>
               </li>
               <li>
                 <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
                   to={generateShopAllUrl({
                     jewelryTypeSlug: "bracelet,bangles",
                   })}
@@ -366,6 +461,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
                   to={generateShopAllUrl({ productStyleSlug: "solitaire" })}
                 >
                   Solitaire
@@ -373,6 +469,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
                   to={generateShopAllUrl({
                     jewelryTypeSlug: "mens-collection",
                   })}
@@ -381,7 +478,12 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to={generateShopAllUrl({ isGift: "true" })}>Gifts</Link>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to={generateShopAllUrl({ isGift: "true" })}
+                >
+                  Gifts
+                </Link>
               </li>
             </ul>
           </div>
@@ -415,8 +517,9 @@ const Footer = () => {
             <p className="text-sm">
               <a
                 href="tel:+919560658306"
-                title="Call Jupitia Diamonds"
-                aria-label="Call Jupitia Diamonds at +91 95606 58306"
+                title="Call Jupi Diamonds"
+                aria-label="Call Jupi Diamonds at +91 9560658306"
+                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73]"
               >
                 (+91) 95606 58306
               </a>
@@ -425,8 +528,9 @@ const Footer = () => {
               {" "}
               <a
                 href="mailto:support@jupidiamonds.com"
-                title="Email Jupitia Diamonds Support"
-                aria-label="Email Jupitia Diamonds Support at support@jupidiamonds.com"
+                title="Email Jupi Diamonds Support"
+                aria-label="Email Jupi Diamonds Support at support@jupidiamonds.com"
+                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73]"
               >
                 support@jupidiamonds.com
               </a>
@@ -506,7 +610,7 @@ const Footer = () => {
                   href="https://wirewings.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline"
+                  className="hover:underline hover:underline-offset-2"
                 >
                   Wire Wings Pvt Ltd.
                 </a>

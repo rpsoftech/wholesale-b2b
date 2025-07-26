@@ -92,6 +92,7 @@ import CompareProducts from "./Pages/CompareProducts/CompareProducts";
 import OrderReport from "./Pages/Admin/Analytics/OrderReport";
 import SalesReport from "./Pages/Admin/Analytics/SalesReport";
 import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHistory";
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -307,7 +308,8 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard && <Footer />}
+            {!isAuthPage && !isAdminDashboard   && <ScrollToTop />}
+            {!isAuthPage && !isAdminDashboard && <Footer /> }
           </>
         )}
       </div>

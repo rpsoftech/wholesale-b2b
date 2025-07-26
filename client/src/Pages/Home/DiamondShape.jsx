@@ -89,14 +89,15 @@ const DiamondShape = React.memo(({ shapes }) => {
               <Link
                 to={generateShopAllUrl({ shape: item.gemstoneVariantSlug })}
                 aria-label={`View details for ${item.shape} diamond with ${item.clarity} clarity`}
+                className="effect"
               >
-                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
                       alt={`${item.shape} diamond`}
                       loading="lazy"
-                      className="w-full h-full object-cover aspect-square transition-transform duration-300 hover:scale-105"
+                      className="w-full h-full object-cover aspect-square transition-transform duration-300 "
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200 flex items-center justify-center aspect-square">

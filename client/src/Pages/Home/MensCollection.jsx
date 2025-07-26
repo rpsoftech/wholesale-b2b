@@ -128,8 +128,9 @@ const MensCollection = React.memo(({ collections }) => {
             <SwiperSlide key={index}>
               <Link
                 to={generateShopAllUrl({ collection: item.collectionSlug })}
+                className="effect"
               >
-                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
                   <div className="relative pt-[100%]">
                     <img
                       src={item.thumbnailImage}

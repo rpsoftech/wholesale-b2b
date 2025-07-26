@@ -126,14 +126,15 @@ const Carat = React.memo(() => {
             <SwiperSlide key={index}>
               <Link
                 to={generateShopAllUrl({ caratWeight: item.link })}
+                className="effect"
               >
-                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
+                <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
                   <div className="relative pt-[100%]">
                     <img
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
-                      className="absolute top-0 left-0 w-full h-full object-fill group-hover:scale-105 transition-transform duration-300"
+                      className="absolute top-0 left-0 w-full h-full object-fill  transition-transform duration-300"
                     />
                   </div>
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-[9px] xl:text-base">
