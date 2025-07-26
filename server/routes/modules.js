@@ -20,7 +20,7 @@ import jewelryTypeRouter from "./jewelry/jewelryTypeRoutes.js";
 import collectionRouter from "./collection/collectionRoute.js";
 import productSizeRouter from "./product/productSizeRoutes.js";
 import productStyleRouter from "./productStyle/productStyleRoutes.js";
-import occassionRouter from "./occassion/occassionRoutes.js";
+import occassionRouter from "./occassion/occassionRoute.js";
 import productVariantImageRouter from "./productVariantImage/productVariantImageRoutes.js";
 import productVariantRouter from "./productVariant/productVariantRoutes.js";
 import globalMakingChargesRouter from "./globalMakingCharges/globalMakingChargesCategoryRoutes.js";

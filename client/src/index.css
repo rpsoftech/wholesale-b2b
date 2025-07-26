@@ -733,3 +733,44 @@ body {
   transition: all 0.3s ease;
 }
 
+
+.jewelry-card {
+  position: relative;
+  transition: all 0.6s ease;
+}
+
+.jewelry-card:hover {
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+}
+
+.jewelry-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at center, 
+    rgba(255,255,255,0.4) 0%, 
+    rgba(255,255,255,0) 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  z-index: 1;
+}
+
+.jewelry-card:hover::before {
+  opacity: 1;
+}
+
+.jewelry-card:hover img {
+  filter: brightness(1.08) contrast(1.1) saturate(1.05);
+  transform: scale(1.02);
+}
+
+.jewelry-card .absolute {
+  background: linear-gradient(to top, 
+    rgba(0,0,0,0.8) 0%, 
+    rgba(100, 100, 100, 0.5) 100%) !important;
+  transition: all 0.6s ease;
+}

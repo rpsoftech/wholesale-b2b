@@ -14,6 +14,7 @@ const publicService = {
         shopByRingStyle,
         menCollection,
         reviewFeedBack,
+        occasions,
       ] = await Promise.all([
         prisma.banner
           .findMany({
@@ -138,6 +139,15 @@ const publicService = {
           .catch((error) => {
             throw new Error("Error fetching review: " + error.message);
           }),
+
+        prisma.occasion
+          .findMany({
+            where: whereFilter,
+            orderBy: { createdAt: "desc" },
+          })
+          .catch((error) => {
+            throw new Error("Error fetching occasion: " + error.message);
+          }),
       ]);
 
       return {
@@ -148,6 +158,7 @@ const publicService = {
         shopByRingStyle,
         menCollection,
         reviewFeedBack,
+        occasions,
       };
     } catch (error) {
       throw new Error("Error fetching index page data: " + error.message);

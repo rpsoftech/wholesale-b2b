@@ -510,14 +510,16 @@ model ProductStyle {
 
 //schema for product occasion
 model Occasion {
-  id           String    @id @default(uuid())
-  occasionSlug String    @unique
-  name         String    @unique //wedding, casual, birthday, anniversary, christmas, new_year,engagement
+  id           String  @id @default(uuid())
+  occasionSlug String  @unique
+  name         String  @unique //wedding, casual, birthday, anniversary, christmas, new_year,engagement
   description  String? // Optional short text like "Perfect for your special day"
-  product      Product[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  isActive     Boolean   @default(true)
+  imageUrl     String?
+
+  product   Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  isActive  Boolean   @default(true)
 
   @@index([name])
 }

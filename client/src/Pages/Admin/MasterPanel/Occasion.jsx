@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import {
   Table,
@@ -53,6 +53,33 @@ const Occasion = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentEditId, setCurrentEditId] = useState(null);
   const [expandedRows, setExpandedRows] = useState({});
+  const [filePreview, setFilePreview] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFilePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeFile = () => {
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const {
     register,
@@ -118,7 +145,7 @@ const Occasion = () => {
     }
   };
 
-  const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -131,6 +158,10 @@ const Occasion = () => {
 
       setValue("name", occasionData.name);
       setValue("description", occasionData.description);
+
+      if (occasionData.imageUrl) {
+        setFilePreview(occasionData.imageUrl);
+      }
 
       setCurrentEditId(id);
       setIsEditMode(true);
@@ -146,14 +177,24 @@ const Occasion = () => {
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
-      let response;
-      if (isEditMode) {
-        response = await updateOccassion(currentEditId, data);
-      } else {
-        response = await createOccassion(data);
+      const formData = new FormData();
+      formData.append("name", data.name);
+      formData.append("description", data.description);
+      if (selectedFile) {
+        formData.append("image", selectedFile);
       }
 
-      console.log("Submit response:", response);
+      let response;
+      if (isEditMode) {
+        response = await updateOccassion(currentEditId, formData);
+      } else {
+        if (!selectedFile) {
+          toast.error("Image is required");
+          setIsSubmitting(false);
+          return;
+        }
+        response = await createOccassion(formData);
+      }
 
       if (response.status === 200) {
         toast.success(
@@ -180,6 +221,11 @@ const Occasion = () => {
 
   const resetForm = () => {
     reset();
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setIsDialogOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
@@ -278,6 +324,55 @@ const Occasion = () => {
                         </p>
                       )}
                     </div>
+                    <div>
+                      <Label className="block mb-2 font-medium">
+                        Image{" "}
+                        {!isEditMode && <span className="text-red-500">*</span>}
+                      </Label>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className="hidden"
+                      />
+
+                      {!filePreview ? (
+                        <div
+                          onClick={triggerFileInput}
+                          className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                        >
+                          <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                          <p className="text-sm text-gray-500 mb-1">
+                            Click to upload or drag and drop
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            PNG, JPG (Max. 5MB)
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative group">
+                          <div className="border rounded-lg overflow-hidden">
+                            <img
+                              src={filePreview}
+                              alt="Preview"
+                              loading="lazy"
+                              className="w-full h-48 object-contain bg-gray-100"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={removeFile}
+                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
+                          >
+                            <FiX className="h-4 w-4" />
+                          </button>
+                          <p className="text-xs text-gray-500 mt-1 truncate">
+                            {selectedFile?.name || "Current image"}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <DialogFooter>
                     <Button
@@ -337,7 +432,8 @@ const Occasion = () => {
             <TableHeader>
               <TableRow>
                 {[
-                  "S.No.",
+                  // "S.No.",
+                  "Image",
                   "Name",
                   "Description",
                   "Slug",
@@ -364,10 +460,28 @@ const Occasion = () => {
               ) : occasions?.length > 0 ? (
                 occasions.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px]">
+                    {/* <TableCell className="min-w-[100px]">
                       {(currentPage - 1) * pagination.limit + index + 1}.
+                    </TableCell> */}
+                    <TableCell className="min-w-[100px]">
+                      <div className="flex items-center justify-center">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            loading="lazy"
+                            className="rounded size-14 object-cover"
+                          />
+                        ) : (
+                          <div className="relative aspect-square w-16 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-50">
+                            <FiImage className="h-6 w-6 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
                     </TableCell>
-                    <TableCell className="min-w-[100px] max-w-[140px] text-left">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] max-w-[140px] text-left">
+                      {item.name}
+                    </TableCell>
                     <TableCell className="min-w-[80px] max-w-[200px] text-left">
                       <div
                         className={expandedRows[item.id] ? "" : "line-clamp-2"}
@@ -424,14 +538,13 @@ const Occasion = () => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                        {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
-
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       <Switch
@@ -478,7 +591,7 @@ const Occasion = () => {
         </div>
 
         <div className="p-2 md:p-4 border-t">
-           <PaginationComponent
+          <PaginationComponent
             currentPage={Number(pagination.currentPage || filters.page)}
             totalPages={Number(pagination.totalPages)}
             onPageChange={handlePageChange}
