@@ -22,7 +22,6 @@ import {
 import { FiSearch, FiTrash2, FiX, FiImage, FiEdit } from "react-icons/fi";
 import { Switch } from "../../../../components/ui/switch";
 import { Input } from "../../../../components/ui/input";
-import { Textarea } from "../../../../components/ui/textarea";
 import PaginationComponent from "../../../../components/PaginationComponent/PaginationComponent";
 import { toast } from "sonner";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -86,7 +85,7 @@ const Staff = () => {
     fetchData(filters.page);
   }, [debouncedSearch, filters.page]);
 
-  const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
 
@@ -97,19 +96,19 @@ const Staff = () => {
     try {
       const response = await fetchStaffById(id);
       const staffData = response.data.data;
-      
+
       // Set form values
       formik.setValues({
         name: staffData.name,
         email: staffData.email,
-        password: '', // Password is optional in edit mode
-        roleId: staffData.role?.id || '',
+        password: "", // Password is optional in edit mode
+        roleId: staffData.role?.id || "",
       });
-      
+
       // Set selected permissions
-      const initialPermissions = staffData.extraPermissions.map(p => p.id);
+      const initialPermissions = staffData.extraPermissions.map((p) => p.id);
       setSelectedPermissions(initialPermissions);
-      
+
       setIsDialogOpen(true);
     } catch (error) {
       console.error("Error fetching staff details:", error);
@@ -119,9 +118,9 @@ const Staff = () => {
 
   // Handle permission selection
   const handlePermissionChange = (permissionId) => {
-    setSelectedPermissions(prev => {
+    setSelectedPermissions((prev) => {
       if (prev.includes(permissionId)) {
-        return prev.filter(id => id !== permissionId);
+        return prev.filter((id) => id !== permissionId);
       } else {
         return [...prev, permissionId];
       }
@@ -142,7 +141,7 @@ const Staff = () => {
         .required("Email is required"),
       password: Yup.string()
         .min(6, "Password must be at least 6 characters")
-        .when('$isEditMode', (isEditMode, schema) => {
+        .when("$isEditMode", (isEditMode, schema) => {
           return isEditMode ? schema : schema.required("Password is required");
         }),
       roleId: Yup.string().required("Role is required"),
@@ -151,7 +150,7 @@ const Staff = () => {
       setIsSubmitting(true);
       try {
         let response;
-        
+
         if (isEditMode) {
           // Prepare data for update
           const updateData = {
@@ -160,25 +159,25 @@ const Staff = () => {
             email: values.email,
             roleId: values.roleId,
             extraPermissions: selectedPermissions,
-            ...(values.password && { password: values.password }) // Only include password if provided
+            ...(values.password && { password: values.password }), // Only include password if provided
           };
-          
+
           response = await updateAdminStaff(updateData);
-          
+
           if (response.status === 200) {
             toast.success("Staff member updated successfully");
             fetchData();
           }
         } else {
           response = await adminRegister(values);
-          
+
           if (response.status === 201) {
             toast.success("Staff member created successfully");
             fetchData();
           }
         }
-        
-        if ( response.status === 201) {
+
+        if (response.status === 201) {
           formik.resetForm();
           setIsDialogOpen(false);
           setIsEditMode(false);
@@ -190,9 +189,7 @@ const Staff = () => {
         }
       } catch (error) {
         console.log("Submit error:", error);
-        toast.error(
-          error.response?.data?.message || "Operation failed"
-        );
+        toast.error(error.response?.data?.message || "Operation failed");
       } finally {
         setIsSubmitting(false);
       }
@@ -228,8 +225,8 @@ const Staff = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Staff</p>
           <div className="flex items-center gap-2">
-            <Dialog 
-              open={isDialogOpen} 
+            <Dialog
+              open={isDialogOpen}
               onOpenChange={(open) => {
                 if (!open) {
                   setIsDialogOpen(false);
@@ -251,7 +248,7 @@ const Staff = () => {
                     {isEditMode ? "Edit Staff Member" : "Add New Member"}
                   </DialogTitle>
                   <DialogDescription>
-                    {isEditMode 
+                    {isEditMode
                       ? "Update the staff member details below."
                       : "Fill in the details to register a new member."}
                   </DialogDescription>
@@ -324,7 +321,9 @@ const Staff = () => {
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
                             value={formik.values.password}
-                            placeholder={isEditMode ? "Leave blank to keep unchanged" : ""}
+                            placeholder={
+                              isEditMode ? "Leave blank to keep unchanged" : ""
+                            }
                             className={
                               formik.touched.password && formik.errors.password
                                 ? "border-red-500 pr-10"
@@ -390,21 +389,30 @@ const Staff = () => {
                           <div className="border rounded-md p-3 max-h-60 overflow-y-auto">
                             {permissions.length > 0 ? (
                               permissions.map((permission) => (
-                                <div key={permission.id} className="flex items-center mb-2">
+                                <div
+                                  key={permission.id}
+                                  className="flex items-center mb-2"
+                                >
                                   <input
                                     type="checkbox"
                                     id={`perm-${permission.id}`}
-                                    checked={selectedPermissions.includes(permission.id)}
-                                    onChange={() => handlePermissionChange(permission.id)}
+                                    checked={selectedPermissions.includes(
+                                      permission.id
+                                    )}
+                                    onChange={() =>
+                                      handlePermissionChange(permission.id)
+                                    }
                                     className="mr-2"
                                   />
                                   <label htmlFor={`perm-${permission.id}`}>
-                                    {permission.label} 
+                                    {permission.label}
                                   </label>
                                 </div>
                               ))
                             ) : (
-                              <p className="text-gray-500">No permissions available</p>
+                              <p className="text-gray-500">
+                                No permissions available
+                              </p>
                             )}
                           </div>
                         </div>
@@ -426,13 +434,13 @@ const Staff = () => {
                       Cancel
                     </Button>
                     <Button type="submit" disabled={isSubmitting}>
-                      {isSubmitting 
-                        ? isEditMode 
-                          ? "Updating..." 
+                      {isSubmitting
+                        ? isEditMode
+                          ? "Updating..."
                           : "Creating..."
-                        : isEditMode 
-                          ? "Update Staff" 
-                          : "Create Staff"}
+                        : isEditMode
+                        ? "Update Staff"
+                        : "Create Staff"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -497,7 +505,9 @@ const Staff = () => {
               ) : staff?.length > 0 ? (
                 staff.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px] text-left px-6">{item.name}</TableCell>
+                    <TableCell className="min-w-[100px] text-left px-6">
+                      {item.name}
+                    </TableCell>
                     <TableCell className="min-w-[80px] max-w-[220px] text-left">
                       {item.email}
                     </TableCell>
@@ -509,7 +519,7 @@ const Staff = () => {
                         {item.extraPermissions.length === 0 ? (
                           <span className="text-gray-500">No permissions</span>
                         ) : (
-                          item.extraPermissions.map((perm,index) => (
+                          item.extraPermissions.map((perm, index) => (
                             <span
                               key={index}
                               className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
@@ -520,15 +530,17 @@ const Staff = () => {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {new Date(item.createdAt)
-                        .toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                        .replace(/ /g, "-")}
+
+                    <TableCell className="min-w-[140px]">
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       <Switch
                         checked={item.isActive}
@@ -556,7 +568,9 @@ const Staff = () => {
                 <TableRow>
                   <TableCell colSpan={7} className="h-24 text-center">
                     <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No staff members found</span>
+                      <span className="text-gray-500">
+                        No staff members found
+                      </span>
                     </div>
                   </TableCell>
                 </TableRow>

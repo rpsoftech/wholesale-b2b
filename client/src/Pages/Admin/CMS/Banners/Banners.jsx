@@ -71,7 +71,7 @@ const Banners = () => {
     handleSubmit,
     reset,
     setValue,
-    // formState: { errors },
+    formState: { errors },
   } = useForm();
 
   const currentPage = pagination.page;
@@ -267,6 +267,18 @@ const Banners = () => {
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
+
+      if (!isEditMode) {
+  if (!selectedFile) {
+    toast.error("Desktop media is required");
+    return;
+  }
+  if (!selectedMobileFile) {
+    toast.error("Mobile media is required");
+    return;
+  }
+}
+
       const formData = new FormData();
       formData.append("title", data.title);
       formData.append("subtitle", data.subtitle);
