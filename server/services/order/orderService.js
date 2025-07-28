@@ -6,7 +6,10 @@ import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
 import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
-import { createRazorpayOrder, refundRazorpayPayment } from "../../utils/razorPay.js";
+import {
+  createRazorpayOrder,
+  refundRazorpayPayment,
+} from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 
@@ -56,8 +59,6 @@ const orderService = {
               },
             });
 
-    
-
             // Stock validation
             if (!variant) {
               throw new Error(
@@ -82,10 +83,6 @@ const orderService = {
                 stock: { decrement: item.quantity },
               },
             });
-
-
-     
-
 
             return {
               productVariantId: variant.id,
@@ -163,11 +160,13 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-      } = await calculateOrderPricing(orderItems, couponId, currency, giftCardId, customerId);
-
-
-    
-
+      } = await calculateOrderPricing(
+        orderItems,
+        couponId,
+        currency,
+        giftCardId,
+        customerId
+      );
 
       let frontendAmountToMatch = finalAmount;
       if (currency !== "INR") {
@@ -178,8 +177,6 @@ const orderService = {
         );
       }
 
- 
-  
       if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
         throw new Error("Total amount mismatch. Please verify your cart.");
       }
@@ -244,11 +241,9 @@ const orderService = {
       await prisma.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          status: 'PENDING', // or 'PENDING' based on your flow
+          status: "PENDING", // or 'PENDING' based on your flow
         },
       });
-
-
 
       return { ...order, orderDetail };
     } catch (error) {
@@ -905,11 +900,10 @@ const orderService = {
         });
       });
 
-
       await prisma.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          status: 'CANCELLED',
+          status: "CANCELLED",
         },
       });
 
@@ -927,12 +921,10 @@ const orderService = {
     }
   },
 
-
   // async cancelSingleOrderItem(orderItemId, cancelledReason) {
   //   try {
 
   //     console.log(orderItemId);
-
 
   //     const orderItem = await prisma.orderItem.findUnique({
   //       where: { id: orderItemId },
@@ -978,7 +970,6 @@ const orderService = {
   //         },
   //       })
 
-
   //     ]);
 
   //     return updatedOrderItem;
@@ -988,81 +979,18 @@ const orderService = {
   //   }
   // },
 
+  // async cancelledOrder(req, res) {
+  //   const { orderId, cancelledReason } = req.body;
 
-
-  async cancelSingleOrderItem(orderItemId, cancelledReason) {
-    try {
-
-      console.log(orderItemId);
-
-
-      const orderItem = await prisma.orderItem.findUnique({
-        where: { id: orderItemId },
-      });
-
-      if (!orderItem) throw new Error("Order item not found.");
-      // if (orderItem.status !== "PENDING" && orderItem.status !== "CONFIRMED") {
-      //   throw new Error("Only PENDING or CONFIRMED items can be cancelled.");
-      // }
-
-      const [updatedOrderItem, revertStock, logStatus] = await prisma.$transaction([
-        // 1. Update orderItem with cancellation
-        prisma.orderItem.update({
-          where: { id: orderItemId },
-          data: {
-            status: "CANCELLED",
-            cancelledReason,
-          },
-        }),
-
-        // 2. Revert product variant stock
-        prisma.productVariant.update({
-          where: { id: orderItem.productVariantId },
-          data: {
-            stock: {
-              increment: orderItem.quantity,
-            },
-          },
-        }),
-
-        // 3. Log in OrderStatusHistory
-        prisma.orderStatusHistory.create({
-          data: {
-            status: "CANCELLED",
-            updatedAt: new Date(),
-            OrderItem: {
-              connect: { id: orderItemId }, // <-- Correct relation link
-            },
-            // Optional: if you also want to log order-level history
-            // order: {
-            //   connect: { id: orderId },
-            // },
-          },
-        })
-
-
-      ]);
-
-      return updatedOrderItem;
-    } catch (error) {
-      console.error("error =", error);
-      throw new Error("Something went wrong: " + error.message);
-    }
-  },
-
-
-  async cancelledOrder(req, res) {
-    const { orderId, cancelledReason } = req.body;
-
-    try {
-      const cancelledOrder = await prisma.$transaction(async (tx) => {
-        // 1. Get the order
-        const order = await tx.order.findUnique({
-          where: { id: orderId },
-          include: {
-            items: true, // Assuming order has items array
-          },
-        });
+  //   try {
+  //     const cancelledOrder = await prisma.$transaction(async (tx) => {
+  //       // 1. Get the order
+  //       const order = await tx.order.findUnique({
+  //         where: { id: orderId },
+  //         include: {
+  //           items: true, // Assuming order has items array
+  //         },
+  //       });
 
   //       if (!order) {
   //         throw new Error("Order not found");
@@ -1092,24 +1020,21 @@ const orderService = {
   //       return updatedOrder;
   //     });
 
-      res.status(200).json({
-        success: true,
-        message: "Order cancelled successfully",
-        data: cancelledOrder,
-      });
+  //     res.status(200).json({
+  //       success: true,
+  //       message: "Order cancelled successfully",
+  //       data: cancelledOrder,
+  //     });
 
-
-    } catch (error) {
-      console.error("Cancel order error:", error);
-      res.status(500).json({
-        success: false,
-        message: "Error cancelling order",
-        error: error.message,
-      });
-    }
-  },
-
-
+  //   } catch (error) {
+  //     console.error("Cancel order error:", error);
+  //     res.status(500).json({
+  //       success: false,
+  //       message: "Error cancelling order",
+  //       error: error.message,
+  //     });
+  //   }
+  // },
 
   async getOrderReportGrouped(year, query) {
     // fetch date based on year
@@ -1117,9 +1042,7 @@ const orderService = {
     const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
     try {
-
-       const ordersCount = await prisma.orderItem.findMany({
-       
+      const ordersCount = await prisma.orderItem.findMany({
         where: {
           order: {
             paymentStatus: "SUCCESS",
@@ -1143,15 +1066,13 @@ const orderService = {
         },
       });
 
-      const totalCount = ordersCount.length ;
-      
+      const totalCount = ordersCount.length;
 
       const { page, limit, skip, totalPages, currentPage } = paginate(
         query,
         totalCount
       );
-
-      // group by order based on group by
+       // group by order based on group by
       const orders = await prisma.orderItem.findMany({
         skip,
         take: limit,
@@ -1178,8 +1099,6 @@ const orderService = {
         },
       });
 
-
-
       // Initialize array for Jan to Dec
       // const monthlySummary = Array.from({ length: 12 }, (_, i) => ({
       //   month: new Date(year, i).toLocaleString('default', { month: 'long' }),
@@ -1195,13 +1114,16 @@ const orderService = {
       //   monthlySummary[monthIndex].totalRevenue += Number(order._sum.totalAmount || 0);
       // });
 
-      
-   
-      return{
-          orders,
-          pagination: { limit, skip, totalPages:Math.ceil(totalCount / limit), currentPage:page, totalCount },
-      }
-  
+      return {
+        orders,
+        pagination: {
+          page,
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
 
       // res.status(200).json({
       //   success: true,
@@ -1216,9 +1138,6 @@ const orderService = {
       throw new Error(error.message, 500);
     }
   },
-
-
-
 
   async getOrderReportByStatusFilter({ status, year, query }) {
     const startDate = new Date(`${year}-01-01T00:00:00.000Z`);
@@ -1270,23 +1189,71 @@ const orderService = {
       //   totalPages: Math.ceil(totalCount / limit),
       //   items,
       // };
-      
 
       return {
-         items,
-          pagination: { limit, skip, totalPages:Math.ceil(totalCount / limit), currentPage:page, totalCount },
-      }
-
+        items,
+        pagination: {
+          limit,
+          skip,
+          totalPages: Math.ceil(totalCount / limit),
+          currentPage: page,
+          totalCount,
+        },
+      };
     } catch (err) {
       console.error("Error generating filtered order report:", err);
       throw new Error("Failed to get filtered order report");
     }
-  }
+  },
 
+  async adminrefundOrder({ orderId, refundAmount, reason }) {
+    try {
+      const order = await prisma.order.findUnique({ where: { id: orderId } });
 
+      if (!order) throw new Error("Order not found");
+      if (order.status === "REFUNDED" || order.paymentStatus === "REFUNDED")
+        throw new Error("Order already refunded");
+      if (!order.isPaid || order.paymentStatus !== "SUCCESS")
+        throw new Error("Only successfully paid orders can be refunded");
+      if (order.status !== "CANCELLED")
+        throw new Error("Refund is only allowed for cancelled orders");
+      if (order.paymentMethod !== "RAZORPAY")
+        throw new Error("Invalid payment method or missing Razorpay ID");
+      if (refundAmount > order.finalAmount)
+        throw new Error("Refund amount exceeds total paid amount");
 
+      console.log(order);
 
+      // 🔁 Razorpay refund API call
+      const refund = await refundRazorpayPayment({
+        paymentId: order.razorpayOrderId,
+        refundAmount,
+        reason,
+        orderNumber: order.orderNumber || order.id,
+      });
 
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          refundAmount,
+          status: "REFUNDED",
+          paymentStatus: "REFUNDED",
+          cancelledReason: reason,
+          updatedAt: new Date(),
+        },
+      });
+
+      return {
+        success: true,
+        message: "✅ Refund processed successfully",
+        refundId: refund.id,
+        refundStatus: refund.status,
+      };
+    } catch (error) {
+      console.error("Error in refundOrderStatus:", error);
+      throw new Error(error.message || "Refund failed");
+    }
+  },
 };
 
 export default orderService;
