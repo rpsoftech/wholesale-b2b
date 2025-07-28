@@ -22,8 +22,13 @@ import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouse
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
-  const { addToWishlist, removeFromWishlist, isInWishlist, wishlistCount } =
-    useWishlist();
+  const {
+    addToWishlist,
+    removeFromWishlist,
+    isInWishlist,
+    wishlistCount,
+    addWishLoading,
+  } = useWishlist();
   const { addToRecentlyViewed } = useContext(AuthContext);
   const [showSharePopup, setShowSharePopup] = useState(false);
 
@@ -530,13 +535,20 @@ export default function ProductDetailPage() {
                         await addToWishlist(currentVariant?.id);
                       }
                     }}
+                    disabled={addWishLoading}
                     className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
                       isInWishlist(currentVariant?.id)
                         ? "border-brown bg-brown text-white"
                         : "border-black text-black hover:bg-black hover:text-white"
+                    } ${
+                      addWishLoading ? "opacity-70 cursor-not-allowed" : ""
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
-                    {isInWishlist(currentVariant?.id) ? (
+                    {addWishLoading ? (
+                      <span className="flex items-center justify-center gap-1">
+                        Adding...
+                      </span>
+                    ) : isInWishlist(currentVariant?.id) ? (
                       <>
                         <FaHeart className="text-sm sm:text-sm" /> Added To
                         Wishlist

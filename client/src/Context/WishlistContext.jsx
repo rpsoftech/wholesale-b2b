@@ -16,6 +16,7 @@ export const WishlistProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [addWishLoading, setAddWishLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -51,14 +52,14 @@ export const WishlistProvider = ({ children }) => {
       return { success: false, message: "User not logged in" };
     }
     try {
-      setLoading(true);
+      setAddWishLoading(true);
       await addToWish({ productVariantId });
       await fetchWishlistItems();
       toast.success("Item added to wishlist");
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setAddWishLoading(false);
     }
   };
 
@@ -95,6 +96,7 @@ export const WishlistProvider = ({ children }) => {
         wishlistItems,
         wishlistCount,
         loading,
+        addWishLoading,
         error,
         fetchWishlistItems,
         addToWishlist,
