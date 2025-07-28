@@ -3,8 +3,9 @@
 import { v4 as uuidv4 } from "uuid";
 import transporter from "../../utils/nodeMailer.js";
 import bcrypt from "bcryptjs";
-import { userLogout } from "../../services/user/userService.js";
+import { adminLogout, userLogout } from "../../services/user/userService.js";
 import prisma from "../../config/prismaClient.js";
+import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 export async function sendForgotPassword(request, response) {
   const { identifier } = request.body;
@@ -136,7 +137,29 @@ export async function resetPassword(req, res) {
 export async function logoutUser(req, res) {
   try {
     const result = await userLogout(req); // Pass the full req object
-    res.status(result.status).json({ message: result.message });
+    res.status(result.status).json({
+      message: result.message,
+      role: result.role, // Include the role in the response
+    });
+  } catch (error) {
+    console.error(`Error in Logout: ${error}`);
+    const prismaError = handlePrismaError(error);
+    return response.json({
+      statusCode: prismaError.statusCode,
+      message: prismaError.message,
+      success: false,
+      code: prismaError.code,
+    });
+  }
+}
+
+export async function logoutAdmin(req, res) {
+  try {
+    const result = await adminLogout(req); 
+    res.status(result.status).json({
+      message: result.message,
+      role: result.role, 
+    });
   } catch (error) {
     console.error(`Error in Logout: ${error}`);
     const prismaError = handlePrismaError(error);

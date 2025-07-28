@@ -12,7 +12,6 @@ import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
 import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
-import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
 import {
   fetchProductStylesByJewelryType,
@@ -20,6 +19,7 @@ import {
   getSideFilterData,
 } from "../../api/Public/publicApi";
 import { useWishlist } from "../../Context/WishlistContext";
+import userLogout from "../../Hooks/userLogout";
 
 const Navbar = () => {
   const { wishlistCount } = useWishlist();
@@ -64,7 +64,7 @@ const Navbar = () => {
       fetchProductStyles("mens-collection");
     }
   };
-  const logout = useLogout();
+  const logout = userLogout();
 
   const handleLogout = async () => {
     await logout();

@@ -22,8 +22,12 @@ export const updateUser = (allData) => {
   return axiosPrivate.patch("/auth/customer/update", allData);
 };
 
-export const userLogout = () => {
-  return axiosPrivate.post("/auth/customer/logout");
+export const UserLogout = () => {
+  return axiosPrivate.post("/auth/customer/user/logout");
+};
+
+export const AdminLogout = () => {
+  return axiosPrivate.post("/auth/customer/admin/logout");
 };
 
 export const userForgetPassword = (allData) => {

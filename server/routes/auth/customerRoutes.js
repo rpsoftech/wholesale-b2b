@@ -8,7 +8,7 @@ import {
   getAllCustomers,
   updateCustomerController,
 } from "../../controller/auth/customerController.js";
-import { logoutUser } from "../../controller/user/userController.js";
+import { logoutAdmin, logoutUser } from "../../controller/user/userController.js";
 
 const router = Router();
 
@@ -18,7 +18,8 @@ router.post("/login", customerLogin);
 router.patch("/update", updateCustomerController);
 router.get("/verifyemail", verifyEmail);
 router.get("/check/session", checkSession);
-router.post("/logout", logoutUser);
+router.post("/user/logout", logoutUser);
+router.post("/admin/logout", logoutAdmin);
 //admin access..............................
 router.get("/fetch/all", getAllCustomers);
 
