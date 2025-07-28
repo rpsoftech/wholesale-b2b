@@ -146,11 +146,11 @@ const MetalVariantHistory = () => {
             ) : historyData?.length > 0 ? (
               historyData.map((item, idx) => (
                 <TableRow key={item.id} className="text-center">
-                  <TableCell>{idx + 1}.</TableCell>                 
-                  <TableCell>{item.metalVariant?.metalType?.name} - {item.purityLabel}</TableCell>
-                  <TableCell>₹{item.metalPriceInGram}</TableCell>
-                  <TableCell>{item.updatedBy.name}</TableCell>
-                   <TableCell>
+                  <TableCell className='min-w-[100px]'>{idx + 1}.</TableCell>                 
+                  <TableCell className='min-w-[160px]'>{item.metalVariant?.metalType?.name} - {item.purityLabel}</TableCell>
+                  <TableCell className='min-w-[140px]'>₹{item.metalPriceInGram}</TableCell>
+                  <TableCell className='min-w-[160px]'>{item.updatedBy.name}</TableCell>
+                   <TableCell className='min-w-[140px]'>
                     {format(new Date(item.updatedAt), "dd MMM yyyy, hh:mm a")}
                   </TableCell>
                 </TableRow>

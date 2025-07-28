@@ -225,7 +225,7 @@ const Staff = () => {
     <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">RBAC</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Staff</p>
           <div className="flex items-center gap-2">
             <Dialog 
@@ -362,7 +362,7 @@ const Staff = () => {
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
                           value={formik.values.roleId}
-                          className={`w-full p-2 border rounded-md capitalize ${
+                          className={`w-full p-2 border text-xs sm:text-sm rounded-md capitalize ${
                             formik.touched.roleId && formik.errors.roleId
                               ? "border-red-500"
                               : "border-gray-300"

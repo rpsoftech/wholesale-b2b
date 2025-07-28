@@ -1059,8 +1059,8 @@ const ProductPage = React.memo(() => {
         <DrawerTrigger asChild>
           {compareProducts.length > 0 && (
             <Button
-              variant="outline"
-              className="fixed bottom-20 text-xs sm:text-sm bg-brown text-white sm:bottom-4 right-4 z-50 flex items-center gap-2"
+              variant="edit"
+              className="fixed bottom-20 text-xs sm:text-sm bg-brown text-white sm:bottom-4 right-4 z-40 flex items-center gap-2"
               onClick={() => {
                 setIsCompareDrawerOpen(true);
                 toast.info(`Comparing ${compareProducts.length} products`, {
@@ -1114,7 +1114,7 @@ const ProductPage = React.memo(() => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive text-xs sm:text-sm lg:text-xs xl:text-sm hover:text-destructive"
+                        className="text-destructive text-xs sm:text-sm lg:text-xs xl:text-sm font-normal hover:font-medium cp hover:text-destructive"
                         onClick={() =>
                           removeFromCompare(product.productVariantSlug)
                         }

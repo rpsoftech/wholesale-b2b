@@ -657,7 +657,7 @@ body {
   background: linear-gradient(
     to right,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.3) 100%
+    rgba(255, 255, 255, 0.518) 100%
   );
   transform: skewX(-25deg);
   z-index: 1;
@@ -774,3 +774,5 @@ body {
     rgba(100, 100, 100, 0.5) 100%) !important;
   transition: all 0.6s ease;
 }
+
+

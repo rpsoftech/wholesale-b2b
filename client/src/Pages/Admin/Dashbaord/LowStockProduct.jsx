@@ -93,7 +93,7 @@ const LowStockProduct = ({ stock }) => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 w-auto  pr-2  text-xs lg:text-xs xl:text-xs">
+            <div className="flex items-center gap-2 w-auto text-end  pr-2  text-xs lg:text-xs xl:text-xs">
               {product.stock > 0 ? (
                 <span className="sm:bg-[#fddfdc] lg:bg-white xl:sm:bg-[#fddfdc] text-black flex items-center gap-1  font-medium sm:px-3 py-1 sm:rounded-full">
                   {product?.stock} left{" "}
@@ -103,7 +103,7 @@ const LowStockProduct = ({ stock }) => {
                   </span>
                 </span>
               ) : (
-                <span className="sm:bg-[#f06c6c] lg:bg-white xl:sm:bg-[#f06c6c] text-black sm:text-white lg:text-black xl:text-white  font-medium px-3 py-1 sm:rounded-full">
+                <span className="sm:bg-[#f06c6c] lg:bg-white xl:sm:bg-[#f06c6c] text-black sm:text-white lg:text-black xl:text-white  font-medium sm:px-3 py-1 sm:rounded-full">
                   Out of Stock
                 </span>
               )}

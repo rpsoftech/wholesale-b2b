@@ -5,8 +5,8 @@ import Calendar from "./Calendar";
 import useAuth from "../../../Hooks/useAuth";
 import { Link } from "react-router-dom";
 import { FaUserLarge } from "react-icons/fa6";
-import useLogout from "../../../Hooks/useLogout";
 import NotificationDropdown from "../../../components/NotificationDropdown/NotificationDropdown";
+import adminLogout from "../../../Hooks/adminLogout";
 
 const DashboardHeader = ({ toggleSidebar }) => {
   const [showCalendar, setShowCalendar] = useState(false);
@@ -25,7 +25,7 @@ const DashboardHeader = ({ toggleSidebar }) => {
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
   const { isAdmin } = useAuth();
 
-  const logout = useLogout();
+  const logout = adminLogout();
 
   const handleLogout = async () => {
     await logout();

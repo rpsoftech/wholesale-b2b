@@ -37,7 +37,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
               loading="lazy"
             />
             <div className="absolute bottom-0 tracking-wide w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium px-4">
-              {occasions[0].name}
+              {occasions[0].name} GIFTS
             </div>
           </div>
         </Link>
@@ -54,7 +54,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
               loading="lazy"
             />
             <div className="absolute bottom-0 tracking-wide w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium px-4">
-              {occasions[1].name}
+              {occasions[1].name} GIFTS
             </div>
           </div>
         </Link>
@@ -74,7 +74,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
                 loading="lazy"
               />
               <div className="absolute  bottom-0 w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium px-4">
-                {item.name}
+                {item.name} GIFTS
               </div>
             </div>
           </Link>

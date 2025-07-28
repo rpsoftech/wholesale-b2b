@@ -163,7 +163,7 @@ const DraftProducts = () => {
                   <TableCell className="font-medium">
                     {draft.id.slice(-6)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className='min-w-[140px]'>
                     <div className="font-medium">
                       {draft.data.title || "Untitled Draft"}
                     </div>
@@ -173,7 +173,7 @@ const DraftProducts = () => {
                     </div>
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell className='min-w-[140px]'>
                     {draft.data.productVariantData?.length || 0} variant(s)
                   </TableCell>
                   <TableCell>{getStatusBadge(draft)}</TableCell>

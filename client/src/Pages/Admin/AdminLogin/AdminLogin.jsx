@@ -168,7 +168,7 @@ export default function AdminLogin() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end">
+              {/* <div className="flex items-center justify-end">
                 <div className="text-xs xl:text-sm">
                   <Link
                     to="/forgot-password"
@@ -177,7 +177,7 @@ export default function AdminLogin() {
                     Forgot password?
                   </Link>
                 </div>
-              </div>
+              </div> */}
 
               <button
                 type="submit"

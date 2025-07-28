@@ -261,7 +261,7 @@ const Occasion = () => {
     <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Occasions</p>
           <div className="flex items-center gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -299,6 +299,7 @@ const Occasion = () => {
                             message: "Name must be less than 50 characters",
                           },
                         })}
+                        className="text-xs sm:text-sm"
                         placeholder="Enter occasion name (e.g., New Year)"
                       />
                       {errors.name && (
@@ -312,6 +313,7 @@ const Occasion = () => {
                       <Textarea
                         id="description"
                         name="description"
+                        className="text-xs sm:text-sm"
                         {...register("description", {
                           required: "Description is required",
                         })}
@@ -343,7 +345,7 @@ const Occasion = () => {
                           className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
                         >
                           <FiImage className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 mb-1">
+                          <p className="text-xs sm:text-sm text-gray-500 mb-1">
                             Click to upload or drag and drop
                           </p>
                           <p className="text-xs text-gray-400">
@@ -380,13 +382,14 @@ const Occasion = () => {
                       variant="outline"
                       onClick={resetForm}
                       disabled={isSubmitting}
+                      className="text-xs sm:text-sm"
                     >
                       Cancel
                     </Button>
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="min-w-[100px]"
+                      className="min-w-[100px] text-xs sm:text-sm"
                     >
                       {isSubmitting
                         ? isEditMode
@@ -537,7 +540,7 @@ const Occasion = () => {
                         </button>
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[140px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

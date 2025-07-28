@@ -171,7 +171,7 @@ const GlobalDiscount = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch, filters.page,filters.limit]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [discountToDelete, setDiscountToDelete] = useState(null);
@@ -246,14 +246,14 @@ const GlobalDiscount = () => {
     resetForm();
     setIsDialogOpen(true);
   };
-   const handlePageChange = (page) => {    
+  const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
   return (
     <div className="w-full">
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Global Discount</p>
           <div className="flex items-center gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -262,7 +262,7 @@ const GlobalDiscount = () => {
                   Add More
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[725px]">
+              <DialogContent className="sm:max-w-[725px] max-h-[80vh] overflow-y-auto scrollbarWidthThinAdmin">
                 <DialogHeader>
                   <DialogTitle>
                     {isEditMode ? "Edit" : "Add"} Global Discount
@@ -274,8 +274,8 @@ const GlobalDiscount = () => {
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={formik.handleSubmit} autoComplete="off">
-                  <div className="grid sm:grid-cols-2 gap-4 py-4">
-                    <div className="grid gap-2">
+                  <div className="grid grid-cols-2 gap-4 py-4">
+                    <div className="grid col-span-2  sm:col-span-1 gap-2">
                       <Label htmlFor="title">Title</Label>
                       <Input
                         id="title"
@@ -283,15 +283,16 @@ const GlobalDiscount = () => {
                         value={formik.values.title}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
+                        className="text-xs sm:text-sm"
                         placeholder="Enter discount title (e.g., Summer Sale)"
                       />
                       {formik.touched.title && formik.errors.title && (
-                        <p className="text-xs -mt-2 text-red-500">
+                        <p className="text-xs -mt-1 text-red-500">
                           {formik.errors.title}
                         </p>
                       )}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid col-span-2 sm:col-span-1 gap-2">
                       <Label htmlFor="description">Description</Label>
                       <Textarea
                         id="description"
@@ -301,6 +302,7 @@ const GlobalDiscount = () => {
                         onBlur={formik.handleBlur}
                         placeholder="Enter discount description"
                         rows={3}
+                        className="text-xs sm:text-sm"
                       />
                       {formik.touched.description &&
                         formik.errors.description && (
@@ -318,7 +320,7 @@ const GlobalDiscount = () => {
                         value={formik.values.discountType}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
-                        className="border rounded-md p-2"
+                        className="border rounded-md p-2 text-xs sm:text-sm "
                       >
                         <option value="PERCENTAGE">Percentage</option>
                         <option value="FIXED">Fixed Amount</option>
@@ -355,7 +357,7 @@ const GlobalDiscount = () => {
                             e.preventDefault();
                           }
                         }}
-                        className="no-spinners"
+                        className="no-spinners text-xs sm:text-sm"
                       />
                       {formik.touched.discountValue &&
                         formik.errors.discountValue && (
@@ -375,6 +377,7 @@ const GlobalDiscount = () => {
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         min={new Date().toISOString().split("T")[0]}
+                        className="text-xs sm:text-sm"
                       />
                       {formik.touched.validFrom && formik.errors.validFrom && (
                         <p className="text-xs -mt-1 text-red-500">
@@ -396,6 +399,7 @@ const GlobalDiscount = () => {
                           formik.values.validFrom ||
                           new Date().toISOString().split("T")[0]
                         }
+                        className="text-xs sm:text-sm"
                       />
                       {formik.touched.validTo && formik.errors.validTo && (
                         <p className="text-xs -mt-1 text-red-500">
@@ -440,7 +444,7 @@ const GlobalDiscount = () => {
                 name="search"
                 value={filters.search}
                 onChange={handleFilterChangeHook}
-                placeholder="Search occasions..."
+                placeholder="Search ..."
                 autoComplete="off"
                 className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
               />
@@ -496,9 +500,7 @@ const GlobalDiscount = () => {
                       <div className="truncate">{item.title || "No Title"}</div>
                     </TableCell>
                     <TableCell className="min-w-[150px] max-w-[250px] px-2 text-left">
-                      <div className="">
-                        {item.description || "N/A"}
-                      </div>
+                      <div className="">{item.description || "N/A"}</div>
                     </TableCell>
                     <TableCell className="min-w-[100px] max-w-[150px] px-2">
                       <div className="truncate">
@@ -540,7 +542,7 @@ const GlobalDiscount = () => {
                       </div>
                     </TableCell> */}
                     <TableCell className="min-w-[160px] max-w-[160px] truncate px-2">
-                       {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",

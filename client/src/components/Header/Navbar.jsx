@@ -12,7 +12,6 @@ import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
 import Wishlist from "../../Pages/Wishlist/Wishlist";
 import useAuth from "../../Hooks/useAuth";
-import useLogout from "../../Hooks/useLogout";
 import { useCart } from "../../Context/CartContext";
 import {
   fetchProductStylesByJewelryType,
@@ -20,6 +19,7 @@ import {
   getSideFilterData,
 } from "../../api/Public/publicApi";
 import { useWishlist } from "../../Context/WishlistContext";
+import userLogout from "../../Hooks/userLogout";
 
 const Navbar = () => {
   const { wishlistCount } = useWishlist();
@@ -31,6 +31,19 @@ const Navbar = () => {
   const [currencyList, setCurrencyList] = useState([]);
   const [hoveredItem, setHoveredItem] = useState(null);
   const [productStyles, setProductStyles] = useState({});
+
+
+   useEffect(() => {
+    if (isCartOpen || isWishlistOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isCartOpen ,isWishlistOpen]);
 
   const fetchProductStyles = async (jewelryTypeSlug) => {
     if (productStyles[jewelryTypeSlug]) return; // Already fetched
@@ -64,12 +77,13 @@ const Navbar = () => {
       fetchProductStyles("mens-collection");
     }
   };
-  const logout = useLogout();
+  const logout = userLogout();
 
   const handleLogout = async () => {
     await logout();
   };
 
+  
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
@@ -643,17 +657,16 @@ const Navbar = () => {
           </div>
 
           <div
-            className={`fixed top-0 right-0 h-full w-full md:w-md  xl:w-xl bg-white shadow-xl transform ${
-              isCartOpen ? "translate-x-0" : "translate-x-full"
-            } transition-transform duration-300 ease-in-out z-50 
-            `}
+            className={`fixed top-0 right-0 h-screen w-full md:w-md xl:w-xl bg-white shadow-xl transform ${
+              isCartOpen ? "translate-x-0 " : "translate-x-full "
+            } transition-transform duration-300 ease-in-out z-50`}
           >
             <Cart onClose={() => setIsCartOpen(false)} />
           </div>
 
           {isCartOpen && (
             <div
-              className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
+              className="fixed inset-0 bg-black/50 bg-opacity-50 z-40 "
               onClick={() => setIsCartOpen(false)}
             />
           )}

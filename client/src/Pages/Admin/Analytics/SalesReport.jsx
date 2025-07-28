@@ -128,7 +128,7 @@ const SalesReport = () => {
                       .
                     </TableCell>
 
-                    <TableCell className="min-w-[120px] text-left">
+                    <TableCell className="min-w-[160px] text-left">
                       {item.productName || "N/A"}
                     </TableCell>
                     <TableCell className="min-w-[80px]">

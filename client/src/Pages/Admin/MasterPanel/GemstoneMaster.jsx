@@ -223,23 +223,23 @@ const GemstoneMaster = () => {
       <div className="mb-4">
         <h2 className="text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-md font-semibold w-full md:w-auto text-center md:text-left">
+          <p className="text-md font-semibold w-full md:w-auto sm:text-center md:text-left">
             Gemstone Master
           </p>
 
-          <div className="flex flex-col-reverse sm:flex-row gap-2 items-center w-full md:w-auto">
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-row gap-2 items-center w-full md:w-auto">
+            <div className="flex items-center gap-2 w-auto sm:w-auto">
               {/* <button className="addButton truncate text-xs w-full sm:w-auto">
                 CSV Upload
               </button> */}
 
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                  <button className="addButton truncate text-xs w-full sm:w-auto">
+                  <button className="addButton truncate text-xs w-auto sm:w-auto">
                     Add More
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
+                <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto scrollbarWidthThinAdmin">
                   <DialogHeader>
                     <DialogTitle>Add New Gemstone Variant</DialogTitle>
                   </DialogHeader>
@@ -585,7 +585,7 @@ const GemstoneMaster = () => {
               </Dialog>
             </div>
 
-            <div className="relative flex items-center w-full sm:max-w-[250px]">
+            <div className="relative flex items-center w-full max-w-[250px] min-w-[150px]">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />
               </div>

@@ -284,7 +284,7 @@ const Coupon = () => {
     <div className="w-full">
       <div className="mb-4 ">
         <h2 className="text-2xl font-semibold">Coupons</h2>
-        <div className="flex items-center justify-between gap-2 mt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-2">
           <h2 className="text-md font-semibold">Coupons</h2>
 
           <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ const Coupon = () => {
                         year: "numeric",
                       })}
                     </TableCell>
-                    <TableCell className="min-w-[80px]">
+                    <TableCell className="min-w-[140px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",

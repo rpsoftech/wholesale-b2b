@@ -451,6 +451,67 @@ const adminService = {
     }
   },
 
+  async fetchStaff(query) {
+    try {
+      const { search } = query;
+      let whereFilter = {
+        role: {
+          NOT: {
+            name: {
+              equals: "admin",
+            },
+          },
+        },
+      };
+
+      if (search !== null && search !== undefined && search !== "") {
+        whereFilter = {
+          ...whereFilter,
+          OR: [{ purityLabel: { contains: search, mode: "insensitive" } }],
+        };
+      }
+
+      const totalCount = await prisma.admin.count({
+        where: { ...whereFilter },
+      });
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const staff = await prisma.admin.findMany({
+        where: whereFilter,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          extraPermissions: true,
+          isActive: true,
+          createdAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+        skip,
+        take: limit,
+      });
+
+      return {
+        staff,
+        pagination: { page, limit, totalCount, totalPages, currentPage },
+      };
+    } catch (error) {
+      console.error("Error in fetchStaff:", error);
+      throw { status: 500, message: "Error fetching staff" };
+    }
+  },
+
   async fetchStaffById(id) {
     try {
       if (!id) {

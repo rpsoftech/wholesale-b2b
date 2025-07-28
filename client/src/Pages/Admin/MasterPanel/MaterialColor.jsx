@@ -185,7 +185,7 @@ const MaterialColor = () => {
         <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <p className="text-md font-semibold">Metal Colors</p>
-          <div className="flex flex-col-reverse md:flex-row-reverse items-end md:items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-row-reverse items-end md:items-center gap-2 w-full md:w-auto">
             <div className="relative flex items-center w-full md:max-w-[250px]">
               <div className="absolute left-3 text-gray-400">
                 <FiSearch className="w-5 h-5" />

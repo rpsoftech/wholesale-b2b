@@ -636,7 +636,6 @@ const Permission = () => {
       setStaff(response.data.data.staff || []);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch data. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -802,12 +801,12 @@ const Permission = () => {
       <div className="w-full poppins">
         <div className="mb-4">
           <h2 className="text-2xl font-semibold mb-4">RBAC</h2>
-          <div className="flex flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-md font-semibold ">Permissions</p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto scrollbarWidthThinAdmin">
               <div className="mr-4">
                 <Select onValueChange={handleStaffChange}>
-                  <SelectTrigger className="w-[180px]">
+                  <SelectTrigger className="sm:w-[180px]">
                     <SelectValue placeholder="Select staff" />
                   </SelectTrigger>
                   <SelectContent>
@@ -820,7 +819,7 @@ const Permission = () => {
                 </Select>
               </div>
               <Button
-                className="addButton bg-Lime text-black"
+                className="addButton bg-Lime  text-black"
                 onClick={handleAddPermission}
               >
                 <FiPlus />
