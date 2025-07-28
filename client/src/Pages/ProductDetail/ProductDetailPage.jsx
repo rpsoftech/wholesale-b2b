@@ -512,7 +512,7 @@ export default function ProductDetailPage() {
                   >
                     {addLoading ? (
                       <span className="flex items-center justify-center">
-                        <ButtonLoading />
+                        Adding...
                       </span>
                     ) : isInCart ? (
                       "Added to Cart"

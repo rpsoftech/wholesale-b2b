@@ -56,7 +56,7 @@ const Home = React.memo(() => {
     );
 
   return (
-    <div className="">
+    <>
       <SEOProvider
         title="Jupi Diamonds Store | Exquisite Collections for Every Occasion"
         description="Discover our premium collection of jewelry including diamond rings, gold necklaces, and more. Handcrafted pieces for weddings, engagements, and daily wear."
@@ -82,7 +82,7 @@ const Home = React.memo(() => {
       <GiftsByOccasion occasions={pageData?.occasions} />
       <DailyWear />
       <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
-    </div>
+    </>
   );
 });
 

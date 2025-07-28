@@ -70,6 +70,7 @@ const Navbar = () => {
     await logout();
   };
 
+  
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
@@ -123,8 +124,6 @@ const Navbar = () => {
   useEffect(() => {
     fetchData();
   }, []);
-
-  
 
   const generateShopAllUrl = (params) => {
     const baseUrl = "/shop-all";
@@ -645,17 +644,16 @@ const Navbar = () => {
           </div>
 
           <div
-            className={`fixed top-0 right-0 h-full w-full md:w-md  xl:w-xl bg-white shadow-xl transform ${
-              isCartOpen ? "translate-x-0" : "translate-x-full"
-            } transition-transform duration-300 ease-in-out z-50 
-            `}
+            className={`fixed top-0 right-0 h-screen w-full md:w-md xl:w-xl bg-white shadow-xl transform ${
+              isCartOpen ? "translate-x-0 " : "translate-x-full "
+            } transition-transform duration-300 ease-in-out z-50`}
           >
             <Cart onClose={() => setIsCartOpen(false)} />
           </div>
 
           {isCartOpen && (
             <div
-              className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"
+              className="fixed inset-0 bg-black/50 bg-opacity-50 z-40 "
               onClick={() => setIsCartOpen(false)}
             />
           )}

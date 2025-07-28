@@ -149,14 +149,12 @@ const Cart = ({ onClose }) => {
     );
   };
 
-  
-
   const currentCartItems = getCurrentCartItems();
   const currentCartSummary = getCurrentCartSummary();
 
   if (loading && !isGuest) {
     return (
-      <div className="max-w-5xl mx-auto p-6 bg-white rounded shadow">
+      <div className=" p-6 bg-white rounded shadow">
         <div className="flex justify-between items-center border-b pb-4 mb-4">
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-6 w-6 rounded-full" />
@@ -189,8 +187,9 @@ const Cart = ({ onClose }) => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-4 xl:p-6 bg-white rounded shadow h-full flex flex-col">
-      <div className="flex justify-between items-center border-b pb-2 sm:pb-4 mb-2 sm:mb-4">
+    <>
+    <div className="h-full flex flex-col ">
+      <div className="flex-shrink-0 flex justify-between items-center border-b pb-2 sm:pb-4 mb-2 sm:mb-4 px-4 md:px-4 xl:px-6 pt-4">
         <h2 className="text-md md:text-sm xl:text-lg font-medium">
           Your Cart{" "}
           {currentCartSummary?.cartItemsCount === 0
@@ -204,9 +203,9 @@ const Cart = ({ onClose }) => {
           &times;
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto px-2 md:px-4">
         {currentCartItems?.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+          <div className="flex flex-col items-center justify-center h-full py-12 px-4 text-center">
             <div className="relative w-full h-40 md:h-48 mb-6">
               <div className="absolute inset-4 flex items-center aspect-auto justify-center">
                 <img
@@ -314,30 +313,34 @@ const Cart = ({ onClose }) => {
         )}
       </div>
 
-      {currentCartItems?.length > 0 && (
-        <>
-          <div className="flex justify-between mt-6 text-sm md:text-sm xl:text-lg font-semibold">
-            <span className="text-brown">Subtotal:</span>
-            <span className="text-brown">
-              {displayPrice(currentCartSummary.grandTotal)}
-            </span>
-          </div>
-          <Link
-            to={"/shop-all"}
-            onClick={onClose}
-            className="mx-auto text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-white border-2 border-[#C68B73] text-[#C68B73] hover:bg-[#C68B73] hover:text-white transition-all duration-300 ease-in-out py-2"
-          >
-            Continue Shopping
-          </Link>
-          <Link
-            to={isGuest ? "/login" : "/checkout"}
-            onClick={onClose}
-            className="mx-auto text-center w-full mt-2 text-sm md:text-sm xl:text-lg bg-brown text-white py-2"
-          >
-            {isGuest ? "Login to Checkout" : "Checkout"}
-          </Link>
-        </>
-      )}
+
+      <div className="flex-shrink-0  pt-4 px-4 md:px-4 xl:px-6 py-4">
+        {currentCartItems?.length > 0 && (
+          <>
+            <div className="flex justify-between text-sm md:text-sm xl:text-lg font-semibold">
+              <span className="text-brown">Subtotal:</span>
+              <span className="text-brown">
+                {displayPrice(currentCartSummary.grandTotal)}
+              </span>
+            </div>
+            <Link
+              to={"/shop-all"}
+              onClick={onClose}
+              className="block text-center w-full mt-4 text-sm md:text-sm xl:text-lg bg-white border-2 border-[#C68B73] text-[#C68B73] hover:bg-[#C68B73] hover:text-white transition-all duration-300 ease-in-out py-2"
+            >
+              Continue Shopping
+            </Link>
+            <Link
+              to={isGuest ? "/login" : "/checkout"}
+              onClick={onClose}
+              className="block text-center w-full mt-2 text-sm md:text-sm xl:text-lg bg-brown text-white py-2"
+            >
+              {isGuest ? "Login to Checkout" : "Checkout"}
+            </Link>
+          </>
+        )}
+      </div>
+
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <DialogContent>
           <DialogHeader>
@@ -365,6 +368,7 @@ const Cart = ({ onClose }) => {
         </DialogContent>
       </Dialog>
     </div>
+    </>
   );
 };
 
