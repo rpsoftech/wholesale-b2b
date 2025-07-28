@@ -31,3 +31,18 @@ export const createRazorpayOrder = async (payment, orderId) => {
 
   return razorpayOrder;
 };
+
+
+
+export const refundRazorpayPayment = async ({ paymentId, refundAmount, reason, orderNumber }) => {
+  const refund = await razorpay.payments.refund(paymentId, {
+    amount: Math.round(refundAmount * 100), // Amount in paisa
+    speed: "normal", // or "optimum"
+    notes: {
+      reason: reason || "Admin initiated refund",
+      orderNumber: orderNumber,
+    },
+  });
+
+  return refund;
+};

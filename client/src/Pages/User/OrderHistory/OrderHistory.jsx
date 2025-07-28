@@ -123,7 +123,7 @@ const OrderCard = ({ order, displayPrice }) => {
             )}
 
             <div className="flex-1 ">
-              <h2 className="font-normal text-xs md:text-sm xl:text-sm max-w-xs">
+              <h2 className="font-normal text-xs md:text-sm xl:text-sm max-w-xs ">
                 {item?.productName}
               </h2>
 
@@ -136,6 +136,16 @@ const OrderCard = ({ order, displayPrice }) => {
                     Price: {displayPrice(item.total)}
                   </div>
                 </div>
+
+                {/* <div>
+                  <p
+                    className={`${getStatusColor(
+                      item.status
+                    )} font-medium text-start sm:text-center`}
+                  >
+                    {getStatusText(item.status)}
+                  </p>
+                </div> */}
 
                 {/* Rating */}
                 {item.ProductReview ? (
@@ -406,8 +416,12 @@ export default function OrderHistory() {
     fetchData();
   };
 
+
+
+
+
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl ">
       <div className="flex justify-between items-center mb-4  ">
         <h2 className="text-lg font-medium">Orders</h2>
         <div className="relative">

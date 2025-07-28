@@ -2,7 +2,7 @@ import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getOrderById } from "../../../api/Admin/OrderApi";
+import { getOrderById, orderRefunded } from "../../../api/Admin/OrderApi";
 import {
   Card,
   CardHeader,
@@ -49,12 +49,55 @@ import {
   FileText,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import AdminRefundDialog from "./AdminRefundDialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
+import { Input } from "../../../components/ui/input";
+import { Textarea } from "../../../components/ui/textarea";
+import { toast } from "sonner";
 
 const OrderDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [orderDetail, setOrderDetail] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const [isRefundDialogOpen, setIsRefundDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [itemToRefund, setItemToRefund] = useState(null);
+  const [refundAmount, setRefundAmount] = useState(
+  orderDetail?.paymentHistory?.amountPaid || 0
+);
+  const [refundReason, setRefundReason] = useState("");
+
+
+  const handleOpenRefundDialog = (order) => {
+    setItemToRefund(order); // Store selected item
+    setIsRefundDialogOpen(true);
+    setRefundAmount(order.paymentHistory?.amountPaid || 0);
+    
+  };
+
+
+
+
+  const handleRefundConfirm = async () => {
+    try {
+    console.log("mai chala");
+    
+
+      const result=await orderRefunded(orderDetail.id, {refundAmount,refundReason})
+      console.log(result);
+      
+
+      toast.success("Refund initiated successfully");
+      setIsRefundDialogOpen(false);
+    } catch (error) {
+      toast.error("Refund failed");
+    }
+  };
+
+
+
 
   useEffect(() => {
     const fetchOrderDetails = async () => {
@@ -532,9 +575,9 @@ const OrderDetail = () => {
                     <span className="font-medium">
                       {orderDetail.paidAt
                         ? format(
-                            new Date(orderDetail.paidAt),
-                            "dd MMM yyyy, h:mm a"
-                          )
+                          new Date(orderDetail.paidAt),
+                          "dd MMM yyyy, h:mm a"
+                        )
                         : "N/A"}
                     </span>
                   </div>
@@ -706,18 +749,16 @@ const OrderDetail = () => {
                               className="text-center flex-1 relative px-2"
                             >
                               <div
-                                className={`w-4 h-4 mx-auto rounded-full z-10 ${
-                                  isCompleted ? statusColor : "bg-gray-300"
-                                }`}
+                                className={`w-4 h-4 mx-auto rounded-full z-10 ${isCompleted ? statusColor : "bg-gray-300"
+                                  }`}
                               ></div>
                               {index <
                                 orderDetail.OrderStatusHistory.length - 1 && (
-                                <div
-                                  className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
-                                    isCompleted ? statusColor : "bg-gray-300"
-                                  }`}
-                                ></div>
-                              )}
+                                  <div
+                                    className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${isCompleted ? statusColor : "bg-gray-300"
+                                      }`}
+                                  ></div>
+                                )}
                               <div className="text-xs mt-1 text-gray-500 truncate">
                                 {step.status.replace(/_/g, " ")}
                               </div>
@@ -733,8 +774,72 @@ const OrderDetail = () => {
                 </Card>
               </div>
             )}
+
+
         </div>
+        <Button
+          variant="outline"
+          className="text-xs sm:text-sm text-blue-600 border-blue-400"
+          onClick={() => handleOpenRefundDialog(orderDetail)}
+        >
+          Initiate Refund
+        </Button>
       </div>
+
+
+<Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Refund Item</DialogTitle>
+      <DialogDescription>
+        You can edit the refund amount or reason before confirming.
+      </DialogDescription>
+    </DialogHeader>
+
+    <div className="space-y-4">
+      <p className="text-sm font-medium">{itemToRefund?.productName}</p>
+
+      <Input
+        type="number"
+        value={refundAmount}
+        onChange={(e) => setRefundAmount(e.target.value)}
+        placeholder="Refund Amount"
+      />
+
+      <Textarea
+        placeholder="Reason for refund..."
+        value={refundReason}
+        onChange={(e) => setRefundReason(e.target.value)}
+      />
+    </div>
+
+    <DialogFooter>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setIsRefundDialogOpen(false);
+          setRefundAmount("");
+          setRefundReason("");
+        }}
+      >
+        Cancel
+      </Button>
+      <Button onClick={handleRefundConfirm}>
+        Confirm Refund
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+
+
+
+
+
+
+
+
+
+
     </div>
   );
 };

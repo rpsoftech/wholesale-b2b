@@ -204,7 +204,34 @@ const orderController = {
     }
   },
 
-  
+
+  async refundOrder(req, res) {
+    try {
+      const { orderId } = req.params;
+      const { refundAmount, cancelledReason } = req.body;
+
+      if (!refundAmount || refundAmount <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Refund amount must be greater than zero",
+        });
+      }
+
+      const result = await orderService.adminrefundOrder({ orderId, refundAmount, cancelledReason });
+      res.status(200).json({
+        success: true,
+        message: "Order refunded successfully",
+        data: result,
+      });
+    } catch (err) {
+      res.status(400).json({ success: false, message: err.message });
+    }
+  }
+
+
+
+
+
 };
 
 export default orderController;

@@ -1,3 +1,4 @@
+import prisma from "../../config/prismaClient.js";
 import paymentService from "../../services/paymentService/paymentService.js";
 import crypto from "crypto";
 
@@ -30,6 +31,13 @@ const paymentController = {
         razorpayOrderId: razorpay_order_id,
         razorpaySignatureId: razorpay_signature,
         status: "SUCCESS",
+      });
+
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          paymentId: razorpay_payment_id,
+        }
       });
 
       res.status(200).json({ message: "Payment verified successfully" });
