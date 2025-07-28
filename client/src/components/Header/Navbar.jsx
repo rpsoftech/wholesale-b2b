@@ -32,6 +32,19 @@ const Navbar = () => {
   const [hoveredItem, setHoveredItem] = useState(null);
   const [productStyles, setProductStyles] = useState({});
 
+
+   useEffect(() => {
+    if (isCartOpen || isWishlistOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isCartOpen ,isWishlistOpen]);
+
   const fetchProductStyles = async (jewelryTypeSlug) => {
     if (productStyles[jewelryTypeSlug]) return; // Already fetched
 
