@@ -174,6 +174,7 @@ const adminService = {
             stock: true,
             finalPrice: true,
             productVariantImage: true,
+            id: true,
           },
           orderBy: { createdAt: "desc" },
         }),

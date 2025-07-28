@@ -26,7 +26,7 @@ import {
 } from "../../../components/ui/select";
 
 import DataLoading from "../../../components/Loaders/DataLoading";
-import { FiTrash2 } from "react-icons/fi";
+import { FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import {
   deleteMessage,
@@ -57,6 +57,7 @@ const Support = () => {
       const response = await getAllMessages({
         page: filters.page || 1,
         limit: 10,
+        search: debouncedSearch,
       });
       setContact(response.data.data.contactData || []);
       setPagination(response.data.data.pagination || {});
@@ -69,7 +70,7 @@ const Support = () => {
 
   useEffect(() => {
     fetchData();
-  }, [filters.page, filters.limit]);
+  }, [debouncedSearch, filters.page, filters.limit]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
@@ -164,8 +165,30 @@ const Support = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-4 ">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold">Form Enquiries / Support</h2>
+        <div className="relative flex items-center w-full sm:max-w-[250px]">
+          <div className="absolute left-3 text-gray-400">
+            <FiSearch className="w-5 h-5" />
+          </div>
+          <input
+            type="text"
+            name="search"
+            value={filters.search}
+            onChange={handleFilterChangeHook}
+            placeholder="Search ..."
+            autoComplete="off"
+            className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+          />
+          {filters.search && (
+            <button
+              onClick={clearFilters}
+              className="absolute right-3 text-gray-400 hover:text-gray-600"
+            >
+              <FiX className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-xl border">

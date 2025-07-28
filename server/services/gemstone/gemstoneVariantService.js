@@ -14,6 +14,7 @@ const gemstoneVariantService = {
       whereFilter = {
         ...whereFilter,
         OR: [{ clarity: { contains: search, mode: "insensitive" } }],
+        OR: [{ gemstoneVariantSlug: { contains: search, mode: "insensitive" } }],
       };
     }
 

@@ -2,8 +2,21 @@ import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 
 const metalColorService = {
-  async getMetalColor() {
-    const getMetalColor = await prisma.metalColor.findMany();
+  async getMetalColor(query) {
+    const { search } = query;
+    let whereFilter = {};
+
+    if (search !== null && search !== undefined && search !== "") {
+      whereFilter = {
+        ...whereFilter,
+        OR: [{ name: { contains: search, mode: "insensitive" } }],
+        OR: [{ metalColorSlug: { contains: search, mode: "insensitive" } }],
+      };
+    }
+
+    const getMetalColor = await prisma.metalColor.findMany({
+      where: whereFilter,
+    });
     if (!getMetalColor) {
       throw new Error({ message: "Metal color not find" });
     }

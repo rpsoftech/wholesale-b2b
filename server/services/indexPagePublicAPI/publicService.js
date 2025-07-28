@@ -142,7 +142,7 @@ const publicService = {
 
         prisma.occasion
           .findMany({
-            where: whereFilter,
+            where: { ...whereFilter, isActive: true },
             orderBy: { createdAt: "desc" },
           })
           .catch((error) => {

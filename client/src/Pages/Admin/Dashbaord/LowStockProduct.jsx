@@ -3,6 +3,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
+import { Link } from "react-router-dom";
 
 const LowStockProduct = ({ stock }) => {
   const formatPrice = (price) => {
@@ -83,7 +84,7 @@ const LowStockProduct = ({ stock }) => {
           <li key={idx} className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-2 sm:gap-4">
               {renderProductImages(product || "")}
-              <div>
+              <Link to={`/admin/product/product-details/${product?.id}`}>
                 <p className="font-semibold text-xs lg:text-xs xl:text-sm text-[#242424] w-[180px] lg:w-[180px] xl:w-[300px]">
                   {product?.productVariantTitle}
                 </p>
@@ -91,7 +92,7 @@ const LowStockProduct = ({ stock }) => {
                 <p className="text-xs lg:text-xs xl:text-xs text-[#242424]">
                   ₹{formatPrice(product?.finalPrice)}
                 </p>
-              </div>
+              </Link>
             </div>
             <div className="flex items-center gap-2 w-auto text-end  pr-2  text-xs lg:text-xs xl:text-xs">
               {product.stock > 0 ? (

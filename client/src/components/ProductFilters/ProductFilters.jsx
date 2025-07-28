@@ -36,6 +36,7 @@ const ProductFilters = ({
   gemstoneVariant,
   makingCharge,
 }) => {
+  
   const [open, setOpen] = React.useState(false);
   const [localFilters, setLocalFilters] = React.useState(filters);
   const [sliderValues, setSliderValues] = React.useState([0, 500]); // Default range
@@ -221,7 +222,7 @@ const ProductFilters = ({
                 <SelectContent>
                   {metalVariant.map((option) => (
                     <SelectItem key={option.id} value={option.id}>
-                      {option.metalType?.name}
+                      {option.metalType?.name} - {option.purityLabel} 
                     </SelectItem>
                   ))}
                 </SelectContent>
