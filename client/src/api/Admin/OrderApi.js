@@ -21,3 +21,9 @@ export const updateOrderStatus = (orderId, data) => {
 };
 
 
+export const orderRefunded = (orderId, data) => {
+  return axiosPrivate.post(`/order/customer/refund/${orderId}`, data);
+};
+
+
+

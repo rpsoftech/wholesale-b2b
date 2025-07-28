@@ -249,11 +249,11 @@ const OrderHistoryDetail = () => {
                     <h3 className="text-xs sm:text-sm font-medium max-w-xs ">
                       {item.productName}
                     </h3>
-                    <p>
+                    {/* <p>
                       <span className="text-xs bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
                         {item.status}
                       </span>
-                    </p>
+                    </p> */}
                   </div>
                   <p className="text-xs sm:text-sm text-gray-500">
                     Gross weight - {item.grossWeight}g
@@ -265,8 +265,8 @@ const OrderHistoryDetail = () => {
                     <p className="text-xs sm:text-sm font-semibold mt-2">
                       Price - {displayPrice(item.priceAtPurchase)}
                     </p>
-                    {item.status === "PENDING" ||
-                    item.status === "CANCELLED" ? (
+                    {/* {item.status === "PENDING" ||
+                      item.status === "CANCELLED" ? (
                       <Button
                         className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
                         size="sm"
@@ -274,12 +274,31 @@ const OrderHistoryDetail = () => {
                       >
                         Cancel Order
                       </Button>
-                    ) : null}
+                    ) : null} */}
                   </div>
                 </div>
               </div>
             ))}
           </div>
+
+
+          <p>
+            <span className="text-xs bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
+              {orderDetail.status}
+            </span>
+          </p>
+
+          {(orderDetail.status === "PENDING" || orderDetail.status === "CONFIRMED") && (
+            <Button
+              className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+              size="sm"
+              onClick={() => handleCancelClick(orderDetail)}
+            >
+              Cancel Order
+            </Button>
+          )}
+
+
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -302,9 +321,9 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                        new Date(orderDetail.paymentHistory.paidAt),
-                        "dd MMM yyyy, hh:mm a"
-                      )
+                      new Date(orderDetail.paymentHistory.paidAt),
+                      "dd MMM yyyy, hh:mm a"
+                    )
                     : "N/A"}
                 </span>
               </div>
@@ -333,6 +352,11 @@ const OrderHistoryDetail = () => {
     );
   };
 
+
+
+
+
+
   return (
     <main className="p-4 md:p-10 space-y-4">
       <OrderStatusCard />
@@ -352,40 +376,42 @@ const OrderHistoryDetail = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {currentItemToCancel && (
-              <div className="flex items-center gap-3">
-                {currentItemToCancel.imageUrl.length === 0 ? (
-                  <div className="flex items-center bg-gray-200 justify-center w-12 h-12  border-2 border-dashed border-gray-300 ">
-                    <span className="text-gray-400 font-semibold text-lg sm:text-xl">
-                      <FaRegImage />
-                    </span>
+            {currentItemToCancel?.orderItems?.length > 0 &&
+              currentItemToCancel.orderItems.map((item, index) => (
+                <div key={index} className="flex items-center gap-3 mb-3">
+                  {item?.imageUrl?.length === 0 || !item?.imageUrl ? (
+                    <div className="flex items-center bg-gray-200 justify-center w-12 h-12 border-2 border-dashed border-gray-300">
+                      <span className="text-gray-400 font-semibold text-lg sm:text-xl">
+                        <FaRegImage />
+                      </span>
+                    </div>
+                  ) : item.imageUrl.endsWith(".mp4") ? (
+                    <video
+                      src={item.imageUrl}
+                      className="w-12 h-12 object-cover rounded-md border"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                    />
+                  ) : (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.productName || "Product Image"}
+                      className="w-12 h-12 object-cover rounded-md border"
+                    />
+                  )}
+                  <div>
+                    <p className="font-medium text-xs sm:text-sm lg:text-xs xl:text-sm">
+                      {item.productName || "Unnamed Product"}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-gray-500">
+                      Qty: {item.quantity || 1}
+                    </p>
                   </div>
-                ) : currentItemToCancel.imageUrl.endsWith(".mp4") ? (
-                  <video
-                    src={currentItemToCancel.imageUrl}
-                    className="w-12 h-12 object-cover rounded-md border"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                  />
-                ) : (
-                  <img
-                    src={currentItemToCancel.imageUrl}
-                    alt={currentItemToCancel.productName}
-                    className="w-12 h-12 object-cover rounded-md border"
-                  />
-                )}
-                <div>
-                  <p className="font-medium text-xs sm:text-sm lg:text-xs xl:text-sm">
-                    {currentItemToCancel.productName}
-                  </p>
-                  <p className="text-[10px] sm:text-xs text-gray-500">
-                    Qty: {currentItemToCancel.quantity}
-                  </p>
                 </div>
-              </div>
-            )}
+              ))}
+
             <Textarea
               placeholder="Reason for cancellation..."
               value={cancelledReason}
