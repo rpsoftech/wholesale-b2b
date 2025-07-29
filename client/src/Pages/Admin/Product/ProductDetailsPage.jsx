@@ -19,6 +19,8 @@ export default function ProductDetailsPage() {
       setLoading(true);
       try {
         const response = await getProductVariantById(id);
+        console.log("Product details response:", response.data.data);
+
         setProduct(response.data.data);
       } catch (error) {
         toast.error("Failed to fetch product details");
@@ -409,6 +411,14 @@ export default function ProductDetailsPage() {
     { label: "Created At", value: formatDate(product.productSize?.createdAt) },
     { label: "Updated At", value: formatDate(product.productSize?.updatedAt) },
   ];
+  const screwOptionInfo = (screwOption) => [
+    { label: "Type", value: screwOption?.screwType },
+    { label: "Material", value: screwOption?.screwMaterial },
+    { label: "Detachable", value: screwOption?.isDetachable ? "Yes" : "No" },
+    { label: "Notes", value: screwOption?.notes || "N/A" },
+    { label: "Created At", value: formatDate(screwOption?.createdAt) },
+    { label: "Updated At", value: formatDate(screwOption?.updatedAt) },
+  ];
 
   const MediaThumbnail = ({ media, idx }) => {
     const isVideo = isVideoFile(media.imageUrl);
@@ -625,6 +635,30 @@ export default function ProductDetailsPage() {
                         {index < product.productSize.length - 1 && (
                           <div className="col-span-2 border-t border-gray-200 my-2"></div>
                         )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {product?.ScrewOption?.length > 0 && (
+                <div className="bg-white rounded-xl shadow p-6">
+                  <h2 className="text-xl font-semibold mb-4">Screw Options</h2>
+                  <div className="space-y-6">
+                    {product.ScrewOption.map((option, index) => (
+                      <div key={option.id}>
+                        {index > 0 && (
+                          <div className="border-t border-gray-200 my-4"></div>
+                        )}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 text-sm text-gray-800">
+                          {screwOptionInfo(option).map((item, idx) => (
+                            <Info
+                              key={idx}
+                              label={item.label}
+                              value={item.value}
+                            />
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
