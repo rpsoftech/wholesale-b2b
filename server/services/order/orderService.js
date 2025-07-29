@@ -1211,24 +1211,9 @@ const orderService = {
       const order = await prisma.order.findUnique({ where: { id: orderId } });
 
       if (!order) throw new Error("Order not found");
-<<<<<<< HEAD
 
       if (!order.isPaid || order.paymentStatus !== "SUCCESS")
         throw new Error("Only successfully paid orders can be refunded");
-=======
-      if (order.status === "REFUNDED" || order.paymentStatus === "REFUNDED")
-        throw new Error("Order already refunded");
-      if (!order.isPaid || order.paymentStatus !== "SUCCESS")
-        throw new Error("Only successfully paid orders can be refunded");
-      if (order.status !== "CANCELLED")
-        throw new Error("Refund is only allowed for cancelled orders");
-      if (order.paymentMethod !== "RAZORPAY")
-        throw new Error("Invalid payment method or missing Razorpay ID");
-      if (refundAmount > order.finalAmount)
-        throw new Error("Refund amount exceeds total paid amount");
-
-      console.log(order);
->>>>>>> 450ae442a06bc55930f471112e6c6955348568a8
 
       if (order.status !== "CANCELLED")
         throw new Error("Refund is only allowed for cancelled orders");
@@ -1288,7 +1273,6 @@ const orderService = {
       throw new Error(error.message || "Refund failed");
     }
   },
-<<<<<<< HEAD
 
 
 
@@ -1344,9 +1328,6 @@ async customerRefundRequest(orderId, reason, imagesUrls) {
 
 
 
-
-=======
->>>>>>> 450ae442a06bc55930f471112e6c6955348568a8
 };
 
 export default orderService;

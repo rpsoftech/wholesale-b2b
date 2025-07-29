@@ -136,7 +136,7 @@ model Banner {
   redirectUrl String?
   buttonName  String?
   position    Int      @default(autoincrement())
-  isActive    Boolean  @default(false)
+  isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -591,7 +591,7 @@ model ProductVariant {
   width                     String?
   height                    String?
   gst                       Int                      @default(0)
-  isActive                  Boolean                  @default(false)
+  isActive                  Boolean                  @default(true)
   createdAt                 DateTime                 @default(now())
   updatedAt                 DateTime                 @updatedAt
   CartItem                  CartItem[]
@@ -742,7 +742,7 @@ model Coupon {
   discountValue Float
   validFrom     DateTime?
   validTo       DateTime?
-  isActive      Boolean?                   @default(false)
+  isActive      Boolean?                   @default(true)
 
   usageLimit        Int?
   usedCount         Int  @default(0)
@@ -1081,7 +1081,7 @@ model BlogPost {
 
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
-  isActive   Boolean  @default(false)
+  isActive   Boolean  @default(true)
 }
 
 model Notification {
@@ -1125,7 +1125,7 @@ enum OrderStatusEnum {
   CANCELLED
   RETURN_REQUESTED
   RETURN_APPROVED
-  RETURNED
+  RETURN
   REFUNDED
 }
 
