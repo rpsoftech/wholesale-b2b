@@ -1,6 +1,7 @@
 import { Router } from "express";
 import orderController from "../../controller/order/orderController.js";
 import { isAdmin } from "../../middleware/isAdmin.js";
+import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 
@@ -17,6 +18,7 @@ router.get("/fetch/:orderId/payments", orderController.getPayments);
 router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
 router.post("/customer/cancel/:orderId", orderController.customerOrderCancel);
 router.post("/customer/refund/:orderId", orderController.refundOrder);
+router.post("/customer/refund-request/:orderId",upload.any(), orderController.customerRefundRequest);
 
 
 //  private----for admin

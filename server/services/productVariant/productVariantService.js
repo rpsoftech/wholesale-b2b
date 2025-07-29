@@ -261,7 +261,7 @@ const productVariantService = {
       //   : null,
     ]);
 
-    console.log("METAL COLOR =>", metalColor);
+
 
     if (!product || !metalVariant || !chargeRange) {
       throw {

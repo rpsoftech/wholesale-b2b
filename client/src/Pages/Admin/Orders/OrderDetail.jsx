@@ -60,13 +60,12 @@ const OrderDetail = () => {
   const navigate = useNavigate();
   const [orderDetail, setOrderDetail] = useState(null);
   const [loading, setLoading] = useState(false);
-
   const [isRefundDialogOpen, setIsRefundDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [itemToRefund, setItemToRefund] = useState(null);
   const [refundAmount, setRefundAmount] = useState(
-  orderDetail?.paymentHistory?.amountPaid || 0
-);
+    orderDetail?.paymentHistory?.amountPaid || 0
+  );
   const [refundReason, setRefundReason] = useState("");
 
 
@@ -74,7 +73,20 @@ const OrderDetail = () => {
     setItemToRefund(order); // Store selected item
     setIsRefundDialogOpen(true);
     setRefundAmount(order.paymentHistory?.amountPaid || 0);
-    
+
+  };
+
+  const fetchOrderDetails = async () => {
+    setLoading(true);
+    try {
+      const response = await getOrderById(id);
+      setOrderDetail(response.data.data);
+    } catch (error) {
+      console.log("Error fetching order details:", error);
+      navigate("/admin/orders");
+    } finally {
+      setLoading(false);
+    }
   };
 
 
@@ -82,17 +94,20 @@ const OrderDetail = () => {
 
   const handleRefundConfirm = async () => {
     try {
-    console.log("mai chala");
-    
-
-      const result=await orderRefunded(orderDetail.id, {refundAmount,refundReason})
-      console.log(result);
-      
-
-      toast.success("Refund initiated successfully");
-      setIsRefundDialogOpen(false);
+      setLoading(true)
+      const result = await orderRefunded(orderDetail.id, { refundAmount, refundReason })
+      if (result?.data?.data?.success) {
+        toast.success("Refund initiated successfully");
+        setIsRefundDialogOpen(false);
+        setLoading(false)
+        fetchOrderDetails()
+      }
     } catch (error) {
-      toast.error("Refund failed");
+
+
+      toast.error(error?.response?.data?.message || "Refund failed");
+    } finally {
+      setLoading(false)
     }
   };
 
@@ -100,18 +115,7 @@ const OrderDetail = () => {
 
 
   useEffect(() => {
-    const fetchOrderDetails = async () => {
-      setLoading(true);
-      try {
-        const response = await getOrderById(id);
-        setOrderDetail(response.data.data);
-      } catch (error) {
-        console.log("Error fetching order details:", error);
-        navigate("/admin/orders");
-      } finally {
-        setLoading(false);
-      }
-    };
+
 
     if (id) {
       fetchOrderDetails();
@@ -192,6 +196,13 @@ const OrderDetail = () => {
   if (!orderDetail) {
     return <div className="container mx-auto px-4 py-8">Order not found</div>;
   }
+
+
+
+  console.log(orderDetail);
+  
+
+
   const orderSteps = [
     { label: "Order received", date: "Sun, 11th Aug", completed: true },
     { label: "Confirmed", date: "Mon, 12th Aug", completed: true },
@@ -199,6 +210,10 @@ const OrderDetail = () => {
     { label: "Delivered", date: "Sun, 18th Aug", completed: true },
     { label: "Returned", date: "Sun, 18th Sep", completed: false },
   ];
+
+
+
+
 
   return (
     <div className="container mx-auto py-8 text-xs sm:text-sm">
@@ -777,68 +792,61 @@ const OrderDetail = () => {
 
 
         </div>
-        <Button
-          variant="outline"
-          className="text-xs sm:text-sm text-blue-600 border-blue-400"
-          onClick={() => handleOpenRefundDialog(orderDetail)}
-        >
-          Initiate Refund
-        </Button>
+        {(orderDetail.status === "CANCELLED") &&
+          <Button
+            variant="outline"
+            className="text-xs sm:text-sm text-white bg-red-500 w-fit"
+            onClick={() => handleOpenRefundDialog(orderDetail)}
+          >
+            {loading ? "Processing....." : "Initiate Refund"}
+          </Button>
+        }
       </div>
 
 
-<Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Refund Item</DialogTitle>
-      <DialogDescription>
-        You can edit the refund amount or reason before confirming.
-      </DialogDescription>
-    </DialogHeader>
+      <Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Refund Item</DialogTitle>
+            <DialogDescription>
+              You can edit the refund amount or reason before confirming.
+            </DialogDescription>
+          </DialogHeader>
 
-    <div className="space-y-4">
-      <p className="text-sm font-medium">{itemToRefund?.productName}</p>
+          <div className="space-y-4">
+            <p className="text-sm font-medium">{itemToRefund?.productName}</p>
 
-      <Input
-        type="number"
-        value={refundAmount}
-        onChange={(e) => setRefundAmount(e.target.value)}
-        placeholder="Refund Amount"
-      />
+            <Input
+              type="number"
+              value={refundAmount}
+              onChange={(e) => setRefundAmount(e.target.value)}
+              placeholder="Refund Amount"
+            />
 
-      <Textarea
-        placeholder="Reason for refund..."
-        value={refundReason}
-        onChange={(e) => setRefundReason(e.target.value)}
-      />
-    </div>
+            <Textarea
+              placeholder="Reason for refund..."
+              value={refundReason}
+              onChange={(e) => setRefundReason(e.target.value)}
+            />
+          </div>
 
-    <DialogFooter>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setIsRefundDialogOpen(false);
-          setRefundAmount("");
-          setRefundReason("");
-        }}
-      >
-        Cancel
-      </Button>
-      <Button onClick={handleRefundConfirm}>
-        Confirm Refund
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
-
-
-
-
-
-
-
-
-
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsRefundDialogOpen(false);
+                setRefundAmount("");
+                setRefundReason("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleRefundConfirm}>
+              Confirm Refund
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );

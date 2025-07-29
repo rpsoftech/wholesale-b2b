@@ -1,3 +1,4 @@
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import orderService from "../../services/order/orderService.js";
 
 const orderController = {
@@ -217,7 +218,7 @@ const orderController = {
         });
       }
 
-      const result = await orderService.adminrefundOrder({ orderId, refundAmount, cancelledReason });
+      const result = await orderService.adminrefundOrder({ orderId, refundAmount, reason: cancelledReason });
       res.status(200).json({
         success: true,
         message: "Order refunded successfully",
@@ -226,8 +227,36 @@ const orderController = {
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }
-  }
+  },
 
+
+
+
+  async customerRefundRequest(req, res, next) {
+    try {
+      const { orderId } = req.params;
+      const { reason } = req.body;
+
+      // Handle uploaded images
+      const files = req.files || [];
+      const uploaded = files.length ? await uploadFilesToS3(files) : [];
+      const imageUrls = uploaded.map((file) => file.url);
+
+      // Call service
+      const refund = await orderService.customerRefundRequest(orderId, reason, imageUrls);
+
+      res.status(200).json({
+        success: true,
+        message: "Refund request submitted successfully",
+        refund,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  }
 
 
 

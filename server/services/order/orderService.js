@@ -587,11 +587,11 @@ const orderService = {
             : {}),
         };
 
-        await sendTwilioSMS(
-          `${order?.customer?.countryCode}${order?.customer?.phone}`,
-          smsType,
-          smsData
-        );
+        // await sendTwilioSMS(
+        //   `${order?.customer?.countryCode}${order?.customer?.phone}`,
+        //   smsType,
+        //   smsData
+        // );
       }
 
       return updated;
@@ -1203,52 +1203,125 @@ const orderService = {
     }
   },
 
-
   async adminrefundOrder({ orderId, refundAmount, reason }) {
     try {
       const order = await prisma.order.findUnique({ where: { id: orderId } });
 
       if (!order) throw new Error("Order not found");
-      if (order.status === "REFUNDED" || order.paymentStatus === "REFUNDED") throw new Error("Order already refunded");
-      if (!order.isPaid || order.paymentStatus !== "SUCCESS") throw new Error("Only successfully paid orders can be refunded");
-      if (order.status !== "CANCELLED") throw new Error("Refund is only allowed for cancelled orders");
-      if (order.paymentMethod !== "RAZORPAY") throw new Error("Invalid payment method or missing Razorpay ID");
-      if (refundAmount > order.finalAmount) throw new Error("Refund amount exceeds total paid amount");
 
-      console.log(order);
-      
+      if (!order.isPaid || order.paymentStatus !== "SUCCESS")
+        throw new Error("Only successfully paid orders can be refunded");
 
-      // 🔁 Razorpay refund API call
+      if (order.status !== "CANCELLED")
+        throw new Error("Refund is only allowed for cancelled orders");
+
+      if (order.paymentMethod !== "RAZORPAY")
+        throw new Error("Invalid payment method or missing Razorpay ID");
+
+      if (refundAmount > order.finalAmount)
+        throw new Error("Refund amount exceeds total paid amount");
+
+      //  Call Razorpay refund API
       const refund = await refundRazorpayPayment({
-        paymentId: order.razorpayOrderId,
+        paymentId: order.paymentId,
         refundAmount,
         reason,
         orderNumber: order.orderNumber || order.id,
       });
 
-      await prisma.order.update({
-        where: { id: orderId },
+      //  Prisma Transaction
+      await prisma.$transaction([
+        prisma.order.update({
+          where: { id: orderId },
+          data: {
+            refundAmount: parseFloat(refundAmount),
+            refundId: refund.id,
+            refundReason: reason,
+            status: "REFUNDED",
+            paymentStatus: "REFUNDED",
+            cancelledReason: reason,
+            updatedAt: new Date(),
+          },
+        }),
+
+        prisma.paymentHistory.updateMany({
+          where: { orderId, refunded: false },
+          data: {
+            refunded: true,
+            refundedAt: new Date(),
+          },
+        }),
+
+
+       prisma.orderStatusHistory.create({
         data: {
-          refundAmount,
-          status: "REFUNDED",
-          paymentStatus: "REFUNDED",
-          cancelledReason: reason,
-          updatedAt: new Date(),
+          orderId: order.id,
+          status: 'REFUNDED',
         },
-      });
+      })
+      ]);
 
       return {
         success: true,
         message: "✅ Refund processed successfully",
-        refundId: refund.id,
-        refundStatus: refund.status,
       };
     } catch (error) {
       console.error("Error in refundOrderStatus:", error);
       throw new Error(error.message || "Refund failed");
     }
+  },
 
+
+
+
+async customerRefundRequest(orderId, reason, imagesUrls) {
+  try{
+
+  const existingOrder = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      orderItems: true,
+    },
+  });
+
+  if (!existingOrder) {
+    throw new Error("Order not found.");
   }
+
+  if (existingOrder.status !== "CANCELLED") {
+    throw new Error("Only Cancelled orders can be refunded.");
+  }
+
+  if (!existingOrder.isPaid) {
+    throw new Error("Only Successfully Paid Orders can be refunded.");
+  }
+
+  console.log(existingOrder);
+  
+
+  const refund = await prisma.refundRequest.create({
+    data: {
+      orderId: existingOrder.id,
+      reason: reason || "No reason provided",
+      photos: imagesUrls || [],
+    },
+  });
+
+  await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      status: "REFUND_REQUESTED",
+    },
+  });
+
+  return refund;
+}catch(error){
+  console.error("Error in customerRefundRequest:", error);
+  throw new Error(error.message || "Failed to request refund");
+}
+}
+
+
 
 
 

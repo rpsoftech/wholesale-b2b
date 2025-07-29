@@ -672,6 +672,23 @@ const productService = {
       relatedSuggestion,
     };
   },
+ 
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
   async deleteProduct(id) {
     if (!id) {
       throw {
