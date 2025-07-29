@@ -1,5 +1,5 @@
 import React from "react";
-import {  X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   format,
   startOfMonth,
@@ -19,22 +19,6 @@ const Calendar = ({ onClose }) => {
   const [currentMonth, setCurrentMonth] = React.useState(
     selectedDate ? new Date(selectedDate) : new Date()
   );
-
-  const highlightColors = {
-    green: [
-      "2023-07-02",
-      "2023-07-05",
-      "2023-07-06",
-      "2023-07-08",
-      "2023-07-14",
-      "2023-07-20",
-      "2023-07-23",
-      "2023-07-24",
-      "2023-07-28",
-    ],
-    black: ["2023-07-10", "2023-07-25"],
-    orange: ["2023-07-16"],
-  };
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -60,18 +44,6 @@ const Calendar = ({ onClose }) => {
   }
 
   const days = ["S", "M", "T", "W", "T", "F", "S"];
-
-  const getBgColor = (date) => {
-    const dateString = format(date, "yyyy-MM-dd");
-    if (highlightColors.green.includes(dateString)) return "bg-lime-300";
-    if (highlightColors.black.includes(dateString))
-      return "bg-black text-white";
-    if (highlightColors.orange.includes(dateString))
-      return "bg-orange-500 text-white";
-    return isSameMonth(date, currentMonth)
-      ? "bg-gray-100"
-      : "bg-gray-50 text-gray-400";
-  };
 
   const handleDateClick = (date) => {
     if (isSameMonth(date, currentMonth)) {
@@ -200,9 +172,7 @@ const Calendar = ({ onClose }) => {
           <button
             key={index}
             onClick={() => handleDateClick(date)}
-            className={`w-7 sm:w-10 h-7 sm:h-10 flex items-center justify-center rounded-full text-[10px] sm:text-xs font-medium ${getBgColor(
-              date
-            )} ${
+            className={`w-7 sm:w-10 h-7 sm:h-10 flex items-center justify-center rounded-full text-[10px] sm:text-xs font-medium  ${
               selectedDate && isSameDay(date, selectedDate)
                 ? "!bg-lime-500 text-white"
                 : ""
