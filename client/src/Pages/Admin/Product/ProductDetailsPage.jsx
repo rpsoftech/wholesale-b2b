@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FiArrowLeft } from "react-icons/fi";
 import { Button } from "../../../components/ui/button";
 import { getProductVariantById } from "../../../api/Admin/ProductApi";
+import EditableStockCell from "./EditableStockCell";
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -36,7 +37,6 @@ export default function ProductDetailsPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  
 
   const extractTextFromHTML = (html) => {
     if (!html) return "";
@@ -61,6 +61,13 @@ export default function ProductDetailsPage() {
       currency: "INR",
       maximumFractionDigits: 0,
     }).format(price);
+  };
+
+  const handleStockUpdate = (variantId, newStock) => {
+    setProduct((prevProduct) => ({
+      ...prevProduct,
+      stock: newStock,
+    }));
   };
 
   if (loading) {
@@ -225,7 +232,15 @@ export default function ProductDetailsPage() {
     { label: "Gemstone Weight (ct)", value: product.gemstoneWeightInCarat },
     { label: "Selling Price", value: formatPrice(product.sellingPrice) },
     { label: "Final Price", value: formatPrice(product.finalPrice) },
-    { label: "Stock", value: product.stock },
+    {
+      label: "Stock",
+      value: (
+        <EditableStockCell
+          variant={product}
+          onStockUpdate={handleStockUpdate}
+        />
+      ),
+    },
     { label: "GST (%)", value: product.gst },
     { label: "SKU", value: product.sku || "N/A" },
     { label: "Status", value: product.isActive ? "Active" : "Inactive" },
@@ -297,9 +312,12 @@ export default function ProductDetailsPage() {
     {
       label: "Style",
       value: product.products?.productStyle?.length ? (
-        <div  className="flex flex-wrap gap-4 mt-2">
+        <div className="flex flex-wrap gap-4 mt-2">
           {product.products.productStyle.map((style) => (
-            <Badge key={style.id} className="bg-white border-2 border-gray-200 text-black">
+            <Badge
+              key={style.id}
+              className="bg-white border-2 border-gray-200 text-black"
+            >
               {style.name}
             </Badge>
           ))}

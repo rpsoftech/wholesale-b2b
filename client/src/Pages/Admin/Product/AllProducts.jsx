@@ -878,10 +878,12 @@ const AllProducts = () => {
                       {item.products?.jewelryType?.name}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                      <EditableStockCell
+                     <div className="flex items-center justify-center">
+                       <EditableStockCell
                         variant={item}
                         onStockUpdate={handleStockUpdate}
                       />
+                     </div>
                     </TableCell>{" "}
                     <TableCell className="min-w-[120px]">
                       {item.metalVariant?.metalType?.name} -{" "}
