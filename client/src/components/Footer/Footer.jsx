@@ -89,7 +89,7 @@ const MobileFooter = () => {
             </Link>
           </li>
           <li>
-            <Link to="/ring-size-chart">Ring Size Chart</Link>
+            <Link to="/rings-size-chart">Ring Size Chart</Link>
           </li>
           <li>
             <Link to="/faqs">FAQs</Link>
@@ -101,10 +101,10 @@ const MobileFooter = () => {
             </Link>
           </li>
           <li>
-            <Link to="/bracelet-size-chart">Bracelet Size Chart</Link>
+            <Link to="/bracelets-size-chart">Bracelet Size Chart</Link>
           </li>
           <li>
-            <Link to="/necklace-size-chart">Necklace Size Chart</Link>
+            <Link to="/necklaces-size-chart">Necklace Size Chart</Link>
           </li>
           <li>
             <Link to="/bangles-size-chart">Bangles Size Chart</Link>
@@ -314,7 +314,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to="/ring-size-chart"
+                  to="/rings-size-chart"
                 >
                   Ring Size Chart
                 </Link>
@@ -338,7 +338,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to="/bracelet-size-chart"
+                  to="/bracelets-size-chart"
                 >
                   Bracelet Size Chart
                 </Link>
@@ -346,7 +346,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to="/necklace-size-chart"
+                  to="/necklaces-size-chart"
                 >
                   Necklace Size Chart
                 </Link>

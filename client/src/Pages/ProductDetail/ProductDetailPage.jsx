@@ -455,14 +455,19 @@ export default function ProductDetailPage() {
 
                 {currentVariant?.productSize?.length > 0 && (
                   <div>
-                    <label className="mb-1 sm:mb-1 font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
-                      Select Ring Size
-                      <a
-                        href="/ring-size-chart"
-                        className="text-brown text-xs sm:text-sm md:text-sm"
-                      >
-                        Ring Size Chart
-                      </a>
+                    <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
+                      Select {product.jewelryType?.name.toLowerCase()} Size
+                      {product.jewelryType?.name.toLowerCase() !==
+                        "earrings" && (
+                        <a
+                          href={`/${product.jewelryType?.name
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}-size-chart`}
+                          className="text-brown text-xs sm:text-sm md:text-sm"
+                        >
+                          {product.jewelryType?.name} Size Chart
+                        </a>
+                      )}
                     </label>
                     <select
                       value={selectedProductSizeId}
@@ -488,7 +493,7 @@ export default function ProductDetailPage() {
                         !selectedProductSizeId &&
                         currentVariant?.productSize?.length > 0
                       ) {
-                        toast.error("Please select a ring size");
+                        toast.error("Please select a size");
                         return;
                       }
 

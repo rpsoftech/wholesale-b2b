@@ -121,7 +121,7 @@ const publicService = {
 
         prisma.productReview
           .findMany({
-            where: whereFilter,
+            where: { ...whereFilter, isApproved: true },
             select: {
               customer: {
                 select: {
