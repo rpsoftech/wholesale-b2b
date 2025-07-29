@@ -5,20 +5,27 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 
 const cartItemController = {
   async addItemToCart(req, res) {
-    // const sessionId = getSessionId();
-    const sessionId = null;
     try {
-      const { productVariantId, quantity, productSizeId } = req.body;
+      const { productVariantId, quantity, optionId, optionType } = req.body;
       const user = req?.session?.user;
       const customerId = user?.id;
       const role = user?.role;
-      console.log("body=", req.body);
+
       // Basic validation
-      if (!productVariantId || !quantity)
+      if (!productVariantId || !quantity) {
         return res.status(400).json({
           success: false,
           message: "productVariantId and quantity are required",
         });
+      }
+
+      // Validate option if provided
+      if (optionId && !optionType) {
+        return res.status(400).json({
+          success: false,
+          message: "optionType is required when optionId is provided",
+        });
+      }
 
       // Role-based restriction (optional)
       if (customerId && !["CUSTOMER", "RETAILER"].includes(role)) {
@@ -29,20 +36,24 @@ const cartItemController = {
       }
 
       // Get or create cart
+      const sessionId = null; // Or get from session if needed
       const cart = await cartService.getOrCreateCart({ customerId, sessionId });
 
-      // Get variant and add/update cart item
-      const { finalPrice, stock ,gst,GlobalDiscount} =
+      // Get variant details
+      const { finalPrice, stock, gst, GlobalDiscount } =
         await cartService.getProductVariant(productVariantId);
+
+      // Add item to cart
       const item = await cartItemService.addItem(
         cart.id,
         productVariantId,
-        productSizeId,
+        optionId,
         quantity,
         finalPrice,
         stock,
         gst,
-        GlobalDiscount
+        GlobalDiscount,
+        optionType
       );
 
       return res.status(200).json({

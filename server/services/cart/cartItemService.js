@@ -5,63 +5,87 @@ const cartItemService = {
   async addItem(
     cartId,
     productVariantId,
-    productSizeId,
+    optionId,
     quantity,
     finalPrice,
     stock,
     gst,
-    GlobalDiscount
+    GlobalDiscount,
+    optionType // "SIZE" or "SCREW_OPTION"
   ) {
-    const existing = await prisma.cartItem.findUnique({
-      where: {
-        cartId_productVariantId: {
-          cartId,
-          productVariantId,
-        },
-      },
+    // Validate option type
+    if (optionId && !["SIZE", "SCREW_OPTION"].includes(optionType)) {
+      throw {
+        statusCode: 400,
+        message: "Invalid option type. Must be 'SIZE' or 'SCREW_OPTION'",
+      };
+    }
+
+    // Find existing item with same variant and option
+    const whereClause = {
+      cartId,
+      productVariantId,
+      ...(optionType === "SIZE" && { productSizeId: optionId }),
+      ...(optionType === "SCREW_OPTION" && { screwOptionId: optionId }),
+    };
+
+    const existing = await prisma.cartItem.findFirst({
+      where: whereClause,
     });
- 
-    const itemGst=gst * Number.parseInt(quantity);
-    const itemDiscount = GlobalDiscount ? GlobalDiscount.discountValue * Number.parseInt(quantity) :0 
-    const grandTotal= (finalPrice * Number.parseInt(quantity)) + itemGst - itemDiscount;
+
+    const itemGst = gst * Number.parseInt(quantity);
+    const itemDiscount = GlobalDiscount
+      ? GlobalDiscount.discountValue * Number.parseInt(quantity)
+      : 0;
+    const grandTotal =
+      finalPrice * Number.parseInt(quantity) + itemGst - itemDiscount;
 
     const newQuantity = existing
       ? existing.quantity + Number.parseInt(quantity)
       : Number.parseInt(quantity);
-    console.log("newQuantity=", newQuantity);
-    if (newQuantity > MAX_QUANTITY)
+
+    if (newQuantity > MAX_QUANTITY) {
       throw {
         statusCode: 400,
         message: `Cannot exceed ${MAX_QUANTITY} units per item.`,
       };
+    }
 
-    if (stock < newQuantity)
+    if (stock < newQuantity) {
       throw {
         statusCode: 400,
         message: `Only ${stock} units available in stock.`,
       };
+    }
 
     if (newQuantity <= 0 && existing) {
       await prisma.cartItem.delete({ where: { id: existing.id } });
       return { message: "Item removed from cart" };
     }
+
+    const data = {
+      cartId,
+      productVariantId,
+      quantity: Number.parseInt(quantity),
+      priceAtAddition: finalPrice * Number.parseInt(quantity),
+      optionType,
+      ...(optionType === "SIZE" && { productSizeId: optionId }),
+      ...(optionType === "SCREW_OPTION" && { screwOptionId: optionId }),
+    };
+
     let result;
     if (existing) {
       result = await prisma.cartItem.update({
         where: { id: existing.id },
         data: {
-          quantity: Number.parseInt(newQuantity),
-          priceAtAddition: finalPrice * newQuantity   ,
+          quantity: newQuantity,
+          priceAtAddition: finalPrice * newQuantity,
         },
       });
     } else {
       result = await prisma.cartItem.create({
         data: {
-          cartId,
-          productVariantId,
-          quantity: Number.parseInt(quantity),
-          priceAtAddition: finalPrice * Number.parseInt(quantity),
-          productSizeId: productSizeId,
+          ...data,
           cartItemSlug: `item-${Date.now()}`,
         },
       });

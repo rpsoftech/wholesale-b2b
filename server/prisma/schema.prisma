@@ -647,12 +647,13 @@ model Product {
 }
 
 model ScrewOption {
-  id               String   @id @default(uuid())
+  id               String     @id @default(uuid())
   productVariantId String
   screwType        String // e.g., "Push-back", "Screw-back"
   screwMaterial    String?
   isDetachable     Boolean?
   notes            String?
+  cartItems        CartItem[]
 
   productVariant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
 
@@ -800,6 +801,9 @@ model CartItem {
   quantity         Int                 @default(1)
   productSize      ProductVariantSize? @relation(fields: [productSizeId], references: [id])
   productSizeId    String?
+  screwOption      ScrewOption?        @relation(fields: [screwOptionId], references: [id])
+  screwOptionId    String?
+  optionType       OptionType?         @default(SIZE)
   priceAtAddition  Float
 
   createdAt DateTime @default(now())
@@ -823,43 +827,43 @@ model Wishlist {
 }
 
 model Order {
-  id              String            @id @default(uuid())
-  orderNumber     String            @unique
-  customerId      String?
-  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  addressId       String?
-  address         Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
-  status          OrderStatusEnum   @default(PENDING)
-  paymentStatus   PaymentStatusEnum @default(PENDING)
-  paymentMethod   PaymentMethodEnum
-  transactionId   String?
-  razorpayOrderId String?
-  payPalOrderId   String?
-  isPaid          Boolean           @default(false)
-  paidAt          DateTime?
-  gatewayResponse Json?
-  cancelledReason String? // ✅ Add this line
-  giftCardId String?   @unique
-  giftCard   GiftCard? @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
-  totalAmount    Float
-  gstAmount      Float? @default(0)
-  discountAmount Float? @default(0)
-  finalAmount    Float
-  refundAmount     Float ? @default(0)
-  couponId      String?
+  id                 String               @id @default(uuid())
+  orderNumber        String               @unique
+  customerId         String?
+  customer           Customer?            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  addressId          String?
+  address            Address?             @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  status             OrderStatusEnum      @default(PENDING)
+  paymentStatus      PaymentStatusEnum    @default(PENDING)
+  paymentMethod      PaymentMethodEnum
+  transactionId      String?
+  razorpayOrderId    String?
+  payPalOrderId      String?
+  isPaid             Boolean              @default(false)
+  paidAt             DateTime?
+  gatewayResponse    Json?
+  cancelledReason    String? // ✅ Add this line
+  giftCardId         String?              @unique
+  giftCard           GiftCard?            @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+  totalAmount        Float
+  gstAmount          Float?               @default(0)
+  discountAmount     Float?               @default(0)
+  finalAmount        Float
+  refundAmount       Float?               @default(0)
+  couponId           String?
   // coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
-  code          String?
-  discountType  String?
-  refundReason   String?
-  discountValue Float?
-  orderItems     OrderItem[]
-  paymentHistory PaymentHistory? @relation("OrderPayment")
-  paymentId      String?         @unique
-  refundId       String?         @unique
+  code               String?
+  discountType       String?
+  refundReason       String?
+  discountValue      Float?
+  orderItems         OrderItem[]
+  paymentHistory     PaymentHistory?      @relation("OrderPayment")
+  paymentId          String?              @unique
+  refundId           String?              @unique
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @default(now()) @updatedAt
   OrderStatusHistory OrderStatusHistory[]
-  refundRequest   RefundRequest[] 
+  refundRequest      RefundRequest[]
 
   @@index([status, paymentMethod, paymentStatus])
 }
@@ -925,22 +929,19 @@ model OrderItem {
   updatedAt                 DateTime             @default(now()) @updatedAt
   ProductReview             ProductReview?
 }
-  
 
 model RefundRequest {
   id         String   @id @default(uuid())
-  orderId    String? 
+  orderId    String?
   order      Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   photos     String[] // This is the correct way to declare an array of strings
   isApproved Boolean  @default(false)
 
-  reason    String?
+  reason String?
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
-
-
 
 model ProductReview {
   id String @id @default(uuid())
@@ -1003,8 +1004,8 @@ model PaymentHistory {
   refunded          Boolean           @default(false)
   paidAt            DateTime?
   refundedAt        DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @default(now()) @updatedAt
 }
 
 model ContactMessage {
@@ -1125,7 +1126,7 @@ enum OrderStatusEnum {
   CANCELLED
   RETURN_REQUESTED
   RETURN_APPROVED
-  RETURN
+  RETURNED
   REFUNDED
 }
 
@@ -1147,4 +1148,9 @@ enum PaymentMethodEnum {
   RAZORPAY
   PAYPAL
   COD
+}
+
+enum OptionType {
+  SIZE
+  SCREW_OPTION
 }

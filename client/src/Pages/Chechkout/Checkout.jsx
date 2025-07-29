@@ -286,7 +286,6 @@ const Checkout = () => {
       });
 
       console.log(response);
-      
 
       if (response.data.success) {
         setCouponMessage("Coupon applied successfully!");
@@ -325,9 +324,9 @@ const Checkout = () => {
     setPayLoading(true);
     try {
       console.log(couponData);
-      
+
       const finalAmount = isCouponApplied
-        ? couponData?.finalAmount 
+        ? couponData?.finalAmount
         : cartData?.cartSummery.grandTotal;
 
       const orderData = {
@@ -425,17 +424,16 @@ const Checkout = () => {
     }
   };
 
-
-  console.log("couponData:", couponData );
-  
-  
+  console.log("couponData:", couponData);
 
   return (
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
       <div className="md:col-span-3 text-xs sm:text-sm lg:col-span-2 xl:col-span-3 space-y-6">
         <div>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="font-medium text-[14px] sm:text-lg">Shipping Address</h2>
+            <h2 className="font-medium text-[14px] sm:text-lg">
+              Shipping Address
+            </h2>
             {!showAddressForm && (
               <button
                 onClick={() => setShowAddressForm(true)}
@@ -923,9 +921,17 @@ const Checkout = () => {
                     <p className="text-xs sm:text-sm  font-medium text-wrap ">
                       {item.productVariant.productVariantTitle}
                     </p>
+                    {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
                         Size: {item.productSize?.label} {item.productSize?.unit}
+                      </p>
+                    )}
+                    {/* Display screw option if available */}
+                    {item.screwOption && (
+                      <p className="text-xs text-balance font-normal">
+                        Screw: {item.screwOption.screwType} (
+                        {item.screwOption.screwMaterial})
                       </p>
                     )}
                   </div>
@@ -937,8 +943,7 @@ const Checkout = () => {
                     <p className="text-xs text-balance font-normal">
                       Qty: {item.quantity}
                     </p>
-                    <p>Gst</p>
-                    <p>{item?.productVariant?.gst}</p>
+                     <p className="text-xs">GST: {item?.productVariant?.gst}%</p>
                   </div>
                 </div>
               </div>

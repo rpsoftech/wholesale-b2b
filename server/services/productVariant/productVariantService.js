@@ -1665,6 +1665,7 @@ const productVariantService = {
               MakingChargeCategorySet: true,
             },
           },
+          ScrewOption: true,
         },
       });
 

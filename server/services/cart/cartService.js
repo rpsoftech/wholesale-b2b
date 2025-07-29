@@ -38,7 +38,6 @@ const cartService = {
     }
   },
 
-
   //fetch user cart.....................................
   async fetchCustomerCart(userId) {
     try {
@@ -63,6 +62,15 @@ const cartService = {
                   unit: true,
                 },
               },
+              screwOption: {
+                select: {
+                  id: true,
+                  screwType: true,
+                  screwMaterial: true,
+                  isDetachable: true,
+                  notes: true,
+                },
+              },
               productVariant: {
                 select: {
                   id: true,
@@ -70,8 +78,8 @@ const cartService = {
                   productVariantTitle: true,
                   finalPrice: true,
                   stock: true,
-                  gst:true,
-                  GlobalDiscount:true,
+                  gst: true,
+                  GlobalDiscount: true,
                   metalWeightInGram: true,
                   gemstoneWeightInCarat: true,
                   returnPolicyText: true,
@@ -107,6 +115,7 @@ const cartService = {
                       displayOrder: "asc",
                     },
                   },
+                  ScrewOption: true,
                 },
               },
             },
@@ -128,21 +137,22 @@ const cartService = {
       throw new Error("Something went wrong: " + error.message);
     }
   },
+
   async getProductVariant(productVariantId) {
     const variant = await prisma.productVariant.findUnique({
       where: { id: productVariantId },
-      select: { finalPrice: true, stock: true ,gst:true,GlobalDiscount:true},
+      select: {
+        finalPrice: true,
+        stock: true,
+        gst: true,
+        GlobalDiscount: true,
+      },
     });
-
-
 
     if (!variant)
       throw { statusCode: 404, message: "Product variant not found" };
     if (variant.finalPrice == null)
       throw { statusCode: 400, message: "Product has no price set" };
-
-
-    
 
     return variant;
   },
@@ -198,7 +208,5 @@ const cartService = {
       },
     });
   },
-
-
 };
 export default cartService;

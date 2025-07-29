@@ -34,30 +34,82 @@ export default function Login() {
   const migrateGuestCart = async () => {
     if (typeof window === "undefined") return false;
 
-    const guestCart = JSON.parse(localStorage.getItem("guestCart"));
+    const guestCart = JSON.parse(
+      localStorage.getItem("guestCart") || { items: [] }
+    );
 
-    if (!guestCart || !guestCart.items || guestCart.items.length === 0)
+    if (!guestCart?.items || guestCart.items.length === 0) {
       return true;
+    }
 
     try {
-      // Add each item from guest cart to user's cart
-      const res = await Promise.all(
-        guestCart.items.map((item) =>
-          addItemToCart({
+      // Process each item with proper error handling
+      const migrationResults = await Promise.allSettled(
+        guestCart.items.map(async (item) => {
+          const payload = {
             productVariantId: item.productVariantId,
-            productSizeId: item.productSizeId,
             quantity: item.quantity.toString(),
-          })
-        )
-      );
-      const response = await fetchCartByCustomer();
-      setCartData(response.data.data);
-      setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
+            optionType: item.optionType,
+            optionId: item.optionId,
+          };
+          
 
-      return true;
+          try {
+            const response = await addItemToCart(payload);
+            
+            // Check if response status is 200 (success)
+            if (response.status === 200) {
+              return { success: true, data: response.data };
+            } else {
+              throw new Error(`Failed to add item: ${response.status.message}`);
+            }
+          } catch (error) {
+            console.error(
+              `Failed to migrate item ${item.productVariantId}:`,
+              error
+            );
+            throw error; 
+          }
+        })
+      );
+
+      const successfulMigrations = migrationResults.filter(
+        (result) => result.status === "fulfilled"
+      );
+
+      const failedMigrations = migrationResults.filter(
+        (result) => result.status === "rejected"
+      );
+
+      if (failedMigrations.length > 0) {
+        console.error("Failed migrations:", failedMigrations);
+        toast.error(
+          `${failedMigrations.length} of ${guestCart.items.length} items couldn't be migrated`
+        );
+      }
+
+      if (successfulMigrations.length > 0) {
+        console.log(
+          `${successfulMigrations.length} items migrated successfully`
+        );
+        // Only update cart if at least some items were successful
+        try {
+          const response = await fetchCartByCustomer();
+          setCartData(response.data.data);
+          setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
+        } catch (error) {
+          console.error("Failed to fetch updated cart:", error);
+        }
+      }
+
+      return failedMigrations.length === 0;
     } catch (error) {
-      console.log("Failed to migrate guest cart:", error);
+      console.error("Unexpected error during guest cart migration:", error);
+      toast.error("An unexpected error occurred during cart migration");
       return false;
+    } finally {
+      // Clear guest cart regardless of success/failure
+      localStorage.removeItem("guestCart");
     }
   };
 
@@ -97,10 +149,10 @@ export default function Login() {
         const migrationSuccess = await migrateGuestCart();
 
         if (migrationSuccess) {
-          localStorage.removeItem("guestCart"); 
+          localStorage.removeItem("guestCart");
         }
         setTimeout(() => {
-          navigate(from, { replace: true }); 
+          navigate(from, { replace: true });
         }, 2000);
       } else if (response.status === 401) {
         toast.error("Invalid email or password. Please try again.");

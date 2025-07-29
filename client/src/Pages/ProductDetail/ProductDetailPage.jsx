@@ -32,7 +32,14 @@ export default function ProductDetailPage() {
   const { addToRecentlyViewed } = useContext(AuthContext);
   const [showSharePopup, setShowSharePopup] = useState(false);
 
-  const { addToCart, buyNow, isItemInCart, addLoading, cartData } = useCart();
+  const {
+    addToCart,
+    buyNow,
+    isItemInCart,
+    addLoading,
+    buyNowLoading,
+    cartData,
+  } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedMetalVariant, setSelectedMetalVariant] = useState(null);
@@ -50,6 +57,7 @@ export default function ProductDetailPage() {
     shipping: true,
     price: true,
   });
+  const [selectedScrewOptionId, setSelectedScrewOptionId] = useState("");
 
   const extractTextFromHTML = (html) => {
     if (!html) return "";
@@ -453,7 +461,25 @@ export default function ProductDetailPage() {
                   </select>
                 </div>
 
-                {currentVariant?.productSize?.length > 0 && (
+                {currentVariant?.ScrewOption?.length > 0 ? (
+                  <div>
+                    <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
+                      Select Screw Option
+                    </label>
+                    <select
+                      value={selectedScrewOptionId}
+                      onChange={(e) => setSelectedScrewOptionId(e.target.value)}
+                      className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                    >
+                      <option value="">Select Screw Option</option>
+                      {currentVariant?.ScrewOption.map((screw) => (
+                        <option key={screw.id} value={screw.id}>
+                          {screw.screwType} ({screw.screwMaterial})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : currentVariant?.productSize?.length > 0 ? (
                   <div>
                     <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                       Select {product.jewelryType?.name.toLowerCase()} Size
@@ -482,7 +508,7 @@ export default function ProductDetailPage() {
                       ))}
                     </select>
                   </div>
-                )}
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
@@ -490,8 +516,16 @@ export default function ProductDetailPage() {
                   <button
                     onClick={async () => {
                       if (
+                        currentVariant?.ScrewOption?.length > 0 &&
+                        !selectedScrewOptionId
+                      ) {
+                        toast.error("Please select a screw option");
+                        return;
+                      }
+                      if (
                         !selectedProductSizeId &&
-                        currentVariant?.productSize?.length > 0
+                        currentVariant?.productSize?.length > 0 &&
+                        !currentVariant?.ScrewOption?.length > 0
                       ) {
                         toast.error("Please select a size");
                         return;
@@ -499,8 +533,13 @@ export default function ProductDetailPage() {
 
                       const result = await addToCart(
                         currentVariant?.id,
-                        selectedProductSizeId || null,
-                        1
+                        currentVariant?.ScrewOption?.length > 0
+                          ? selectedScrewOptionId
+                          : selectedProductSizeId || null,
+                        1,
+                        currentVariant?.ScrewOption?.length > 0
+                          ? "SCREW_OPTION"
+                          : "SIZE"
                       );
                       if (result.success) {
                         setIsCartOpen(true);
@@ -570,17 +609,30 @@ export default function ProductDetailPage() {
                 <button
                   onClick={async () => {
                     if (
-                      !selectedProductSizeId &&
-                      currentVariant?.productSize?.length > 0
+                      currentVariant?.ScrewOption?.length > 0 &&
+                      !selectedScrewOptionId
                     ) {
-                      toast.error("Please select a ring size");
+                      toast.error("Please select a screw option");
+                      return;
+                    }
+                    if (
+                      !selectedProductSizeId &&
+                      currentVariant?.productSize?.length > 0 &&
+                      !currentVariant?.ScrewOption?.length > 0
+                    ) {
+                      toast.error("Please select a size");
                       return;
                     }
 
                     const result = await buyNow(
                       currentVariant?.id,
-                      selectedProductSizeId || null,
-                      1
+                      currentVariant?.ScrewOption?.length > 0
+                        ? selectedScrewOptionId
+                        : selectedProductSizeId || null,
+                      1,
+                      currentVariant?.ScrewOption?.length > 0
+                        ? "SCREW_OPTION"
+                        : "SIZE"
                     );
 
                     if (result.success) {
@@ -588,8 +640,9 @@ export default function ProductDetailPage() {
                     }
                   }}
                   disabled={
-                    currentVariant?.stock !== undefined &&
-                    currentVariant.stock <= 0
+                    (currentVariant?.stock !== undefined &&
+                      currentVariant.stock <= 0) ||
+                    buyNowLoading
                   }
                   className={`w-full ${
                     currentVariant?.stock <= 0
@@ -597,7 +650,15 @@ export default function ProductDetailPage() {
                       : "brown hover:shadow-md cursor-pointer text-white"
                   } px-2 sm:px-2 md:px-3 py-2.5 sm:py-1 md:py-2 font-semibold transition text-xs sm:text-sm md:text-sm`}
                 >
-                  Buy Now
+                  {buyNowLoading ? (
+                    <>
+                      <span className="flex items-center justify-center">
+                        <ButtonLoading />
+                      </span>
+                    </>
+                  ) : (
+                    "Buy Now"
+                  )}
                 </button>
 
                 <div className="mt-3 sm:mt-4 md:mt-5">
