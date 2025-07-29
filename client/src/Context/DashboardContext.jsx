@@ -9,31 +9,41 @@ export const DashboardProvider = ({ children }) => {
   const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
 
-  const initialDate = searchParams.get("date") || null;
+  const initialStartDate = searchParams.get("startDate") || null;
+  const initialEndDate = searchParams.get("endDate") || null;
 
-  const [selectedDate, setSelectedDate] = useState(
-    initialDate ? new Date(initialDate) : null
-  );
-  const [dateRange, setDateRange] = useState("July - December");
+  const [dateRange, setDateRange] = useState({
+    startDate: initialStartDate ? new Date(initialStartDate) : null,
+    endDate: initialEndDate ? new Date(initialEndDate) : null,
+  });
+  const [dateRangeLabel, setDateRangeLabel] = useState("July - December");
 
-  const updateSelectedDate = (date) => {
-    setSelectedDate(date);
+  const updateDateRange = (newRange) => {
+    setDateRange(newRange);
     const params = new URLSearchParams(searchParams);
-    if (date) {
-      params.set("date", format(date, "yyyy-MM-dd"));
+    
+    if (newRange.startDate) {
+      params.set("startDate", format(newRange.startDate, "yyyy-MM-dd"));
     } else {
-      params.delete("date");
+      params.delete("startDate");
     }
+    
+    if (newRange.endDate) {
+      params.set("endDate", format(newRange.endDate, "yyyy-MM-dd"));
+    } else {
+      params.delete("endDate");
+    }
+    
     navigate({ search: params.toString() }, { replace: true });
   };
 
   return (
     <DashboardContext.Provider
       value={{
-        selectedDate,
-        setSelectedDate: updateSelectedDate, // Use the wrapper function
         dateRange,
-        setDateRange,
+        setDateRange: updateDateRange,
+        dateRangeLabel,
+        setDateRangeLabel,
       }}
     >
       {children}

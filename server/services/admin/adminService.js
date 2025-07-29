@@ -48,9 +48,24 @@ const adminService = {
 
   async fetchDashboardCount(query) {
     try {
-      const { search, date } = query;
-      const startDate = getTodayUTCDate(date);
-      const endDate = getEndOfDayUTCDate(date);
+      const { search, date, startDate, endDate } = query;
+      console.log(
+        "search=",
+        search,
+        "date=",
+        date,
+        "startDate=",
+        startDate,
+        "endDate=",
+        endDate
+      );
+
+      const startDates = startDate ? getTodayUTCDate(startDate) : null;
+      const endDates = endDate
+        ? getEndOfDayUTCDate(endDate)
+        : startDate
+          ? getEndOfDayUTCDate(startDate)
+          : null;
       const now = new Date();
       const oneYearAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1); // Start of 12 months ago
 
@@ -65,14 +80,18 @@ const adminService = {
       };
 
       //date wise filter - for specific date only
-      if (date !== null && date !== undefined && date !== "") {
-        console.log("date=", startDate, endDate);
+      if (
+        startDates !== null &&
+        startDates !== undefined &&
+        startDates !== ""
+      ) {
+        console.log("date=", startDates, endDates);
 
         whereFilter = {
           ...whereFilter,
           createdAt: {
-            gte: startDate,
-            lte: endDate,
+            gte: startDates,
+            lte: endDates || startDates,
           },
         };
       }
@@ -464,8 +483,6 @@ const adminService = {
           },
         },
       };
-
-
 
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {

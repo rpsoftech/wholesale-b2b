@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { X } from "lucide-react";
 import {
   format,
@@ -10,14 +10,16 @@ import {
   addMonths,
   subMonths,
   parseISO,
+  isBefore,
+  isAfter,
+  isWithinInterval,
 } from "date-fns";
 import { useDashboard } from "../../../Context/DashboardContext";
 
 const Calendar = ({ onClose }) => {
-  const { selectedDate, setSelectedDate, filters, handleFilterChangeHook } =
-    useDashboard();
+  const { dateRange, setDateRange } = useDashboard();
   const [currentMonth, setCurrentMonth] = React.useState(
-    selectedDate ? new Date(selectedDate) : new Date()
+    dateRange.startDate || new Date()
   );
 
   const monthStart = startOfMonth(currentMonth);
@@ -46,30 +48,70 @@ const Calendar = ({ onClose }) => {
   const days = ["S", "M", "T", "W", "T", "F", "S"];
 
   const handleDateClick = (date) => {
-    if (isSameMonth(date, currentMonth)) {
-      const dateString = format(date, "yyyy-MM-dd");
+    if (!isSameMonth(date, currentMonth)) return;
 
-      if (selectedDate && isSameDay(date, selectedDate)) {
-        setSelectedDate(null);
-        handleFilterChangeHook({
-          target: {
-            name: "date",
-            value: null,
-          },
-        });
-      } else {
-        setSelectedDate(date);
-        handleFilterChangeHook({
-          target: {
-            name: "date",
-            value: dateString,
-          },
-        });
+    if (
+      dateRange.startDate &&
+      !dateRange.endDate &&
+      isSameDay(date, dateRange.startDate)
+    ) {
+      setDateRange({
+        startDate: null,
+        endDate: null,
+      });
+      return;
+    }
+
+    if (
+      dateRange.startDate &&
+      dateRange.endDate &&
+      (isSameDay(date, dateRange.startDate) ||
+        isSameDay(date, dateRange.endDate))
+    ) {
+      setDateRange({
+        startDate: null,
+        endDate: null,
+      });
+      return;
+    }
+
+    if (!dateRange.startDate || (dateRange.startDate && dateRange.endDate)) {
+      setDateRange({
+        startDate: date,
+        endDate: null,
+      });
+    } else {
+      let newStartDate = dateRange.startDate;
+      let newEndDate = date;
+
+      if (isBefore(newEndDate, newStartDate)) {
+        [newStartDate, newEndDate] = [newEndDate, newStartDate];
       }
+
+      setDateRange({
+        startDate: newStartDate,
+        endDate: newEndDate,
+      });
 
       if (onClose) onClose();
     }
   };
+
+  const isDateSelected = (date) => {
+    if (dateRange.startDate && isSameDay(date, dateRange.startDate))
+      return true;
+    if (dateRange.endDate && isSameDay(date, dateRange.endDate)) return true;
+    return false;
+  };
+
+  const isDateInRange = (date) => {
+    if (!dateRange.startDate || !dateRange.endDate) return false;
+    return isWithinInterval(date, {
+      start: dateRange.startDate,
+      end: dateRange.endDate,
+    });
+  };
+
   const handlePrevMonth = () => {
     const newMonth = subMonths(currentMonth, 1);
     setCurrentMonth(newMonth);
@@ -79,6 +121,7 @@ const Calendar = ({ onClose }) => {
     const newMonth = addMonths(currentMonth, 1);
     setCurrentMonth(newMonth);
   };
+
   return (
     <div className="w-full mx-auto bg-white p-2 sm:p-4 rounded-3xl shadow-lg relative">
       <div className="flex items-center justify-between mb-4">
@@ -172,9 +215,13 @@ const Calendar = ({ onClose }) => {
           <button
             key={index}
             onClick={() => handleDateClick(date)}
-            className={`w-7 sm:w-10 h-7 sm:h-10 flex items-center justify-center rounded-full text-[10px] sm:text-xs font-medium  ${
-              selectedDate && isSameDay(date, selectedDate)
+            className={`w-7 sm:w-10 h-7 sm:h-10 flex items-center justify-center rounded-full text-[10px] sm:text-xs font-medium ${
+              !isSameMonth(date, currentMonth) ? "text-gray-400" : ""
+            } ${
+              isDateSelected(date)
                 ? "!bg-lime-500 text-white"
+                : isDateInRange(date)
+                ? "bg-lime-100"
                 : ""
             }`}
           >

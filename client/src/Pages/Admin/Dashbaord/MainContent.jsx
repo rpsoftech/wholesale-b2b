@@ -7,9 +7,10 @@ import LowStockProduct from "./LowStockProduct";
 import SalesReport from "./SalesReport";
 import { fetchDashboardCount } from "../../../api/Admin/DashboardApi";
 import { useDashboard } from "../../../Context/DashboardContext";
+import { format } from "date-fns";
 
 const MainContent = () => {
-  const { selectedDate } = useDashboard();
+  const { dateRange } = useDashboard();
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -17,9 +18,15 @@ const MainContent = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchDashboardCount({
-        date: selectedDate,
-      });
+      const params = {
+        startDate: dateRange.startDate
+          ? format(dateRange.startDate, "yyyy-MM-dd")
+          : null,
+        endDate: dateRange.endDate
+          ? format(dateRange.endDate, "yyyy-MM-dd")
+          : null,
+      };
+      const response = await fetchDashboardCount(params);
       setData(response.data.data);
       console.log("Dashboard Data:", response.data.data);
     } catch (err) {
@@ -31,9 +38,7 @@ const MainContent = () => {
 
   useEffect(() => {
     fetchData();
-  }, [selectedDate]);
-
-  
+  }, [dateRange.startDate, dateRange.endDate]);
 
   return (
     <>
