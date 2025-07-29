@@ -48,13 +48,33 @@ const makingWeightServices = {
         `${metalVariant.metalVariantSlug}-${chargeCategory}-${chargeType}`
       );
 
-      const existing = await prisma.makingChargeWeightRange.findUnique({
+      // const existing = await prisma.makingChargeWeightRange.findFirst({
+      //   where: {
+      //     globalMakingChargeSlug: slug,
+      //     chargeCategory,
+      //     chargeType,
+      //     metalVariantId,
+      //     gemstoneVariantId,
+      //     minWeight: Number.parseFloat(minWeight),
+      //     maxWeight: Number.parseFloat(maxWeight),
+      //   },
+      // });
+
+      const existing = await prisma.makingChargeWeightRange.findFirst({
         where: {
-          globalMakingChargeSlug: slug,
-          minWeight: Number.parseFloat(minWeight),
-          maxWeight: Number.parseFloat(maxWeight),
+          AND: [
+            { makingChargeCategorySetId },
+            { chargeCategory },
+            { chargeType },
+            { metalVariantId },
+            { gemstoneVariantId: gemstoneVariantId || null },
+            { minWeight: Number.parseFloat(minWeight) },
+            { maxWeight: Number.parseFloat(maxWeight) },
+          ],
         },
       });
+
+      // console.log("Existing Making Charge:", existing);
 
       if (existing) {
         throw new Error("Similar making charge already exists.");
