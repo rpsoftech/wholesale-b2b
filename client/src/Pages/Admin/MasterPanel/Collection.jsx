@@ -481,7 +481,7 @@ const Collection = () => {
                     </TableCell>
 
                     <TableCell className="min-w-[60px] text-left">
-                      {item.description}
+                      {item.description || 'N/A'}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
                       {item.gender}

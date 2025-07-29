@@ -161,14 +161,14 @@ function App() {
                 path="/lab-grown-diamond-grading-report"
                 element={<LabGrownDiamondReport />}
               />
-              <Route path="/ring-size-chart" element={<RingSizeGuide />} />
+              <Route path="/rings-size-chart" element={<RingSizeGuide />} />
               <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
               <Route
-                path="/bracelet-size-chart"
+                path="/bracelets-size-chart"
                 element={<BraceletSizeGuide />}
               />
               <Route
-                path="/necklace-size-chart"
+                path="/necklaces-size-chart"
                 element={<NecklacesSizeGuide />}
               />
               <Route path="/:slug" element={<FooterCmsPage />} />

@@ -71,7 +71,7 @@ const bannerService = {
 
   async createBanner({ title, subtitle, imageUrl, mobileFiles, redirectUrl,buttonName }) {
     try {
-      if (!title || !imageUrl) {
+      if ( !imageUrl) {
         throw {
           statusCode: 400,
           message: "Title and image URL are required",

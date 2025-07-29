@@ -122,7 +122,7 @@ const SalesReport = () => {
                 order.map((item, index) => (
                   <TableRow key={item.id} className="text-center">
                     <TableCell className="min-w-[100px] truncate">
-                      {(pagination.currentPage - 1) * pagination.skip +
+                      {(pagination.currentPage - 1) * pagination.limit +
                         index +
                         1}
                       .

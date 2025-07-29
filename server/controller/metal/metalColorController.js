@@ -4,7 +4,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const metalColorController = {
   async getMetalColorController(request, response) {
     try {
-      const result = await metalColorService.getMetalColor();
+      const result = await metalColorService.getMetalColor(request.query);
       response.status(200).json({
         success: true,
         message: "metal Color fetched successfully",

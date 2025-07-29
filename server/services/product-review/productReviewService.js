@@ -72,7 +72,7 @@ const productReviewService = {
         totalCount
       );
       const reviews = await prisma.productReview.findMany({
-        where: whereFilter,
+        where: { ...whereFilter , isApproved: true },
         skip,
         take: limit,
         orderBy: { createdAt: "desc" },

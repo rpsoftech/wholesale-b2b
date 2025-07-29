@@ -30,7 +30,7 @@ const EditableStockCell = ({ variant, onStockUpdate }) => {
   };
 
   return (
-    <div className="flex items-center justify-center gap-1">
+    <div className="flex  gap-1">
       {isEditing ? (
         <div className="flex items-center ">
           <input

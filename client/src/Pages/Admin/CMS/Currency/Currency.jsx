@@ -213,11 +213,11 @@ const Currency = () => {
         <div className="flex items-center justify-between gap-2 mt-2">
           <h2 className="text-md font-semibold">Currency</h2>
 
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             <Button className="addButton truncate" onClick={openAddDialog}>
               Add Currency
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -232,7 +232,7 @@ const Currency = () => {
                   "Code",
                   "Symbol",
                   "Exchange Rate",
-                  "Created At",
+                  "Updated At",
                   "Action",
                 ].map((header) => (
                   <TableHead
@@ -266,7 +266,7 @@ const Currency = () => {
                       {item.exchangeRate}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      {new Date(item.updatedAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
@@ -284,14 +284,14 @@ const Currency = () => {
                         >
                           Edit
                         </Button>
-                        <Button
+                        {/* <Button
                           variant="edit"
                           size="sm"
                           className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
                           onClick={() => handleDeleteClick(item.id)}
                         >
                           <FiTrash2 />
-                        </Button>
+                        </Button> */}
                       </div>
                     </TableCell>
                   </TableRow>

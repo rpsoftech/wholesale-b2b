@@ -84,7 +84,6 @@ const MakingCharge = () => {
       setPagination(response.data.data.pagination);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch products");
     } finally {
       setLoading(false);
     }
@@ -297,7 +296,7 @@ const MakingCharge = () => {
               <DialogTrigger asChild>
                 <button className="addButton truncate ">Add More</button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px] max-h-[550px] overflow-x-auto">
+              <DialogContent className="sm:max-w-[600px] max-h-[550px] overflow-x-auto scrollbarWidthThinAdmin">
                 <DialogHeader>
                   <DialogTitle>
                     Create New Making Charge Weight Range

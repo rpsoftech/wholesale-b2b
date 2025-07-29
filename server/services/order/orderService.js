@@ -6,7 +6,10 @@ import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
 import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
-import { createRazorpayOrder, refundRazorpayPayment } from "../../utils/razorPay.js";
+import {
+  createRazorpayOrder,
+  refundRazorpayPayment,
+} from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 
@@ -24,9 +27,8 @@ const orderService = {
         gstAmount = 0,
         discountAmount = 0,
         couponId = null,
-        giftCardId = null
+        giftCardId = null,
       } = data;
-
 
       const orderResult = await prisma.$transaction(async (tx) => {
         const enrichedOrderItems = await Promise.all(
@@ -57,11 +59,11 @@ const orderService = {
               },
             });
 
-
-
             // Stock validation
             if (!variant) {
-              throw new Error(`Product variant not found: ${item.productVariantId}`);
+              throw new Error(
+                `Product variant not found: ${item.productVariantId}`
+              );
             }
 
             if (variant.stock < item.quantity) {
@@ -82,12 +84,12 @@ const orderService = {
               },
             });
 
-
             return {
               productVariantId: variant.id,
               quantity: Number(item.quantity),
               priceAtPurchase: Number(variant.finalPrice),
-              discountValue: Number(variant?.GlobalDiscount?.discountValue) || 0,
+              discountValue:
+                Number(variant?.GlobalDiscount?.discountValue) || 0,
               gst: Number(variant.gst),
               total: Number(variant.finalPrice * item.quantity),
 
@@ -130,17 +132,13 @@ const orderService = {
               couponName: item.couponName || null,
               couponDiscountValue: item.couponDiscountValue || null,
             };
-
-
           })
         );
 
         return enrichedOrderItems;
       });
 
-
       const enrichedOrderItems = await orderResult;
-
 
       let findCoupon;
       if (couponId) {
@@ -149,13 +147,12 @@ const orderService = {
         });
       }
 
-
-      let findGift
+      let findGift;
 
       if (giftCardId) {
         findGift = await prisma.giftCard.findUnique({
-          where: { id: giftId }
-        })
+          where: { id: giftId },
+        });
       }
 
       const {
@@ -163,8 +160,13 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-      } = await calculateOrderPricing(orderItems, couponId, currency, giftCardId, customerId);
-
+      } = await calculateOrderPricing(
+        orderItems,
+        couponId,
+        currency,
+        giftCardId,
+        customerId
+      );
 
       let frontendAmountToMatch = finalAmount;
       if (currency !== "INR") {
@@ -174,8 +176,6 @@ const orderService = {
           currency
         );
       }
-
-
 
       if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
         throw new Error("Total amount mismatch. Please verify your cart.");
@@ -241,11 +241,9 @@ const orderService = {
       await prisma.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          status: 'PENDING', // or 'PENDING' based on your flow
+          status: "PENDING", // or 'PENDING' based on your flow
         },
       });
-
-
 
       return { ...order, orderDetail };
     } catch (error) {
@@ -255,9 +253,6 @@ const orderService = {
       );
     }
   },
-
-
-
 
   //fetch admin all Order...........................................................
   async fetchAdminAllOrder(query) {
@@ -438,7 +433,6 @@ const orderService = {
     }
   },
 
-
   async getOrderById(orderId) {
     try {
       if (!orderId) throw new Error("Order ID is required.");
@@ -516,8 +510,6 @@ const orderService = {
     });
   },
 
-
-
   async updateOrderStatus(orderId, status) {
     try {
       if (!orderId || !status) {
@@ -577,10 +569,10 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-            smsType === SmsTypes.ORDER_SHIPPED
+          smsType === SmsTypes.ORDER_SHIPPED
             ? {
-              trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
-            }
+                trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+              }
             : {}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
@@ -599,7 +591,6 @@ const orderService = {
       throw new Error("Something went wrong " + error.message);
     }
   },
-
 
   // async updateOrderStatus(orderId, status) {
   //   console.log("status=", status);
@@ -816,8 +807,6 @@ const orderService = {
     });
   },
 
-
-
   async trackCustomerOrder(orderNumber) {
     if (!orderNumber)
       throw new Error(
@@ -911,11 +900,10 @@ const orderService = {
         });
       });
 
-
       await prisma.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          status: 'CANCELLED',
+          status: "CANCELLED",
         },
       });
 
@@ -933,12 +921,10 @@ const orderService = {
     }
   },
 
-
   // async cancelSingleOrderItem(orderItemId, cancelledReason) {
   //   try {
 
   //     console.log(orderItemId);
-
 
   //     const orderItem = await prisma.orderItem.findUnique({
   //       where: { id: orderItemId },
@@ -984,7 +970,6 @@ const orderService = {
   //         },
   //       })
 
-
   //     ]);
 
   //     return updatedOrderItem;
@@ -993,7 +978,6 @@ const orderService = {
   //     throw new Error("Something went wrong: " + error.message);
   //   }
   // },
-
 
   // async cancelledOrder(req, res) {
   //   const { orderId, cancelledReason } = req.body;
@@ -1042,7 +1026,6 @@ const orderService = {
   //       data: cancelledOrder,
   //     });
 
-
   //   } catch (error) {
   //     console.error("Cancel order error:", error);
   //     res.status(500).json({
@@ -1054,23 +1037,15 @@ const orderService = {
   // },
 
   async getOrderReportGrouped(year, query) {
-
     // fetch date based on year
     const startDate = new Date(`${year}-01-01T00:00:00.000Z`);
     const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
     try {
-
-      const totalCount = await prisma.orderItem.count();
-
-      const { page, limit, skip } = paginate(query, totalCount);
-      // group by order based on group by
-      const orders = await prisma.orderItem.findMany({
-        skip,
-        take: limit,
+      const ordersCount = await prisma.orderItem.findMany({
         where: {
           order: {
-            paymentStatus: 'SUCCESS',
+            paymentStatus: "SUCCESS",
             createdAt: {
               gte: new Date(startDate),
               lte: new Date(endDate),
@@ -1085,13 +1060,44 @@ const orderService = {
           priceAtPurchase: true, // Per Rate
           quantity: true,
           total: true, // Total amount
-
         },
         orderBy: {
-          createdAt: 'desc',
+          createdAt: "desc",
         },
       });
 
+      const totalCount = ordersCount.length;
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+       // group by order based on group by
+      const orders = await prisma.orderItem.findMany({
+        skip,
+        take: limit,
+        where: {
+          order: {
+            paymentStatus: "SUCCESS",
+            createdAt: {
+              gte: new Date(startDate),
+              lte: new Date(endDate),
+            },
+          },
+        },
+        select: {
+          productVariantId: true, // Product ID
+          jewelryType: true,
+          productName: true, // Product Name
+          createdAt: true, // Date
+          priceAtPurchase: true, // Per Rate
+          quantity: true,
+          total: true, // Total amount
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
 
       // Initialize array for Jan to Dec
       // const monthlySummary = Array.from({ length: 12 }, (_, i) => ({
@@ -1099,8 +1105,6 @@ const orderService = {
       //   totalOrders: 0,
       //   totalRevenue: 0,
       // }));
-
-
 
       // Process each grouped order
       // orders.forEach(order => {
@@ -1110,13 +1114,16 @@ const orderService = {
       //   monthlySummary[monthIndex].totalRevenue += Number(order._sum.totalAmount || 0);
       // });
 
-
-
       return {
         orders,
-        pagination: { limit, skip, totalPages: Math.ceil(totalCount / limit), currentPage: page, totalCount },
-      }
-
+        pagination: {
+          page,
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
 
       // res.status(200).json({
       //   success: true,
@@ -1126,22 +1133,17 @@ const orderService = {
       //     report: monthlySummary,
       //   }
       // });
-
-
     } catch (error) {
       console.error("Error generating grouped report:", error);
-      throw new Error(error.message, 500)
+      throw new Error(error.message, 500);
     }
   },
-
 
   async getOrderReportByStatusFilter({ status, year, query }) {
     const startDate = new Date(`${year}-01-01T00:00:00.000Z`);
     const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
     try {
-
-
       const whereFilter = {
         status: status, // enum filter
         createdAt: {
@@ -1149,8 +1151,6 @@ const orderService = {
           lte: endDate,
         },
       };
-
-
 
       const totalCount = await prisma.orderItem.count({
         where: whereFilter,
@@ -1170,10 +1170,9 @@ const orderService = {
           priceAtPurchase: true,
           createdAt: true,
           status: true,
-
         },
         orderBy: {
-          createdAt: 'desc',
+          createdAt: "desc",
         },
         skip,
         take: limit,
@@ -1191,12 +1190,16 @@ const orderService = {
       //   items,
       // };
 
-
       return {
         items,
-        pagination: { limit, skip, totalPages: Math.ceil(totalCount / limit), currentPage: page, totalCount },
-      }
-
+        pagination: {
+          limit,
+          skip,
+          totalPages: Math.ceil(totalCount / limit),
+          currentPage: page,
+          totalCount,
+        },
+      };
     } catch (err) {
       console.error("Error generating filtered order report:", err);
       throw new Error("Failed to get filtered order report");
@@ -1208,9 +1211,24 @@ const orderService = {
       const order = await prisma.order.findUnique({ where: { id: orderId } });
 
       if (!order) throw new Error("Order not found");
+<<<<<<< HEAD
 
       if (!order.isPaid || order.paymentStatus !== "SUCCESS")
         throw new Error("Only successfully paid orders can be refunded");
+=======
+      if (order.status === "REFUNDED" || order.paymentStatus === "REFUNDED")
+        throw new Error("Order already refunded");
+      if (!order.isPaid || order.paymentStatus !== "SUCCESS")
+        throw new Error("Only successfully paid orders can be refunded");
+      if (order.status !== "CANCELLED")
+        throw new Error("Refund is only allowed for cancelled orders");
+      if (order.paymentMethod !== "RAZORPAY")
+        throw new Error("Invalid payment method or missing Razorpay ID");
+      if (refundAmount > order.finalAmount)
+        throw new Error("Refund amount exceeds total paid amount");
+
+      console.log(order);
+>>>>>>> 450ae442a06bc55930f471112e6c6955348568a8
 
       if (order.status !== "CANCELLED")
         throw new Error("Refund is only allowed for cancelled orders");
@@ -1270,6 +1288,7 @@ const orderService = {
       throw new Error(error.message || "Refund failed");
     }
   },
+<<<<<<< HEAD
 
 
 
@@ -1326,6 +1345,8 @@ async customerRefundRequest(orderId, reason, imagesUrls) {
 
 
 
+=======
+>>>>>>> 450ae442a06bc55930f471112e6c6955348568a8
 };
 
 export default orderService;

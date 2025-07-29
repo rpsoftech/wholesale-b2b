@@ -10,6 +10,7 @@ const productSizeService = {
       if (search !== undefined && search !== "") {
         whereFilter = {
           OR: [{ label: { contains: search, mode: "insensitive" } }],
+          OR: [{ productSizeSlug: { contains: search, mode: "insensitive" } }],
         };
       }
       if (jewelryTypeId !== undefined && jewelryTypeId !== "") {

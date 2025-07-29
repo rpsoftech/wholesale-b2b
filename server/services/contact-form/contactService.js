@@ -10,6 +10,20 @@ export const contactSupport = {
 
   async getAllMessages(query) {
     let whereFilter = {};
+  
+    const { search } = query;
+
+    if (search !== "" && search !== undefined && search !== null) {
+      whereFilter = {
+        ...whereFilter,
+        OR: [
+          { name: { contains: search, mode: "insensitive" } },
+          { email: { contains: search, mode: "insensitive" } },
+          { subject: { contains: search, mode: "insensitive" } },
+          { message: { contains: search, mode: "insensitive" } },
+        ],
+      };
+    }
     const totalCount = await prisma.contactMessage.count({
       where: { ...whereFilter },
     });
