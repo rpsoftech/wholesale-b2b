@@ -307,13 +307,7 @@ const publicService = {
             collectionSlug: true,
             _count: {
               select: {
-                products: {
-                  where: {
-                    productVariant: {
-                      some: {},
-                    },
-                  },
-                },
+                products:true,
               },
             },
           },
