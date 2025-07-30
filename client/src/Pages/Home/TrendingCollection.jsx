@@ -93,7 +93,7 @@ const TrendingCollections = React.memo(({ products }) => {
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center">
       <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-4 md:mb-2 lg:mb-3">
-        Trending Collections
+        Trending Products
       </h2>
       <p className="text-black max-w-5xl text-[11px] sm:text-sm md:text-sm md:max-w-xl lg:max-w-full lg:text-base font-normal mx-auto mb-6 sm:mb-8  md:mb-4 lg:mb-8 px-4 sm:px-0">
         Discover our latest curated pieces from timeless classics to bold
