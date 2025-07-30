@@ -363,7 +363,7 @@ const Navbar = () => {
           {
             title: "Shop By Occasion",
             links: navbarData?.occasion.map((occasion) => ({
-              name: occasion.name,
+              name: occasion.name.toLowerCase() + " Gifts",
               path: generateShopAllUrl({
                 occasionSlug: occasion.occasionSlug,
                 isGift: "true",
@@ -471,7 +471,7 @@ const Navbar = () => {
                                 <li key={linkIndex}>
                                   <Link
                                     to={link?.path}
-                                    className="text-gray-600 hover:text-black transition font-normal text-xs xl:text-sm"
+                                    className="text-gray-600 capitalize hover:text-black transition font-normal text-xs xl:text-sm"
                                   >
                                     {link?.name}
                                   </Link>

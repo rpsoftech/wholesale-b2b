@@ -183,18 +183,13 @@ const publicService = {
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
+          where: { isActive: true },
           select: {
             name: true,
             jewelryTypeSlug: true,
             _count: {
               select: {
-                products: {
-                  where: {
-                    productVariant: {
-                      some: {},
-                    },
-                  },
-                },
+                products:true,
               },
             },
           },
@@ -336,7 +331,7 @@ const publicService = {
         }),
       ]);
 
-      console.log("style", style);
+      console.log("jewelleryType", jewelleryType);
 
       return {
         jewelleryType,
@@ -375,6 +370,9 @@ const publicService = {
               },
             },
           },
+        },
+        orderBy: {
+          createdAt: "asc",
         },
       });
 
