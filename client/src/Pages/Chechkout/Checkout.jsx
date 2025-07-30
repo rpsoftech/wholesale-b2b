@@ -1027,7 +1027,7 @@ const Checkout = () => {
             <div className="flex flex-col w-full sm:w-[70%] gap-0">
               <input
                 type="text"
-                placeholder="Discount/Voucher/Referral Code"
+                placeholder="Referral Code"
                 className="w-full border-2 bg-white border-gray px-3 py-2"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}

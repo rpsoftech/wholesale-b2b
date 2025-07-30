@@ -4,6 +4,7 @@ import { CurrencyContext } from "../../../Context/CurrencyContext";
 import { format, isAfter } from "date-fns";
 import { Skeleton } from "../../../components/ui/skeleton";
 import { ImGift } from "react-icons/im";
+import { toast } from "sonner";
 
 const MyGifts = () => {
   const [gifts, setGifts] = useState([]);
@@ -93,8 +94,7 @@ const MyGifts = () => {
         <div className="text-center py-12 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-md px-4 sm:px-6 lg:px-8">
             <div className="flex justify-center">
-              
-              <ImGift   className="h-16 w-16 text-gray-400"/>
+              <ImGift className="h-16 w-16 text-gray-400" />
             </div>
             <h3 className="mt-4 imperial text-lg font-semibold text-black">
               No gift cards yet
@@ -103,7 +103,6 @@ const MyGifts = () => {
               Your gift card collection is empty. When you receive one, it will
               appear here.
             </p>
-           
           </div>
         </div>
       ) : (
@@ -123,10 +122,22 @@ const MyGifts = () => {
                 aria-label={`Gift card ${gift.code} worth ${displayPrice(
                   gift.value
                 )}`}
+                onClick={() => {
+                  // Copy the code to clipboard
+                  navigator.clipboard
+                    .writeText(gift.code)
+                    .then(() => {
+                      toast("Code copied to clipboard!");
+                    })
+                    .catch((err) => {
+                      console.error("Failed to copy code: ", err);
+                      toast.error("Failed to copy code");
+                    });
+                }}
               >
                 <span
                   className={`absolute top-6 right-3 sm:right-6 lg:right-3 xl:right-6 z-0 h-14 sm:h-16 w-14 sm:w-16 rounded-full ${
-                    expired ? "bg-gray-400" : "bg-[#A3581A]"
+                    expired ? "bg-gray-400" : "bg-[#C68B73]"
                   } transition-all duration-500 ${
                     expired ? "" : "group-hover:scale-[12]"
                   }`}
@@ -160,7 +171,7 @@ const MyGifts = () => {
                     </div>
                     <span
                       className={`grid h-14 sm:h-16 w-14 sm:w-16 flex-shrink-0 place-items-center rounded-full border-2 ${
-                        expired ? "border-gray-400" : "border-[#A3581A]"
+                        expired ? "border-gray-400" : "border-[#C68B73]"
                       } bg-white transition-all duration-300 ${
                         expired ? "" : "group-hover:bg-white"
                       } ml-4`}
@@ -219,7 +230,7 @@ const MyGifts = () => {
                       </span>
                       <span
                         className={`text-md sm:text-lg font-bold ${
-                          expired ? "text-gray-600" : "text-[#A3581A]"
+                          expired ? "text-gray-600" : "text-[#C68B73]"
                         } ${expired ? "" : "group-hover:text-white"} imperial`}
                       >
                         {displayPrice(gift.value)}
