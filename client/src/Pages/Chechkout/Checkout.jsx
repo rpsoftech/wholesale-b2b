@@ -361,7 +361,7 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
-      setError("Please select a shipping address");
+      toast.error("Please select a shipping address");
       return;
     }
 
@@ -384,7 +384,7 @@ const Checkout = () => {
         paymentMethod: paymentMethod === "razorpay" ? "RAZORPAY" : "PAYPAL",
         totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
-        currency: currency === "INR" ? "INR" : "USD",
+        currency: currency,
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
@@ -408,7 +408,7 @@ const Checkout = () => {
             const options = {
               key: import.meta.env.VITE_RAZORPAY_KEY_ID,
               amount: convertPrice(orderData.finalAmount) * 100,
-              currency: currency === "INR" ? "INR" : "USD",
+              currency: currency,
               name: "Jupi Diamonds",
               image: "/jupi-logo.png",
               description: "Order Payment",
@@ -476,11 +476,24 @@ const Checkout = () => {
         }
       } else if (paymentMethod === "paypal") {
         // PayPal integration would go here
-        return;
+        const orderResponse = await createOrder(orderData);
+        if (orderResponse?.data) {
+          // Store order data for PayPal success handler
+          setOrderData({
+            ...orderData,
+            orderId: orderResponse.data.data.id,
+          });
+
+          // Show PayPal button
+          setShowPayPalButton(true);
+        }
       }
     } catch (error) {
       console.log("Error creating order:", error);
-      setError("Failed to create order. Please try again.");
+      toast.error(
+        error.response.data.message ||
+          "Failed to create order. Please try again."
+      );
     } finally {
       setPayLoading(false);
     }
@@ -902,16 +915,10 @@ const Checkout = () => {
                 currency={currency === "INR" ? "USD" : currency}
                 onSuccess={async (details) => {
                   try {
-                    // Create the order after successful PayPal payment
-                    const orderResponse = await createOrder(orderData);
-                    if (orderResponse.status === 201) {
-                      navigate(`/payment/success`);
-                      setTimeout(() => {
-                        navigate(`/user/order-history`);
-                      }, 6000);
-                    } else {
-                      navigate(`/payment/failed`);
-                    }
+                    navigate(`/payment/success`);
+                    setTimeout(() => {
+                      navigate(`/user/order-history`);
+                    }, 6000);
                   } catch (error) {
                     console.log(
                       "Error creating order after PayPal payment:",
@@ -924,6 +931,7 @@ const Checkout = () => {
                 }}
                 onError={(errorMsg) => {
                   setError(errorMsg);
+                  navigate(`/payment/failed`);
                 }}
                 disabled={
                   !selectedAddress || !cartData?.cart?.cartItems?.length
