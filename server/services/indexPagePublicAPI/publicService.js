@@ -86,16 +86,23 @@ const publicService = {
               name: true,
               productStyleSlug: true,
               imageUrl: true,
-            },
-            where: {
               jewelryType: {
-                name: {
-                  contains: "Ring",
-                  mode: "insensitive",
+                select: {
+                  jewelryTypeSlug: true,
                 },
               },
             },
-            orderBy: { createdAt: "desc" },
+            where: {
+              jewelryType: {
+                jewelryTypeSlug: {
+                  equals: "rings", 
+                  mode: "insensitive", 
+                },
+              },
+            },
+            orderBy: {
+              createdAt: "asc", 
+            },
           })
           .catch((error) => {
             throw new Error("Error fetching Ring Style: " + error.message);
@@ -150,6 +157,7 @@ const publicService = {
           }),
       ]);
 
+      
       return {
         banner,
         newArrivals: newArrival,
@@ -189,7 +197,7 @@ const publicService = {
             jewelryTypeSlug: true,
             _count: {
               select: {
-                products:true,
+                products: true,
               },
             },
           },
@@ -331,7 +339,6 @@ const publicService = {
         }),
       ]);
 
-      console.log("jewelleryType", jewelleryType);
 
       return {
         jewelleryType,
