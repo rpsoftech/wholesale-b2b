@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+import { Pagination, Navigation, Autoplay } from "swiper/modules";
+import { FaRegImage } from "react-icons/fa6";
 
 const TrendingCollections = React.memo(({ products }) => {
   if (!products || products.length === 0) {
@@ -35,20 +37,58 @@ const TrendingCollections = React.memo(({ products }) => {
     }
   }, []);
 
-  const generateShopAllUrl = (params) => {
-    const baseUrl = "/shop-all";
-    const queryParams = new URLSearchParams();
+  const renderProductComapreImages = (product) => (
+    <div className="relative  aspect-square">
+      <Swiper
+        loop={true}
+        pagination={false}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        modules={[Pagination, Autoplay]}
+        className="w-full aspect-square"
+      >
+        {product.productVariantImage.length === 0 ? (
+          <SwiperSlide>
+            <div className="group relative flex items-center justify-center h-full w-full aspect-square bg-gray-50  border-2 border-dashed border-gray-300  transition-colors duration-200 cursor-pointer overflow-hidden">
+              <span className="text-gray-400 transition-colors duration-200">
+                <FaRegImage className="w-8 h-8 sm:w-10 sm:h-10 xl:w-12 xl:h-12" />
+              </span>
 
-    Object.entries(params).forEach(([key, value]) => {
-      if (value) {
-        queryParams.set(key, value);
-      }
-    });
-
-    return queryParams.toString()
-      ? `${baseUrl}?${queryParams.toString()}`
-      : baseUrl;
-  };
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-200" />
+            </div>
+          </SwiperSlide>
+        ) : (
+          product.productVariantImage.map((image, index) => (
+            <SwiperSlide key={`${image.imageUrl}-${index}`}>
+              {image.imageUrl.endsWith(".mp4") ? (
+                <video
+                  src={image.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover aspect-square"
+                  aria-label={`${product.productVariantTitle} video ${
+                    index + 1
+                  }`}
+                />
+              ) : (
+                <img
+                  src={image.imageUrl}
+                  alt={`${product.productVariantTitle} - ${index + 1}`}
+                  className="w-full h-full object-cover aspect-square"
+                  loading="lazy"
+                />
+              )}
+            </SwiperSlide>
+          ))
+        )}
+      </Swiper>
+    </div>
+  );
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-[#FAF8F8] text-center">
@@ -59,30 +99,6 @@ const TrendingCollections = React.memo(({ products }) => {
         Discover our latest curated pieces from timeless classics to bold
         statements, crafted to elevate every look.
       </p>
-
-      {/* <div className="flex md:grid grid-cols-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-6 gap-4 overflow-x-auto md:overflow-x-visible scrollbarWidthNone pb-4 md:pb-0">
-        {products.map((item, index) => (
-          <Link
-            to={generateShopAllUrl({ collection: item.collectionSlug })}
-            key={index}
-            className="min-w-[170px] md:min-w-0 group"
-          >
-            <div className="bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-1">
-              <div className="relative pt-[100%]">
-                <img
-                  src={item.thumbnailImage}
-                  alt={`${item.name} - ${item.gender}`}
-                  loading="lazy"
-                  className="absolute top-0 left-0 w-full h-full object-fill transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="brown text-white py-2 font-medium text-xs sm:text-base md:text-[8px] lg:text-[12px] xl:text-base transition-colors duration-300 group-hover:bg-brown-dark">
-                {item.name}
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div> */}
 
       <div className="relative">
         <Swiper
@@ -107,21 +123,16 @@ const TrendingCollections = React.memo(({ products }) => {
           {products.map((item, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={generateShopAllUrl({ collectionSlug: item.collectionSlug })}
+                to={`/shop-all/details/${item?.productVariantSlug}`}
                 key={index}
                 className="min-w-[170px] md:min-w-0 group effect"
               >
                 <div className="bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md shine-wrapper">
-                  <div className="relative pt-[100%] overflow-hidden">
-                    <img
-                      src={item.thumbnailImage}
-                      alt={`${item.name} - ${item.gender}`}
-                      loading="lazy"
-                      className="absolute top-0 left-0 w-full h-full object-fill transition-transform duration-300 "
-                    />
+                  <div className="relative  overflow-hidden">
+                    {renderProductComapreImages(item)}
                   </div>
-                  <div className="brown text-white py-2 font-medium text-xs sm:text-base md:text-[8px] lg:text-[12px] xl:text-base transition-colors duration-300 group-hover:bg-brown-dark">
-                    {item.name}
+                  <div className="brown text-white py-2 px-3 truncate font-medium text-xs sm:text-base md:text-[8px] lg:text-[12px] xl:text-base transition-colors duration-300 group-hover:bg-brown-dark">
+                    {item.productVariantTitle}
                   </div>
                 </div>
               </Link>

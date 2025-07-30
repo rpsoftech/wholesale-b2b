@@ -261,8 +261,6 @@ const productVariantService = {
       //   : null,
     ]);
 
-
-
     if (!product || !metalVariant || !chargeRange) {
       throw {
         message: "Invalid references for product, metal, or charge range",
@@ -1833,24 +1831,72 @@ const productVariantService = {
     const WISHLIST_WEIGHT = 2;
     const CART_WEIGHT = 1;
 
+    // Time window for trending products (e.g., last 30 days)
+    const trendingWindowDays = 30;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - trendingWindowDays);
+
+    // Get aggregated order counts per variant (last 30 days)
+    const orderItems = await prisma.orderItem.groupBy({
+      by: ["productVariantId"],
+      where: {
+        createdAt: { gte: startDate },
+        productVariantId: { not: null },
+      },
+      _sum: { quantity: true },
+    });
+
+    // Get wishlist counts (last 30 days)
+    const wishlistItems = await prisma.wishlist.groupBy({
+      by: ["productVariantId"],
+      where: {
+        createdAt: { gte: startDate },
+      },
+      _count: { productVariantId: true },
+    });
+
+    // Get cart counts (last 30 days)
+    const cartItems = await prisma.cartItem.groupBy({
+      by: ["productVariantId"],
+      where: {
+        createdAt: { gte: startDate },
+      },
+      _sum: { quantity: true },
+    });
+
+    // Convert to maps for O(1) lookups
+    const orderCountMap = new Map(
+      orderItems.map((item) => [item.productVariantId, item._sum.quantity || 0])
+    );
+
+    const wishlistCountMap = new Map(
+      wishlistItems.map((item) => [
+        item.productVariantId,
+        item._count.productVariantId || 0,
+      ])
+    );
+
+    const cartCountMap = new Map(
+      cartItems.map((item) => [item.productVariantId, item._sum.quantity || 0])
+    );
+
+    // Fetch active variants with necessary relations
     const trendingVariants = await prisma.productVariant.findMany({
       where: {
         isActive: true,
       },
       include: {
-        OrderItem: true,
-        Wishlist: true,
-        CartItem: true,
         products: true,
         productVariantImage: true,
       },
     });
 
+    // Calculate scores for each variant and sort them
     const scoredVariants = trendingVariants
       .map((variant) => {
-        const orderCount = variant.OrderItem.length;
-        const wishlistCount = variant.Wishlist.length;
-        const cartCount = variant.CartItem.length;
+        const orderCount = orderCountMap.get(variant.id) || 0;
+        const wishlistCount = wishlistCountMap.get(variant.id) || 0;
+        const cartCount = cartCountMap.get(variant.id) || 0;
 
         const score =
           orderCount * ORDER_WEIGHT +
@@ -1860,10 +1906,13 @@ const productVariantService = {
         return {
           ...variant,
           trendingScore: score,
+          orderCount,
+          wishlistCount,
+          cartCount,
         };
       })
-      .sort((a, b) => b.trendingScore - a.trendingScore)
-      .slice(0, 10);
+      .sort((a, b) => b.trendingScore - a.trendingScore) // Sort by descending score
+      .slice(0, 10); // Get only the top 10
 
     return scoredVariants;
   },

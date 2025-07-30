@@ -6,12 +6,16 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
     return null;
   }
 
-  const generateShopAllUrl = (occasionSlug) => {
+  const generateShopAllUrl = (occasionSlug , isGift) => {
     const baseUrl = "/shop-all";
     const queryParams = new URLSearchParams();
 
     if (occasionSlug) {
       queryParams.set("occasionSlug", occasionSlug);
+    }
+
+    if (isGift) {
+      queryParams.set("isGift", isGift);
     }
 
     return queryParams.toString()
@@ -26,7 +30,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ">
         <Link
-          to={generateShopAllUrl(occasions[0].occasionSlug)}
+          to={generateShopAllUrl(occasions[0].occasionSlug,true)}
           className="sm:col-span-2 group block"
         >
           <div className="jewelry-card relative overflow-hidden shadow-md">
@@ -43,7 +47,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
         </Link>
 
         <Link
-          to={generateShopAllUrl(occasions[1].occasionSlug)}
+          to={generateShopAllUrl(occasions[1].occasionSlug,true)}
           className="sm:col-span-2 group"
         >
           <div className="jewelry-card relative overflow-hidden shadow-md">
@@ -62,7 +66,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
       <div className="flex  overflow-x-auto  scrollbarWidthNone gap-6 mt-6">
         {occasions.slice(2).map((item, index) => (
           <Link
-            to={generateShopAllUrl(item.occasionSlug)}
+            to={generateShopAllUrl(item.occasionSlug,true)}
             key={index}
             className="min-w-[280px] flex-shrink-0 group"
           >

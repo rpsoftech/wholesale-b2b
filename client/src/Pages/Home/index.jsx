@@ -74,7 +74,7 @@ const Home = React.memo(() => {
       />
       <Banner banners={pageData?.banner} />
       <FeaturesSection />
-      <TrendingCollection products={pageData?.collections} />
+      <TrendingCollection products={pageData?.trendingProduct} />
       <DiamondShape shapes={pageData?.shpByDiamondShape} />
       <RingStyle styles={pageData?.shopByRingStyle} />
       <Caret />

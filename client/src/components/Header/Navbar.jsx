@@ -657,7 +657,7 @@ const Navbar = () => {
           </div>
 
           <div
-            className={`fixed top-0 right-0 h-screen w-full md:w-md xl:w-xl bg-white shadow-xl transform ${
+            className={`fixed top-0 right-0 h-full w-full md:w-md xl:w-xl bg-white shadow-xl transform ${
               isCartOpen ? "translate-x-0 " : "translate-x-full "
             } transition-transform duration-300 ease-in-out z-50`}
           >

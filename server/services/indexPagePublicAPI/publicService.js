@@ -1,5 +1,7 @@
 import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
+import productVariantService from "../../services/productVariant/productVariantService.js";
+
 
 const publicService = {
   async getPublicIndexData(query) {
@@ -15,6 +17,7 @@ const publicService = {
         menCollection,
         reviewFeedBack,
         occasions,
+        trendingProduct,
       ] = await Promise.all([
         prisma.banner
           .findMany({
@@ -95,13 +98,13 @@ const publicService = {
             where: {
               jewelryType: {
                 jewelryTypeSlug: {
-                  equals: "rings", 
-                  mode: "insensitive", 
+                  equals: "rings",
+                  mode: "insensitive",
                 },
               },
             },
             orderBy: {
-              createdAt: "asc", 
+              createdAt: "asc",
             },
           })
           .catch((error) => {
@@ -148,20 +151,24 @@ const publicService = {
           }),
 
         prisma.occasion
-          .findMany({
-            where: { ...whereFilter, isActive: true },
+          .findMany({where: { ...whereFilter, isActive: true },
             orderBy: { createdAt: "desc" },
           })
           .catch((error) => {
             throw new Error("Error fetching occasion: " + error.message);
           }),
+
+        productVariantService.getTrendingProducts().catch((error) => {
+          throw new Error("Error fetching trending products: " + error.message);
+        }),
       ]);
 
-      
+
       return {
         banner,
         newArrivals: newArrival,
         collections: collection,
+        trendingProduct,
         shpByDiamondShape,
         shopByRingStyle,
         menCollection,
@@ -307,7 +314,7 @@ const publicService = {
             collectionSlug: true,
             _count: {
               select: {
-                products:true,
+                products: true,
               },
             },
           },
@@ -332,7 +339,6 @@ const publicService = {
           },
         }),
       ]);
-
 
       return {
         jewelleryType,
