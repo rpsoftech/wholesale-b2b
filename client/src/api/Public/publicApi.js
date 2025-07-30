@@ -185,6 +185,10 @@ export const applyCoupon = (data) => {
   return axiosPrivate.post(`/coupon/applied`, data);
 };
 
+export const applyGift = (data) => {
+  return axiosPrivate.post(`/gift/voucher/customer/redeem`, data);
+};
+
 export const getWishlistItems = () => {
   return axiosPrivate.get(`/wishlist/customer/fetch`);
 };

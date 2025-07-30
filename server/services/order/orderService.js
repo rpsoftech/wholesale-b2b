@@ -30,6 +30,10 @@ const orderService = {
         giftCardId = null,
       } = data;
 
+
+      console.log(data);
+
+
       const orderResult = await prisma.$transaction(async (tx) => {
         const enrichedOrderItems = await Promise.all(
           orderItems.map(async (item) => {
@@ -151,7 +155,7 @@ const orderService = {
 
       if (giftCardId) {
         findGift = await prisma.giftCard.findUnique({
-          where: { id: giftId },
+          where: { id: giftCardId },
         });
       }
 
@@ -183,6 +187,10 @@ const orderService = {
 
       const payment = { totalAmountPrice, currency, paymentMethod };
 
+      const address = await prisma.address.findUnique({
+        where: { id: addressId },
+      });
+
       const order = await prisma.order.create({
         data: {
           orderNumber: generateReadableOrderNumber(),
@@ -192,6 +200,7 @@ const orderService = {
           address: {
             connect: { id: addressId },
           },
+          addressSnapshot: address ? { ...address } : null,
           paymentMethod,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(finalAmount),
@@ -222,6 +231,23 @@ const orderService = {
           },
         },
       });
+
+
+      console.log(order);
+
+
+
+      if (giftCardId) {
+        const updateGift = await prisma.giftCard.update({
+          where: { id: giftCardId },
+          data: {
+            isRedeemed: true,
+            redeemedById: customerId,
+            redeemedAt: new Date(),
+          }
+        });
+      }
+
       //cart delete from customer.......................
       // await prisma.cart.delete({
       //   where: {
@@ -569,10 +595,10 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-          smsType === SmsTypes.ORDER_SHIPPED
+            smsType === SmsTypes.ORDER_SHIPPED
             ? {
-                trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
-              }
+              trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+            }
             : {}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
@@ -1072,7 +1098,7 @@ const orderService = {
         query,
         totalCount
       );
-       // group by order based on group by
+      // group by order based on group by
       const orders = await prisma.orderItem.findMany({
         skip,
         take: limit,
@@ -1256,12 +1282,12 @@ const orderService = {
         }),
 
 
-       prisma.orderStatusHistory.create({
-        data: {
-          orderId: order.id,
-          status: 'REFUNDED',
-        },
-      })
+        prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            status: 'REFUNDED',
+          },
+        })
       ]);
 
       return {
@@ -1275,56 +1301,149 @@ const orderService = {
   },
 
 
+  // RETURN -MODULES:-
+
+  //---- Customer Return Request
+  async customerReturnRequest(orderId, reason, imagesUrls) {
+    try {
+      const existingOrder = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: {
+          orderItems: true,
+        },
+      });
+
+      if (!existingOrder) {
+        throw new Error("Order not found.");
+      }
+
+      if (existingOrder.status !== "CANCELLED") {
+        throw new Error("Only Cancelled orders can be return Requested.");
+      }
+
+      if (!existingOrder.isPaid) {
+        throw new Error("Only Successfully Paid Orders can be Requested.");
+      }
+
+      if (existingOrder.status === 'RETURN_APPROVED') {
+        throw new Error("Order Return Request Already Approved");
+      }
+
+      if (existingOrder.status === 'RETURN_REQUESTED') {
+        throw new Error("Already Return Request");
+      }
 
 
-async customerRefundRequest(orderId, reason, imagesUrls) {
-  try{
+      const returnRequest = await prisma.returnRequest.create({
+        data: {
+          orderId: existingOrder.id,
+          reason: reason || "No reason provided",
+          photos: imagesUrls || [],
+        },
+      });
 
-  const existingOrder = await prisma.order.findUnique({
-    where: { id: orderId },
-    include: {
-      orderItems: true,
-    },
-  });
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          status: "RETURN_REQUESTED",
+        },
+      });
 
-  if (!existingOrder) {
-    throw new Error("Order not found.");
-  }
+      return returnRequest;
+    } catch (error) {
+      console.error("Error in customerRefundRequest:", error);
+      throw new Error(error.message || "Failed to request refund");
+    }
+  },
 
-  if (existingOrder.status !== "CANCELLED") {
-    throw new Error("Only Cancelled orders can be refunded.");
-  }
+  // --- Admin Return Status Change ---
+  async adminReturnRequestStatus({ id, isApproved }) {
+    try {
+      if (!id || typeof isApproved !== "boolean") {
+        throw new Error("Invalid input data");
+      }
 
-  if (!existingOrder.isPaid) {
-    throw new Error("Only Successfully Paid Orders can be refunded.");
-  }
+      // Update the return request
+      const updatedReturnRequest = await prisma.returnRequest.update({
+        where: { id },
+        data: { isApproved },
 
-  console.log(existingOrder);
+      });
   
-
-  const refund = await prisma.refundRequest.create({
-    data: {
-      orderId: existingOrder.id,
-      reason: reason || "No reason provided",
-      photos: imagesUrls || [],
-    },
-  });
-
-  await prisma.order.update({
-    where: { id: orderId },
-    data: {
-      status: "REFUND_REQUESTED",
-    },
-  });
-
-  return refund;
-}catch(error){
-  console.error("Error in customerRefundRequest:", error);
-  throw new Error(error.message || "Failed to request refund");
-}
-}
+      return updatedReturnRequest
+    
+    } catch (error) {
+      console.error("Error updating return request status:", error);
+      throw new Error(error.message || "Failed to update return request status.");
+    }
+  },
 
 
+
+  //  fetch admin all Return Request
+  async fetchAdminAllReturnRequests(query) {
+    const { isApproved, startDate, endDate } = query;
+
+    try {
+      let whereFilter = {};
+
+      // ✅ Filter by isApproved
+      if (isApproved !== null && isApproved !== undefined && isApproved !== "") {
+        whereFilter.isApproved = isApproved === "true";
+      }
+
+      // ✅ Filter by date range
+      if (startDate && endDate) {
+        whereFilter.createdAt = {
+          gte: getTodayUTCDate(startDate),
+          lte: getEndOfDayUTCDate(endDate),
+        };
+      } else if (startDate) {
+        whereFilter.createdAt = {
+          gte: new Date(startDate),
+        };
+      } else if (endDate) {
+        whereFilter.createdAt = {
+          lte: new Date(endDate),
+        };
+      }
+
+      // ✅ Count total matching requests
+      const totalCount = await prisma.returnRequest.count({ where: whereFilter });
+
+
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      // ✅ Fetch data with pagination and related order + customer
+      const returnRequests = await prisma.returnRequest.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+
+      });
+
+
+      return {
+        returnRequests,
+        pagination: {
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
+    } catch (error) {
+      console.error("Error fetching return requests:", error);
+      throw new Error(
+        "Something went wrong while fetching return requests. Please try again later."
+      );
+    }
+  }
 
 
 

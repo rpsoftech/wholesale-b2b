@@ -151,14 +151,6 @@ async function applyCouponUtil({ userId, code, cartId }) {
     throw new Error("Invalid discount type. Allowed: FIXED, PERCENTAGE");
   }
    
-  console.log("total is",total);
-  
-    console.log(cartSummery);
-  console.log("grandTotal=", cartSummery.grandTotal );
-  console.log("discountAmount=", discountAmount );
-
-  console.log("final carty is",findCart);
-  
   
 
 

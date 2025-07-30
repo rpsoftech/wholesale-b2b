@@ -833,6 +833,7 @@ model Order {
   customer           Customer?            @relation(fields: [customerId], references: [id], onDelete: Cascade)
   addressId          String?
   address            Address?             @relation(fields: [addressId], references: [id], onDelete: SetNull)
+    addressSnapshot Json?    // Store full address used in order
   status             OrderStatusEnum      @default(PENDING)
   paymentStatus      PaymentStatusEnum    @default(PENDING)
   paymentMethod      PaymentMethodEnum
@@ -863,7 +864,7 @@ model Order {
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @default(now()) @updatedAt
   OrderStatusHistory OrderStatusHistory[]
-  refundRequest      RefundRequest[]
+  returnRequest      ReturnRequest[]
 
   @@index([status, paymentMethod, paymentStatus])
 }
@@ -930,15 +931,13 @@ model OrderItem {
   ProductReview             ProductReview?
 }
 
-model RefundRequest {
+model ReturnRequest {
   id         String   @id @default(uuid())
   orderId    String?
   order      Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   photos     String[] // This is the correct way to declare an array of strings
   isApproved Boolean  @default(false)
-
   reason String?
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
