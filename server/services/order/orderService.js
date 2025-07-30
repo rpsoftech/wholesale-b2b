@@ -1317,8 +1317,8 @@ const orderService = {
         throw new Error("Order not found.");
       }
 
-      if (existingOrder.status !== "CANCELLED") {
-        throw new Error("Only Cancelled orders can be return Requested.");
+      if (existingOrder.status !== "CONFIRMED") {
+        throw new Error("Only Confirmed orders can be return Requested.");
       }
 
       if (!existingOrder.isPaid) {
