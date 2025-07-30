@@ -46,7 +46,7 @@ export default function ProductDetailPage() {
   const [selectedColor, setSelectedColor] = useState(null);
   const [ringSize, setRingSize] = useState("");
   const [selectedProductSizeId, setSelectedProductSizeId] = useState("");
-  const { sku } = useParams();
+  const { productVariantSlug } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -127,41 +127,57 @@ export default function ProductDetailPage() {
       : baseUrl;
   };
 
-  useEffect(() => {
-    const fetchProductDetails = async () => {
-      setLoading(true);
-      try {
-        const response = await fetchProductBySlug(sku);
-        setProduct(response.data.data);
+ useEffect(() => {
+  const fetchProductDetails = async () => {
+    setLoading(true);
+    try {
+      const response = await fetchProductBySlug(productVariantSlug);
+      setProduct(response.data.data);
 
-        // Set initial selections
-        if (response.data.data?.groupedVariants?.length > 0) {
-          const firstGroup = response.data.data.groupedVariants[0];
-          setSelectedMetalVariant(firstGroup.metalVariant);
-          if (firstGroup.colors.length > 0) {
-            setSelectedColor(firstGroup.colors[0]);
-            // Set first image as default selected image
-            if (firstGroup.colors[0].variant.productVariantImage?.length > 0) {
-              setSelectedImage(
-                firstGroup.colors[0].variant.productVariantImage[0].imageUrl
-              );
+      // Find the variant that matches the productVariantSlug
+      let initialVariant = null;
+      for (const group of response.data.data.groupedVariants) {
+        for (const color of group.colors) {
+          if (color.variant.productVariantSlug === productVariantSlug) {
+            initialVariant = color.variant;
+            setSelectedMetalVariant(group.metalVariant);
+            setSelectedColor(color);
+            if (color.variant.productVariantImage?.length > 0) {
+              setSelectedImage(color.variant.productVariantImage[0].imageUrl);
             }
+            break;
           }
         }
-      } catch (error) {
-        toast.error("Failed to fetch product details");
-        console.log("Error fetching product details:", error);
-        navigate("/shop-all");
-      } finally {
-        setLoading(false);
+        if (initialVariant) break;
       }
-    };
 
-    if (sku) {
-      fetchProductDetails();
+      // If variant not found (fallback), use first variant
+      if (!initialVariant && response.data.data?.groupedVariants?.length > 0) {
+        const firstGroup = response.data.data.groupedVariants[0];
+        setSelectedMetalVariant(firstGroup.metalVariant);
+        if (firstGroup.colors.length > 0) {
+          setSelectedColor(firstGroup.colors[0]);
+          if (firstGroup.colors[0].variant.productVariantImage?.length > 0) {
+            setSelectedImage(
+              firstGroup.colors[0].variant.productVariantImage[0].imageUrl
+            );
+          }
+        }
+      }
+    } catch (error) {
+      toast.error("Failed to fetch product details");
+      console.log("Error fetching product details:", error);
+      navigate("/shop-all");
+    } finally {
+      setLoading(false);
     }
-    window.scrollTo(0, 0);
-  }, [sku, navigate]);
+  };
+
+  if (productVariantSlug) {
+    fetchProductDetails();
+  }
+  window.scrollTo(0, 0);
+}, [productVariantSlug, navigate]);
 
   // Get the currently selected variant
   const currentVariant = selectedColor?.variant;
@@ -180,6 +196,7 @@ export default function ProductDetailPage() {
       const viewedProduct = {
         id: currentVariant.id,
         productVariantTitle: currentVariant.productVariantTitle,
+        productVariantSlug: currentVariant.productVariantSlug,
         finalPrice: currentVariant.finalPrice,
         productVariantImage: currentVariant.productVariantImage,
         products: {
@@ -334,8 +351,8 @@ export default function ProductDetailPage() {
                       />
                     )
                   ) : (
-                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                      <span>No image available</span>
+                    <div className="w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px] bg-gray-200 flex items-center justify-center">
+                      <span>No Image available</span>
                     </div>
                   )}
 

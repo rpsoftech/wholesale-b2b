@@ -30,6 +30,7 @@ const RecentlyViewed = React.memo(() => {
   if (allRecentlyViewed.length === 0) {
     return null;
   }
+  
 
   const displayPrice = (price) => {
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
@@ -54,7 +55,7 @@ const RecentlyViewed = React.memo(() => {
               key={idx}
               className="flex-shrink-0 w-[45vw] sm:w-[30vw] md:w-[22vw] lg:w-[15vw] hover:shadow-lg transition-shadow duration-300 ease-in-out"
             >
-              <Link to={`/shop-all/details/${product.products?.productSlug}`}>
+              <Link to={`/shop-all/details/${product?.productVariantSlug}`}>
                 <div className="bg-white flex flex-col">
                   <div className="relative w-full aspect-square overflow-hidden">
                     {product.productVariantImage?.length > 0 ? (

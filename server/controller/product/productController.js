@@ -122,9 +122,9 @@ const productController = {
 
   //Fetch product by slug...............................................
   async getProductBySlug(request, response) {
-    const { productSlug } = request.params;
+    const { productVariantSlug } = request.params;
     try {
-      const result = await productService.getProductBySlug(productSlug);
+      const result = await productService.getProductBySlug(productVariantSlug);
       return response.status(201).json({
         message: "Product fetched successfully",
         data: result,

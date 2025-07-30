@@ -547,74 +547,98 @@ const productService = {
   //   }
   //   return product;
   // },
-  async getProductBySlug(productSlug) {
-    if (!productSlug) {
-      throw { message: "Product slug is required" };
+
+  async getProductBySlug(productVariantSlug) {
+    if (!productVariantSlug) {
+      throw { message: "Product variant slug is required" };
     }
 
-    const product = await prisma.product.findUnique({
-      where: { productSlug },
+    // First find the specific variant to get its details
+    const currentVariant = await prisma.productVariant.findUnique({
+      where: { productVariantSlug },
       include: {
-        jewelryType: { select: { name: true } },
-        occasion: { select: { name: true, description: true } },
-        collection: { select: { name: true, description: true } },
-        productStyle: { select: { name: true, description: true } },
-        productVariant: {
+        metalVariant: {
+          select: {
+            id: true,
+            purityLabel: true,
+            metalPriceInGram: true,
+            byBackPrice: true,
+            metalVariantSlug: true,
+            metalType: { select: { id: true, name: true } },
+          },
+        },
+        metalColor: {
+          select: { id: true, name: true, metalColorSlug: true },
+        },
+        gemstoneVariant: {
           include: {
-            metalVariant: {
-              select: {
-                id: true,
-                purityLabel: true,
-                metalPriceInGram: true,
-                byBackPrice: true,
-                metalVariantSlug: true,
-                metalType: { select: { id: true, name: true } },
-              },
-            },
-            metalColor: {
-              select: { id: true, name: true, metalColorSlug: true },
-            },
-            gemstoneVariant: {
-              include: {
-                gemstoneType: { select: { id: true, name: true } },
-              },
-            },
-            GlobalDiscount: {
-              select: {
-                title: true,
-                description: true,
-                discountType: true,
-                discountValue: true,
-              },
-            },
-            MakingChargeWeightRange: true,
-            productVariantImage: true,
-            productSize: {
-              orderBy: {
-                label: "asc",
-              },
-            },
-            ScrewOption:true,
+            gemstoneType: { select: { id: true, name: true } },
+          },
+        },
+        GlobalDiscount: true,
+        MakingChargeWeightRange: true,
+        productVariantImage: true,
+        productSize: true,
+        ScrewOption: true,
+        products: {
+          include: {
+            jewelryType: { select: { name: true } },
+            occasion: { select: { name: true, description: true } },
+            collection: { select: { name: true, description: true } },
+            productStyle: { select: { name: true, description: true } },
           },
         },
       },
     });
 
-    
-    console.log(product);
-    
+    if (!currentVariant) {
+      throw { message: "Product variant not found" };
+    }
 
+    // Now get all variants for this product to build the grouped variants
+    const allVariants = await prisma.productVariant.findMany({
+      where: {
+        productId: currentVariant.productId,
+      },
+      include: {
+        metalVariant: {
+          select: {
+            id: true,
+            purityLabel: true,
+            metalPriceInGram: true,
+            byBackPrice: true,
+            metalVariantSlug: true,
+            metalType: { select: { id: true, name: true } },
+          },
+        },
+        metalColor: {
+          select: { id: true, name: true, metalColorSlug: true },
+        },
+        gemstoneVariant: {
+          include: {
+            gemstoneType: { select: { id: true, name: true } },
+          },
+        },
+        GlobalDiscount: true,
+        MakingChargeWeightRange: true,
+        productVariantImage: true,
+        productSize: true,
+        ScrewOption: true,
+      },
+    });
 
+    // Get related suggestions
     const relatedSuggestion = await prisma.productVariant.findMany({
       where: {
         products: {
-          jewelryTypeId: product.jewelryTypeId,
+          jewelryTypeId: currentVariant.products.jewelryTypeId,
+          id: { not: currentVariant.productId }, // Exclude current product
         },
       },
       select: {
         productVariantTitle: true,
+        productVariantSlug: true,
         finalPrice: true,
-        // finalWithGst:true,
         productVariantImage: {
           select: {
             imageUrl: true,
@@ -629,20 +653,15 @@ const productService = {
       take: 10,
     });
 
-    if (!product) {
-      throw { message: "Product not found" };
-    }
-
-    // Step 1: Group by full metalVariant.id
+    // Group variants by metal variant and color
     const grouped = new Map();
 
-    for (const variant of product.productVariant) {
+    for (const variant of allVariants) {
       const metalVariantId = variant?.metalVariant?.id;
       const metalColorName = variant?.metalColor?.name;
 
       if (!metalVariantId || !metalColorName) continue;
 
-      // Create group by metalVariant.id
       if (!grouped.has(metalVariantId)) {
         grouped.set(metalVariantId, {
           metalVariant: variant.metalVariant,
@@ -652,13 +671,12 @@ const productService = {
 
       const group = grouped.get(metalVariantId);
 
-      // Add variant under its metal color
       if (!group.colors.has(metalColorName)) {
         group.colors.set(metalColorName, variant);
       }
     }
 
-    // Step 2: Transform grouped map to final array
+    // Convert to array format
     const groupedVariants = Array.from(grouped.values()).map((group) => ({
       metalVariant: group.metalVariant,
       colors: Array.from(group.colors.entries()).map(([color, variant]) => ({
@@ -667,28 +685,22 @@ const productService = {
       })),
     }));
 
-    return {
-      ...product,
+    // Prepare the product object to return
+    const product = {
+      ...currentVariant.products,
+      productVariant: allVariants,
       groupedVariants,
       relatedSuggestion,
     };
+
+    // Ensure the current variant is first in the productVariant array
+    product.productVariant = [
+      currentVariant,
+      ...allVariants.filter((v) => v.id !== currentVariant.id),
+    ];
+
+    return product;
   },
- 
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
 
   async deleteProduct(id) {
     if (!id) {

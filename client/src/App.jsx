@@ -154,7 +154,7 @@ function App() {
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
               <Route
-                path="/shop-all/details/:sku"
+                path="/shop-all/details/:productVariantSlug"
                 element={<ProductDetailPage />}
               />
               <Route

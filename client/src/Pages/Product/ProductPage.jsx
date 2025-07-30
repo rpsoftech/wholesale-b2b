@@ -891,7 +891,7 @@ const ProductPage = React.memo(() => {
                     const isProductWishlisted = isInWishlist(product.id);
                     return (
                       <Link
-                        to={`/shop-all/details/${product.products?.productSlug}`}
+                        to={`/shop-all/details/${product?.productVariantSlug}`}
                         key={product.id}
                         className="bg-white  hover:shadow-md transition duration-200 overflow-hidden relative"
                       >
