@@ -86,16 +86,23 @@ const publicService = {
               name: true,
               productStyleSlug: true,
               imageUrl: true,
-            },
-            where: {
               jewelryType: {
-                name: {
-                  contains: "Ring",
-                  mode: "insensitive",
+                select: {
+                  jewelryTypeSlug: true,
                 },
               },
             },
-            orderBy: { createdAt: "desc" },
+            where: {
+              jewelryType: {
+                jewelryTypeSlug: {
+                  equals: "rings", 
+                  mode: "insensitive", 
+                },
+              },
+            },
+            orderBy: {
+              createdAt: "asc", 
+            },
           })
           .catch((error) => {
             throw new Error("Error fetching Ring Style: " + error.message);
@@ -150,6 +157,7 @@ const publicService = {
           }),
       ]);
 
+      
       return {
         banner,
         newArrivals: newArrival,
@@ -183,18 +191,13 @@ const publicService = {
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
+          where: { isActive: true },
           select: {
             name: true,
             jewelryTypeSlug: true,
             _count: {
               select: {
-                products: {
-                  where: {
-                    productVariant: {
-                      some: {},
-                    },
-                  },
-                },
+                products: true,
               },
             },
           },
@@ -304,13 +307,7 @@ const publicService = {
             collectionSlug: true,
             _count: {
               select: {
-                products: {
-                  where: {
-                    productVariant: {
-                      some: {},
-                    },
-                  },
-                },
+                products:true,
               },
             },
           },
@@ -336,7 +333,6 @@ const publicService = {
         }),
       ]);
 
-      console.log("style", style);
 
       return {
         jewelleryType,
@@ -375,6 +371,9 @@ const publicService = {
               },
             },
           },
+        },
+        orderBy: {
+          createdAt: "asc",
         },
       });
 

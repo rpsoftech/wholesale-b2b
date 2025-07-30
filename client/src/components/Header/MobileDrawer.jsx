@@ -298,7 +298,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                           <Link
                             key={i}
                             to={link.path}
-                            className="block text-xs text-[#818080] hover:text-brown"
+                            className="block text-xs text-[#818080] capitalize hover:text-brown"
                             onClick={() => setIsOpen(false)}
                           >
                             {link.name}
