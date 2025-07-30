@@ -95,7 +95,6 @@ const Cart = ({ onClose }) => {
     guestCart,
   } = useCart();
 
-
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
@@ -271,9 +270,15 @@ const Cart = ({ onClose }) => {
                       <div className="flex-1 overflow-hidden">
                         <div className="flex flex-row sm:justify-between sm:items-start gap-1 md:gap-3">
                           <div>
-                            <p className="text-xs xl:text-sm font-semibold text-gray-800">
-                              {productVariant?.productVariantTitle}
-                            </p>
+                            <Link
+                              onClick={onClose}
+                              to={`/shop-all/details/${productVariant?.productVariantSlug}`}
+                              className="hover:underline hover:text-black"
+                            >
+                              <p className="text-xs xl:text-sm font-semibold text-gray-800">
+                                {productVariant?.productVariantTitle}
+                              </p>
+                            </Link>
                             {/* Display both size and screw options if they exist */}
                             {sizeLabel && (
                               <p className="text-xs font-medium text-gray-500">

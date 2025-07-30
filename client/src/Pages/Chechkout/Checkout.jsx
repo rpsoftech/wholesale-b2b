@@ -19,7 +19,7 @@ import {
   verifyRazorpayPayment,
 } from "../../api/Public/publicApi";
 import { ImHome3 } from "react-icons/im";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PayPalButton from "./PayPalButton";
 import Select from "react-select";
 import countryList from "country-list";
@@ -40,15 +40,15 @@ const Checkout = () => {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
   const [couponCode, setCouponCode] = useState("");
-  const [giftCode, setGiftCode] = useState("")
+  const [giftCode, setGiftCode] = useState("");
   const [couponId, setCouponId] = useState("");
-  const [giftId, setGiftId] = useState("")
+  const [giftId, setGiftId] = useState("");
   const [couponMessage, setCouponMessage] = useState(null);
   const [isCouponApplied, setIsCouponApplied] = useState(false);
-  const [isGiftApplied, setIsGiftApplied] = useState(false)
+  const [isGiftApplied, setIsGiftApplied] = useState(false);
   const [couponData, setCouponData] = useState(false);
   const [couponLoading, setCouponLoading] = useState(false);
-  const [giftData, setGiftData] = useState(false)
+  const [giftData, setGiftData] = useState(false);
   const [giftMessage, setGiftMessage] = useState(null);
   const [giftLoading, setGiftLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
@@ -176,8 +176,9 @@ const Checkout = () => {
   }) => {
     return (
       <div
-        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${selectedAddress?.id === id ? "border-2 border-brown" : ""
-          }`}
+        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${
+          selectedAddress?.id === id ? "border-2 border-brown" : ""
+        }`}
         onClick={() => setSelectedAddress(rawAddress)}
       >
         <div className="flex justify-between items-start w-full">
@@ -187,8 +188,9 @@ const Checkout = () => {
             <p className="mt-2 font-medium">Mobile: {mobile}</p>
           </div>
           <span
-            className={`text-[10px] sm:text-xs  px-3 py-1 ${selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
-              }  rounded-full text-white`}
+            className={`text-[10px] sm:text-xs  px-3 py-1 ${
+              selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+            }  rounded-full text-white`}
           >
             {tag}
           </span>
@@ -203,7 +205,6 @@ const Checkout = () => {
   };
 
   const displayPrice = (price) => {
-
     // if(isGiftApplied){
     //    price=price-giftData?.value
     // }
@@ -214,7 +215,6 @@ const Checkout = () => {
     //    giftValue=giftData?.value
     // }
     // price=price-giftValue
-
 
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
       "en-IN",
@@ -227,18 +227,19 @@ const Checkout = () => {
 
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
-      className={`relative ${isCartItem
-        ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
-        : "w-full aspect-square"
-        }`}
+      className={`relative ${
+        isCartItem
+          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+          : "w-full aspect-square"
+      }`}
     >
       <Swiper
         loop={true}
         pagination={
           !isCartItem
             ? {
-              clickable: true,
-            }
+                clickable: true,
+              }
             : false
         }
         autoplay={{
@@ -268,8 +269,9 @@ const Checkout = () => {
                   muted
                   playsInline
                   className="w-full h-full object-cover"
-                  aria-label={`${productVariant.productVariantTitle} video ${index + 1
-                    }`}
+                  aria-label={`${productVariant.productVariantTitle} video ${
+                    index + 1
+                  }`}
                 />
               ) : (
                 <img
@@ -322,7 +324,6 @@ const Checkout = () => {
     }
   };
 
-
   const handleGift = async () => {
     if (!giftCode.trim()) {
       setCouponMessage("Please enter a Git  code");
@@ -339,7 +340,6 @@ const Checkout = () => {
 
       console.log("gift apply", response);
 
-
       if (response.data.success) {
         setGiftMessage("Coupon applied successfully!");
         setIsGiftApplied(true);
@@ -353,9 +353,7 @@ const Checkout = () => {
       }
     } catch (error) {
       console.error("Error applying coupon:", error);
-      setGiftMessage(
-        error.response?.data?.message || "Failed to apply coupon"
-      );
+      setGiftMessage(error.response?.data?.message || "Failed to apply coupon");
     } finally {
       setGiftLoading(false);
     }
@@ -374,11 +372,11 @@ const Checkout = () => {
     setError(null);
     setPayLoading(true);
     try {
-
-
-      const finalAmount = (isCouponApplied
-        ? couponData?.finalAmount
-        : cartData?.cartSummery.grandTotal) - (isGiftApplied ? giftData?.value || 0 : 0);
+      const finalAmount =
+        (isCouponApplied
+          ? couponData?.finalAmount
+          : cartData?.cartSummery.grandTotal) -
+        (isGiftApplied ? giftData?.value || 0 : 0);
 
       const orderData = {
         customerId: user?.id,
@@ -460,14 +458,13 @@ const Checkout = () => {
               },
               modal: {
                 ondismiss: function () {
-                  
                   // toast.info("Payment cancelled by user.");
-                  setGiftCode("")
-                  setGiftId("")
-                  setIsGiftApplied(false)
-                  setGiftData("")
-                  setGiftMessage("")
-                  
+                  setGiftCode("");
+                  setGiftId("");
+                  setIsGiftApplied(false);
+                  setGiftData("");
+                  setGiftMessage("");
+
                   // navigate("/payment/failed");
                 },
               },
@@ -477,8 +474,6 @@ const Checkout = () => {
           };
           document.body.appendChild(script);
         }
-
-
       } else if (paymentMethod === "paypal") {
         // PayPal integration would go here
         return;
@@ -490,8 +485,6 @@ const Checkout = () => {
       setPayLoading(false);
     }
   };
-
-
 
   return (
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -527,7 +520,7 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.houseNo &&
-                      addressForm.errors.houseNo ? (
+                    addressForm.errors.houseNo ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.houseNo}
                       </div>
@@ -588,7 +581,7 @@ const Checkout = () => {
                       }}
                     />
                     {addressForm.touched.addressType &&
-                      addressForm.errors.addressType ? (
+                    addressForm.errors.addressType ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.addressType}
                       </div>
@@ -606,7 +599,7 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.landMark &&
-                      addressForm.errors.landMark ? (
+                    addressForm.errors.landMark ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.landMark}
                       </div>
@@ -720,7 +713,7 @@ const Checkout = () => {
                         }}
                       />
                       {addressForm.touched.country &&
-                        addressForm.errors.country ? (
+                      addressForm.errors.country ? (
                         <div className="text-red-500 text-xs mt-1">
                           {addressForm.errors.country}
                         </div>
@@ -738,7 +731,7 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.postalCode &&
-                        addressForm.errors.postalCode ? (
+                      addressForm.errors.postalCode ? (
                         <div className="text-red-500 text-xs mt-1">
                           {addressForm.errors.postalCode}
                         </div>
@@ -985,9 +978,14 @@ const Checkout = () => {
                 {renderProductImages(item.productVariant, true)}
                 <div className="flex justify-between w-full items-start">
                   <div>
-                    <p className="text-xs sm:text-sm  font-medium text-wrap ">
-                      {item.productVariant.productVariantTitle}
-                    </p>
+                    <Link
+                      to={`/shop-all/details/${item.productVariant?.productVariantSlug}`}
+                      className="hover:text-black hover:underline"
+                    >
+                      <p className="text-xs sm:text-sm  font-medium text-wrap ">
+                        {item.productVariant.productVariantTitle}
+                      </p>
+                    </Link>
                     {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
@@ -1035,8 +1033,9 @@ const Checkout = () => {
               />
               {couponMessage && (
                 <p
-                  className={`text-xs mt-1 ${isCouponApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isCouponApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {couponMessage}
                 </p>
@@ -1045,14 +1044,15 @@ const Checkout = () => {
             <button
               onClick={handleApplyCoupon}
               disabled={couponLoading || isCouponApplied}
-              className={`${isCouponApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${
+                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {couponLoading
                 ? "Applying..."
                 : isCouponApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
 
@@ -1068,8 +1068,9 @@ const Checkout = () => {
               />
               {giftMessage && (
                 <p
-                  className={`text-xs mt-1 ${isGiftApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isGiftApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {giftMessage}
                 </p>
@@ -1078,14 +1079,15 @@ const Checkout = () => {
             <button
               onClick={handleGift}
               disabled={giftLoading || isGiftApplied}
-              className={`${isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${
+                isGiftApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {giftLoading
                 ? "Applying..."
                 : isGiftApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
         </div>
@@ -1127,13 +1129,13 @@ const Checkout = () => {
             <span>
               {isCouponApplied
                 ? displayPrice(
-                  (couponData?.finalAmount || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )
+                    (couponData?.finalAmount || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )
                 : displayPrice(
-                  (cartData?.cartSummery.grandTotal || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )}
+                    (cartData?.cartSummery.grandTotal || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )}
             </span>{" "}
           </div>
         </div>

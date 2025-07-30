@@ -228,7 +228,7 @@ const Wishlist = ({ onClose }) => {
                 </div>
                 <div className="mt-2 flex text-xs sm:text-sm justify-end items-center">
                   <Link
-                    to={`/shop-all/details/${item.productVariant?.products?.productSlug}`}
+                    to={`/shop-all/details/${item.productVariant?.productVariantSlug}`}
                     onClick={onClose}
                     className="cursor-pointer"
                   >
@@ -298,7 +298,7 @@ const Wishlist = ({ onClose }) => {
                     <td className="p-4   ">
                       <div className="flex justify-center items-center">
                         <Link
-                          to={`/shop-all/details/${item.productVariant?.products?.productSlug}`}
+                          to={`/shop-all/details/${item.productVariant?.productVariantSlug}`}
                           className="cursor-pointer"
                         >
                           <button className="flex items-center gap-2 cp bg-[#F1CEC0] hover:shadow-sm text-black py-2 px-5 rounded text-sm  lg:text-xs xl:text-sm font-medium transition-colors">
