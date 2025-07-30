@@ -175,7 +175,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape,
+              name: item.shape + " " + item.clarity,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
                 jewelryTypeSlug: "rings",
@@ -218,7 +218,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape,
+              name: item.shape + " " + item.clarity,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
                 jewelryTypeSlug: "earrings",
@@ -283,7 +283,7 @@ const Navbar = () => {
             title: "Shop By Style",
 
             links: (productStyles["bracelets"] || [])?.map((style) => ({
-              name: style.name,
+              name: style.name ,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
                 jewelryTypeSlug: "bracelets",
@@ -293,7 +293,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((shape) => ({
-              name: shape.shape,
+              name: shape.shape + " " + shape.clarity,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: shape.gemstoneVariantSlug,
                 jewelryTypeSlug: "bracelets",
@@ -471,7 +471,7 @@ const Navbar = () => {
                                 <li key={linkIndex}>
                                   <Link
                                     to={link?.path}
-                                    className="text-gray-600 capitalize hover:text-black transition font-normal text-xs xl:text-sm"
+                                    className="text-gray-600 capitalize hover:text-black hover:font-medium transition font-normal text-xs xl:text-sm"
                                   >
                                     {link?.name}
                                   </Link>

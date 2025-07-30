@@ -249,6 +249,7 @@ const publicService = {
         prisma.gemstoneVariant.findMany({
           select: {
             shape: true,
+            clarity: true,
             gemstoneVariantSlug: true,
             _count: {
               select: {
