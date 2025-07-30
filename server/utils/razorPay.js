@@ -37,7 +37,7 @@ export const createRazorpayOrder = async (payment, orderId) => {
 export const refundRazorpayPayment = async ({ paymentId, refundAmount, reason, orderNumber }) => {
   const refund = await razorpay.payments.refund(paymentId, {
     amount: Math.round(refundAmount * 100), // Amount in paisa
-    speed: "normal", // or "optimum"
+    speed: "normal", 
     notes: {
       reason: reason || "Admin initiated refund",
       orderNumber: orderNumber,

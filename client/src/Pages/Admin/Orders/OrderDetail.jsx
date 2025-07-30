@@ -686,7 +686,7 @@ const OrderDetail = () => {
                 </CardContent>
               </Card>
 
-              {/* Shipping Address */}
+              {/* Shipping addressSnapshot */}
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-2">
@@ -697,28 +697,28 @@ const OrderDetail = () => {
                 <CardContent className="space-y-4">
                   <div>
                     <p className="font-medium">
-                      {orderDetail.address.houseNo},{" "}
-                      {orderDetail.address.street}
+                      {orderDetail?.addressSnapshot?.houseNo},{" "}
+                      {orderDetail?.addressSnapshot?.street}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {orderDetail.address.landMark}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">
-                      {orderDetail.address.city}, {orderDetail.address.state} -{" "}
-                      {orderDetail.address.postalCode}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {orderDetail.address.country}
+                      {orderDetail?.addressSnapshot?.landMark}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">
-                      Billing Address
+                      {orderDetail?.addressSnapshot?.city}, {orderDetail?.addressSnapshot?.state} -{" "}
+                      {orderDetail?.addressSnapshot?.postalCode}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {orderDetail?.addressSnapshot?.country}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">
+                      Billing addressSnapshot
                     </p>
                     <p className="font-medium">
-                      {orderDetail.address.isBilling ? "Yes" : "No"}
+                      {orderDetail?.addressSnapshot?.isBilling ? "Yes" : "No"}
                     </p>
                   </div>
                 </CardContent>

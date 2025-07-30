@@ -18,7 +18,12 @@ router.get("/fetch/:orderId/payments", orderController.getPayments);
 router.get("/customer/track/:orderNumber", orderController.trackCustomerOrder);
 router.post("/customer/cancel/:orderId", orderController.customerOrderCancel);
 router.post("/customer/refund/:orderId", orderController.refundOrder);
-router.post("/customer/refund-request/:orderId",upload.any(), orderController.customerRefundRequest);
+
+//  return request api .............................
+router.post("/customer/return-request/:orderId",upload.any(), orderController.customerReturnRequest); 
+//  admin private
+router.get("/admin/fetch/return-request", isAdmin,orderController.fetchReturnRequest); 
+router.post("/admin/status/return-request/:id", isAdmin,orderController.adminReturnRequestStatus); 
 
 
 //  private----for admin

@@ -231,8 +231,8 @@ const orderController = {
 
 
 
-
-  async customerRefundRequest(req, res, next) {
+  // customer return request 
+  async customerReturnRequest(req, res, next) {
     try {
       const { orderId } = req.params;
       const { reason } = req.body;
@@ -243,12 +243,12 @@ const orderController = {
       const imageUrls = uploaded.map((file) => file.url);
 
       // Call service
-      const refund = await orderService.customerRefundRequest(orderId, reason, imageUrls);
+      const refurn = await orderService.customerReturnRequest(orderId, reason, imageUrls);
 
       res.status(200).json({
         success: true,
-        message: "Refund request submitted successfully",
-        refund,
+        message: "Return request submitted successfully",
+        refurn,
       });
     } catch (error) {
       res.status(500).json({
@@ -256,9 +256,56 @@ const orderController = {
         message: error.message || "Internal Server Error",
       });
     }
-  }
+  },
+
+  // admin fetch return reqeust
+  async fetchReturnRequest(req, res, next) {
+    try {
+
+      const result = await orderService.fetchAdminAllReturnRequests(req.query)
+      res.status(200).json({ success: true, data: result, message: "All Return Request" });
 
 
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  },
+
+  // admin change staus of return request 
+  async adminReturnRequestStatus(req, res, next) {
+    try {
+    
+      const {isApproved}=req.body
+      const {id}=req.params
+
+      if(!isApproved  || !id){
+         res.status(400).json({
+        success: false,
+        message: "Status or Id Required",
+      });
+      }
+
+
+      const result=await orderService.adminReturnRequestStatus({id,isApproved})
+
+
+      res.status(200).json({
+        success:true,
+        message:"Return Request Status Changed",
+        data:result
+      })
+
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  },
 
 
 };

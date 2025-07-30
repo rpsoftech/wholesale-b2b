@@ -54,64 +54,47 @@ export async function calculateOrderPricing(
   );
 
 
-
+  console.log("coupin card id is",couponId);
   
-
 
   // Optional: Apply coupon
   if (couponId) {
     const coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
-
+    
     if (
       coupon &&
       coupon.isActive &&
       (!coupon.validFrom || new Date() >= coupon.validFrom) &&
       (!coupon.validTo || new Date() <= coupon.validTo) &&
       (!coupon.minCartValue || totalAmountPrice >= coupon.minCartValue)
-    ) {
+    )
+  
+     
+    {
       if (coupon.discountType === "PERCENTAGE") {
-        console.log("hello developers",coupon);
-        
         discountAmountPrice += (totalAmountPrice * coupon.discountValue) / 100;
-        console.log("discountAmountPrice",discountAmountPrice);
-        
-      } else if (coupon.discountType === "FLAT") {
+      } else if (coupon.discountType === "FIXED") {
         discountAmountPrice += coupon.discountValue;
-        console.log("float amout is", discountAmountPrice);
       }
     }
   }
 
-
   if (giftCardId) {
-
     const giftCard = await prisma.giftCard.findUnique({ where: { id: giftCardId } })
 
+   
+    
+  
     if (giftCard &&
       !giftCard.isRedeemed &&
       (!giftCard.expiresAt || giftCard.expiresAt > new Date()) &&
       giftCard.assignedToId === customerId) {
 
       discountAmountPrice += giftCard.value;
-
-      await prisma.giftCard.update({
-        where: { id: giftCardId },
-        data: {
-          isRedeemed: true,
-          redeemedById: customerId,
-          redeemedAt: new Date(),
-        }
-      });
-
     }
 
   }
 
-
-  // console.log("totalAmountPrice=", totalAmountPrice);
-  // console.log("gstAmountPrice=", gstAmountPrice)
-  // console.log("discountAmountPrice=", discountAmountPrice);
-  // ;
   
   
 
@@ -119,11 +102,9 @@ export async function calculateOrderPricing(
     totalAmountPrice  - discountAmountPrice;
 
 
-
-
   const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
 
-  console.log("convertedAmt=", convertedAmt);
+
   return {
     itemDetails,
     totalAmountPrice: convertedAmt,

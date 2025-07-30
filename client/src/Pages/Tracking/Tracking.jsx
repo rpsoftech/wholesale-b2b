@@ -172,6 +172,10 @@ const TrackingSidebar = ({ trackingData }) => {
 };
 
 const TrackingMap = ({ trackingData }) => {
+
+
+  
+
   return (
     <div className="flex-1 relative bg-gray-200">
       <img
@@ -242,7 +246,7 @@ const TrackingMap = ({ trackingData }) => {
               <span>
                 To <br />
                 <strong>
-                  {trackingData.address.city}, {trackingData.address.state}
+                  {trackingData?.addressSnapshot?.city}, {trackingData?.addressSnapshot?.state}
                 </strong>
               </span>
             </div>

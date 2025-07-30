@@ -198,12 +198,12 @@ const Orders = () => {
 
                     <TableCell className="min-w-[160px] ">
                       <div className="flex flex-col text-left">
-                        {item.address?.houseNo || "N/A"}{" "}
-                        {item.address?.street || "N/A"}
+                        {item.addressSnapshot?.houseNo || "N/A"}{" "}
+                        {item.addressSnapshot?.street || "N/A"}
                         <span className="text-xs">
-                          {item.address?.city || "N/A"},{" "}
-                          {item.address?.state || "N/A"} -{" "}
-                          {item.address?.postalCode || "N/A"}
+                          {item.addressSnapshot?.city || "N/A"},{" "}
+                          {item.addressSnapshot?.state || "N/A"} -{" "}
+                          {item.addressSnapshot?.postalCode || "N/A"}
                         </span>
                       </div>
                     </TableCell>
