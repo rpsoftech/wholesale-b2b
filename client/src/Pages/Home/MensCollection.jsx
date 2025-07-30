@@ -127,7 +127,7 @@ const MensCollection = React.memo(({ collections }) => {
           {collections.map((item, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={generateShopAllUrl({ collection: item.collectionSlug })}
+                to={generateShopAllUrl({ collectionSlug: item.collectionSlug })}
                 className="effect"
               >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">

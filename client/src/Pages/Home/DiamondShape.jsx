@@ -87,7 +87,7 @@ const DiamondShape = React.memo(({ shapes }) => {
           {shapes.map((item, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={generateShopAllUrl({ shape: item.gemstoneVariantSlug })}
+                to={generateShopAllUrl({ gemstoneVariantSlug: item.gemstoneVariantSlug })}
                 aria-label={`View details for ${item.shape} diamond with ${item.clarity} clarity`}
                 className="effect"
               >

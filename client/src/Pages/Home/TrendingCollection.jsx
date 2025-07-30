@@ -107,7 +107,7 @@ const TrendingCollections = React.memo(({ products }) => {
           {products.map((item, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={generateShopAllUrl({ collection: item.collectionSlug })}
+                to={generateShopAllUrl({ collectionSlug: item.collectionSlug })}
                 key={index}
                 className="min-w-[170px] md:min-w-0 group effect"
               >
