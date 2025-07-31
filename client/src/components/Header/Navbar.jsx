@@ -20,6 +20,8 @@ import {
 } from "../../api/Public/publicApi";
 import { useWishlist } from "../../Context/WishlistContext";
 import userLogout from "../../Hooks/userLogout";
+import { CurrencyContext } from "../../Context/CurrencyContext";
+import { useContext } from "react";
 
 const Navbar = () => {
   const { wishlistCount } = useWishlist();
@@ -31,19 +33,30 @@ const Navbar = () => {
   const [currencyList, setCurrencyList] = useState([]);
   const [hoveredItem, setHoveredItem] = useState(null);
   const [productStyles, setProductStyles] = useState({});
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
 
+  const displayPrice = (price) => {
+    return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+  };
 
-   useEffect(() => {
+  useEffect(() => {
     if (isCartOpen || isWishlistOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = "auto";
     }
 
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = "auto";
     };
-  }, [isCartOpen ,isWishlistOpen]);
+  }, [isCartOpen, isWishlistOpen]);
 
   const fetchProductStyles = async (jewelryTypeSlug) => {
     if (productStyles[jewelryTypeSlug]) return; // Already fetched
@@ -83,7 +96,6 @@ const Navbar = () => {
     await logout();
   };
 
-  
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
@@ -120,6 +132,7 @@ const Navbar = () => {
     diamondGemstone: [],
     collection: [],
     occasion: [],
+    color: [],
   });
 
   const fetchData = async () => {
@@ -175,7 +188,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape + " " + item.clarity,
+              name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
                 jewelryTypeSlug: "rings",
@@ -183,11 +196,11 @@ const Navbar = () => {
             })),
           },
           {
-            title: "Shop By Metal",
-            links: navbarData?.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
+            title: "Shop By Gold Color",
+            links: navbarData?.color.map((metal) => ({
+              name: `${metal.name} Gold `,
               path: generateShopAllUrl({
-                metalVariantSlug: metal.metalVariantSlug,
+                metalColorSlug: metal.metalColorSlug,
                 jewelryTypeSlug: "rings",
               }),
             })),
@@ -218,7 +231,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape + " " + item.clarity,
+              name: item.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: item.gemstoneVariantSlug,
                 jewelryTypeSlug: "earrings",
@@ -226,11 +239,11 @@ const Navbar = () => {
             })),
           },
           {
-            title: "Shop By Metal",
-            links: navbarData?.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
+            title: "Shop By Gold Color",
+            links: navbarData?.color.map((metal) => ({
+              name: `${metal.name} Gold`,
               path: generateShopAllUrl({
-                metalVariantSlug: metal.metalVariantSlug,
+                metalColorSlug: metal.metalColorSlug,
                 jewelryTypeSlug: "earrings",
               }),
             })),
@@ -258,11 +271,11 @@ const Navbar = () => {
             })),
           },
           {
-            title: "Shop By Metal",
-            links: navbarData?.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
+            title: "Shop By Gold Color",
+            links: navbarData?.color.map((metal) => ({
+              name: `${metal.name} Gold`,
               path: generateShopAllUrl({
-                metalVariantSlug: metal.metalVariantSlug,
+                metalColorSlug: metal.metalColorSlug,
                 jewelryTypeSlug: "necklaces",
               }),
             })),
@@ -283,7 +296,7 @@ const Navbar = () => {
             title: "Shop By Style",
 
             links: (productStyles["bracelets"] || [])?.map((style) => ({
-              name: style.name ,
+              name: style.name,
               path: generateShopAllUrl({
                 productStyleSlug: style.productStyleSlug,
                 jewelryTypeSlug: "bracelets",
@@ -293,7 +306,7 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((shape) => ({
-              name: shape.shape + " " + shape.clarity,
+              name: shape.shape,
               path: generateShopAllUrl({
                 gemstoneVariantSlug: shape.gemstoneVariantSlug,
                 jewelryTypeSlug: "bracelets",
@@ -301,11 +314,11 @@ const Navbar = () => {
             })),
           },
           {
-            title: "Shop By Metal",
-            links: navbarData?.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
+            title: "Shop By Gold Color",
+            links: navbarData?.color.map((metal) => ({
+              name: `${metal.name} Gold`,
               path: generateShopAllUrl({
-                metalVariantSlug: metal.metalVariantSlug,
+                metalColorSlug: metal.metalColorSlug,
                 jewelryTypeSlug: "bracelets",
               }),
             })),
@@ -335,11 +348,11 @@ const Navbar = () => {
           },
 
           {
-            title: "Shop By Metal",
-            links: navbarData?.metalVariant.map((metal) => ({
-              name: `${metal.metalType.name} ${metal.purityLabel}`,
+            title: "Shop By Gold Color",
+            links: navbarData?.color.map((metal) => ({
+              name: `${metal.name} Gold `,
               path: generateShopAllUrl({
-                metalVariantSlug: metal.metalVariantSlug,
+                metalColorSlug: metal.metalColorSlug,
                 collectionSlug: "mens-collection",
               }),
             })),
@@ -361,21 +374,37 @@ const Navbar = () => {
       GIFTS: {
         categories: [
           {
-            title: "Shop By Occasion",
+            title: "Top Gifts",
+            links: [
+              {
+                name: `Gifts under ${displayPrice(41666.67)}`,
+                path: generateShopAllUrl({
+                  maxPrice: 41666.67,
+                  isGift: "true",
+                }),
+              },
+              {
+                name: `Gifts under ${displayPrice(83333.33)}`,
+                path: generateShopAllUrl({
+                  maxPrice: 83333.33,
+                  isGift: "true",
+                }),
+              },
+              {
+                name: "Best Selling Gifts",
+                path: generateShopAllUrl({
+                  isBestSelling: "true",
+                  isGift: "true",
+                }),
+              },
+            ],
+          },
+          {
+            title: "Gift By Occasion",
             links: navbarData?.occasion.map((occasion) => ({
               name: occasion.name.toLowerCase() + " Gifts",
               path: generateShopAllUrl({
                 occasionSlug: occasion.occasionSlug,
-                isGift: "true",
-              }),
-            })),
-          },
-          {
-            title: "Shop By Collection",
-            links: navbarData?.collection.map((collection) => ({
-              name: collection.name,
-              path: generateShopAllUrl({
-                collectionSlug: collection.collectionSlug,
                 isGift: "true",
               }),
             })),

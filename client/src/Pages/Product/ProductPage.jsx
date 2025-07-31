@@ -324,6 +324,7 @@ const ProductPage = React.memo(() => {
     filters.collection,
     filters.caratWeight,
     filters.dailyWear,
+    filters.metalColorSlug,
   ]);
 
   useEffect(() => {

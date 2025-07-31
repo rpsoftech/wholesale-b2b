@@ -16,6 +16,9 @@ const metalColorService = {
 
     const getMetalColor = await prisma.metalColor.findMany({
       where: whereFilter,
+      orderBy: {
+        createdAt: "desc",
+      },
     });
     if (!getMetalColor) {
       throw new Error({ message: "Metal color not find" });

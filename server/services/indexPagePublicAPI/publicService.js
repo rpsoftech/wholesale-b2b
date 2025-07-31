@@ -2,7 +2,6 @@ import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
 import productVariantService from "../../services/productVariant/productVariantService.js";
 
-
 const publicService = {
   async getPublicIndexData(query) {
     try {
@@ -151,7 +150,8 @@ const publicService = {
           }),
 
         prisma.occasion
-          .findMany({where: { ...whereFilter, isActive: true },
+          .findMany({
+            where: { ...whereFilter, isActive: true },
             orderBy: { createdAt: "desc" },
           })
           .catch((error) => {
@@ -162,7 +162,6 @@ const publicService = {
           throw new Error("Error fetching trending products: " + error.message);
         }),
       ]);
-
 
       return {
         banner,
@@ -195,6 +194,7 @@ const publicService = {
         diamondGemstone,
         collection,
         occasion,
+        color,
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
@@ -256,6 +256,9 @@ const publicService = {
                 productVariant: true,
               },
             },
+          },
+          orderBy: {
+            createdAt: "desc",
           },
         }),
 
@@ -339,6 +342,11 @@ const publicService = {
             },
           },
         }),
+
+        // Color query
+        prisma.metalColor.findMany({
+          orderBy: { createdAt: "desc" },
+        }),
       ]);
 
       return {
@@ -350,6 +358,7 @@ const publicService = {
         diamondGemstone,
         collection,
         occasion,
+        color,
       };
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);

@@ -40,6 +40,7 @@ export const getPublicProductVariant = (filters) => {
     debounceSearch,
     dailyWear,
     caratWeight,
+    metalColorSlug,
   } = filters;
 
   const params = {};
@@ -77,6 +78,7 @@ export const getPublicProductVariant = (filters) => {
 
   if (dailyWear) params.dailyWear = dailyWear;
   if (caratWeight) params.caratWeight = caratWeight;
+  if (metalColorSlug) params.metalColorSlug = metalColorSlug;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };

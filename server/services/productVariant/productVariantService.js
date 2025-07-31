@@ -920,6 +920,7 @@ const productVariantService = {
         endDate,
         jewelryTypeSlug,
         dailyWear,
+        metalColorSlug,
       } = query;
       console.log("query===>", query);
 
@@ -1525,6 +1526,23 @@ const productVariantService = {
         whereFilter = {
           ...whereFilter,
           createdAt: { lte: new Date(endDate) },
+        };
+      }
+
+      if (
+        metalColorSlug !== null &&
+        metalColorSlug !== undefined &&
+        metalColorSlug !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          metalColor: {
+            metalColorSlug: {
+              in: Array.isArray(metalColorSlug)
+                ? metalColorSlug
+                : metalColorSlug?.split(","),
+            },
+          },
         };
       }
 

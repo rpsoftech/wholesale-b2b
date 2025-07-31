@@ -119,6 +119,7 @@ const useFiltration = () => {
   const initialIsApproved = searchParams.get("isApproved") || "";
   const initialIsGift = searchParams.get("isGift") || "";
   const initialDailyWear = searchParams.get("dailyWear") || "";
+  const initialMetalColorSlug = searchParams.get("metalColorSlug") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -228,6 +229,7 @@ const useFiltration = () => {
     isApproved: initialIsApproved,
     isGift: initialIsGift,
     dailyWear: initialDailyWear,
+    metalColorSlug: initialMetalColorSlug,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -267,6 +269,10 @@ const useFiltration = () => {
       searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
     newFilters.jewelryTypeSlug =
       searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
+    newFilters.metalColorSlug =
+      searchParams.get("metalColorSlug")?.split(",").filter(Boolean) || [];
+       newFilters.maxPrice =
+      searchParams.get("maxPrice")?.split(",").filter(Boolean) || [];
 
     setFilters((prev) => ({
       ...prev,
@@ -405,6 +411,8 @@ const useFiltration = () => {
     if (filters.isApproved) params.set("isApproved", filters.isApproved);
     if (filters.isGift) params.set("isGift", filters.isGift);
     if (filters.dailyWear) params.set("dailyWear", filters.dailyWear);
+    if (filters.metalColorSlug)
+      params.set("metalColorSlug", filters.metalColorSlug);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -671,6 +679,7 @@ const useFiltration = () => {
       isApproved: "",
       isGift: "",
       dailyWear: "",
+      metalColorSlug: "",
     });
   };
 
