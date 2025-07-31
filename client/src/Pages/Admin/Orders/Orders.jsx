@@ -83,6 +83,9 @@ const Orders = () => {
     handlePaginationChange(page, filters.pageSize);
   };
 
+  console.log("order ",order);
+  
+
   return (
     <div className=" w-full ">
       <div className="mb-4">

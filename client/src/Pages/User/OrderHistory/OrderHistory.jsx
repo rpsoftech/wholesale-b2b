@@ -9,6 +9,8 @@ import OrderHistorySkeleton from "./OrderHistorySkeleton";
 import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FaRegImage } from "react-icons/fa6";
+import ReturnOrderDialog from "./OrderReturnDialog";
+import { customerOrderReturn } from "../../../api/User/returnOrderApi";
 
 const OrderCard = ({ order, displayPrice }) => {
   const formatDate = (dateString) => {
@@ -54,11 +56,55 @@ const OrderCard = ({ order, displayPrice }) => {
   };
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [selectedOrderItem, setSelectedOrderItem] = useState(null);
+  const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
 
   const handleReviewClick = (orderItem) => {
     setSelectedOrderItem(orderItem);
     setIsReviewDialogOpen(true);
   };
+
+
+const handleSubmit = async () => {
+  if (!reason || photos.length === 0) {
+    toast.error("Please enter a reason and select at least one photo");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const formData = new FormData();
+    formData.append("orderId", orderId);
+    formData.append("reason", reason);
+    photos.forEach((photo, index) => {
+      formData.append("photos", photo);
+    });
+
+    const res = await fetch(`${backendUrl}/order/return-order`, {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      toast.success("Order return request submitted successfully");
+      onClose(); // ✅ Close only after successful response
+    } else {
+      toast.error(data.message || "Something went wrong");
+    }
+  } catch (error) {
+    console.error(error);
+    toast.error("An error occurred while submitting the return request");
+  } finally {
+    setLoading(false);
+    setReason("");
+    setPhotos([]);
+  }
+};
+
+
 
   return (
     <>
@@ -198,7 +244,24 @@ const OrderCard = ({ order, displayPrice }) => {
             </div>
           </Link>
         ))}
+        
+              {order.status === "DELIVERED" && !order.returnStatus && (
+        <div className="px-4 py-2 text-right">
+          <button
+            onClick={() => setIsReturnDialogOpen(true)}
+            className="bg-red-100 text-red-600 hover:bg-red-200 text-sm px-4 py-2 rounded"
+          >
+            Return this Order
+          </button>
+        </div>
+      )}
+
+
       </div>
+
+
+
+
 
       {/* Mobile */}
       <div className="block lg:hidden mx-auto border-b border-brown  shadow overflow-hidden bg-white mb-4">
@@ -328,6 +391,14 @@ const OrderCard = ({ order, displayPrice }) => {
           productVariantId={selectedOrderItem.productVariantId}
         />
       )}
+
+      <ReturnOrderDialog
+        open={isReturnDialogOpen}
+        onClose={() => setIsReturnDialogOpen(false)}
+        onSubmit={handleSubmit}
+        orderId={order.id}
+      />
+
     </>
   );
 };
