@@ -1227,7 +1227,7 @@ const productVariantService = {
         };
       }
 
-        if (
+      if (
         metalColorSlug !== null &&
         metalColorSlug !== undefined &&
         metalColorSlug !== ""
@@ -1545,8 +1545,6 @@ const productVariantService = {
           createdAt: { lte: new Date(endDate) },
         };
       }
-
-    
 
       //sortBy.............................................
       let orderBy = {};
@@ -2075,6 +2073,45 @@ const productVariantService = {
       };
     } catch (error) {
       throw new Error("Something went wrong uploading image: ", error.message);
+    }
+  },
+
+  async updateProductVariantImageOrder(id, images) {
+    try {
+      if (!id || !Array.isArray(images)) {
+        throw { message: "Variant ID and images array are required" };
+      }
+
+      const variantImages = await prisma.productVariantImage.findMany({
+        where: { productVariantId: id },
+      });
+
+      const imageIds = variantImages.map((img) => img.id);
+      const invalidImages = images.filter((img) => !imageIds.includes(img.id));
+
+      if (invalidImages.length > 0) {
+        throw { message: "Some images don't belong to this variant" };
+      }
+
+      // Update display orders in a transaction
+      const result = await prisma.$transaction(
+        images.map((img) =>
+          prisma.productVariantImage.update({
+            where: { id: img.id },
+            data: { displayOrder: img.displayOrder },
+          })
+        )
+      );
+
+      return {
+        success: true,
+        status: 200,
+        message: "Image order updated successfully",
+        data: result,
+      };
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
   },
 

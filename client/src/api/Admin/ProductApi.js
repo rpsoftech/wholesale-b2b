@@ -139,6 +139,10 @@ export const removeProductVariantImage = (imageId) => {
   return axiosPrivate.delete(`/product-variant/remove/image/${imageId}`);
 };
 
+export const updateProductVariantImageOrder = (id, data) => {
+  return axiosPrivate.patch(`/product-variant/update-image-order/${id}`, data);
+};
+
 export const addScrewToVariant = (data) => {
   return axiosPrivate.post(`/product-variant/add/crew`, data);
 };

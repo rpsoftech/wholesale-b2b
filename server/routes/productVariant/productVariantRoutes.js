@@ -29,7 +29,11 @@ router.delete(
   "/remove/image/:id",
   productVariantController.removeProductVariantImage
 );
-
+router.patch(
+  "/update-image-order/:id",
+  upload.any(),
+  productVariantController.updateProductVariantImageOrder
+);
 router.patch(
   "/update/status/:status/:id",
   productVariantController.toggleProductVariant

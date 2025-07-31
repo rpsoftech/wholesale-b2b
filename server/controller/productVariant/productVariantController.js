@@ -423,6 +423,44 @@ const productVariantController = {
     }
   },
 
+  async updateProductVariantImageOrder(request, response) {
+    try {
+      const { id } = request.params;
+      const { images } = request.body;
+
+      if (!id) {
+        return response.status(400).json({
+          success: false,
+          message: "Product variant ID is required",
+        });
+      }
+
+      if (!Array.isArray(images)) {
+        return response.status(400).json({
+          success: false,
+          message: "Images must be provided as an array",
+        });
+      }
+
+      const result = await productVariantService.updateProductVariantImageOrder(
+        id,
+        images
+      );
+
+      return response.status(200).json({
+        success: true,
+        message: "Image display order updated successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error updating image order:`, error);
+      return response.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Failed to update image order",
+      });
+    }
+  },
+
   //add screw..............................................
   async addScrew(request, response) {
     try {
