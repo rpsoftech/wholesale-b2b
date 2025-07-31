@@ -591,7 +591,7 @@ model ProductVariant {
   width                     String?
   height                    String?
   gst                       Int                      @default(0)
-  isActive                  Boolean                  @default(true)
+  isActive                  Boolean                  @default(false)
   createdAt                 DateTime                 @default(now())
   updatedAt                 DateTime                 @updatedAt
   CartItem                  CartItem[]
