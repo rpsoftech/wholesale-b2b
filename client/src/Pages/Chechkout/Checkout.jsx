@@ -25,6 +25,7 @@ import Select from "react-select";
 import countryList from "country-list";
 import { toast } from "sonner";
 import { IoImage } from "react-icons/io5";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -37,7 +38,7 @@ const Checkout = () => {
     value: country.name,
     code: country.code,
   }));
-  const { convertPrice, currency, getCurrencySymbol } =
+  const { convertPrice, currency, getCurrencySymbol, switchCurrency } =
     useContext(CurrencyContext);
   const [couponCode, setCouponCode] = useState("");
   const [giftCode, setGiftCode] = useState("");
@@ -64,8 +65,11 @@ const Checkout = () => {
   const [error, setError] = useState(null);
   const [showPayPalButton, setShowPayPalButton] = useState(false);
   const [orderData, setOrderData] = useState(null);
-
   const navigate = useNavigate();
+
+
+
+
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
@@ -107,6 +111,8 @@ const Checkout = () => {
       navigate("/shop-all");
     }
   }, [cartData, loading, navigate]);
+
+
 
   const addressForm = useFormik({
     initialValues: {
@@ -176,9 +182,8 @@ const Checkout = () => {
   }) => {
     return (
       <div
-        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${
-          selectedAddress?.id === id ? "border-2 border-brown" : ""
-        }`}
+        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${selectedAddress?.id === id ? "border-2 border-brown" : ""
+          }`}
         onClick={() => setSelectedAddress(rawAddress)}
       >
         <div className="flex justify-between items-start w-full">
@@ -188,9 +193,8 @@ const Checkout = () => {
             <p className="mt-2 font-medium">Mobile: {mobile}</p>
           </div>
           <span
-            className={`text-[10px] sm:text-xs  px-3 py-1 ${
-              selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
-            }  rounded-full text-white`}
+            className={`text-[10px] sm:text-xs  px-3 py-1 ${selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+              }  rounded-full text-white`}
           >
             {tag}
           </span>
@@ -227,19 +231,18 @@ const Checkout = () => {
 
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
-      className={`relative ${
-        isCartItem
-          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
-          : "w-full aspect-square"
-      }`}
+      className={`relative ${isCartItem
+        ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+        : "w-full aspect-square"
+        }`}
     >
       <Swiper
         loop={true}
         pagination={
           !isCartItem
             ? {
-                clickable: true,
-              }
+              clickable: true,
+            }
             : false
         }
         autoplay={{
@@ -269,9 +272,8 @@ const Checkout = () => {
                   muted
                   playsInline
                   className="w-full h-full object-cover"
-                  aria-label={`${productVariant.productVariantTitle} video ${
-                    index + 1
-                  }`}
+                  aria-label={`${productVariant.productVariantTitle} video ${index + 1
+                    }`}
                 />
               ) : (
                 <img
@@ -338,8 +340,6 @@ const Checkout = () => {
         code: giftCode,
       });
 
-      console.log("gift apply", response);
-
       if (response.data.success) {
         setGiftMessage("Coupon applied successfully!");
         setIsGiftApplied(true);
@@ -361,7 +361,11 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
+      console.log("mai hu don");
+      
+         toast.error("Please select a shipping address")
       setError("Please select a shipping address");
+    
       return;
     }
 
@@ -384,7 +388,8 @@ const Checkout = () => {
         paymentMethod: paymentMethod === "razorpay" ? "RAZORPAY" : "PAYPAL",
         totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
-        currency: currency === "INR" ? "INR" : "USD",
+        // currency: currency === "INR" ? "INR" : "USD",
+        currency: paymentMethod === "paypal" ? "USD" : (currency === "INR" ? "INR" : "USD"),
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
@@ -398,8 +403,11 @@ const Checkout = () => {
         })),
       };
 
+      const orderResponse = await createOrder(orderData);
+
+
       if (paymentMethod === "razorpay") {
-        const orderResponse = await createOrder(orderData);
+        // const orderResponse = await createOrder(orderData);
 
         if (orderResponse?.data) {
           const script = document.createElement("script");
@@ -475,11 +483,62 @@ const Checkout = () => {
           document.body.appendChild(script);
         }
       } else if (paymentMethod === "paypal") {
-        // PayPal integration would go here
+        if (orderResponse?.data) {
+          const paypalScript = document.createElement("script");
+          paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${import.meta.env.VITE_PAYPAL_CLIENT_ID}&currency=USD`;
+          paypalScript.onload = () => {
+            window.paypal.Buttons({
+              createOrder: function (data, actions) {
+                return actions.order.create({
+                  purchase_units: [
+                    {
+                      amount: {
+                        value: finalAmount.toFixed(2), // Use finalAmount from above
+                      },
+                      description: "Order Payment - Jupi Diamonds",
+                    },
+                  ],
+                });
+              },
+              onApprove: async function (data, actions) {
+                const captureResult = await actions.order.capture();
+
+                // You may want to send `captureResult` to backend to mark the order as paid
+                // Example:
+                const verificationResponse = await verifyPaypalPayment({
+                  orderId: orderResponse?.data?.data?.id,
+                  paypalOrderId: data.orderID,
+                  paypalPaymentId: captureResult.id,
+                });
+
+                if (verificationResponse.status === 200) {
+                  console.log("PayPal payment verified:", verificationResponse.data);
+                  navigate(`/payment/success`);
+                  setTimeout(() => {
+                    navigate(`/user/order-history`);
+                  }, 6000);
+                } else {
+                  console.log("PayPal verification failed:", verificationResponse.data);
+                  navigate(`/payment/failed`);
+                }
+              },
+              onError: function (err) {
+                console.error("PayPal payment error:", err);
+                toast.error("PayPal payment failed. Please try again.");
+                navigate("/payment/failed");
+              },
+              onCancel: function () {
+                toast.info("Payment cancelled.");
+              },
+            }).render("#paypal-button-container"); // This container should exist on your page
+          };
+          document.body.appendChild(paypalScript);
+        }
         return;
       }
     } catch (error) {
       console.log("Error creating order:", error);
+      toast.error(error?.response?.data?.message || "Something went wrong");
       setError("Failed to create order. Please try again.");
     } finally {
       setPayLoading(false);
@@ -520,7 +579,7 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.houseNo &&
-                    addressForm.errors.houseNo ? (
+                      addressForm.errors.houseNo ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.houseNo}
                       </div>
@@ -581,7 +640,7 @@ const Checkout = () => {
                       }}
                     />
                     {addressForm.touched.addressType &&
-                    addressForm.errors.addressType ? (
+                      addressForm.errors.addressType ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.addressType}
                       </div>
@@ -599,7 +658,7 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.landMark &&
-                    addressForm.errors.landMark ? (
+                      addressForm.errors.landMark ? (
                       <div className="text-red-500 text-xs mt-1">
                         {addressForm.errors.landMark}
                       </div>
@@ -713,7 +772,7 @@ const Checkout = () => {
                         }}
                       />
                       {addressForm.touched.country &&
-                      addressForm.errors.country ? (
+                        addressForm.errors.country ? (
                         <div className="text-red-500 text-xs mt-1">
                           {addressForm.errors.country}
                         </div>
@@ -731,7 +790,7 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.postalCode &&
-                      addressForm.errors.postalCode ? (
+                        addressForm.errors.postalCode ? (
                         <div className="text-red-500 text-xs mt-1">
                           {addressForm.errors.postalCode}
                         </div>
@@ -846,11 +905,14 @@ const Checkout = () => {
                 onChange={() => {
                   setPaymentMethod("razorpay");
                   setShowPayPalButton(false);
+                  switchCurrency("INR");
                 }}
                 className="mr-2"
               />
               Razorpay Payment Gateway
             </label>
+
+
             <label className="flex items-center border-2 border-gray px-4 py-2 ">
               <input
                 type="radio"
@@ -860,6 +922,7 @@ const Checkout = () => {
                 onChange={() => {
                   setPaymentMethod("paypal");
                   setShowPayPalButton(true);
+                  switchCurrency("USD");
                 }}
                 className="mr-2"
               />
@@ -893,52 +956,42 @@ const Checkout = () => {
             </label>
           </div>
         </div>
-
         {paymentMethod === "paypal" && (
-          <div className="mt-4">
-            {showPayPalButton && (
-              <PayPalButton
-                amount={convertPrice(cartData?.cartSummery.grandTotal)}
-                currency={currency === "INR" ? "USD" : currency}
-                onSuccess={async (details) => {
-                  try {
-                    // Create the order after successful PayPal payment
-                    const orderResponse = await createOrder(orderData);
-                    if (orderResponse.status === 201) {
-                      navigate(`/payment/success`);
-                      setTimeout(() => {
-                        navigate(`/user/order-history`);
-                      }, 6000);
-                    } else {
-                      navigate(`/payment/failed`);
-                    }
-                  } catch (error) {
-                    console.log(
-                      "Error creating order after PayPal payment:",
-                      error
-                    );
-                    setError(
-                      "Payment was successful but order creation failed. Please contact support."
-                    );
-                  }
-                }}
-                onError={(errorMsg) => {
-                  setError(errorMsg);
-                }}
-                disabled={
-                  !selectedAddress || !cartData?.cart?.cartItems?.length
-                }
-              />
+          <button
+            type="button"
+            onClick={handleOrderSubmit}
+            disabled={
+              payLoading ||
+            
+              !cartData?.cart?.cartItems?.length
+            }
+            className="w-full bg-yellow-400 text-black pt-2 mt-0 font-semibold rounded-md hover:bg-yellow-500 shadow-sm"
+          >
+            {payLoading ? (
+              <span className="animate-pulse">Processing PayPal...</span>
+            ) : (
+              <>
+                <img
+                  src="https://www.paypalobjects.com/webstatic/en_US/i/buttons/checkout-logo-large.png"
+                  alt="Pay with PayPal"
+                  className="h-5 inline-block mr-2"
+                />
+                Pay with PayPal
+              </>
             )}
-          </div>
+            <div id="paypal-button-container" className="mt-2" />
+          </button>
         )}
+
+
+
         {paymentMethod !== "paypal" && (
           <button
             type="button"
             onClick={handleOrderSubmit}
             disabled={
               payLoading ||
-              !selectedAddress ||
+               
               !cartData?.cart?.cartItems?.length
             }
             className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
@@ -1033,9 +1086,8 @@ const Checkout = () => {
               />
               {couponMessage && (
                 <p
-                  className={`text-xs mt-1 ${
-                    isCouponApplied ? "text-green-600" : "text-red-500"
-                  }`}
+                  className={`text-xs mt-1 ${isCouponApplied ? "text-green-600" : "text-red-500"
+                    }`}
                 >
                   {couponMessage}
                 </p>
@@ -1044,15 +1096,14 @@ const Checkout = () => {
             <button
               onClick={handleApplyCoupon}
               disabled={couponLoading || isCouponApplied}
-              className={`${
-                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
-              } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+                } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {couponLoading
                 ? "Applying..."
                 : isCouponApplied
-                ? "Applied"
-                : "Apply"}
+                  ? "Applied"
+                  : "Apply"}
             </button>
           </div>
 
@@ -1068,9 +1119,8 @@ const Checkout = () => {
               />
               {giftMessage && (
                 <p
-                  className={`text-xs mt-1 ${
-                    isGiftApplied ? "text-green-600" : "text-red-500"
-                  }`}
+                  className={`text-xs mt-1 ${isGiftApplied ? "text-green-600" : "text-red-500"
+                    }`}
                 >
                   {giftMessage}
                 </p>
@@ -1079,15 +1129,14 @@ const Checkout = () => {
             <button
               onClick={handleGift}
               disabled={giftLoading || isGiftApplied}
-              className={`${
-                isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-              } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${isGiftApplied ? "bg-green-100" : "bg-lightBrown"
+                } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {giftLoading
                 ? "Applying..."
                 : isGiftApplied
-                ? "Applied"
-                : "Apply"}
+                  ? "Applied"
+                  : "Apply"}
             </button>
           </div>
         </div>
@@ -1129,13 +1178,13 @@ const Checkout = () => {
             <span>
               {isCouponApplied
                 ? displayPrice(
-                    (couponData?.finalAmount || 0) -
-                      (isGiftApplied ? giftData?.value || 0 : 0)
-                  )
+                  (couponData?.finalAmount || 0) -
+                  (isGiftApplied ? giftData?.value || 0 : 0)
+                )
                 : displayPrice(
-                    (cartData?.cartSummery.grandTotal || 0) -
-                      (isGiftApplied ? giftData?.value || 0 : 0)
-                  )}
+                  (cartData?.cartSummery.grandTotal || 0) -
+                  (isGiftApplied ? giftData?.value || 0 : 0)
+                )}
             </span>{" "}
           </div>
         </div>

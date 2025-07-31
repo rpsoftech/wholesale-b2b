@@ -134,9 +134,15 @@ const orderController = {
   // Order Sales Report
   async orderSalesReport(req, res) {
     try {
-      const year = new Date().getFullYear();
-      const data = await orderService.getOrderReportGrouped(year, req.query);
+      const { date } = req.query;
 
+      if (!date) {
+        return res.status(400).json({
+          success: false,
+          message: "Date is required to generate report",
+        });
+      }
+      const data = await orderService.getCompleteSalesReportByDate(date);
       res.status(200).json({
         success: true,
         message: "fetch Order Report",
@@ -154,53 +160,27 @@ const orderController = {
   // order report
   async orderReport(req, res) {
     try {
-      const year = new Date().getFullYear();
-      const { status } = req.query;
+      const { date } = req.query;
 
-      if (!status) {
-        res.status(400).json({
-          success: true,
-          message: "Status is Required",
+      if (!date) {
+        return res.status(400).json({
+          success: false,
+          message: "Date is required to generate report",
         });
       }
 
-      const OrderStatusEnum = [
-        "PENDING",
-        "CONFIRMED",
-        "SHIPPED",
-        "DELIVERED",
-        "CANCELLED",
-        "RETURN_REQUESTED",
-        "RETURN_APPROVED",
-        "RETURNED",
-        "REFUNDED",
-      ];
+      const reportData = await orderService.getOrderReportByStatusFilter(date);
 
-      const isValidStatus = OrderStatusEnum.includes(status);
-
-      if (!isValidStatus) {
-        res.status(400).json({
-          sucess: false,
-          message: "Status is Not Valid",
-        });
-      }
-
-      const data = await orderService.getOrderReportByStatusFilter({
-        status,
-        year,
-        query: req.query,
-      });
-
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
-        message: "Order Report Are:-",
-        data,
+        message: "Order Report:",
+        data: reportData,
       });
     } catch (error) {
-      console.error("Error generating grouped report:", error);
-      res.status(500).json({
+      console.error("Error generating order report:", error);
+      return res.status(500).json({
         success: false,
-        message: "Failed to generate grouped order report",
+        message: "Failed to generate order report",
       });
     }
   },
@@ -277,25 +257,25 @@ const orderController = {
   // admin change staus of return request 
   async adminReturnRequestStatus(req, res, next) {
     try {
-    
-      const {isApproved}=req.body
-      const {id}=req.params
 
-      if(!isApproved  || !id){
-         res.status(400).json({
-        success: false,
-        message: "Status or Id Required",
-      });
+      const { isApproved } = req.body
+      const { id } = req.params
+
+      if (!isApproved || !id) {
+        res.status(400).json({
+          success: false,
+          message: "Status or Id Required",
+        });
       }
 
 
-      const result=await orderService.adminReturnRequestStatus({id,isApproved})
+      const result = await orderService.adminReturnRequestStatus({ id, isApproved })
 
 
       res.status(200).json({
-        success:true,
-        message:"Return Request Status Changed",
-        data:result
+        success: true,
+        message: "Return Request Status Changed",
+        data: result
       })
 
 

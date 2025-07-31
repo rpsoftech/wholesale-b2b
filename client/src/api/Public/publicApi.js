@@ -206,6 +206,7 @@ export const trackCustomerOrder = (orderNumber) => {
 export const getMyGiftCards = () => {
   return axiosPrivate.get(`/gift/voucher/my/card`);
 };
+
 export const redeemGiftCard = (data) => {
   return axiosPrivate.post(`/gift/voucher/customer/redeem`, data);
 };
