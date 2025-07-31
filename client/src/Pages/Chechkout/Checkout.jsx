@@ -361,11 +361,15 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
+<<<<<<< HEAD
       console.log("mai hu don");
       
          toast.error("Please select a shipping address")
       setError("Please select a shipping address");
     
+=======
+      toast.error("Please select a shipping address");
+>>>>>>> 72edc4ca7099caec95441f4009d10a56a29af46c
       return;
     }
 
@@ -388,8 +392,12 @@ const Checkout = () => {
         paymentMethod: paymentMethod === "razorpay" ? "RAZORPAY" : "PAYPAL",
         totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
+<<<<<<< HEAD
         // currency: currency === "INR" ? "INR" : "USD",
         currency: paymentMethod === "paypal" ? "USD" : (currency === "INR" ? "INR" : "USD"),
+=======
+        currency: currency,
+>>>>>>> 72edc4ca7099caec95441f4009d10a56a29af46c
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
@@ -416,7 +424,7 @@ const Checkout = () => {
             const options = {
               key: import.meta.env.VITE_RAZORPAY_KEY_ID,
               amount: convertPrice(orderData.finalAmount) * 100,
-              currency: currency === "INR" ? "INR" : "USD",
+              currency: currency,
               name: "Jupi Diamonds",
               image: "/jupi-logo.png",
               description: "Order Payment",
@@ -483,6 +491,7 @@ const Checkout = () => {
           document.body.appendChild(script);
         }
       } else if (paymentMethod === "paypal") {
+<<<<<<< HEAD
         if (orderResponse?.data) {
           const paypalScript = document.createElement("script");
           paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${import.meta.env.VITE_PAYPAL_CLIENT_ID}&currency=USD`;
@@ -540,6 +549,27 @@ const Checkout = () => {
       console.log("Error creating order:", error);
       toast.error(error?.response?.data?.message || "Something went wrong");
       setError("Failed to create order. Please try again.");
+=======
+        // PayPal integration would go here
+        const orderResponse = await createOrder(orderData);
+        if (orderResponse?.data) {
+          // Store order data for PayPal success handler
+          setOrderData({
+            ...orderData,
+            orderId: orderResponse.data.data.id,
+          });
+
+          // Show PayPal button
+          setShowPayPalButton(true);
+        }
+      }
+    } catch (error) {
+      console.log("Error creating order:", error);
+      toast.error(
+        error.response.data.message ||
+          "Failed to create order. Please try again."
+      );
+>>>>>>> 72edc4ca7099caec95441f4009d10a56a29af46c
     } finally {
       setPayLoading(false);
     }
@@ -957,6 +987,7 @@ const Checkout = () => {
           </div>
         </div>
         {paymentMethod === "paypal" && (
+<<<<<<< HEAD
           <button
             type="button"
             onClick={handleOrderSubmit}
@@ -978,6 +1009,37 @@ const Checkout = () => {
                 />
                 Pay with PayPal
               </>
+=======
+          <div className="mt-4">
+            {showPayPalButton && (
+              <PayPalButton
+                amount={convertPrice(cartData?.cartSummery.grandTotal)}
+                currency={currency === "INR" ? "USD" : currency}
+                onSuccess={async (details) => {
+                  try {
+                    navigate(`/payment/success`);
+                    setTimeout(() => {
+                      navigate(`/user/order-history`);
+                    }, 6000);
+                  } catch (error) {
+                    console.log(
+                      "Error creating order after PayPal payment:",
+                      error
+                    );
+                    setError(
+                      "Payment was successful but order creation failed. Please contact support."
+                    );
+                  }
+                }}
+                onError={(errorMsg) => {
+                  setError(errorMsg);
+                  navigate(`/payment/failed`);
+                }}
+                disabled={
+                  !selectedAddress || !cartData?.cart?.cartItems?.length
+                }
+              />
+>>>>>>> 72edc4ca7099caec95441f4009d10a56a29af46c
             )}
             <div id="paypal-button-container" className="mt-2" />
           </button>

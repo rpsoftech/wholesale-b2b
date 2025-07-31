@@ -264,6 +264,7 @@ const productController = {
       });
     } catch (error) {
       console.error(`Error in BulkUpload Product: ${error}`);
+      
       const prismaError = handlePrismaError(error);
       return res.json({
         statusCode: prismaError.statusCode,

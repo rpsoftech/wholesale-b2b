@@ -120,7 +120,8 @@ const AllProducts = () => {
 
     try {
       const response = await bulkUploadProductsFromExcel(selectedFile);
-
+      console.log("Bulk Upload Response:", response);
+      
       if (response.data.success) {
         toast.success(
           response.data.message || "Products uploaded successfully!"
@@ -132,7 +133,7 @@ const AllProducts = () => {
         toast.error(response.data.message || "Upload failed");
       }
     } catch (error) {
-      console.error("Upload error:", error);
+      console.log("Upload error:", error);
       toast.error(error.response?.data?.message || "Failed to upload products");
     } finally {
       setIsUploading(false);
@@ -518,7 +519,7 @@ const AllProducts = () => {
                               Template File
                             </p>
                             <a
-                              href="/admin/BulkProduct_Test_Template.xlsx"
+                              href="/admin/Demo_bulk_products.xlsx"
                               download="BulkProduct_Test_Template.xlsx"
                               className="text-lime-600 hover:text-lime-800 text-xs underline"
                             >

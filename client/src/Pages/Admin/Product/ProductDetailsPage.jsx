@@ -264,10 +264,10 @@ export default function ProductDetailsPage() {
       label: "Price Per Gram",
       value: formatPrice(product.metalVariant?.metalPriceInGram),
     },
-    {
-      label: "Buy Back Price",
-      value: formatPrice(product.metalVariant?.byBackPrice),
-    },
+    // {
+    //   label: "Buy Back Price",
+    //   value: formatPrice(product.metalVariant?.byBackPrice),
+    // },
     { label: "Created At", value: formatDate(product.metalVariant?.createdAt) },
     { label: "Updated At", value: formatDate(product.metalVariant?.updatedAt) },
   ];
@@ -285,10 +285,10 @@ export default function ProductDetailsPage() {
       value: formatPrice(product.gemstoneVariant?.gemstonePrice),
     },
     { label: "Shape", value: product.gemstoneVariant?.shape },
-    {
-      label: "Dimensions",
-      value: `${product.gemstoneVariant?.height} × ${product.gemstoneVariant?.width} × ${product.gemstoneVariant?.depth} mm`,
-    },
+    // {
+    //   label: "Dimensions",
+    //   value: `${product.gemstoneVariant?.height} × ${product.gemstoneVariant?.width} × ${product.gemstoneVariant?.depth} mm`,
+    // },
     { label: "Certification", value: product.gemstoneVariant?.certification },
     {
       label: "Certificate Number",
