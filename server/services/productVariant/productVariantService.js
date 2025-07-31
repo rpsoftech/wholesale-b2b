@@ -1227,6 +1227,23 @@ const productVariantService = {
         };
       }
 
+        if (
+        metalColorSlug !== null &&
+        metalColorSlug !== undefined &&
+        metalColorSlug !== ""
+      ) {
+        whereFilter = {
+          ...whereFilter,
+          metalColor: {
+            metalColorSlug: {
+              in: Array.isArray(metalColorSlug)
+                ? metalColorSlug
+                : metalColorSlug?.split(","),
+            },
+          },
+        };
+      }
+
       //sortBy.............................................
       let orderBy = {};
       if (sortBy && sortOrder) {
@@ -1529,22 +1546,7 @@ const productVariantService = {
         };
       }
 
-      if (
-        metalColorSlug !== null &&
-        metalColorSlug !== undefined &&
-        metalColorSlug !== ""
-      ) {
-        whereFilter = {
-          ...whereFilter,
-          metalColor: {
-            metalColorSlug: {
-              in: Array.isArray(metalColorSlug)
-                ? metalColorSlug
-                : metalColorSlug?.split(","),
-            },
-          },
-        };
-      }
+    
 
       //sortBy.............................................
       let orderBy = {};
