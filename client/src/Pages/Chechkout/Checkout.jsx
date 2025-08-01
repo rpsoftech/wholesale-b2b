@@ -1034,7 +1034,7 @@ const Checkout = () => {
               <div key={idx} className="flex items-start gap-2">
                 {renderProductImages(item.productVariant, true)}
                 <div className="flex justify-between w-full items-start">
-                  <div>
+                  <div className="max-w-[300px]">
                     <Link
                       to={`/shop-all/details/${item.productVariant?.productVariantSlug}`}
                       className="hover:text-black hover:underline"

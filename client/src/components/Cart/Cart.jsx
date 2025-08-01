@@ -275,18 +275,18 @@ const Cart = ({ onClose }) => {
                               to={`/shop-all/details/${productVariant?.productVariantSlug}`}
                               className="hover:underline hover:text-black"
                             >
-                              <p className="text-xs xl:text-sm font-semibold text-gray-800">
+                              <p className="text-xs xl:text-sm font-semibold text-gray-800 line-clamp-2">
                                 {productVariant?.productVariantTitle}
                               </p>
                             </Link>
                             {/* Display both size and screw options if they exist */}
                             {sizeLabel && (
-                              <p className="text-xs font-medium text-gray-500">
+                              <p className="text-[11px] sm:text-xs font-medium text-gray-500">
                                 {sizeLabel}
                               </p>
                             )}
                             {screwLabel && (
-                              <p className="text-xs font-medium text-gray-500">
+                              <p className="text-[11px] sm:text-xs font-medium text-gray-500">
                                 {screwLabel}
                               </p>
                             )}
@@ -304,7 +304,7 @@ const Cart = ({ onClose }) => {
                             </button>
                           </div>
                         </div>
-                        <div className="mt-2 md:mt-3 flex items-center border-2 w-20 md:w-20 justify-between px-2 md:px-2 py-0.5 md:py-1 rounded border-brown">
+                        <div className="mt-2 md:mt-3 flex items-center border-2 w-20 md:w-20 justify-between px-2 md:px-2 py-0.5 md:py-1  border-brown">
                           <button
                             className={`text-sm ${
                               item.quantity <= 1 ? "cursor-not-allowed" : "cp"
