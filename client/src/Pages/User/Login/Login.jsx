@@ -29,6 +29,7 @@ export default function Login() {
   const from =
     (location.state && location.state.from && location.state.from.pathname) ||
     "/";
+  console.log("Redirecting from:", from);
 
   // Function to migrate guest cart to user cart
   const migrateGuestCart = async () => {

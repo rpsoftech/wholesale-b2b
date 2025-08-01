@@ -138,6 +138,9 @@ body {
 .bg-lightBrown {
   background-color: #f5e7d6;
 }
+.fill-brown {
+  fill: #ce967e;
+}
 
 .text-brown {
   color: #ce967e;

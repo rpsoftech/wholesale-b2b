@@ -606,7 +606,7 @@ export default function ProductDetailPage() {
                     disabled={addWishLoading}
                     className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
                       isInWishlist(currentVariant?.id)
-                        ? "border-brown bg-brown text-white"
+                        ? "border-black bg-black text-white"
                         : "border-black text-black hover:bg-black hover:text-white"
                     } ${
                       addWishLoading ? "opacity-70 cursor-not-allowed" : ""

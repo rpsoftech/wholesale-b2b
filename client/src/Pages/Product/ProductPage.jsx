@@ -894,7 +894,7 @@ const ProductPage = React.memo(() => {
                       <Link
                         to={`/shop-all/details/${product?.productVariantSlug}`}
                         key={product.id}
-                        className="bg-white  hover:shadow-md transition duration-200 overflow-hidden relative"
+                        className="bg-white  hover:shadow-md group transition duration-200 overflow-hidden relative"
                       >
                         <button
                           ref={(el) => (wishlistRefs.current[product.id] = el)}
@@ -907,9 +907,9 @@ const ProductPage = React.memo(() => {
                           }
                         >
                           {isProductWishlisted ? (
-                            <FaHeart className="text-red-500 fill-red-500 w-4 h-4 md:w-5 md:h-5" />
+                            <FaHeart className="text-brown fill-brown w-4 h-4 md:w-5 md:h-5" />
                           ) : (
-                            <FaRegHeart className="text-gray-600 w-4 h-4 md:w-5 md:h-5 hover:text-red-500 transition-colors duration-200" />
+                            <FaRegHeart className="text-gray-600 w-4 h-4 md:w-5 md:h-5 group-hover:text-[#C68B73] transition-colors duration-200" />
                           )}
                         </button>
                         <button
@@ -919,8 +919,8 @@ const ProductPage = React.memo(() => {
                                 p.productVariantSlug ===
                                 product.productVariantSlug
                             )
-                              ? "text-blue-500 fill-blue-500"
-                              : "text-gray-600"
+                              ? "text-[#674335] fill-[#674335]"
+                              : "text-gray-400"
                           }`}
                           onClick={(e) => handleCompareClick(e, product)}
                           aria-label={
