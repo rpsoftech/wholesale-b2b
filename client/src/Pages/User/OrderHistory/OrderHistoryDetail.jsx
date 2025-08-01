@@ -282,8 +282,9 @@ const OrderHistoryDetail = () => {
               </div>
             ))}
 
-            <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
-              {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+
+            {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+              <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
                 <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
                   <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
                   <p className="text-gray-600 mb-0.5">
@@ -308,8 +309,9 @@ const OrderHistoryDetail = () => {
                     </div>
                   )}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
+
 
 
           </div>
