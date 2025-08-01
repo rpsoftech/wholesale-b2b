@@ -1650,7 +1650,11 @@ const productVariantService = {
               jewelryType: true,
             },
           },
-          productVariantImage: true,
+          productVariantImage: {
+            orderBy:{
+              displayOrder: 'asc'
+            }
+          },
           productSize: true,
           metalColor: {
             select: {

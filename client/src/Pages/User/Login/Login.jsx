@@ -52,11 +52,10 @@ export default function Login() {
             optionType: item.optionType,
             optionId: item.optionId,
           };
-          
 
           try {
             const response = await addItemToCart(payload);
-            
+
             // Check if response status is 200 (success)
             if (response.status === 200) {
               return { success: true, data: response.data };
@@ -68,7 +67,7 @@ export default function Login() {
               `Failed to migrate item ${item.productVariantId}:`,
               error
             );
-            throw error; 
+            throw error;
           }
         })
       );
@@ -152,7 +151,11 @@ export default function Login() {
           localStorage.removeItem("guestCart");
         }
         setTimeout(() => {
-          navigate(from, { replace: true });
+          if (from === "/checkout") {
+            navigate("/checkout", { replace: true });
+          } else {
+            navigate(from, { replace: true });
+          }
         }, 2000);
       } else if (response.status === 401) {
         toast.error("Invalid email or password. Please try again.");
