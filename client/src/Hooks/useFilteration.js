@@ -269,10 +269,16 @@ const useFiltration = () => {
       searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
     newFilters.jewelryTypeSlug =
       searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
-    newFilters.metalColorSlug =
-      searchParams.get("metalColorSlug")?.split(",").filter(Boolean) || [];
-       newFilters.maxPrice =
-      searchParams.get("maxPrice")?.split(",").filter(Boolean) || [];
+
+    if (searchParams.get("metalColorSlug")) {
+      newFilters.metalColorSlug =
+        searchParams.get("metalColorSlug")?.split(",").filter(Boolean) || [];
+    }
+
+    if (searchParams.get("maxPrice")) {
+      newFilters.maxPrice =
+        searchParams.get("maxPrice")?.split(",").filter(Boolean) || [];
+    }
 
     setFilters((prev) => ({
       ...prev,
@@ -396,7 +402,8 @@ const useFiltration = () => {
       params.set("collectionSlug", filters.collectionSlug);
     if (filters.jewelryTypeSlug)
       params.set("jewelryTypeSlug", filters.jewelryTypeSlug);
-    if (filters.limit) params.set("limit", filters.limit);
+    if (filters.limit && filters.limit !== "")
+      params.set("limit", filters.limit);
     if (filters.shape) params.set("shape", filters.shape);
     if (filters.metal) params.set("metal", filters.metal);
     if (filters.style) params.set("style", filters.style);
@@ -673,7 +680,7 @@ const useFiltration = () => {
       caratWeight: "",
 
       categorySlug: "",
-      date: " ",
+      date: "",
       isRedeemed: "",
       orderNumber: "",
       isApproved: "",

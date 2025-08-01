@@ -19,6 +19,7 @@ import {
 import { Button } from "../ui/button";
 import { Link } from "react-router-dom";
 import { CurrencyContext } from "../../Context/CurrencyContext";
+import { formatSizeUnit } from "../../lib/sizeUtils";
 
 const renderProductImages = (productVariant, isCartItem = false) => (
   <div
@@ -254,7 +255,13 @@ const Cart = ({ onClose }) => {
 
                   // Generate labels for both options
                   const sizeLabel = selectedSize
-                    ? `Size: ${selectedSize.label} ${selectedSize.unit}`
+                    ? `Size: ${selectedSize.label} ${formatSizeUnit(
+                        selectedSize.unit
+                      )} ${
+                        selectedSize.circumference
+                          ? `- ${selectedSize.circumference}`
+                          : ""
+                      }`
                     : null;
 
                   const screwLabel = selectedScrew
@@ -356,7 +363,9 @@ const Cart = ({ onClose }) => {
               <Link
                 to={isGuest ? "/login" : "/checkout"}
                 onClick={onClose}
-                 state={{ from: { pathname: isGuest ? "/checkout" : "/checkout" } }}
+                state={{
+                  from: { pathname: isGuest ? "/checkout" : "/checkout" },
+                }}
                 className="block text-center w-full mt-2 text-sm md:text-sm xl:text-lg bg-brown text-white py-2"
               >
                 {isGuest ? "Login to Checkout" : "Checkout"}

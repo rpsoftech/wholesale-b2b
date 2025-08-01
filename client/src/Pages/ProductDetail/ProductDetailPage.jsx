@@ -18,6 +18,7 @@ import { AuthContext } from "../../Context/Auth";
 import ButtonLoading from "../../components/Loaders/ButtonLoading";
 import { ImDownload2 } from "react-icons/im";
 import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouselModal";
+import { formatSizeUnit } from "../../lib/sizeUtils";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -127,57 +128,60 @@ export default function ProductDetailPage() {
       : baseUrl;
   };
 
- useEffect(() => {
-  const fetchProductDetails = async () => {
-    setLoading(true);
-    try {
-      const response = await fetchProductBySlug(productVariantSlug);
-      setProduct(response.data.data);
+  useEffect(() => {
+    const fetchProductDetails = async () => {
+      setLoading(true);
+      try {
+        const response = await fetchProductBySlug(productVariantSlug);
+        setProduct(response.data.data);
 
-      // Find the variant that matches the productVariantSlug
-      let initialVariant = null;
-      for (const group of response.data.data.groupedVariants) {
-        for (const color of group.colors) {
-          if (color.variant.productVariantSlug === productVariantSlug) {
-            initialVariant = color.variant;
-            setSelectedMetalVariant(group.metalVariant);
-            setSelectedColor(color);
-            if (color.variant.productVariantImage?.length > 0) {
-              setSelectedImage(color.variant.productVariantImage[0].imageUrl);
+        // Find the variant that matches the productVariantSlug
+        let initialVariant = null;
+        for (const group of response.data.data.groupedVariants) {
+          for (const color of group.colors) {
+            if (color.variant.productVariantSlug === productVariantSlug) {
+              initialVariant = color.variant;
+              setSelectedMetalVariant(group.metalVariant);
+              setSelectedColor(color);
+              if (color.variant.productVariantImage?.length > 0) {
+                setSelectedImage(color.variant.productVariantImage[0].imageUrl);
+              }
+              break;
             }
-            break;
           }
+          if (initialVariant) break;
         }
-        if (initialVariant) break;
-      }
 
-      // If variant not found (fallback), use first variant
-      if (!initialVariant && response.data.data?.groupedVariants?.length > 0) {
-        const firstGroup = response.data.data.groupedVariants[0];
-        setSelectedMetalVariant(firstGroup.metalVariant);
-        if (firstGroup.colors.length > 0) {
-          setSelectedColor(firstGroup.colors[0]);
-          if (firstGroup.colors[0].variant.productVariantImage?.length > 0) {
-            setSelectedImage(
-              firstGroup.colors[0].variant.productVariantImage[0].imageUrl
-            );
+        // If variant not found (fallback), use first variant
+        if (
+          !initialVariant &&
+          response.data.data?.groupedVariants?.length > 0
+        ) {
+          const firstGroup = response.data.data.groupedVariants[0];
+          setSelectedMetalVariant(firstGroup.metalVariant);
+          if (firstGroup.colors.length > 0) {
+            setSelectedColor(firstGroup.colors[0]);
+            if (firstGroup.colors[0].variant.productVariantImage?.length > 0) {
+              setSelectedImage(
+                firstGroup.colors[0].variant.productVariantImage[0].imageUrl
+              );
+            }
           }
         }
+      } catch (error) {
+        toast.error("Failed to fetch product details");
+        console.log("Error fetching product details:", error);
+        navigate("/shop-all");
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      toast.error("Failed to fetch product details");
-      console.log("Error fetching product details:", error);
-      navigate("/shop-all");
-    } finally {
-      setLoading(false);
+    };
+
+    if (productVariantSlug) {
+      fetchProductDetails();
     }
-  };
-
-  if (productVariantSlug) {
-    fetchProductDetails();
-  }
-  window.scrollTo(0, 0);
-}, [productVariantSlug, navigate]);
+    window.scrollTo(0, 0);
+  }, [productVariantSlug, navigate]);
 
   // Get the currently selected variant
   const currentVariant = selectedColor?.variant;
@@ -284,6 +288,8 @@ export default function ProductDetailPage() {
       </div>
     );
   }
+
+
 
   return (
     <>
@@ -501,7 +507,7 @@ export default function ProductDetailPage() {
                     <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                       Select {product.jewelryType?.name.toLowerCase()} Size
                       {product.jewelryType?.name.toLowerCase() !==
-                        "earrings" && (
+                        "earrings" || "men's collection"  (
                         <a
                           href={`/${product.jewelryType?.name
                             .toLowerCase()
@@ -520,7 +526,8 @@ export default function ProductDetailPage() {
                       <option value="">Select Size</option>
                       {currentVariant?.productSize.map((size) => (
                         <option key={size.id} value={size.id}>
-                          {size.label} {size.unit}
+                          {size.label} {formatSizeUnit(size.unit)}{" "}
+                          {size.circumference ? `- ${size.circumference}` : ""}
                         </option>
                       ))}
                     </select>

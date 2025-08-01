@@ -26,6 +26,7 @@ import countryList from "country-list";
 import { toast } from "sonner";
 import { IoImage } from "react-icons/io5";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { formatSizeUnit } from "../../lib/sizeUtils";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -1046,7 +1047,7 @@ const Checkout = () => {
                     {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
-                        Size: {item.productSize?.label} {item.productSize?.unit}
+                        Size: {item.productSize?.label} {formatSizeUnit(item.productSize?.unit)} {item.productSize?.circumference ? `- ${item.productSize?.circumference}` : ""}
                       </p>
                     )}
                     {/* Display screw option if available */}
