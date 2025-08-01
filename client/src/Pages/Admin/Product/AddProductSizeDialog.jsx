@@ -24,7 +24,7 @@ import { createProductSize } from "../../../api/Admin/ProductApi";
 const sizeValidationSchema = Yup.object().shape({
   label: Yup.string().required("Label is required"),
   unit: Yup.string().required("Unit is required"),
-  circumference: Yup.number().nullable(),
+  circumference: Yup.string().nullable(),
 });
 
 const AddProductSizeDialog = ({ onSuccess, children }) => {
@@ -136,8 +136,8 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
               <Input
                 id="circumference"
                 name="circumference"
-                type="number"
-                placeholder="Enter circumference (e.g., 23.5)"
+                type="text"
+                placeholder="Enter circumference (e.g., 23.5 cm)"
                 value={formik.values.circumference}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

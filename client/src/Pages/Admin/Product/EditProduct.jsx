@@ -224,6 +224,8 @@ const EditProduct = () => {
     metalColor: [],
   });
 
+  console.log("filterOptions:", filterOptions);
+
   useEffect(() => {
     const fetchAllData = async () => {
       try {
@@ -461,12 +463,32 @@ const EditProduct = () => {
     }));
   };
 
-  const handleVariantChange = (index, field, value) => {
+  const handleVariantChange = async (index, field, value) => {
     setFormData((prev) => {
       const newVariants = [...prev.productVariantData];
       newVariants[index] = { ...newVariants[index], [field]: value };
       return { ...prev, productVariantData: newVariants };
     });
+
+    // If the field is metalWeightGram, filter the weight ranges
+    if (field === "metalWeightGram" && value) {
+      try {
+        const weight = parseFloat(value);
+        if (!isNaN(weight)) {
+          const response = await fetchAllMakingChargeWeightRanges({
+            weight: weight,
+          });
+
+          setFilterOptions((prev) => ({
+            ...prev,
+            makingChargeWeightRangeOptions:
+              response.data?.data?.makingCharges || [],
+          }));
+        }
+      } catch (error) {
+        console.error("Error filtering weight ranges:", error);
+      }
+    }
   };
 
   const handleVariantImageChange = async (variantIndex, e) => {
@@ -1056,6 +1078,17 @@ const EditProduct = () => {
                   onValueChange={(value) => {
                     handleSelectChange("jewelleryType", value);
                     handleSelectChange("productStyle", "");
+                    handleSelectChange("productSize", []);
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      productVariantData: prev.productVariantData.map(
+                        (variant) => ({
+                          ...variant,
+                          productSize: [],
+                        })
+                      ),
+                    }));
                   }}
                 >
                   <SelectTrigger className="w-full">
@@ -1400,6 +1433,7 @@ const EditProduct = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                {/* Product Size */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between mb-1">
                     <Label className="text-gray-700">Product Size</Label>
@@ -1423,58 +1457,71 @@ const EditProduct = () => {
                       <Button
                         variant="outline"
                         className="w-full justify-start rounded-md"
+                        onClick={() => {
+                          if (!formData.jewelleryType) {
+                            toast.error("Please select a Jewellery Type first");
+                          }
+                        }}
                       >
                         {variant.productSize?.length > 0
                           ? `${variant.productSize.length} sizes selected`
                           : "Select sizes"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
-                      <Command>
-                        <CommandInput placeholder="Search sizes..." />
-                        <CommandList>
-                          <CommandEmpty>No sizes found.</CommandEmpty>
-                          <CommandGroup>
-                            {filterOptions.productSize.length === 0 ? (
-                              <div>No data available</div>
-                            ) : (
-                              filterOptions.productSize.map((size) => (
-                                <CommandItem key={size.id}>
-                                  <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                      id={`size-${size.id}`}
-                                      checked={variant.productSize?.includes(
-                                        size.id
-                                      )}
-                                      onCheckedChange={(checked) => {
-                                        const currentSizes =
-                                          variant.productSize || [];
-                                        const newSizes = checked
-                                          ? [...currentSizes, size.id]
-                                          : currentSizes.filter(
-                                              (s) => s !== size.id
+                    {formData.jewelleryType && (
+                      <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search sizes..." />
+                          <CommandList>
+                            <CommandEmpty>No sizes found.</CommandEmpty>
+                            <CommandGroup>
+                              {filterOptions.productSize.length === 0 ? (
+                                <div>No data available</div>
+                              ) : (
+                                filterOptions.productSize
+                                  .filter(
+                                    (size) =>
+                                      size.jewelryTypeId ===
+                                      formData.jewelleryType
+                                  )
+                                  .map((size) => (
+                                    <CommandItem key={size.id}>
+                                      <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                          id={`size-${size.id}`}
+                                          checked={variant.productSize?.includes(
+                                            size.id
+                                          )}
+                                          onCheckedChange={(checked) => {
+                                            const currentSizes =
+                                              variant.productSize || [];
+                                            const newSizes = checked
+                                              ? [...currentSizes, size.id]
+                                              : currentSizes.filter(
+                                                  (s) => s !== size.id
+                                                );
+                                            handleVariantChange(
+                                              index,
+                                              "productSize",
+                                              newSizes
                                             );
-                                        handleVariantChange(
-                                          index,
-                                          "productSize",
-                                          newSizes
-                                        );
-                                      }}
-                                    />
-                                    <label
-                                      htmlFor={`size-${size.id}`}
-                                      className="text-sm font-medium leading-none"
-                                    >
-                                      {size.label} - {size.unit}
-                                    </label>
-                                  </div>
-                                </CommandItem>
-                              ))
-                            )}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
+                                          }}
+                                        />
+                                        <label
+                                          htmlFor={`size-${size.id}`}
+                                          className="text-sm font-medium leading-none"
+                                        >
+                                          {size.label} - {size.unit}
+                                        </label>
+                                      </div>
+                                    </CommandItem>
+                                  ))
+                              )}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    )}
                   </Popover>
 
                   {variant.productSize?.length > 0 && (
@@ -1720,8 +1767,26 @@ const EditProduct = () => {
                       <SelectValue placeholder="Select weight range" />
                     </SelectTrigger>
                     <SelectContent>
-                      {filterOptions.makingChargeWeightRangeOptions.map(
-                        (option) => (
+                      {(() => {
+                        const filteredOptions =
+                          filterOptions.makingChargeWeightRangeOptions.filter(
+                            (option) =>
+                              !variant.metalWeightGram ||
+                              (option.minWeight <=
+                                parseFloat(variant.metalWeightGram) &&
+                                option.maxWeight >=
+                                  parseFloat(variant.metalWeightGram))
+                          );
+
+                        if (filteredOptions.length === 0) {
+                          return (
+                            <div className="py-2 px-4 text-sm text-gray-500">
+                              No making charge available for this weight
+                            </div>
+                          );
+                        }
+
+                        return filteredOptions.map((option) => (
                           <SelectItem key={option.id} value={option.id}>
                             Weight Min-{option.minWeight} - Weight Max-
                             {option.maxWeight} -
@@ -1733,8 +1798,8 @@ const EditProduct = () => {
                             {option.discountValue}
                             {option?.discountType === "PERCENTAGE" ? "%" : ""})
                           </SelectItem>
-                        )
-                      )}
+                        ));
+                      })()}
                     </SelectContent>
                   </Select>
                 </div>
