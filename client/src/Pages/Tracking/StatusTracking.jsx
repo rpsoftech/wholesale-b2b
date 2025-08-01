@@ -74,7 +74,7 @@ const StatusTracking = ({ historyStatus }) => {
           } else if (step.status === "RETURNED") {
             statusColor = "bg-yellow-500";
           } else {
-            statusColor = "bg-blue-600";
+            statusColor = "bg-green-600";
           }
 
           const isActive = activeStatuses.includes(step.status);

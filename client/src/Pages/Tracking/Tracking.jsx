@@ -7,7 +7,7 @@ import { BsTruck } from "react-icons/bs";
 import { FiPhone } from "react-icons/fi";
 import StatusTracking from "./StatusTracking";
 import { HiOutlineLocationMarker } from "react-icons/hi";
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import { HiOutlineArrowLongRight } from "react-icons/hi2";
 import { useParams } from "react-router-dom";
 
@@ -50,7 +50,7 @@ const Tracking = () => {
 
   useEffect(() => {
     if (id) {
-      setSearchInput(id); 
+      setSearchInput(id);
       fetchData(id);
     }
   }, [id]);
@@ -94,7 +94,7 @@ const Tracking = () => {
       </div>
 
       {trackingData ? (
-        <div className="flex flex-col lg:flex-row h-screen sm:h-full gap-4 mt-4 bg-gray-50 w-full">
+        <div className="flex flex-col lg:flex-row h-screen sm:h-full gap-4 mt-4 bg-gray-50 w-full ">
           <TrackingSidebar trackingData={trackingData} />
           <TrackingMap trackingData={trackingData} />
         </div>
@@ -174,7 +174,7 @@ const TrackingSidebar = ({ trackingData }) => {
 const TrackingMap = ({ trackingData }) => {
 
 
-  
+
 
   return (
     <div className="flex-1 relative bg-gray-200">
@@ -242,7 +242,7 @@ const TrackingMap = ({ trackingData }) => {
               <span>
                 From <br /> <strong>Warehouse, Noida</strong>
               </span>
-              <span className="mx-4"><HiOutlineArrowLongRight className="size-5"/></span>
+              <span className="mx-4"><HiOutlineArrowLongRight className="size-5" /></span>
               <span>
                 To <br />
                 <strong>
@@ -250,13 +250,22 @@ const TrackingMap = ({ trackingData }) => {
                 </strong>
               </span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between ">
               <div className="text-xs text-gray-500 ">
                 Order placed : <br />{" "}
                 <span className="text-black font-medium">
                   {format(trackingData.createdAt, "MMMM dd, yyyy - hh:mm a")}
                 </span>
               </div>
+
+
+              <div className="text-xs text-gray-500 text-end">
+               Expected delivery : <br />
+                <span className="text-black font-medium">
+                  {format(addDays(new Date(trackingData.createdAt), 30), "MMMM dd, yyyy - hh:mm a")}
+                </span>
+              </div>
+
               {/* <div className="text-xs text-gray-500">Est. delivery:</div> */}
             </div>
           </div>

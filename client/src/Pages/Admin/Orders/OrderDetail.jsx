@@ -448,7 +448,7 @@ const OrderDetail = () => {
                             Amount Paid
                           </p>
                           <p className="font-medium ml-6">
-                            ₹
+
                             {orderDetail.paymentHistory?.amountPaid.toLocaleString(
                               "en-IN"
                             )}{" "}
@@ -629,9 +629,13 @@ const OrderDetail = () => {
                   <div className="flex justify-between font-medium">
                     <span>Total</span>
                     <span>
-                      ₹{orderDetail.finalAmount.toLocaleString("en-IN")}
+                      {orderDetail.orderCurrency === "USD" ? "$" : "₹"}
+                      {orderDetail.finalAmount.toLocaleString(
+                        orderDetail.orderCurrency === "USD" ? "en-US" : "en-IN"
+                      )}
                     </span>
                   </div>
+
 
                   <Separator />
                   {orderDetail.couponId && (
@@ -808,9 +812,9 @@ const OrderDetail = () => {
 
 
 
-          <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
-            <CardContent>
-              {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+            {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+                <CardContent>
+              <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
                 <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
                   <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
                   <p className="text-gray-600 mb-0.5">
@@ -849,9 +853,11 @@ const OrderDetail = () => {
                   )}
 
                 </div>
-              ))}
-            </CardContent>
-          </div>
+              </div>
+                   </CardContent>
+            ))}
+  
+
 
 
         </div>
