@@ -868,12 +868,12 @@ const AllProducts = () => {
                       refreshData={refreshProductData}
                     />
                     <TableCell className="min-w-[200px] text-left px-4">
-                      <span
+                      <div
                         onClick={() => handleProductClick(item.id)}
                         className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
                       >
                         {item.products?.name} - {item.gemstoneVariant?.clarity}
-                      </span>
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[40px]">
                       {item.products?.jewelryType?.name}

@@ -641,7 +641,7 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
-              {product?.ScrewOption?.length > 0 && (
+              {product?.ScrewOption  && (
                 <div className="bg-white rounded-xl shadow p-6">
                   <h2 className="text-xl font-semibold mb-4">Screw Options</h2>
                   <div className="space-y-6">

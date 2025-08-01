@@ -97,6 +97,8 @@ const productService = {
               },
             });
 
+        console.log("product===>", product);
+
         const variants = await Promise.all(
           productVariantData.map(async (variant, index) => {
             if (!variant.makingChargeWeightRangeId) {
@@ -738,7 +740,8 @@ const productService = {
         metaDescription,
         metaKeywords,
         productVariantData = [],
-      } = data;
+      } = data;      
+
 
       if (
         !id ||
@@ -1458,8 +1461,6 @@ const productService = {
               throw new Error("Missing required product fields or variants");
             }
 
-          
-
             const [jewelryType, collection, productStyles, occasion] =
               await Promise.all([
                 tx.jewelryType.findUnique({ where: { jewelryTypeSlug } }),
@@ -1477,7 +1478,6 @@ const productService = {
                   ? tx.occasion.findUnique({ where: { occasionSlug } })
                   : null,
               ]);
-
 
             if (!jewelryType || !productStyles.length === 0) {
               throw new Error("Invalid jewelryTypeSlug or productStyleSlug");
@@ -1542,12 +1542,10 @@ const productService = {
                   tags: tags || [],
                   metaTitle: metaTitle || null,
                   metaDescription: metaDescription || null,
-                  metaKeywords: metaKeywords ? metaKeywords.split(",") : [],                 
-                
+                  metaKeywords: metaKeywords ? metaKeywords.split(",") : [],
                 },
               });
             }
-
 
             const createdVariants = [];
 
@@ -1810,8 +1808,8 @@ const productService = {
           return createdProducts;
         },
         {
-          maxWait: 10000, 
-          timeout: 30000, 
+          maxWait: 10000,
+          timeout: 30000,
         }
       );
     } catch (error) {

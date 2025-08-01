@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,14 @@ import {
 } from "../ui/dialog";
 import { TableCell } from "../ui/table";
 import { Button } from "../ui/button";
-import { FiTrash2, FiPlus, FiX, FiImage, FiVideo, FiMove } from "react-icons/fi";
+import {
+  FiTrash2,
+  FiPlus,
+  FiX,
+  FiImage,
+  FiVideo,
+  FiMove,
+} from "react-icons/fi";
 import { toast } from "sonner";
 
 import { useDrag, useDrop, DndProvider } from "react-dnd";
@@ -20,37 +27,68 @@ import {
 } from "../../api/Admin/ProductApi";
 
 // Draggable Image Component
-const DraggableImage = ({
+const DraggableImage = memo(function DraggableImage({
   item,
   index,
   moveImage,
   handleDeleteMedia,
   isDeleting,
-}) => {
-  const [{ isDragging }, drag] = useDrag(() => ({
+}) {
+  const ref = useRef(null);
+
+  const [{ isDragging }, drag] = useDrag({
     type: "IMAGE",
-    item: { id: item.id, index },
+    item: () => ({ id: item.id, index }),
     collect: (monitor) => ({
       isDragging: !!monitor.isDragging(),
     }),
-  }));
+  });
 
-  const [, drop] = useDrop(() => ({
+  const [{ isOver }, drop] = useDrop({
     accept: "IMAGE",
-    hover: (draggedItem) => {
-      if (draggedItem.index !== index) {
-        moveImage(draggedItem.index, index);
-        draggedItem.index = index;
-      }
+    hover: (draggedItem, monitor) => {
+      if (!ref.current) return;
+      if (draggedItem.index === index) return;
+
+      // Get bounding rectangle and mouse position
+      const hoverBoundingRect = ref.current.getBoundingClientRect();
+      const hoverMiddleX =
+        (hoverBoundingRect.right - hoverBoundingRect.left) / 2;
+      const hoverMiddleY =
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+      const clientOffset = monitor.getClientOffset();
+
+      // Calculate mouse position relative to the hovered item
+      const hoverClientX = clientOffset.x - hoverBoundingRect.left;
+      const hoverClientY = clientOffset.y - hoverBoundingRect.top;
+
+      // Only perform the move when the mouse has crossed half of the item's width/height
+      // For horizontal movement (columns)
+      if (draggedItem.index < index && hoverClientX < hoverMiddleX) return;
+      if (draggedItem.index > index && hoverClientX > hoverMiddleX) return;
+
+      // For vertical movement (rows)
+      if (draggedItem.index < index && hoverClientY < hoverMiddleY) return;
+      if (draggedItem.index > index && hoverClientY > hoverMiddleY) return;
+
+      // Time to actually perform the action
+      moveImage(draggedItem.index, index);
+      draggedItem.index = index;
     },
-  }));
+    collect: (monitor) => ({
+      isOver: !!monitor.isOver(),
+    }),
+  });
+
+  // Combine drag and drop refs
+  drag(drop(ref));
 
   return (
     <div
-      ref={(node) => drag(drop(node))}
+      ref={ref}
       className={`aspect-square relative group ${
         isDragging ? "opacity-50" : "opacity-100"
-      }`}
+      } ${isOver ? "ring-2 ring-blue-500" : ""}`}
     >
       {item.type === "video" ? (
         <video
@@ -93,7 +131,7 @@ const DraggableImage = ({
       )}
     </div>
   );
-};
+});
 
 const ImageGalleryDialog = ({
   images: initialImages,
@@ -210,23 +248,23 @@ const ImageGalleryDialog = ({
     }
   };
 
-  const moveImage = (dragIndex, hoverIndex) => {
-    const draggedItem = mediaItems[dragIndex];
-    const newItems = [...mediaItems];
+  const moveImage = useCallback((dragIndex, hoverIndex) => {
+    setMediaItems((prevItems) => {
+      const newItems = [...prevItems];
+      const draggedItem = newItems[dragIndex];
 
-    // Remove the dragged item
-    newItems.splice(dragIndex, 1);
-    // Insert the dragged item at the new position
-    newItems.splice(hoverIndex, 0, draggedItem);
+      // Remove the dragged item
+      newItems.splice(dragIndex, 1);
+      // Insert the dragged item at the new position
+      newItems.splice(hoverIndex, 0, draggedItem);
 
-    // Update displayOrder based on new position
-    const updatedItems = newItems.map((item, index) => ({
-      ...item,
-      displayOrder: index,
-    }));
-
-    setMediaItems(updatedItems);
-  };
+      // Update displayOrder based on new position
+      return newItems.map((item, index) => ({
+        ...item,
+        displayOrder: index,
+      }));
+    });
+  }, []);
 
   const saveImageOrder = async () => {
     if (mediaItems.length === 0) return;
@@ -238,15 +276,13 @@ const ImageGalleryDialog = ({
         displayOrder: item.displayOrder,
       }));
       const requestData = {
-      images: imagesToUpdate  // Make sure this matches what your API expects
-    };
-
+        images: imagesToUpdate, // Make sure this matches what your API expects
+      };
 
       const response = await updateProductVariantImageOrder(
         variantId,
-        requestData 
+        requestData
       );
-      
 
       if (response.status === 200) {
         toast.success("Image order saved successfully");
