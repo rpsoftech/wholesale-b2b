@@ -659,9 +659,9 @@ export default function ProductDetailPage() {
                         : "SIZE"
                     );
 
-                    if (result.success) {
-                      navigate("/checkout");
-                    }
+                    // if (result.success) {
+                    //   navigate("/checkout");
+                    // }
                   }}
                   disabled={
                     (currentVariant?.stock !== undefined &&

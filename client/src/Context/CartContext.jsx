@@ -375,19 +375,53 @@ export const CartProvider = ({ children }) => {
   };
 
   const buyNow = async (
-    productVariantId,
-    optionId,
-    quantity = 1,
-    optionType
-  ) => {
+  productVariantId,
+  optionId,
+  quantity = 1,
+  optionType
+) => {
+  setBuyNowLoading(true);
+  try {
     if (!user) {
-      navigate("/login");
-      toast.error("Please login to continue");
-      return;
-    }
+      // For guest users, add to guest cart and redirect to login
+      const res = await getProductDetails(productVariantId);
+      const product = res.data?.data;
 
-    try {
-      setBuyNowLoading(true);
+      // Create guest cart with just this item
+      const newItem = {
+        id: `guest-${Date.now()}`,
+        productVariantId,
+        optionId,
+        optionType,
+        quantity,
+        priceAtAddition: product.finalPrice * quantity,
+        productVariant: product,
+        isBuyNow: true, // Flag this as a buy now item
+      };
+
+      setGuestCart({
+        items: [newItem],
+        count: quantity,
+        total: product.finalPrice * quantity,
+      });
+
+      // Redirect to login with state to indicate buy now flow
+      navigate("/login", { 
+        state: { 
+          from: { 
+            pathname: "/checkout",
+            isBuyNow: true 
+          },
+          productData: { // Pass the product data along
+            productVariantId,
+            optionId,
+            quantity,
+            optionType
+          }
+        } 
+      });
+      return { success: true };
+    } else {
       // For logged-in users, clear cart and add this single item
       if (cartData?.cart?.cartItems?.length > 0) {
         await Promise.all(
@@ -404,17 +438,19 @@ export const CartProvider = ({ children }) => {
 
       const response = await addItemToCart(data);
       await fetchCart();
+      navigate("/checkout");
       return { success: true, data: response.data };
-    } catch (error) {
-      console.log("Error in buy now:", error);
-      const message =
-        error.response?.data?.message || "Failed to process your order";
-      toast.error(message);
-      return { success: false, message };
-    } finally {
-      setBuyNowLoading(false);
     }
-  };
+  } catch (error) {
+    console.log("Error in buy now:", error);
+    const message =
+      error.response?.data?.message || "Failed to process your order";
+    toast.error(message);
+    return { success: false, message };
+  } finally {
+    setBuyNowLoading(false);
+  }
+};
 
   const value = {
     cartData: getCurrentCart(),

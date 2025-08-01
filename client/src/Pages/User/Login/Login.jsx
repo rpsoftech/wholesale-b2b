@@ -146,18 +146,43 @@ export default function Login() {
           description: "You are now being redirected...",
         });
         setUser(response.data.data.data);
-        const migrationSuccess = await migrateGuestCart();
+        const isBuyNow = location.state?.from?.isBuyNow;
+        const productData = location.state?.productData;
 
-        if (migrationSuccess) {
+        
+        if (isBuyNow && productData) {
+          // Add the buy now item to the user's cart
+          const payload = {
+            productVariantId: productData.productVariantId,
+            quantity: productData.quantity.toString(),
+            optionType: productData.optionType,
+            optionId: productData.optionId,
+          };
+
+          await addItemToCart(payload);
+          
+          const response = await fetchCartByCustomer();
+          setCartData(response.data.data);
+          setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
+
+          // Clear any existing guest cart
           localStorage.removeItem("guestCart");
-        }
-        setTimeout(() => {
-          if (from === "/checkout") {
-            navigate("/checkout", { replace: true });
-          } else {
-            navigate(from, { replace: true });
+
+          // Redirect to checkout
+          navigate("/checkout", { replace: true });
+        } else {
+          const migrationSuccess = await migrateGuestCart();
+          if (migrationSuccess) {
+            localStorage.removeItem("guestCart");
           }
-        }, 2000);
+          setTimeout(() => {
+            if (from === "/checkout") {
+              navigate("/checkout", { replace: true });
+            } else {
+              navigate(from, { replace: true });
+            }
+          }, 2000);
+        }
       } else if (response.status === 401) {
         toast.error("Invalid email or password. Please try again.");
       } else {
