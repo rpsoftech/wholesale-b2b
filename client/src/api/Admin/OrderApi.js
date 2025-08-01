@@ -1,3 +1,4 @@
+import { id } from "date-fns/locale";
 import { axiosPrivate } from "../axios";
 
 export const getAllOrders = (params = {}) => {
@@ -23,6 +24,11 @@ export const updateOrderStatus = (orderId, data) => {
 
 export const orderRefunded = (orderId, data) => {
   return axiosPrivate.post(`/order/customer/refund/${orderId}`, data);
+};
+
+
+export const orderRequestApproved = (id,data) => {
+  return axiosPrivate.post(`/order/admin/return-request/approved/${id}`, data);
 };
 
 

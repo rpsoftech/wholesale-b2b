@@ -124,13 +124,17 @@ export const adminGiftCardController = {
 
   async redeemGiftCard(req, res) {
     try {
-      const { code } = req.body;
+      const { code,orderValue } = req.body;
+
+      console.log(req.body);
+      
       if (!code) {
         return errorResponse(res, 400, "code is required");
       }
       const result = await giftCardService.redeemGiftCard({
         code,
         customerId: req?.session?.user?.id,
+        orderValue
       });
 
       return successResponse(

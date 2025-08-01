@@ -41,11 +41,6 @@ const blogController = {
 
 
 
-  async a1(){
-      console.log("aysu");
-      
-  },
-
   async getAllBlogs(req, res) {
     try {
       const blogs = await blogService.getAllBlogs(req.query);
@@ -58,6 +53,9 @@ const blogController = {
       });
     }
   },
+
+
+
   async getPublicFetchBlogs(req, res) {
     try {
       const blogs = await blogService.getPublicFetchBlogs(req.query);
@@ -163,6 +161,8 @@ const blogController = {
       });
     }
   },
+
+  
   async toggleBlogStatus(req, res) {
     const id = req.params.id;
     try {

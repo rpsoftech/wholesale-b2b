@@ -1,13 +1,12 @@
 import React, { useState } from "react";
+import { toast } from "react-toastify";
+import { customerOrderReturn } from "../../../api/User/returnOrderApi";
+import { fetchOrdersByUser } from "../../../api/Public/publicApi";
 
-export default function ReturnOrderDialog({
-    open,
-    onClose,
-    onSubmit,
-    orderId,
-}) {
+export default function ReturnOrderDialog({ open, onClose, orderId, backendUrl }) {
     const [photos, setPhotos] = useState([]);
     const [reason, setReason] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
@@ -18,23 +17,56 @@ export default function ReturnOrderDialog({
         setPhotos((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleSubmit = () => {
+    const fetchData = async () => {
+        try {
+            const response = await fetchOrdersByUser({
+
+            });
+
+        } catch (err) {
+            console.log(err.message);
+        }
+    };
+
+    const handleSubmit = async () => {
         if (!reason || photos.length === 0) {
-            alert("Please provide reason and at least one image");
+            toast.error("Please enter a reason and select at least one photo");
             return;
         }
 
-        onSubmit({ orderId, photos, reason });
-        onClose();
-        setReason("");
-        setPhotos([]);
+        setLoading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append("orderId", orderId);
+            formData.append("reason", reason);
+            photos.forEach((photo) => {
+                formData.append("photos", photo);
+            });
+
+
+            const data = await customerOrderReturn(formData, orderId)
+            if (data?.data?.success) {
+                toast.success("Order return request submitted successfully");
+                setReason("");
+                setPhotos([]);
+                fetchData()
+                onClose(); // ✅ Close only on success
+            } else {
+                toast.error(data.message || "Something went wrong");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("An error occurred while submitting the return request");
+        } finally {
+            setLoading(false);
+        }
     };
 
     if (!open) return null;
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center">
-
             <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
                 <h2 className="text-lg font-semibold mb-4">Return Order</h2>
 
@@ -80,15 +112,17 @@ export default function ReturnOrderDialog({
                 <div className="flex justify-end gap-2">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded hover:bg-gray-100"
+                        className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
+                        disabled={loading}
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleSubmit}
-                        className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                        className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                        disabled={loading}
                     >
-                        Submit Return
+                        {loading ? "Submitting..." : "Submit Return"}
                     </button>
                 </div>
             </div>

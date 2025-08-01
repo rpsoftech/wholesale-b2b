@@ -12,8 +12,6 @@ async function applyCouponUtil({ userId, code, cartId }) {
     where: { id: cartId },
   });
 
-
-
   const cart = await prisma.cart.findUnique({
     where: { customerId: userId },
     select: {
@@ -88,10 +86,6 @@ async function applyCouponUtil({ userId, code, cartId }) {
     throw { statusCode: 404, message: "Cart not found" };
   }
 
-  console.log("cartitems is", cart.cartItems);
-
-
-
   const cartSummery = calculateCartSummery(cart.cartItems);
 
   if (!findCart) {
@@ -114,9 +108,9 @@ async function applyCouponUtil({ userId, code, cartId }) {
     throw new Error("Coupon is not valid at this time");
   }
 
-  // if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
-  //   throw new Error("Coupon usage limit reached");
-  // }
+  if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+    throw new Error("Coupon usage limit reached");
+  }
 
   const alreadyUsed = await prisma.couponUsage.findUnique({
     where: {
@@ -127,11 +121,9 @@ async function applyCouponUtil({ userId, code, cartId }) {
     },
   });
 
-  // if (alreadyUsed) {
-  //   throw new Error("You have already used this coupon");
-  // }
-
-
+  if (alreadyUsed) {
+    throw new Error("You have already used this coupon");
+  }
 
 
   const total = Number.parseFloat(findCart.totalAmount);

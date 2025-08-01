@@ -21,6 +21,7 @@ router.post("/customer/refund/:orderId", orderController.refundOrder);
 
 //  return request api .............................
 router.post("/customer/return-request/:orderId",upload.any(), orderController.customerReturnRequest); 
+router.post("/admin/return-request/approved/:id",upload.any(), orderController.adminReturnRequestStatus); 
 //  admin private
 router.get("/admin/fetch/return-request", isAdmin,orderController.fetchReturnRequest); 
 router.post("/admin/status/return-request/:id", isAdmin,orderController.adminReturnRequestStatus); 

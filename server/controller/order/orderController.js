@@ -258,28 +258,32 @@ const orderController = {
   async adminReturnRequestStatus(req, res, next) {
     try {
 
-      const { isApproved } = req.body
       const { id } = req.params
 
-      if (!isApproved || !id) {
-        res.status(400).json({
+      const {orderId}=req.body
+          
+      
+      if (!orderId || !id) {
+     
+        
+        return res.status(400).json({
           success: false,
-          message: "Status or Id Required",
+          message: "Order Id or Request Id is Required",
         });
       }
+      const result = await orderService.adminReturnRequestStatus({ id, orderId })
 
 
-      const result = await orderService.adminReturnRequestStatus({ id, isApproved })
-
-
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
-        message: "Return Request Status Changed",
+        message: "Return Request Approved",
         data: result
       })
 
 
     } catch (error) {
+      console.log(error);
+      
       res.status(500).json({
         success: false,
         message: error.message || "Internal Server Error",

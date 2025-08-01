@@ -12,7 +12,7 @@ import { FaRegImage } from "react-icons/fa6";
 import ReturnOrderDialog from "./OrderReturnDialog";
 import { customerOrderReturn } from "../../../api/User/returnOrderApi";
 
-const OrderCard = ({ order, displayPrice }) => {
+const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
 
@@ -63,46 +63,6 @@ const OrderCard = ({ order, displayPrice }) => {
     setIsReviewDialogOpen(true);
   };
 
-
-const handleSubmit = async () => {
-  if (!reason || photos.length === 0) {
-    toast.error("Please enter a reason and select at least one photo");
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    const formData = new FormData();
-    formData.append("orderId", orderId);
-    formData.append("reason", reason);
-    photos.forEach((photo, index) => {
-      formData.append("photos", photo);
-    });
-
-    const res = await fetch(`${backendUrl}/order/return-order`, {
-      method: "POST",
-      body: formData,
-      credentials: "include",
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-      toast.success("Order return request submitted successfully");
-      onClose(); // ✅ Close only after successful response
-    } else {
-      toast.error(data.message || "Something went wrong");
-    }
-  } catch (error) {
-    console.error(error);
-    toast.error("An error occurred while submitting the return request");
-  } finally {
-    setLoading(false);
-    setReason("");
-    setPhotos([]);
-  }
-};
 
 
 
@@ -244,17 +204,17 @@ const handleSubmit = async () => {
             </div>
           </Link>
         ))}
-        
-              {order.status === "DELIVERED" && !order.returnStatus && (
-        <div className="px-4 py-2 text-right">
-          <button
-            onClick={() => setIsReturnDialogOpen(true)}
-            className="bg-red-100 text-red-600 hover:bg-red-200 text-sm px-4 py-2 rounded"
-          >
-            Return this Order
-          </button>
-        </div>
-      )}
+
+        {order.status === "DELIVERED" && !order.returnStatus && (
+          <div className="px-4 py-2 text-right">
+            <button
+              onClick={() => setIsReturnDialogOpen(true)}
+              className="bg-red-100 text-red-600 hover:bg-red-200 text-sm px-4 py-2 rounded"
+            >
+              Return this Order
+            </button>
+          </div>
+        )}
 
 
       </div>
@@ -387,6 +347,7 @@ const handleSubmit = async () => {
           open={isReviewDialogOpen}
           onOpenChange={setIsReviewDialogOpen}
           orderItemId={selectedOrderItem.id}
+   
           customerId={order.customerId}
           productVariantId={selectedOrderItem.productVariantId}
         />
@@ -395,7 +356,7 @@ const handleSubmit = async () => {
       <ReturnOrderDialog
         open={isReturnDialogOpen}
         onClose={() => setIsReturnDialogOpen(false)}
-        onSubmit={handleSubmit}
+      onSuccess={fetchOrders} 
         orderId={order.id}
       />
 
@@ -455,6 +416,8 @@ export default function OrderHistory() {
     { value: "REFUNDED", label: "Refunded" },
   ];
 
+  const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -462,6 +425,8 @@ export default function OrderHistory() {
         status: filters.status === "ALL" ? undefined : filters.status,
         search: debouncedSearch,
       });
+
+      
       setOrderHistory(response.data.data);
     } catch (err) {
       console.log(err.message);
@@ -549,9 +514,15 @@ export default function OrderHistory() {
         </div>
       ) : (
         orderHistory.map((order) => (
-          <OrderCard displayPrice={displayPrice} key={order.id} order={order} />
+          <OrderCard displayPrice={displayPrice} key={order.id} order={order} fetchOrders={fetchData} />
         ))
       )}
+
+
+
+
+
+
     </div>
   );
 }

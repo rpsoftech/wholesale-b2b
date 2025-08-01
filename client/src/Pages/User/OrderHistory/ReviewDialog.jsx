@@ -23,6 +23,7 @@ const ReviewDialog = ({
   orderItemId,
   customerId,
   productVariantId,
+  onSuccess
 }) => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -69,6 +70,9 @@ const ReviewDialog = ({
 
         toast.success("Review submitted successfully!");
         onOpenChange(false);
+         if (onSuccess) {
+        onSuccess(); 
+      }
         formik.resetForm();
         setImagePreviews([]);
       } catch (error) {

@@ -2,7 +2,7 @@ import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getOrderById, orderRefunded } from "../../../api/Admin/OrderApi";
+import { getOrderById, orderRefunded, orderRequestApproved } from "../../../api/Admin/OrderApi";
 import {
   Card,
   CardHeader,
@@ -173,6 +173,29 @@ const OrderDetail = () => {
     }
   };
 
+  const handleRequestApproved = async (id, orderID) => {
+    const result = window.confirm("Do you want to approve this return request?");
+
+
+    if (result) {
+      try {
+        const data = { orderId: orderID };
+        const response = await orderRequestApproved(id, data);
+
+        toast.success("Request approved successfully!");
+        console.log(response);
+        if (response?.data?.data) {
+          fetchOrderDetails()
+        }
+      } catch (error) {
+        toast.error("Failed to approve request");
+        console.error(error);
+      }
+    } else {
+      toast("Approval cancelled");
+    }
+  };
+
   if (loading) {
     return (
       <div className="container mx-auto py-8">
@@ -198,11 +221,6 @@ const OrderDetail = () => {
   }
 
 
-
-  console.log(orderDetail);
-  
-
-
   const orderSteps = [
     { label: "Order received", date: "Sun, 11th Aug", completed: true },
     { label: "Confirmed", date: "Mon, 12th Aug", completed: true },
@@ -210,9 +228,6 @@ const OrderDetail = () => {
     { label: "Delivered", date: "Sun, 18th Aug", completed: true },
     { label: "Returned", date: "Sun, 18th Sep", completed: false },
   ];
-
-
-
 
 
   return (
@@ -378,6 +393,7 @@ const OrderDetail = () => {
                             </div>
                           </div>
                         </TableCell>
+
                         <TableCell className="min-w-[120px]">
                           ₹{item.priceAtPurchase.toLocaleString("en-IN")}
                         </TableCell>
@@ -791,16 +807,68 @@ const OrderDetail = () => {
             )}
 
 
+
+          <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
+            <CardContent>
+              {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+                <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
+                  <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
+                  <p className="text-gray-600 mb-0.5">
+                    <span className="font-medium">Reason:</span> {val?.reason}
+                  </p>
+                  <p className="text-gray-600 mb-1">
+                    <span className="font-medium">Status:</span>{" "}
+                    <span className={val?.isApproved ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
+                      {val?.isApproved ? "Approved" : "Pending"}
+                    </span>
+                  </p>
+                  {Array.isArray(val.photos) && val.photos.length > 0 && (
+                    <div className="flex gap-1 mt-1 flex-wrap">
+                      {val.photos.map((photo, i) => (
+                        <a
+                          key={i}
+                          href={photo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Click to view full size"
+                        >
+                          <img
+                            src={photo}
+                            alt={`Return photo ${i + 1}`}
+                            className="w-16 h-16 object-cover rounded border border-gray-300 hover:scale-105 transition"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
+                  {!val?.isApproved && (
+                    <button onClick={() => handleRequestApproved(val.id, orderDetail.id)} className="flex items-center gap-1 mt-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition">
+                      <span className="text-green-600">✔</span> Approve
+                    </button>
+                  )}
+
+                </div>
+              ))}
+            </CardContent>
+          </div>
+
+
         </div>
-        {(orderDetail.status === "CANCELLED") &&
-          <Button
-            variant="outline"
-            className="text-xs sm:text-sm text-white bg-red-500 w-fit"
-            onClick={() => handleOpenRefundDialog(orderDetail)}
-          >
-            {loading ? "Processing....." : "Initiate Refund"}
-          </Button>
-        }
+        <div>
+          {(orderDetail.status !== "REFUNDED") &&
+            <Button
+              variant="outline"
+              className="text-xs sm:text-sm text-white bg-red-500 w-fit"
+              onClick={() => handleOpenRefundDialog(orderDetail)}
+            >
+              {loading ? "Processing....." : "Initiate Refund"}
+            </Button>
+          }
+
+
+        </div>
+
       </div>
 
 

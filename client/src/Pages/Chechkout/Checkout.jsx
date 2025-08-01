@@ -331,13 +331,15 @@ const Checkout = () => {
       setCouponMessage("Please enter a Git  code");
       return;
     }
-
     setGiftLoading(true);
     setGiftMessage(null);
 
     try {
+      console.log(cartData);
+      
       const response = await applyGift({
         code: giftCode,
+        orderValue:cartData?.cartSummery.grandTotal
       });
 
       if (response.data.success) {
@@ -361,7 +363,7 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
-      console.log("mai hu don");
+
       
          toast.error("Please select a shipping address")
       setError("Please select a shipping address");
@@ -403,6 +405,8 @@ const Checkout = () => {
         })),
       };
 
+
+      
       const orderResponse = await createOrder(orderData);
 
 

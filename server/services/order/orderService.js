@@ -209,7 +209,6 @@ const orderService = {
           gstAmount: Number.parseFloat(gstAmountPrice),
           discountAmount: Number.parseFloat(discountAmountPrice),
           orderCurrency: currency,
-          // 👇 Store both INR and USD amounts
           finalAmountInInr: await convertCurrency(totalAmountPrice, currency, "INR"),
           finalAmountInUsd: await convertCurrency(totalAmountPrice, currency, "USD"),
           couponId,
@@ -472,6 +471,8 @@ const orderService = {
           },
           address: true,
           orderItems: true,
+          returnRequest:true,
+
           paymentHistory: true,
           OrderStatusHistory: true,
         },
@@ -1257,12 +1258,7 @@ const orderService = {
 
       if (!order.isPaid || order.paymentStatus !== "SUCCESS")
         throw new Error("Only successfully paid orders can be refunded");
-
-      if (order.status !== "CANCELLED")
-        throw new Error("Refund is only allowed for cancelled orders");
-
-      if (order.paymentMethod !== "RAZORPAY")
-        throw new Error("Invalid payment method or missing Razorpay ID");
+        
 
       if (refundAmount > order.finalAmount)
         throw new Error("Refund amount exceeds total paid amount");
@@ -1375,23 +1371,34 @@ const orderService = {
   },
 
   // --- Admin Return Status Change ---
-  async adminReturnRequestStatus({ id, isApproved }) {
+  async adminReturnRequestStatus({ id, orderId }) {
     try {
-      if (!id || typeof isApproved !== "boolean") {
+  
+      console.log("mis",id,orderId);
+      
+              
+      if (!id) {
         throw new Error("Invalid input data");
       }
 
       // Update the return request
       const updatedReturnRequest = await prisma.returnRequest.update({
         where: { id },
-        data: { isApproved },
+        data: { isApproved:true },
 
       });
+
+      const updateOrder=await prisma.order.update({
+         where:{id:orderId},
+         data:{status:"RETURN_APPROVED"}
+      })
+    
+  
 
       return updatedReturnRequest
 
     } catch (error) {
-      console.error("Error updating return request status:", error);
+    
       throw new Error(error.message || "Failed to update return request status.");
     }
   },

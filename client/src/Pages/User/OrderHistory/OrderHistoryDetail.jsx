@@ -47,6 +47,8 @@ const OrderHistoryDetail = () => {
       setLoading(true);
       try {
         const response = await getOrderById(id);
+        console.log(response);
+
         setOrderDetail(response.data.data);
       } catch (error) {
         console.log("Error fetching order details:", error);
@@ -279,6 +281,37 @@ const OrderHistoryDetail = () => {
                 </div>
               </div>
             ))}
+
+            <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
+              {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
+                <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
+                  <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
+                  <p className="text-gray-600 mb-0.5">
+                    <span className="font-medium">Reason:</span> {val?.reason}
+                  </p>
+                  <p className="text-gray-600 mb-1">
+                    <span className="font-medium">Status:</span>{" "}
+                    <span className={val?.isApproved ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
+                      {val?.isApproved ? "Approved" : "Pending"}
+                    </span>
+                  </p>
+                  {Array.isArray(val.photos) && val.photos.length > 0 && (
+                    <div className="flex gap-1 mt-1 flex-wrap">
+                      {val.photos.map((photo, i) => (
+                        <img
+                          key={i}
+                          src={photo}
+                          alt={`Return photo ${i + 1}`}
+                          className="w-16 h-16 object-cover rounded border border-gray-300"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+
           </div>
 
 
@@ -351,7 +384,6 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
-
 
 
 
