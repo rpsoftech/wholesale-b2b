@@ -39,6 +39,13 @@ const blogController = {
     }
   },
 
+
+
+  async a1(){
+      console.log("aysu");
+      
+  },
+
   async getAllBlogs(req, res) {
     try {
       const blogs = await blogService.getAllBlogs(req.query);
