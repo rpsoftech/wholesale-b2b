@@ -1651,9 +1651,9 @@ const productVariantService = {
             },
           },
           productVariantImage: {
-            orderBy:{
-              displayOrder: 'asc'
-            }
+            orderBy: {
+              displayOrder: "asc",
+            },
           },
           productSize: true,
           metalColor: {
@@ -1702,6 +1702,43 @@ const productVariantService = {
     }
   },
 
+  // async deleteProductVariant(id) {
+  //   try {
+  //     if (!id) {
+  //       throw {
+  //         success: false,
+  //         statusCode: 400,
+  //         message: "ProductVariant ID is required",
+  //       };
+  //     }
+
+  //     const existing = await prisma.productVariant.findFirst({
+  //       where: { id },
+  //     });
+
+  //     if (!existing) {
+  //       throw {
+  //         success: false,
+  //         statusCode: 404,
+  //         message: "ProductVariant not found",
+  //       };
+  //     }
+
+  //     const result = await prisma.productVariant.delete({
+  //       where: { id },
+  //     });
+
+  //     return {
+  //       success: true,
+  //       statusCode: 200,
+  //       message: "Product variant deleted successfully",
+  //       data: result,
+  //     };
+  //   } catch (error) {
+  //     throw error;
+  //   }
+  // },
+
   async deleteProductVariant(id) {
     try {
       if (!id) {
@@ -1712,11 +1749,11 @@ const productVariantService = {
         };
       }
 
-      const existing = await prisma.productVariant.findFirst({
+      const existingProductVariant = await prisma.productVariant.findFirst({
         where: { id },
       });
 
-      if (!existing) {
+      if (!existingProductVariant) {
         throw {
           success: false,
           statusCode: 404,
@@ -1724,15 +1761,25 @@ const productVariantService = {
         };
       }
 
-      const result = await prisma.productVariant.delete({
+      const deletedProductVariant = await prisma.productVariant.delete({
         where: { id },
       });
+
+      const productWithVariants = await prisma.product.findUnique({
+        where: { id: existingProductVariant.productId },
+      });
+
+      if (productWithVariants.productVariant.length === 0) {
+        await prisma.product.delete({
+          where: { id: existingProductVariant.productId },
+        });
+      }
 
       return {
         success: true,
         statusCode: 200,
         message: "Product variant deleted successfully",
-        data: result,
+        data: deletedProductVariant,
       };
     } catch (error) {
       throw error;
