@@ -121,7 +121,7 @@ const ProductVariantSize = () => {
   const sizeValidationSchema = Yup.object().shape({
     label: Yup.string().required("Label is required"),
     unit: Yup.string().required("Unit is required"),
-    circumference: Yup.number().nullable(),
+    circumference: Yup.string().nullable(),
     jewelryTypeId: Yup.string().required("Jewelry type is required"),
   });
 
@@ -372,8 +372,8 @@ const ProductVariantSize = () => {
                       <Input
                         id="circumference"
                         name="circumference"
-                        type="number"
-                        placeholder="Enter circumference (e.g., 23.5)"
+                        type="text"
+                        placeholder="Enter circumference (e.g., 23.5 cm)"
                         value={formik.values.circumference}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}

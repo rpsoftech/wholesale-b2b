@@ -34,6 +34,7 @@ import {
   removeProductVariantImage,
   removeScrewFromVariant,
   updateProduct,
+  updateProductVariantImageOrder,
 } from "../../../api/Admin/ProductApi";
 import { getGlobalDiscounts } from "../../../api/Admin/GlobalDiscount";
 import { getOccassion } from "../../../api/Admin/OccationAPi";
@@ -43,6 +44,8 @@ import AddMetalColorDialog from "./AddMetalColorDialog";
 import JoditEditor from "jodit-react";
 import * as Yup from "yup";
 import { Skeleton } from "../../../components/ui/skeleton";
+import { useDrag, useDrop, DndProvider } from "react-dnd";
+import { HTML5Backend } from "react-dnd-html5-backend";
 import {
   Popover,
   PopoverContent,
@@ -67,6 +70,73 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
+
+const DraggableImage = ({ id, url, type, index, moveImage, removeImage }) => {
+  const ref = useRef(null);
+  const [{ isDragging }, drag] = useDrag({
+    type: "image",
+    item: { id, index },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
+  const [, drop] = useDrop({
+    accept: "image",
+    hover(item, monitor) {
+      if (!ref.current) return;
+      const dragIndex = item.index;
+      const hoverIndex = index;
+
+      if (dragIndex === hoverIndex) return;
+
+      const hoverBoundingRect = ref.current?.getBoundingClientRect();
+      const hoverMiddleY =
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+      const clientOffset = monitor.getClientOffset();
+      const hoverClientY = clientOffset.y - hoverBoundingRect.top;
+
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) return;
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) return;
+
+      moveImage(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  drag(drop(ref));
+
+  return (
+    <div
+      ref={ref}
+      className={`relative h-40 w-40 rounded-md overflow-hidden aspect-square bg-gray-200 shadow-md ${
+        isDragging ? "opacity-50" : "opacity-100"
+      }`}
+    >
+      {type?.startsWith("video/") ? (
+        <video controls className="h-full w-full object-cover">
+          <source src={url} type={type} />
+          Your browser does not support the video tag.
+        </video>
+      ) : (
+        <img
+          src={url}
+          alt={`Media preview ${index + 1}`}
+          className="h-full w-full object-cover"
+        />
+      )}
+      <Button
+        type="button"
+        variant="destructive"
+        size="sm"
+        className="absolute top-1 right-1 p-1 rounded-full shadow-md h-6 w-6"
+        onClick={() => removeImage(index)}
+      >
+        <FiTrash2 className="h-3 w-3" />
+      </Button>
+    </div>
+  );
+};
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -154,6 +224,8 @@ const EditProduct = () => {
     metalColor: [],
   });
 
+  console.log("filterOptions:", filterOptions);
+
   useEffect(() => {
     const fetchAllData = async () => {
       try {
@@ -196,7 +268,7 @@ const EditProduct = () => {
           gemstoneVariantRes.data?.data?.gemstoneVariant || [];
         if (gemstoneVariant.length === 0) emptyFields.push("Gemstone Variant");
 
-        const makingCharge = makingChargeRes.data?.data || [];
+        const makingCharge = makingChargeRes?.data?.data || [];
         if (makingCharge.length === 0) emptyFields.push("Making Charge");
 
         const jewelleryType = jewelleryTypeRes.data?.data?.jewelryType || [];
@@ -218,8 +290,8 @@ const EditProduct = () => {
         if (collection.length === 0) emptyFields.push("Collection");
 
         const makingChargeWeightRangeOptions =
-          makingChargeWeightRangesRes.data?.data?.makingCharges || [];
-        if (makingChargeWeightRangeOptions.length === 0)
+          makingChargeWeightRangesRes?.data?.data?.makingCharges || [];
+        if (makingChargeWeightRangeOptions?.length === 0)
           emptyFields.push("Making Charge Weight Ranges");
 
         const karigarOptions = karigarDetailsRes.data?.data || [];
@@ -303,8 +375,8 @@ const EditProduct = () => {
           metalColor: variant.metalColorId || "",
           gemstoneColor: variant.gemstoneColor || "",
           productSize: variant.productSize?.map((size) => size.id) || [],
-          makingChargeCategorySetId: variant.makingChargeCategorySetId || "",
-          makingChargeWeightRangeId: variant.makingChargeWeightRangeId || "",
+          makingChargeCategorySetId: variant?.makingChargeCategorySetId || "",
+          makingChargeWeightRangeId: variant?.makingChargeWeightRangeId || "",
           karigar: variant.karigarId || "",
           metalWeightGram: variant.metalWeightInGram || "",
           gemstoneWeightCarat: variant.gemstoneWeightInCarat || "",
@@ -391,12 +463,32 @@ const EditProduct = () => {
     }));
   };
 
-  const handleVariantChange = (index, field, value) => {
+  const handleVariantChange = async (index, field, value) => {
     setFormData((prev) => {
       const newVariants = [...prev.productVariantData];
       newVariants[index] = { ...newVariants[index], [field]: value };
       return { ...prev, productVariantData: newVariants };
     });
+
+    // If the field is metalWeightGram, filter the weight ranges
+    if (field === "metalWeightGram" && value) {
+      try {
+        const weight = parseFloat(value);
+        if (!isNaN(weight)) {
+          const response = await fetchAllMakingChargeWeightRanges({
+            weight: weight,
+          });
+
+          setFilterOptions((prev) => ({
+            ...prev,
+            makingChargeWeightRangeOptions:
+              response.data?.data?.makingCharges || [],
+          }));
+        }
+      } catch (error) {
+        console.error("Error filtering weight ranges:", error);
+      }
+    }
   };
 
   const handleVariantImageChange = async (variantIndex, e) => {
@@ -842,6 +934,46 @@ const EditProduct = () => {
     []
   );
 
+  const saveImageOrder = async (variantId, variantIndex) => {
+    const variant = formData.productVariantData[variantIndex];
+    if (variant.imagePreviews.length === 0) return;
+
+    try {
+      const imagesToUpdate = variant.imagePreviews
+        .filter((img) => img.id) // Only include saved images (with IDs)
+        .map((item, index) => ({
+          id: item.id,
+          displayOrder: index,
+        }));
+
+      if (imagesToUpdate.length === 0) {
+        toast.info("No image order changes to save");
+        return;
+      }
+
+      const requestData = {
+        images: imagesToUpdate,
+      };
+
+      const response = await updateProductVariantImageOrder(
+        variantId,
+        requestData
+      );
+
+      if (response.status === 200) {
+        toast.success("Image order saved successfully");
+        fetchProductData();
+      } else {
+        toast.error("Failed to save image order");
+      }
+    } catch (error) {
+      console.error("Error saving order:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to save image order"
+      );
+    }
+  };
+
   if (fetchingProduct) {
     return (
       <div className="w-full mx-auto ">
@@ -946,6 +1078,17 @@ const EditProduct = () => {
                   onValueChange={(value) => {
                     handleSelectChange("jewelleryType", value);
                     handleSelectChange("productStyle", "");
+                    handleSelectChange("productSize", []);
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      productVariantData: prev.productVariantData.map(
+                        (variant) => ({
+                          ...variant,
+                          productSize: [],
+                        })
+                      ),
+                    }));
                   }}
                 >
                   <SelectTrigger className="w-full">
@@ -1290,7 +1433,7 @@ const EditProduct = () => {
                     </SelectContent>
                   </Select>
                 </div>
-
+                {/* Product Size */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between mb-1">
                     <Label className="text-gray-700">Product Size</Label>
@@ -1314,58 +1457,71 @@ const EditProduct = () => {
                       <Button
                         variant="outline"
                         className="w-full justify-start rounded-md"
+                        onClick={() => {
+                          if (!formData.jewelleryType) {
+                            toast.error("Please select a Jewellery Type first");
+                          }
+                        }}
                       >
                         {variant.productSize?.length > 0
                           ? `${variant.productSize.length} sizes selected`
                           : "Select sizes"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
-                      <Command>
-                        <CommandInput placeholder="Search sizes..." />
-                        <CommandList>
-                          <CommandEmpty>No sizes found.</CommandEmpty>
-                          <CommandGroup>
-                            {filterOptions.productSize.length === 0 ? (
-                              <div>No data available</div>
-                            ) : (
-                              filterOptions.productSize.map((size) => (
-                                <CommandItem key={size.id}>
-                                  <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                      id={`size-${size.id}`}
-                                      checked={variant.productSize?.includes(
-                                        size.id
-                                      )}
-                                      onCheckedChange={(checked) => {
-                                        const currentSizes =
-                                          variant.productSize || [];
-                                        const newSizes = checked
-                                          ? [...currentSizes, size.id]
-                                          : currentSizes.filter(
-                                              (s) => s !== size.id
+                    {formData.jewelleryType && (
+                      <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search sizes..." />
+                          <CommandList>
+                            <CommandEmpty>No sizes found.</CommandEmpty>
+                            <CommandGroup>
+                              {filterOptions.productSize.length === 0 ? (
+                                <div>No data available</div>
+                              ) : (
+                                filterOptions.productSize
+                                  .filter(
+                                    (size) =>
+                                      size.jewelryTypeId ===
+                                      formData.jewelleryType
+                                  )
+                                  .map((size) => (
+                                    <CommandItem key={size.id}>
+                                      <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                          id={`size-${size.id}`}
+                                          checked={variant.productSize?.includes(
+                                            size.id
+                                          )}
+                                          onCheckedChange={(checked) => {
+                                            const currentSizes =
+                                              variant.productSize || [];
+                                            const newSizes = checked
+                                              ? [...currentSizes, size.id]
+                                              : currentSizes.filter(
+                                                  (s) => s !== size.id
+                                                );
+                                            handleVariantChange(
+                                              index,
+                                              "productSize",
+                                              newSizes
                                             );
-                                        handleVariantChange(
-                                          index,
-                                          "productSize",
-                                          newSizes
-                                        );
-                                      }}
-                                    />
-                                    <label
-                                      htmlFor={`size-${size.id}`}
-                                      className="text-sm font-medium leading-none"
-                                    >
-                                      {size.label} - {size.unit}
-                                    </label>
-                                  </div>
-                                </CommandItem>
-                              ))
-                            )}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
+                                          }}
+                                        />
+                                        <label
+                                          htmlFor={`size-${size.id}`}
+                                          className="text-sm font-medium leading-none"
+                                        >
+                                          {size.label} - {size.unit}
+                                        </label>
+                                      </div>
+                                    </CommandItem>
+                                  ))
+                              )}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    )}
                   </Popover>
 
                   {variant.productSize?.length > 0 && (
@@ -1571,7 +1727,6 @@ const EditProduct = () => {
                     />
                   </div>
                 </div>
-
                 <div className="space-y-2">
                   <Label className="text-gray-700">Karigar</Label>
                   <Select
@@ -1612,8 +1767,26 @@ const EditProduct = () => {
                       <SelectValue placeholder="Select weight range" />
                     </SelectTrigger>
                     <SelectContent>
-                      {filterOptions.makingChargeWeightRangeOptions.map(
-                        (option) => (
+                      {(() => {
+                        const filteredOptions =
+                          filterOptions.makingChargeWeightRangeOptions.filter(
+                            (option) =>
+                              !variant.metalWeightGram ||
+                              (option.minWeight <=
+                                parseFloat(variant.metalWeightGram) &&
+                                option.maxWeight >=
+                                  parseFloat(variant.metalWeightGram))
+                          );
+
+                        if (filteredOptions.length === 0) {
+                          return (
+                            <div className="py-2 px-4 text-sm text-gray-500">
+                              No making charge available for this weight
+                            </div>
+                          );
+                        }
+
+                        return filteredOptions.map((option) => (
                           <SelectItem key={option.id} value={option.id}>
                             Weight Min-{option.minWeight} - Weight Max-
                             {option.maxWeight} -
@@ -1625,12 +1798,11 @@ const EditProduct = () => {
                             {option.discountValue}
                             {option?.discountType === "PERCENTAGE" ? "%" : ""})
                           </SelectItem>
-                        )
-                      )}
+                        ));
+                      })()}
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div className="space-y-2">
                   <Label className="text-gray-700">Stock</Label>
                   <Input
@@ -1666,7 +1838,6 @@ const EditProduct = () => {
                     className="w-full"
                   />
                 </div>
-
                 <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}
@@ -1732,8 +1903,7 @@ const EditProduct = () => {
                     </p>
                   )}
                 </div>
-
-                 <div className="space-y-2 md:col-span-2">
+                <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Note</Label>
                   <Textarea
                     type="text"
@@ -1750,7 +1920,6 @@ const EditProduct = () => {
                     </p>
                   )}
                 </div>
-
                 <Card className=" space-y-2 md:col-span-2 p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
                   <h2 className="text-lg font-semibold text-gray-800 ">
                     Shipping
@@ -1963,7 +2132,6 @@ const EditProduct = () => {
                     </div>
                   ))}
                 </div>
-
                 {variant.isNewArrival && (
                   <div className="space-y-2">
                     <Label className="text-gray-700">New Arrival Until</Label>
@@ -2005,56 +2173,95 @@ const EditProduct = () => {
                   <div className="w-full border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors p-4">
                     {variant.imagePreviews.length > 0 ? (
                       <div className="w-full">
-                        <div
-                          className={`flex flex-wrap ${
-                            variant.imagePreviews.length > 4
-                              ? "justify-between gap-4"
-                              : "justify-start gap-10"
-                          } items-center mb-4`}
-                        >
-                          {variant.imagePreviews.map((preview, imgIndex) => (
-                            <div
-                              key={imgIndex}
-                              className="relative h-40 w-40 rounded-md overflow-hidden aspect-square bg-gray-200 shadow-md"
-                            >
-                              {preview.type?.startsWith("video/") ? (
-                                <video
-                                  controls
-                                  className="h-full w-full object-cover"
-                                >
-                                  <source
-                                    src={preview.url}
-                                    type={preview.type}
-                                  />
-                                  Your browser does not support the video tag.
-                                </video>
-                              ) : (
-                                <img
-                                  src={preview.url}
-                                  alt={`Variant preview ${imgIndex + 1}`}
-                                  className="h-full w-full object-cover"
-                                />
-                              )}
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                className="absolute top-1 right-1 p-1 rounded-full shadow-md h-6 w-6"
-                                onClick={() =>
+                        <DndProvider backend={HTML5Backend}>
+                          <div
+                            className={`flex flex-wrap ${
+                              variant.imagePreviews.length > 4
+                                ? "justify-between gap-4"
+                                : "justify-start gap-10"
+                            } items-center mb-4`}
+                          >
+                            {variant.imagePreviews.map((preview, imgIndex) => (
+                              <DraggableImage
+                                key={preview.id || imgIndex}
+                                id={preview.id || imgIndex}
+                                url={preview.url}
+                                type={preview.type}
+                                index={imgIndex}
+                                moveImage={(fromIndex, toIndex) => {
+                                  setFormData((prev) => {
+                                    const newVariants = [
+                                      ...prev.productVariantData,
+                                    ];
+                                    const newImages = [
+                                      ...newVariants[index].images,
+                                    ];
+                                    const newPreviews = [
+                                      ...newVariants[index].imagePreviews,
+                                    ];
+
+                                    // Reorder images
+                                    const [movedImage] = newImages.splice(
+                                      fromIndex,
+                                      1
+                                    );
+                                    newImages.splice(toIndex, 0, movedImage);
+
+                                    // Reorder previews
+                                    const [movedPreview] = newPreviews.splice(
+                                      fromIndex,
+                                      1
+                                    );
+                                    newPreviews.splice(
+                                      toIndex,
+                                      0,
+                                      movedPreview
+                                    );
+
+                                    // Update displayOrder for saved images
+                                    const updatedPreviews = newPreviews.map(
+                                      (item, idx) => ({
+                                        ...item,
+                                        displayOrder: idx,
+                                      })
+                                    );
+
+                                    newVariants[index] = {
+                                      ...newVariants[index],
+                                      images: newImages,
+                                      imagePreviews: updatedPreviews,
+                                    };
+
+                                    return {
+                                      ...prev,
+                                      productVariantData: newVariants,
+                                    };
+                                  });
+                                }}
+                                removeImage={(imgIndex) =>
                                   removeVariantImage(index, imgIndex)
                                 }
-                              >
-                                <FiTrash2 className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          ))}
+                              />
+                            ))}
+                          </div>
+                        </DndProvider>
+                        <div className="flex justify-between items-center">
+                          <Label
+                            htmlFor={`variant-image-${index}`}
+                            className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
+                          >
+                            Add More Media
+                          </Label>
+                          <Button
+                            type="button"
+                            onClick={() =>
+                              saveImageOrder(variant.productVariantId, index)
+                            }
+                            className="px-4  bg-emerald-500 text-sm text-white rounded-md hover:bg-emerald-700 transition-colors"
+                          >
+                            Save Order
+                          </Button>
                         </div>
-                        <Label
-                          htmlFor={`variant-image-${index}`}
-                          className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
-                        >
-                          Add More Media
-                        </Label>
                       </div>
                     ) : (
                       <>

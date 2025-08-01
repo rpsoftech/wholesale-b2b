@@ -356,6 +356,7 @@ const Cart = ({ onClose }) => {
               <Link
                 to={isGuest ? "/login" : "/checkout"}
                 onClick={onClose}
+                 state={{ from: { pathname: isGuest ? "/checkout" : "/checkout" } }}
                 className="block text-center w-full mt-2 text-sm md:text-sm xl:text-lg bg-brown text-white py-2"
               >
                 {isGuest ? "Login to Checkout" : "Checkout"}

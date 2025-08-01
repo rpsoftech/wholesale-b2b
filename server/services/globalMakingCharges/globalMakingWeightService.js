@@ -109,6 +109,7 @@ const makingWeightServices = {
     try {
       const {
         search,
+        weight,
         minWeight,
         maxWeight,
         chargeType,
@@ -126,6 +127,16 @@ const makingWeightServices = {
       //     OR: [{ chargeCategory: { contains: search, mode: "insensitive" } }],
       //   };
       // }
+
+      if (weight !== null && weight !== undefined && weight !== "") {
+        const weightValue = Number.parseFloat(weight);
+        whereFilter = {
+          ...whereFilter,
+          minWeight: { lte: weightValue },
+          maxWeight: { gte: weightValue },
+        };
+      }
+
       //weight range filter......................................
       if (
         minWeight !== null &&
