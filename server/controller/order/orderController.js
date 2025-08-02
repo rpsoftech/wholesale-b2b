@@ -134,15 +134,8 @@ const orderController = {
   // Order Sales Report
   async orderSalesReport(req, res) {
     try {
-      const { date } = req.query;
 
-      if (!date) {
-        return res.status(400).json({
-          success: false,
-          message: "Date is required to generate report",
-        });
-      }
-      const data = await orderService.getCompleteSalesReportByDate(date);
+      const data = await orderService.getCompleteSalesReportByDate(req.query);
       res.status(200).json({
         success: true,
         message: "fetch Order Report",
@@ -160,6 +153,7 @@ const orderController = {
   // order report
  async orderReport(req, res) {
     try {
+
       const reportData = await orderService.getOrderReportByStatusFilter(
         req.query
       );

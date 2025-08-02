@@ -599,10 +599,10 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-          smsType === SmsTypes.ORDER_SHIPPED
+            smsType === SmsTypes.ORDER_SHIPPED
             ? {
-                trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
-              }
+              trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+            }
             : {}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
@@ -1067,18 +1067,36 @@ const orderService = {
   // },
 
   //    Sales Report
-  async getCompleteSalesReportByDate(date) {
-    const baseDate = new Date(date);
-    const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
-    const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
+  async getCompleteSalesReportByDate(query = {}) {
+ const { startDate, endDate } = query;
+    let startOfRange, endOfRange;
 
-    // Get all order items with their order info on that date
+    // Handle single date request
+    if (startDate && !endDate) {
+      const baseDate = new Date(startDate);
+      startOfRange = new Date(baseDate.setHours(0, 0, 0, 0));
+      endOfRange = new Date(baseDate.setHours(23, 59, 59, 999));
+    }
+    // Handle date range request
+    else if (startDate && endDate) {
+      startOfRange = new Date(new Date(startDate).setHours(0, 0, 0, 0));
+      endOfRange = new Date(new Date(endDate).setHours(23, 59, 59, 999));
+    } else {
+      throw new Error("Either provide a single 'date' or both 'startDate' and 'endDate'");
+    }
+
+    // Validate
+    if (isNaN(startOfRange.getTime()) || isNaN(endOfRange.getTime())) {
+      throw new Error("Invalid date format. Please use YYYY-MM-DD format");
+    }
+
+    // Fetch order items
     const orderItems = await prisma.orderItem.findMany({
       where: {
         order: {
           createdAt: {
-            gte: startOfDay,
-            lte: endOfDay,
+            gte: startOfRange,
+            lte: endOfRange,
           },
         },
       },
@@ -1087,7 +1105,7 @@ const orderService = {
       },
     });
 
-    // Group by product name
+    // Grouping logic
     const productMap = new Map();
 
     for (const item of orderItems) {
@@ -1114,19 +1132,15 @@ const orderService = {
       data.totalQuantity += item.quantity;
       data.totalOrders += 1;
       data.totalSalesAmount += item.total;
-      // data.totalGST += item.gstValue || 0;
       data.totalDiscount +=
         (item.discountValue || 0) + (item.couponDiscountValue || 0);
 
-      // Order status based grouping
       const orderStatus = item.order?.status || "UNKNOWN";
       const itemStatus = item.status || "UNKNOWN";
-
       const statusKey = `${orderStatus}_${itemStatus}`;
       data.statusBreakdown[statusKey] =
         (data.statusBreakdown[statusKey] || 0) + item.quantity;
 
-      // Special breakdown
       if (itemStatus === "CANCELLED") {
         data.cancelledQuantity += item.quantity;
       }
@@ -1138,119 +1152,21 @@ const orderService = {
       }
     }
 
-    return Array.from(productMap.values());
+    return {
+      dateRange: {
+        startDate: startOfRange.toISOString().split("T")[0],
+        endDate: endOfRange.toISOString().split("T")[0],
+      },
+      report: Array.from(productMap.values()),
+    };
   },
-  //  order report
-  // async getOrderReportByStatusFilter(date) {
-  //   const baseDate = new Date(date); // Ensure the date is in YYYY-MM-DD format or a valid date string
 
-  //   const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
-  //   const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
-  //   try {
-  //     const todayOrders = await prisma.order.findMany({
-  //       where: {
-  //         createdAt: {
-  //           gte: startOfDay,
-  //           lte: endOfDay,
-  //         },
-  //       },
-  //       include: {
-  //         orderItems: true,
-  //       },
-  //     });
 
-  //     const statusCount = {};
-  //     const paymentStatusCount = {};
-  //     const topProductMap = {};
-  //     const paymentMethodStats = {};
-
-  //     let totalItemsOrdered = 0;
-  //     let totalAmount = 0;
-  //     let gstCollected = 0;
-  //     let discountGiven = 0;
-  //     let refundAmount = 0;
-  //     let usedCoupons = 0;
-  //     let giftCardUsage = 0;
-
-  //     let finalRevenueInInr = 0;
-  //     let finalRevenueInUsd = 0;
-  //     let fallbackRevenue = 0;
-  //     let inrOrderCount = 0;
-  //     let usdOrderCount = 0;
-
-  //     for (const order of todayOrders) {
-  //       const status = order.status;
-  //       statusCount[status] = (statusCount[status] || 0) + 1;
-
-  //       const paymentStatus = order.paymentStatus;
-  //       paymentStatusCount[paymentStatus] = (paymentStatusCount[paymentStatus] || 0) + 1;
-
-  //       const method = order.paymentMethod || "UNKNOWN";
-  //       if (!paymentMethodStats[method]) {
-  //         paymentMethodStats[method] = { count: 0, amount: 0 };
-  //       }
-  //       paymentMethodStats[method].count += 1;
-  //       paymentMethodStats[method].amount += order.finalAmount || 0;
-
-  //       totalAmount += order.totalAmount || 0;
-  //       gstCollected += order.gstAmount || 0;
-  //       discountGiven += order.discountAmount || 0;
-  //       refundAmount += order.refundAmount || 0;
-
-  //       if (order.couponId) usedCoupons++;
-  //       if (order.giftCardId) giftCardUsage++;
-
-  //       if (order.orderCurrency === "INR") {
-  //         finalRevenueInInr += order.finalAmountInInr || 0;
-  //         inrOrderCount++;
-  //       } else if (order.orderCurrency === "USD") {
-  //         finalRevenueInUsd += order.finalAmountInUsd || 0;
-  //         usdOrderCount++;
-  //       } else {
-  //         fallbackRevenue += order.finalAmount || 0;
-  //       }
-
-  //       for (const item of order.orderItems) {
-  //         totalItemsOrdered += item.quantity || 0;
-  //         const name = item.productName || "Unknown Product";
-  //         topProductMap[name] = (topProductMap[name] || 0) + item.quantity;
-  //       }
-  //     }
-
-  //     const topProducts = Object.entries(topProductMap)
-  //       .sort((a, b) => b[1] - a[1])
-  //       .slice(0, 5)
-  //       .map(([productName, quantity]) => ({ productName, quantity }));
-
-  //     return {
-  //       date: startOfDay.toISOString().split("T")[0],
-  //       totalOrders: todayOrders.length,
-  //       totalItemsOrdered,
-  //       orderStatusCount: statusCount,
-  //       paymentStatusCount,
-  //       totalAmount,
-  //       discountGiven,
-  //       refundAmount,
-  //       usedCoupons,
-  //       giftCardUsage,
-  //       topProducts,
-  //       paymentMethodStats,
-  //       finalRevenueInInr,
-  //       finalRevenueInUsd,
-  //       fallbackRevenue,
-  //       inrOrderCount,
-  //       usdOrderCount,
-  //     };
-  //   } catch (err) {
-  //     console.error("Error generating today's order report:", err);
-  //     throw new Error("Failed to generate today's order report");
-  //   }
-  // },
 
   async getOrderReportByStatusFilter(query = {}) {
     try {
-      const { startDate, endDate } = query;
 
+      const { startDate, endDate } = query;
       let startOfRange, endOfRange;
 
       // Handle single date request

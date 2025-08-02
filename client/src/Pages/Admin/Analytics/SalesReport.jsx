@@ -1,188 +1,169 @@
-import { useState } from "react";
-import { Button } from "../../../components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../../components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../../../components/ui/dialog";
-import { FiTrash2, FiEye, FiSearch, FiX } from "react-icons/fi";
-import { FaStar } from "react-icons/fa6";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useDashboard } from "../../../Context/DashboardContext";
+import { fetchSalesReport } from "../../../api/Admin/ReportApi";
+import { format } from "date-fns";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import {
-  approveReview,
-  deleteReview,
-  getAllReviews,
-} from "../../../api/Admin/ReviewApi";
-import { toast } from "sonner";
-import { Switch } from "../../../components/ui/switch";
-import { Badge } from "../../../components/ui/badge";
-import { format } from "date-fns";
-import { LucideImage } from "lucide-react";
-import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
-import useFiltration from "../../../Hooks/useFilteration";
-import Zoom from "react-medium-image-zoom";
-import "react-medium-image-zoom/dist/styles.css";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../components/ui/select";
-import { fetchSalesReport } from "../../../api/Admin/ReportApi";
-import { useDashboard } from "../../../Context/DashboardContext";
+  Chart as ChartJS,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  ArcElement,
+  Tooltip,
+  Legend,
+} from "chart.js";
+import { Bar, Pie } from "react-chartjs-2";
+
+ChartJS.register(BarElement, CategoryScale, LinearScale, ArcElement, Tooltip, Legend);
 
 const SalesReport = () => {
-  const {
-    clearFilters,
-    filters,
-    handleFilterChangeHook,
-    handlePaginationChange,
-    debouncedSearch,
-  } = useFiltration();
-  const [order, setOrder] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({});
   const { dateRange } = useDashboard();
+  const [report, setReport] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [dates, setDates] = useState({
+    startDate: format(new Date(), "yyyy-MM-dd"),
+    endDate: format(new Date(), "yyyy-MM-dd"),
+  });
 
-  const fetchData = async (page = 1) => {
+  const fetchData = async () => {
     setLoading(true);
     try {
       const params = {
-              startDate: dateRange.startDate
-                ? format(dateRange.startDate, "yyyy-MM-dd")
-                : null,
-              endDate: dateRange.endDate
-                ? format(dateRange.endDate, "yyyy-MM-dd")
-                : null,
-            };
-        console.log("startDate:", startDate, "endDate:", endDate);
-        
+        startDate: dateRange.startDate
+          ? format(dateRange.startDate, "yyyy-MM-dd")
+          : format(new Date(), "yyyy-MM-dd"),
+        endDate: dateRange.endDate
+          ? format(dateRange.endDate, "yyyy-MM-dd")
+          : format(new Date(), "yyyy-MM-dd"),
+      };
 
-      const response = await fetchSalesReport({
-        ...params,
-        page: filters.page || 1,
-        limit: 10,
-      });
-      setOrder(response?.data.data.orders);
-      console.log("Sales Report Data:", response?.data.data.orders);
-
-      setPagination(response?.data.data.pagination);
-    } catch (err) {
-      console.log(err.message);
-      toast.error("Failed to fetch reviews");
+      const res = await fetchSalesReport(params);
+      setReport(res?.data?.data?.report || []);
+      setDates(res?.data?.data?.dateRange || params);
+    } catch (error) {
+      console.log("Sales Report Fetch Error:", error.message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData(filters.page);
-  }, [filters.page, filters.limit,]);
+    fetchData();
+  }, [dateRange]);
 
-  const handlePageChange = (page) => {
-    handlePaginationChange(page);
-    fetchData(page);
+  const totalSales = report.reduce((acc, item) => acc + item.totalSalesAmount, 0);
+  const totalPaid = report.reduce((acc, item) => acc + item.totalPaidAmount, 0);
+  const totalOrders = report.reduce((acc, item) => acc + item.totalOrders, 0);
+  const totalQuantity = report.reduce((acc, item) => acc + item.totalQuantity, 0);
+
+  // Chart Data
+  const barData = {
+    labels: report.map((item) => item.productName),
+    datasets: [
+      {
+        label: "Total Sales (₹)",
+        data: report.map((item) => item.totalSalesAmount),
+        backgroundColor: "#3b82f6",
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const pieData = {
+    labels: ["Paid Quantity", "Pending Quantity"],
+    datasets: [
+      {
+        data: [
+          report.reduce((acc, item) => acc + item.paidQuantity, 0),
+          report.reduce((acc, item) => acc + item.pendingQuantity, 0),
+        ],
+        backgroundColor: ["#10b981", "#f59e0b"],
+        borderWidth: 1,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    plugins: {
+      legend: { position: "top" },
+    },
+    maintainAspectRatio: false,
   };
 
   return (
-    <div className="w-full ">
-      <h2 className="text-lg sm:text-2xl font-semibold mb-4">
-        Report & Analytics
-      </h2>
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h4 className="text-lg  font-semibold">Sales Report</h4>
+    <div className="w-full">
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold">Sales Report</h2>
+        <p className="text-gray-500 text-sm">
+          {dates.startDate} to {dates.endDate}
+        </p>
       </div>
 
-      <div className="rounded-xl border">
-        <div className="relative mb-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {[
-                  "S.No.",
-                  "Product",
-                  "Jewellery Type",
-                  "Price ",
-                  "Quantity",
-                  "Total Amount",
-                ].map((header) => (
-                  <TableHead
-                    key={header}
-                    className="whitespace-nowrap text-center"
-                  >
-                    {header}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="h-20 text-center">
-                    <DataLoading />
-                  </TableCell>
-                </TableRow>
-              ) : order?.length > 0 ? (
-                order.map((item, index) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell className="min-w-[100px] truncate">
-                      {(pagination.currentPage - 1) * pagination.limit +
-                        index +
-                        1}
-                      .
-                    </TableCell>
+      {loading ? (
+        <DataLoading />
+      ) : report.length === 0 ? (
+        <p className="text-center text-gray-500">No sales data available</p>
+      ) : (
+        <div className="space-y-6">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h4 className="text-sm text-gray-500">Total Sales</h4>
+              <p className="text-2xl font-bold mt-1">₹{totalSales.toLocaleString()}</p>
+            </div>
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h4 className="text-sm text-gray-500">Total Paid</h4>
+              <p className="text-2xl font-bold mt-1">₹{totalPaid.toLocaleString()}</p>
+            </div>
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h4 className="text-sm text-gray-500">Total Orders</h4>
+              <p className="text-2xl font-bold mt-1">{totalOrders}</p>
+            </div>
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h4 className="text-sm text-gray-500">Total Quantity</h4>
+              <p className="text-2xl font-bold mt-1">{totalQuantity}</p>
+            </div>
+          </div>
 
-                    <TableCell className="min-w-[160px] text-left">
-                      {item.productName || "N/A"}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {item.jewelryType || "N/A"}
-                    </TableCell>
+          {/* Charts */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h3 className="text-lg font-medium mb-2">Top Selling Products</h3>
+              <div className="h-64">
+                <Bar data={barData} options={chartOptions} />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl shadow border p-4">
+              <h3 className="text-lg font-medium mb-2">Quantity Distribution</h3>
+              <div className="h-64">
+                <Pie data={pieData} options={chartOptions} />
+              </div>
+            </div>
+          </div>
 
-                    <TableCell>
-                      ₹{item.priceAtPurchase?.toLocaleString("en-IN") || "0"}
-                    </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      {item.quantity || 0}
-                    </TableCell>
-                    <TableCell className="min-w-[140px]">
-                      ₹{item.total?.toLocaleString("en-IN") || "0"}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
-                    <div className="flex justify-center items-center">
-                      <span className="text-gray-500">No Data Available</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+          {/* Product-wise Report List */}
+          <div className="grid grid-cols-1 gap-4">
+
+            <div className="bg-white rounded-xl p-4 shadow border">
+              <h3 className="font-medium mb-4">Top Products</h3>
+              {report.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex justify-between items-center p-2 hover:bg-gray-50 rounded"
+                >
+                  <span className="text-sm truncate max-w-[70%]">
+                    {item?.productName}
+                  </span>
+                  <span className="font-medium bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                    {item?.quantity} sold
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-
-        <div className="p-2 md:p-4 border-t">
-          <PaginationComponent
-            currentPage={Number(pagination.currentPage) || 1}
-            totalPages={pagination.totalPages || 1}
-            totalCount={pagination.totalCount || 0}
-            onPageChange={handlePageChange}
-          />
-        </div>
-      </div>
+      )}
     </div>
   );
 };

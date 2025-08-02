@@ -44,6 +44,8 @@ import {
 import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
+const today = new Date();
+today.setHours(0, 0, 0, 0);
 // Validation schema
 const couponSchema = Yup.object().shape({
   code: Yup.string()
@@ -67,8 +69,9 @@ const couponSchema = Yup.object().shape({
     .required("Minimum cart value is required"),
   usageLimit: Yup.number().min(0, "Usage limit cannot be negative").nullable(),
   validFrom: Yup.date()
-    .required("Valid from date is required")
-    .min(new Date(), "Valid from date cannot be in the past"),
+    .typeError("Valid from must be a valid date")
+    .min(today, "Valid from cannot be in the past")
+    .required("Valid from date is required"),
   validTo: Yup.date()
     .required("Valid to date is required")
     .min(
