@@ -328,7 +328,7 @@ const Checkout = () => {
 
   const handleGift = async () => {
     if (!giftCode.trim()) {
-      setCouponMessage("Please enter a Git  code");
+      setGiftMessage("Please Enter a Git  code");
       return;
     }
     setGiftLoading(true);

@@ -211,6 +211,36 @@ const orderController = {
 
 
 
+  // admin expected delivery time
+
+    async addExpectedDeliveryTime(req, res) {
+    try {
+      console.log("mai aa raha hu");
+      
+      const { id } = req.params;
+      const {date}=req.body
+
+      console.log("req.params",req.params);
+      console.log("req.body is",req.body);
+      
+
+      const result = await orderService.adminExpectedDeliveryTime(id,date);
+      res.status(200).json({
+        success: true,
+        message: "Order Updated successfully",
+        data: result,
+      });
+
+
+    } catch (err) {
+      console.log(err);
+      
+      res.status(400).json({ success: false, message: err.message });
+    }
+  },
+
+
+
   // customer return request 
   async customerReturnRequest(req, res, next) {
     try {

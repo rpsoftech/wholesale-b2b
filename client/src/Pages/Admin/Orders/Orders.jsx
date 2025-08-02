@@ -13,10 +13,10 @@ import PaginationComponent from "../../../components/PaginationComponent/Paginat
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
 import { FiPhoneCall, FiSearch, FiUser, FiX } from "react-icons/fi";
-import { getAllOrders } from "../../../api/Admin/OrderApi";
+import { delivertTime, getAllOrders } from "../../../api/Admin/OrderApi";
 import { Link } from "react-router-dom";
 import OrderFilters from "./OrderFilters";
-import { format } from "date-fns";
+import { format, formatISO } from "date-fns";
 import { OrderStatusDialog } from "./OrderStatusDialog";
 import { IoPersonCircleOutline } from "react-icons/io5";
 
@@ -32,6 +32,11 @@ const Orders = () => {
   const [pagination, setPagination] = useState({});
   const [order, setOrder] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const [editingDeliveryId, setEditingDeliveryId] = useState(null);
+  const [selectedDate, setSelectedDate] = useState("");
+
+
   const currentPage = pagination.page;
 
   const fetchData = async () => {
@@ -53,7 +58,7 @@ const Orders = () => {
       setOrder(response.data.data.order || []);
 
       setPagination(response.data.data.pagination || {});
-      console.log("Order Data:", response.data.data.pagination);
+
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch user");
@@ -63,6 +68,56 @@ const Orders = () => {
       setLoading(false);
     }
   };
+
+
+
+  const updateExpectedDate = async (orderId) => {
+    try {
+      if (!selectedDate) {
+        toast.warning("Please select a valid date.");
+        return;
+      }
+
+      const selected = new Date(selectedDate);
+
+      if (isNaN(selected.getTime())) {
+        toast.error("Invalid date format.");
+        return;
+      }
+
+      const now = new Date();
+      if (selected <= now) {
+        toast.warning("Please select a future date/time.");
+        return;
+      }
+
+      // Convert to ISO string in Indian timezone
+      const indiaISO = formatISO(selected, {
+        representation: "complete",
+        timeZone: "Asia/Kolkata",
+      });
+
+      const data = {
+        date: indiaISO,
+      };
+
+      const res = await delivertTime(orderId, data);
+
+      if (res?.data?.data) {
+        toast.success("Expected delivery date updated successfully!");
+        fetchData();
+        setEditingDeliveryId(null);
+        setSelectedDate("");
+      } else {
+        toast.error("Failed to update. Please try again.");
+      }
+
+    } catch (error) {
+
+      toast.error(error.message);
+    }
+  };
+
 
   useEffect(() => {
     fetchData(filters.page);
@@ -83,7 +138,7 @@ const Orders = () => {
     handlePaginationChange(page, filters.pageSize);
   };
 
-  console.log("order ", order);
+
 
 
   return (
@@ -144,6 +199,7 @@ const Orders = () => {
                   "Total Amt",
                   "Status",
                   "Date",
+                  "DELIVERY TIME",
                   "Action",
                 ].map((header) => (
                   <TableHead
@@ -169,13 +225,13 @@ const Orders = () => {
                       <Link
                         to={`/admin/orders/order-details/${item.id}`}
                         className={` font-medium  cp hover:font-semibold ${item.status === "PENDING" ||
-                            item.status === "CONFIRMED" ||
-                            item.status === "SHIPPED" ||
-                            item.status === "DELIVERED"
-                            ? " text-emerald-500"
-                            : item.status === "RETURNED"
-                              ? " text-yellow-800"
-                              : " text-red-500"
+                          item.status === "CONFIRMED" ||
+                          item.status === "SHIPPED" ||
+                          item.status === "DELIVERED"
+                          ? " text-emerald-500"
+                          : item.status === "RETURNED"
+                            ? " text-yellow-800"
+                            : " text-red-500"
                           }`}
                       >
                         {item.orderNumber || "N/A"}
@@ -218,12 +274,12 @@ const Orders = () => {
                     <TableCell className="text-center">
                       <span
                         className={`px-2 py-1 rounded-full text-xs ${item.paymentMethod === "RAZORPAY"
-                            ? "bg-purple-100 text-purple-800"
-                            : item.paymentMethod === "PAYPAL"
-                              ? "bg-blue-100 text-blue-800"
-                              : item.paymentMethod === "COD"
-                                ? "bg-gray-100 text-gray-800"
-                                : "bg-gray-100 text-gray-800"
+                          ? "bg-purple-100 text-purple-800"
+                          : item.paymentMethod === "PAYPAL"
+                            ? "bg-blue-100 text-blue-800"
+                            : item.paymentMethod === "COD"
+                              ? "bg-gray-100 text-gray-800"
+                              : "bg-gray-100 text-gray-800"
                           }`}
                       >
                         {item.paymentMethod || "N/A"}
@@ -233,14 +289,14 @@ const Orders = () => {
                     <TableCell className="text-center">
                       <span
                         className={`px-2 py-1 rounded-full text-xs ${item.paymentStatus === "SUCCESS"
-                            ? "bg-green-100 text-green-800"
-                            : item.paymentStatus === "PENDING"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : item.paymentStatus === "FAILED"
-                                ? "bg-red-100 text-red-800"
-                                : item.paymentStatus === "REFUNDED"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-gray-100 text-gray-800"
+                          ? "bg-green-100 text-green-800"
+                          : item.paymentStatus === "PENDING"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : item.paymentStatus === "FAILED"
+                              ? "bg-red-100 text-red-800"
+                              : item.paymentStatus === "REFUNDED"
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-gray-100 text-gray-800"
                           }`}
                       >
                         {item.paymentStatus || "N/A"}
@@ -249,8 +305,8 @@ const Orders = () => {
                     <TableCell className="text-center">
                       <span
                         className={`px-2 py-1 rounded-full text-xs ${item.isPaid
-                            ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-800"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-gray-100 text-gray-800"
                           }`}
                       >
                         {item.isPaid ? "Yes" : "No"}
@@ -282,24 +338,24 @@ const Orders = () => {
                       <div className="flex flex-col items-center gap-1">
                         <span
                           className={`px-2 py-1 rounded-full text-xs ${item.status === "PENDING"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : item.status === "CONFIRMED"
-                                ? "bg-blue-100 text-blue-800"
-                                : item.status === "SHIPPED"
-                                  ? "bg-indigo-100 text-indigo-800"
-                                  : item.status === "DELIVERED"
-                                    ? "bg-green-100 text-green-800"
-                                    : item.status === "CANCELLED"
-                                      ? "bg-red-100 text-red-800"
-                                      : item.status === "RETURN_REQUESTED"
-                                        ? "bg-orange-100 text-orange-800"
-                                        : item.status === "RETURN_APPROVED"
-                                          ? "bg-green-100 text-green-800"
-                                          : item.status === "RETURNED"
-                                            ? "bg-purple-100 text-purple-800"
-                                            : item.status === "REFUNDED"
-                                              ? "bg-gray-100 text-gray-800"
-                                              : "bg-gray-100 text-gray-800"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : item.status === "CONFIRMED"
+                              ? "bg-blue-100 text-blue-800"
+                              : item.status === "SHIPPED"
+                                ? "bg-indigo-100 text-indigo-800"
+                                : item.status === "DELIVERED"
+                                  ? "bg-green-100 text-green-800"
+                                  : item.status === "CANCELLED"
+                                    ? "bg-red-100 text-red-800"
+                                    : item.status === "RETURN_REQUESTED"
+                                      ? "bg-orange-100 text-orange-800"
+                                      : item.status === "RETURN_APPROVED"
+                                        ? "bg-green-100 text-green-800"
+                                        : item.status === "RETURNED"
+                                          ? "bg-purple-100 text-purple-800"
+                                          : item.status === "REFUNDED"
+                                            ? "bg-gray-100 text-gray-800"
+                                            : "bg-gray-100 text-gray-800"
                             }`}
                         >
                           {item.status || "N/A"}
@@ -315,6 +371,72 @@ const Orders = () => {
                         )
                         : "N/A"}
                     </TableCell>
+
+                    {/* Expected delivery time */}
+                    <TableCell className="text-center min-w-[180px]">
+                      {item?.expectedDeliveryDate ? (
+                        // ✅ Always show if already set
+                        format(new Date(item.expectedDeliveryDate), "dd MMMM yyyy hh:mm a")
+                      ) : ["PENDING", "CONFIRMED", "SHIPPED"].includes(item.status) ? (
+                   
+                        editingDeliveryId === item.id ? (
+                          <div className="flex flex-col items-center gap-1">
+                            <input
+                              type="datetime-local"
+                              className="border rounded px-2 py-1 text-sm"
+                              onChange={(e) => {
+                                const selected = new Date(e.target.value);
+                                const now = new Date();
+                                if (selected > now) {
+                                  setSelectedDate(e.target.value);
+                                } else {
+                                  toast.error("Please select a future date.");
+                                  setSelectedDate("");
+                                }
+                              }}
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                className="bg-blue-500 text-white px-2 py-1 text-xs rounded"
+                                disabled={!selectedDate}
+                                onClick={() => updateExpectedDate(item.id)}
+                              >
+                                Update
+                              </button>
+                              <button
+                                className="bg-gray-300 text-gray-800 px-2 py-1 text-xs rounded"
+                                onClick={() => {
+                                  setEditingDeliveryId(null);
+                                  setSelectedDate("");
+                                }}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-1 text-sm">
+                            <span className="text-red-600">Not set</span>
+                            <button
+                              className="text-blue-500 underline"
+                              onClick={() => {
+                                setEditingDeliveryId(item.id);
+                                setSelectedDate("");
+                              }}
+                            >
+                              Set Expected Delivery
+                            </button>
+                          </div>
+                        )
+                      ) : (
+                        <span className="text-gray-500 text-sm">--</span>
+                      )}
+                    </TableCell>
+
+
+
+
+
                     <TableCell className="text-center min-w-[120px]">
                       <OrderStatusDialog
                         orderId={item.id}

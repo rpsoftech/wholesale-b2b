@@ -471,7 +471,7 @@ const orderService = {
           },
           address: true,
           orderItems: true,
-          returnRequest:true,
+          returnRequest: true,
 
           paymentHistory: true,
           OrderStatusHistory: true,
@@ -1068,83 +1068,83 @@ const orderService = {
 
 
   //    Sales Report
-  async  getCompleteSalesReportByDate(date) {
-  const baseDate = new Date(date);
-  const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
-  const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
+  async getCompleteSalesReportByDate(date) {
+    const baseDate = new Date(date);
+    const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
 
-  // Get all order items with their order info on that date
-  const orderItems = await prisma.orderItem.findMany({
-    where: {
-      order: {
-        createdAt: {
-          gte: startOfDay,
-          lte: endOfDay,
+    // Get all order items with their order info on that date
+    const orderItems = await prisma.orderItem.findMany({
+      where: {
+        order: {
+          createdAt: {
+            gte: startOfDay,
+            lte: endOfDay,
+          },
         },
       },
-    },
-    include: {
-      order: true,
-    },
-  });
+      include: {
+        order: true,
+      },
+    });
 
-  // Group by product name
-  const productMap = new Map();
+    // Group by product name
+    const productMap = new Map();
 
-  for (const item of orderItems) {
-    const key = item.productName || "Unnamed Product";
+    for (const item of orderItems) {
+      const key = item.productName || "Unnamed Product";
 
-    if (!productMap.has(key)) {
-      productMap.set(key, {
-        productName: key,
-        imageUrl: item.imageUrl,
-        totalQuantity: 0,
-        totalOrders: 0,
-        totalSalesAmount: 0,
-        totalPaidAmount: 0,
-        totalGST: 0,
-        totalDiscount: 0,
-        cancelledQuantity: 0,
-        paidQuantity: 0,
-        pendingQuantity: 0,
-        statusBreakdown: {},
-      });
+      if (!productMap.has(key)) {
+        productMap.set(key, {
+          productName: key,
+          imageUrl: item.imageUrl,
+          totalQuantity: 0,
+          totalOrders: 0,
+          totalSalesAmount: 0,
+          totalPaidAmount: 0,
+          totalGST: 0,
+          totalDiscount: 0,
+          cancelledQuantity: 0,
+          paidQuantity: 0,
+          pendingQuantity: 0,
+          statusBreakdown: {},
+        });
+      }
+
+      const data = productMap.get(key);
+      data.totalQuantity += item.quantity;
+      data.totalOrders += 1;
+      data.totalSalesAmount += item.total;
+      // data.totalGST += item.gstValue || 0;
+      data.totalDiscount += (item.discountValue || 0) + (item.couponDiscountValue || 0);
+
+      // Order status based grouping
+      const orderStatus = item.order?.status || 'UNKNOWN';
+      const itemStatus = item.status || 'UNKNOWN';
+
+      const statusKey = `${orderStatus}_${itemStatus}`;
+      data.statusBreakdown[statusKey] = (data.statusBreakdown[statusKey] || 0) + item.quantity;
+
+      // Special breakdown
+      if (itemStatus === 'CANCELLED') {
+        data.cancelledQuantity += item.quantity;
+      }
+      if (item.order?.isPaid) {
+        data.paidQuantity += item.quantity;
+        data.totalPaidAmount += item.total;
+      } else {
+        data.pendingQuantity += item.quantity;
+      }
     }
 
-    const data = productMap.get(key);
-    data.totalQuantity += item.quantity;
-    data.totalOrders += 1;
-    data.totalSalesAmount += item.total;
-    // data.totalGST += item.gstValue || 0;
-    data.totalDiscount += (item.discountValue || 0) + (item.couponDiscountValue || 0);
-
-    // Order status based grouping
-    const orderStatus = item.order?.status || 'UNKNOWN';
-    const itemStatus = item.status || 'UNKNOWN';
-
-    const statusKey = `${orderStatus}_${itemStatus}`;
-    data.statusBreakdown[statusKey] = (data.statusBreakdown[statusKey] || 0) + item.quantity;
-
-    // Special breakdown
-    if (itemStatus === 'CANCELLED') {
-      data.cancelledQuantity += item.quantity;
-    }
-    if (item.order?.isPaid) {
-      data.paidQuantity += item.quantity;
-      data.totalPaidAmount += item.total;
-    } else {
-      data.pendingQuantity += item.quantity;
-    }
-  }
-
-  return Array.from(productMap.values());
-},
+    return Array.from(productMap.values());
+  },
   //  order report
   async getOrderReportByStatusFilter(date) {
- const baseDate = new Date(date); // Ensure the date is in YYYY-MM-DD format or a valid date string
+    const baseDate = new Date(date); // Ensure the date is in YYYY-MM-DD format or a valid date string
 
-  const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
-  const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
+    const startOfDay = new Date(baseDate.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(baseDate.setHours(23, 59, 59, 999));
     try {
       const todayOrders = await prisma.order.findMany({
         where: {
@@ -1247,6 +1247,41 @@ const orderService = {
   },
 
 
+  // expected delivery time
+  async adminExpectedDeliveryTime(orderId,date) {
+      const existingOrder=await prisma.order.findUnique({
+         where:{id:orderId}
+      })
+
+      if(!existingOrder){
+         throw Error("Order is Not Valid")
+      }
+      
+      console.log(existingOrder.status);
+      
+        
+      if(existingOrder.status=="PENDING" || existingOrder.status=="CONFIRMED" || existingOrder.status=="SHIPPED"){
+               const result=prisma.order.update({
+         where:{id:orderId},
+         data:{
+           expectedDeliveryDate:date
+         }
+      })
+
+      return result
+      }else{
+         throw Error("Order Status is Not Valid")
+      }
+     
+
+
+      
+
+
+  },
+
+
+
 
 
   // Refund Order
@@ -1258,7 +1293,7 @@ const orderService = {
 
       if (!order.isPaid || order.paymentStatus !== "SUCCESS")
         throw new Error("Only successfully paid orders can be refunded");
-        
+
 
       if (refundAmount > order.finalAmount)
         throw new Error("Refund amount exceeds total paid amount");
@@ -1373,10 +1408,10 @@ const orderService = {
   // --- Admin Return Status Change ---
   async adminReturnRequestStatus({ id, orderId }) {
     try {
-  
-      console.log("mis",id,orderId);
-      
-              
+
+      console.log("mis", id, orderId);
+
+
       if (!id) {
         throw new Error("Invalid input data");
       }
@@ -1384,21 +1419,21 @@ const orderService = {
       // Update the return request
       const updatedReturnRequest = await prisma.returnRequest.update({
         where: { id },
-        data: { isApproved:true },
+        data: { isApproved: true },
 
       });
 
-      const updateOrder=await prisma.order.update({
-         where:{id:orderId},
-         data:{status:"RETURN_APPROVED"}
+      const updateOrder = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: "RETURN_APPROVED" }
       })
-    
-  
+
+
 
       return updatedReturnRequest
 
     } catch (error) {
-    
+
       throw new Error(error.message || "Failed to update return request status.");
     }
   },
