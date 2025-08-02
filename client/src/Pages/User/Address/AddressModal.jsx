@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import Select from "react-select";
 import countryList from "country-list";
+import { City, State, Country } from "country-state-city";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -16,23 +17,72 @@ export default function AddressModal({
   isFirstAddress,
 }) {
   const [isLoading, setIsLoading] = useState(false);
-  const countryOptions = countryList.getData().map((country) => ({
+  const countryOptions = Country.getAllCountries().map((country) => ({
     label: country.name,
-    value: country.name,
-    code: country.code,
+    value: country.isoCode,
+    name: country.name,
   }));
+
+  const [stateOptions, setStateOptions] = useState([]);
+  const [cityOptions, setCityOptions] = useState([]);
 
   const [formData, setFormData] = useState({
     houseNo: "",
     landMark: "",
     street: "",
     city: "",
+    cityName: "",
     state: "",
+    stateName: "",
     country: "",
+    countryName: "",
     postalCode: "",
     isBilling: isFirstAddress,
     addressType: "HOME",
   });
+
+  // Load states when country changes
+  useEffect(() => {
+    if (formData.country) {
+      const states = State.getStatesOfCountry(formData.country);
+      setStateOptions(
+        states.map((state) => ({
+          label: state.name,
+          value: state.isoCode,
+          name: state.name,
+        }))
+      );
+      // Reset state and city when country changes
+      setFormData((prev) => ({
+        ...prev,
+        state: "",
+        stateName: "",
+        city: "",
+        cityName: "",
+      }));
+      setCityOptions([]);
+    }
+  }, [formData.country]);
+
+  // Load cities when state changes
+  useEffect(() => {
+    if (formData.country && formData.state) {
+      const cities = City.getCitiesOfState(formData.country, formData.state);
+      setCityOptions(
+        cities.map((city) => ({
+          label: city.name,
+          value: city.name,
+          name: city.name,
+        }))
+      );
+      // Reset city when state changes
+      setFormData((prev) => ({
+        ...prev,
+        city: "",
+        cityName: "",
+      }));
+    }
+  }, [formData.country, formData.state]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -46,10 +96,33 @@ export default function AddressModal({
     setFormData((prev) => ({
       ...prev,
       country: selectedOption.value,
+      countryName: selectedOption.name,
+      state: "",
+      stateName: "",
+      city: "",
+      cityName: "",
     }));
   };
 
-   const handleAddressTypeChange = (selectedOption) => {
+  const handleStateChange = (selectedOption) => {
+    setFormData((prev) => ({
+      ...prev,
+      state: selectedOption.value,
+      stateName: selectedOption.name,
+      city: "",
+      cityName: "",
+    }));
+  };
+
+  const handleCityChange = (selectedOption) => {
+    setFormData((prev) => ({
+      ...prev,
+      city: selectedOption.value,
+      cityName: selectedOption.name,
+    }));
+  };
+
+  const handleAddressTypeChange = (selectedOption) => {
     setFormData((prev) => ({
       ...prev,
       addressType: selectedOption.value,
@@ -60,16 +133,23 @@ export default function AddressModal({
     e.preventDefault();
     setIsLoading(true);
     try {
-      console.log("Form Data:", formData);
+      // Prepare the data to send with full names
+      const dataToSend = {
+        ...formData,
+        // Use the name fields for display purposes
+        countryDisplay: formData.countryName,
+        stateDisplay: formData.stateName,
+        cityDisplay: formData.cityName,
+      };
       
-      await onSave(formData);
+      console.log("Form Data:", dataToSend);
+      await onSave(dataToSend);
     } catch (error) {
       console.error("Error saving address:", error);
       toast.error("Error saving address");
     }
     setIsLoading(false);
   };
-
   if (!isOpen) return null;
 
   return (
@@ -102,7 +182,7 @@ export default function AddressModal({
                 />
               </div>
 
-               <div>
+              <div>
                 <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Address Type
                 </label>
@@ -189,36 +269,6 @@ export default function AddressModal({
               </div>
             </div>
             <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                  City
-                </label>
-                <input
-                  type="text"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleChange}
-                  placeholder="Enter your city"
-                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                  State
-                </label>
-                <input
-                  type="text"
-                  name="state"
-                  value={formData.state}
-                  onChange={handleChange}
-                  placeholder="Enter your state"
-                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                  required
-                />
-              </div>
-
               <div className="">
                 <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Country
@@ -241,10 +291,9 @@ export default function AddressModal({
                       minHeight: "38px",
                       "@media (max-width: 640px)": {
                         padding: "0px 1px",
-                        fontSize:"12px",
-                        minHeight: "34px"
+                        fontSize: "12px",
+                        minHeight: "34px",
                       },
-
                       borderRadius: "0",
                       boxShadow: "none",
                       "&:hover": {
@@ -258,7 +307,119 @@ export default function AddressModal({
                     dropdownIndicator: (base) => ({
                       ...base,
                       padding: "4px",
-                       "@media (min-width: 640px)": {
+                      "@media (min-width: 640px)": {
+                        padding: "2px",
+                      },
+                      color: "#6b7280",
+                    }),
+                    indicatorSeparator: () => ({}),
+                    option: (base, { isSelected }) => ({
+                      ...base,
+                      backgroundColor: isSelected ? "#f3f4f6" : "white",
+                      color: "#111827",
+                      "&:hover": {
+                        backgroundColor: "#f3f4f6",
+                      },
+                    }),
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  State
+                </label>
+                <Select
+                  name="state"
+                  options={stateOptions}
+                  value={stateOptions.find(
+                    (opt) => opt.value === formData.state
+                  )}
+                  onChange={handleStateChange}
+                  placeholder="Select state"
+                  isDisabled={!formData.country}
+                  className="state-select"
+                  classNamePrefix="select"
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      border: "1px solid #d1d5db",
+                      padding: "0px 4px",
+                      minHeight: "38px",
+                      "@media (max-width: 640px)": {
+                        padding: "0px 1px",
+                        fontSize: "12px",
+                        minHeight: "34px",
+                      },
+                      borderRadius: "0",
+                      boxShadow: "none",
+                      "&:hover": {
+                        borderColor: "#d1d5db",
+                      },
+                      "&:focus-within": {
+                        borderColor: "#c98d73",
+                        boxShadow: "0 0 0 1px #c98d73",
+                      },
+                    }),
+                    dropdownIndicator: (base) => ({
+                      ...base,
+                      padding: "4px",
+                      "@media (min-width: 640px)": {
+                        padding: "2px",
+                      },
+                      color: "#6b7280",
+                    }),
+                    indicatorSeparator: () => ({}),
+                    option: (base, { isSelected }) => ({
+                      ...base,
+                      backgroundColor: isSelected ? "#f3f4f6" : "white",
+                      color: "#111827",
+                      "&:hover": {
+                        backgroundColor: "#f3f4f6",
+                      },
+                    }),
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  City
+                </label>
+                <Select
+                  name="city"
+                  options={cityOptions}
+                  value={cityOptions.find((opt) => opt.value === formData.city)}
+                  onChange={handleCityChange}
+                  placeholder="Select city"
+                  isDisabled={!formData.state}
+                  className="city-select"
+                  classNamePrefix="select"
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      border: "1px solid #d1d5db",
+                      padding: "0px 4px",
+                      minHeight: "38px",
+                      "@media (max-width: 640px)": {
+                        padding: "0px 1px",
+                        fontSize: "12px",
+                        minHeight: "34px",
+                      },
+                      borderRadius: "0",
+                      boxShadow: "none",
+                      "&:hover": {
+                        borderColor: "#d1d5db",
+                      },
+                      "&:focus-within": {
+                        borderColor: "#c98d73",
+                        boxShadow: "0 0 0 1px #c98d73",
+                      },
+                    }),
+                    dropdownIndicator: (base) => ({
+                      ...base,
+                      padding: "4px",
+                      "@media (min-width: 640px)": {
                         padding: "2px",
                       },
                       color: "#6b7280",

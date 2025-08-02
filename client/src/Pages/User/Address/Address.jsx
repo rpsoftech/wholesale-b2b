@@ -62,13 +62,14 @@ export default function Address() {
   const handleSaveAddress = async (newAddress) => {
     try {
       const isFirstAddress = addresses.length === 0;
+      
       const payload = {
         houseNo: newAddress.houseNo,
         landMark: newAddress.landMark,
         street: newAddress.street,
         city: newAddress.city,
-        state: newAddress.state,
-        country: newAddress.country,
+        state: newAddress.stateDisplay,
+        country: newAddress.countryDisplay,
         postalCode: newAddress.postalCode,
         phoneNumber: newAddress.mobile,
         isBilling: isFirstAddress ? true : newAddress.isBilling,
