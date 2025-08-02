@@ -869,7 +869,7 @@ model Order {
   OrderStatusHistory OrderStatusHistory[]
   returnRequest      ReturnRequest[]
 
-  expecteDate        DateTime?      
+  expectedDeliveryDate        DateTime?      
 
   @@index([status, paymentMethod, paymentStatus])
 }

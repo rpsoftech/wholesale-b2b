@@ -30,6 +30,9 @@ const Tracking = () => {
     try {
       const response = await trackCustomerOrder(orderNumber);
 
+
+
+
       if (response.status === 200) {
         setTrackingData(response.data.data);
       } else {
@@ -259,12 +262,16 @@ const TrackingMap = ({ trackingData }) => {
               </div>
 
 
-              <div className="text-xs text-gray-500 text-end">
-               Expected delivery : <br />
-                <span className="text-black font-medium">
-                  {format(addDays(new Date(trackingData.createdAt), 30), "MMMM dd, yyyy - hh:mm a")}
-                </span>
-              </div>
+              {["PENDING", "CONFIRMED", "SHIPPED"].includes(trackingData?.status) && trackingData?.expectedDeliveryDate && (
+                <div className="text-xs text-gray-500 text-end">
+                  Expected delivery: <br />
+                  <span className="text-black font-medium">
+                    {format(new Date(trackingData.expectedDeliveryDate), "MMMM dd, yyyy - hh:mm a")}
+                  </span>
+                </div>
+              )}
+
+
 
               {/* <div className="text-xs text-gray-500">Est. delivery:</div> */}
             </div>

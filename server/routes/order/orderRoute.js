@@ -24,7 +24,12 @@ router.post("/customer/return-request/:orderId",upload.any(), orderController.cu
 router.post("/admin/return-request/approved/:id",upload.any(), orderController.adminReturnRequestStatus); 
 //  admin private
 router.get("/admin/fetch/return-request", isAdmin,orderController.fetchReturnRequest); 
-router.post("/admin/status/return-request/:id", isAdmin,orderController.adminReturnRequestStatus); 
+router.post("/admin/status/return-request/:id", isAdmin,orderController.adminReturnRequestStatus);
+
+
+// expected delivery time
+router.post("/admin/expected-delivery/:id",isAdmin,orderController.addExpectedDeliveryTime);
+
 
 
 //  private----for admin

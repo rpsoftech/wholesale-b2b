@@ -32,4 +32,9 @@ export const orderRequestApproved = (id,data) => {
 };
 
 
+export const delivertTime = (id,data) => {
+  return axiosPrivate.post(`/order/admin/expected-delivery/${id}`, data);
+};
+
+
 
