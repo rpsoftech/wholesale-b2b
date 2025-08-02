@@ -258,6 +258,8 @@ const ProductPage = React.memo(() => {
         if (!loadMore) {
           const res = await getSideFilterData(filters.jewelryTypeSlug);
           setSideFilterData(res.data.data);
+          console.log("Side Filter Data:", res.data.data);
+
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
             sections[index] = index === 0;
@@ -328,18 +330,18 @@ const ProductPage = React.memo(() => {
   ]);
 
   useEffect(() => {
-  const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
-  if (jewelryTypeSlug) {
-    handleFilterMultipleChangeHook({
-      target: {
-        name: "jewelryTypeSlug",
-        value: jewelryTypeSlug.split(","),
-        type: "checkbox",
-        checked: true
-      }
-    });
-  }
-}, []);
+    const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
+    if (jewelryTypeSlug) {
+      handleFilterMultipleChangeHook({
+        target: {
+          name: "jewelryTypeSlug",
+          value: jewelryTypeSlug.split(","),
+          type: "checkbox",
+          checked: true,
+        },
+      });
+    }
+  }, []);
 
   const toggleSection = (index) => {
     setOpenSections((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -461,7 +463,10 @@ const ProductPage = React.memo(() => {
           sideFilterData.jewelleryType?.map((type) => ({
             slug: type.jewelryTypeSlug,
             label: type.name,
-            count: type._count?.products || 0,
+            count: type.products.reduce(
+              (total, product) => total + (product._count?.productVariant || 0),
+              0
+            ),
           })) || [],
       },
       {
@@ -471,50 +476,75 @@ const ProductPage = React.memo(() => {
           sideFilterData.style?.map((style) => ({
             slug: style.productStyleSlug,
             label: style.name,
-            count: style._count?.products || 0,
+            count:
+              style.products?.reduce(
+                (total, product) =>
+                  total + (product._count?.productVariant || 0),
+                0
+              ) || 0,
             jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
       {
-        title: "metalVariantSlug",
-        displayTitle: "SHOP BY METAL",
+        title: "metalColorSlug",
+        displayTitle: "SHOP BY Gold Color",
         options:
-          sideFilterData.metalVariant?.map((metal) => ({
-            slug: metal.metalVariantSlug,
-            label: `${metal.metalType?.name} - ${metal.purityLabel}`,
-            count: metal._count?.productVariants || 0,
+          sideFilterData.color?.map((metal) => ({
+            slug: metal.metalColorSlug,
+            label: `${metal?.name}`,
+            count: metal._count?.productVariant || 0,
           })) || [],
       },
       {
         title: "gemstoneVariantSlug",
-        displayTitle: "SHOP BY GEMSTONE",
+        displayTitle: "SHOP BY Shape",
         options:
-          sideFilterData.diamondGemstone?.map((gemstone) => ({
-            slug: gemstone.gemstoneVariantSlug,
-            label: `${gemstone.gemstoneType?.name} - ${gemstone.clarity}`,
-            count: gemstone._count?.productVariant || 0,
+          sideFilterData.shape?.map((metal) => ({
+            slug: metal.gemstoneVariantSlug,
+            label: `${metal?.shape}`,
+            count: metal._count?.productVariant || 0,
           })) || [],
       },
       {
-        title: "occasionSlug",
-        displayTitle: "SHOP BY OCCASION",
+        title: "caratWeight",
+        displayTitle: "SHOP BY Carat Weight",
         options:
-          sideFilterData.occasion?.map((occasion) => ({
-            slug: occasion.occasionSlug,
-            label: occasion.name,
-            count: occasion._count?.product || 0,
+          sideFilterData.caratWeightRanges?.map((wt) => ({
+            slug: wt.slug,
+            label: `${wt?.name}`,
+            count: wt.count || 0,
           })) || [],
       },
-      {
-        title: "collectionSlug",
-        displayTitle: "SHOP BY COLLECTION",
-        options:
-          sideFilterData.collection?.map((collection) => ({
-            slug: collection.collectionSlug,
-            label: collection.name,
-            count: collection._count?.products || 0,
-          })) || [],
-      },
+      // {
+      //   title: "gemstoneVariantSlug",
+      //   displayTitle: "SHOP BY GEMSTONE",
+      //   options:
+      //     sideFilterData.diamondGemstone?.map((gemstone) => ({
+      //       slug: gemstone.gemstoneVariantSlug,
+      //       label: `${gemstone.gemstoneType?.name} - ${gemstone.clarity}`,
+      //       count: gemstone._count?.productVariant || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "occasionSlug",
+      //   displayTitle: "SHOP BY OCCASION",
+      //   options:
+      //     sideFilterData.occasion?.map((occasion) => ({
+      //       slug: occasion.occasionSlug,
+      //       label: occasion.name,
+      //       count: occasion._count?.product || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "collectionSlug",
+      //   displayTitle: "SHOP BY COLLECTION",
+      //   options:
+      //     sideFilterData.collection?.map((collection) => ({
+      //       slug: collection.collectionSlug,
+      //       label: collection.name,
+      //       count: collection._count?.products || 0,
+      //     })) || [],
+      // },
     ];
   };
 
@@ -733,7 +763,7 @@ const ProductPage = React.memo(() => {
             </div>
 
             {/* Weight Range Filter */}
-            <div className="w-full px-4 pb-4 hidden md:block">
+            {/* <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
                   onClick={toggleWeightDropdown}
@@ -785,7 +815,7 @@ const ProductPage = React.memo(() => {
                   </div>
                 )}
               </div>
-            </div>
+            </div> */}
           </div>
           <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-2 md:mt-5 lg:mt-5">
             <div className="px-4 md:px-6 py-2">

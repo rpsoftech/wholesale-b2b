@@ -195,6 +195,7 @@ const publicService = {
         collection,
         occasion,
         color,
+        caratWeightRanges,
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
@@ -202,9 +203,15 @@ const publicService = {
           select: {
             name: true,
             jewelryTypeSlug: true,
-            _count: {
+            products: {
               select: {
-                products: true,
+                _count: {
+                  select: {
+                    productVariant: {
+                      where: { isActive: true },
+                    },
+                  },
+                },
               },
             },
           },
@@ -231,12 +238,12 @@ const publicService = {
                 jewelryTypeSlug: true,
               },
             },
-            _count: {
+            products: {
               select: {
-                products: {
-                  where: {
+                _count: {
+                  select: {
                     productVariant: {
-                      some: {},
+                      where: { isActive: true },
                     },
                   },
                 },
@@ -346,8 +353,56 @@ const publicService = {
         // Color query
         prisma.metalColor.findMany({
           orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            name: true,
+            metalColorSlug: true,
+            _count: {
+              select: {
+                productVariant: true,
+              },
+            },
+          },
         }),
+
+        prisma.$queryRaw`
+  WITH all_ranges AS (
+    SELECT 'Below 1 carat' as range_name, 1 as sort_order UNION ALL
+    SELECT '1 - 2 carat', 2 UNION ALL
+    SELECT '2 - 3 carat', 3 UNION ALL
+    SELECT '3 - 4 carat', 4 UNION ALL
+    SELECT '4 - 5 carat', 5 UNION ALL
+    SELECT 'Plus 5 carat', 6
+  ),
+  actual_ranges AS (
+    SELECT 
+      CASE 
+        WHEN "gemstoneWeightInCarat" < 1 THEN 'Below 1 carat'
+        WHEN "gemstoneWeightInCarat" >= 1 AND "gemstoneWeightInCarat" < 2 THEN '1 - 2 carat'
+        WHEN "gemstoneWeightInCarat" >= 2 AND "gemstoneWeightInCarat" < 3 THEN '2 - 3 carat'
+        WHEN "gemstoneWeightInCarat" >= 3 AND "gemstoneWeightInCarat" < 4 THEN '3 - 4 carat'
+        WHEN "gemstoneWeightInCarat" >= 4 AND "gemstoneWeightInCarat" < 5 THEN '4 - 5 carat'
+        WHEN "gemstoneWeightInCarat" >= 5 THEN 'Plus 5 carat'
+      END as range_name,
+      COUNT(*) as count
+    FROM "ProductVariant"
+    WHERE "gemstoneWeightInCarat" IS NOT NULL
+    GROUP BY 1
+  )
+  SELECT 
+    ar.range_name as range,
+    COALESCE(actual.count, 0) as count
+  FROM all_ranges ar
+  LEFT JOIN actual_ranges actual ON ar.range_name = actual.range_name
+  ORDER BY ar.sort_order
+`,
       ]);
+
+      const formattedCaratRanges = caratWeightRanges.map((range) => ({
+        name: range.range,
+        count: Number(range.count),
+        slug: range.range.toLowerCase().replace(/\s+/g, "-"),
+      }));
 
       return {
         jewelleryType,
@@ -359,6 +414,7 @@ const publicService = {
         collection,
         occasion,
         color,
+        caratWeightRanges: formattedCaratRanges,
       };
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);

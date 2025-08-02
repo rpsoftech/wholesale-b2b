@@ -289,8 +289,6 @@ export default function ProductDetailPage() {
     );
   }
 
-
-
   return (
     <>
       <div className=" max-w-[1450px] mx-auto px-4 lg:px-14 py-4">
@@ -506,17 +504,17 @@ export default function ProductDetailPage() {
                   <div>
                     <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                       Select {product.jewelryType?.name.toLowerCase()} Size
-                      {product.jewelryType?.name.toLowerCase() !==
-                        "earrings" || "men's collection"  (
-                        <a
-                          href={`/${product.jewelryType?.name
-                            .toLowerCase()
-                            .replace(/\s+/g, "-")}-size-chart`}
-                          className="text-brown text-xs sm:text-sm md:text-sm"
-                        >
-                          {product.jewelryType?.name} Size Chart
-                        </a>
-                      )}
+                      {product.jewelryType?.name.toLowerCase() !== "earrings" ||
+                        "men's collection"(
+                          <a
+                            href={`/${product.jewelryType?.name
+                              .toLowerCase()
+                              .replace(/\s+/g, "-")}-size-chart`}
+                            className="text-brown text-xs sm:text-sm md:text-sm"
+                          >
+                            {product.jewelryType?.name} Size Chart
+                          </a>
+                        )}
                     </label>
                     <select
                       value={selectedProductSizeId}
@@ -721,14 +719,14 @@ export default function ProductDetailPage() {
                                   {currentVariant?.sku}
                                 </td>
                               </tr>
-                              {product.productStyle > 0 && (
+                              {product.productStyle?.length > 0 && (
                                 <tr className="bg-white">
                                   <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                     Style
                                   </td>
                                   <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                    {product.productStyle?.map((style, idx) => (
-                                      <span key={idx}>
+                                    {product.productStyle.map((style, idx) => (
+                                      <span key={style.id || idx}>
                                         {style.name}
                                         {idx !== product.productStyle.length - 1
                                           ? ", "
@@ -867,6 +865,14 @@ export default function ProductDetailPage() {
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant.numberOfDiamonds}
+                                    </td>
+                                  </tr>
+                                  <tr className="bg-gray">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Side Diamonds Quality
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {currentVariant.sideDiamondQuality}
                                     </td>
                                   </tr>
                                 </tbody>

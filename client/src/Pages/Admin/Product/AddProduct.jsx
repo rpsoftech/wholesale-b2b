@@ -121,6 +121,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
+          sideDiamondQuality: null, 
           returnPolicy: "",
           note: "",
           screwOption: [
@@ -492,6 +493,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
+          sideDiamondQuality: null,
           newArrivalUntil: "",
           returnPolicy: "",
           note: "",
@@ -585,6 +587,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: Yup.number().nullable(),
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
+          sideDiamondQuality: Yup.string().nullable(),
           returnPolicy: Yup.string().required("Return policy is required"),
           note: Yup.string().nullable(),
           length: Yup.number().required("Length is required"),
@@ -741,6 +744,10 @@ const AddProduct = () => {
         formDataToSend.append(
           `productVariantData[${index}][sideDiamondWeight]`,
           variant.sideDiamondWeight || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][sideDiamondQuality]`,
+          variant.sideDiamondQuality || ""
         );
 
         formDataToSend.append(
@@ -1493,6 +1500,31 @@ const AddProduct = () => {
                         )
                       }
                       placeholder="Total weight in carat"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Side Diamond Quality
+                    </Label>
+                    <Input
+                      type="text"
+                      value={variant.sideDiamondQuality || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondQuality",
+                          e.target.value ? e.target.value : null
+                        )
+                      }
+                      placeholder="Side Diamond Quality"
                       className="w-full no-spinners"
                       onWheel={(e) => e.target.blur()}
                       onKeyDown={(e) => {

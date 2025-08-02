@@ -567,6 +567,7 @@ model ProductVariant {
   numberOfSideDiamonds      Int?                     @default(0)
   sideDiamondPriceCarat     Float?                   @default(0)
   sideDiamondWeight         Float?                   @default(0)
+  sideDiamondQuality        String?                  @default("Good")
   totalPriceSideDiamond     Float?                   @default(0)
   numberOfgemStones         Int?                     @default(0)
   isLockPrice               Boolean                  @default(false)
@@ -869,7 +870,7 @@ model Order {
   OrderStatusHistory OrderStatusHistory[]
   returnRequest      ReturnRequest[]
 
-  expectedDeliveryDate        DateTime?      
+  expectedDeliveryDate DateTime?
 
   @@index([status, paymentMethod, paymentStatus])
 }

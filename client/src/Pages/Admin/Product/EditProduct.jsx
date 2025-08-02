@@ -186,6 +186,7 @@ const EditProduct = () => {
         numberOfSideDiamonds: null,
         sideDiamondPriceCarat: null,
         sideDiamondWeight: null,
+        sideDiamondQuality: null,
         isFeatured: false,
         isNewArrival: false,
         length: null,
@@ -389,6 +390,7 @@ const EditProduct = () => {
           numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
           sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
           sideDiamondWeight: variant.sideDiamondWeight || null,
+          sideDiamondQuality: variant.sideDiamondQuality || null,
           isFeatured: variant.isFeatured || false,
           isNewArrival: variant.isNewArrival || false,
           newArrivalUntil: variant.newArrivalUntil || "",
@@ -672,6 +674,7 @@ const EditProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
+          sideDiamondQuality: null,
           isFeatured: false,
           isNewArrival: false,
           newArrivalUntil: "",
@@ -757,6 +760,7 @@ const EditProduct = () => {
           numberOfSideDiamonds: Yup.number().nullable(),
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
+          sideDiamondQuality: Yup.string().nullable(),
           gemstoneWeightCarat: Yup.string().test(
             "required-if-gemstone",
             "Gemstone weight in carat is required",
@@ -894,6 +898,7 @@ const EditProduct = () => {
           numberOfSideDiamonds: variant.numberOfSideDiamonds || null,
           sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
           sideDiamondWeight: variant.sideDiamondWeight || null,
+          sideDiamondQuality: variant.sideDiamondQuality || null,
           isFeatured: Boolean(variant.isFeatured),
           isNewArrival: Boolean(variant.isNewArrival),
           length: variant.length ? variant.length : null,
@@ -1716,6 +1721,32 @@ const EditProduct = () => {
                         )
                       }
                       placeholder="Total weight in carat"
+                      className="w-full no-spinners"
+                      step="0.01"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
+
+                   <div className="">
+                    <Label className="text-gray-700 mb-2">
+                      Side Diamond Quality
+                    </Label>
+                    <Input
+                      type="text"
+                      value={variant?.sideDiamondQuality || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondQuality",
+                          e.target.value ? e.target.value : null
+                        )
+                      }
+                      placeholder="Side diamond quality"
                       className="w-full no-spinners"
                       step="0.01"
                       onWheel={(e) => e.target.blur()}

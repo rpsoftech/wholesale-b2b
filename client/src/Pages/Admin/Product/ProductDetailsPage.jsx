@@ -299,6 +299,7 @@ export default function ProductDetailsPage() {
       value: formatPrice(product.sideDiamondPriceCarat),
     },
     { label: "Side Diamond Weight", value: product.sideDiamondWeight },
+    { label: "Side Diamond Quality", value: product.sideDiamondQuality },
     {
       label: "Total Price Side Diamond",
       value: formatPrice(product.totalPriceSideDiamond),

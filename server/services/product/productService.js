@@ -211,6 +211,7 @@ const productService = {
                   variant.sideDiamondPriceCarat
                 ),
                 sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
+                sideDiamondQuality: variant.sideDiamondQuality || "Good",
                 totalPriceSideDiamond: sideDiamondCost,
                 metalVariantId: variant.metalVariantId,
                 metalColorId: variant.metalColorId,
@@ -891,6 +892,7 @@ const productService = {
                   numberOfSideDiamonds: variant.numberOfSideDiamonds,
                   sideDiamondPriceCarat: variant.sideDiamondPriceCarat,
                   sideDiamondWeight: variant.sideDiamondWeight,
+                  sideDiamondQuality: variant.sideDiamondQuality,
                   length: variant.length,
                   width: variant.width,
                   height: variant.height,
@@ -940,6 +942,7 @@ const productService = {
                   sideDiamondPriceCarat:
                     parseFloat(variant.sideDiamondPriceCarat) || 0,
                   sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
+                  sideDiamondQuality: variant.sideDiamondQuality ,
                   totalPriceSideDiamond: sideDiamondCost,
                   metalVariant: { connect: { id: variant.metalVariantId } },
                   metalColor: variant.metalColorId
@@ -1712,6 +1715,7 @@ const productService = {
                   sideDiamondPriceCarat:
                     parseFloat(variant.sideDiamondPriceCarat) || 0,
                   sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
+                  sideDiamondQuality: variant.sideDiamondQuality || null,
                   totalPriceSideDiamond:
                     parseFloat(variant.totalPriceSideDiamond) || 0,
                   metalVariantId: metalVariant.id,
