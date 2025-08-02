@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FaInstagram, FaXTwitter } from "react-icons/fa6";
+import { FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import { RiInstagramFill, RiYoutubeFill } from "react-icons/ri";
 import { MdCopyright } from "react-icons/md";
 import { BiLogoFacebook } from "react-icons/bi";
@@ -129,7 +129,7 @@ const MobileFooter = () => {
             <Link to="/shipping-policy">Shipping Policy</Link>
           </li>
           <li>
-            <Link to="/lifetime-returns-and-exhange-policy">
+            <Link to="/lifetime-returns-and-exchange-policy">
               Lifetime Returns and Exchange Policy
             </Link>
           </li>
@@ -399,7 +399,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to={`/lifetime-returns-and-exhange-policy`}
+                  to={`/lifetime-returns-and-exchange-policy`}
                 >
                   Lifetime Returns and Exchange Policy
                 </Link>
@@ -546,7 +546,7 @@ const Footer = () => {
             </h4>
             <div className="flex space-x-4 mb-2">
               <Link
-                to="https://www.facebook.com/yourpage"
+                to="https://www.facebook.com/profile.php?id=61577839056658"
                 aria-label="Visit our Facebook page"
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
                 rel="noopener noreferrer"
@@ -556,17 +556,17 @@ const Footer = () => {
               </Link>
 
               <Link
-                to="https://twitter.com/yourhandle"
-                aria-label="Visit our Twitter page"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-black to-gray-800 text-white hover:shadow-lg hover:shadow-gray-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
+                to="https://www.linkedin.com/in/jupidiamonds/"
+                aria-label="Visit our LinkedIn page"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <FaXTwitter className="text-lg" />
+                <FaLinkedin className="text-lg" />
               </Link>
 
               <Link
-                to="https://www.youtube.com/yourchannel"
+                to="https://www.youtube.com/@JupiDiamonds"
                 aria-label="Visit our YouTube channel"
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-800 text-white hover:shadow-lg hover:shadow-red-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
                 rel="noopener noreferrer"
@@ -576,7 +576,7 @@ const Footer = () => {
               </Link>
 
               <Link
-                to="https://www.instagram.com/yourprofile"
+                to="https://www.instagram.com/jupi_diamond/"
                 aria-label="Visit our Instagram profile"
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-b from-purple-600 via-pink-600 to-yellow-500 text-white hover:shadow-lg hover:shadow-pink-500/50 transition-all duration-300 ease-in-out hover:-translate-y-1"
                 rel="noopener noreferrer"
