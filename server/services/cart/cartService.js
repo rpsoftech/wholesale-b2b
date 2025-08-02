@@ -60,6 +60,7 @@ const cartService = {
                   id: true,
                   label: true,
                   unit: true,
+                  circumference: true, 
                 },
               },
               screwOption: {
