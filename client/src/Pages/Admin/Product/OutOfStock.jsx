@@ -48,7 +48,6 @@ const OutOfStock = () => {
         search: debouncedSearch,
       });
       setLowStock(response.data.data.lowStock);
-      console.log("Low Stock Data:", response.data.data.lowStock);
 
       setPagination(response.data.data.pagination);
     } catch (err) {

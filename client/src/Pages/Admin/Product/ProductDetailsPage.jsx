@@ -19,7 +19,6 @@ export default function ProductDetailsPage() {
       setLoading(true);
       try {
         const response = await getProductVariantById(id);
-        console.log("Product details response:", response.data.data);
 
         setProduct(response.data.data);
       } catch (error) {

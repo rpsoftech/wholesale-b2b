@@ -28,7 +28,6 @@ const MainContent = () => {
       };
       const response = await fetchDashboardCount(params);
       setData(response.data.data);
-      console.log("Dashboard Data:", response.data.data);
     } catch (err) {
       console.log(err.message);
     } finally {

@@ -209,8 +209,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           {/* Header */}
           <div className="flex items-center justify-between p-4 bg-brown text-white">
             {!user ? (
-              <div
-                className="flex items-center gap-3 "
+              <div                className="flex items-center gap-3 px-1 py-2 "
                 onClick={toggleAuthDrawer}
               >
                 <div className="bg-white text-black rounded-full p-3">

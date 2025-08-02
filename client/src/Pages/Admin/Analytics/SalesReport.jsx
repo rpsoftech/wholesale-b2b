@@ -40,6 +40,7 @@ import {
   SelectValue,
 } from "../../../components/ui/select";
 import { fetchSalesReport } from "../../../api/Admin/ReportApi";
+import { useDashboard } from "../../../Context/DashboardContext";
 
 const SalesReport = () => {
   const {
@@ -52,15 +53,29 @@ const SalesReport = () => {
   const [order, setOrder] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({});
+  const { dateRange } = useDashboard();
 
   const fetchData = async (page = 1) => {
     setLoading(true);
     try {
+      const params = {
+              startDate: dateRange.startDate
+                ? format(dateRange.startDate, "yyyy-MM-dd")
+                : null,
+              endDate: dateRange.endDate
+                ? format(dateRange.endDate, "yyyy-MM-dd")
+                : null,
+            };
+        console.log("startDate:", startDate, "endDate:", endDate);
+        
+
       const response = await fetchSalesReport({
+        ...params,
         page: filters.page || 1,
         limit: 10,
       });
       setOrder(response?.data.data.orders);
+      console.log("Sales Report Data:", response?.data.data.orders);
 
       setPagination(response?.data.data.pagination);
     } catch (err) {
@@ -73,7 +88,7 @@ const SalesReport = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [filters.page, filters.limit]);
+  }, [filters.page, filters.limit,]);
 
   const handlePageChange = (page) => {
     handlePaginationChange(page);
