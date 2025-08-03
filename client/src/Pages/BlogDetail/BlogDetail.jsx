@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { format } from "date-fns";
 import ButtonLoading from "@/components/Loaders/ButtonLoading";
-import { getBlogs, getBlogsBySlug } from "../../api/Public/publicApi";
+import {
+  getBlogs,
+  getBlogsBySlug,
+  getFeaturedBlogs,
+} from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
 
 const BlogDetail = () => {
   const { slug } = useParams();
 
   const [blog, setBlog] = useState(null);
-  const [otherBlogs, setOtherBlogs] = useState([]);
+  const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -21,14 +25,10 @@ const BlogDetail = () => {
         const blogResponse = await getBlogsBySlug(slug);
         if (blogResponse.data?.success) {
           setBlog(blogResponse.data.data);
-          console.log("Fetched blog:", blogResponse); // Debugging line to check fetched blog
 
-          const blogsResponse = await getBlogs();
-          if (blogsResponse.data?.success) {
-            const filteredBlogs = blogsResponse.data.data.blogs.filter(
-              (b) => b.slug !== blogResponse.data.data.slug // Compare by slug now
-            );
-            setOtherBlogs(filteredBlogs.slice(0, 3));
+          const res = await getFeaturedBlogs();
+          if (res.status === 200) {
+            setFeatured(res.data?.data?.featuredBlogs || []);
           }
         } else {
           setError("Blog not found");
@@ -157,7 +157,7 @@ const BlogDetail = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-24">
           <div className="lg:w-[70%]">
             <div
               className="prose jodit-wysiwyg max-w-none"
@@ -181,43 +181,41 @@ const BlogDetail = () => {
           </div>
 
           <div className="lg:w-[30%]">
-            <div className="lg:sticky top-1 lg:h-[calc(100vh-1rem)] overflow-y-auto scrollbarWidthNone">
-              <h3 className="text-xl lg:text-md xl:text-xl font-semibold mb-2 sm:mb-4 xl:mb-6">
-                More Blogs
-              </h3>
-
-              {otherBlogs.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6">
-                  {otherBlogs.map((otherBlog) => (
-                    <Link
-                      to={`/blogs/${otherBlog.slug}`}
-                      key={otherBlog.id}
-                      className="block group "
-                    >
-                      <div className="relative  overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
-                        <img
-                          src={otherBlog.coverImage}
-                          alt={otherBlog.title}
-                          className="w-full h-40 object-cover group-hover:scale-105 transition-all duration-300"
-                        />
-                        <div className="absolute bottom-0 text-xs space-y-2  left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
-                          <h4 className="text-white font-medium text-xs lg:text-xs xl:text-sm group-hover:text-white transition-colors ">
-                            {otherBlog.title}
-                          </h4>
-                          <p className="text-xs lg:text-[10px] xl:text-xs text-white font-normal">
-                            {format(
-                              new Date(otherBlog.publishedAt),
-                              "MMM dd, yyyy"
-                            )}
-                          </p>
-                        </div>
+            <div className="lg:sticky bg-white top-1 lg:h-[calc(100vh-1rem)] overflow-y-auto scrollbarWidthNone">
+              <h2 className="text-xl font-semibold mb-4">Featured Post</h2>
+              <div className="mb-6 bg-white px-0 space-y-2 text-sm xl:text-base">
+                {featured.map((featured) => (
+                  <Link
+                    key={featured.id}
+                    to={`/blogs/${featured.slug}`}
+                    className=" overflow-hidden my-4 group block transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={featured.coverImage}
+                        alt="Card Image"
+                        className="w-full h-40 lg:h-40 xl:h-52 object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-2 sm:p-4 transition-colors duration-300 group-hover:bg-gray-50">
+                      <div className="flex items-start justify-between mb-2">
+                        <h2 className="text-sm max-w-[240px] font-medium sm:font-semibold text-gray-800 group-hover:text-[#C68B73] transition-colors duration-300">
+                          {featured.title}
+                        </h2>
+                        <p className="text-xs text-gray-800 group-hover:text-[#C68B73] transition-colors duration-300">
+                          {format(
+                            new Date(featured.publishedAt),
+                            "dd MMM, yyyy"
+                          )}
+                        </p>
                       </div>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500">No other blogs available</p>
-              )}
+                      <p className="text-gray-700 text-xs lg:text-xs xl:text-[13px] mt-1">
+                        {featured.description}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>

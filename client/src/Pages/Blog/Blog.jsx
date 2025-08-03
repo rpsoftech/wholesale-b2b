@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { getBlogs } from "../../api/Public/publicApi";
+import { getBlogs, getFeaturedBlogs } from "../../api/Public/publicApi";
 import { CiCalendar } from "react-icons/ci";
 import useFiltration from "../../Hooks/useFilteration";
 import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
@@ -19,7 +19,7 @@ const Blog = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [blogs, setBlogs] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [featured, setFeatured] = useState([]);
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -43,7 +43,6 @@ const Blog = () => {
       setError(null);
 
       const response = await getBlogs({
-        categorySlug: filters.categorySlug,
         page: 1,
         limit: filters.limit || 7,
       });
@@ -64,14 +63,14 @@ const Blog = () => {
       }
 
       if (!loadMore) {
-        const res = await fetchBlogCategory();
-        setCategories(res.data.data || []);
+        const res = await getFeaturedBlogs();
+        setFeatured(res.data.data?.featuredBlogs || []);
       }
     } catch (err) {
       console.error("Error fetching blogs:", err);
       setError(err.message || "Failed to load blogs");
       setBlogs([]);
-      setCategories([]);
+      setFeatured([]);
     } finally {
       if (loadMore) {
         setLoadingMore(false);
@@ -81,13 +80,13 @@ const Blog = () => {
     }
   };
 
-  const fetchCategories = async () => {
+  const fetchFeatured = async () => {
     try {
-      const res = await fetchBlogCategory();
-      setCategories(res.data.data || []);
+      const res = await getFeaturedBlogs();
+      setFeatured(res.data?.data?.featuredBlogs || []);
     } catch (err) {
       console.log("Error fetching categories:", err);
-      setCategories([]);
+      setFeatured([]);
     }
   };
 
@@ -103,22 +102,16 @@ const Blog = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetchCategories();
+    fetchFeatured();
     fetchBlogs();
   }, []);
 
   useEffect(() => {
     fetchBlogs();
-  }, [filters.limit, filters.categorySlug]);
+  }, [filters.limit]);
 
   const handleCategoryClick = (category) => {
-    // Reset limit when changing category
-    handleFilterChangeHook({
-      target: {
-        name: "categorySlug",
-        value: category?.slug || "",
-      },
-    });
+   
     handleFilterChangeHook({
       target: {
         name: "limit",
@@ -128,13 +121,7 @@ const Blog = () => {
   };
 
   const handleClearFilter = () => {
-    handleFilterChangeHook({
-      target: {
-        name: "categorySlug",
-        value: "",
-      },
-    });
-    // Reset limit when clearing filters
+    
     handleFilterChangeHook({
       target: {
         name: "limit",
@@ -142,10 +129,6 @@ const Blog = () => {
       },
     });
   };
-
-  const activeCategory = filters.categorySlug
-    ? categories.find((cat) => cat.slug === filters.categorySlug)
-    : null;
 
   if (loading) {
     return <BlogLoadingSkeleton />;
@@ -164,50 +147,6 @@ const Blog = () => {
 
         <div className="flex lg:gap-5 flex-col lg:flex-row">
           <div className="flex-1">
-            <div className="flex justify-between items-center pt-6">
-              <h2 className="text-lg sm:text-lg font-normal">
-                {activeCategory ? activeCategory.name : "All"} Blogs
-              </h2>
-              {activeCategory && (
-                <button
-                  onClick={handleClearFilter}
-                  className="text-xs xl:text-sm text-brown hover:underline cursor-pointer"
-                >
-                  Clear filter
-                </button>
-              )}
-            </div>
-            {/* Categories - mobile */}
-            <div className="pt-4 lg:hidden">
-              <div className="mb-2 bg-white  flex flex-wrap gap-2">
-                <div className="flex flex-row items-center space-x-2 overflow-x-auto whitespace-nowrap scrollbarWidthNone">
-                  <button
-                    onClick={handleClearFilter}
-                    className={`px-4 py-2 rounded-full text-xs sm:text-sm cursor-pointer ${
-                      !activeCategory
-                        ? "bg-[#CE967E] text-white"
-                        : "bg-gray-100 text-gray-800"
-                    }`}
-                  >
-                    All Blogs
-                  </button>
-                  {categories.map((category) => (
-                    <div key={category.id}>
-                      <button
-                        onClick={() => handleCategoryClick(category)}
-                        className={`px-4 py-2 rounded-full text-xs sm:text-sm cursor-pointer ${
-                          activeCategory?.id === category.id
-                            ? "bg-[#CE967E] text-white"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        {category.name}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
             <div className="lg:hidden">
               <div className="py-4">
                 {blogs.slice(0, 1).map((blog, index) => (
@@ -351,6 +290,9 @@ const Blog = () => {
 
             {/* Regular Blogs - Only this section will be filtered */}
             <div className="py-4">
+              <div className="flex justify-between items-center pb-3 sm:pb-6">
+                <h2 className="text-lg sm:text-lg font-semibold text-black">Regular Blogs</h2>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {blogs.length > 0 ? (
                   blogs.slice(4).map((blog, index) => (
@@ -359,7 +301,7 @@ const Blog = () => {
                         <img
                           src={blog.coverImage}
                           alt={blog.title}
-                          className="w-full h-[150px] md:h-[190px] object-fill"
+                          className="w-full h-[170px] md:h-[190px] object-fill"
                         />
                         <div className="p-2 sm:p-4">
                           <h2 className="text-sm sm:text-sm lg:text-xs xl:text-sm text-black font-medium sm:font-semibold mb-2 line-clamp-3">
@@ -400,36 +342,39 @@ const Blog = () => {
           </div>
 
           <div className="lg:w-[300px] lg:pl-0 xl:w-[350px] xl:pl-0">
-            <div className="pt-6 hidden lg:block">
+            <div className="sm:pt-6 ">
               <h2 className="text-xl font-semibold mb-4">Featured Post</h2>
-              <div className="mb-6 bg-white  space-y-2 text-sm xl:text-base">
-                {categories.map((category) => (
-                  <>
-                    <div
-                      key={category.id}
-                      onClick={() => handleCategoryClick(category)}
-                      className={`max-w-sm  ${
-                        activeCategory?.id === category.id
-                          ? "border-2 border-brown"
-                          : "bg-white "
-                      } mx-auto  hover:shadow-lg cp   overflow-hidden my-4`}
-                    >
+              <div className="mb-6 bg-white space-y-2 text-sm xl:text-base">
+                {featured.map((featured) => (
+                  <Link
+                    key={featured.id}
+                    to={`/blogs/${featured.slug}`}
+                    className="max-w-sm mx-auto overflow-hidden my-4 group block transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <div className="relative overflow-hidden">
                       <img
-                        src={category.imageUrl}
+                        src={featured.coverImage}
                         alt="Card Image"
-                        className="w-full h-40 lg:h-40 xl:h-52 object-cover"
+                        className="w-full h-40 lg:h-40 xl:h-52 object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="p-4">
-                        <h2 className="text-md font-semibold text-gray-800">
-                          {category.name}
+                    </div>
+                    <div className="p-2 sm:p-4 transition-colors duration-300 group-hover:bg-gray-50">
+                      <div className="flex items-start justify-between mb-2">
+                        <h2 className="text-sm max-w-[240px] font-medium sm:font-semibold text-gray-800 group-hover:text-[#C68B73] transition-colors duration-300">
+                          {featured.title}
                         </h2>
-
-                        <p className="text-gray-700 text-xs lg:text-xs xl:text-[13px] mt-1">
-                          {category.description}
+                        <p className="text-xs text-gray-800 group-hover:text-[#C68B73] transition-colors duration-300">
+                          {format(
+                            new Date(featured.publishedAt),
+                            "dd MMM, yyyy"
+                          )}
                         </p>
                       </div>
+                      <p className="text-gray-700 text-xs lg:text-xs xl:text-[13px] mt-1">
+                        {featured.description}
+                      </p>
                     </div>
-                  </>
+                  </Link>
                 ))}
               </div>
             </div>

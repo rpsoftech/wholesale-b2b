@@ -42,7 +42,7 @@ import footerImportantRoute from "./footer-important-cms/footerImportantRoute.js
 import currencyRoutes from "./currency/currencyRoute.js";
 import shippingRoutes from "./shipping-charge/shippingRoute.js";
 import blogCategoryRoutes from "./blog-category/blogCategoryRoute.js";
-import blogRoutes from "./blog/blogRoute.js";
+import blogRoutes from "./blog/blogRoutes.js";
 import notification from "./notification/notification.js";
 import delhiveryRoutes from "./one-delivery/deliveryRoute.js";
 import giftVoucher from "./gift/giftRoute.js";

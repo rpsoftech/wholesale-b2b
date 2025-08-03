@@ -70,7 +70,7 @@ const blogService = {
           OR: [{ title: { contains: search, mode: "insensitive" } }],
         };
       }
-      
+
       if (categorySlug !== "" && categorySlug !== undefined) {
         whereFilter = {
           ...whereFilter,
@@ -98,6 +98,30 @@ const blogService = {
       return {
         blogs,
         pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+      };
+    } catch (error) {
+      throw new Error("Something went wrong " + error.message);
+    }
+  },
+
+  async getPublicFetchFeaturedBlogs(query) {
+    try {
+      let whereFilter = {
+        AND: [{ isActive: true }, { isFeatured: true }],
+      };
+
+      const blogs = await prisma.blogPost.findMany({
+        where: whereFilter,
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: { select: { id: true, name: true } },
+          category: { select: { id: true, name: true, slug: true } },
+        },
+      });
+
+      if (blogs.length === 0) throw new Error("No featured blogs found!");
+      return {
+        featuredBlogs: blogs,
       };
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
@@ -185,6 +209,18 @@ const blogService = {
     return await prisma.blogPost.update({
       where: { id },
       data: { isActive: !existing.isActive },
+    });
+  },
+
+  async toggleBlogFeaturedStatus(id) {
+    const existing = await prisma.blogPost.findUnique({ where: { id } });
+    if (!existing)
+      throw new Error(
+        "Unable to locate the requested blog post. Please verify the ID and try again."
+      );
+    return await prisma.blogPost.update({
+      where: { id },
+      data: { isFeatured: !existing.isFeatured },
     });
   },
 };
