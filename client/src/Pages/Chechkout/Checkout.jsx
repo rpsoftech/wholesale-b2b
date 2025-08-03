@@ -1169,11 +1169,21 @@ const Checkout = () => {
                     {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
-                        Size: {item.productSize?.label}{" "}
-                        {formatSizeUnit(item.productSize?.unit)}{" "}
+                        Size:{" "}
+                        {item.productSize?.label || item.productSize?.labelSize}{" "}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? ""
+                          : formatSizeUnit(item.productSize?.unit)}
+                        {}{" "}
                         {item.productSize?.circumference
                           ? `- ${item.productSize?.circumference}`
                           : ""}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? formatSizeUnit(item.productSize?.unit)
+                          : ""}
+                        {}{" "}
                       </p>
                     )}
                     {/* Display screw option if available */}

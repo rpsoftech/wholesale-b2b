@@ -360,7 +360,19 @@ export default function ProductDetailsPage() {
     },
     {
       label: "Charge Value",
-      value: formatPrice(product.MakingChargeWeightRange?.chargeValue),
+      value:
+        product.MakingChargeWeightRange?.chargeType === "PERCENTAGE"
+          ? `${product.MakingChargeWeightRange?.chargeValue}%`
+          : product.MakingChargeWeightRange?.chargeType === "PER_GRAM_WEIGHT"
+          ? `${formatPrice(product.MakingChargeWeightRange?.chargeValue)}/g`
+          : formatPrice(product.MakingChargeWeightRange?.chargeValue),
+    },
+    {
+      label: "Charge Value",
+      value:
+        product.MakingChargeWeightRange?.chargeType === "PERCENTAGE"
+          ? `${product.MakingChargeWeightRange?.chargeValue}%`
+          : formatPrice(product.MakingChargeWeightRange?.chargeValue),
     },
     {
       label: "Discount Type",
@@ -368,7 +380,10 @@ export default function ProductDetailsPage() {
     },
     {
       label: "Discount Value",
-      value: formatPrice(product.MakingChargeWeightRange?.discountValue),
+      value:
+        product.MakingChargeWeightRange?.discountType === "PERCENTAGE"
+          ? `${product.MakingChargeWeightRange?.discountValue}%`
+          : formatPrice(product.MakingChargeWeightRange?.discountValue),
     },
     {
       label: "Category Set",
@@ -405,7 +420,10 @@ export default function ProductDetailsPage() {
   ];
 
   const productSizeInfo = [
-    { label: "Size", value: product.productSize?.label },
+    {
+      label: "Size",
+      value: product?.productSize?.label || product?.productSize?.labelSize,
+    },
     { label: "Unit", value: product.productSize?.unit },
     { label: "Product Size Slug", value: product.productSize?.productSizeSlug },
     { label: "Created At", value: formatDate(product.productSize?.createdAt) },
@@ -612,26 +630,42 @@ export default function ProductDetailsPage() {
                         key={size.id}
                         className="grid grid-cols-1 md:grid-cols-2 gap-y-4 text-sm text-gray-800 "
                       >
-                        <Info
-                          label="Size"
-                          value={`${size.label} ${size.unit}`}
-                        />
+                        {product.products?.jewelryType?.name === "Bangles" ? (
+                          <Info
+                            label="Size"
+                            value={`${size.label || size.labelSize} `}
+                          />
+                        ) : (
+                          <Info
+                            label="Size"
+                            value={`${size.label || size.labelSize} ${
+                              size.unit
+                            }`}
+                          />
+                        )}
                         <Info
                           label="Product Size Slug"
                           value={size.productSizeSlug}
                         />
-                        <Info
-                          label="Circumference"
-                          value={size.circumference}
-                        />
-                        <Info
+                        {product.products?.jewelryType?.name === "Bangles" ? (
+                          <Info
+                            label="Diameter"
+                            value={`${size.circumference} ${size.unit}`}
+                          />
+                        ) : (
+                          <Info
+                            label="Circumference"
+                            value={size.circumference}
+                          />
+                        )}
+                        {/* <Info
                           label="Created At"
                           value={formatDate(size.createdAt)}
                         />
                         <Info
                           label="Updated At"
                           value={formatDate(size.updatedAt)}
-                        />
+                        /> */}
                         {index < product.productSize.length - 1 && (
                           <div className="col-span-2 border-t border-gray-200 my-2"></div>
                         )}
@@ -641,7 +675,7 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
-              {product?.ScrewOption  && (
+              {product?.ScrewOption && (
                 <div className="bg-white rounded-xl shadow p-6">
                   <h2 className="text-xl font-semibold mb-4">Screw Options</h2>
                   <div className="space-y-6">
