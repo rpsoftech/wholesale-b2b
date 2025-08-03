@@ -21,12 +21,15 @@ const MobileFilterDrawer = ({
   handleSortChange,
   filterValues,
   clearFilters,
-  sideFilterData, 
-  handlePriceSliderChange, 
-  priceSliderValues, 
-  getCurrencySymbol, 
-  convertPrice, 
-  currency, 
+  sideFilterData,
+  handlePriceSliderChange,
+  priceSliderValues,
+  getCurrencySymbol,
+  convertPrice,
+  currency,
+  activeFilterCount,
+  isDrawerOpen,
+  setIsDrawerOpen,
 }) => {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -34,6 +37,7 @@ const MobileFilterDrawer = ({
   const [isSortDrawerOpen, setIsSortDrawerOpen] = useState(false);
   const [isShowDrawerOpen, setIsShowDrawerOpen] = useState(false);
 
+  
   const validSortFields = {
     "A-Z": { sortBy: "productVariantTitle", sortOrder: "asc" },
     "Z-A": { sortBy: "productVariantTitle", sortOrder: "desc" },
@@ -64,17 +68,22 @@ const MobileFilterDrawer = ({
     {
       title: "gemstoneVariantSlug",
       displayTitle: "DIAMOND COLOR",
-      options: sideFilterData.diamondColor?.map((color) => ({
-        slug: color.gemstoneVariantSlug,
-        label: color.color,
-        count: color._count?.productVariant || 0,
-      })) || [],
+      options:
+        sideFilterData.diamondColor?.map((color) => ({
+          slug: color.gemstoneVariantSlug,
+          label: color.color,
+          count: color._count?.productVariant || 0,
+        })) || [],
     },
   ];
 
   return (
     <>
-      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-6 flex justify-between items-center md:hidden z-40">
+      <div
+        className={`fixed ${
+          isDrawerOpen ? "block" : "hidden"
+        } bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-6 flex justify-between items-center md:hidden z-40 transition-all duration-300 ease-in-out `}
+      >
         <Drawer open={isShowDrawerOpen} onOpenChange={setIsShowDrawerOpen}>
           <DrawerTrigger asChild>
             <button className="flex items-center text-xs space-x-1">
@@ -107,6 +116,7 @@ const MobileFilterDrawer = ({
                       },
                     });
                     setIsShowDrawerOpen(false);
+                    setIsDrawerOpen(false);
                   }}
                 >
                   Show {value}
@@ -146,6 +156,7 @@ const MobileFilterDrawer = ({
                   onClick={() => {
                     handleSortChange(sortOption);
                     setIsSortDrawerOpen(false);
+                    setIsDrawerOpen(false);
                   }}
                 >
                   {sortOption === "A-Z" && "Alphabetically, A-Z"}
@@ -164,10 +175,11 @@ const MobileFilterDrawer = ({
 
         <button
           onClick={() => setIsFilterDrawerOpen(true)}
-          className="flex items-center space-x-2 text-xs  tracking-wider"
+          className="flex items-center space-x-2 text-xs  tracking-wider "
         >
           <FaFilter className="h-4 w-4" />
           <span>Filter</span>
+          
         </button>
       </div>
 
@@ -194,11 +206,13 @@ const MobileFilterDrawer = ({
                   {filter.displayTitle.replace("SHOP BY ", "")}
                 </div>
               ))}
-              
+
               {/* Add Price Range as the last tab */}
               <div
                 className={`px-3 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
-                  selectedTab === allFilters.length ? "text-black font-semibold" : ""
+                  selectedTab === allFilters.length
+                    ? "text-black font-semibold"
+                    : ""
                 }`}
                 onClick={() => setSelectedTab(allFilters.length)}
               >
@@ -222,17 +236,23 @@ const MobileFilterDrawer = ({
                   <div className="flex justify-between text-sm">
                     <span>
                       {getCurrencySymbol(currency)}
-                      {convertPrice(priceSliderValues[0]).toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {convertPrice(priceSliderValues[0]).toLocaleString(
+                        "en-IN",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        }
+                      )}
                     </span>
                     <span>
                       {getCurrencySymbol(currency)}
-                      {convertPrice(priceSliderValues[1]).toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {convertPrice(priceSliderValues[1]).toLocaleString(
+                        "en-IN",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        }
+                      )}
                     </span>
                   </div>
                 </div>
@@ -243,7 +263,10 @@ const MobileFilterDrawer = ({
                     key={i}
                     className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                     onClick={() =>
-                      handleOptionSelect(allFilters[selectedTab].title, option.slug)
+                      handleOptionSelect(
+                        allFilters[selectedTab].title,
+                        option.slug
+                      )
                     }
                   >
                     <div className="flex items-center space-x-3">
@@ -298,6 +321,7 @@ const MobileFilterDrawer = ({
               onClick={() => {
                 clearFilters();
                 setIsFilterDrawerOpen(false);
+                setIsDrawerOpen(false);
               }}
               className="px-6 py-3 w-full bg-white rounded-lg shadow-sm shadow-black/14 text-[#000] font-normal"
             >
@@ -306,7 +330,10 @@ const MobileFilterDrawer = ({
             <div className="h-8 w-[2px] bg-black opacity-50 mx-6" />
 
             <button
-              onClick={() => setIsFilterDrawerOpen(false)}
+              onClick={() => {
+                setIsFilterDrawerOpen(false);
+                setIsDrawerOpen(false);
+              }}
               className="px-6 py-3 w-full bg-brown text-white rounded-lg shadow-sm shadow-black/14 font-medium"
             >
               Apply Filters

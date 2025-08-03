@@ -752,7 +752,15 @@ export default function ProductDetailPage() {
                                   {product.collection?.name}
                                 </td>
                               </tr>
-                              <tr className="bg-gray">
+                               <tr className="bg-gray">
+                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  Net Gold Weight
+                                </td>
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  {currentVariant?.metalWeightInGram} Grams
+                                </td>
+                              </tr>
+                              <tr className="bg-white">
                                 <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Metal Type & Color
                                 </td>
@@ -772,7 +780,7 @@ export default function ProductDetailPage() {
                               </h3>
                               <table className="w-full text-xs sm:text-xs table-auto text-left">
                                 <tbody className="">
-                                  <tr className="bg-gray">
+                                  <tr className="bg-white">
                                     <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
                                       Total Carat Weight
                                     </td>
@@ -781,12 +789,20 @@ export default function ProductDetailPage() {
                                       Carat
                                     </td>
                                   </tr>
-                                  <tr className="bg-white">
+                                  <tr className="bg-gray">
                                     <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Shape
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant?.shape}
+                                    </td>
+                                  </tr>
+                                   <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
+                                      Main Diamond Weight
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                       {currentVariant?.gemstoneWeightInCarat} Carat
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">

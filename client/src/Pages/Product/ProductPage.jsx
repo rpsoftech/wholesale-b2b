@@ -1,5 +1,11 @@
 import React, { useCallback, useContext, useRef, useState } from "react";
-import { FaAngleRight, FaHeart, FaRegHeart, FaRegImage } from "react-icons/fa6";
+import {
+  FaAngleRight,
+  FaFilter,
+  FaHeart,
+  FaRegHeart,
+  FaRegImage,
+} from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
@@ -67,6 +73,7 @@ const ProductPage = React.memo(() => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { compareProducts, addToCompare, removeFromCompare } = useCompare();
   const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   // const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const {
@@ -258,7 +265,7 @@ const ProductPage = React.memo(() => {
         if (!loadMore) {
           const res = await getSideFilterData(filters.jewelryTypeSlug);
           setSideFilterData(res.data.data);
-          console.log("Side Filter Data:", res.data.data);
+          // console.log("Side Filter Data:", res.data.data);
 
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
@@ -624,6 +631,29 @@ const ProductPage = React.memo(() => {
     }
   };
 
+  const countActiveFilters = () => {
+    let count = 0;
+
+    // Count standard filters
+    filterDisplayData.forEach((filter) => {
+      if (filters[filter.title]?.length > 0) {
+        count += filters[filter.title].length;
+      }
+    });
+
+    // Count price range filter if not default
+    if (filters.minPrice !== 0 || filters.maxPrice !== 100000) {
+      count += 1;
+    }
+
+    // Count diamond color filters
+    if (filters.gemstoneVariantSlug?.length > 0) {
+      count += filters.gemstoneVariantSlug.length;
+    }
+
+    return count;
+  };
+
   return (
     <>
       <SEOProvider
@@ -652,9 +682,23 @@ const ProductPage = React.memo(() => {
               <span>Shop All</span>
             </nav>
 
-            <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
-              Shop All
-            </h1>
+            <div className="flex justify-between items-center px-4 md:px-6">
+              <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black ">
+                Shop All
+              </h1>
+              <div className="block md:hidden relative">
+                {countActiveFilters() > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow text-brown rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
+                    {countActiveFilters()}
+                  </span>
+                )}
+                <FaFilter
+                  className="h-5 w-5 text-brown cursor-pointer hover:text-brown-dark transition-colors"
+                 onClick={() => setIsDrawerOpen(!isDrawerOpen)} 
+                  aria-label={`Filter products (${countActiveFilters()} active filters)`}
+                />
+              </div>
+            </div>
 
             <div className="w-full p-4 space-y-4 hidden md:block ">
               {filterDisplayData.map((filter, idx) => (
@@ -877,7 +921,7 @@ const ProductPage = React.memo(() => {
               </div>
             </div> */}
           </div>
-          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-2 md:mt-5 lg:mt-5">
+          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-0 md:mt-5 lg:mt-5">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="flex items-center justify-between gap-5">
@@ -1148,6 +1192,9 @@ const ProductPage = React.memo(() => {
             getCurrencySymbol={getCurrencySymbol}
             convertPrice={convertPrice}
             currency={currency}
+            activeFilterCount={countActiveFilters()}
+            isDrawerOpen={isDrawerOpen}
+            setIsDrawerOpen={setIsDrawerOpen}
           />
         </div>
       </div>
