@@ -17,7 +17,6 @@ import {
 } from "../../api/Public/publicApi";
 import { useEffect } from "react";
 import useFiltration from "../../Hooks/useFilteration";
-import { Slider } from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
@@ -51,6 +50,7 @@ import { FaBalanceScale } from "react-icons/fa";
 import { toast } from "sonner";
 import { ScaleIcon, TrashIcon } from "lucide-react";
 import { MdCompare } from "react-icons/md";
+import { Slider } from "../../components/ui/slider";
 
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -263,6 +263,7 @@ const ProductPage = React.memo(() => {
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
             sections[index] = index === 0;
+            sections["diamondColor"] = false;
           });
           setOpenSections(sections);
         }
@@ -517,6 +518,16 @@ const ProductPage = React.memo(() => {
       },
       // {
       //   title: "gemstoneVariantSlug",
+      //   displayTitle: "SHOP BY Diamond Color",
+      //   options:
+      //     sideFilterData.diamondColor?.map((color) => ({
+      //       slug: color.gemstoneVariantSlug,
+      //       label: `${color?.color}`,
+      //       count: color._count?.productVariant || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "gemstoneVariantSlug",
       //   displayTitle: "SHOP BY GEMSTONE",
       //   options:
       //     sideFilterData.diamondGemstone?.map((gemstone) => ({
@@ -758,6 +769,55 @@ const ProductPage = React.memo(() => {
                       </div>
                     </div>
                   </div>
+                )}
+              </div>
+            </div>
+
+            {/* Diamond Color Filter */}
+            <div className="w-full px-4 pb-4 hidden md:block">
+              <div className="border-b pb-4">
+                <button
+                  onClick={() => toggleSection("diamondColor")}
+                  className="w-full flex items-center gap-3 text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
+                >
+                  {openSections["diamondColor"] ? (
+                    <HiOutlineChevronUp className="w-4 h-4" />
+                  ) : (
+                    <HiOutlineChevronDown className="w-4 h-4" />
+                  )}
+                  SHOP BY DIAMOND COLOR
+                </button>
+
+                {openSections["diamondColor"] && (
+                  <ul className="space-y-2 pl-1">
+                    {sideFilterData.diamondColor?.map((color, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
+                      >
+                        <input
+                          type="checkbox"
+                          className="accent-black w-4 h-4"
+                          id={`diamondColor-${color.gemstoneVariantSlug}`}
+                          name="gemstoneVariantSlug" // Changed from diamondColorSlug to gemstoneVariantSlug
+                          value={color.gemstoneVariantSlug}
+                          checked={filters.gemstoneVariantSlug?.includes(
+                            color.gemstoneVariantSlug
+                          )}
+                          onChange={handleFilterMultipleChangeHook}
+                        />
+                        <label
+                          htmlFor={`diamondColor-${color.gemstoneVariantSlug}`}
+                          className="flex w-full cursor-pointer"
+                        >
+                          <span>{color.color}</span>
+                          <span className="text-gray-400">
+                            ({color._count?.productVariant || 0})
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </div>
@@ -1082,6 +1142,12 @@ const ProductPage = React.memo(() => {
             handleSortChange={handleSortChange}
             filterValues={filters}
             clearFilters={clearFilters}
+            sideFilterData={sideFilterData}
+            handlePriceSliderChange={handlePriceSliderChange}
+            priceSliderValues={priceSliderValues}
+            getCurrencySymbol={getCurrencySymbol}
+            convertPrice={convertPrice}
+            currency={currency}
           />
         </div>
       </div>
