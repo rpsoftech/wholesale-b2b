@@ -488,8 +488,8 @@ const Footer = () => {
             </ul>
           </div>
           <div className="hidden md:block">
-            <h3 className="font-medium text-lg mb-4">Company Information</h3>
-            <p className="font-bold text-lg mb-4">Jupi Diamonds</p>
+            <h3 className="font-semibold text-lg mb-4">Company Information</h3>
+            <p className="font-medium text-lg mb-4">Jupi Diamonds</p>
             <p className="font-medium mb-2 text-sm">Registered Office:</p>
             <ul
               role="list"
