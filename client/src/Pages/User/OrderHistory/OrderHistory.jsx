@@ -173,7 +173,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
                     <span className="text-xs text-gray-500">Your Review</span>
                   </div>
                 ) : (
-                  order.paymentStatus === "SUCCESS" && (
+                  order.status === "DELIVERED" && (
                     <div className="flex flex-col items-center gap-1 mt-3 text-gray-400">
                       <div className="flex items-center gap-1">
                         {[...Array(5)].map((_, i) => (
