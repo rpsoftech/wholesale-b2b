@@ -785,8 +785,7 @@ export default function ProductDetailPage() {
                                       Total Carat Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {currentVariant?.gemstoneWeightInCarat}{" "}
-                                      Carat
+                                      {currentVariant?.gemstoneWeightInCarat + currentVariant?.sideDiamondWeight} Carat
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
