@@ -112,11 +112,11 @@ export const registerCustomer = async (data, session) => {
       role: newUser.role,
     };
 
-    if (newUser) {
-      sendTwilioSMS(`${countryCode}${phone}`, SmsTypes.WELCOME, {
-        name: `${firstName} ${lastName}`,
-      });
-    }
+    // if (newUser) {
+    //   sendTwilioSMS(`${countryCode}${phone}`, SmsTypes.WELCOME, {
+    //     name: `${firstName} ${lastName}`,
+    //   });
+    // }
 
     // ✅ Fire-and-forget email sending
     const verifyLink = `${process.env.FRONTEND_URL}/auth/verifyemail?token=${token}&role=${newUser.role}`;
@@ -144,6 +144,14 @@ export const registerCustomer = async (data, session) => {
       `,
       })
       .catch((err) => console.error("Email send failed:", err));
+
+    if (newUser) {
+      const verificationMessage = `Please verify your account by visiting: ${verifyLink}`;
+
+      await sendTwilioSMS(`${countryCode}${phone}`, SmsTypes.VERIFICATION, {
+        verifyLink: verifyLink,
+      });
+    }
 
     return newUser;
   } catch (error) {
@@ -311,6 +319,10 @@ export const loginCustomer = async (data, session) => {
     if (!user) {
       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
     }
+
+    if (!user.isVerifiedEmail) {
+  throw { status: 403, message: "Please verify your email before logging in" };
+}
 
     // ✅ Check password
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -496,5 +508,36 @@ export const updateCustomer = async (customerId, data) => {
   } catch (error) {
     console.error("Error in updateCustomer:", error);
     throw error;
+  }
+};
+
+export const deleteCustomer = async (customerId) => {
+  try {
+    if (!customerId) {
+      throw { status: 401, message: "Unauthorized - Please login to continue" };
+    }
+
+    // First check if customer exists
+    const existingCustomer = await prisma.customer.findUnique({
+      where: { id: customerId },
+    });
+
+    if (!existingCustomer) {
+      throw { status: 404, message: "Customer not found" };
+    }
+
+    // Alternatively, for hard delete:
+    const deletedCustomer = await prisma.customer.delete({
+      where: { id: customerId },
+    });
+
+    return deletedCustomer;
+  } catch (error) {
+    console.error("Error deleting customer:", error);
+    if (error.code) throw handlePrismaError(error);
+    throw {
+      status: error.status || 500,
+      message: error.message || "Unexpected error during account deletion",
+    };
   }
 };
