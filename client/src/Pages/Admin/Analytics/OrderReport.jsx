@@ -17,6 +17,7 @@ import {
   LinearScale,
 } from "chart.js";
 import { Doughnut, Pie, Bar } from "react-chartjs-2";
+import { Link } from "react-router-dom";
 
 ChartJS.register(
   ArcElement,
@@ -344,6 +345,8 @@ const OrderReport = () => {
         <div className="space-y-6">
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+               <Link to={"/admin/orders"}>
+       
             <div className="bg-white rounded-xl p-4 shadow border">
               <h3 className="text-sm font-medium text-gray-500">
                 Total Orders
@@ -353,6 +356,7 @@ const OrderReport = () => {
                 <span>Since {data.startDate}</span>
               </div>
             </div>
+                 </Link>
 
             <div className="bg-white rounded-xl p-4 shadow border">
               <h3 className="text-sm font-medium text-gray-500">

@@ -8,8 +8,11 @@ import { format } from "date-fns";
 
 const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
   const navigate = useNavigate();
+   
 
- 
+  
+
+   
   const handleClick = async (e) => {
     e.preventDefault();
     if (notification.status === "UNREAD") {
@@ -19,8 +22,15 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
      if (!notification.referenceId) {
     toast.error('No referenceId found in notification');
     return;
+  } 
+  
+  if(notification?.url){
+           navigate(`/admin/orders/order-details/${notification.referenceId}`);
+  }else{
+        navigate(`/admin/product/product-details/${notification.referenceId}`);
   }
-    navigate(`/admin/product/product-details/${notification.referenceId}`);
+      
+ 
   };
 
   return (
@@ -98,6 +108,9 @@ const NotificationDropdown = () => {
     };
   }, [handleClickOutside]);
 
+
+  
+
   return (
     <div className="relative">
       {isOpen && (
@@ -150,6 +163,7 @@ const NotificationDropdown = () => {
                   notification={notification}
                   markAsRead={markAsRead}
                   closeDropdown={closeDropdown}
+
                 />
               ))
             ) : (

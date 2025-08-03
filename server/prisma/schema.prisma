@@ -1100,6 +1100,7 @@ model Notification {
   referenceType ReferenceEntityType?
   createdAt     DateTime             @default(now())
   readAt        DateTime?
+  url           String?
   isDeleted     Boolean              @default(false)
 }
 

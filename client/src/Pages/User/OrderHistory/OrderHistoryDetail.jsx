@@ -158,7 +158,7 @@ const OrderHistoryDetail = () => {
 
 
 
-  
+
 
   const OrderStatusCard = () => {
     return (
@@ -373,6 +373,14 @@ const OrderHistoryDetail = () => {
               <div className="flex justify-between">
                 <span>GST</span>
                 <span>{displayPrice(orderDetail.gstAmount)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Coupon Discount</span>
+                <span>{displayPrice(orderDetail?.discountValue || 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Gift Discount</span>
+                <span>{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
               </div>
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
