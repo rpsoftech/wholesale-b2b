@@ -7,12 +7,9 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
-  const navigate = useNavigate();
-   
+  const navigate = useNavigate(); 
 
-  
-
-   
+     
   const handleClick = async (e) => {
     e.preventDefault();
     if (notification.status === "UNREAD") {
@@ -24,7 +21,7 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
     return;
   } 
   
-  if(notification?.url){
+  if(notification?.referenceType ==="ORDER"){
            navigate(`/admin/orders/order-details/${notification.referenceId}`);
   }else{
         navigate(`/admin/product/product-details/${notification.referenceId}`);
@@ -65,6 +62,8 @@ const NotificationDropdown = () => {
     useGlobalAdminNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  
 
   // Update unread count when notifications change
   useEffect(() => {

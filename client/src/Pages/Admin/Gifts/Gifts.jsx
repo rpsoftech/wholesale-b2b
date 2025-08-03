@@ -83,7 +83,6 @@ const GiftVouchers = () => {
         isRedeemed: filters.isRedeemed || "",
       });
       setVouchers(response.data.data);
-      console.log("Fetched vouchers:", response.data.data);
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch vouchers");
