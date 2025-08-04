@@ -790,8 +790,7 @@ export default function ProductDetailPage() {
                                       Total Carat Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {currentVariant?.gemstoneWeightInCarat +
-                                        currentVariant?.sideDiamondWeight}{" "}
+                                     {((currentVariant?.gemstoneWeightInCarat || 0) + (currentVariant?.sideDiamondWeight || 0)).toFixed(3)}
                                       Carat
                                     </td>
                                   </tr>
