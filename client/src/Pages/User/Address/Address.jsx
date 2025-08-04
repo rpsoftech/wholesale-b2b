@@ -44,6 +44,8 @@ export default function Address() {
             mobile: user.phone || "",
             tag: address.addressType || "",
             isDefault: address.isBilling,
+            panNumber: address.panNumber || "",
+            gstNumber: address.gstNumber || "",
           }));
           setAddresses(formattedAddresses);
         }
@@ -62,7 +64,7 @@ export default function Address() {
   const handleSaveAddress = async (newAddress) => {
     try {
       const isFirstAddress = addresses.length === 0;
-      
+
       const payload = {
         houseNo: newAddress.houseNo,
         landMark: newAddress.landMark,
@@ -74,6 +76,8 @@ export default function Address() {
         phoneNumber: newAddress.mobile,
         isBilling: isFirstAddress ? true : newAddress.isBilling,
         addressType: newAddress.addressType || "N/A",
+        panNumber: newAddress.panNumber || "",
+        gstNumber: newAddress.gstNumber || "",
       };
 
       const response = await createUserAddress(payload);
@@ -88,6 +92,8 @@ export default function Address() {
           address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
           mobile: user.phone,
           tag: address.addressType,
+          panNumber: address.panNumber,
+          gstNumber: address.gstNumber,
           isDefault: address.isBilling,
         }));
         setAddresses(formattedAddresses);
@@ -120,7 +126,16 @@ export default function Address() {
     }
   };
 
-  const AddressCard = ({ id, name, address, mobile, tag, isDefault }) => {
+  const AddressCard = ({
+    id,
+    name,
+    address,
+    mobile,
+    tag,
+    isDefault,
+    panNumber,
+    gstNumber,
+  }) => {
     return (
       <div className="bg-white shadow-md border p-4 mb-6">
         <div className="flex justify-between items-start">
@@ -129,9 +144,22 @@ export default function Address() {
             <p className="mt-1 text-xs sm:text-sm whitespace-pre-line">
               {address}
             </p>
-            <p className="mt-2 text-xs sm:text-sm font-medium">
-              Mobile: {mobile}
-            </p>
+
+            <div className="mt-2 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-10">
+              <p className="">
+                Mobile: <span className="font-normal">{mobile}</span>
+              </p>
+              {panNumber && (
+                <p className="">
+                  PAN Number: <span className="font-normal">{panNumber}</span>
+                </p>
+              )}
+              {gstNumber && (
+                <p className="">
+                  GST Number: <span className="font-normal">{gstNumber}</span>
+                </p>
+              )}
+            </div>
           </div>
           {tag && (
             <span className="bg-gray-100 text-xs !capitalize text-gray-600 px-3 py-1 rounded-full mt-1">
@@ -170,9 +198,16 @@ export default function Address() {
                   address from your address book.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter >
-                <AlertDialogCancel className={'w-1/2 sm:w-auto text-xs sm:text-sm'}>Cancel</AlertDialogCancel>
-                <AlertDialogAction className={'w-1/2 sm:w-auto text-xs sm:text-sm'} onClick={handleDeleteAddress}>
+              <AlertDialogFooter>
+                <AlertDialogCancel
+                  className={"w-1/2 sm:w-auto text-xs sm:text-sm"}
+                >
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className={"w-1/2 sm:w-auto text-xs sm:text-sm"}
+                  onClick={handleDeleteAddress}
+                >
                   Delete
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -220,6 +255,8 @@ export default function Address() {
       address: `${address.houseNo}, ${address.street}\n${address.landMark}\n${address.city}, ${address.postalCode}\n${address.state}, ${address.country}`,
       mobile: user.phone,
       tag: address.addressType,
+      panNumber: address.panNumber,
+      gstNumber: address.gstNumber,
       isDefault: address.isBilling,
     }));
     setAddresses(formattedAddresses);

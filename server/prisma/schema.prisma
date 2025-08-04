@@ -157,6 +157,8 @@ model Address {
   state       String
   country     String
   phone       String?
+  gstNumber   String?
+  panNumber   String?
   isBilling   Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -1057,7 +1059,7 @@ model Currency {
 model shippingCharge {
   id        String   @id @default(uuid())
   name      String   @unique
-  price     Float?    @default(0)
+  price     Float?   @default(0)
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

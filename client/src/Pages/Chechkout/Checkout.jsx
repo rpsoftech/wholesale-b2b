@@ -131,6 +131,8 @@ const Checkout = () => {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}.`,
             mobile: address.phone || user.phone || "",
+            panNumber: address.panNumber || "",
+            gstNumber: address.gstNumber || "",
             tag: address.addressType,
             isDefault: address.isBilling,
             rawAddress: address,
@@ -173,6 +175,8 @@ const Checkout = () => {
       country: "",
       postalCode: "",
       phone: user?.phone || "",
+      panNumber: "",
+      gstNumber: "",
       isBilling: false,
       addressType: "HOME",
     },
@@ -185,6 +189,8 @@ const Checkout = () => {
       country: Yup.string().required("Country is required"),
       postalCode: Yup.string().required("Postal code is required"),
       phone: Yup.string().required("Phone number is required"),
+      panNumber: Yup.string().nullable(),
+      gstNumber: Yup.string().nullable(),
       addressType: Yup.string().required("Address type is required"),
     }),
     onSubmit: async (values) => {
@@ -200,6 +206,8 @@ const Checkout = () => {
                 name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
                 address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}`,
                 mobile: address.phone || user.phone || "",
+                panNumber: address.panNumber || "",
+                gstNumber: address.gstNumber || "",
                 tag: address.addressType,
                 isDefault: address.isBilling,
                 rawAddress: address,
@@ -228,11 +236,13 @@ const Checkout = () => {
     tag,
     isDefault,
     rawAddress,
+    panNumber,
+    gstNumber,
   }) => {
     return (
       <div
         className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${
-          selectedAddress?.id === id ? "border-2 border-brown" : ""
+          selectedAddress?.id === id ? "border-2 border-b-4 border-brown" : ""
         }`}
         onClick={() => setSelectedAddress(rawAddress)}
       >
@@ -240,7 +250,19 @@ const Checkout = () => {
           <div className="flex flex-col w-full">
             <p className="font-medium">{name}</p>
             <p className="mt-1 text-xs sm:text-sm">{address}</p>
-            <p className="mt-2 font-medium">Mobile: {mobile}</p>
+            <div
+              className={`${
+                selectedAddress?.id === id ? "text-brown" : ""
+              } mt-2 flex flex-col justify-between items-start gap-1 w-full`}
+            >
+              <p className=" font-medium">Mobile: {mobile}</p>
+              {panNumber && (
+                <p className=" font-medium">PAN Number: {panNumber}</p>
+              )}
+              {gstNumber && (
+                <p className=" font-medium">GST Number: {gstNumber}</p>
+              )}
+            </div>
           </div>
           <span
             className={`text-[10px] sm:text-xs  px-3 py-1 ${
@@ -685,7 +707,7 @@ const Checkout = () => {
                     />
                     {addressForm.touched.country &&
                     addressForm.errors.country ? (
-                      <div className="text-red-500 text-xs mt-1">
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.country}
                       </div>
                     ) : null}
@@ -703,7 +725,7 @@ const Checkout = () => {
                     />
                     {addressForm.touched.houseNo &&
                     addressForm.errors.houseNo ? (
-                      <div className="text-red-500 text-xs mt-1">
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.houseNo}
                       </div>
                     ) : null}
@@ -764,7 +786,7 @@ const Checkout = () => {
                     />
                     {addressForm.touched.addressType &&
                     addressForm.errors.addressType ? (
-                      <div className="text-red-500 text-xs mt-1">
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.addressType}
                       </div>
                     ) : null}
@@ -782,7 +804,7 @@ const Checkout = () => {
                       />
                       {addressForm.touched.landMark &&
                       addressForm.errors.landMark ? (
-                        <div className="text-red-500 text-xs mt-1">
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.landMark}
                         </div>
                       ) : null}
@@ -800,7 +822,7 @@ const Checkout = () => {
                       />
                       {addressForm.touched.street &&
                       addressForm.errors.street ? (
-                        <div className="text-red-500 text-xs mt-1">
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.street}
                         </div>
                       ) : null}
@@ -808,118 +830,119 @@ const Checkout = () => {
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
-                   <div className="flex-2 flex flex-row gap-2 sm:gap-2">
-                     <div className="flex-1">
-                      <Select
-                        name="state"
-                        options={states}
-                        value={selectedState}
-                        onChange={setSelectedState}
-                        placeholder="Select state"
-                        isDisabled={!selectedCountry}
-                        className="state-select"
-                        classNamePrefix="select"
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            border: "2px solid #868686",
-                            padding: "0px 4px",
-                            minHeight: "38px",
-                            "@media (max-width: 640px)": {
-                              padding: "0px 0px",
-                              fontSize: "12px",
-                              minHeight: "34px",
-                            },
-                            borderRadius: "0",
-                            boxShadow: "none",
-                            "&:hover": {
-                              borderColor: "#868686",
-                            },
-                            "&:focus-within": {
-                              borderColor: "#868686",
-                            },
-                          }),
-                          dropdownIndicator: (base) => ({
-                            ...base,
-                            padding: "4px",
-                            "@media (min-width: 640px)": {
-                              padding: "2px",
-                            },
-                            color: "#6b7280",
-                          }),
-                          indicatorSeparator: () => ({}),
-                          option: (base, { isSelected }) => ({
-                            ...base,
-                            backgroundColor: isSelected ? "#f3f4f6" : "white",
-                            color: "#111827",
-                            "&:hover": {
-                              backgroundColor: "#f3f4f6",
-                            },
-                          }),
-                        }}
-                      />
-                      {addressForm.touched.state && addressForm.errors.state ? (
-                        <div className="text-red-500 text-xs mt-1">
-                          {addressForm.errors.state}
-                        </div>
-                      ) : null}
+                    <div className="flex-2 flex flex-row gap-2 sm:gap-2">
+                      <div className="flex-1">
+                        <Select
+                          name="state"
+                          options={states}
+                          value={selectedState}
+                          onChange={setSelectedState}
+                          placeholder="Select state"
+                          isDisabled={!selectedCountry}
+                          className="state-select"
+                          classNamePrefix="select"
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "2px solid #868686",
+                              padding: "0px 4px",
+                              minHeight: "38px",
+                              "@media (max-width: 640px)": {
+                                padding: "0px 0px",
+                                fontSize: "12px",
+                                minHeight: "34px",
+                              },
+                              borderRadius: "0",
+                              boxShadow: "none",
+                              "&:hover": {
+                                borderColor: "#868686",
+                              },
+                              "&:focus-within": {
+                                borderColor: "#868686",
+                              },
+                            }),
+                            dropdownIndicator: (base) => ({
+                              ...base,
+                              padding: "4px",
+                              "@media (min-width: 640px)": {
+                                padding: "2px",
+                              },
+                              color: "#6b7280",
+                            }),
+                            indicatorSeparator: () => ({}),
+                            option: (base, { isSelected }) => ({
+                              ...base,
+                              backgroundColor: isSelected ? "#f3f4f6" : "white",
+                              color: "#111827",
+                              "&:hover": {
+                                backgroundColor: "#f3f4f6",
+                              },
+                            }),
+                          }}
+                        />
+                        {addressForm.touched.state &&
+                        addressForm.errors.state ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.state}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="flex-1">
+                        <Select
+                          name="city"
+                          options={cities}
+                          value={selectedCity}
+                          onChange={setSelectedCity}
+                          placeholder="Select city"
+                          isDisabled={!selectedState}
+                          className="city-select"
+                          classNamePrefix="select"
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "2px solid #868686",
+                              padding: "0px 4px",
+                              minHeight: "38px",
+                              "@media (max-width: 640px)": {
+                                padding: "0px 0px",
+                                fontSize: "12px",
+                                minHeight: "34px",
+                              },
+                              borderRadius: "0",
+                              boxShadow: "none",
+                              "&:hover": {
+                                borderColor: "#868686",
+                              },
+                              "&:focus-within": {
+                                borderColor: "#868686",
+                              },
+                            }),
+                            dropdownIndicator: (base) => ({
+                              ...base,
+                              padding: "4px",
+                              "@media (min-width: 640px)": {
+                                padding: "2px",
+                              },
+                              color: "#6b7280",
+                            }),
+                            indicatorSeparator: () => ({}),
+                            option: (base, { isSelected }) => ({
+                              ...base,
+                              backgroundColor: isSelected ? "#f3f4f6" : "white",
+                              color: "#111827",
+                              "&:hover": {
+                                backgroundColor: "#f3f4f6",
+                              },
+                            }),
+                          }}
+                        />
+                        {addressForm.touched.city && addressForm.errors.city ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.city}
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <Select
-                        name="city"
-                        options={cities}
-                        value={selectedCity}
-                        onChange={setSelectedCity}
-                        placeholder="Select city"
-                        isDisabled={!selectedState}
-                        className="city-select"
-                        classNamePrefix="select"
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            border: "2px solid #868686",
-                            padding: "0px 4px",
-                            minHeight: "38px",
-                            "@media (max-width: 640px)": {
-                              padding: "0px 0px",
-                              fontSize: "12px",
-                              minHeight: "34px",
-                            },
-                            borderRadius: "0",
-                            boxShadow: "none",
-                            "&:hover": {
-                              borderColor: "#868686",
-                            },
-                            "&:focus-within": {
-                              borderColor: "#868686",
-                            },
-                          }),
-                          dropdownIndicator: (base) => ({
-                            ...base,
-                            padding: "4px",
-                            "@media (min-width: 640px)": {
-                              padding: "2px",
-                            },
-                            color: "#6b7280",
-                          }),
-                          indicatorSeparator: () => ({}),
-                          option: (base, { isSelected }) => ({
-                            ...base,
-                            backgroundColor: isSelected ? "#f3f4f6" : "white",
-                            color: "#111827",
-                            "&:hover": {
-                              backgroundColor: "#f3f4f6",
-                            },
-                          }),
-                        }}
-                      />
-                      {addressForm.touched.city && addressForm.errors.city ? (
-                        <div className="text-red-500 text-xs mt-1">
-                          {addressForm.errors.city}
-                        </div>
-                      ) : null}
-                    </div>
-                   </div>
 
                     <div className="flex-1">
                       <input
@@ -933,28 +956,66 @@ const Checkout = () => {
                       />
                       {addressForm.touched.postalCode &&
                       addressForm.errors.postalCode ? (
-                        <div className="text-red-500 text-xs mt-1">
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.postalCode}
                         </div>
                       ) : null}
                     </div>
                   </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="phone"
-                      placeholder="Phone Number"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.phone}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.phone && addressForm.errors.phone ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.phone}
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        name="phone"
+                        placeholder="Phone Number"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        value={addressForm.values.phone}
+                        onChange={addressForm.handleChange}
+                        onBlur={addressForm.handleBlur}
+                      />
+                      {addressForm.touched.phone && addressForm.errors.phone ? (
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                          {addressForm.errors.phone}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="flex-2 flex flex-row gap-2 sm:gap-2">
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          name="panNumber"
+                          placeholder="PAN Number"
+                          className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                          value={addressForm.values.panNumber}
+                          onChange={addressForm.handleChange}
+                          onBlur={addressForm.handleBlur}
+                        />
+                        {addressForm.touched.panNumber &&
+                        addressForm.errors.panNumber ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.panNumber}
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
+
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          name="gstNumber"
+                          placeholder="GST Number"
+                          className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                          value={addressForm.values.gstNumber}
+                          onChange={addressForm.handleChange}
+                          onBlur={addressForm.handleBlur}
+                        />
+                        {addressForm.touched.gstNumber &&
+                        addressForm.errors.gstNumber ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.gstNumber}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center">

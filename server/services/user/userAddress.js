@@ -32,8 +32,10 @@ const userAddressService = {
     country,
     postalCode,
     isBilling = false,
-     addressType,
-     phone = null
+    panNumber,
+    gstNumber,
+    addressType,
+    phone = null,
   }) {
     // Validate all required fields in one check
     const requiredFields = {
@@ -82,7 +84,9 @@ const userAddressService = {
         postalCode,
         isBilling,
         addressType,
-        phone 
+        panNumber,
+        gstNumber,
+        phone,
       },
     });
   },
@@ -146,6 +150,8 @@ const userAddressService = {
     city,
     country,
     postalCode,
+    panNumber,
+    gstNumber,
     addressType,
   }) {
     try {
@@ -194,6 +200,8 @@ const userAddressService = {
           city,
           country,
           postalCode,
+          panNumber,
+          gstNumber,
           addressType,
         },
       });

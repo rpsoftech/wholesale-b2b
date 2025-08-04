@@ -39,6 +39,8 @@ export default function AddressModal({
     postalCode: "",
     isBilling: isFirstAddress,
     addressType: "HOME",
+    panNumber: "",
+    gstNumber: "",
   });
 
   // Load states when country changes
@@ -141,7 +143,7 @@ export default function AddressModal({
         stateDisplay: formData.stateName,
         cityDisplay: formData.cityName,
       };
-      
+
       console.log("Form Data:", dataToSend);
       await onSave(dataToSend);
     } catch (error) {
@@ -265,6 +267,21 @@ export default function AddressModal({
                   placeholder="Enter your street"
                   className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   required
+                />
+              </div>
+
+               <div>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  PAN Number
+                </label>
+                <input
+                  type="text"
+                  name="panNumber"
+                  value={formData.panNumber}
+                  onChange={handleChange}
+                  placeholder="Enter your pan number"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  
                 />
               </div>
             </div>
@@ -451,6 +468,22 @@ export default function AddressModal({
                   required
                 />
               </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                  GST Number
+                </label>
+                <input
+                  type="text"
+                  name="gstNumber"
+                  value={formData.gstNumber}
+                  onChange={handleChange}
+                  placeholder="Enter your gst number"
+                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  
+                />
+              </div>
+              
             </div>
           </div>
 
