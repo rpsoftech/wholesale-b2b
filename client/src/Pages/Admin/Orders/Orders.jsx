@@ -36,7 +36,6 @@ const Orders = () => {
   const [editingDeliveryId, setEditingDeliveryId] = useState(null);
   const [selectedDate, setSelectedDate] = useState("");
 
-
   const currentPage = pagination.page;
 
   const fetchData = async () => {
@@ -56,20 +55,16 @@ const Orders = () => {
         endDate: filters.endDate,
       });
       setOrder(response.data.data.order || []);
+      console.log(response.data.data.order);
 
       setPagination(response.data.data.pagination || {});
-
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch user");
-      setUsers([]);
       setPagination({});
     } finally {
       setLoading(false);
     }
   };
-
-
 
   const updateExpectedDate = async (orderId) => {
     try {
@@ -111,13 +106,10 @@ const Orders = () => {
       } else {
         toast.error("Failed to update. Please try again.");
       }
-
     } catch (error) {
-
       toast.error(error.message);
     }
   };
-
 
   useEffect(() => {
     fetchData(filters.page);
@@ -137,9 +129,6 @@ const Orders = () => {
   const handlePageChange = (page) => {
     handlePaginationChange(page, filters.pageSize);
   };
-
-
-
 
   return (
     <div className=" w-full ">
@@ -192,6 +181,7 @@ const Orders = () => {
                   "Customer",
                   "Address",
                   "Items",
+                  "Coupon",
                   "Pay Method",
                   "Pay Status",
                   "Paid",
@@ -224,15 +214,16 @@ const Orders = () => {
                     <TableCell className=" text-center min-w-[190px]">
                       <Link
                         to={`/admin/orders/order-details/${item.id}`}
-                        className={` font-medium  cp hover:font-semibold ${item.status === "PENDING" ||
+                        className={` font-medium  cp hover:font-semibold ${
+                          item.status === "PENDING" ||
                           item.status === "CONFIRMED" ||
                           item.status === "SHIPPED" ||
                           item.status === "DELIVERED"
-                          ? " text-emerald-500"
-                          : item.status === "RETURNED"
+                            ? " text-emerald-500"
+                            : item.status === "RETURNED"
                             ? " text-yellow-800"
                             : " text-red-500"
-                          }`}
+                        }`}
                       >
                         {item.orderNumber || "N/A"}
                       </Link>
@@ -270,17 +261,32 @@ const Orders = () => {
                         {item.orderItems?.length}
                       </div>
                     </TableCell>
+                    <TableCell className="text-center min-w-[180px]">
+                      {item?.code ? (
+                        <span className="text-sm font-medium">
+                          {item?.code || "N/A"}{" "}
+                          <span className="text-emerald-500">
+                            ( {item?.discountType === "FIXED" && "₹"}
+                            {item?.discountValue?.toLocaleString("en-IN")}
+                            {item?.discountType === "PERCENTAGE" && "%"})
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-sm text-gray-500">N/A</span>
+                      )}
+                    </TableCell>
 
                     <TableCell className="text-center">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs ${item.paymentMethod === "RAZORPAY"
-                          ? "bg-purple-100 text-purple-800"
-                          : item.paymentMethod === "PAYPAL"
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.paymentMethod === "RAZORPAY"
+                            ? "bg-purple-100 text-purple-800"
+                            : item.paymentMethod === "PAYPAL"
                             ? "bg-blue-100 text-blue-800"
                             : item.paymentMethod === "COD"
-                              ? "bg-gray-100 text-gray-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
+                            ? "bg-gray-100 text-gray-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
                       >
                         {item.paymentMethod || "N/A"}
                       </span>
@@ -288,26 +294,28 @@ const Orders = () => {
 
                     <TableCell className="text-center">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs ${item.paymentStatus === "SUCCESS"
-                          ? "bg-green-100 text-green-800"
-                          : item.paymentStatus === "PENDING"
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.paymentStatus === "SUCCESS"
+                            ? "bg-green-100 text-green-800"
+                            : item.paymentStatus === "PENDING"
                             ? "bg-yellow-100 text-yellow-800"
                             : item.paymentStatus === "FAILED"
-                              ? "bg-red-100 text-red-800"
-                              : item.paymentStatus === "REFUNDED"
-                                ? "bg-blue-100 text-blue-800"
-                                : "bg-gray-100 text-gray-800"
-                          }`}
+                            ? "bg-red-100 text-red-800"
+                            : item.paymentStatus === "REFUNDED"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
                       >
                         {item.paymentStatus || "N/A"}
                       </span>
                     </TableCell>
                     <TableCell className="text-center">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs ${item.isPaid
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                          }`}
+                        className={`px-2 py-1 rounded-full text-xs ${
+                          item.isPaid
+                            ? "bg-green-100 text-green-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
                       >
                         {item.isPaid ? "Yes" : "No"}
                       </span>
@@ -323,40 +331,44 @@ const Orders = () => {
                       {item.paymentStatus === "SUCCESS" ? (
                         <span className="text-green-500">
                           {item.finalAmount
-                            ? `${item.orderCurrency === "USD" ? "$" : "₹"}${item.finalAmount.toFixed(2)}`
+                            ? `${
+                                item.orderCurrency === "USD" ? "$" : "₹"
+                              }${item.finalAmount.toFixed(2)}`
                             : "N/A"}
                         </span>
                       ) : item.finalAmount ? (
-                        `${item.orderCurrency === "USD" ? "$" : "₹"}${item.finalAmount.toFixed(2)}`
+                        `${
+                          item.orderCurrency === "USD" ? "$" : "₹"
+                        }${item.finalAmount.toFixed(2)}`
                       ) : (
                         "N/A"
                       )}
                     </TableCell>
 
-
                     <TableCell className="text-center">
                       <div className="flex flex-col items-center gap-1">
                         <span
-                          className={`px-2 py-1 rounded-full text-xs ${item.status === "PENDING"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : item.status === "CONFIRMED"
+                          className={`px-2 py-1 rounded-full text-xs ${
+                            item.status === "PENDING"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : item.status === "CONFIRMED"
                               ? "bg-blue-100 text-blue-800"
                               : item.status === "SHIPPED"
-                                ? "bg-indigo-100 text-indigo-800"
-                                : item.status === "DELIVERED"
-                                  ? "bg-green-100 text-green-800"
-                                  : item.status === "CANCELLED"
-                                    ? "bg-red-100 text-red-800"
-                                    : item.status === "RETURN_REQUESTED"
-                                      ? "bg-orange-100 text-orange-800"
-                                      : item.status === "RETURN_APPROVED"
-                                        ? "bg-green-100 text-green-800"
-                                        : item.status === "RETURNED"
-                                          ? "bg-purple-100 text-purple-800"
-                                          : item.status === "REFUNDED"
-                                            ? "bg-gray-100 text-gray-800"
-                                            : "bg-gray-100 text-gray-800"
-                            }`}
+                              ? "bg-indigo-100 text-indigo-800"
+                              : item.status === "DELIVERED"
+                              ? "bg-green-100 text-green-800"
+                              : item.status === "CANCELLED"
+                              ? "bg-red-100 text-red-800"
+                              : item.status === "RETURN_REQUESTED"
+                              ? "bg-orange-100 text-orange-800"
+                              : item.status === "RETURN_APPROVED"
+                              ? "bg-green-100 text-green-800"
+                              : item.status === "RETURNED"
+                              ? "bg-purple-100 text-purple-800"
+                              : item.status === "REFUNDED"
+                              ? "bg-gray-100 text-gray-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
                         >
                           {item.status || "N/A"}
                         </span>
@@ -366,9 +378,9 @@ const Orders = () => {
                     <TableCell className="text-center min-w-[120px]">
                       {item.createdAt
                         ? format(
-                          new Date(item.createdAt),
-                          "dd MMMM yyyy hh:mm a"
-                        )
+                            new Date(item.createdAt),
+                            "dd MMMM yyyy hh:mm a"
+                          )
                         : "N/A"}
                     </TableCell>
 
@@ -376,9 +388,13 @@ const Orders = () => {
                     <TableCell className="text-center min-w-[180px]">
                       {item?.expectedDeliveryDate ? (
                         // ✅ Always show if already set
-                        format(new Date(item.expectedDeliveryDate), "dd MMMM yyyy hh:mm a")
-                      ) : ["PENDING", "CONFIRMED", "SHIPPED"].includes(item.status) ? (
-                   
+                        format(
+                          new Date(item.expectedDeliveryDate),
+                          "dd MMMM yyyy hh:mm a"
+                        )
+                      ) : ["PENDING", "CONFIRMED", "SHIPPED"].includes(
+                          item.status
+                        ) ? (
                         editingDeliveryId === item.id ? (
                           <div className="flex flex-col items-center gap-1">
                             <input
@@ -432,10 +448,6 @@ const Orders = () => {
                         <span className="text-gray-500 text-sm">--</span>
                       )}
                     </TableCell>
-
-
-
-
 
                     <TableCell className="text-center min-w-[120px]">
                       <OrderStatusDialog
