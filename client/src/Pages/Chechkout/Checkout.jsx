@@ -634,7 +634,7 @@ const Checkout = () => {
             <div className="bg-white  p-0 mb-6">
               <h3 className="font-medium mb-4">Add New Address</h3>
               <form onSubmit={addressForm.handleSubmit} autoComplete="off">
-                <div className="space-y-4">
+                <div className="space-y-2 sm:space-y-4">
                   <div className="flex-1">
                     <Select
                       name="country"
@@ -769,44 +769,47 @@ const Checkout = () => {
                       </div>
                     ) : null}
                   </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="landMark"
-                      placeholder="Landmark"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.landMark}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.landMark &&
-                    addressForm.errors.landMark ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.landMark}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="street"
-                      placeholder="Street"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.street}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.street && addressForm.errors.street ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.street}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-2">
+                  <div className="flex flex-row gap-2 sm:gap-2">
                     <div className="flex-1">
+                      <input
+                        type="text"
+                        name="landMark"
+                        placeholder="Landmark"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        value={addressForm.values.landMark}
+                        onChange={addressForm.handleChange}
+                        onBlur={addressForm.handleBlur}
+                      />
+                      {addressForm.touched.landMark &&
+                      addressForm.errors.landMark ? (
+                        <div className="text-red-500 text-xs mt-1">
+                          {addressForm.errors.landMark}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        name="street"
+                        placeholder="Street"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        value={addressForm.values.street}
+                        onChange={addressForm.handleChange}
+                        onBlur={addressForm.handleBlur}
+                      />
+                      {addressForm.touched.street &&
+                      addressForm.errors.street ? (
+                        <div className="text-red-500 text-xs mt-1">
+                          {addressForm.errors.street}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+                   <div className="flex-2 flex flex-row gap-2 sm:gap-2">
+                     <div className="flex-1">
                       <Select
                         name="state"
                         options={states}
@@ -916,6 +919,7 @@ const Checkout = () => {
                         </div>
                       ) : null}
                     </div>
+                   </div>
 
                     <div className="flex-1">
                       <input
@@ -1169,11 +1173,21 @@ const Checkout = () => {
                     {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
-                        Size: {item.productSize?.label}{" "}
-                        {formatSizeUnit(item.productSize?.unit)}{" "}
+                        Size:{" "}
+                        {item.productSize?.label || item.productSize?.labelSize}{" "}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? ""
+                          : formatSizeUnit(item.productSize?.unit)}
+                        {}{" "}
                         {item.productSize?.circumference
                           ? `- ${item.productSize?.circumference}`
                           : ""}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? formatSizeUnit(item.productSize?.unit)
+                          : ""}
+                        {}{" "}
                       </p>
                     )}
                     {/* Display screw option if available */}

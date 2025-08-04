@@ -339,7 +339,8 @@ const productVariantService = {
         totalPriceSideDiamond: sideDiamondCost,
         metalVariantId,
         metalColorId,
-        gemstoneVariantId,
+        gemstoneVariantId:
+          gemstoneVariantId && gemstoneVariant ? gemstoneVariantId : undefined,
         globalMakingChargesId,
         makingChargeWeightRangeId,
         karigarId,
@@ -370,16 +371,31 @@ const productVariantService = {
         length,
         width,
         height,
+        // ScrewOption: screwOptions?.length
+        //   ? {
+        //       create: screwOptions.map((opt) => ({
+        //         screwType: opt.screwType,
+        //         screwMaterial: opt.screwMaterial,
+        //         isDetachable: opt.isDetachable,
+        //         notes: opt.notes,
+        //       })),
+        //     }
+        //   : undefined,
         ScrewOption: screwOptions?.length
           ? {
-              create: screwOptions.map((opt) => ({
-                screwType: opt.screwType,
-                screwMaterial: opt.screwMaterial,
-                isDetachable: opt.isDetachable,
-                notes: opt.notes,
-              })),
+              create: screwOptions
+                .filter(
+                  (opt) => opt.screwType || opt.screwMaterial || opt.notes
+                ) // Filter out empty entries
+                .map((opt) => ({
+                  screwType: opt.screwType,
+                  screwMaterial: opt.screwMaterial,
+                  isDetachable: opt.isDetachable,
+                  notes: opt.notes,
+                })),
             }
           : undefined,
+
         productVariantImage: {
           createMany: {
             data: (images || []).map((img, index) => ({
@@ -411,6 +427,7 @@ const productVariantService = {
       data: createdVariant,
     };
   },
+
   async updateProductVariant({
     id,
     metalVariantId,
@@ -1819,7 +1836,10 @@ const productVariantService = {
 
       const productWithVariants = await prisma.product.findUnique({
         where: { id: existingProductVariant.productId },
+         include: { productVariant: true } 
       });
+
+      
 
       if (productWithVariants.productVariant.length === 0) {
         await prisma.product.delete({

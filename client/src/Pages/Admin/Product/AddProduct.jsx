@@ -121,7 +121,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
-          sideDiamondQuality: null, 
+          sideDiamondQuality: null,
           returnPolicy: "",
           note: "",
           screwOption: [
@@ -532,6 +532,7 @@ const AddProduct = () => {
           { screwType: "", screwMaterial: "", notes: "" },
         ],
       };
+
       return { ...prev, productVariantData: updatedVariants };
     });
   };
@@ -582,6 +583,15 @@ const AddProduct = () => {
               return !gemstone || (value && value.trim() !== "");
             }
           ),
+          screwOption: Yup.array()
+            .of(
+              Yup.object().shape({
+                screwType: Yup.string().nullable(),
+                screwMaterial: Yup.string().nullable(),
+                notes: Yup.string().nullable(),
+              })
+            )
+            .nullable(),
           stock: Yup.string().required("Stock is required"),
           numberOfDiamonds: Yup.number().nullable(),
           numberOfSideDiamonds: Yup.number().nullable(),
@@ -685,10 +695,31 @@ const AddProduct = () => {
       // Handle product variants - only required fields
 
       formData.productVariantData.forEach((variant, index) => {
-        formDataToSend.append(
-          `productVariantData[${index}][screwOption]`,
-          JSON.stringify(variant.screwOption)
-        );
+        console.log("variant=", variant);
+
+        // formDataToSend.append(
+        //   `productVariantData[${index}][screwOption]`,
+        //   variant.screwOption.length
+        //     ? JSON.stringify(variant.screwOption)
+        //     : null
+        // );
+
+        if (variant.screwOption && variant.screwOption.length > 0) {
+          variant.screwOption.forEach((screw, screwIndex) => {
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][screwType]`,
+              screw.screwType || ""
+            );
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][screwMaterial]`,
+              screw.screwMaterial || ""
+            );
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][notes]`,
+              screw.notes || ""
+            );
+          });
+        }
 
         formDataToSend.append(
           `productVariantData[${index}][metalVariantId]`,
@@ -797,6 +828,7 @@ const AddProduct = () => {
         });
       });
       // console.log("formData=", formData);
+      debugger;
       const response = await createProduct(formDataToSend);
       if (response.status === 201) {
         toast.success("Product created successfully!");
@@ -1289,7 +1321,8 @@ const AddProduct = () => {
                                           htmlFor={`size-${size.id}`}
                                           className="text-sm font-medium leading-none"
                                         >
-                                          {size.label} - {size.unit}{" "}
+                                          {size.label || size.labelSize} -{" "}
+                                          {size.unit}{" "}
                                           {`(${size?.circumference || "-"})`}
                                         </label>
                                       </div>
@@ -2293,13 +2326,7 @@ const AddProduct = () => {
                       newArrivalUntil: "",
                       returnPolicy: "",
                       note: "",
-                      screwOption: [
-                        {
-                          screwType: "",
-                          screwMaterial: "",
-                          notes: "",
-                        },
-                      ],
+                      screwOption: [],
                       continueSelling: false,
                       images: [],
                       imagePreviews: [],

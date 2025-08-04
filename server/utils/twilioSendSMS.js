@@ -26,6 +26,7 @@ const SmsTypes = {
   FEATURED_PRODUCT: "FEATURED_PRODUCT",
   ORDER_STATUS: "ORDER_STATUS",
   ORDER_TRACKING: "ORDER_TRACKING",
+   VERIFICATION: "VERIFICATION",
 };
 
 // Standard message templates
@@ -68,6 +69,9 @@ const smsTemplates = {
 
   PROMOTIONAL: ({ offer, link }) =>
     `${offer}. Shop now: ${link}. T&C apply. Reply STOP to opt out. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
+
+  VERIFICATION: ({ verifyLink }) => 
+    `Please verify your account by visiting: ${verifyLink} - ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
 
   CUSTOM: ({ message }) => message,
 };

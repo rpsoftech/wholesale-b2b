@@ -116,7 +116,7 @@ const MobileFilterDrawer = ({
                       },
                     });
                     setIsShowDrawerOpen(false);
-                    setIsDrawerOpen(false);
+                    // setIsDrawerOpen(false);
                   }}
                 >
                   Show {value}
@@ -156,7 +156,7 @@ const MobileFilterDrawer = ({
                   onClick={() => {
                     handleSortChange(sortOption);
                     setIsSortDrawerOpen(false);
-                    setIsDrawerOpen(false);
+                    // setIsDrawerOpen(false);
                   }}
                 >
                   {sortOption === "A-Z" && "Alphabetically, A-Z"}

@@ -504,17 +504,17 @@ export default function ProductDetailPage() {
                   <div>
                     <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                       Select {product.jewelryType?.name.toLowerCase()} Size
-                      {product.jewelryType?.name.toLowerCase() !== "earrings" ||
-                        "men's collection"(
-                          <a
-                            href={`/${product.jewelryType?.name
-                              .toLowerCase()
-                              .replace(/\s+/g, "-")}-size-chart`}
-                            className="text-brown text-xs sm:text-sm md:text-sm"
-                          >
-                            {product.jewelryType?.name} Size Chart
-                          </a>
-                        )}
+                      {product.jewelryType?.name.toLowerCase() !==
+                        "earrings" && (
+                        <Link
+                          to={`/${product.jewelryType?.name
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}-size-chart`}
+                          className="text-brown text-xs sm:text-sm md:text-sm"
+                        >
+                          {product.jewelryType?.name} Size Chart
+                        </Link>
+                      )}
                     </label>
                     <select
                       value={selectedProductSizeId}
@@ -524,8 +524,13 @@ export default function ProductDetailPage() {
                       <option value="">Select Size</option>
                       {currentVariant?.productSize.map((size) => (
                         <option key={size.id} value={size.id}>
-                          {size.label} {formatSizeUnit(size.unit)}{" "}
-                          {size.circumference ? `- ${size.circumference}` : ""}
+                          {size.label || size.labelSize}{" "}
+                          {product.jewelryType?.name.toLowerCase() === "bangles"
+                            ? ""
+                            : formatSizeUnit(size.unit)}
+                          {size.circumference ? `- ${size.circumference}` : ""}  {product.jewelryType?.name.toLowerCase() === "bangles"
+                            ? formatSizeUnit(size.unit)
+                            : ""}
                         </option>
                       ))}
                     </select>
@@ -752,7 +757,7 @@ export default function ProductDetailPage() {
                                   {product.collection?.name}
                                 </td>
                               </tr>
-                               <tr className="bg-gray">
+                              <tr className="bg-gray">
                                 <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Net Gold Weight
                                 </td>
@@ -785,7 +790,7 @@ export default function ProductDetailPage() {
                                       Total Carat Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {currentVariant?.gemstoneWeightInCarat}{" "}
+                                     {((currentVariant?.gemstoneWeightInCarat || 0) + (currentVariant?.sideDiamondWeight || 0)).toFixed(3)}
                                       Carat
                                     </td>
                                   </tr>
@@ -797,12 +802,13 @@ export default function ProductDetailPage() {
                                       {gemstoneVariant?.shape}
                                     </td>
                                   </tr>
-                                   <tr className="bg-white">
+                                  <tr className="bg-white">
                                     <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                       {currentVariant?.gemstoneWeightInCarat} Carat
+                                      {currentVariant?.gemstoneWeightInCarat}{" "}
+                                      Carat
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">

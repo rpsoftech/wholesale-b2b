@@ -475,7 +475,8 @@ enum SizeUnit {
 model ProductVariantSize {
   id              String   @id @default(uuid())
   productSizeSlug String   @unique
-  label           Float //"6", "7", "8" etc
+  label           Float? //"6", "7", "8" etc
+  labelSize       String? // 2-2, 2-4, etc
   unit            SizeUnit //"MM", CM, INCH etc
   circumference   String? // Optional circumference for rings, e.g., "23.5 cm"
 
@@ -1087,7 +1088,8 @@ model BlogPost {
 
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
-  isActive   Boolean  @default(true)
+  isActive   Boolean  @default(false)
+  isFeatured Boolean  @default(true)
 }
 
 model Notification {

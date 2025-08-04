@@ -69,6 +69,19 @@ const blogController = {
     }
   },
 
+  async getPublicFetchFeaturedBlogs(req, res) {
+    try {
+      const blogs = await blogService.getPublicFetchFeaturedBlogs(req.query);
+      return successResponse(res, 200, "All featured blogs fetched", blogs);
+    } catch (error) {
+      return res.json({
+        statusCode: 500,
+        message: error.message,
+        success: false,
+      });
+    }
+  },
+
   async getBlogBySlug(req, res) {
     try {
       const blog = await blogService.getBlogBySlug(req.params.slug);
@@ -174,6 +187,22 @@ const blogController = {
       }
       const blog = await blogService.toggleBlogStatus(req.params.id);
       return successResponse(res, 200, "Blog status updated", blog);
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  },
+
+   async toggleBlogFeaturedStatus(req, res) {
+    const id = req.params.id;
+    try {
+      if (!id) {
+        return res.status(400).json({
+          success: false,
+          message: "Blog ID is required to perform this operation",
+        });
+      }
+      const blog = await blogService.toggleBlogFeaturedStatus(req.params.id);
+      return successResponse(res, 200, "Blog featured status updated", blog);
     } catch (error) {
       return res.status(500).json({ success: false, message: error.message });
     }

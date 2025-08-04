@@ -232,8 +232,8 @@ const GiftVouchers = () => {
 
     return (
       <div
-        className={`border rounded-lg p-4 shadow-sm cardBG ${
-          isExpired ? "bg-gray-50" : "bg-white"
+        className={`border rounded-lg p-4 shadow-sm  ${
+          isExpired ? "bg-gray-50" : "bg-white cardBG"
         }`}
       >
         <div className="flex justify-between items-center mb-3">
@@ -247,12 +247,12 @@ const GiftVouchers = () => {
           <div className="flex items-center gap-2">
             <span
               className={`px-2 py-1 rounded-full text-xs ${
-                voucher.isExpired
+                isExpired
                   ? "bg-red-100 text-red-800"
                   : "bg-lime-100 text-lime-800"
               }`}
             >
-              {voucher.isExpired ? "Expired" : "Active"}
+              {isExpired ? "Expired" : "Active"}
             </span>
             <span
               className={`px-2 py-1 rounded-full text-xs ${
@@ -299,16 +299,25 @@ const GiftVouchers = () => {
                     <FiCreditCard className="text-gray-400 mr-2 flex-shrink-0" />
                     <span>Order: {voucher.orderId}</span>
                   </div>
-                  {voucher.redeemedById && (
+                  {voucher.redeemedAt && (
                     <>
                       <div className="flex items-center">
                         <FiUserCheck className="text-gray-400 mr-2 text-sm" />
-                        <span> Redeemed by: {voucher.redeemedBy || "N/A"}</span>
+                        <span>
+                          {" "}
+                          Redeemed By: {voucher.redeemedBy.firstName ||
+                            "N/A"}{" "}
+                          {voucher.redeemedBy.lastName || ""}
+                        </span>
                       </div>
 
                       <div className="flex items-center">
                         <FiClock className="text-gray-400 mr-2 text-sm" />
-                        <span> Redeemed at: {voucher.redeemedAt || "N/A"}</span>
+                        <span>
+                          {" "}
+                          Redeemed At:{" "}
+                          {format(voucher.redeemedAt, "dd MMM yyyy, hh:mm a")}
+                        </span>
                       </div>
                     </>
                   )}
@@ -320,7 +329,7 @@ const GiftVouchers = () => {
 
         <div className="flex justify-between items-center text-xs text-gray-500 border-t pt-2">
           <div>
-            <span>Created: {format(createdAt, "dd MMM yyyy, hh:mm a")}</span>
+            <span>Created At: {format(createdAt, "dd MMM yyyy, hh:mm a")}</span>
           </div>
           <div className="flex space-x-2">
             <button

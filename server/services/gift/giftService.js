@@ -44,8 +44,11 @@ export const giftCardService = {
         { assignedTo: { email: { contains: search, mode: "insensitive" } } },
       ];
     }
-    if (isRedeemed !== undefined) {
-      where.isRedeemed = isRedeemed === "true";
+    if (isRedeemed !== undefined && isRedeemed !== "") {
+      where.isRedeemed =
+        typeof isRedeemed === "string"
+          ? isRedeemed.toLowerCase() === "true"
+          : Boolean(isRedeemed);
     }
     return await prisma.giftCard.findMany({
       where,
@@ -114,22 +117,24 @@ export const giftCardService = {
   },
 
   // CUSTOMER: Redeem
-  async redeemGiftCard({ code, customerId,orderValue }) {
+  async redeemGiftCard({ code, customerId, orderValue }) {
     const giftCard = await prisma.giftCard.findUnique({ where: { code } });
 
-    
     if (!giftCard) throw new Error("Invalid gift card code");
     if (giftCard.isRedeemed) throw new Error("Gift card already redeemed");
     if (giftCard.expiresAt && giftCard.expiresAt < new Date())
       throw new Error("Gift card expired");
     if (giftCard.assignedToId !== customerId)
       throw new Error("Gift card not assigned to this user");
-   
-    if(giftCard.value>orderValue){
-        throw new Error("Gift Card value is Invalid");
+
+    if (giftCard.value > orderValue) {
+      throw new Error("Gift Card value is Invalid");
     }
 
-      return {value:giftCard.value, currency:giftCard.currency,giftId:giftCard.id}
-
+    return {
+      value: giftCard.value,
+      currency: giftCard.currency,
+      giftId: giftCard.id,
+    };
   },
 };

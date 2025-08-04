@@ -85,7 +85,10 @@ const GlobalDiscount = () => {
       ),
     validFrom: Yup.date()
       .required("Valid from date is required")
-      .min(new Date(), "Valid from date cannot be in the past"),
+      .min(
+        new Date(new Date().setHours(0, 0, 0, 0)),
+        "Valid from date cannot be in the past"
+      ),
     validTo: Yup.date()
       .required("Valid to date is required")
       .min(

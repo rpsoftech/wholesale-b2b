@@ -171,6 +171,10 @@ export const getBlogs = (params = {}) => {
   return axios.get(`/blogs/public/fetch`, { params });
 };
 
+export const getFeaturedBlogs = (params = {}) => {
+  return axios.get(`/blogs/public/featured/fetch`, { params });
+};
+
 export const getBlogsBySlug = (slug) => {
   return axios.get(`/blogs/public/fetch/${slug}`);
 };

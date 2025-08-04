@@ -255,11 +255,19 @@ const Cart = ({ onClose }) => {
 
                   // Generate labels for both options
                   const sizeLabel = selectedSize
-                    ? `Size: ${selectedSize.label} ${formatSizeUnit(
-                        selectedSize.unit
-                      )} ${
+                    ? `Size: ${selectedSize.label || selectedSize.labelSize} ${
+                        productVariant?.products?.jewelryType.name.toLowerCase() ===
+                        "bangles"
+                          ? ""
+                          : formatSizeUnit(selectedSize.unit)
+                      } ${
                         selectedSize.circumference
                           ? `- ${selectedSize.circumference}`
+                          : ""
+                      } ${
+                        productVariant?.products?.jewelryType.name.toLowerCase() ===
+                        "bangles"
+                          ? formatSizeUnit(selectedSize.unit)
                           : ""
                       }`
                     : null;
