@@ -418,19 +418,19 @@ const Checkout = () => {
       });
 
       if (response.data.success) {
-        setGiftMessage("Coupon applied successfully!");
+        setGiftMessage("Gift applied successfully!");
         setIsGiftApplied(true);
         setGiftId(response.data?.data?.giftId);
         setGiftData(response?.data?.data);
-        toast.success("Coupon applied successfully!");
+        toast.success("Gift applied successfully!");
 
         // You might want to update cart data here if the API returns updated cart info
       } else {
         toast.error(response.data.message || "Failed to apply gift card");
       }
     } catch (error) {
-      console.error("Error applying coupon:", error);
-      setGiftMessage(error.response?.data?.message || "Failed to apply coupon");
+      console.error("Error applying gift:", error);
+      setGiftMessage(error.response?.data?.message || "Failed to apply gift");
     } finally {
       setGiftLoading(false);
     }
