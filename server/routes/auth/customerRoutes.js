@@ -4,6 +4,7 @@ import {
   checkSession,
   customerLogin,
   customerRegister,
+  deleteCustomerController,
   fetchCustomer,
   getAllCustomers,
   updateCustomerController,
@@ -20,7 +21,9 @@ router.get("/verifyemail", verifyEmail);
 router.get("/check/session", checkSession);
 router.post("/user/logout", logoutUser);
 router.post("/admin/logout", logoutAdmin);
+
 //admin access..............................
 router.get("/fetch/all", getAllCustomers);
+router.delete("/delete/:id", deleteCustomerController);
 
 export default router;

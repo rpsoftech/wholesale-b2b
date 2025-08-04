@@ -99,6 +99,8 @@ const useFiltration = () => {
     searchParams.get("productStyleSlug")?.split(",").filter(Boolean) || [];
   const initialCollectionSlug =
     searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
+  const initialCaratWeight =
+    searchParams.get("caratWeight")?.split(",").filter(Boolean) || [];
   // const initialJewelryTypeSlug =
   //   searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
 
@@ -112,7 +114,7 @@ const useFiltration = () => {
   const initialStyle = searchParams.get("style") || "";
   const initialOccasion = searchParams.get("occasion") || "";
   const initialCollection = searchParams.get("collection") || "";
-  const initialCaratWeight = searchParams.get("caratWeight") || "";
+  // const initialCaratWeight = searchParams.get("caratWeight") || "";
   const initialDate = searchParams.get("date") || "";
   const initialIsRedeemed = searchParams.get("isRedeemed") || "";
   const initialOrderNumber = searchParams.get("orderNumber") || "";
@@ -207,6 +209,9 @@ const useFiltration = () => {
     productStyleSlug: Array.isArray(initialProductStyleSlug)
       ? initialProductStyleSlug
       : [],
+      caratWeight: Array.isArray(initialCaratWeight)
+      ? initialCaratWeight
+      : [],
     collectionSlug: Array.isArray(initialCollectionSlug)
       ? initialCollectionSlug
       : [],
@@ -269,6 +274,8 @@ const useFiltration = () => {
       searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
     newFilters.jewelryTypeSlug =
       searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
+    newFilters.caratWeight =
+      Array.isArray(initialCaratWeight) ? initialCaratWeight : [];
 
     if (searchParams.get("metalColorSlug")) {
       newFilters.metalColorSlug =
@@ -427,6 +434,7 @@ const useFiltration = () => {
       "gemstoneVariantSlug",
       "occasionSlug",
       "productStyleSlug",
+      "caratWeight",
       "collectionSlug",
       "jewelryTypeSlug",
     ];
@@ -668,6 +676,7 @@ const useFiltration = () => {
       gemstoneVariantSlug: [],
       occasionSlug: [],
       productStyleSlug: [],
+      caratWeight: [],
       collectionSlug: [],
       jewelryTypeSlug: [],
       limit: "",

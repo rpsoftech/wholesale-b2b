@@ -29,7 +29,14 @@ export default function HeadOfficeLocation() {
           </div>
           <div className="flex flex-col items-start -mt-2">
             <h3 className="text-sm sm:text-lg font-medium">Mobile Number</h3>
-            <p className="text-xs sm:text-sm mt-1">(+91) - 95606 58306</p>
+            <a
+              href="tel:+919560658306"
+              className="text-xs sm:text-sm mt-1 hover:underline"
+              aria-label="Call JupDiamonds Support"
+              title="Call JupDiamonds Support at +91 95606 58306"
+            >
+              (+91) - 95606 58306
+            </a>
           </div>
         </div>
 
@@ -38,8 +45,10 @@ export default function HeadOfficeLocation() {
             <Globe className="w-6 h-6" />
           </div>
           <div className="flex flex-col items-start -mt-2">
-            <h3 className="text-sm sm:text-lg font-medium">Have Quires ?</h3>
-            <p className="text-xs sm:text-sm mt-1 lowercase">www.Jupdiamonds.Com</p>
+            <h3 className="text-sm sm:text-lg font-medium">Have Queries ?</h3>
+            <p className="text-xs sm:text-sm mt-1 lowercase">
+              www.Jupdiamonds.Com
+            </p>
           </div>
         </div>
 
@@ -49,7 +58,15 @@ export default function HeadOfficeLocation() {
           </div>
           <div className="flex flex-col items-start -mt-1">
             <h3 className="text-sm sm:text-lg font-medium">Contact Support</h3>
-            <p className="text-xs sm:text-sm mt-1 lowercase">Support@Jupdiamonds.Com</p>
+
+            <a
+              href="mailto:support@jupidiamonds.com"
+              className="text-xs sm:text-sm mt-1 lowercase hover:underline"
+              aria-label="Email Jupi Diamonds Support"
+              title="Contact Jupi Diamonds Support via Email"
+            >
+              support@jupidiamonds.com
+            </a>
           </div>
         </div>
       </div>

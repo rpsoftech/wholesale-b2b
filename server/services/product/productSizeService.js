@@ -89,9 +89,9 @@ const productSizeService = {
     }
   },
 
-  async createProductSize({ label, jewelryTypeId, unit, circumference }) {
+  async createProductSize({ label,labelSize, jewelryTypeId, unit, circumference }) {
     try {
-      if (!label || !unit || !jewelryTypeId) {
+      if ( !jewelryTypeId) {
         throw {
           message: "Please provide all the required field",
         };
@@ -112,7 +112,7 @@ const productSizeService = {
       const formattedUnit = unit.trim().toUpperCase();
 
       const slug = generateSlug(
-        `${label}-${formattedUnit}-${jewelryTypeFormat}`
+        `${label || labelSize}-${formattedUnit}-${jewelryTypeFormat}`
       );
 
       const existing = await prisma.productVariantSize.findFirst({
@@ -128,6 +128,7 @@ const productSizeService = {
       const result = await prisma.productVariantSize.create({
         data: {
           label: Number.parseFloat(label),
+          labelSize,
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,
@@ -145,9 +146,9 @@ const productSizeService = {
     }
   },
 
-  async updateProductSize({ id, label, jewelryTypeId, unit, circumference }) {
+  async updateProductSize({ id, label,labelSize, jewelryTypeId, unit, circumference }) {
     try {
-      if (!id || !label || !unit || !jewelryTypeId) {
+      if (!id ||  !unit || !jewelryTypeId) {
         throw new Error("Please provide the required Fields id, label, unit");
       }
 
@@ -162,7 +163,7 @@ const productSizeService = {
       const jewelryTypeFormat = jewelryType.name.trim().replace(/\s+/g, "");
       const formattedUnit = unit.trim().toUpperCase();
       const slug = generateSlug(
-        `${label}-${formattedUnit}-${jewelryTypeFormat}`
+        `${label || labelSize}-${formattedUnit}-${jewelryTypeFormat}`
       );
 
       const existing = await prisma.productVariantSize.findUnique({
@@ -187,6 +188,7 @@ const productSizeService = {
         where: { id },
         data: {
           label: Number.parseFloat(label),
+          labelSize,
           unit: formattedUnit,
           productSizeSlug: slug,
           circumference,

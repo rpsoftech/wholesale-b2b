@@ -32,7 +32,12 @@ import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
 import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaBoxesSolid, LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
+import {
+  LiaBoxesSolid,
+  LiaGiftSolid,
+  LiaShippingFastSolid,
+} from "react-icons/lia";
+import { SiPurescript } from "react-icons/si";
 
 const menuItems = [
   {
@@ -236,6 +241,12 @@ const menuItems = [
     link: "/admin/coupon",
     permission: "coupon",
   },
+  {
+    icon: <LiaGiftSolid />,
+    label: "Gifts",
+    link: "/admin/gifts",
+    permission: "gifts",
+  },
   // {
   //   icon: <FiGift />,
   //   label: "Promotions",
@@ -352,10 +363,10 @@ const menuItems = [
         permission: "currency",
       },
       {
-        icon: <LiaShippingFastSolid className="size-4" />,
-        label: "Shipping Charges",
-        link: "/admin/cms/shipping-charges",
-        permission: "shipping-charges",
+        icon: <SiPurescript  className="size-4" />,
+        label: "Promotional Script",
+        link: "/admin/cms/promotional-script",
+        permission: "promotional-script",
       },
     ],
   },
@@ -519,12 +530,7 @@ const menuItems = [
       },
     ],
   },
-  {
-    icon: <LiaGiftSolid />,
-    label: "Gifts",
-    link: "/admin/gifts",
-    permission: "gifts",
-  },
+
   {
     icon: <FiBarChart2 />,
     label: "Report & Analytics",
@@ -532,13 +538,13 @@ const menuItems = [
     permission: "analytics",
     subItems: [
       {
-        icon: <BsBarChartLine  />,
+        icon: <BsBarChartLine />,
         label: "Sales Reports",
         link: "/admin/analytics/sales-reports",
         permission: "sales-reports",
       },
       {
-        icon: <LiaBoxesSolid   />,
+        icon: <LiaBoxesSolid />,
         label: "Order Reports",
         link: "/admin/analytics/order-reports",
         permission: "order-reports",
@@ -578,7 +584,6 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
       toggleSidebar();
     }
   };
-
 
   useEffect(() => {
     const activeIndex = menuItems.findIndex(

@@ -34,6 +34,8 @@ export async function sendStockLowAlert(productVariantId) {
       title: notification.title,
       message: notification.message,
       createdAt: notification.createdAt,
+      referenceId: product.id,
+
     });
   }
 }

@@ -113,6 +113,7 @@ export default function Signup() {
     };
 
       const response = await userRegister(payload);
+      
 
       if (response.status === 201) {
         toast.success(

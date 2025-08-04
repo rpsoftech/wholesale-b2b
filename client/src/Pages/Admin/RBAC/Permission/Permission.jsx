@@ -387,9 +387,9 @@ const menuItems = [
       },
       {
         icon: <LiaShippingFastSolid className="size-4" />,
-        label: "Shipping Charges",
-        link: "/admin/cms/shipping-charges",
-        permission: "shipping-charges",
+        label: "Promotional Script",
+        link: "/admin/cms/promotional-script",
+        permission: "promotional-script",
       },
     ],
   },

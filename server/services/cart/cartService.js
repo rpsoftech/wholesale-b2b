@@ -59,10 +59,12 @@ const cartService = {
                 select: {
                   id: true,
                   label: true,
+                  labelSize: true,
                   unit: true,
-                  circumference: true, 
+                  circumference: true,
                 },
               },
+
               screwOption: {
                 select: {
                   id: true,
@@ -114,6 +116,20 @@ const cartService = {
                     },
                     orderBy: {
                       displayOrder: "asc",
+                    },
+                  },
+                  products: {
+                    select: {
+                      id: true,
+                      productSlug: true,
+                      name: true,
+                      jewelryType: {
+                        select: {
+                          id: true,
+                          jewelryTypeSlug: true,
+                          name: true, 
+                        },
+                      },
                     },
                   },
                   ScrewOption: true,

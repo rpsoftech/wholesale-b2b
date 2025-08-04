@@ -105,7 +105,7 @@ const DiamondShape = React.memo(({ shapes }) => {
                     </div>
                   )}
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm lg:text-[10px] xl:text-base text-center">
-                    {item.shape} - {item.clarity}
+                    {item.shape}
                   </div>
                 </div>
               </Link>

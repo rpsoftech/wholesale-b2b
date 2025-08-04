@@ -97,7 +97,7 @@ const Tracking = () => {
       </div>
 
       {trackingData ? (
-        <div className="flex flex-col lg:flex-row h-screen sm:h-full gap-4 mt-4 bg-gray-50 w-full ">
+        <div className="flex flex-col lg:flex-row h-full sm:h-full gap-4 mt-4 bg-gray-50 w-full ">
           <TrackingSidebar trackingData={trackingData} />
           <TrackingMap trackingData={trackingData} />
         </div>
@@ -116,7 +116,7 @@ const Tracking = () => {
 
 const TrackingSidebar = ({ trackingData }) => {
   return (
-    <div className="lg:w-[350px] xl:w-[400px] border-r bg-white p-4 overflow-y-auto border border-gray-200">
+    <div className="lg:w-[350px] xl:w-[400px] border-r  bg-white p-4 overflow-y-auto border border-gray-200">
       {/* Tracking ID */}
       <div className="mb-4">
         <div className="flex items-center ">
@@ -176,9 +176,6 @@ const TrackingSidebar = ({ trackingData }) => {
 
 const TrackingMap = ({ trackingData }) => {
 
-
-
-
   return (
     <div className="flex-1 relative bg-gray-200">
       <img
@@ -186,8 +183,8 @@ const TrackingMap = ({ trackingData }) => {
         alt="Warehouse"
         className="w-full h-full object-cover"
       />
-      <div className="absolute bottom-4 left-4 right-4">
-        <div className="bg-white shadow-lg rounded-lg p-4 ">
+      <div className="sm:absolute bottom-4 left-4 right-4">
+        <div className="bg-white shadow-lg sm:rounded-lg p-4 ">
           <div className="">
             <div className="flex items-center gap-2 mb-2">
               <div className="trackbox p-2 rounded-sm border-2 border-[#F0DFD8] bg-brown text-white shadow-sm">
@@ -243,29 +240,29 @@ const TrackingMap = ({ trackingData }) => {
             </div>
             <div className="text-xs sm:text-sm text-gray-700 flex items-center justify-between mb-4 sm:mb-2">
               <span>
-                From <br /> <strong>Warehouse, Noida</strong>
+                From <br /> <strong>Warehouse, Gurugram , Haryana,  India</strong>
               </span>
-              <span className="mx-4"><HiOutlineArrowLongRight className="size-5" /></span>
+              <span className="mx-6"><HiOutlineArrowLongRight className="size-5" /></span>
               <span>
                 To <br />
                 <strong>
-                  {trackingData?.addressSnapshot?.city}, {trackingData?.addressSnapshot?.state}
+                  {trackingData?.addressSnapshot?.city},  {trackingData?.addressSnapshot?.state}
                 </strong>
               </span>
             </div>
-            <div className="flex items-center justify-between ">
+            <div className="flex items-center justify-between gap-10 ">
               <div className="text-xs text-gray-500 ">
                 Order placed : <br />{" "}
-                <span className="text-black font-medium">
+                <span className="text-black font-medium ">
                   {format(trackingData.createdAt, "MMMM dd, yyyy - hh:mm a")}
                 </span>
               </div>
 
 
-              {["PENDING", "CONFIRMED", "SHIPPED"].includes(trackingData?.status) && trackingData?.expectedDeliveryDate && (
+              { trackingData?.expectedDeliveryDate && (
                 <div className="text-xs text-gray-500 text-end">
                   Expected delivery: <br />
-                  <span className="text-black font-medium">
+                  <span className="text-black font-medium ">
                     {format(new Date(trackingData.expectedDeliveryDate), "MMMM dd, yyyy - hh:mm a")}
                   </span>
                 </div>

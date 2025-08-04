@@ -23,6 +23,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PayPalButton from "./PayPalButton";
 import Select from "react-select";
 import countryList from "country-list";
+import { City, State, Country } from "country-state-city";
 import { toast } from "sonner";
 import { IoImage } from "react-icons/io5";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
@@ -34,6 +35,12 @@ const addressTypes = [
 ];
 
 const Checkout = () => {
+  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedState, setSelectedState] = useState(null);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+
   const countryOptions = countryList.getData().map((country) => ({
     label: country.name,
     value: country.name,
@@ -68,8 +75,51 @@ const Checkout = () => {
   const [orderData, setOrderData] = useState(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (selectedCountry) {
+      const countryStates = State.getStatesOfCountry(selectedCountry.code); // Changed from getStatesByCountry
+      setStates(
+        countryStates.map((state) => ({
+          label: state.name,
+          value: state.name,
+          code: state.isoCode,
+        }))
+      );
+      setSelectedState(null);
+      setCities([]);
+      setSelectedCity(null);
+      addressForm.setFieldValue("country", selectedCountry.value);
+      addressForm.setFieldValue("state", "");
+      addressForm.setFieldValue("city", "");
+    }
+  }, [selectedCountry]);
 
+  // When state changes, load its cities
+  useEffect(() => {
+    if (selectedState && selectedCountry) {
+      const stateCities = City.getCitiesOfState(
+        // Changed from getCitiesByState
+        selectedCountry.code,
+        selectedState.code
+      );
+      setCities(
+        stateCities.map((city) => ({
+          label: city.name,
+          value: city.name,
+        }))
+      );
+      setSelectedCity(null);
+      addressForm.setFieldValue("state", selectedState.value);
+      addressForm.setFieldValue("city", "");
+    }
+  }, [selectedState]);
 
+  // When city changes, update form value
+  useEffect(() => {
+    if (selectedCity) {
+      addressForm.setFieldValue("city", selectedCity.value);
+    }
+  }, [selectedCity]);
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -81,6 +131,8 @@ const Checkout = () => {
             name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
             address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}.`,
             mobile: address.phone || user.phone || "",
+            panNumber: address.panNumber || "",
+            gstNumber: address.gstNumber || "",
             tag: address.addressType,
             isDefault: address.isBilling,
             rawAddress: address,
@@ -113,8 +165,6 @@ const Checkout = () => {
     }
   }, [cartData, loading, navigate]);
 
-
-
   const addressForm = useFormik({
     initialValues: {
       houseNo: "",
@@ -125,6 +175,8 @@ const Checkout = () => {
       country: "",
       postalCode: "",
       phone: user?.phone || "",
+      panNumber: "",
+      gstNumber: "",
       isBilling: false,
       addressType: "HOME",
     },
@@ -137,6 +189,8 @@ const Checkout = () => {
       country: Yup.string().required("Country is required"),
       postalCode: Yup.string().required("Postal code is required"),
       phone: Yup.string().required("Phone number is required"),
+      panNumber: Yup.string().nullable(),
+      gstNumber: Yup.string().nullable(),
       addressType: Yup.string().required("Address type is required"),
     }),
     onSubmit: async (values) => {
@@ -152,6 +206,8 @@ const Checkout = () => {
                 name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
                 address: `${address.houseNo}, ${address.street}, ${address.landMark}, ${address.city}, ${address.postalCode}, ${address.state}, ${address.country}`,
                 mobile: address.phone || user.phone || "",
+                panNumber: address.panNumber || "",
+                gstNumber: address.gstNumber || "",
                 tag: address.addressType,
                 isDefault: address.isBilling,
                 rawAddress: address,
@@ -180,22 +236,38 @@ const Checkout = () => {
     tag,
     isDefault,
     rawAddress,
+    panNumber,
+    gstNumber,
   }) => {
     return (
       <div
-        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${selectedAddress?.id === id ? "border-2 border-brown" : ""
-          }`}
+        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${
+          selectedAddress?.id === id ? "border-2 border-b-4 border-brown" : ""
+        }`}
         onClick={() => setSelectedAddress(rawAddress)}
       >
         <div className="flex justify-between items-start w-full">
           <div className="flex flex-col w-full">
             <p className="font-medium">{name}</p>
             <p className="mt-1 text-xs sm:text-sm">{address}</p>
-            <p className="mt-2 font-medium">Mobile: {mobile}</p>
+            <div
+              className={`${
+                selectedAddress?.id === id ? "text-brown" : ""
+              } mt-2 flex flex-col justify-between items-start gap-1 w-full`}
+            >
+              <p className=" font-medium">Mobile: {mobile}</p>
+              {panNumber && (
+                <p className=" font-medium">PAN Number: {panNumber}</p>
+              )}
+              {gstNumber && (
+                <p className=" font-medium">GST Number: {gstNumber}</p>
+              )}
+            </div>
           </div>
           <span
-            className={`text-[10px] sm:text-xs  px-3 py-1 ${selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
-              }  rounded-full text-white`}
+            className={`text-[10px] sm:text-xs  px-3 py-1 ${
+              selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+            }  rounded-full text-white`}
           >
             {tag}
           </span>
@@ -232,18 +304,19 @@ const Checkout = () => {
 
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
-      className={`relative ${isCartItem
-        ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
-        : "w-full aspect-square"
-        }`}
+      className={`relative ${
+        isCartItem
+          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+          : "w-full aspect-square"
+      }`}
     >
       <Swiper
         loop={true}
         pagination={
           !isCartItem
             ? {
-              clickable: true,
-            }
+                clickable: true,
+              }
             : false
         }
         autoplay={{
@@ -273,8 +346,9 @@ const Checkout = () => {
                   muted
                   playsInline
                   className="w-full h-full object-cover"
-                  aria-label={`${productVariant.productVariantTitle} video ${index + 1
-                    }`}
+                  aria-label={`${productVariant.productVariantTitle} video ${
+                    index + 1
+                  }`}
                 />
               ) : (
                 <img
@@ -337,26 +411,26 @@ const Checkout = () => {
 
     try {
       console.log(cartData);
-      
+
       const response = await applyGift({
         code: giftCode,
-        orderValue:cartData?.cartSummery.grandTotal
+        orderValue: cartData?.cartSummery.grandTotal,
       });
 
       if (response.data.success) {
-        setGiftMessage("Coupon applied successfully!");
+        setGiftMessage("Gift applied successfully!");
         setIsGiftApplied(true);
         setGiftId(response.data?.data?.giftId);
         setGiftData(response?.data?.data);
-        toast.success("Coupon applied successfully!");
+        toast.success("Gift applied successfully!");
 
         // You might want to update cart data here if the API returns updated cart info
       } else {
         toast.error(response.data.message || "Failed to apply gift card");
       }
     } catch (error) {
-      console.error("Error applying coupon:", error);
-      setGiftMessage(error.response?.data?.message || "Failed to apply coupon");
+      console.error("Error applying gift:", error);
+      setGiftMessage(error.response?.data?.message || "Failed to apply gift");
     } finally {
       setGiftLoading(false);
     }
@@ -364,11 +438,9 @@ const Checkout = () => {
 
   const handleOrderSubmit = async () => {
     if (!selectedAddress) {
-
-      
-         toast.error("Please select a shipping address")
+      toast.error("Please select a shipping address");
       setError("Please select a shipping address");
-    
+
       return;
     }
 
@@ -392,7 +464,12 @@ const Checkout = () => {
         totalAmount: cartData?.cartSummery.subTotal || 0,
         gstAmount: "0",
         // currency: currency === "INR" ? "INR" : "USD",
-        currency: paymentMethod === "paypal" ? "USD" : (currency === "INR" ? "INR" : "USD"),
+        currency:
+          paymentMethod === "paypal"
+            ? "USD"
+            : currency === "INR"
+            ? "INR"
+            : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
@@ -406,10 +483,7 @@ const Checkout = () => {
         })),
       };
 
-
-      
       const orderResponse = await createOrder(orderData);
-
 
       if (paymentMethod === "razorpay") {
         // const orderResponse = await createOrder(orderData);
@@ -490,52 +564,62 @@ const Checkout = () => {
       } else if (paymentMethod === "paypal") {
         if (orderResponse?.data) {
           const paypalScript = document.createElement("script");
-          paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${import.meta.env.VITE_PAYPAL_CLIENT_ID}&currency=USD`;
+          paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${
+            import.meta.env.VITE_PAYPAL_CLIENT_ID
+          }&currency=USD`;
           paypalScript.onload = () => {
-            window.paypal.Buttons({
-              createOrder: function (data, actions) {
-                return actions.order.create({
-                  purchase_units: [
-                    {
-                      amount: {
-                        value: finalAmount.toFixed(2), // Use finalAmount from above
+            window.paypal
+              .Buttons({
+                createOrder: function (data, actions) {
+                  return actions.order.create({
+                    purchase_units: [
+                      {
+                        amount: {
+                          value: finalAmount.toFixed(2), // Use finalAmount from above
+                        },
+                        description: "Order Payment - Jupi Diamonds",
                       },
-                      description: "Order Payment - Jupi Diamonds",
-                    },
-                  ],
-                });
-              },
-              onApprove: async function (data, actions) {
-                const captureResult = await actions.order.capture();
+                    ],
+                  });
+                },
+                onApprove: async function (data, actions) {
+                  const captureResult = await actions.order.capture();
 
-                // You may want to send `captureResult` to backend to mark the order as paid
-                // Example:
-                const verificationResponse = await verifyPaypalPayment({
-                  orderId: orderResponse?.data?.data?.id,
-                  paypalOrderId: data.orderID,
-                  paypalPaymentId: captureResult.id,
-                });
+                  // You may want to send `captureResult` to backend to mark the order as paid
+                  // Example:
+                  const verificationResponse = await verifyPaypalPayment({
+                    orderId: orderResponse?.data?.data?.id,
+                    paypalOrderId: data.orderID,
+                    paypalPaymentId: captureResult.id,
+                  });
 
-                if (verificationResponse.status === 200) {
-                  console.log("PayPal payment verified:", verificationResponse.data);
-                  navigate(`/payment/success`);
-                  setTimeout(() => {
-                    navigate(`/user/order-history`);
-                  }, 6000);
-                } else {
-                  console.log("PayPal verification failed:", verificationResponse.data);
-                  navigate(`/payment/failed`);
-                }
-              },
-              onError: function (err) {
-                console.error("PayPal payment error:", err);
-                toast.error("PayPal payment failed. Please try again.");
-                navigate("/payment/failed");
-              },
-              onCancel: function () {
-                toast.info("Payment cancelled.");
-              },
-            }).render("#paypal-button-container"); // This container should exist on your page
+                  if (verificationResponse.status === 200) {
+                    console.log(
+                      "PayPal payment verified:",
+                      verificationResponse.data
+                    );
+                    navigate(`/payment/success`);
+                    setTimeout(() => {
+                      navigate(`/user/order-history`);
+                    }, 6000);
+                  } else {
+                    console.log(
+                      "PayPal verification failed:",
+                      verificationResponse.data
+                    );
+                    navigate(`/payment/failed`);
+                  }
+                },
+                onError: function (err) {
+                  console.error("PayPal payment error:", err);
+                  toast.error("PayPal payment failed. Please try again.");
+                  navigate("/payment/failed");
+                },
+                onCancel: function () {
+                  toast.info("Payment cancelled.");
+                },
+              })
+              .render("#paypal-button-container"); // This container should exist on your page
           };
           document.body.appendChild(paypalScript);
         }
@@ -572,7 +656,63 @@ const Checkout = () => {
             <div className="bg-white  p-0 mb-6">
               <h3 className="font-medium mb-4">Add New Address</h3>
               <form onSubmit={addressForm.handleSubmit} autoComplete="off">
-                <div className="space-y-4">
+                <div className="space-y-2 sm:space-y-4">
+                  <div className="flex-1">
+                    <Select
+                      name="country"
+                      options={countryOptions}
+                      value={selectedCountry}
+                      onChange={setSelectedCountry}
+                      placeholder="Select country"
+                      className="country-select"
+                      classNamePrefix="select"
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          border: "2px solid #868686",
+                          padding: "0px 4px",
+                          minHeight: "38px",
+                          "@media (max-width: 640px)": {
+                            padding: "0px 0px",
+                            fontSize: "12px",
+                            minHeight: "34px",
+                          },
+                          borderRadius: "0",
+                          boxShadow: "none",
+                          "&:hover": {
+                            borderColor: "#868686",
+                          },
+                          "&:focus-within": {
+                            borderColor: "#868686",
+                          },
+                        }),
+                        dropdownIndicator: (base) => ({
+                          ...base,
+                          padding: "4px",
+                          "@media (min-width: 640px)": {
+                            padding: "2px",
+                          },
+                          color: "#6b7280",
+                        }),
+                        indicatorSeparator: () => ({}),
+                        option: (base, { isSelected }) => ({
+                          ...base,
+                          backgroundColor: isSelected ? "#f3f4f6" : "white",
+                          color: "#111827",
+                          "&:hover": {
+                            backgroundColor: "#f3f4f6",
+                          },
+                        }),
+                      }}
+                    />
+                    {addressForm.touched.country &&
+                    addressForm.errors.country ? (
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                        {addressForm.errors.country}
+                      </div>
+                    ) : null}
+                  </div>
+
                   <div>
                     <input
                       type="text"
@@ -584,8 +724,8 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.houseNo &&
-                      addressForm.errors.houseNo ? (
-                      <div className="text-red-500 text-xs mt-1">
+                    addressForm.errors.houseNo ? (
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.houseNo}
                       </div>
                     ) : null}
@@ -645,143 +785,163 @@ const Checkout = () => {
                       }}
                     />
                     {addressForm.touched.addressType &&
-                      addressForm.errors.addressType ? (
-                      <div className="text-red-500 text-xs mt-1">
+                    addressForm.errors.addressType ? (
+                      <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.addressType}
                       </div>
                     ) : null}
                   </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="landMark"
-                      placeholder="Landmark"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.landMark}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.landMark &&
+                  <div className="flex flex-row gap-2 sm:gap-2">
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        name="landMark"
+                        placeholder="Landmark"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        value={addressForm.values.landMark}
+                        onChange={addressForm.handleChange}
+                        onBlur={addressForm.handleBlur}
+                      />
+                      {addressForm.touched.landMark &&
                       addressForm.errors.landMark ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.landMark}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="street"
-                      placeholder="Street"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.street}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.street && addressForm.errors.street ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.street}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <input
-                        type="text"
-                        name="city"
-                        placeholder="City"
-                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                        value={addressForm.values.city}
-                        onChange={addressForm.handleChange}
-                        onBlur={addressForm.handleBlur}
-                      />
-                      {addressForm.touched.city && addressForm.errors.city ? (
-                        <div className="text-red-500 text-xs mt-1">
-                          {addressForm.errors.city}
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                          {addressForm.errors.landMark}
                         </div>
                       ) : null}
                     </div>
+
                     <div className="flex-1">
                       <input
                         type="text"
-                        name="state"
-                        placeholder="State"
+                        name="street"
+                        placeholder="Street"
                         className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                        value={addressForm.values.state}
+                        value={addressForm.values.street}
                         onChange={addressForm.handleChange}
                         onBlur={addressForm.handleBlur}
                       />
-                      {addressForm.touched.state && addressForm.errors.state ? (
-                        <div className="text-red-500 text-xs mt-1">
-                          {addressForm.errors.state}
+                      {addressForm.touched.street &&
+                      addressForm.errors.street ? (
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                          {addressForm.errors.street}
                         </div>
                       ) : null}
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <Select
-                        name="country"
-                        options={countryOptions}
-                        value={countryOptions.find(
-                          (opt) => opt.value === addressForm.values.country
-                        )}
-                        onChange={(selected) =>
-                          addressForm.setFieldValue("country", selected.value)
-                        }
-                        onBlur={addressForm.handleBlur("country")}
-                        placeholder="Select country"
-                        className="country-select "
-                        classNamePrefix="select"
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            border: "2px solid #868686",
-                            padding: "0px 4px",
-                            minHeight: "38px",
-                            "@media (max-width: 640px)": {
-                              padding: "0px 0px",
-                              fontSize: "12px",
-                              minHeight: "34px",
-                            },
-                            borderRadius: "0",
-                            boxShadow: "none",
-                            "&:hover": {
-                              borderColor: "#868686",
-                            },
-                            "&:focus-within": {
-                              borderColor: "#868686",
-                            },
-                          }),
-                          dropdownIndicator: (base) => ({
-                            ...base,
-                            padding: "4px",
-                            "@media (min-width: 640px)": {
-                              padding: "2px",
-                            },
-                            color: "#6b7280",
-                          }),
-                          indicatorSeparator: () => ({}),
-                          option: (base, { isSelected }) => ({
-                            ...base,
-                            backgroundColor: isSelected ? "#f3f4f6" : "white",
-                            color: "#111827",
-                            "&:hover": {
-                              backgroundColor: "#f3f4f6",
-                            },
-                          }),
-                        }}
-                      />
-                      {addressForm.touched.country &&
-                        addressForm.errors.country ? (
-                        <div className="text-red-500 text-xs mt-1">
-                          {addressForm.errors.country}
-                        </div>
-                      ) : null}
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+                    <div className="flex-2 flex flex-row gap-2 sm:gap-2">
+                      <div className="flex-1">
+                        <Select
+                          name="state"
+                          options={states}
+                          value={selectedState}
+                          onChange={setSelectedState}
+                          placeholder="Select state"
+                          isDisabled={!selectedCountry}
+                          className="state-select"
+                          classNamePrefix="select"
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "2px solid #868686",
+                              padding: "0px 4px",
+                              minHeight: "38px",
+                              "@media (max-width: 640px)": {
+                                padding: "0px 0px",
+                                fontSize: "12px",
+                                minHeight: "34px",
+                              },
+                              borderRadius: "0",
+                              boxShadow: "none",
+                              "&:hover": {
+                                borderColor: "#868686",
+                              },
+                              "&:focus-within": {
+                                borderColor: "#868686",
+                              },
+                            }),
+                            dropdownIndicator: (base) => ({
+                              ...base,
+                              padding: "4px",
+                              "@media (min-width: 640px)": {
+                                padding: "2px",
+                              },
+                              color: "#6b7280",
+                            }),
+                            indicatorSeparator: () => ({}),
+                            option: (base, { isSelected }) => ({
+                              ...base,
+                              backgroundColor: isSelected ? "#f3f4f6" : "white",
+                              color: "#111827",
+                              "&:hover": {
+                                backgroundColor: "#f3f4f6",
+                              },
+                            }),
+                          }}
+                        />
+                        {addressForm.touched.state &&
+                        addressForm.errors.state ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.state}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="flex-1">
+                        <Select
+                          name="city"
+                          options={cities}
+                          value={selectedCity}
+                          onChange={setSelectedCity}
+                          placeholder="Select city"
+                          isDisabled={!selectedState}
+                          className="city-select"
+                          classNamePrefix="select"
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "2px solid #868686",
+                              padding: "0px 4px",
+                              minHeight: "38px",
+                              "@media (max-width: 640px)": {
+                                padding: "0px 0px",
+                                fontSize: "12px",
+                                minHeight: "34px",
+                              },
+                              borderRadius: "0",
+                              boxShadow: "none",
+                              "&:hover": {
+                                borderColor: "#868686",
+                              },
+                              "&:focus-within": {
+                                borderColor: "#868686",
+                              },
+                            }),
+                            dropdownIndicator: (base) => ({
+                              ...base,
+                              padding: "4px",
+                              "@media (min-width: 640px)": {
+                                padding: "2px",
+                              },
+                              color: "#6b7280",
+                            }),
+                            indicatorSeparator: () => ({}),
+                            option: (base, { isSelected }) => ({
+                              ...base,
+                              backgroundColor: isSelected ? "#f3f4f6" : "white",
+                              color: "#111827",
+                              "&:hover": {
+                                backgroundColor: "#f3f4f6",
+                              },
+                            }),
+                          }}
+                        />
+                        {addressForm.touched.city && addressForm.errors.city ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.city}
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
 
                     <div className="flex-1">
@@ -795,29 +955,67 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.postalCode &&
-                        addressForm.errors.postalCode ? (
-                        <div className="text-red-500 text-xs mt-1">
+                      addressForm.errors.postalCode ? (
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.postalCode}
                         </div>
                       ) : null}
                     </div>
                   </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="phone"
-                      placeholder="Phone Number"
-                      className="w-full border-2 border-gray px-2 sm:px-4 py-2"
-                      value={addressForm.values.phone}
-                      onChange={addressForm.handleChange}
-                      onBlur={addressForm.handleBlur}
-                    />
-                    {addressForm.touched.phone && addressForm.errors.phone ? (
-                      <div className="text-red-500 text-xs mt-1">
-                        {addressForm.errors.phone}
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        name="phone"
+                        placeholder="Phone Number"
+                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        value={addressForm.values.phone}
+                        onChange={addressForm.handleChange}
+                        onBlur={addressForm.handleBlur}
+                      />
+                      {addressForm.touched.phone && addressForm.errors.phone ? (
+                        <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                          {addressForm.errors.phone}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="flex-2 flex flex-row gap-2 sm:gap-2">
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          name="panNumber"
+                          placeholder="PAN Number"
+                          className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                          value={addressForm.values.panNumber}
+                          onChange={addressForm.handleChange}
+                          onBlur={addressForm.handleBlur}
+                        />
+                        {addressForm.touched.panNumber &&
+                        addressForm.errors.panNumber ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.panNumber}
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
+
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          name="gstNumber"
+                          placeholder="GST Number"
+                          className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                          value={addressForm.values.gstNumber}
+                          onChange={addressForm.handleChange}
+                          onBlur={addressForm.handleBlur}
+                        />
+                        {addressForm.touched.gstNumber &&
+                        addressForm.errors.gstNumber ? (
+                          <div className="text-red-500 text-[11px] sm:text-xs mt-1">
+                            {addressForm.errors.gstNumber}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center">
@@ -839,14 +1037,14 @@ const Checkout = () => {
                         setShowAddressForm(false);
                         addressForm.resetForm();
                       }}
-                      className="px-4 py-2 border border-gray-300 rounded"
+                      className="px-4 py-2 cp border border-gray-300 rounded"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={formLoading}
-                      className="px-4 py-2 bg-brown text-white rounded"
+                      className="px-4 py-2 cp bg-brown text-white rounded"
                     >
                       {formLoading ? (
                         <span className="animate-pulse">Saving...</span>
@@ -917,7 +1115,6 @@ const Checkout = () => {
               Razorpay Payment Gateway
             </label>
 
-
             <label className="flex items-center border-2 border-gray px-4 py-2 ">
               <input
                 type="radio"
@@ -965,11 +1162,7 @@ const Checkout = () => {
           <button
             type="button"
             onClick={handleOrderSubmit}
-            disabled={
-              payLoading ||
-            
-              !cartData?.cart?.cartItems?.length
-            }
+            disabled={payLoading || !cartData?.cart?.cartItems?.length}
             className="w-full bg-yellow-400 text-black pt-2 mt-0 font-semibold rounded-md hover:bg-yellow-500 shadow-sm"
           >
             {payLoading ? (
@@ -988,17 +1181,11 @@ const Checkout = () => {
           </button>
         )}
 
-
-
         {paymentMethod !== "paypal" && (
           <button
             type="button"
             onClick={handleOrderSubmit}
-            disabled={
-              payLoading ||
-               
-              !cartData?.cart?.cartItems?.length
-            }
+            disabled={payLoading || !cartData?.cart?.cartItems?.length}
             className="w-full bg-brown cursor-pointer hover:shadow-md text-white py-3 mt-4 font-medium"
           >
             {payLoading ? (
@@ -1047,7 +1234,21 @@ const Checkout = () => {
                     {/* Display size if available */}
                     {item.productSize && (
                       <p className="text-xs text-balance font-normal">
-                        Size: {item.productSize?.label} {formatSizeUnit(item.productSize?.unit)} {item.productSize?.circumference ? `- ${item.productSize?.circumference}` : ""}
+                        Size:{" "}
+                        {item.productSize?.label || item.productSize?.labelSize}{" "}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? ""
+                          : formatSizeUnit(item.productSize?.unit)}
+                        {}{" "}
+                        {item.productSize?.circumference
+                          ? `- ${item.productSize?.circumference}`
+                          : ""}
+                        {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
+                        "bangles"
+                          ? formatSizeUnit(item.productSize?.unit)
+                          : ""}
+                        {}{" "}
                       </p>
                     )}
                     {/* Display screw option if available */}
@@ -1091,8 +1292,9 @@ const Checkout = () => {
               />
               {couponMessage && (
                 <p
-                  className={`text-xs mt-1 ${isCouponApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isCouponApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {couponMessage}
                 </p>
@@ -1101,14 +1303,15 @@ const Checkout = () => {
             <button
               onClick={handleApplyCoupon}
               disabled={couponLoading || isCouponApplied}
-              className={`${isCouponApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${
+                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {couponLoading
                 ? "Applying..."
                 : isCouponApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
 
@@ -1124,8 +1327,9 @@ const Checkout = () => {
               />
               {giftMessage && (
                 <p
-                  className={`text-xs mt-1 ${isGiftApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isGiftApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {giftMessage}
                 </p>
@@ -1134,14 +1338,15 @@ const Checkout = () => {
             <button
               onClick={handleGift}
               disabled={giftLoading || isGiftApplied}
-              className={`${isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 w-[30%] border border-black`}
+              className={`${
+                isGiftApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 w-[30%] border border-black`}
             >
               {giftLoading
                 ? "Applying..."
                 : isGiftApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
         </div>
@@ -1183,13 +1388,13 @@ const Checkout = () => {
             <span>
               {isCouponApplied
                 ? displayPrice(
-                  (couponData?.finalAmount || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )
+                    (couponData?.finalAmount || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )
                 : displayPrice(
-                  (cartData?.cartSummery.grandTotal || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )}
+                    (cartData?.cartSummery.grandTotal || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )}
             </span>{" "}
           </div>
         </div>

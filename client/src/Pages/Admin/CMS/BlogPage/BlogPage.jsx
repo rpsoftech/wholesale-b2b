@@ -44,6 +44,7 @@ import {
   createBlog,
   updateBlog,
   deleteBlog,
+  toggleBlogFeaturedStatus,
 } from "../../../../api/Admin/BlogApi.js";
 import { Switch } from "../../../../components/ui/switch.jsx";
 import {
@@ -230,6 +231,27 @@ const BlogPage = () => {
     }
   };
 
+  const [togIds, setTogIds] = useState({});
+
+  const handleToggleFeaturedStatus = async (id, currentStatus) => {
+    setTogIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await toggleBlogFeaturedStatus(id);
+      toast.success(res.data.message || "Featured status updated");
+      setBlogs((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isFeatured: !currentStatus } : item
+        )
+      );
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error("Failed to update status");
+    } finally {
+      setTogIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
   const triggerFileInput = () => {
     fileInputRef.current.click();
   };
@@ -359,6 +381,7 @@ const BlogPage = () => {
                       "Category",
                       "Created At",
                       "Status",
+                      "Featured",
                       "Action",
                     ].map((header) => (
                       <TableHead
@@ -441,6 +464,16 @@ const BlogPage = () => {
                             checked={item.isActive}
                             onCheckedChange={() =>
                               handleToggleStatus(item.id, item.isActive)
+                            }
+                            disabled={togglingIds[item.id]}
+                          />
+                        </TableCell>
+
+                        <TableCell className="min-w-[80px]">
+                          <Switch
+                            checked={item.isFeatured}
+                            onCheckedChange={() =>
+                              handleToggleFeaturedStatus(item.id, item.isFeatured)
                             }
                             disabled={togglingIds[item.id]}
                           />

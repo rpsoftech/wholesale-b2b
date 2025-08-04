@@ -73,14 +73,7 @@ const GemstoneMaster = () => {
       .required("Price is required")
       .positive("Must be greater than zero"),
     image: Yup.mixed().required("Image is required"),
-    certificateFile: Yup.mixed().test(
-      "fileType",
-      "Only PDF files are accepted",
-      (value) => {
-        if (!value) return true; // optional if not required
-        return value && value.type === "application/pdf";
-      }
-    ),
+    certificateFile: Yup.mixed().nullable(),
 
     // certification: Yup.string().required("Certification is required"),
     // certificateNumber: Yup.string().required("Certificate number is required"),

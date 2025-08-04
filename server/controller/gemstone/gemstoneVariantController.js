@@ -140,6 +140,8 @@ const gemstoneVariantController = {
       certificateNumber,
     } = request.body;
 
+    const removeCertificate = request.body.removeCertificate === "true";
+
     try {
       const imageFile = request.files?.find(
         (file) => file.fieldname === "image"
@@ -154,10 +156,12 @@ const gemstoneVariantController = {
         : undefined;
 
       // Handle certificate upload - only if new file was uploaded
-      const certificateUrl = certificateFile
-        ? (await uploadFilesToS3([certificateFile]))[0]?.url
-        : undefined;
-
+      let certificateUrl;
+      if (certificateFile) {
+        certificateUrl = (await uploadFilesToS3([certificateFile]))[0]?.url;
+      } else if (removeCertificate) {
+        certificateUrl = null; // Explicitly set to null to remove
+      }
 
       const staffId = request.session?.admin?.id;
 
@@ -177,7 +181,7 @@ const gemstoneVariantController = {
         certificateNumber,
         imageUrl: image,
         certificateUrl,
-        staffId
+        staffId,
       });
 
       return successResponse(
@@ -196,7 +200,6 @@ const gemstoneVariantController = {
       });
     }
   },
-
 
   async deleteGemstoneVariant(request, response) {
     const { id } = request.params;
@@ -222,22 +225,23 @@ const gemstoneVariantController = {
     }
   },
 
-
-
   async fetchUpdatedHistoryByGemestone(req, res) {
     try {
-      const { id } = req.params
+      const { id } = req.params;
 
-      const result = await gemstoneVariantService.fetchGemstoneHistory(id, req.query)
+      const result = await gemstoneVariantService.fetchGemstoneHistory(
+        id,
+        req.query
+      );
 
       return res.status(200).json({
         sucess: true,
         message: "Gamestone History",
-        data: result
-      })
+        data: result,
+      });
     } catch (error) {
       console.log(error);
-      
+
       const prismaError = handlePrismaError(error);
       return response.json({
         statusCode: prismaError.statusCode,
@@ -246,14 +250,7 @@ const gemstoneVariantController = {
         code: prismaError.code,
       });
     }
-
-
-  }
-
-
-
-
-
+  },
 };
 
 export default gemstoneVariantController;

@@ -16,7 +16,8 @@ export function useGlobalAdminNotifications() {
   const refreshNotifications = async () => {
     try {
       setIsLoading(true);
-      const res = await fetchGlobalNotifications();
+      const res = await fetchGlobalNotifications();    
+
       setNotifications(res.data?.data ?? []);
     } catch (err) {
       console.log("Failed to fetch notifications:", err);

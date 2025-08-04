@@ -12,6 +12,7 @@ import {
 } from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
+import { cancelOrderNotification, createOrderNotification } from "../../utils/orderNotification.js";
 
 const orderService = {
   async createOrder(data) {
@@ -246,6 +247,7 @@ const orderService = {
             isRedeemed: true,
             redeemedById: customerId,
             redeemedAt: new Date(),
+            orderId: order.id,
           },
         });
       }
@@ -272,6 +274,10 @@ const orderService = {
           status: "PENDING", // or 'PENDING' based on your flow
         },
       });
+
+
+      await createOrderNotification(order.id)
+
 
       return { ...order, orderDetail };
     } catch (error) {
@@ -473,7 +479,7 @@ const orderService = {
           address: true,
           orderItems: true,
           returnRequest: true,
-
+          giftCard:true,
           paymentHistory: true,
           OrderStatusHistory: true,
         },
@@ -518,6 +524,8 @@ const orderService = {
         OrderStatusHistory: true,
         status: true,
         finalAmount: true,
+    
+        
         paymentStatus: true,
         createdAt: true,
         customer: {
@@ -601,7 +609,7 @@ const orderService = {
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
             smsType === SmsTypes.ORDER_SHIPPED
             ? {
-              trackingUrl: `${process.env.FRONTEND_URL}/order/track/${order?.orderNumber}`,
+              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
             }
             : {}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
@@ -609,11 +617,12 @@ const orderService = {
             : {}),
         };
 
-        // await sendTwilioSMS(
-        //   `${order?.customer?.countryCode}${order?.customer?.phone}`,
-        //   smsType,
-        //   smsData
-        // );
+        await sendTwilioSMS(
+          `${order?.customer?.countryCode}${order?.customer?.phone}`,
+          smsType,
+          smsData
+        );
+        
       }
 
       return updated;
@@ -937,12 +946,14 @@ const orderService = {
         },
       });
 
+      await cancelOrderNotification(order.id)
+
       // 3. Send cancellation SMS
-      // await sendTwilioSMS(
-      //   `${order.customer.countryCode}${order.customer.phone}`,
-      //   SmsTypes.ORDER_CANCELLED,
-      //   { orderId: updatedOrder.orderNumber }
-      // );
+      await sendTwilioSMS(
+        `${order.customer.countryCode}${order.customer.phone}`,
+        SmsTypes.ORDER_CANCELLED,
+        { orderId: updatedOrder.orderNumber }
+      );
 
       return updatedOrder;
     } catch (error) {
@@ -1068,7 +1079,7 @@ const orderService = {
 
   //    Sales Report
   async getCompleteSalesReportByDate(query = {}) {
- const { startDate, endDate } = query;
+    const { startDate, endDate } = query;
     let startOfRange, endOfRange;
 
     // Handle single date request

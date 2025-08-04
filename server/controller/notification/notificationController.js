@@ -6,6 +6,8 @@ const notificationController = {
   async getAllNotification(request, response) {
     try {
       const result = await notificationService.getAllNotification();
+      console.log(result);
+      
       return successResponse(
         response,
         200,

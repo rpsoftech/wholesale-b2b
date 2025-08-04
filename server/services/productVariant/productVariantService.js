@@ -209,6 +209,7 @@ const productVariantService = {
       numberOfSideDiamonds = 0,
       sideDiamondPriceCarat = 0,
       sideDiamondWeight = 0,
+      sideDiamondQuality = "Good",
       length = null,
       width = null,
       height = null,
@@ -334,10 +335,12 @@ const productVariantService = {
         numberOfSideDiamonds: parseInt(numberOfSideDiamonds) || 0,
         sideDiamondPriceCarat: parseFloat(sideDiamondPriceCarat) || 0,
         sideDiamondWeight: parseFloat(sideDiamondWeight) || 0,
+        sideDiamondQuality: sideDiamondQuality,
         totalPriceSideDiamond: sideDiamondCost,
         metalVariantId,
         metalColorId,
-        gemstoneVariantId,
+        gemstoneVariantId:
+          gemstoneVariantId && gemstoneVariant ? gemstoneVariantId : undefined,
         globalMakingChargesId,
         makingChargeWeightRangeId,
         karigarId,
@@ -368,16 +371,31 @@ const productVariantService = {
         length,
         width,
         height,
+        // ScrewOption: screwOptions?.length
+        //   ? {
+        //       create: screwOptions.map((opt) => ({
+        //         screwType: opt.screwType,
+        //         screwMaterial: opt.screwMaterial,
+        //         isDetachable: opt.isDetachable,
+        //         notes: opt.notes,
+        //       })),
+        //     }
+        //   : undefined,
         ScrewOption: screwOptions?.length
           ? {
-              create: screwOptions.map((opt) => ({
-                screwType: opt.screwType,
-                screwMaterial: opt.screwMaterial,
-                isDetachable: opt.isDetachable,
-                notes: opt.notes,
-              })),
+              create: screwOptions
+                .filter(
+                  (opt) => opt.screwType || opt.screwMaterial || opt.notes
+                ) // Filter out empty entries
+                .map((opt) => ({
+                  screwType: opt.screwType,
+                  screwMaterial: opt.screwMaterial,
+                  isDetachable: opt.isDetachable,
+                  notes: opt.notes,
+                })),
             }
           : undefined,
+
         productVariantImage: {
           createMany: {
             data: (images || []).map((img, index) => ({
@@ -409,6 +427,7 @@ const productVariantService = {
       data: createdVariant,
     };
   },
+
   async updateProductVariant({
     id,
     metalVariantId,
@@ -1008,15 +1027,65 @@ const productVariantService = {
       }
 
       //Carat weight wise filter...................................
+      // if (
+      //   caratWeight !== null &&
+      //   caratWeight !== undefined &&
+      //   caratWeight !== ""
+      // ) {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     gemstoneWeightInCarat: Number.parseFloat(caratWeight),
+      //   };
+      // }
+
+      // Carat weight wise filter...................................
+      // Carat weight wise filter...................................
+      // Carat weight wise filter...................................
       if (
         caratWeight !== null &&
         caratWeight !== undefined &&
-        caratWeight !== ""
+        caratWeight !== "" &&
+        !(Array.isArray(caratWeight) && caratWeight.length === 0)
       ) {
-        whereFilter = {
-          ...whereFilter,
-          gemstoneWeightInCarat: Number.parseFloat(caratWeight),
-        };
+        // Handle both array and single value cases
+        const caratRanges = Array.isArray(caratWeight)
+          ? caratWeight
+          : [caratWeight];
+
+        const rangeConditions = caratRanges
+          .map((range) => {
+            // Clean up the range string by replacing multiple hyphens with single ones
+            const cleanRange = range.replace(/-+/g, "-").replace(/-$/, "");
+
+            switch (cleanRange.toLowerCase()) {
+              case "below-1-carat":
+                return { gemstoneWeightInCarat: { lt: 1 } };
+              case "1-2-carat":
+                return { gemstoneWeightInCarat: { gte: 1, lt: 2 } };
+              case "2-3-carat":
+                return { gemstoneWeightInCarat: { gte: 2, lt: 3 } };
+              case "3-4-carat":
+                return { gemstoneWeightInCarat: { gte: 3, lt: 4 } };
+              case "4-5-carat":
+                return { gemstoneWeightInCarat: { gte: 4, lt: 5 } };
+              case "plus-5-carat":
+                return { gemstoneWeightInCarat: { gte: 5 } };
+              default:
+                // Handle numeric values (including "4" case)
+                const numericValue = Number.parseFloat(range);
+                return isNaN(numericValue)
+                  ? undefined
+                  : { gemstoneWeightInCarat: { equals: numericValue } };
+            }
+          })
+          .filter(Boolean);
+
+        if (rangeConditions.length > 0) {
+          whereFilter = {
+            ...whereFilter,
+            OR: rangeConditions,
+          };
+        }
       }
 
       //minPrice & maxPrice filter.................................
@@ -1767,7 +1836,10 @@ const productVariantService = {
 
       const productWithVariants = await prisma.product.findUnique({
         where: { id: existingProductVariant.productId },
+         include: { productVariant: true } 
       });
+
+      
 
       if (productWithVariants.productVariant.length === 0) {
         await prisma.product.delete({

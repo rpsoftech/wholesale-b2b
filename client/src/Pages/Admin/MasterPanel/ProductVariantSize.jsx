@@ -61,6 +61,7 @@ const ProductVariantSize = () => {
   const [productToDelete, setProductToDelete] = useState(null);
   const [jewelleryType, setJewelleryType] = useState([]);
   const [pagination, setPagination] = useState({});
+  const [selectedJewelryTypeSlug, setSelectedJewelryTypeSlug] = useState("");
 
   const fetchData = async () => {
     setLoading(true);
@@ -119,7 +120,22 @@ const ProductVariantSize = () => {
   };
 
   const sizeValidationSchema = Yup.object().shape({
-    label: Yup.string().required("Label is required"),
+    label: Yup.string().test(
+      "label-required",
+      "Size is required",
+      function (value) {
+        const { jewelryTypeSlug } = this.parent;
+        return jewelryTypeSlug !== "bangles" ? !!value : true;
+      }
+    ),
+    labelSize: Yup.string().test(
+      "labelSize-required",
+      "Label Size is required",
+      function (value) {
+        const { jewelryTypeSlug } = this.parent;
+        return jewelryTypeSlug === "bangles" ? !!value : true;
+      }
+    ),
     unit: Yup.string().required("Unit is required"),
     circumference: Yup.string().nullable(),
     jewelryTypeId: Yup.string().required("Jewelry type is required"),
@@ -131,13 +147,22 @@ const ProductVariantSize = () => {
       const response = await getProductSizeById(id);
       const productData = response.data.data;
 
+      // Find the jewelry type slug for the current product
+      const jewelryType = jewelleryType.find(
+        (type) => type.id === productData.jewelryTypeId
+      );
+      const jewelryTypeSlug = jewelryType?.jewelryTypeSlug || "";
+
       formik.setValues({
         label: productData.label,
+        labelSize: productData.labelSize || "",
         unit: productData.unit,
         circumference: productData.circumference || "",
         jewelryTypeId: productData.jewelryTypeId || "",
+        jewelryTypeSlug: jewelryTypeSlug,
       });
 
+      setSelectedJewelryTypeSlug(jewelryTypeSlug);
       setCurrentEditId(id);
       setIsEditMode(true);
       setIsDialogOpen(true);
@@ -153,6 +178,7 @@ const ProductVariantSize = () => {
     setIsDialogOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
+    setSelectedJewelryTypeSlug("");
   };
 
   const resetDialogForm = () => {
@@ -160,25 +186,35 @@ const ProductVariantSize = () => {
     setIsDialogOpen(false);
     setIsEditMode(false);
     setCurrentEditId(null);
+    setSelectedJewelryTypeSlug("");
   };
 
   const formik = useFormik({
     initialValues: {
       label: "",
+      labelSize: "",
       unit: "",
       circumference: "",
       jewelryTypeId: "",
+      jewelryTypeSlug: "",
     },
     validationSchema: sizeValidationSchema,
     onSubmit: async (values, { resetForm }) => {
       setIsSubmitting(true);
       try {
-        // Convert empty circumference to null
+        // Prepare payload based on jewelry type
         const payload = {
           ...values,
+          // For bangles, use labelSize and set label to null
+          label: values.jewelryTypeSlug === "bangles" ? null : values.label,
+          labelSize:
+            values.jewelryTypeSlug === "bangles" ? values.labelSize : null,
           circumference:
             values.circumference === "" ? null : values.circumference,
         };
+
+        // Remove jewelryTypeSlug from payload as it's not needed in the API
+        delete payload.jewelryTypeSlug;
 
         let response;
         if (isEditMode) {
@@ -212,6 +248,19 @@ const ProductVariantSize = () => {
     },
   });
 
+  const handleJewelryTypeChange = (value) => {
+    const selectedType = jewelleryType.find((type) => type.id === value);
+    const slug = selectedType?.jewelryTypeSlug || "";
+
+    setSelectedJewelryTypeSlug(slug);
+    formik.setFieldValue("jewelryTypeId", value);
+    formik.setFieldValue("jewelryTypeSlug", slug);
+
+    // Reset label and labelSize when changing jewelry type
+    formik.setFieldValue("label", "");
+    formik.setFieldValue("labelSize", "");
+  };
+
   const openAddDialog = () => {
     resetForm();
     setIsDialogOpen(true);
@@ -226,7 +275,10 @@ const ProductVariantSize = () => {
       <div className="mb-4">
         <h2 className="text-xl md:text-2xl font-semibold mb-4">Master Panel</h2>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 ">
-          <p className="text-md font-semibold w-full sm:w-auto"> Size Management</p>
+          <p className="text-md font-semibold w-full sm:w-auto">
+            {" "}
+            Size Management
+          </p>
           <div className="flex flex-row-reverse items-center gap-2 sm:w-auto py-1  overflow-x-auto w-full scrollbarWidthThinAdmin">
             <div className="relative flex items-center w-full md:max-w-[250px] min-w-[180px]">
               <div className="absolute left-3 text-gray-400">
@@ -250,7 +302,7 @@ const ProductVariantSize = () => {
                 </button>
               )}
             </div>
-            <div className="w-[300px] sm:w-[200px] bg-white rounded-full">
+            <div className="w-[300px] sm:w-auto bg-white rounded-full">
               <Select
                 onValueChange={(value) => {
                   handleFilterChangeHook({
@@ -297,9 +349,7 @@ const ProductVariantSize = () => {
                     <div className="grid gap-2">
                       <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
                       <Select
-                        onValueChange={(value) =>
-                          formik.setFieldValue("jewelryTypeId", value)
-                        }
+                        onValueChange={handleJewelryTypeChange}
                         value={formik.values.jewelryTypeId}
                         defaultValue={
                           isEditMode ? formik.values.jewelryTypeId : ""
@@ -323,22 +373,43 @@ const ProductVariantSize = () => {
                           </p>
                         )}
                     </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="label">Label</Label>
-                      <Input
-                        id="label"
-                        name="label"
-                        placeholder="Enter size label (e.g., 9)"
-                        value={formik.values.label}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                      />
-                      {formik.touched.label && formik.errors.label && (
-                        <p className="text-xs text-red-500 -mt-1">
-                          {formik.errors.label}
-                        </p>
-                      )}
-                    </div>
+
+                    {selectedJewelryTypeSlug === "bangles" ? (
+                      <div className="grid gap-2">
+                        <Label htmlFor="labelSize">Label Size</Label>
+                        <Input
+                          id="labelSize"
+                          name="labelSize"
+                          placeholder="Enter label size (e.g., 2-2, 2-4, 2-6)"
+                          value={formik.values.labelSize}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                        />
+                        {formik.touched.labelSize &&
+                          formik.errors.labelSize && (
+                            <p className="text-xs text-red-500 -mt-1">
+                              {formik.errors.labelSize}
+                            </p>
+                          )}
+                      </div>
+                    ) : (
+                      <div className="grid gap-2">
+                        <Label htmlFor="label">Size</Label>
+                        <Input
+                          id="label"
+                          name="label"
+                          placeholder="Enter size (e.g., 9)"
+                          value={formik.values.label}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                        />
+                        {formik.touched.label && formik.errors.label && (
+                          <p className="text-xs text-red-500 -mt-1">
+                            {formik.errors.label}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="grid gap-2">
                       <Label htmlFor="unit">Unit</Label>
@@ -355,6 +426,7 @@ const ProductVariantSize = () => {
                           <SelectItem value="MM">MM</SelectItem>
                           <SelectItem value="CM">CM</SelectItem>
                           <SelectItem value="INCH">INCH</SelectItem>
+                          <SelectItem value="IN">IN</SelectItem>
                           <SelectItem value="US">US</SelectItem>
                         </SelectContent>
                       </Select>
@@ -417,8 +489,7 @@ const ProductVariantSize = () => {
           <TableHeader>
             <TableRow>
               {[
-                // "S.No.",
-                "Size",
+                "Size/Label",
                 "Unit",
                 "Circumference",
                 "Jewelry Type",
@@ -445,8 +516,9 @@ const ProductVariantSize = () => {
             ) : productSize?.length > 0 ? (
               productSize.map((item, index) => (
                 <TableRow key={item.id} className="text-center">
-                  {/* <TableCell className="min-w-[50px]">{index + 1}.</TableCell> */}
-                  <TableCell className="min-w-[100px]">{item.label}</TableCell>
+                  <TableCell className="min-w-[100px]">
+                    {item.label || item.labelSize}
+                  </TableCell>
                   <TableCell className="min-w-[80px]">{item.unit}</TableCell>
                   <TableCell className="min-w-[100px]">
                     {item.circumference || "-"}
@@ -490,13 +562,13 @@ const ProductVariantSize = () => {
                     </div>
                   </TableCell>
                   <TableCell className="min-w-[140px]">
-                      {new Date(item.createdAt).toLocaleDateString("en-US", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </TableCell>
                   <TableCell className="min-w-[120px]">
                     <div className="flex items-center justify-center gap-2">

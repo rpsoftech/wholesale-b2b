@@ -13,6 +13,7 @@ import {
   Legend,
 } from "chart.js";
 import { Bar, Pie } from "react-chartjs-2";
+import { Link } from "react-router-dom";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, ArcElement, Tooltip, Legend);
 
@@ -117,8 +118,10 @@ const SalesReport = () => {
               <p className="text-2xl font-bold mt-1">₹{totalPaid.toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-xl shadow border p-4">
-              <h4 className="text-sm text-gray-500">Total Orders</h4>
-              <p className="text-2xl font-bold mt-1">{totalOrders}</p>
+              <Link to={"/admin/orders"}>
+                <h4 className="text-sm text-gray-500">Total Orders</h4>
+                <p className="text-2xl font-bold mt-1">{totalOrders}</p>
+              </Link>
             </div>
             <div className="bg-white rounded-xl shadow border p-4">
               <h4 className="text-sm text-gray-500">Total Quantity</h4>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaFilter, FaChevronDown } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
-
+import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -21,14 +21,23 @@ const MobileFilterDrawer = ({
   handleSortChange,
   filterValues,
   clearFilters,
+  sideFilterData,
+  handlePriceSliderChange,
+  priceSliderValues,
+  getCurrencySymbol,
+  convertPrice,
+  currency,
+  activeFilterCount,
+  isDrawerOpen,
+  setIsDrawerOpen,
 }) => {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
 
-  // For sort/show drawers
   const [isSortDrawerOpen, setIsSortDrawerOpen] = useState(false);
   const [isShowDrawerOpen, setIsShowDrawerOpen] = useState(false);
 
+  
   const validSortFields = {
     "A-Z": { sortBy: "productVariantTitle", sortOrder: "asc" },
     "Z-A": { sortBy: "productVariantTitle", sortOrder: "desc" },
@@ -53,9 +62,28 @@ const MobileFilterDrawer = ({
     return filterValues[filterName]?.includes(optionSlug);
   };
 
+  // Add diamond color filter to the filters array
+  const allFilters = [
+    ...filters,
+    {
+      title: "gemstoneVariantSlug",
+      displayTitle: "DIAMOND COLOR",
+      options:
+        sideFilterData.diamondColor?.map((color) => ({
+          slug: color.gemstoneVariantSlug,
+          label: color.color,
+          count: color._count?.productVariant || 0,
+        })) || [],
+    },
+  ];
+
   return (
     <>
-      <div className="fixed bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-6 flex justify-between items-center md:hidden z-40">
+      <div
+        className={`fixed ${
+          isDrawerOpen ? "block" : "hidden"
+        } bottom-0 text-sm left-0 right-0 bg-[#C28F77] poppins text-white text-md font-medium py-4 px-6 flex justify-between items-center md:hidden z-40 transition-all duration-300 ease-in-out `}
+      >
         <Drawer open={isShowDrawerOpen} onOpenChange={setIsShowDrawerOpen}>
           <DrawerTrigger asChild>
             <button className="flex items-center text-xs space-x-1">
@@ -88,6 +116,7 @@ const MobileFilterDrawer = ({
                       },
                     });
                     setIsShowDrawerOpen(false);
+                    // setIsDrawerOpen(false);
                   }}
                 >
                   Show {value}
@@ -127,6 +156,7 @@ const MobileFilterDrawer = ({
                   onClick={() => {
                     handleSortChange(sortOption);
                     setIsSortDrawerOpen(false);
+                    // setIsDrawerOpen(false);
                   }}
                 >
                   {sortOption === "A-Z" && "Alphabetically, A-Z"}
@@ -145,10 +175,11 @@ const MobileFilterDrawer = ({
 
         <button
           onClick={() => setIsFilterDrawerOpen(true)}
-          className="flex items-center space-x-2 text-xs  tracking-wider"
+          className="flex items-center space-x-2 text-xs  tracking-wider "
         >
           <FaFilter className="h-4 w-4" />
           <span>Filter</span>
+          
         </button>
       </div>
 
@@ -163,10 +194,11 @@ const MobileFilterDrawer = ({
 
           <div className="flex flex-1 overflow-hidden">
             <div className="w-[35%] bg-[#D49A7B] text-white  ">
-              {filters.map((filter, idx) => (
+              {/* Render all filters first */}
+              {allFilters.map((filter, idx) => (
                 <div
                   key={idx}
-                  className={`px-3 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
+                  className={`px-3 py-3 tracking-wide font-normal uppercase cursor-pointer border-b text-xs border-[#d28d6d] ${
                     selectedTab === idx ? "text-black font-semibold" : ""
                   }`}
                   onClick={() => setSelectedTab(idx)}
@@ -174,56 +206,113 @@ const MobileFilterDrawer = ({
                   {filter.displayTitle.replace("SHOP BY ", "")}
                 </div>
               ))}
+
+              {/* Add Price Range as the last tab */}
+              <div
+                className={`px-3 py-3 tracking-wide font-normal cursor-pointer border-b text-xs border-[#d28d6d] ${
+                  selectedTab === allFilters.length
+                    ? "text-black font-semibold"
+                    : ""
+                }`}
+                onClick={() => setSelectedTab(allFilters.length)}
+              >
+                PRICE RANGE
+              </div>
             </div>
 
             <div className="w-[65%] py-3 px-2 text-xs overflow-y-auto">
-              {filters[selectedTab]?.options?.map((option, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
-                  onClick={() =>
-                    handleOptionSelect(filters[selectedTab].title, option.slug)
-                  }
-                >
-                  <div className="flex items-center space-x-3">
-                    <div
-                      className={`flex items-center justify-center h-5 w-5 rounded border-2 ${
-                        isOptionSelected(
-                          filters[selectedTab].title,
-                          option.slug
-                        )
-                          ? "border-[#C28F77] bg-[#C28F77]"
-                          : "border-gray-300"
-                      }`}
-                    >
-                      {isOptionSelected(
-                        filters[selectedTab].title,
-                        option.slug
-                      ) && (
-                        <svg
-                          className="h-3 w-3 text-white"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
+              {selectedTab === allFilters.length ? (
+                // Price Range Slider
+                <div className="px-4 py-6">
+                  <Slider
+                    value={priceSliderValues}
+                    onValueChange={handlePriceSliderChange}
+                    min={0}
+                    max={100000}
+                    step={100}
+                    minStepsBetweenThumbs={100}
+                    className="w-full mb-4"
+                  />
+                  <div className="flex justify-between text-sm">
+                    <span>
+                      {getCurrencySymbol(currency)}
+                      {convertPrice(priceSliderValues[0]).toLocaleString(
+                        "en-IN",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        }
                       )}
+                    </span>
+                    <span>
+                      {getCurrencySymbol(currency)}
+                      {convertPrice(priceSliderValues[1]).toLocaleString(
+                        "en-IN",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        }
+                      )}
+                    </span>
+                  </div>
+                </div>
+              ) : allFilters[selectedTab]?.options?.length > 0 ? (
+                // Regular filter options
+                allFilters[selectedTab]?.options?.map((option, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                    onClick={() =>
+                      handleOptionSelect(
+                        allFilters[selectedTab].title,
+                        option.slug
+                      )
+                    }
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className={`flex items-center justify-center h-5 w-5 rounded border-2 ${
+                          isOptionSelected(
+                            allFilters[selectedTab].title,
+                            option.slug
+                          )
+                            ? "border-[#C28F77] bg-[#C28F77]"
+                            : "border-gray-300"
+                        }`}
+                      >
+                        {isOptionSelected(
+                          allFilters[selectedTab].title,
+                          option.slug
+                        ) && (
+                          <svg
+                            className="h-3 w-3 text-white"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        )}
+                      </div>
+
+                      <label className="text-md font-medium text-gray-800 cursor-pointer">
+                        {option.label}
+                      </label>
                     </div>
 
-                    <label className="text-md font-medium text-gray-800 cursor-pointer">
-                      {option.label}
-                    </label>
+                    <span className="text-md font-medium text-gray-500">
+                      ({option.count})
+                    </span>
                   </div>
-
-                  <span className="text-md font-medium text-gray-500">
-                    ({option.count})
-                  </span>
+                ))
+              ) : (
+                <div className="flex items-center justify-center h-full text-gray-500">
+                  No options available
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -232,6 +321,7 @@ const MobileFilterDrawer = ({
               onClick={() => {
                 clearFilters();
                 setIsFilterDrawerOpen(false);
+                setIsDrawerOpen(false);
               }}
               className="px-6 py-3 w-full bg-white rounded-lg shadow-sm shadow-black/14 text-[#000] font-normal"
             >
@@ -240,8 +330,11 @@ const MobileFilterDrawer = ({
             <div className="h-8 w-[2px] bg-black opacity-50 mx-6" />
 
             <button
-              onClick={() => setIsFilterDrawerOpen(false)}
-              className="px-6 py-3 w-full bg-[#C28F77] text-white rounded-lg shadow-sm shadow-black/14 font-medium"
+              onClick={() => {
+                setIsFilterDrawerOpen(false);
+                setIsDrawerOpen(false);
+              }}
+              className="px-6 py-3 w-full bg-brown text-white rounded-lg shadow-sm shadow-black/14 font-medium"
             >
               Apply Filters
             </button>

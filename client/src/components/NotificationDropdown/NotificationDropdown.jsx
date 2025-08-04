@@ -7,9 +7,9 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
-  const navigate = useNavigate();
+  const navigate = useNavigate(); 
 
- 
+     
   const handleClick = async (e) => {
     e.preventDefault();
     if (notification.status === "UNREAD") {
@@ -19,8 +19,15 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
      if (!notification.referenceId) {
     toast.error('No referenceId found in notification');
     return;
+  } 
+  
+  if(notification?.referenceType ==="ORDER"){
+           navigate(`/admin/orders/order-details/${notification.referenceId}`);
+  }else{
+        navigate(`/admin/product/product-details/${notification.referenceId}`);
   }
-    navigate(`/admin/product/product-details/${notification.referenceId}`);
+      
+ 
   };
 
   return (
@@ -55,6 +62,8 @@ const NotificationDropdown = () => {
     useGlobalAdminNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  
 
   // Update unread count when notifications change
   useEffect(() => {
@@ -97,6 +106,9 @@ const NotificationDropdown = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [handleClickOutside]);
+
+
+  
 
   return (
     <div className="relative">
@@ -150,6 +162,7 @@ const NotificationDropdown = () => {
                   notification={notification}
                   markAsRead={markAsRead}
                   closeDropdown={closeDropdown}
+
                 />
               ))
             ) : (

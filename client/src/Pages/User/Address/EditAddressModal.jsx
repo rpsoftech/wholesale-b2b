@@ -7,7 +7,7 @@ import {
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { Skeleton } from "../../../components/ui/skeleton";
 import Select from "react-select";
-import countryList from "country-list";
+import { Country, State, City } from "country-state-city";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -22,11 +22,16 @@ export default function EditAddressModal({
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
-const countryOptions = countryList.getData().map((country) => ({
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  // Get all countries
+  const countryOptions = Country.getAllCountries().map((country) => ({
     label: country.name,
     value: country.name,
-    code: country.code,
+    isoCode: country.isoCode,
   }));
+
   const [formData, setFormData] = useState({
     houseNo: "",
     landMark: "",
@@ -37,6 +42,8 @@ const countryOptions = countryList.getData().map((country) => ({
     postalCode: "",
     isBilling: false,
     addressType: "HOME",
+    panNumber: "",
+    gstNumber: "",
   });
 
   useEffect(() => {
@@ -45,13 +52,83 @@ const countryOptions = countryList.getData().map((country) => ({
     }
   }, [isOpen, addressId]);
 
+  // Update states when country changes
+  useEffect(() => {
+    if (formData.country) {
+      const selectedCountry = Country.getAllCountries().find(
+        (c) => c.name === formData.country
+      );
+      if (selectedCountry) {
+        const countryStates = State.getStatesOfCountry(selectedCountry.isoCode);
+        setStates(
+          countryStates.map((state) => ({
+            label: state.name,
+            value: state.name,
+            isoCode: state.isoCode,
+          }))
+        );
+      }
+    } else {
+      setStates([]);
+    }
+    setCities([]);
+    setFormData((prev) => ({ ...prev, state: "", city: "" }));
+  }, [formData.country]);
+
+  // Update cities when state changes
+  useEffect(() => {
+    if (formData.state && formData.country) {
+      const selectedCountry = Country.getAllCountries().find(
+        (c) => c.name === formData.country
+      );
+      const selectedState = State.getStatesOfCountry(
+        selectedCountry.isoCode
+      ).find((s) => s.name === formData.state);
+      if (selectedState) {
+        const stateCities = City.getCitiesOfState(
+          selectedCountry.isoCode,
+          selectedState.isoCode
+        );
+        setCities(
+          stateCities.map((city) => ({
+            label: city.name,
+            value: city.name,
+          }))
+        );
+      }
+    } else {
+      setCities([]);
+    }
+    setFormData((prev) => ({ ...prev, city: "" }));
+  }, [formData.state, formData.country]);
+
   const fetchAddressData = async () => {
     setIsFetching(true);
     try {
       const response = await getUserAddressById(addressId);
-      console.log("Fetched address data:", response.data);
+      const addressData = response.data.data;
 
-      setFormData(response.data.data);
+      setFormData((prev) => ({
+        ...prev,
+        country: addressData.country,
+        state: "", 
+        city: "", 
+      }));
+
+      setTimeout(() => {
+        setFormData((prev) => ({
+          ...prev,
+          state: addressData.state,
+          city: "", 
+        }));
+
+        setTimeout(() => {
+          setFormData((prev) => ({
+            ...prev,
+            ...addressData, 
+          }));
+        }, 100);
+      }, 100);
     } catch (error) {
       console.error("Error fetching address:", error);
       toast.error("Failed to load address data");
@@ -68,25 +145,43 @@ const countryOptions = countryList.getData().map((country) => ({
     }));
   };
 
-    const handleCountryChange = (selectedOption) => {
+  const handleCountryChange = (selectedOption) => {
     setFormData((prev) => ({
       ...prev,
-      country: selectedOption.value,
+      country: selectedOption?.value || "",
+      state: "",
+      city: "",
+    }));
+  };
+
+  const handleStateChange = (selectedOption) => {
+    setFormData((prev) => ({
+      ...prev,
+      state: selectedOption?.value || "",
+      city: "",
+    }));
+  };
+
+  const handleCityChange = (selectedOption) => {
+    setFormData((prev) => ({
+      ...prev,
+      city: selectedOption?.value || "",
     }));
   };
 
   const handleAddressTypeChange = (selectedOption) => {
-  setFormData((prev) => ({
-    ...prev,
-    addressType: selectedOption.value,
-  }));
-};
+    setFormData((prev) => ({
+      ...prev,
+      addressType: selectedOption.value,
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await updateUserAddress(addressId, formData);
+
+      const res = await updateUserAddress(addressId, formData);
       toast.success("Address updated successfully");
       onUpdateSuccess?.();
       onClose();
@@ -250,41 +345,26 @@ const countryOptions = countryList.getData().map((country) => ({
                     required
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    PAN Number
+                  </label>
+                  <input
+                    type="text"
+                    name="panNumber"
+                    value={formData.panNumber}
+                    placeholder="Enter PAN Number"
+                    onChange={handleChange}
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  />
+                </div>
               </div>
               <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    State
-                  </label>
-                  <input
-                    type="text"
-                    name="state"
-                    value={formData.state}
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Country
                   </label>
-                 
                   <Select
                     name="country"
                     options={countryOptions}
@@ -306,7 +386,116 @@ const countryOptions = countryList.getData().map((country) => ({
                           fontSize: "12px",
                           minHeight: "34px",
                         },
+                        borderRadius: "0",
+                        boxShadow: "none",
+                        "&:hover": {
+                          borderColor: "#d1d5db",
+                        },
+                        "&:focus-within": {
+                          borderColor: "#c98d73",
+                          boxShadow: "0 0 0 1px #c98d73",
+                        },
+                      }),
+                      dropdownIndicator: (base) => ({
+                        ...base,
+                        padding: "4px",
+                        "@media (min-width: 640px)": {
+                          padding: "2px",
+                        },
+                        color: "#6b7280",
+                      }),
+                      indicatorSeparator: () => ({}),
+                      option: (base, { isSelected }) => ({
+                        ...base,
+                        backgroundColor: isSelected ? "#f3f4f6" : "white",
+                        color: "#111827",
+                        "&:hover": {
+                          backgroundColor: "#f3f4f6",
+                        },
+                      }),
+                    }}
+                  />
+                </div>
 
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    State
+                  </label>
+                  <Select
+                    name="state"
+                    options={states}
+                    value={states.find((opt) => opt.value === formData.state)}
+                    onChange={handleStateChange}
+                    placeholder="Select state"
+                    isDisabled={!formData.country}
+                    className="state-select"
+                    classNamePrefix="select"
+                    styles={{
+                      control: (base) => ({
+                        ...base,
+                        border: "1px solid #d1d5db",
+                        padding: "0px 4px",
+                        minHeight: "38px",
+                        "@media (max-width: 640px)": {
+                          padding: "0px 1px",
+                          fontSize: "12px",
+                          minHeight: "34px",
+                        },
+                        borderRadius: "0",
+                        boxShadow: "none",
+                        "&:hover": {
+                          borderColor: "#d1d5db",
+                        },
+                        "&:focus-within": {
+                          borderColor: "#c98d73",
+                          boxShadow: "0 0 0 1px #c98d73",
+                        },
+                      }),
+                      dropdownIndicator: (base) => ({
+                        ...base,
+                        padding: "4px",
+                        "@media (min-width: 640px)": {
+                          padding: "2px",
+                        },
+                        color: "#6b7280",
+                      }),
+                      indicatorSeparator: () => ({}),
+                      option: (base, { isSelected }) => ({
+                        ...base,
+                        backgroundColor: isSelected ? "#f3f4f6" : "white",
+                        color: "#111827",
+                        "&:hover": {
+                          backgroundColor: "#f3f4f6",
+                        },
+                      }),
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    City
+                  </label>
+                  <Select
+                    name="city"
+                    options={cities}
+                    value={cities.find((opt) => opt.value === formData.city)}
+                    onChange={handleCityChange}
+                    placeholder="Select city"
+                    isDisabled={!formData.state}
+                    className="city-select"
+                    classNamePrefix="select"
+                    styles={{
+                      control: (base) => ({
+                        ...base,
+                        border: "1px solid #d1d5db",
+                        padding: "0px 4px",
+                        minHeight: "38px",
+                        "@media (max-width: 640px)": {
+                          padding: "0px 1px",
+                          fontSize: "12px",
+                          minHeight: "34px",
+                        },
                         borderRadius: "0",
                         boxShadow: "none",
                         "&:hover": {
@@ -349,6 +538,20 @@ const countryOptions = countryList.getData().map((country) => ({
                     onChange={handleChange}
                     className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                     required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    GST Number
+                  </label>
+                  <input
+                    type="tel"
+                    name="gstNumber"
+                    value={formData?.gstNumber}
+                    onChange={handleChange}
+                    placeholder="Enter GST Number"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
                   />
                 </div>
               </div>

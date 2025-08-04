@@ -1,5 +1,11 @@
 import React, { useCallback, useContext, useRef, useState } from "react";
-import { FaAngleRight, FaHeart, FaRegHeart, FaRegImage } from "react-icons/fa6";
+import {
+  FaAngleRight,
+  FaFilter,
+  FaHeart,
+  FaRegHeart,
+  FaRegImage,
+} from "react-icons/fa6";
 import { FiSearch, FiX } from "react-icons/fi";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { HiOutlineChevronUp } from "react-icons/hi";
@@ -17,7 +23,6 @@ import {
 } from "../../api/Public/publicApi";
 import { useEffect } from "react";
 import useFiltration from "../../Hooks/useFilteration";
-import { Slider } from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
@@ -51,6 +56,7 @@ import { FaBalanceScale } from "react-icons/fa";
 import { toast } from "sonner";
 import { ScaleIcon, TrashIcon } from "lucide-react";
 import { MdCompare } from "react-icons/md";
+import { Slider } from "../../components/ui/slider";
 
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -67,6 +73,7 @@ const ProductPage = React.memo(() => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { compareProducts, addToCompare, removeFromCompare } = useCompare();
   const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   // const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const {
@@ -258,9 +265,12 @@ const ProductPage = React.memo(() => {
         if (!loadMore) {
           const res = await getSideFilterData(filters.jewelryTypeSlug);
           setSideFilterData(res.data.data);
+          // console.log("Side Filter Data:", res.data.data);
+
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
             sections[index] = index === 0;
+            sections["diamondColor"] = false;
           });
           setOpenSections(sections);
         }
@@ -328,18 +338,18 @@ const ProductPage = React.memo(() => {
   ]);
 
   useEffect(() => {
-  const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
-  if (jewelryTypeSlug) {
-    handleFilterMultipleChangeHook({
-      target: {
-        name: "jewelryTypeSlug",
-        value: jewelryTypeSlug.split(","),
-        type: "checkbox",
-        checked: true
-      }
-    });
-  }
-}, []);
+    const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
+    if (jewelryTypeSlug) {
+      handleFilterMultipleChangeHook({
+        target: {
+          name: "jewelryTypeSlug",
+          value: jewelryTypeSlug.split(","),
+          type: "checkbox",
+          checked: true,
+        },
+      });
+    }
+  }, []);
 
   const toggleSection = (index) => {
     setOpenSections((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -461,7 +471,10 @@ const ProductPage = React.memo(() => {
           sideFilterData.jewelleryType?.map((type) => ({
             slug: type.jewelryTypeSlug,
             label: type.name,
-            count: type._count?.products || 0,
+            count: type.products.reduce(
+              (total, product) => total + (product._count?.productVariant || 0),
+              0
+            ),
           })) || [],
       },
       {
@@ -471,50 +484,85 @@ const ProductPage = React.memo(() => {
           sideFilterData.style?.map((style) => ({
             slug: style.productStyleSlug,
             label: style.name,
-            count: style._count?.products || 0,
+            count:
+              style.products?.reduce(
+                (total, product) =>
+                  total + (product._count?.productVariant || 0),
+                0
+              ) || 0,
             jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
       {
-        title: "metalVariantSlug",
-        displayTitle: "SHOP BY METAL",
+        title: "metalColorSlug",
+        displayTitle: "SHOP BY Gold Color",
         options:
-          sideFilterData.metalVariant?.map((metal) => ({
-            slug: metal.metalVariantSlug,
-            label: `${metal.metalType?.name} - ${metal.purityLabel}`,
-            count: metal._count?.productVariants || 0,
+          sideFilterData.color?.map((metal) => ({
+            slug: metal.metalColorSlug,
+            label: `${metal?.name}`,
+            count: metal._count?.productVariant || 0,
           })) || [],
       },
       {
         title: "gemstoneVariantSlug",
-        displayTitle: "SHOP BY GEMSTONE",
+        displayTitle: "SHOP BY Shape",
         options:
-          sideFilterData.diamondGemstone?.map((gemstone) => ({
-            slug: gemstone.gemstoneVariantSlug,
-            label: `${gemstone.gemstoneType?.name} - ${gemstone.clarity}`,
-            count: gemstone._count?.productVariant || 0,
+          sideFilterData.shape?.map((metal) => ({
+            slug: metal.gemstoneVariantSlug,
+            label: `${metal?.shape}`,
+            count: metal._count?.productVariant || 0,
           })) || [],
       },
       {
-        title: "occasionSlug",
-        displayTitle: "SHOP BY OCCASION",
+        title: "caratWeight",
+        displayTitle: "SHOP BY Carat Weight",
         options:
-          sideFilterData.occasion?.map((occasion) => ({
-            slug: occasion.occasionSlug,
-            label: occasion.name,
-            count: occasion._count?.product || 0,
+          sideFilterData.caratWeightRanges?.map((wt) => ({
+            slug: wt.slug,
+            label: `${wt?.name}`,
+            count: wt.count || 0,
           })) || [],
       },
-      {
-        title: "collectionSlug",
-        displayTitle: "SHOP BY COLLECTION",
-        options:
-          sideFilterData.collection?.map((collection) => ({
-            slug: collection.collectionSlug,
-            label: collection.name,
-            count: collection._count?.products || 0,
-          })) || [],
-      },
+      // {
+      //   title: "gemstoneVariantSlug",
+      //   displayTitle: "SHOP BY Diamond Color",
+      //   options:
+      //     sideFilterData.diamondColor?.map((color) => ({
+      //       slug: color.gemstoneVariantSlug,
+      //       label: `${color?.color}`,
+      //       count: color._count?.productVariant || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "gemstoneVariantSlug",
+      //   displayTitle: "SHOP BY GEMSTONE",
+      //   options:
+      //     sideFilterData.diamondGemstone?.map((gemstone) => ({
+      //       slug: gemstone.gemstoneVariantSlug,
+      //       label: `${gemstone.gemstoneType?.name} - ${gemstone.clarity}`,
+      //       count: gemstone._count?.productVariant || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "occasionSlug",
+      //   displayTitle: "SHOP BY OCCASION",
+      //   options:
+      //     sideFilterData.occasion?.map((occasion) => ({
+      //       slug: occasion.occasionSlug,
+      //       label: occasion.name,
+      //       count: occasion._count?.product || 0,
+      //     })) || [],
+      // },
+      // {
+      //   title: "collectionSlug",
+      //   displayTitle: "SHOP BY COLLECTION",
+      //   options:
+      //     sideFilterData.collection?.map((collection) => ({
+      //       slug: collection.collectionSlug,
+      //       label: collection.name,
+      //       count: collection._count?.products || 0,
+      //     })) || [],
+      // },
     ];
   };
 
@@ -583,6 +631,29 @@ const ProductPage = React.memo(() => {
     }
   };
 
+  const countActiveFilters = () => {
+    let count = 0;
+
+    // Count standard filters
+    filterDisplayData.forEach((filter) => {
+      if (filters[filter.title]?.length > 0) {
+        count += filters[filter.title].length;
+      }
+    });
+
+    // Count price range filter if not default
+    if (filters.minPrice !== 0 || filters.maxPrice !== 100000) {
+      count += 1;
+    }
+
+    // Count diamond color filters
+    if (filters.gemstoneVariantSlug?.length > 0) {
+      count += filters.gemstoneVariantSlug.length;
+    }
+
+    return count;
+  };
+
   return (
     <>
       <SEOProvider
@@ -611,9 +682,23 @@ const ProductPage = React.memo(() => {
               <span>Shop All</span>
             </nav>
 
-            <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black px-4 md:px-6">
-              Shop All
-            </h1>
+            <div className="flex justify-between items-center px-4 md:px-6">
+              <h1 className="text-md md:text-lg xl:text-2xl font-semibold text-black ">
+                Shop All
+              </h1>
+              <div className="block md:hidden relative">
+                {countActiveFilters() > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow text-brown rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
+                    {countActiveFilters()}
+                  </span>
+                )}
+                <FaFilter
+                  className="h-5 w-5 text-brown cursor-pointer hover:text-brown-dark transition-colors"
+                 onClick={() => setIsDrawerOpen(!isDrawerOpen)} 
+                  aria-label={`Filter products (${countActiveFilters()} active filters)`}
+                />
+              </div>
+            </div>
 
             <div className="w-full p-4 space-y-4 hidden md:block ">
               {filterDisplayData.map((filter, idx) => (
@@ -732,8 +817,57 @@ const ProductPage = React.memo(() => {
               </div>
             </div>
 
-            {/* Weight Range Filter */}
+            {/* Diamond Color Filter */}
             <div className="w-full px-4 pb-4 hidden md:block">
+              <div className="border-b pb-4">
+                <button
+                  onClick={() => toggleSection("diamondColor")}
+                  className="w-full flex items-center gap-3 text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
+                >
+                  {openSections["diamondColor"] ? (
+                    <HiOutlineChevronUp className="w-4 h-4" />
+                  ) : (
+                    <HiOutlineChevronDown className="w-4 h-4" />
+                  )}
+                  SHOP BY DIAMOND COLOR
+                </button>
+
+                {openSections["diamondColor"] && (
+                  <ul className="space-y-2 pl-1">
+                    {sideFilterData.diamondColor?.map((color, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
+                      >
+                        <input
+                          type="checkbox"
+                          className="accent-black w-4 h-4"
+                          id={`diamondColor-${color.gemstoneVariantSlug}`}
+                          name="gemstoneVariantSlug" // Changed from diamondColorSlug to gemstoneVariantSlug
+                          value={color.gemstoneVariantSlug}
+                          checked={filters.gemstoneVariantSlug?.includes(
+                            color.gemstoneVariantSlug
+                          )}
+                          onChange={handleFilterMultipleChangeHook}
+                        />
+                        <label
+                          htmlFor={`diamondColor-${color.gemstoneVariantSlug}`}
+                          className="flex w-full cursor-pointer"
+                        >
+                          <span>{color.color}</span>
+                          <span className="text-gray-400">
+                            ({color._count?.productVariant || 0})
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            {/* Weight Range Filter */}
+            {/* <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
                   onClick={toggleWeightDropdown}
@@ -785,9 +919,9 @@ const ProductPage = React.memo(() => {
                   </div>
                 )}
               </div>
-            </div>
+            </div> */}
           </div>
-          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-2 md:mt-5 lg:mt-5">
+          <div className="w-full md:w-[70%] lg:w-[85%] xl:w-[80%] mt-0 md:mt-5 lg:mt-5">
             <div className="px-4 md:px-6 py-2">
               <div className="mb-6 space-y-4">
                 <div className="flex items-center justify-between gap-5">
@@ -1052,6 +1186,15 @@ const ProductPage = React.memo(() => {
             handleSortChange={handleSortChange}
             filterValues={filters}
             clearFilters={clearFilters}
+            sideFilterData={sideFilterData}
+            handlePriceSliderChange={handlePriceSliderChange}
+            priceSliderValues={priceSliderValues}
+            getCurrencySymbol={getCurrencySymbol}
+            convertPrice={convertPrice}
+            currency={currency}
+            activeFilterCount={countActiveFilters()}
+            isDrawerOpen={isDrawerOpen}
+            setIsDrawerOpen={setIsDrawerOpen}
           />
         </div>
       </div>

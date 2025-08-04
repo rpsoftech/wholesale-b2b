@@ -156,10 +156,6 @@ const OrderHistoryDetail = () => {
     );
   }
 
-
-
-  
-
   const OrderStatusCard = () => {
     return (
       <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
@@ -286,40 +282,48 @@ const OrderHistoryDetail = () => {
               </div>
             ))}
 
-
-            {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
-              <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
-                <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
-                  <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
-                  <p className="text-gray-600 mb-0.5">
-                    <span className="font-medium">Reason:</span> {val?.reason}
-                  </p>
-                  <p className="text-gray-600 mb-1">
-                    <span className="font-medium">Status:</span>{" "}
-                    <span className={val?.isApproved ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
-                      {val?.isApproved ? "Approved" : "Pending"}
-                    </span>
-                  </p>
-                  {Array.isArray(val.photos) && val.photos.length > 0 && (
-                    <div className="flex gap-1 mt-1 flex-wrap">
-                      {val.photos.map((photo, i) => (
-                        <img
-                          key={i}
-                          src={photo}
-                          alt={`Return photo ${i + 1}`}
-                          className="w-16 h-16 object-cover rounded border border-gray-300"
-                        />
-                      ))}
-                    </div>
-                  )}
+            {Array.isArray(orderDetail?.returnRequest) &&
+              orderDetail?.returnRequest.length > 0 &&
+              orderDetail.returnRequest.map((val, idx) => (
+                <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
+                  <div
+                    key={idx}
+                    className="mb-2 border-l-2 border-yellow-400 pl-2"
+                  >
+                    <p className="font-semibold text-gray-700 mb-1">
+                      🔁 Return Request
+                    </p>
+                    <p className="text-gray-600 mb-0.5">
+                      <span className="font-medium">Reason:</span> {val?.reason}
+                    </p>
+                    <p className="text-gray-600 mb-1">
+                      <span className="font-medium">Status:</span>{" "}
+                      <span
+                        className={
+                          val?.isApproved
+                            ? "text-green-600 font-semibold"
+                            : "text-red-600 font-semibold"
+                        }
+                      >
+                        {val?.isApproved ? "Approved" : "Pending"}
+                      </span>
+                    </p>
+                    {Array.isArray(val.photos) && val.photos.length > 0 && (
+                      <div className="flex gap-1 mt-1 flex-wrap">
+                        {val.photos.map((photo, i) => (
+                          <img
+                            key={i}
+                            src={photo}
+                            alt={`Return photo ${i + 1}`}
+                            className="w-16 h-16 object-cover rounded border border-gray-300"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-
-
-
+              ))}
           </div>
-
 
           <p>
             <span className="text-xs bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
@@ -327,7 +331,8 @@ const OrderHistoryDetail = () => {
             </span>
           </p>
 
-          {(orderDetail.status === "PENDING" || orderDetail.status === "CONFIRMED") && (
+          {(orderDetail.status === "PENDING" ||
+            orderDetail.status === "CONFIRMED") && (
             <Button
               className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
               size="sm"
@@ -336,8 +341,6 @@ const OrderHistoryDetail = () => {
               Cancel Order
             </Button>
           )}
-
-
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -360,9 +363,9 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                      new Date(orderDetail.paymentHistory.paidAt),
-                      "dd MMM yyyy, hh:mm a"
-                    )
+                        new Date(orderDetail.paymentHistory.paidAt),
+                        "dd MMM yyyy, hh:mm a"
+                      )
                     : "N/A"}
                 </span>
               </div>
@@ -374,6 +377,20 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail.gstAmount)}</span>
               </div>
+              {orderDetail?.discountValue && (
+                <div className="flex justify-between font-semibold">
+                  <span>Coupon Discount</span>
+                  <span>-{displayPrice(orderDetail.discountValue)}</span>
+                </div>
+              )}
+
+              {orderDetail?.giftCard?.value && (
+                <div className="flex justify-between font-semibold">
+                  <span>Gift Discount</span>
+                  <span>-{displayPrice(orderDetail.giftCard.value)}</span>
+                </div>
+              )}
+
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
                 <span>- {displayPrice(orderDetail.discountAmount)}</span>
@@ -390,10 +407,6 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
-
-
-
-
 
   return (
     <main className="p-4 md:p-10 space-y-4">

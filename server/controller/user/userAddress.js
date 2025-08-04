@@ -33,7 +33,9 @@ const userAddressController = {
       postalCode,
       isBilling,
       addressType,
-      phone  
+      panNumber,
+      gstNumber,
+      phone,
     } = request.body;
 
     try {
@@ -48,7 +50,9 @@ const userAddressController = {
         postalCode,
         isBilling,
         addressType,
-        phone  
+        panNumber,
+        gstNumber,
+        phone,
       });
 
       return response.status(201).json({
@@ -121,6 +125,8 @@ const userAddressController = {
       state,
       country,
       postalCode,
+      panNumber,
+      gstNumber,
       addressType,
     } = request.body;
 
@@ -135,6 +141,8 @@ const userAddressController = {
         city,
         country,
         postalCode,
+        panNumber,
+        gstNumber,
         addressType,
       });
 

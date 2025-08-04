@@ -121,7 +121,7 @@ const MobileFooter = () => {
             <Link to="/terms-and-conditions">Terms And Conditions</Link>
           </li>
           <li>
-            <Link to="/return-and-refund">
+            <Link to="/exchange-return-and-refund-policy">
               Exchange Return And Refund Policy
             </Link>
           </li>
@@ -488,8 +488,8 @@ const Footer = () => {
             </ul>
           </div>
           <div className="hidden md:block">
-            <h3 className="font-medium text-lg mb-4">Company Information</h3>
-            <p className="font-bold text-lg mb-4">Jupi Diamonds</p>
+            <h3 className="font-semibold text-lg mb-4">Company Information</h3>
+            <p className="font-medium text-lg mb-4">Jupi Diamonds</p>
             <p className="font-medium mb-2 text-sm">Registered Office:</p>
             <ul
               role="list"
@@ -599,7 +599,7 @@ const Footer = () => {
               <div className="flex flex-col sm:flex-row items-center gap-1">
                 <span className="flex items-center gap-1">
                   <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi
-                  Diamonds Store.
+                  Diamonds.
                 </span>
                 <span className="">All Rights Reserved.</span>
               </div>

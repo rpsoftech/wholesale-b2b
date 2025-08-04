@@ -52,6 +52,7 @@ import {
 import AddMetalVariantDialog from "./AddMetalVariantDialog";
 import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
 import AddProductSizeDialog from "./AddProductSizeDialog";
+import AddMakingChargeWeightRangeDialog from "./AddMakingChargeWeightRangeDialog";
 
 const DRAFT_KEY = "product_drafts";
 const AddProduct = () => {
@@ -121,6 +122,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
+          sideDiamondQuality: null,
           returnPolicy: "",
           note: "",
           screwOption: [
@@ -220,8 +222,6 @@ const AddProduct = () => {
     karigarOptions: [],
     metalColor: [],
   });
-
-  console.log("filterOptions=", filterOptions);
 
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -492,6 +492,7 @@ const AddProduct = () => {
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
+          sideDiamondQuality: null,
           newArrivalUntil: "",
           returnPolicy: "",
           note: "",
@@ -530,6 +531,7 @@ const AddProduct = () => {
           { screwType: "", screwMaterial: "", notes: "" },
         ],
       };
+
       return { ...prev, productVariantData: updatedVariants };
     });
   };
@@ -580,11 +582,21 @@ const AddProduct = () => {
               return !gemstone || (value && value.trim() !== "");
             }
           ),
+          screwOption: Yup.array()
+            .of(
+              Yup.object().shape({
+                screwType: Yup.string().nullable(),
+                screwMaterial: Yup.string().nullable(),
+                notes: Yup.string().nullable(),
+              })
+            )
+            .nullable(),
           stock: Yup.string().required("Stock is required"),
           numberOfDiamonds: Yup.number().nullable(),
           numberOfSideDiamonds: Yup.number().nullable(),
           sideDiamondPriceCarat: Yup.number().nullable(),
           sideDiamondWeight: Yup.number().nullable(),
+          sideDiamondQuality: Yup.string().nullable(),
           returnPolicy: Yup.string().required("Return policy is required"),
           note: Yup.string().nullable(),
           length: Yup.number().required("Length is required"),
@@ -682,10 +694,29 @@ const AddProduct = () => {
       // Handle product variants - only required fields
 
       formData.productVariantData.forEach((variant, index) => {
-        formDataToSend.append(
-          `productVariantData[${index}][screwOption]`,
-          JSON.stringify(variant.screwOption)
-        );
+        // formDataToSend.append(
+        //   `productVariantData[${index}][screwOption]`,
+        //   variant.screwOption.length
+        //     ? JSON.stringify(variant.screwOption)
+        //     : null
+        // );
+
+        if (variant.screwOption && variant.screwOption.length > 0) {
+          variant.screwOption.forEach((screw, screwIndex) => {
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][screwType]`,
+              screw.screwType || ""
+            );
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][screwMaterial]`,
+              screw.screwMaterial || ""
+            );
+            formDataToSend.append(
+              `productVariantData[${index}][screwOption][${screwIndex}][notes]`,
+              screw.notes || ""
+            );
+          });
+        }
 
         formDataToSend.append(
           `productVariantData[${index}][metalVariantId]`,
@@ -742,6 +773,10 @@ const AddProduct = () => {
           `productVariantData[${index}][sideDiamondWeight]`,
           variant.sideDiamondWeight || ""
         );
+        formDataToSend.append(
+          `productVariantData[${index}][sideDiamondQuality]`,
+          variant.sideDiamondQuality || ""
+        );
 
         formDataToSend.append(
           `productVariantData[${index}][returnPolicyText]`,
@@ -790,6 +825,7 @@ const AddProduct = () => {
         });
       });
       // console.log("formData=", formData);
+      debugger;
       const response = await createProduct(formDataToSend);
       if (response.status === 201) {
         toast.success("Product created successfully!");
@@ -1282,8 +1318,13 @@ const AddProduct = () => {
                                           htmlFor={`size-${size.id}`}
                                           className="text-sm font-medium leading-none"
                                         >
-                                          {size.label} - {size.unit}{" "}
-                                          {`(${size?.circumference || "-"})`}
+                                          {size.label || size.labelSize} -{" "}
+                                          {size.unit}{" "}
+                                          {size?.circumference && (
+                                            <span>{`(${
+                                              size?.circumference || "-"
+                                            })`}</span>
+                                          )}
                                         </label>
                                       </div>
                                     </CommandItem>
@@ -1312,7 +1353,9 @@ const AddProduct = () => {
                             className="bg-gray-100 px-2 py-1 rounded-md text-xs"
                           >
                             {size.label} - {size.unit}{" "}
-                            {`(${size?.circumference || "-"})`}
+                            {size?.circumference && (
+                              <span>{`(${size?.circumference || "-"})`}</span>
+                            )}
                           </span>
                         ) : null;
                       })}
@@ -1502,6 +1545,31 @@ const AddProduct = () => {
                       }}
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-gray-700">
+                      Side Diamond Quality
+                    </Label>
+                    <Input
+                      type="text"
+                      value={variant.sideDiamondQuality || ""}
+                      onChange={(e) =>
+                        handleVariantChange(
+                          index,
+                          "sideDiamondQuality",
+                          e.target.value ? e.target.value : null
+                        )
+                      }
+                      placeholder="Side Diamond Quality"
+                      className="w-full no-spinners"
+                      onWheel={(e) => e.target.blur()}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -1528,9 +1596,22 @@ const AddProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Making Charge Weight Range
-                  </Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-gray-700">
+                      Making Charge Weight Range
+                    </Label>
+                    <AddMakingChargeWeightRangeDialog
+                      onSuccess={() => {
+                        fetchAllMakingChargeWeightRanges().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            makingChargeWeightRangeOptions:
+                              res.data?.data?.makingCharges || [],
+                          }));
+                        });
+                      }}
+                    />
+                  </div>
                   <Select
                     value={variant.makingChargeWeightRangeId}
                     onValueChange={(value) =>
@@ -2261,13 +2342,7 @@ const AddProduct = () => {
                       newArrivalUntil: "",
                       returnPolicy: "",
                       note: "",
-                      screwOption: [
-                        {
-                          screwType: "",
-                          screwMaterial: "",
-                          notes: "",
-                        },
-                      ],
+                      screwOption: [],
                       continueSelling: false,
                       images: [],
                       imagePreviews: [],

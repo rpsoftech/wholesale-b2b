@@ -7,6 +7,7 @@ export const createBlogCategory = (data) => {
 export const fetchBlogCategory = () => {
   return axiosPrivate.get(`/blogs/category/fetch/all`);
 };
+
 export const fetchBlogCategoryById = (id) => {
   return axiosPrivate.get(`/blogs/category/fetch/${id}`);
 };
@@ -44,3 +45,8 @@ export const toggleBlogStatus = (id) => {
   return axiosPrivate.patch(`/blogs/status/blog/${id}`);
 }
 
+
+
+export const toggleBlogFeaturedStatus = (id) => {
+  return axiosPrivate.patch(`/blogs/featured/blog/${id}`);
+}

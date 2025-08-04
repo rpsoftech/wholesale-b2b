@@ -1,5 +1,6 @@
 import {
   checkCustomerSession,
+  deleteCustomer,
   getAllCustomer,
   getCustomer,
   loginCustomer,
@@ -102,6 +103,36 @@ export const checkSession = async (req, res) => {
     return res.status(500).json({
       message: "Error checking session status",
       error: error.message,
+    });
+  }
+};
+
+
+export const deleteCustomerController = async (req, res) => {
+  try {
+    const customerId = req.params?.id;
+    if (!customerId) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized - Please login to continue" });
+    }
+
+    const result = await deleteCustomer(customerId);
+    
+    // Destroy the session after successful deletion
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Session destruction error:", err);
+      }
+    });
+
+    return res.status(200).json({
+      message: "Customer account deleted successfully",
+      data: result,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      message: error.message || "Unexpected error during account deletion",
     });
   }
 };
