@@ -14,7 +14,9 @@ const gemstoneVariantService = {
       whereFilter = {
         ...whereFilter,
         OR: [{ clarity: { contains: search, mode: "insensitive" } }],
-        OR: [{ gemstoneVariantSlug: { contains: search, mode: "insensitive" } }],
+        OR: [
+          { gemstoneVariantSlug: { contains: search, mode: "insensitive" } },
+        ],
       };
     }
 
@@ -172,14 +174,9 @@ const gemstoneVariantService = {
     certificateNumber,
     imageUrl,
     certificateUrl,
-    staffId
+    staffId,
   }) {
     try {
-
-      console.log("tum aye ya nahi-> ", staffId);
-
-
-
       if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
         throw { statusCode: 400, message: "Provide all required fields" };
       }
@@ -218,12 +215,12 @@ const gemstoneVariantService = {
           certification,
           certificateNumber,
           imageUrl: imageUrl || existingVariant.imageUrl, // Use new URL or keep existing
-          certificateUrl: certificateUrl || existingVariant.certificateUrl,
+          certificateUrl:
+            certificateUrl !== undefined
+              ? certificateUrl
+              : existingVariant.certificateUrl,
         },
       });
-
-
-
 
       const result = await prisma.gemstoneHistory.create({
         data: {
@@ -237,8 +234,6 @@ const gemstoneVariantService = {
           updatedAt: new Date(),
         },
       });
-
-
 
       if (!priceChanged) {
         // ✅ Gemstone price didn't change, skip recalculations
@@ -255,8 +250,6 @@ const gemstoneVariantService = {
           MakingChargeWeightRange: true,
         },
       });
-
-
 
       await Promise.all(
         relatedVariants.map((variant) => {
@@ -276,8 +269,6 @@ const gemstoneVariantService = {
             variant.MakingChargeWeightRange
           );
 
-
-
           return prisma.productVariant.update({
             where: { id: variant.id },
             data: {
@@ -287,7 +278,6 @@ const gemstoneVariantService = {
           });
         })
       );
-
 
       return updatedGemstoneVariant;
     } catch (error) {
@@ -299,7 +289,6 @@ const gemstoneVariantService = {
       };
     }
   },
-
 
   async fetchGemstoneHistory(id, query) {
     try {
@@ -329,7 +318,10 @@ const gemstoneVariantService = {
         where: whereFilter,
       });
 
-      const { page, limit, skip, totalPages, currentPage } = paginate(query, totalCount);
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
 
       const gemstoneHistory = await prisma.gemstoneHistory.findMany({
         where: whereFilter,
@@ -368,8 +360,6 @@ const gemstoneVariantService = {
       throw new Error("Something went wrong: " + error.message);
     }
   },
-
-
 
   async deleteGemstoneVariantById(id) {
     if (!id) {

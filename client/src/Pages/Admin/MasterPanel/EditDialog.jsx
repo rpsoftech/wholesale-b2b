@@ -36,16 +36,7 @@ const validationSchema = Yup.object().shape({
     .required("Gemstone Price is required")
     .typeError("Must be a number")
     .positive("Must be greater than 0"),
-  certificateFile: Yup.mixed().test(
-    "fileType",
-    "Only PDF files are accepted",
-    (value) => {
-      if (!value) return true; // optional if not required
-      return (
-        value && (typeof value === "string" || value.type === "application/pdf")
-      );
-    }
-  ),
+  certificateFile: Yup.mixed().nullable(),
 
   // certification: Yup.string().required("Certification is required"),
   // certificateNumber: Yup.string().required("Certificate Number is required"),
@@ -98,11 +89,15 @@ const EditDialog = ({
         if (values.image && typeof values.image !== "string") {
           formData.append("image", values.image);
         }
+        // Handle certificate file
         if (
           values.certificateFile &&
           typeof values.certificateFile !== "string"
         ) {
           formData.append("certificateFile", values.certificateFile);
+        } else if (values.certificateFile === null) {
+          // Send flag to remove certificate
+          formData.append("removeCertificate", "true");
         }
 
         for (let [key, value] of formData.entries()) {
