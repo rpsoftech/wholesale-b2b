@@ -616,11 +616,11 @@ const orderService = {
             : {}),
         };
 
-        // await sendTwilioSMS(
-        //   `${order?.customer?.countryCode}${order?.customer?.phone}`,
-        //   smsType,
-        //   smsData
-        // );
+        await sendTwilioSMS(
+          `${order?.customer?.countryCode}${order?.customer?.phone}`,
+          smsType,
+          smsData
+        );
       }
 
       return updated;
