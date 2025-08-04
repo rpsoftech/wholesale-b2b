@@ -222,7 +222,6 @@ const AddProduct = () => {
     metalColor: [],
   });
 
-
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
       setLoading(true);
@@ -694,7 +693,6 @@ const AddProduct = () => {
       // Handle product variants - only required fields
 
       formData.productVariantData.forEach((variant, index) => {
-
         // formDataToSend.append(
         //   `productVariantData[${index}][screwOption]`,
         //   variant.screwOption.length
@@ -1321,7 +1319,11 @@ const AddProduct = () => {
                                         >
                                           {size.label || size.labelSize} -{" "}
                                           {size.unit}{" "}
-                                          {`(${size?.circumference || "-"})`}
+                                          {size?.circumference && (
+                                            <span>{`(${
+                                              size?.circumference || "-"
+                                            })`}</span>
+                                          )}
                                         </label>
                                       </div>
                                     </CommandItem>
@@ -1350,7 +1352,9 @@ const AddProduct = () => {
                             className="bg-gray-100 px-2 py-1 rounded-md text-xs"
                           >
                             {size.label} - {size.unit}{" "}
-                            {`(${size?.circumference || "-"})`}
+                            {size?.circumference && (
+                              <span>{`(${size?.circumference || "-"})`}</span>
+                            )}
                           </span>
                         ) : null;
                       })}

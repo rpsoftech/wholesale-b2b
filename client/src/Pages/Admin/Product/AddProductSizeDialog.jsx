@@ -5,6 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
+  DialogFooter,
 } from "../../../components/ui/dialog";
 import { Label } from "../../../components/ui/label";
 import { Input } from "../../../components/ui/input";
@@ -20,36 +22,82 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { createProductSize } from "../../../api/Admin/ProductApi";
+import { getJewelleryType } from "../../../api/Admin/JewelleryApi";
 
 const sizeValidationSchema = Yup.object().shape({
-  label: Yup.string().required("Label is required"),
+  label: Yup.string().test(
+    "label-required",
+    "Size is required",
+    function (value) {
+      const { jewelryTypeSlug } = this.parent;
+      return jewelryTypeSlug !== "bangles" ? !!value : true;
+    }
+  ),
+  labelSize: Yup.string().test(
+    "labelSize-required",
+    "Label Size is required",
+    function (value) {
+      const { jewelryTypeSlug } = this.parent;
+      return jewelryTypeSlug === "bangles" ? !!value : true;
+    }
+  ),
   unit: Yup.string().required("Unit is required"),
   circumference: Yup.string().nullable(),
+  jewelryTypeId: Yup.string().required("Jewelry type is required"),
 });
 
 const AddProductSizeDialog = ({ onSuccess, children }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [jewelleryType, setJewelleryType] = useState([]);
+  const [selectedJewelryTypeSlug, setSelectedJewelryTypeSlug] = useState("");
+
+  useEffect(() => {
+    const fetchJewelryTypes = async () => {
+      try {
+        const res = await getJewelleryType();
+        setJewelleryType(res.data.data.jewelryType);
+      } catch (err) {
+        console.error("Error fetching jewelry types:", err);
+        toast.error("Failed to load jewelry types");
+      }
+    };
+
+    if (open) {
+      fetchJewelryTypes();
+    }
+  }, [open]);
 
   const formik = useFormik({
     initialValues: {
       label: "",
+      labelSize: "",
       unit: "",
       circumference: "",
+      jewelryTypeId: "",
+      jewelryTypeSlug: "",
     },
     validationSchema: sizeValidationSchema,
     onSubmit: async (values, { resetForm }) => {
       try {
         setLoading(true);
-        // Convert empty circumference to null
+        // Prepare payload based on jewelry type
         const payload = {
           ...values,
-          circumference: values.circumference === "" ? null : values.circumference,
+          // For bangles, use labelSize and set label to null
+          label: values.jewelryTypeSlug === "bangles" ? null : values.label,
+          labelSize:
+            values.jewelryTypeSlug === "bangles" ? values.labelSize : null,
+          circumference:
+            values.circumference === "" ? null : values.circumference,
         };
+
+        // Remove jewelryTypeSlug from payload as it's not needed in the API
+        delete payload.jewelryTypeSlug;
 
         const response = await createProductSize(payload);
 
-        if (response.status === 201) {
+        if (response.status === 200) {
           toast.success("Product size created successfully");
           resetForm();
           setOpen(false);
@@ -68,8 +116,22 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
     },
   });
 
+  const handleJewelryTypeChange = (value) => {
+    const selectedType = jewelleryType.find((type) => type.id === value);
+    const slug = selectedType?.jewelryTypeSlug || "";
+
+    setSelectedJewelryTypeSlug(slug);
+    formik.setFieldValue("jewelryTypeId", value);
+    formik.setFieldValue("jewelryTypeSlug", slug);
+
+    // Reset label and labelSize when changing jewelry type
+    formik.setFieldValue("label", "");
+    formik.setFieldValue("labelSize", "");
+  };
+
   const resetForm = () => {
     formik.resetForm();
+    setSelectedJewelryTypeSlug("");
   };
 
   useEffect(() => {
@@ -81,28 +143,76 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Product Size</DialogTitle>
+          <DialogTitle>Add Product Size</DialogTitle>
+          <DialogDescription>
+            Fill in the details to create a new product size.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={formik.handleSubmit} autoComplete="off">
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="label">Label</Label>
-              <Input
-                id="label"
-                name="label"
-                placeholder="Enter size label (e.g., 9)"
-                value={formik.values.label}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-              />
-              {formik.touched.label && formik.errors.label && (
-                <p className="text-xs text-red-500 -mt-1">
-                  {formik.errors.label}
-                </p>
-              )}
+              <Label htmlFor="jewelryTypeId">Jewelry Type</Label>
+              <Select
+                onValueChange={handleJewelryTypeChange}
+                value={formik.values.jewelryTypeId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select jewelry type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {jewelleryType.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      {type.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {formik.touched.jewelryTypeId &&
+                formik.errors.jewelryTypeId && (
+                  <p className="text-xs text-red-500 -mt-1">
+                    {formik.errors.jewelryTypeId}
+                  </p>
+                )}
             </div>
+
+            {selectedJewelryTypeSlug === "bangles" ? (
+              <div className="grid gap-2">
+                <Label htmlFor="labelSize">Label Size</Label>
+                <Input
+                  id="labelSize"
+                  name="labelSize"
+                  placeholder="Enter label size (e.g., 2-2, 2-4, 2-6)"
+                  value={formik.values.labelSize}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                />
+                {formik.touched.labelSize &&
+                  formik.errors.labelSize && (
+                    <p className="text-xs text-red-500 -mt-1">
+                      {formik.errors.labelSize}
+                    </p>
+                  )}
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                <Label htmlFor="label">Size</Label>
+                <Input
+                  id="label"
+                  name="label"
+                  placeholder="Enter size (e.g., 9)"
+                  value={formik.values.label}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                />
+                {formik.touched.label && formik.errors.label && (
+                  <p className="text-xs text-red-500 -mt-1">
+                    {formik.errors.label}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="grid gap-2">
               <Label htmlFor="unit">Unit</Label>
@@ -119,6 +229,7 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
                   <SelectItem value="MM">MM</SelectItem>
                   <SelectItem value="CM">CM</SelectItem>
                   <SelectItem value="INCH">INCH</SelectItem>
+                  <SelectItem value="IN">IN</SelectItem>
                   <SelectItem value="US">US</SelectItem>
                 </SelectContent>
               </Select>
@@ -158,7 +269,7 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 mt-4">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -169,7 +280,7 @@ const AddProductSizeDialog = ({ onSuccess, children }) => {
             <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Save"}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
