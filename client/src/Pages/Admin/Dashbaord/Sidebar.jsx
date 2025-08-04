@@ -37,6 +37,7 @@ import {
   LiaGiftSolid,
   LiaShippingFastSolid,
 } from "react-icons/lia";
+import { SiPurescript } from "react-icons/si";
 
 const menuItems = [
   {
@@ -362,10 +363,10 @@ const menuItems = [
         permission: "currency",
       },
       {
-        icon: <LiaShippingFastSolid className="size-4" />,
-        label: "Shipping Charges",
-        link: "/admin/cms/shipping-charges",
-        permission: "shipping-charges",
+        icon: <SiPurescript  className="size-4" />,
+        label: "Promotional Script",
+        link: "/admin/cms/promotional-script",
+        permission: "promotional-script",
       },
     ],
   },

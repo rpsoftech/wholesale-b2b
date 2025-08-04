@@ -599,7 +599,7 @@ const Footer = () => {
               <div className="flex flex-col sm:flex-row items-center gap-1">
                 <span className="flex items-center gap-1">
                   <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi
-                  Diamonds Store.
+                  Diamonds.
                 </span>
                 <span className="">All Rights Reserved.</span>
               </div>

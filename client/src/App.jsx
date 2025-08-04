@@ -260,7 +260,7 @@ function App() {
                   <Route path="cms/banners" element={<Banners />} />
                   <Route path="cms/important-links" element={<LegalDocs />} />
                   <Route path="cms/currency" element={<Currency />} />
-                  <Route path="cms/shipping-charges" element={<Shipping />} />
+                  <Route path="cms/promotional-script" element={<Shipping />} />
                   <Route path="cms/blog-page" element={<BlogPage />} />
                   <Route path="cms/blog-category" element={<BlogCategory />} />
                   <Route

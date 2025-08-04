@@ -38,13 +38,14 @@ import {
   deleteShippingCharge,
   getAllShippingCharges,
 } from "../../../../api/Admin/ShippingApi";
+import { Textarea } from "../../../../components/ui/textarea";
 
 // Validation schema
 const shippingSchema = Yup.object().shape({
   name: Yup.string().required("Name is required"),
-  price: Yup.number()
-    .required("Price is required")
-    .positive("Price must be positive"),
+  // price: Yup.number()
+  //   .required("Price is required")
+  //   .positive("Price must be positive"),
   content: Yup.string().required("Content is required"),
 });
 
@@ -67,7 +68,7 @@ const Shipping = () => {
       setShipping(response.data.data);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch shipping charges");
+      toast.error("Failed to fetch promotional scripts");
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ const Shipping = () => {
   const formik = useFormik({
     initialValues: {
       name: "",
-      price: "",
+      // price: "",
       content: "",
     },
     validationSchema: shippingSchema,
@@ -96,21 +97,21 @@ const Shipping = () => {
 
         if (response.data.success) {
           toast.success(
-            `Shipping charge ${isEditMode ? "updated" : "created"} successfully`
+            `Promotional script ${isEditMode ? "updated" : "created"} successfully`
           );
           resetForm();
           fetchData();
         } else {
           toast.error(
             response.data?.message ||
-              `Failed to ${isEditMode ? "update" : "create"} shipping charge`
+              `Failed to ${isEditMode ? "update" : "create"} promotional script`
           );
         }
       } catch (error) {
         console.log("Submit error:", error);
         toast.error(
           error.response?.data?.message ||
-            `Failed to ${isEditMode ? "update" : "create"} shipping charge`
+            `Failed to ${isEditMode ? "update" : "create"} promotional script`
         );
       } finally {
         setIsSubmitting(false);
@@ -126,7 +127,7 @@ const Shipping = () => {
 
       formik.setValues({
         name: shippingData.name,
-        price: shippingData.price,
+        // price: shippingData.price,
         content: shippingData.content,
       });
 
@@ -134,8 +135,8 @@ const Shipping = () => {
       setIsEditMode(true);
       setIsDialogOpen(true);
     } catch (error) {
-      console.log("Error fetching shipping charge:", error);
-      toast.error("Failed to load shipping charge for editing");
+      console.log("Error fetching promotional script:", error);
+      toast.error("Failed to load promotional script for editing");
     } finally {
       setLoading(false);
     }
@@ -170,17 +171,17 @@ const Shipping = () => {
     try {
       const response = await deleteShippingCharge(id);
       if (response.data.success) {
-        toast.success("Shipping charge deleted successfully");
+        toast.success("Promotional Script deleted successfully");
         fetchData();
       } else {
         toast.error(
-          response.data.message || "Failed to delete shipping charge"
+          response.data.message || "Failed to delete Promotional Script"
         );
       }
     } catch (error) {
       console.error("Delete error:", error);
       toast.error(
-        error.response?.data?.message || "Failed to delete shipping charge"
+        error.response?.data?.message || "Failed to delete Promotional Script"
       );
     }
   };
@@ -190,7 +191,7 @@ const Shipping = () => {
       <div className="mb-4 ">
         <h2 className="text-2xl font-semibold">CMS</h2>
         <div className="flex items-center justify-between gap-2 mt-2">
-          <h2 className="text-md font-semibold">Shipping Charges</h2>
+          <h2 className="text-md font-semibold">Promotional Script</h2>
 
           {/* <div className="flex items-center gap-2">
             <Button className="addButton truncate" onClick={openAddDialog}>
@@ -209,7 +210,7 @@ const Shipping = () => {
                   "S.No.",
                   "Name",
                   "Content",
-                  "Price",
+                  // "Price",
                   "Updated At",
                   "Action",
                 ].map((header) => (
@@ -225,7 +226,7 @@ const Shipping = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-20 text-center">
+                  <TableCell colSpan={5} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -239,9 +240,9 @@ const Shipping = () => {
                     <TableCell className="min-w-[160px] text-left">
                       {item.content}
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
+                    {/* <TableCell className="min-w-[100px]">
                       ₹{item.price}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[120px]">
                       {new Date(item.updatedAt).toLocaleDateString("en-US", {
                         day: "2-digit",
@@ -275,7 +276,7 @@ const Shipping = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
+                  <TableCell colSpan={5} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -292,12 +293,12 @@ const Shipping = () => {
         <DialogContent className="sm:max-w-[550px]">
           <DialogHeader>
             <DialogTitle>
-              {isEditMode ? "Edit Shipping Charge" : "Create Shipping Charge"}
+              {isEditMode ? "Edit Promotional Script" : "Create Promotional Script"}
             </DialogTitle>
             <DialogDescription className={'text-xs sm:text-sm '}>
               {isEditMode
-                ? "Update the shipping charge details below."
-                : "Fill in the details to create a new shipping charge."}
+                ? "Update the promotional script details below."
+                : "Fill in the details to create a new promotional script."}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={formik.handleSubmit} >
@@ -324,7 +325,7 @@ const Shipping = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 items-center gap-4">
+              {/* <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="price" className="text-left">
                   Price
                 </Label>
@@ -346,14 +347,14 @@ const Shipping = () => {
                     </div>
                   ) : null}
                 </div>
-              </div>
+              </div> */}
 
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="content" className="text-left">
                   Content
                 </Label>
                 <div className="col-span-3">
-                  <Input
+                  <Textarea
                     id="content"
                     name="content"
                     value={formik.values.content}
@@ -378,8 +379,8 @@ const Shipping = () => {
                 {isSubmitting
                   ? "Saving..."
                   : isEditMode
-                  ? "Update Shipping"
-                  : "Create Shipping"}
+                  ? "Update"
+                  : "Create"}
               </Button>
             </DialogFooter>
           </form>
@@ -392,7 +393,7 @@ const Shipping = () => {
           <DialogHeader>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this shipping charge? This action
+              Are you sure you want to delete this promotional script? This action
               cannot be undone.
             </DialogDescription>
           </DialogHeader>

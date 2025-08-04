@@ -1,18 +1,12 @@
-import React, { useContext, useEffect, useState } from "react";
-import { IoIosArrowDown } from "react-icons/io";
-import { CurrencyContext } from "../../Context/CurrencyContext";
+import React, { useEffect, useState } from "react";
 import CurrencyToggle from "../CurrencyToggle/CurrencyToggle";
 import {
   getAllPublicCurrencies,
   getPublicShippingCharges,
 } from "../../api/Public/publicApi";
 import { Skeleton } from "../ui/skeleton";
-import { set } from "date-fns";
 
 const TopBar = () => {
-  const { convertPrice, currency, getCurrencySymbol } =
-    useContext(CurrencyContext);
-  const Price = 499;
   const [shipping, setShipping] = useState(null);
   const [currencyList, setCurrencyList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,10 +38,7 @@ const TopBar = () => {
       {loading ? (
         <Skeleton width={200} height={16} />
       ) : (
-        <span>
-          {shipping?.content} {getCurrencySymbol(currency)}
-          {convertPrice(shipping?.price || "").toFixed(2)}{" "}
-        </span>
+        <span>{shipping?.content}</span>
       )}
 
       <div className="hidden md:block">
