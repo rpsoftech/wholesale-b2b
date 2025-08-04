@@ -121,7 +121,7 @@ const MobileFooter = () => {
             <Link to="/terms-and-conditions">Terms And Conditions</Link>
           </li>
           <li>
-            <Link to="/return-and-refund">
+            <Link to="/exchange-return-and-refund-policy">
               Exchange Return And Refund Policy
             </Link>
           </li>
