@@ -222,7 +222,6 @@ const AddProduct = () => {
     metalColor: [],
   });
 
-  console.log("filterOptions=", filterOptions);
 
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
@@ -695,7 +694,6 @@ const AddProduct = () => {
       // Handle product variants - only required fields
 
       formData.productVariantData.forEach((variant, index) => {
-        console.log("variant=", variant);
 
         // formDataToSend.append(
         //   `productVariantData[${index}][screwOption]`,

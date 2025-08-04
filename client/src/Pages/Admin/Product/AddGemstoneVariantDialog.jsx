@@ -20,11 +20,13 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { getGemstoneType, createGemstoneVariant } from "../../../api/Admin/GemstoneApi";
+import { FiImage, FiX } from "react-icons/fi";
 
 const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
   const [open, setOpen] = useState(false);
   const [gemstoneTypes, setGemstoneTypes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
 
   const validationSchema = Yup.object().shape({
     gemstoneTypeId: Yup.string().required("Gemstone type is required"),
@@ -36,8 +38,18 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
     gemstonePrice: Yup.number()
       .required("Price is required")
       .min(0, "Price must be positive"),
-    certification: Yup.string(),
-    certificateNumber: Yup.string(),
+    image: Yup.mixed()
+      .required("Image is required")
+      .test("fileSize", "File too large", (value) => {
+        if (!value) return true; // if no file, let required validation handle it
+        return value.size <= 5 * 1024 * 1024; // 5MB
+      })
+      .test("fileType", "Unsupported file format", (value) => {
+        if (!value) return true; // if no file, let required validation handle it
+        return ["image/jpeg", "image/png", "image/jpg"].includes(value.type);
+      }),
+    // certification: Yup.string(),
+    // certificateNumber: Yup.string(),
   });
 
   const formik = useFormik({
@@ -51,6 +63,7 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
       gemstonePrice: "",
       certification: "",
       certificateNumber: "",
+      image: null,
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -61,12 +74,20 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
           gemstonePrice: Number(values.gemstonePrice),
         };
         
-        const response = await createGemstoneVariant(payload);
+        // You'll need to modify your API call to handle file upload
+        const formData = new FormData();
+        Object.keys(payload).forEach(key => {
+          formData.append(key, payload[key]);
+        });
+        
+        const response = await createGemstoneVariant(formData);
+        
         if (response.status === 201) {
           toast.success("Gemstone variant added successfully");
           onSuccess();
           setOpen(false);
           formik.resetForm();
+          setImagePreview(null);
         } else {
           toast.error(response.data?.message || "Failed to add gemstone variant");
         }
@@ -301,6 +322,68 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
                     {formik.errors.certificateNumber}
                   </div>
                 )}
+            </div>
+
+            {/* Image Upload */}
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="image">Gemstone Image</Label>
+              <input
+                id="image"
+                name="image"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.currentTarget.files[0];
+                  if (file) {
+                    formik.setFieldValue("image", file);
+                    const previewUrl = URL.createObjectURL(file);
+                    setImagePreview(previewUrl);
+                  }
+                }}
+              />
+
+              {!imagePreview ? (
+                <div
+                  onClick={() => document.getElementById("image").click()}
+                  className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-8 cursor-pointer hover:border-primary transition-colors"
+                >
+                  <FiImage className="h-10 w-10 text-gray-400 mb-3" />
+                  <p className="text-sm text-gray-500 mb-1">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    PNG, JPG (Max. 5MB)
+                  </p>
+                </div>
+              ) : (
+                <div className="relative group">
+                  <div className="border rounded-lg overflow-hidden">
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full h-48 object-contain bg-gray-100"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      formik.setFieldValue("image", null);
+                      setImagePreview(null);
+                      document.getElementById("image").value = "";
+                    }}
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 transition-colors"
+                  >
+                    <FiX className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {formik.touched.image && formik.errors.image && (
+                <div className="text-red-500 text-xs -mt-1">
+                  {formik.errors.image}
+                </div>
+              )}
             </div>
           </div>
 
