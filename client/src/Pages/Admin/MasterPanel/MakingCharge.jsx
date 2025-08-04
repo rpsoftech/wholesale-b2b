@@ -656,8 +656,9 @@ const MakingCharge = () => {
                       <TableCell className="min-w-[120px]">
                         {item.chargeCategory || "N/A"}
                       </TableCell>
-                      <TableCell className="min-w-[100px] flex flex-col justify-center truncate">
-                        <span>
+                      <TableCell className="min-w-[100px] ">
+                       <div className="flex flex-col justify-center truncate">
+                         <span>
                           <span className="font-medium text-black">
                             Min Weight:
                           </span>{" "}
@@ -669,6 +670,7 @@ const MakingCharge = () => {
                           </span>{" "}
                           {item.maxWeight || "N/A"}
                         </span>
+                       </div>
                       </TableCell>
                       <TableCell className="min-w-[100px]">
                         {item.chargeValue !== undefined ? (
@@ -693,7 +695,7 @@ const MakingCharge = () => {
                           "N/A"
                         )}
                       </TableCell>
-                      <TableCell className="min-w-[120px]">
+                      <TableCell className="min-w-[170px]">
                         <div className="flex items-center justify-center gap-1">
                           {item.globalMakingChargeSlug}
                           <button

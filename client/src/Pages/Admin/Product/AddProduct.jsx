@@ -52,6 +52,7 @@ import {
 import AddMetalVariantDialog from "./AddMetalVariantDialog";
 import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
 import AddProductSizeDialog from "./AddProductSizeDialog";
+import AddMakingChargeWeightRangeDialog from "./AddMakingChargeWeightRangeDialog";
 
 const DRAFT_KEY = "product_drafts";
 const AddProduct = () => {
@@ -1595,9 +1596,22 @@ const AddProduct = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Making Charge Weight Range
-                  </Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-gray-700">
+                      Making Charge Weight Range
+                    </Label>
+                    <AddMakingChargeWeightRangeDialog
+                      onSuccess={() => {
+                        fetchAllMakingChargeWeightRanges().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            makingChargeWeightRangeOptions:
+                              res.data?.data?.makingCharges || [],
+                          }));
+                        });
+                      }}
+                    />
+                  </div>
                   <Select
                     value={variant.makingChargeWeightRangeId}
                     onValueChange={(value) =>
