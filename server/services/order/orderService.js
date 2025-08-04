@@ -247,6 +247,7 @@ const orderService = {
             isRedeemed: true,
             redeemedById: customerId,
             redeemedAt: new Date(),
+            orderId: order.id,
           },
         });
       }
