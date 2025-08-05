@@ -204,6 +204,7 @@ const productVariantService = {
       newArrivalUntil = null,
       returnPolicyText = null,
       screwOptions = [],
+      makingChargePrice = 0,
       numberOfDiamonds = 0,
       numberOfgemStones = 0,
       numberOfSideDiamonds = 0,
@@ -285,6 +286,8 @@ const productVariantService = {
       gemstoneVariant,
       chargeRange
     );
+    console.log("makingCharge:", makingCharge);
+    
 
     // const metalCost =
     //   Number.parseFloat(metalWeightInGram) *
@@ -335,6 +338,7 @@ const productVariantService = {
         numberOfSideDiamonds: parseInt(numberOfSideDiamonds) || 0,
         sideDiamondPriceCarat: parseFloat(sideDiamondPriceCarat) || 0,
         sideDiamondWeight: parseFloat(sideDiamondWeight) || 0,
+        makingChargePrice: Math.round(makingCharge),
         sideDiamondQuality: sideDiamondQuality,
         totalPriceSideDiamond: sideDiamondCost,
         metalVariantId,
@@ -1836,10 +1840,8 @@ const productVariantService = {
 
       const productWithVariants = await prisma.product.findUnique({
         where: { id: existingProductVariant.productId },
-         include: { productVariant: true } 
+        include: { productVariant: true },
       });
-
-      
 
       if (productWithVariants.productVariant.length === 0) {
         await prisma.product.delete({

@@ -115,9 +115,9 @@ const AddProduct = () => {
           gemstoneWeightCarat: "",
           stock: 0,
           gst: "",
-          isFeatured: false,
-          isNewArrival: false,
-          newArrivalUntil: "",
+          // isFeatured: false,
+          // isNewArrival: false,
+          // newArrivalUntil: "",
           numberOfDiamonds: null,
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
@@ -486,14 +486,14 @@ const AddProduct = () => {
           gemstoneWeightCarat: "",
           stock: "",
           gst: "",
-          isFeatured: false,
-          isNewArrival: false,
+          // isFeatured: false,
+          // isNewArrival: false,
           numberOfDiamonds: null,
           numberOfSideDiamonds: null,
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
           sideDiamondQuality: null,
-          newArrivalUntil: "",
+          // newArrivalUntil: "",
           returnPolicy: "",
           note: "",
           screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
@@ -786,18 +786,18 @@ const AddProduct = () => {
           `productVariantData[${index}][note]`,
           variant.note
         );
-        formDataToSend.append(
-          `productVariantData[${index}][isFeatured]`,
-          variant.isFeatured ? "true" : "false"
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][isNewArrival]`,
-          variant.isNewArrival ? "true" : "false"
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][newArrivalUntil]`,
-          variant.newArrivalUntil || ""
-        );
+        // formDataToSend.append(
+        //   `productVariantData[${index}][isFeatured]`,
+        //   variant.isFeatured ? "true" : "false"
+        // );
+        // formDataToSend.append(
+        //   `productVariantData[${index}][isNewArrival]`,
+        //   variant.isNewArrival ? "true" : "false"
+        // );
+        // formDataToSend.append(
+        //   `productVariantData[${index}][newArrivalUntil]`,
+        //   variant.newArrivalUntil || ""
+        // );
         formDataToSend.append(
           `productVariantData[${index}][continueSelling]`,
           variant.continueSelling ? "true" : "false"
@@ -1706,7 +1706,7 @@ const AddProduct = () => {
                   />
                 </div>
 
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}
                     className="text-gray-700"
@@ -1727,9 +1727,9 @@ const AddProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
 
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label
                     htmlFor={`isNewArrival-${index}`}
                     className="text-gray-700"
@@ -1754,7 +1754,7 @@ const AddProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
 
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Return Policy</Label>
@@ -1959,7 +1959,7 @@ const AddProduct = () => {
                   ))}
                 </div>
 
-                {variant.isNewArrival && (
+                {/* {variant.isNewArrival && (
                   <div className="space-y-2">
                     <Label className="text-gray-700">New Arrival Until</Label>
                     <Input
@@ -1975,7 +1975,7 @@ const AddProduct = () => {
                       className="w-full"
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* Checkbox */}
                 <div className="md:col-span-2 flex items-center gap-3">
@@ -2337,9 +2337,9 @@ const AddProduct = () => {
                       gemstoneWeightCarat: "",
                       stock: "",
                       gst: "",
-                      isFeatured: false,
-                      isNewArrival: false,
-                      newArrivalUntil: "",
+                      // isFeatured: false,
+                      // isNewArrival: false,
+                      // newArrivalUntil: "",
                       returnPolicy: "",
                       note: "",
                       screwOption: [],

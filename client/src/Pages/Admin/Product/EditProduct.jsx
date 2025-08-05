@@ -187,12 +187,12 @@ const EditProduct = () => {
         sideDiamondPriceCarat: null,
         sideDiamondWeight: null,
         sideDiamondQuality: null,
-        isFeatured: false,
-        isNewArrival: false,
+        // isFeatured: false,
+        // isNewArrival: false,
         length: null,
         width: null,
         height: null,
-        newArrivalUntil: "",
+        // newArrivalUntil: "",
         returnPolicy: "",
         note: "",
         screwOption: [
@@ -391,9 +391,9 @@ const EditProduct = () => {
           sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
           sideDiamondWeight: variant.sideDiamondWeight || null,
           sideDiamondQuality: variant.sideDiamondQuality || null,
-          isFeatured: variant.isFeatured || false,
-          isNewArrival: variant.isNewArrival || false,
-          newArrivalUntil: variant.newArrivalUntil || "",
+          // isFeatured: variant.isFeatured || false,
+          // isNewArrival: variant.isNewArrival || false,
+          // newArrivalUntil: variant.newArrivalUntil || "",
           returnPolicy: variant.returnPolicyText || "",
           note: variant.note || "",
           screwOption: variant.ScrewOption?.map((screw) => ({
@@ -675,9 +675,9 @@ const EditProduct = () => {
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
           sideDiamondQuality: null,
-          isFeatured: false,
-          isNewArrival: false,
-          newArrivalUntil: "",
+          // isFeatured: false,
+          // isNewArrival: false,
+          // newArrivalUntil: "",
           returnPolicy: "",
           note: "",
           screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
@@ -899,12 +899,12 @@ const EditProduct = () => {
           sideDiamondPriceCarat: variant.sideDiamondPriceCarat || null,
           sideDiamondWeight: variant.sideDiamondWeight || null,
           sideDiamondQuality: variant.sideDiamondQuality || null,
-          isFeatured: Boolean(variant.isFeatured),
-          isNewArrival: Boolean(variant.isNewArrival),
+          // isFeatured: Boolean(variant.isFeatured),
+          // isNewArrival: Boolean(variant.isNewArrival),
           length: variant.length ? variant.length : null,
           width: variant.width ? variant.width : null,
           height: variant.height ? variant.height : null,
-          newArrivalUntil: variant.newArrivalUntil || null,
+          // newArrivalUntil: variant.newArrivalUntil || null,
           returnPolicyText: variant.returnPolicy,
           note: variant.note,
           continueSelling: Boolean(variant.continueSelling),
@@ -1869,7 +1869,7 @@ const EditProduct = () => {
                     className="w-full"
                   />
                 </div>
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label
                     htmlFor={`isFeatured-${index}`}
                     className="text-gray-700"
@@ -1890,8 +1890,8 @@ const EditProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
-                <div className="space-y-2">
+                </div> */}
+                {/* <div className="space-y-2">
                   <Label
                     htmlFor={`isNewArrival-${index}`}
                     className="text-gray-700"
@@ -1916,7 +1916,7 @@ const EditProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Return Policy</Label>
                   <Textarea
@@ -2163,7 +2163,7 @@ const EditProduct = () => {
                     </div>
                   ))}
                 </div>
-                {variant.isNewArrival && (
+                {/* {variant.isNewArrival && (
                   <div className="space-y-2">
                     <Label className="text-gray-700">New Arrival Until</Label>
                     <Input
@@ -2179,7 +2179,7 @@ const EditProduct = () => {
                       className="w-full"
                     />
                   </div>
-                )}
+                )} */}
                 {/* Checkbox */}
                 <div className="md:col-span-2 flex items-center gap-3">
                   <Checkbox

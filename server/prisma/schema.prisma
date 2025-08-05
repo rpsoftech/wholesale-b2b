@@ -589,6 +589,7 @@ model ProductVariant {
   diamondPrice              Float?
   finalPrice                Float?
   grossWeight               Float?
+  makingChargePrice         Float?                   
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique
@@ -605,8 +606,8 @@ model ProductVariant {
   makingChargeWeightRangeId String?
   Karigar                   KarigarDetails?          @relation(fields: [karigarId], references: [id])
   karigarId                 String?
-  isFeatured                Boolean                  @default(false)
-  isNewArrival              Boolean                  @default(false)
+  isFeatured                Boolean?                  @default(false)
+  isNewArrival              Boolean?                  @default(false)
   newArrivalUntil           DateTime?
   returnPolicyText          String?
   note                      String?

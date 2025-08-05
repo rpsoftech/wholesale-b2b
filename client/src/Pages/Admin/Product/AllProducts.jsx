@@ -832,10 +832,9 @@ const AllProducts = () => {
                   "Price",
                   "Created At",
                   "Status",
-                  "Featured",
+                  // "Featured",
                   "Gift",
-                  "On Sale",
-
+                  // "On Sale",
                   "Actions",
                 ].map((header) => (
                   <TableHead
@@ -886,11 +885,11 @@ const AllProducts = () => {
                       />
                      </div>
                     </TableCell>{" "}
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[160px]">
                       {item.metalVariant?.metalType?.name} -{" "}
                       {item.metalVariant?.purityLabel} - {item.metalColor?.name}
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[160px]">
                       {item.gemstoneVariant?.gemstoneType?.name} -{" "}
                       {item.gemstoneVariant?.clarity}
                     </TableCell>
@@ -954,7 +953,7 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    {/* <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isFeatured}
                         onCheckedChange={() =>
@@ -965,7 +964,7 @@ const AllProducts = () => {
                           )
                         }
                       />
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isGift}
@@ -974,7 +973,7 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    {/* <TableCell className="min-w-[120px]">
                       <Switch
                         checked={item.isNewArrival}
                         onCheckedChange={() =>
@@ -985,7 +984,7 @@ const AllProducts = () => {
                           )
                         }
                       />
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[120px] text-center">
                       <div className="flex items-center justify-center gap-2">
                         <Link

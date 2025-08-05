@@ -245,8 +245,8 @@ export default function ProductDetailsPage() {
     { label: "GST (%)", value: product.gst },
     { label: "SKU", value: product.sku || "N/A" },
     { label: "Status", value: product.isActive ? "Active" : "Inactive" },
-    { label: "Featured", value: product.isFeatured ? "Yes" : "No" },
-    { label: "New Arrival", value: product.isNewArrival ? "Yes" : "No" },
+    // { label: "Featured", value: product.isFeatured ? "Yes" : "No" },
+    // { label: "New Arrival", value: product.isNewArrival ? "Yes" : "No" },
     { label: "Return Policy", value: product.returnPolicyText },
     { label: "Length", value: product.length },
     { label: "Width", value: product.width },
@@ -389,6 +389,10 @@ export default function ProductDetailsPage() {
       label: "Category Set",
       value: product.MakingChargeWeightRange?.MakingChargeCategorySet?.category,
     },
+    {
+      label: "Making & Wastage Price",
+      value: formatPrice(product?.makingChargePrice),
+    },
   ];
 
   const globalDiscountInfo = [
@@ -442,7 +446,7 @@ export default function ProductDetailsPage() {
     const isVideo = isVideoFile(media.imageUrl);
 
     return (
-      <div className="flex-shrink-0">
+      <div className="flex-shrink-0 bg-white">
         {isVideo ? (
           <video
             src={media.imageUrl}
@@ -543,7 +547,7 @@ export default function ProductDetailsPage() {
                   <div className="flex flex-row gap-3">
                     {/* First item (fixed size) */}
                     {product.productVariantImage?.length > 0 && (
-                      <div className="h-52 w-48 flex-shrink-0">
+                      <div className="h-52 w-48 bg-white flex-shrink-0">
                         {" "}
                         {/* Prevent shrinking */}
                         {isVideoFile(

@@ -213,6 +213,7 @@ const productService = {
                 sideDiamondWeight: Number.parseFloat(variant.sideDiamondWeight),
                 sideDiamondQuality: variant.sideDiamondQuality || "Good",
                 totalPriceSideDiamond: sideDiamondCost,
+                makingChargePrice: Math.round(makingCharge),
                 metalVariantId: variant.metalVariantId,
                 metalColorId: variant.metalColorId,
                 gemstoneVariantId: variant.gemstoneVariantId,
@@ -243,9 +244,9 @@ const productService = {
                 width: variant.width,
                 height: variant.height,
                 gst: Number.parseInt(variant.gst) ?? 0,
-                isFeatured: variant.isFeatured === "false" ? false : true,
-                isNewArrival: variant.isNewArrival === "false" ? false : true,
-                newArrivalUntil: variant.newArrivalUntil || null,
+                // isFeatured: variant.isFeatured === "false" ? false : true,
+                // isNewArrival: variant.isNewArrival === "false" ? false : true,
+                // newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
                 // ScrewOption: {
                 //   create: JSON.parse(variant.screwOption)?.map((screw) => ({
@@ -858,6 +859,8 @@ const productService = {
               chargeRange
             );
 
+            
+
             const sku = generateSku(
               jewelryType,
               metalVariant?.purityLabel,
@@ -882,9 +885,9 @@ const productService = {
                   karigarId: variant.karigarId,
                   stock: variant.stock,
                   gst: variant.gst,
-                  isFeatured: variant.isFeatured,
-                  isNewArrival: variant.isNewArrival,
-                  newArrivalUntil: variant.newArrivalUntil,
+                  // isFeatured: variant.isFeatured,
+                  // isNewArrival: variant.isNewArrival,
+                  // newArrivalUntil: variant.newArrivalUntil,
                   returnPolicyText: variant.returnPolicyText,
                   screwOptions,
                   numberOfDiamonds: variant.numberOfDiamonds,
@@ -943,6 +946,7 @@ const productService = {
                     parseFloat(variant.sideDiamondPriceCarat) || 0,
                   sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
                   sideDiamondQuality: variant.sideDiamondQuality ,
+                  makingChargePrice: Math.round(makingCharge),
                   totalPriceSideDiamond: sideDiamondCost,
                   metalVariant: { connect: { id: variant.metalVariantId } },
                   metalColor: variant.metalColorId
@@ -986,9 +990,9 @@ const productService = {
                   width: variant.width,
                   height: variant.height,
                   gst: variant.gst,
-                  isFeatured: !!variant.isFeatured,
-                  isNewArrival: !!variant.isNewArrival,
-                  newArrivalUntil: variant.newArrivalUntil || null,
+                  // isFeatured: !!variant.isFeatured,
+                  // isNewArrival: !!variant.isNewArrival,
+                  // newArrivalUntil: variant.newArrivalUntil || null,
                   returnPolicyText: variant.returnPolicyText || null,
                   ScrewOption: {
                     deleteMany: {},
@@ -1564,9 +1568,9 @@ const productService = {
                 gemstoneWeightInCarat: diamondInWeightCarat,
                 stock,
                 gst,
-                isFeatured,
-                isNewArrival,
-                newArrivalUntil,
+                // isFeatured,
+                // isNewArrival,
+                // newArrivalUntil,
                 returnPolicyText,
                 screwOption = "[]",
                 images = [],
@@ -1738,9 +1742,9 @@ const productService = {
                   length: variant.length ? String(variant.length) : null,
                   note: variant.note,
                   sku,
-                  isFeatured: isFeatured ?? false,
-                  isNewArrival: isNewArrival ?? false,
-                  newArrivalUntil: newArrivalUntil || null,
+                  // isFeatured: isFeatured ?? false,
+                  // isNewArrival: isNewArrival ?? false,
+                  // newArrivalUntil: newArrivalUntil || null,
                   returnPolicyText: returnPolicyText || null,
                   ScrewOption: {
                     create: (() => {

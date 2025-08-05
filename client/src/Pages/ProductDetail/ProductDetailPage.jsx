@@ -528,7 +528,8 @@ export default function ProductDetailPage() {
                           {product.jewelryType?.name.toLowerCase() === "bangles"
                             ? ""
                             : formatSizeUnit(size.unit)}
-                          {size.circumference ? `- ${size.circumference}` : ""}  {product.jewelryType?.name.toLowerCase() === "bangles"
+                          {size.circumference ? `- ${size.circumference}` : ""}{" "}
+                          {product.jewelryType?.name.toLowerCase() === "bangles"
                             ? formatSizeUnit(size.unit)
                             : ""}
                         </option>
@@ -786,11 +787,15 @@ export default function ProductDetailPage() {
                               <table className="w-full text-xs sm:text-xs table-auto text-left">
                                 <tbody className="">
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Total Carat Weight
                                     </td>
                                     <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                     {((currentVariant?.gemstoneWeightInCarat || 0) + (currentVariant?.sideDiamondWeight || 0)).toFixed(3)}
+                                      {(
+                                        (currentVariant?.gemstoneWeightInCarat ||
+                                          0) +
+                                        (currentVariant?.sideDiamondWeight || 0)
+                                      ).toFixed(3)}
                                       Carat
                                     </td>
                                   </tr>
@@ -889,6 +894,14 @@ export default function ProductDetailPage() {
                                       {currentVariant.numberOfDiamonds}
                                     </td>
                                   </tr>
+                                  <tr className="bg-white">
+                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      Number of Side Diamonds
+                                    </td>
+                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      {currentVariant.numberOfSideDiamonds}
+                                    </td>
+                                  </tr>
                                   <tr className="bg-gray">
                                     <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Side Diamonds Quality
@@ -983,21 +996,22 @@ export default function ProductDetailPage() {
                             </div>
                           )}
 
-                          <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                            <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
-                              <span className="text-center">
-                                Making Details
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
-                              <span>Components</span>
-                              <span className="text-right">Value</span>
-                            </div>
+                          {currentVariant?.makingChargePrice && (
+                            <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
+                              <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                                <span className="text-center">
+                                  Making Details
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                                <span>Components</span>
+                                <span className="text-right">Value</span>
+                              </div>
 
-                            <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
-                              <span>Making & Wastage</span>
-                              <span className="text-right">
-                                {currentVariant?.MakingChargeWeightRange
+                              <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                                <span>Making & Wastage</span>
+                                <span className="text-right">
+                                  {/* {currentVariant?.MakingChargeWeightRange
                                   ?.chargeType === "FIXED" &&
                                   `${displayPrice(
                                     currentVariant?.MakingChargeWeightRange
@@ -1013,10 +1027,14 @@ export default function ProductDetailPage() {
                                   `${displayPrice(
                                     currentVariant?.MakingChargeWeightRange
                                       ?.chargeValue
-                                  )}/gm`}
-                              </span>
+                                  )}/gm`} */}
+                                  {displayPrice(
+                                    currentVariant?.makingChargePrice
+                                  )}
+                                </span>
+                              </div>
                             </div>
-                          </div>
+                          )}
                         </>
                       )}
                       <div className="border-t text-xs sm:text-xs border-brown overflow-hidden font-normal bg-white">
