@@ -972,6 +972,7 @@ model ProductReview {
   images          String[] // optional image URLs
   isVerifiedBuyer Boolean  @default(true)
   isApproved      Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
   helpfulCount    Int      @default(0)
   reported        Boolean  @default(false)
 

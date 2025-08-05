@@ -60,6 +60,15 @@ const productReviewController = {
     }
   },
 
+  async featureReview(req, res) {
+    try {
+      const review = await productReviewService.featureReview(req.params);
+      res.status(200).json({ success: true, data: review });
+    } catch (error) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  },
+
   async rejectReview(req, res) {
     try {
       const review = await productReviewService.rejectReview(req.params.id);

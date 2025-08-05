@@ -14,5 +14,10 @@ router.patch(
   "/admin/reviews/isApproved/:id/:status",
   productReviewController.approveReview
 );
+
+router.patch(
+  "/admin/reviews/isFeatured/:id/:status",
+  productReviewController.featureReview
+);
 router.delete("/admin/reviews/:id", productReviewController.deleteReview);
 export default router;

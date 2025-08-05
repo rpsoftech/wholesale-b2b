@@ -21,6 +21,7 @@ import DataLoading from "../../../components/Loaders/DataLoading";
 import {
   approveReview,
   deleteReview,
+  featureReview,
   getAllReviews,
 } from "../../../api/Admin/ReviewApi";
 import { toast } from "sonner";
@@ -76,7 +77,7 @@ const Reviews = () => {
 
   useEffect(() => {
     fetchData(filters.page);
-  }, [debouncedSearch,filters.isApproved, filters.page, filters.limit]);
+  }, [debouncedSearch, filters.isApproved, filters.page, filters.limit]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState(null);
@@ -137,6 +138,34 @@ const Reviews = () => {
     }
   };
 
+  const [togIds, setTogIds] = useState({});
+
+  const handleStatus = async (id, currentStatus) => {
+    setTogIds((prev) => ({ ...prev, [id]: true }));
+
+    try {
+      const res = await featureReview(id, !currentStatus);
+      const newStatus = !currentStatus;
+      toast.success(
+        newStatus
+          ? "Review has been featured !!"
+          : "Review has been unfeatured !!"
+      );
+      setReviews((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isFeatured: newStatus } : item
+        )
+      );
+    } catch (error) {
+      console.log("Toggle failed:", error);
+      toast.error(
+        `Failed to ${currentStatus ? "unfeature" : "feature"} review`
+      );
+    } finally {
+      setTogIds((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
   const handleViewDetails = (review) => {
     setSelectedReview(review);
     setViewDialogOpen(true);
@@ -152,53 +181,53 @@ const Reviews = () => {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-lg sm:text-2xl font-semibold">Reviews & Ratings</h2>
 
-      <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="w-auto sm:w-auto bg-white rounded-full">
-          <Select
-            onValueChange={(value) => {
-              handleFilterChangeHook({
-                target: {
-                  name: "isApproved",
-                  value: value === "all" ? "" : value,
-                },
-              });
-            }}
-            aria-label="Filter by approved status"
-            value={filters.isApproved || "all"}
-          >
-            <SelectTrigger className="w-full rounded-full font-medium">
-              <SelectValue placeholder="Filter by approved status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="true">Approved</SelectItem>
-              <SelectItem value="false">Disapproved</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="relative flex items-center w-full sm:max-w-[250px]">
-          <div className="absolute left-3 text-gray-400">
-            <FiSearch className="w-5 h-5" />
-          </div>
-          <input
-            type="text"
-            name="search"
-            value={filters.search}
-            onChange={handleFilterChangeHook}
-            placeholder="Search ..."
-            autoComplete="off"
-            className="w-full py-2 pl-10 text-xs sm:text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
-          />
-          {filters.search && (
-            <button
-              onClick={clearFilters}
-              className="absolute right-3 text-gray-400 hover:text-gray-600"
+            <Select
+              onValueChange={(value) => {
+                handleFilterChangeHook({
+                  target: {
+                    name: "isApproved",
+                    value: value === "all" ? "" : value,
+                  },
+                });
+              }}
+              aria-label="Filter by approved status"
+              value={filters.isApproved || "all"}
             >
-              <FiX className="w-5 h-5" />
-            </button>
-          )}
+              <SelectTrigger className="w-full rounded-full font-medium">
+                <SelectValue placeholder="Filter by approved status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="true">Approved</SelectItem>
+                <SelectItem value="false">Disapproved</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="relative flex items-center w-full sm:max-w-[250px]">
+            <div className="absolute left-3 text-gray-400">
+              <FiSearch className="w-5 h-5" />
+            </div>
+            <input
+              type="text"
+              name="search"
+              value={filters.search}
+              onChange={handleFilterChangeHook}
+              placeholder="Search ..."
+              autoComplete="off"
+              className="w-full py-2 pl-10 text-xs sm:text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+            />
+            {filters.search && (
+              <button
+                onClick={clearFilters}
+                className="absolute right-3 text-gray-400 hover:text-gray-600"
+              >
+                <FiX className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
       </div>
 
       <div className="rounded-xl border">
@@ -214,6 +243,7 @@ const Reviews = () => {
                   "Verified",
                   // "Helpfull Count",
                   "Status",
+                  "Featured",
                   "Date",
                   "Actions",
                 ].map((header) => (
@@ -298,6 +328,15 @@ const Reviews = () => {
                       >
                         {item.isApproved ? "Approved" : "Disapproved"}
                       </button>
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      <Switch
+                        checked={item.isFeatured}
+                        onCheckedChange={() =>
+                          handleStatus(item.id, item.isFeatured)
+                        }
+                        disabled={togglingIds[item.id]}
+                      />
                     </TableCell>
                     <TableCell className="min-w-[140px]">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {

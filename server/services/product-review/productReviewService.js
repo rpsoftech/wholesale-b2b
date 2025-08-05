@@ -1,3 +1,4 @@
+import { features } from "node:process";
 import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
 
@@ -72,7 +73,7 @@ const productReviewService = {
         totalCount
       );
       const reviews = await prisma.productReview.findMany({
-        where: { ...whereFilter , isApproved: true },
+        where: { ...whereFilter, isApproved: true },
         skip,
         take: limit,
         orderBy: { createdAt: "desc" },
@@ -201,6 +202,36 @@ const productReviewService = {
     } catch (error) {
       throw new Error(
         "Something went wrong while approving review: " + error.message
+      );
+    }
+  },
+
+  async featureReview(data) {
+    const { id, status } = data;
+    console.log("data=", data);
+
+    try {
+      // First check how many reviews are currently featured
+      const featuredCount = await prisma.productReview.count({
+        where: { isFeatured: true },
+      });
+
+      // Determine the new status from the input
+      const newStatus = status === "true";
+
+      // If trying to feature a review but already reached the limit
+      if (newStatus && featuredCount >= 20) {
+        throw new Error("You have reached your limit of 20 featured reviews");
+      }
+
+      // If trying to unfeature a review, or feature with available slots
+      return await prisma.productReview.update({
+        where: { id: id },
+        data: { isFeatured: newStatus },
+      });
+    } catch (error) {
+      throw new Error(
+        "Something went wrong while featuring review: " + error.message
       );
     }
   },
