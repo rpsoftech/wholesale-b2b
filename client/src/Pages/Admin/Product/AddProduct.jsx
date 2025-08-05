@@ -841,6 +841,8 @@ const AddProduct = () => {
   };
 
   const editorContent = useRef(null);
+  const editorReturnContent = useRef(null);
+  const editorNoteContent = useRef(null);
 
   /* The most important point*/
   const config = useMemo(
@@ -1758,7 +1760,7 @@ const AddProduct = () => {
 
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Return Policy</Label>
-                  <Textarea
+                  {/* <Textarea
                     type="text"
                     value={variant.returnPolicy}
                     onChange={(e) =>
@@ -1766,6 +1768,15 @@ const AddProduct = () => {
                     }
                     placeholder="Return policy"
                     className="w-full"
+                  /> */}
+                  <JoditEditor
+                    ref={editorReturnContent}
+                    config={config}
+                    value={formData.returnPolicy}
+                    onBlur={() => {}}
+                    onChange={(newContent) => {
+                      handleVariantChange(index, "returnPolicy", newContent);
+                    }}
                   />
                   {errors[`productVariantData[${index}].returnPolicy`] && (
                     <p className="text-red-500 text-sm">
@@ -1776,7 +1787,7 @@ const AddProduct = () => {
 
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Note</Label>
-                  <Textarea
+                  {/* <Textarea
                     type="text"
                     value={variant.note}
                     onChange={(e) =>
@@ -1784,6 +1795,15 @@ const AddProduct = () => {
                     }
                     placeholder="Note"
                     className="w-full"
+                  /> */}
+                  <JoditEditor
+                    ref={editorNoteContent}
+                    config={config}
+                    value={variant.note}
+                    onBlur={() => {}}
+                    onChange={(newContent) => {
+                      handleVariantChange(index, "note", newContent);
+                    }}
                   />
                   {errors[`productVariantData[${index}].note`] && (
                     <p className="text-red-500 text-sm">

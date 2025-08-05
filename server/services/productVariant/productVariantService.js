@@ -203,6 +203,7 @@ const productVariantService = {
       isNewArrival = false,
       newArrivalUntil = null,
       returnPolicyText = null,
+      note = null,
       screwOptions = [],
       makingChargePrice = 0,
       numberOfDiamonds = 0,
@@ -372,6 +373,7 @@ const productVariantService = {
         isNewArrival: isNewArrival === "false" ? false : Boolean(isNewArrival),
         newArrivalUntil,
         returnPolicyText,
+        note,
         length,
         width,
         height,
@@ -450,6 +452,7 @@ const productVariantService = {
     isNewArrival,
     newArrivalUntil,
     returnPolicyText,
+    note,
     screwOptions,
   }) {
     try {
@@ -559,6 +562,7 @@ const productVariantService = {
           isNewArrival,
           newArrivalUntil,
           returnPolicyText,
+          note,
         },
       });
 

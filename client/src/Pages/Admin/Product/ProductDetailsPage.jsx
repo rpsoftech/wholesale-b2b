@@ -247,10 +247,32 @@ export default function ProductDetailsPage() {
     { label: "Status", value: product.isActive ? "Active" : "Inactive" },
     // { label: "Featured", value: product.isFeatured ? "Yes" : "No" },
     // { label: "New Arrival", value: product.isNewArrival ? "Yes" : "No" },
-    { label: "Return Policy", value: product.returnPolicyText },
+    {
+      label: "Return Policy",
+      value: (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: product.returnPolicyText,
+          }}
+          className="jodit-wysiwyg "
+        />
+      ),
+    },
+
     { label: "Length", value: product.length },
     { label: "Width", value: product.width },
     { label: "Height", value: product.height },
+    {
+      label: "Note",
+      value: (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: product.note,
+          }}
+          className="jodit-wysiwyg "
+        />
+      ),
+    },
     { label: "Created At", value: formatDate(product.createdAt) },
     { label: "Updated At", value: formatDate(product.updatedAt) },
   ];

@@ -929,6 +929,9 @@ const EditProduct = () => {
   };
 
   const editorContent = useRef(null);
+  const editorReturnContent = useRef(null);
+  const editorNoteContent = useRef(null);
+
   const config = useMemo(
     () => ({
       uploader: {
@@ -1732,7 +1735,7 @@ const EditProduct = () => {
                     />
                   </div>
 
-                   <div className="">
+                  <div className="">
                     <Label className="text-gray-700 mb-2">
                       Side Diamond Quality
                     </Label>
@@ -1919,7 +1922,7 @@ const EditProduct = () => {
                 </div> */}
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Return Policy</Label>
-                  <Textarea
+                  {/* <Textarea
                     type="text"
                     value={variant.returnPolicy}
                     onChange={(e) =>
@@ -1927,6 +1930,16 @@ const EditProduct = () => {
                     }
                     placeholder="Return policy"
                     className="w-full"
+                  /> */}
+
+                  <JoditEditor
+                    ref={editorReturnContent}
+                    config={config}
+                    value={variant.returnPolicy}
+                    onBlur={() => {}}
+                    onChange={(newContent) => {
+                      handleVariantChange(index, "returnPolicy", newContent);
+                    }}
                   />
                   {errors[`productVariantData[${index}].returnPolicy`] && (
                     <p className="text-red-500 text-sm">
@@ -1936,7 +1949,7 @@ const EditProduct = () => {
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-gray-700">Note</Label>
-                  <Textarea
+                  {/* <Textarea
                     type="text"
                     value={variant.note}
                     onChange={(e) =>
@@ -1944,6 +1957,15 @@ const EditProduct = () => {
                     }
                     placeholder="Note"
                     className="w-full"
+                  /> */}
+                  <JoditEditor
+                    ref={editorNoteContent}
+                    config={config}
+                    value={variant.note}
+                    onBlur={() => {}}
+                    onChange={(newContent) => {
+                      handleVariantChange(index, "note", newContent);
+                    }}
                   />
                   {errors[`productVariantData[${index}].note`] && (
                     <p className="text-red-500 text-sm">

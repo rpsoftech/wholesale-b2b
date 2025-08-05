@@ -915,9 +915,14 @@ export default function ProductDetailPage() {
                             </>
                           )}
                           {currentVariant?.note && (
-                            <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                              <span className="font-semibold">NOTE:</span>{" "}
-                              {currentVariant?.note}
+                            <p className="text-xs text-darkGray mt-1 sm:mt-2  tracking-wide">
+                              <span className="font-semibold">NOTE:</span>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: currentVariant.note,
+                                }}
+                                className="jodit-wysiwyg  text-xs [&>*]:text-xs [&>*]:poppins"
+                              />
                             </p>
                           )}
                         </>
@@ -937,9 +942,15 @@ export default function ProductDetailPage() {
                         )}
                       </h2>
                       {openSections.shipping && (
-                        <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                          {currentVariant?.returnPolicyText}
-                        </p>
+                        // <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
+                        //   {currentVariant?.returnPolicyText}
+                        // </p>
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: currentVariant.returnPolicyText,
+                          }}
+                          className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
+                        />
                       )}
                     </section>
 

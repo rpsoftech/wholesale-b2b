@@ -248,6 +248,7 @@ const productService = {
                 // isNewArrival: variant.isNewArrival === "false" ? false : true,
                 // newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
+                note: variant.note || null,
                 // ScrewOption: {
                 //   create: JSON.parse(variant.screwOption)?.map((screw) => ({
                 //     productVariantId: variant.id,
@@ -889,6 +890,7 @@ const productService = {
                   // isNewArrival: variant.isNewArrival,
                   // newArrivalUntil: variant.newArrivalUntil,
                   returnPolicyText: variant.returnPolicyText,
+                  note: variant.note,
                   screwOptions,
                   numberOfDiamonds: variant.numberOfDiamonds,
                   numberOfgemStones: variant.numberOfgemStones,
@@ -994,6 +996,7 @@ const productService = {
                   // isNewArrival: !!variant.isNewArrival,
                   // newArrivalUntil: variant.newArrivalUntil || null,
                   returnPolicyText: variant.returnPolicyText || null,
+                  note: variant.note || null,
                   ScrewOption: {
                     deleteMany: {},
                     create: screwOptions.map((s) => ({
@@ -1572,6 +1575,7 @@ const productService = {
                 // isNewArrival,
                 // newArrivalUntil,
                 returnPolicyText,
+                
                 screwOption = "[]",
                 images = [],
               } = variant;
