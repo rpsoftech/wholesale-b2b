@@ -611,7 +611,7 @@ const orderService = {
             ? {
               trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
             }
-            : {}),
+            : {trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,}),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
