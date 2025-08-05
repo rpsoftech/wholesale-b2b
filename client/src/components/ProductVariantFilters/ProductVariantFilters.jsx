@@ -49,6 +49,7 @@ const ProductVariantFilters = ({
   filters,
   handleFilterChangeHook,
   onApplyFilters,
+  clearFilters,
 }) => {
   const [open, setOpen] = React.useState(false);
   const [localFilters, setLocalFilters] = React.useState(filters);
@@ -202,6 +203,7 @@ const ProductVariantFilters = ({
       endDate: "",
       jewelryTypeId: "",
     };
+    clearFilters();
     setLocalFilters(resetFilters);
     setWeightSliderValues([0, 500]);
     setPriceSliderValues([0, 100000]);
@@ -237,6 +239,7 @@ const ProductVariantFilters = ({
     if (categoryId) {
       try {
         const response = await fetchMakingWeightByCategoryId(categoryId);
+        
         setFilterOptions((prev) => ({
           ...prev,
           makingChargeWeightRangeOptions: response.data?.data || [],
@@ -531,7 +534,7 @@ const ProductVariantFilters = ({
                 <Label htmlFor="isActive">Active Products</Label>
               </div>
 
-              <div className="flex items-center space-x-2">
+              {/* <div className="flex items-center space-x-2">
                 <Switch
                   id="isFeatured"
                   checked={localFilters.isFeatured === "true"}
@@ -540,9 +543,9 @@ const ProductVariantFilters = ({
                   }
                 />
                 <Label htmlFor="isFeatured">Featured Products</Label>
-              </div>
+              </div> */}
 
-              <div className="flex items-center space-x-2">
+              {/* <div className="flex items-center space-x-2">
                 <Switch
                   id="isNewArrival"
                   checked={localFilters.isNewArrival === "true"}
@@ -551,7 +554,7 @@ const ProductVariantFilters = ({
                   }
                 />
                 <Label htmlFor="isNewArrival">New Arrivals</Label>
-              </div>
+              </div> */}
             </div>
 
             {/* Additional Filters */}
@@ -593,7 +596,7 @@ const ProductVariantFilters = ({
                   <SelectContent>
                     {filterOptions.productSize.map((option) => (
                       <SelectItem key={option.id} value={option.id}>
-                        {option.label} - {option.unit}
+                        {option.label || option.labelSize} - {option.unit}
                       </SelectItem>
                     ))}
                   </SelectContent>

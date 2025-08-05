@@ -648,6 +648,7 @@ const AllProducts = () => {
               <ProductVariantFilters
                 filters={filters}
                 handleFilterChangeHook={handleFilterChangeHook}
+                clearFilters={clearFilters}
               />
             </div>
           </div>

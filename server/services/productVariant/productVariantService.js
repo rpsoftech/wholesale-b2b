@@ -288,7 +288,6 @@ const productVariantService = {
       chargeRange
     );
     console.log("makingCharge:", makingCharge);
-    
 
     // const metalCost =
     //   Number.parseFloat(metalWeightInGram) *
@@ -753,7 +752,14 @@ const productVariantService = {
         productSizeId !== undefined &&
         productSizeId !== ""
       ) {
-        whereFilter = { ...whereFilter, productSizeId };
+        whereFilter = {
+          ...whereFilter,         
+          productSize: {
+            some: {
+              id: productSizeId,
+            },
+          },
+        };
       }
 
       //filter by globalDiscount.......................................................
@@ -789,7 +795,16 @@ const productVariantService = {
         productStyleId !== undefined &&
         productStyleId !== ""
       ) {
-        whereFilter = { ...whereFilter, products: { productStyleId } };
+        whereFilter = {
+          ...whereFilter,
+          products: {
+            productStyle: {
+              some: {
+                id: productStyleId,
+              },
+            },
+          },
+        };
       }
       //filter by collection.......................................................
       if (
@@ -797,7 +812,16 @@ const productVariantService = {
         collectionId !== undefined &&
         collectionId !== ""
       ) {
-        whereFilter = { ...whereFilter, products: { collectionId } };
+        whereFilter = {
+          ...whereFilter,
+          products: {
+            collection: {
+              some: {
+                id: collectionId,
+              },
+            },
+          },
+        };
       }
 
       //filter by productStyle.......................................................
@@ -806,7 +830,10 @@ const productVariantService = {
         jewelryTypeId !== undefined &&
         jewelryTypeId !== ""
       ) {
-        whereFilter = { ...whereFilter, jewelryTypeId };
+        whereFilter = { ...whereFilter,   
+           products:{
+            jewelryTypeId: jewelryTypeId,
+          } };
       }
 
       //filter by occasion.......................................................
@@ -815,7 +842,16 @@ const productVariantService = {
         occasionId !== undefined &&
         occasionId !== ""
       ) {
-        whereFilter = { ...whereFilter, products: { occasionId } };
+        whereFilter = {
+          ...whereFilter,
+          products: {
+            occasion: {
+              some: {
+                id: occasionId,
+              },
+            },
+          },
+        };
       }
 
       //filter by date.......................................................
@@ -854,7 +890,7 @@ const productVariantService = {
       );
 
       const productVariant = await prisma.productVariant.findMany({
-        where: whereFilter,
+        where:whereFilter,
         skip,
         take: limit,
         include: {
@@ -1228,10 +1264,12 @@ const productVariantService = {
           ...whereFilter,
           products: {
             collection: {
-              collectionSlug: {
-                in: Array.isArray(collectionSlug)
-                  ? collectionSlug
-                  : collectionSlug?.split(","),
+              some: {
+                collectionSlug: {
+                  in: Array.isArray(collectionSlug)
+                    ? collectionSlug
+                    : collectionSlug?.split(","),
+                },
               },
             },
           },
@@ -1268,10 +1306,12 @@ const productVariantService = {
           ...whereFilter,
           products: {
             occasion: {
-              occasionSlug: {
-                in: Array.isArray(occasionSlug)
-                  ? occasionSlug
-                  : occasionSlug?.split(","),
+              some: {
+                occasionSlug: {
+                  in: Array.isArray(occasionSlug)
+                    ? occasionSlug
+                    : occasionSlug?.split(","),
+                },
               },
             },
           },
