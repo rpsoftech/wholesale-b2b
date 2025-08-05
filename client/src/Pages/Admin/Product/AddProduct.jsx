@@ -79,9 +79,9 @@ const AddProduct = () => {
     return {
       title: "",
       productStyle: [],
-      collection: "",
+      collection: [],
       description: "",
-      occasion: "",
+      occasion: [],
       jewelleryType: "",
 
       // Shipping
@@ -660,11 +660,11 @@ const AddProduct = () => {
       formDataToSend.append("name", formData.title);
       formDataToSend.append("description", formData.description);
       formDataToSend.append("jewelryTypeId", formData.jewelleryType);
-      formDataToSend.append("collectionId", formData.collection);
+      // formDataToSend.append("collectionId", formData.collection);
       // formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
       formDataToSend.append("metaDescription", formData.metaDescription);
-      formDataToSend.append("occasionId", formData.occasion);
+      // formDataToSend.append("occasionId", formData.occasion);
 
       formDataToSend.append("karigarName", formData.karigarName);
       formDataToSend.append("karigarEmail", formData.karigarEmail);
@@ -675,6 +675,14 @@ const AddProduct = () => {
 
       formData.productStyle.forEach((styleId) => {
         formDataToSend.append("productStyleId[]", styleId);
+      });
+
+      formData.occasion.forEach((occasionId) => {
+        formDataToSend.append("occasionId[]", occasionId);
+      });
+
+      formData.collection.forEach((collectionId) => {
+        formDataToSend.append("collectionId[]", collectionId);
       });
 
       // Append metaKeywords array
@@ -1041,23 +1049,80 @@ const AddProduct = () => {
                 <label className="block text-sm font-medium text-gray-700">
                   Collection
                 </label>
-                <Select
-                  value={formData.collection}
-                  onValueChange={(value) =>
-                    handleSelectChange("collection", value)
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select collection" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.collection.map((collection) => (
-                      <SelectItem key={collection.id} value={collection.id}>
-                        {collection.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start rounded-md"
+                    >
+                      {formData.collection?.length > 0
+                        ? `${formData.collection.length} collections selected`
+                        : "Select collections"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                    <Command>
+                      <CommandInput placeholder="Search collections..." />
+                      <CommandList>
+                        {filterOptions.collection.length > 0 ? (
+                          <CommandGroup>
+                            {filterOptions.collection.map((collection) => (
+                              <CommandItem key={collection.id}>
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`collection-${collection.id}`}
+                                    checked={formData.collection.includes(
+                                      collection.id
+                                    )}
+                                    onCheckedChange={(checked) => {
+                                      const currentCollections = [
+                                        ...formData.collection,
+                                      ];
+                                      const newCollections = checked
+                                        ? [...currentCollections, collection.id]
+                                        : currentCollections.filter(
+                                            (c) => c !== collection.id
+                                          );
+                                      handleSelectChange(
+                                        "collection",
+                                        newCollections
+                                      );
+                                    }}
+                                  />
+                                  <label
+                                    htmlFor={`collection-${collection.id}`}
+                                    className="text-sm font-medium leading-none"
+                                  >
+                                    {collection.name}
+                                  </label>
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        ) : (
+                          <CommandEmpty>No collections available</CommandEmpty>
+                        )}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                {formData.collection?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {formData.collection.map((collectionId) => {
+                      const collection = filterOptions.collection.find(
+                        (c) => c.id === collectionId
+                      );
+                      return collection ? (
+                        <span
+                          key={collectionId}
+                          className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                        >
+                          {collection.name}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Occasion */}
@@ -1065,23 +1130,78 @@ const AddProduct = () => {
                 <label className="block text-sm font-medium text-gray-700">
                   Occasion
                 </label>
-                <Select
-                  value={formData.occasion}
-                  onValueChange={(value) =>
-                    handleSelectChange("occasion", value)
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select occasion" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.occasion.map((occ) => (
-                      <SelectItem key={occ.id} value={occ.id}>
-                        {occ.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start rounded-md"
+                    >
+                      {formData.occasion?.length > 0
+                        ? `${formData.occasion.length} occasions selected`
+                        : "Select occasions"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                    <Command>
+                      <CommandInput placeholder="Search occasions..." />
+                      <CommandList>
+                        {filterOptions.occasion.length > 0 ? (
+                          <CommandGroup>
+                            {filterOptions.occasion.map((occ) => (
+                              <CommandItem key={occ.id}>
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`occasion-${occ.id}`}
+                                    checked={formData.occasion.includes(occ.id)}
+                                    onCheckedChange={(checked) => {
+                                      const currentOccasions = [
+                                        ...formData.occasion,
+                                      ];
+                                      const newOccasions = checked
+                                        ? [...currentOccasions, occ.id]
+                                        : currentOccasions.filter(
+                                            (o) => o !== occ.id
+                                          );
+                                      handleSelectChange(
+                                        "occasion",
+                                        newOccasions
+                                      );
+                                    }}
+                                  />
+                                  <label
+                                    htmlFor={`occasion-${occ.id}`}
+                                    className="text-sm font-medium leading-none"
+                                  >
+                                    {occ.name}
+                                  </label>
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        ) : (
+                          <CommandEmpty>No occasions available</CommandEmpty>
+                        )}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                {formData.occasion?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {formData.occasion.map((occasionId) => {
+                      const occasion = filterOptions.occasion.find(
+                        (o) => o.id === occasionId
+                      );
+                      return occasion ? (
+                        <span
+                          key={occasionId}
+                          className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                        >
+                          {occasion.name}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Description */}
@@ -2322,9 +2442,9 @@ const AddProduct = () => {
                 setFormData({
                   title: "",
                   productStyle: [],
-                  collection: "",
+                  collection: [],
                   description: "",
-                  occasion: "",
+                  occasion: [],
                   jewelleryType: "",
 
                   length: "",

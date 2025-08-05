@@ -83,13 +83,21 @@ const productService = {
                 productSlug,
                 description,
                 jewelryTypeId,
-                collectionId,
+                collection: {
+                  connect: Array.isArray(collectionId)
+                    ? collectionId.map((id) => ({ id }))
+                    : [{ id: collectionId }],
+                },
                 productStyle: {
                   connect: Array.isArray(productStyleId)
                     ? productStyleId.map((id) => ({ id }))
                     : [{ id: productStyleId }],
                 },
-                occasionId,
+                occasion: {
+                  connect: Array.isArray(occasionId)
+                    ? occasionId.map((id) => ({ id }))
+                    : [{ id: occasionId }],
+                },
                 tags,
                 metaTitle,
                 metaDescription,
@@ -406,17 +414,20 @@ const productService = {
         include: {
           jewelryType: {
             select: {
+              id: true,
               name: true,
             },
           },
           occasion: {
             select: {
+              id: true,
               name: true,
               description: true,
             },
           },
           collection: {
             select: {
+              id: true,
               name: true,
               description: true,
             },
@@ -743,8 +754,7 @@ const productService = {
         metaDescription,
         metaKeywords,
         productVariantData = [],
-      } = data;      
-
+      } = data;
 
       if (
         !id ||
@@ -780,14 +790,24 @@ const productService = {
               productSlug,
               description,
               jewelryTypeId,
-              collectionId,
+              collection: {
+                set: [],
+                connect: Array.isArray(collectionId)
+                  ? collectionId.map((id) => ({ id }))
+                  : [{ id: collectionId }],
+              },
               productStyle: {
                 set: [],
                 connect: Array.isArray(productStyleId)
                   ? productStyleId.map((id) => ({ id }))
                   : [{ id: productStyleId }],
               },
-              occasionId,
+              occasion: {
+                set: [],
+                connect: Array.isArray(occasionId)
+                  ? occasionId.map((id) => ({ id }))
+                  : [{ id: occasionId }],
+              },
               tags,
               metaTitle,
               metaDescription,
@@ -859,8 +879,6 @@ const productService = {
               gemstoneVariant,
               chargeRange
             );
-
-            
 
             const sku = generateSku(
               jewelryType,
@@ -947,7 +965,7 @@ const productService = {
                   sideDiamondPriceCarat:
                     parseFloat(variant.sideDiamondPriceCarat) || 0,
                   sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
-                  sideDiamondQuality: variant.sideDiamondQuality ,
+                  sideDiamondQuality: variant.sideDiamondQuality,
                   makingChargePrice: Math.round(makingCharge),
                   totalPriceSideDiamond: sideDiamondCost,
                   metalVariant: { connect: { id: variant.metalVariantId } },
@@ -1575,7 +1593,7 @@ const productService = {
                 // isNewArrival,
                 // newArrivalUntil,
                 returnPolicyText,
-                
+
                 screwOption = "[]",
                 images = [],
               } = variant;

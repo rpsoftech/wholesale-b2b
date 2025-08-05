@@ -456,8 +456,9 @@ model Collection {
   bannerImage    String?
   thumbnailImage String?
   displayOrder   Int?        @default(autoincrement())
-  products       Product[]
-  status         Boolean     @default(true)
+  products       Product[]   @relation("ProductToCollection")
+
+  status Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -520,7 +521,7 @@ model Occasion {
   description  String? // Optional short text like "Perfect for your special day"
   imageUrl     String?
 
-  product   Product[]
+  product   Product[] @relation("ProductToOccasion")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   isActive  Boolean   @default(true)
@@ -589,7 +590,7 @@ model ProductVariant {
   diamondPrice              Float?
   finalPrice                Float?
   grossWeight               Float?
-  makingChargePrice         Float?                   
+  makingChargePrice         Float?
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
   sku                       String?                  @unique
@@ -606,8 +607,8 @@ model ProductVariant {
   makingChargeWeightRangeId String?
   Karigar                   KarigarDetails?          @relation(fields: [karigarId], references: [id])
   karigarId                 String?
-  isFeatured                Boolean?                  @default(false)
-  isNewArrival              Boolean?                  @default(false)
+  isFeatured                Boolean?                 @default(false)
+  isNewArrival              Boolean?                 @default(false)
   newArrivalUntil           DateTime?
   returnPolicyText          String?
   note                      String?
@@ -634,7 +635,7 @@ model Product {
   description     String?
   jewelryType     JewelryType      @relation(fields: [jewelryTypeId], references: [id], onDelete: Cascade)
   jewelryTypeId   String
-  collection      Collection?      @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collection      Collection[]     @relation("ProductToCollection")
   collectionId    String?
   productVariant  ProductVariant[]
   productStyle    ProductStyle[]   @relation("ProductToProductStyle")
@@ -643,10 +644,10 @@ model Product {
   metaDescription String? // SEO meta description
   metaKeywords    String[] // ["ring", "18k", "wedding"]
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
   tags       String[]
-  occasion   Occasion? @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  occasion   Occasion[] @relation("ProductToOccasion")
   occasionId String?
 
   @@index([name, collectionId, jewelryTypeId, productSlug])

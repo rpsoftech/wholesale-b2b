@@ -326,7 +326,8 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
             <div className="lg:sticky md:top-10 self-start lg:col-span-2">
               <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
-                <div className="w-full lg:aspect-square flex justify-center items-start relative">
+                {/* RIGHT */}
+                <div className="w-full  lg:aspect-square flex justify-center items-start relative">
                   {selectedImage ? (
                     selectedImage.endsWith(".mp4") ? (
                       <video
@@ -370,7 +371,8 @@ export default function ProductDetailPage() {
                   />
                 </div>
 
-                <div className="flex lg:flex-col gap-3 sm:gap-4 pb-2 sm:pb-0 w-full sm:w-auto overflow-x-auto sm:overflow-visible">
+                {/* LEFT */}
+                <div className="flex lg:flex-col  md:max-h-[475px] xl:max-h-[600px] lg:overflow-y-auto lg:overflow-x-hidden gap-3 sm:gap-4 pb-2 sm:pb-0 w-full lg:w-32 overflow-x-auto ">
                   {currentVariant?.productVariantImage?.map((img, idx) => (
                     <div
                       key={idx}
@@ -750,14 +752,24 @@ export default function ProductDetailPage() {
                                   {currentVariant?.grossWeight} Grams
                                 </td>
                               </tr>
+                              {product.collection?.length > 0 && (
                               <tr className="bg-white">
                                 <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Collection
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                  {product.collection?.name}
+                                <td className="py-1 sm:py-2 px-1 sm:px-2 !capitalize font-medium text-darkGray">
+                                  {/* {product.collection?.name} */}
+                                  {product.collection.map((style, idx) => (
+                                    <span key={style.id || idx}>
+                                      {style.name.toLowerCase()}
+                                      {idx !== product.collection.length - 1
+                                        ? ", "
+                                        : ""}
+                                    </span>
+                                  ))}
                                 </td>
                               </tr>
+                              )}
                               <tr className="bg-gray">
                                 <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Net Gold Weight
@@ -795,7 +807,7 @@ export default function ProductDetailPage() {
                                         (currentVariant?.gemstoneWeightInCarat ||
                                           0) +
                                         (currentVariant?.sideDiamondWeight || 0)
-                                      ).toFixed(3)}
+                                      ).toFixed(2)}
                                       Carat
                                     </td>
                                   </tr>

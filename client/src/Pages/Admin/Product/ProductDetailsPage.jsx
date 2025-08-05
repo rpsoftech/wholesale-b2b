@@ -332,11 +332,27 @@ export default function ProductDetailsPage() {
     { label: "Name", value: product.products?.name },
     { label: "Slug", value: product.products?.productSlug },
     { label: "Jewelry Type", value: product.products?.jewelryType?.name },
-    { label: "Collection", value: product.products?.collection?.name },
+    {
+      label: "Collection",
+      value: product.products?.collection?.length ? (
+        <div className="flex flex-wrap gap-2 mt-1">
+          {product.products.collection.map((collection) => (
+            <Badge
+              key={collection.id}
+              className="bg-white border-2 border-gray-200 text-black"
+            >
+              {collection.name}
+            </Badge>
+          ))}
+        </div>
+      ) : (
+        <Badge color="gray">N/A</Badge>
+      ),
+    },
     {
       label: "Style",
       value: product.products?.productStyle?.length ? (
-        <div className="flex flex-wrap gap-4 mt-2">
+        <div className="flex flex-wrap gap-2 mt-1">
           {product.products.productStyle.map((style) => (
             <Badge
               key={style.id}
@@ -350,7 +366,23 @@ export default function ProductDetailsPage() {
         <Badge color="gray">N/A</Badge>
       ),
     },
-    { label: "Occasion", value: product.products?.occasion?.name },
+    {
+      label: "Occasion",
+      value: product.products?.occasion?.length ? (
+        <div className="flex flex-wrap gap-2 mt-1">
+          {product.products.occasion.map((occasion) => (
+            <Badge
+              key={occasion.id}
+              className="bg-white border-2 border-gray-200 text-black"
+            >
+              {occasion.name}
+            </Badge>
+          ))}
+        </div>
+      ) : (
+        <Badge color="gray">N/A</Badge>
+      ),
+    },
     { label: "Meta Title", value: product.products?.metaTitle },
     {
       label: "Meta Description",
