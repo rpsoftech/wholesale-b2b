@@ -519,11 +519,11 @@ const AllProducts = () => {
                               Template File
                             </p>
                             <a
-                              href="/admin/Demo_bulk_products.xlsx"
+                              href="/admin/NewDemo_bulk_products.xlsx"
                               download="BulkProduct_Test_Template.xlsx"
                               className="text-lime-600 hover:text-lime-800 text-xs underline"
                             >
-                              Download BulkProduct_Test_Template.xlsx
+                              Download Bulk_Product_Test_Template.xlsx
                             </a>
                           </div>
                         </div>
