@@ -634,21 +634,35 @@ const ProductPage = React.memo(() => {
   const countActiveFilters = () => {
     let count = 0;
 
-    // Count standard filters
+    // Count standard array filters
     filterDisplayData.forEach((filter) => {
-      if (filters[filter.title]?.length > 0) {
-        count += filters[filter.title].length;
+      const filterValue = filters[filter.title];
+      if (Array.isArray(filterValue)) {
+        count += filterValue.length;
       }
     });
 
-    // Count price range filter if not default
-    if (filters.minPrice !== 0 || filters.maxPrice !== 100000) {
-      count += 1;
+    // Special handling for diamond color filters
+    if (sideFilterData.diamondColor) {
+      sideFilterData.diamondColor.forEach((color) => {
+        const slugs = color.variants[0]?.slug.split(",");
+        if (
+          slugs &&
+          slugs.some((slug) => filters.gemstoneVariantSlug?.includes(slug))
+        ) {
+          count += 1;
+        }
+      });
     }
 
-    // Count diamond color filters
-    if (filters.gemstoneVariantSlug?.length > 0) {
-      count += filters.gemstoneVariantSlug.length;
+    // Count price range filter if not default
+    const DEFAULT_MIN_PRICE = 0;
+    const DEFAULT_MAX_PRICE = 100000;
+    if (
+      filters.minPrice !== DEFAULT_MIN_PRICE ||
+      filters.maxPrice !== DEFAULT_MAX_PRICE
+    ) {
+      count += 1;
     }
 
     return count;
@@ -694,7 +708,7 @@ const ProductPage = React.memo(() => {
                 )}
                 <FaFilter
                   className="h-5 w-5 text-brown cursor-pointer hover:text-brown-dark transition-colors"
-                 onClick={() => setIsDrawerOpen(!isDrawerOpen)} 
+                  onClick={() => setIsDrawerOpen(!isDrawerOpen)}
                   aria-label={`Filter products (${countActiveFilters()} active filters)`}
                 />
               </div>
@@ -834,33 +848,42 @@ const ProductPage = React.memo(() => {
 
                 {openSections["diamondColor"] && (
                   <ul className="space-y-2 pl-1">
-                    {sideFilterData.diamondColor?.map((color, i) => (
-                      <li
-                        key={i}
-                        className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
-                      >
-                        <input
-                          type="checkbox"
-                          className="accent-black w-4 h-4"
-                          id={`diamondColor-${color.gemstoneVariantSlug}`}
-                          name="gemstoneVariantSlug" // Changed from diamondColorSlug to gemstoneVariantSlug
-                          value={color.gemstoneVariantSlug}
-                          checked={filters.gemstoneVariantSlug?.includes(
-                            color.gemstoneVariantSlug
-                          )}
-                          onChange={handleFilterMultipleChangeHook}
-                        />
-                        <label
-                          htmlFor={`diamondColor-${color.gemstoneVariantSlug}`}
-                          className="flex w-full cursor-pointer"
+                    {sideFilterData.diamondColor?.map((color, i) => {
+                      const slugs = color.variants[0]?.slug.split(",");
+                      const counts = color.variants[0]?.count.split(",");
+                      const allSlugs = slugs.join(",");
+
+                      // Check if any of the individual slugs in `allSlugs` is selected in filters
+                      const isChecked = slugs.some((slug) =>
+                        filters.gemstoneVariantSlug?.includes(slug)
+                      );
+
+                      return (
+                        <li
+                          key={i}
+                          className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
                         >
-                          <span>{color.color}</span>
-                          <span className="text-gray-400">
-                            ({color._count?.productVariant || 0})
-                          </span>
-                        </label>
-                      </li>
-                    ))}
+                          <input
+                            type="checkbox"
+                            className="accent-black w-4 h-4"
+                            id={`diamondColor-${allSlugs}`}
+                            name="gemstoneVariantSlug"
+                            value={allSlugs}
+                            checked={isChecked}
+                            onChange={handleFilterMultipleChangeHook}
+                          />
+                          <label
+                            htmlFor={`diamondColor-${allSlugs}`}
+                            className="flex w-full cursor-pointer"
+                          >
+                            <span>{color.name}</span>
+                            <span className="text-gray-400">
+                              ({color.count || 0})
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>

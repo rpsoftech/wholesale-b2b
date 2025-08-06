@@ -130,7 +130,7 @@ const publicService = {
 
         prisma.productReview
           .findMany({
-            where: { ...whereFilter, isApproved: true ,isFeatured: true},
+            where: { ...whereFilter, isApproved: true, isFeatured: true },
             select: {
               customer: {
                 select: {
@@ -260,7 +260,9 @@ const publicService = {
             gemstoneVariantSlug: true,
             _count: {
               select: {
-                productVariant: true,
+                productVariant: {
+                  where: { isActive: true },
+                },
               },
             },
           },
@@ -281,7 +283,9 @@ const publicService = {
             metalVariantSlug: true,
             _count: {
               select: {
-                productVariants: true,
+                productVariants: {
+                  where: { isActive: true },
+                },
               },
             },
           },
@@ -294,7 +298,9 @@ const publicService = {
             gemstoneVariantSlug: true,
             _count: {
               select: {
-                productVariant: true,
+                productVariant: {
+                  where: { isActive: true },
+                },
               },
             },
           },
@@ -359,7 +365,9 @@ const publicService = {
             metalColorSlug: true,
             _count: {
               select: {
-                productVariant: true,
+                productVariant: {
+                  where: { isActive: true },
+                },
               },
             },
           },
@@ -404,12 +412,47 @@ const publicService = {
         slug: range.range.toLowerCase().replace(/\s+/g, "-"),
       }));
 
+      // Format gemstone color data with slug
+      const groupedByColor = diamondColor.reduce((acc, variant) => {
+        const color = variant.color || "Unknown";
+        if (!acc[color]) {
+          acc[color] = {
+            name: color,
+            slug: color.toLowerCase().replace(/\s+/g, "-"),
+            count: 0,
+            variants: [
+              {
+                slug: [],
+                count: [],
+              },
+            ],
+          };
+        }
+
+        acc[color].count += variant._count.productVariant;
+        acc[color].variants[0].slug.push(variant.gemstoneVariantSlug);
+        acc[color].variants[0].count.push(variant._count.productVariant);
+
+        return acc;
+      }, {});
+
+      // Convert arrays to comma-separated strings
+      const colorGroups = Object.values(groupedByColor).map((group) => ({
+        ...group,
+        variants: [
+          {
+            slug: group.variants[0].slug.join(","),
+            count: group.variants[0].count.join(","),
+          },
+        ],
+      }));
+
       return {
         jewelleryType,
         style,
         shape,
         metalVariant,
-        diamondColor,
+        diamondColor: colorGroups,
         diamondGemstone,
         collection,
         occasion,

@@ -37,7 +37,6 @@ const MobileFilterDrawer = ({
   const [isSortDrawerOpen, setIsSortDrawerOpen] = useState(false);
   const [isShowDrawerOpen, setIsShowDrawerOpen] = useState(false);
 
-  
   const validSortFields = {
     "A-Z": { sortBy: "productVariantTitle", sortOrder: "asc" },
     "Z-A": { sortBy: "productVariantTitle", sortOrder: "desc" },
@@ -47,15 +46,42 @@ const MobileFilterDrawer = ({
     Oldest: { sortBy: "createdAt", sortOrder: "asc" },
   };
 
-  const handleOptionSelect = (filterName, optionSlug) => {
-    handleFilterMultipleChangeHook({
-      target: {
-        name: filterName,
-        value: optionSlug,
-        type: "checkbox",
-        checked: !filterValues[filterName]?.includes(optionSlug),
-      },
-    });
+  const handleOptionSelect = (
+    filterName,
+    optionSlug,
+    isDiamondColor = false,
+    isShape = false
+  ) => {
+    if (isDiamondColor) {
+      // Handle diamond color selection (existing logic)
+      const option = allFilters
+        .find((f) => f.isDiamondColorFilter)
+        ?.options?.find((opt) => opt.slug === optionSlug);
+
+      if (option) {
+        handleDiamondColorSelect(option);
+      }
+    } else if (isShape) {
+      // Handle shape selection normally
+      handleFilterMultipleChangeHook({
+        target: {
+          name: filterName,
+          value: optionSlug,
+          type: "checkbox",
+          checked: !filterValues[filterName]?.includes(optionSlug),
+        },
+      });
+    } else {
+      // Default handling
+      handleFilterMultipleChangeHook({
+        target: {
+          name: filterName,
+          value: optionSlug,
+          type: "checkbox",
+          checked: !filterValues[filterName]?.includes(optionSlug),
+        },
+      });
+    }
   };
 
   const isOptionSelected = (filterName, optionSlug) => {
@@ -63,19 +89,92 @@ const MobileFilterDrawer = ({
   };
 
   // Add diamond color filter to the filters array
-  const allFilters = [
-    ...filters,
-    {
+  const allFilters = filters.map((filter) => {
+    if (
+      filter.title === "gemstoneVariantSlug" &&
+      filter.displayTitle.includes("SHAPE")
+    ) {
+      // This is the shape filter
+      return {
+        ...filter,
+        displayTitle: "SHAPE",
+        isShapeFilter: true, // Add marker to identify shape filter
+      };
+    }
+    return filter;
+  });
+
+  if (!allFilters.some((f) => f.displayTitle === "DIAMOND COLOR")) {
+    allFilters.push({
       title: "gemstoneVariantSlug",
       displayTitle: "DIAMOND COLOR",
+      isDiamondColorFilter: true, // Add marker to identify diamond color filter
       options:
-        sideFilterData.diamondColor?.map((color) => ({
-          slug: color.gemstoneVariantSlug,
-          label: color.color,
-          count: color._count?.productVariant || 0,
-        })) || [],
-    },
-  ];
+        sideFilterData.diamondColor?.map((color) => {
+          const slugs = color.variants[0]?.slug.split(",") || [];
+          const counts = color.variants[0]?.count.split(",") || [];
+          const totalCount = counts.reduce(
+            (sum, count) => sum + parseInt(count),
+            0
+          );
+
+          return {
+            slug: slugs.join(","),
+            label: color.name,
+            count: totalCount,
+            individualSlugs: slugs,
+          };
+        }) || [],
+    });
+  }
+
+  // Special handling for diamond color selection
+  const handleDiamondColorSelect = (option) => {
+    // For diamond color, we need to handle multiple slugs
+    const isCurrentlySelected = option.individualSlugs.some((slug) =>
+      filterValues.gemstoneVariantSlug?.includes(slug)
+    );
+
+    if (isCurrentlySelected) {
+      // Remove all individual slugs for this color
+      const newSlugs =
+        filterValues.gemstoneVariantSlug?.filter(
+          (slug) => !option.individualSlugs.includes(slug)
+        ) || [];
+
+      handleFilterMultipleChangeHook({
+        target: {
+          name: "gemstoneVariantSlug",
+          value: newSlugs,
+          type: "checkbox",
+          checked: false,
+        },
+      });
+    } else {
+      // Add all individual slugs for this color
+      const newSlugs = [
+        ...(filterValues.gemstoneVariantSlug || []),
+        ...option.individualSlugs,
+      ];
+
+      handleFilterMultipleChangeHook({
+        target: {
+          name: "gemstoneVariantSlug",
+          value: newSlugs,
+          type: "checkbox",
+          checked: true,
+        },
+      });
+    }
+  };
+
+  const isDiamondColorSelected = (option) => {
+    if (!option?.individualSlugs) return false; // Add this check
+    const gemstoneVariantSlug = filterValues.gemstoneVariantSlug || []; // Ensure it's always an array
+    return option.individualSlugs.some((slug) =>
+      gemstoneVariantSlug.includes(slug)
+    );
+  };
 
   return (
     <>
@@ -179,7 +278,6 @@ const MobileFilterDrawer = ({
         >
           <FaFilter className="h-4 w-4" />
           <span>Filter</span>
-          
         </button>
       </div>
 
@@ -193,7 +291,7 @@ const MobileFilterDrawer = ({
           </div>
 
           <div className="flex flex-1 overflow-hidden">
-            <div className="w-[35%] bg-[#D49A7B] text-white  ">
+            <div className="w-[35%] bg-[#D49A7B] text-white">
               {/* Render all filters first */}
               {allFilters.map((filter, idx) => (
                 <div
@@ -258,56 +356,68 @@ const MobileFilterDrawer = ({
                 </div>
               ) : allFilters[selectedTab]?.options?.length > 0 ? (
                 // Regular filter options
-                allFilters[selectedTab]?.options?.map((option, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
-                    onClick={() =>
-                      handleOptionSelect(
+                allFilters[selectedTab]?.options?.map((option, i) => {
+                  // Special handling for diamond color
+                  const isDiamondColor =
+                    allFilters[selectedTab].isDiamondColorFilter;
+                  const isShape = allFilters[selectedTab].isShapeFilter;
+
+                  const isSelected = isDiamondColor
+                    ? isDiamondColorSelected(option)
+                    : isOptionSelected(
                         allFilters[selectedTab].title,
                         option.slug
-                      )
-                    }
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`flex items-center justify-center h-5 w-5 rounded border-2 ${
-                          isOptionSelected(
-                            allFilters[selectedTab].title,
-                            option.slug
-                          )
-                            ? "border-[#C28F77] bg-[#C28F77]"
-                            : "border-gray-300"
-                        }`}
-                      >
-                        {isOptionSelected(
+                      );
+
+                  if (!option || !option.slug) return null;
+
+                  return (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                      onClick={() =>
+                        handleOptionSelect(
                           allFilters[selectedTab].title,
-                          option.slug
-                        ) && (
-                          <svg
-                            className="h-3 w-3 text-white"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        )}
+                          option.slug,
+                          isDiamondColor,
+                          isShape
+                        )
+                      }
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div
+                          className={`flex items-center justify-center h-5 w-5 rounded border-2 ${
+                            isSelected
+                              ? "border-[#C28F77] bg-[#C28F77]"
+                              : "border-gray-300"
+                          }`}
+                        >
+                          {isSelected && (
+                            <svg
+                              className="h-3 w-3 text-white"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                          )}
+                        </div>
+
+                        <label className="text-md font-medium text-gray-800 cursor-pointer">
+                          {option.label}
+                        </label>
                       </div>
 
-                      <label className="text-md font-medium text-gray-800 cursor-pointer">
-                        {option.label}
-                      </label>
+                      <span className="text-md font-medium text-gray-500">
+                        ({option.count})
+                      </span>
                     </div>
-
-                    <span className="text-md font-medium text-gray-500">
-                      ({option.count})
-                    </span>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="flex items-center justify-center h-full text-gray-500">
                   No options available
