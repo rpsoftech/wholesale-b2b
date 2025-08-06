@@ -4,16 +4,33 @@ import { fetchReviewsByVariant } from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
 import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
+import useFiltration from "../../Hooks/useFilteration";
+import { Button } from "../../components/ui/button"; // Assuming you're using a Button component
 
 const ReviewCard = ({ variantId }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const {
+    clearFilters,
+    filters,
+    handleFilterChangeHook,
+    handlePaginationChange,
+    debouncedSearch,
+  } = useFiltration();
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchReviewsByVariant(variantId);
+      const response = await fetchReviewsByVariant(variantId, {
+        page: 1,
+        limit: filters.limit || 5,
+      });
       setReviews(response.data.data.reviews);
+      // Check if there are more reviews available
+      setHasMore(
+        response.data.data?.pagination.totalCount > (filters.limit || 5)
+      );
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -23,7 +40,16 @@ const ReviewCard = ({ variantId }) => {
 
   useEffect(() => {
     fetchData();
-  }, [variantId]);
+  }, [variantId, filters.limit]);
+
+  const handleViewMore = () => {
+    handleFilterChangeHook({
+      target: {
+        name: "limit",
+        value: (parseInt(filters.limit) || 5) + 5,
+      },
+    });
+  };
 
   const formatDate = (dateString) => {
     const options = { day: "numeric", month: "long", year: "numeric" };
@@ -82,7 +108,7 @@ const ReviewCard = ({ variantId }) => {
   if (reviews.length === 0) return null;
 
   return (
-    <div className="mx-auto py-4 xl:p-4 border-b border-orange-100">
+    <div className="mx-auto py-4 xl:p-4 ">
       <h2 className="text-lg font-semibold mb-4">Ratings & Reviews</h2>
 
       {reviews.map((review) => (
@@ -143,9 +169,8 @@ const ReviewCard = ({ variantId }) => {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {review.images.map((image, index) => (
-                    <Zoom  key={index}>
+                    <Zoom key={index}>
                       <img
-                       
                         src={image}
                         alt={`Review ${index + 1}`}
                         className="w-16 h-16 object-cover rounded"
@@ -162,6 +187,42 @@ const ReviewCard = ({ variantId }) => {
           </div>
         </div>
       ))}
+
+      {hasMore && (
+        <div className="flex justify-center mt-4">
+          <>
+            {/* DESKTOP VIEW */}
+            <button
+              onClick={handleViewMore}
+              className="cursor-pointer hidden md:block bg-white shadow hover:bg-[#F1EEEE] border-b border-[#CE967E]  hover:border-[#F1EEEE]  px-8 py-1.5 text-xs sm:text-sm rounded  text-[#000] hover:text-black font-medium group transition-all duration-300 ease-in-out "
+            >
+              <div className="relative overflow-hidden">
+                <p className="group-hover:-translate-y-7 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  View
+                </p>
+                <p className="absolute top-7 left-0 group-hover:top-0 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  More
+                </p>
+              </div>
+            </button>
+
+            {/* MOBILE VIEW */}
+            <button
+              onClick={handleViewMore}
+              className="cursor-pointer block  md:hidden bg-[#F1EEEE] border-b  border-brown  px-6 py-1.5 text-xs sm:text-sm rounded  text-[#000] hover:text-black font-medium group transition-all duration-300 ease-in-out "
+            >
+              <div className="relative overflow-hidden">
+                <p className="group-hover:-translate-y-7 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  View More
+                </p>
+                <p className="absolute top-7 left-0 group-hover:top-0 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  More
+                </p>
+              </div>
+            </button>
+          </>
+        </div>
+      )}
     </div>
   );
 };

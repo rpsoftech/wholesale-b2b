@@ -147,8 +147,8 @@ export const addProductReview = (formdata) => {
   });
 };
 
-export const fetchReviewsByVariant = (variantId) => {
-  return axios.get(`/product-review/fetch/${variantId}`);
+export const fetchReviewsByVariant = (variantId,params={}) => {
+  return axios.get(`/product-review/fetch/${variantId}`, { params });
 };
 
 export const verifyRazorpayPayment = (data) => {
