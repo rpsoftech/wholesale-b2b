@@ -70,6 +70,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
+import AddMakingChargeWeightRangeDialog from "./AddMakingChargeWeightRangeDialog";
 
 const DraggableImage = ({ id, url, type, index, moveImage, removeImage }) => {
   const ref = useRef(null);
@@ -1900,9 +1901,22 @@ const EditProduct = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-gray-700">
-                    Making Charge Weight Range
-                  </Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-gray-700">
+                      Making Charge Weight Range
+                    </Label>
+                    <AddMakingChargeWeightRangeDialog
+                      onSuccess={() => {
+                        fetchAllMakingChargeWeightRanges().then((res) => {
+                          setFilterOptions((prev) => ({
+                            ...prev,
+                            makingChargeWeightRangeOptions:
+                              res.data?.data?.makingCharges || [],
+                          }));
+                        });
+                      }}
+                    />
+                  </div>
                   <Select
                     value={variant.makingChargeWeightRangeId}
                     onValueChange={(value) =>
