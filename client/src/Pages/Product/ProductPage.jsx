@@ -507,11 +507,21 @@ const ProductPage = React.memo(() => {
         title: "gemstoneVariantSlug",
         displayTitle: "SHOP BY Shape",
         options:
-          sideFilterData.shape?.map((metal) => ({
-            slug: metal.gemstoneVariantSlug,
-            label: `${metal?.shape}`,
-            count: metal._count?.productVariant || 0,
-          })) || [],
+          sideFilterData.shape?.map((metal) => {
+            const slugs = metal.variants[0]?.slug.split(",") || [];
+            const counts = metal.variants[0]?.count.split(",") || [];
+            const totalCount = counts.reduce(
+              (sum, count) => sum + parseInt(count),
+              0
+            );
+
+            return {
+              slug: slugs.join(","),
+              label: metal.name,
+              count: totalCount,
+              individualSlugs: slugs,
+            };
+          }) || [],
       },
       {
         title: "caratWeight",
@@ -702,8 +712,8 @@ const ProductPage = React.memo(() => {
               </h1>
               <div className="block md:hidden relative">
                 {countActiveFilters() > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow text-brown rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
-                    {countActiveFilters()}
+                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow  text-brown rounded-full px-[2px]  py-[2px] flex items-center justify-center text-[9px] font-medium">
+                    {countActiveFilters() > 5 ? "5+" : countActiveFilters()}
                   </span>
                 )}
                 <FaFilter
@@ -731,33 +741,39 @@ const ProductPage = React.memo(() => {
 
                   {openSections[idx] && (
                     <ul className="space-y-2 pl-1">
-                      {filter.options.map((option, i) => (
-                        <li
-                          key={i}
-                          className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
-                        >
-                          <input
-                            type="checkbox"
-                            className="accent-black w-4 h-4"
-                            id={`${filter.title}-${option.slug}`}
-                            name={filter.title}
-                            value={option.slug}
-                            checked={filters[filter.title]?.includes(
-                              option.slug
-                            )}
-                            onChange={handleFilterMultipleChangeHook}
-                          />
-                          <label
-                            htmlFor={`${filter.title}-${option.slug}`}
-                            className="flex w-full cursor-pointer"
+                      {filter.options.map((option, i) => {
+                        const isChecked =
+                          filter.title === "gemstoneVariantSlug"
+                            ? option.individualSlugs?.some((slug) =>
+                                filters[filter.title]?.includes(slug)
+                              )
+                            : filters[filter.title]?.includes(option.slug);
+                        return (
+                          <li
+                            key={i}
+                            className="flex items-center space-x-2 md:text-xs xl:text-sm text-gray-700"
                           >
-                            <span>{option.label}</span>
-                            <span className="text-gray-400">
-                              ({option.count})
-                            </span>
-                          </label>
-                        </li>
-                      ))}
+                            <input
+                              type="checkbox"
+                              className="accent-black w-4 h-4"
+                              id={`${filter.title}-${option.slug}`}
+                              name={filter.title}
+                              value={option.slug}
+                              checked={isChecked}
+                              onChange={handleFilterMultipleChangeHook}
+                            />
+                            <label
+                              htmlFor={`${filter.title}-${option.slug}`}
+                              className="flex w-full cursor-pointer"
+                            >
+                              <span>{option.label}</span>
+                              <span className="text-gray-400">
+                                ({option.count})
+                              </span>
+                            </label>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>

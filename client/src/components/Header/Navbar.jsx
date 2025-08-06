@@ -188,10 +188,11 @@ const Navbar = () => {
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape,
+              name: item.name,
               path: generateShopAllUrl({
-                gemstoneVariantSlug: item.gemstoneVariantSlug,
+                shapeSlug: item.slug,
                 jewelryTypeSlug: "rings",
+                gemstoneVariantSlug: item.variants.map((v) => v.slug).join(","),
               }),
             })),
           },
@@ -228,13 +229,15 @@ const Navbar = () => {
               }),
             })),
           },
+
           {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
-              name: item.shape,
+              name: item.name,
               path: generateShopAllUrl({
-                gemstoneVariantSlug: item.gemstoneVariantSlug,
+                shapeSlug: item.slug,
                 jewelryTypeSlug: "earrings",
+                gemstoneVariantSlug: item.variants.map((v) => v.slug).join(","),
               }),
             })),
           },
@@ -303,13 +306,15 @@ const Navbar = () => {
               }),
             })),
           },
-          {
+        
+           {
             title: "Shop By Shape",
-            links: navbarData?.shape.map((shape) => ({
-              name: shape.shape,
+            links: navbarData?.shape.map((item) => ({
+              name: item.name,
               path: generateShopAllUrl({
-                gemstoneVariantSlug: shape.gemstoneVariantSlug,
+                shapeSlug: item.slug,
                 jewelryTypeSlug: "bracelets",
+                gemstoneVariantSlug: item.variants.map((v) => v.slug).join(","),
               }),
             })),
           },
