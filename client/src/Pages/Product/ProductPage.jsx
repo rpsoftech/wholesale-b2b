@@ -364,7 +364,8 @@ const ProductPage = React.memo(() => {
         loop={true}
         pagination={{
           clickable: true,
-          // dynamicBullets: true, // improves pagination visibility
+          dynamicBullets: true, // improves pagination visibility
+         
         }}
         autoplay={{
           delay: 3000,
@@ -712,7 +713,7 @@ const ProductPage = React.memo(() => {
               </h1>
               <div className="block md:hidden relative">
                 {countActiveFilters() > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow  text-brown rounded-full px-[2px]  py-[2px] flex items-center justify-center text-[9px] font-medium">
+                  <span className="absolute -top-1.5 -right-1.5 bg-gray-100 shadow  text-brown rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-medium">
                     {countActiveFilters() > 5 ? "5+" : countActiveFilters()}
                   </span>
                 )}
@@ -1126,11 +1127,9 @@ const ProductPage = React.memo(() => {
                             <h3 className="text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
                               {product.productVariantTitle}
                             </h3>
-                            <h3 className="text-xs text-black font-normal h-16 block md:hidden line-clamp-2">
+                            <h3 className="text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
                               {product.productVariantTitle
-                                .split(" ")
-                                .slice(0, 10)
-                                .join(" ")}
+                                }
                             </h3>
 
                             <div className="items-center space-x-2 hidden md:flex">

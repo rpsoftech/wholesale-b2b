@@ -403,7 +403,7 @@ const Checkout = () => {
 
   const handleGift = async () => {
     if (!giftCode.trim()) {
-      setGiftMessage("Please Enter a Git  code");
+      setGiftMessage("Please Enter a Gift  code");
       return;
     }
     setGiftLoading(true);
@@ -1280,8 +1280,8 @@ const Checkout = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm ">
-            <div className="flex flex-col w-full sm:w-[70%] gap-0">
+          <div className="flex flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm ">
+            <div className="flex flex-col w-[70%] gap-0">
               <input
                 type="text"
                 placeholder="Referral Code"
@@ -1305,7 +1305,7 @@ const Checkout = () => {
               disabled={couponLoading || isCouponApplied}
               className={`${
                 isCouponApplied ? "bg-green-100" : "bg-lightBrown"
-              } cursor-pointer py-2 w-[30%] border border-black`}
+              } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
             >
               {couponLoading
                 ? "Applying..."
@@ -1315,8 +1315,8 @@ const Checkout = () => {
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm ">
-            <div className="flex flex-col w-full sm:w-[70%] gap-0">
+          <div className="flex flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm ">
+            <div className="flex flex-col w-[70%] gap-0">
               <input
                 type="text"
                 placeholder="Gift Card Code"
@@ -1340,7 +1340,7 @@ const Checkout = () => {
               disabled={giftLoading || isGiftApplied}
               className={`${
                 isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-              } cursor-pointer py-2 w-[30%] border border-black`}
+              } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
             >
               {giftLoading
                 ? "Applying..."

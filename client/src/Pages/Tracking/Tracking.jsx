@@ -80,7 +80,7 @@ const Tracking = () => {
             onKeyPress={(e) => e.key === "Enter" && handleSearch()}
           />
           <button
-            className="flex items-center px-2  sm:px-4 py-2 border text-xs sm:text-sm text-[#C68B73] border-brown hover:bg-[#C68B73] hover:text-white transition duration-300 ease-in-out"
+            className="flex items-center px-2 gap-1  sm:px-4 py-2 border text-xs sm:text-sm text-[#C68B73] border-brown hover:bg-[#C68B73] hover:text-white transition duration-300 ease-in-out"
             onClick={handleSearch}
             disabled={loading}
           >
@@ -88,8 +88,8 @@ const Tracking = () => {
               "Searching..."
             ) : (
               <>
-                <FaSearch className="mr-2" />
-                Search Orders
+                <FaSearch className="mr-1 sm:mr-2" />
+                Search{" "} <span className="hidden sm:block"> Order</span>
               </>
             )}
           </button>

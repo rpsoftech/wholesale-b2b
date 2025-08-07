@@ -237,8 +237,8 @@ export default function ProductDetailPage() {
           <Skeleton className="h-4 w-48 mt-1 sm:mt-0" />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
-          <div className="lg:sticky md:top-10 self-start lg:col-span-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-22 mx-auto">
+          <div className="lg:sticky md:top-20 self-start lg:col-span-2">
             <div className="bg-white flex flex-col sm:flex-row-reverse items-start gap-4 md:gap-5">
               <div className="w-full aspect-square">
                 <Skeleton className="w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]" />
@@ -320,11 +320,11 @@ export default function ProductDetailPage() {
               </Link>
               <MdKeyboardArrowRight className="mx-1" />
             </span>
-            <span className="text-wrap mt-1 sm:mt-0">{product.name}</span>
+            <span className="text-wrap ">{product.name}</span>
           </h3>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-12 mx-auto">
-            <div className="lg:sticky md:top-10 self-start lg:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-22 mx-auto">
+            <div className="lg:sticky md:top-20 self-start lg:col-span-2">
               <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
                 {/* RIGHT */}
                 <div className="w-full  lg:aspect-square flex justify-center items-start relative">
@@ -610,7 +610,7 @@ export default function ProductDetailPage() {
                       }
                     }}
                     disabled={addWishLoading}
-                    className={`flex-1 cursor-pointer flex items-center justify-center gap-1 sm:gap-1 border-2 ${
+                    className={`flex-1 cursor-pointer flex items-center justify-center gap-2 sm:gap-2 border-2 ${
                       isInWishlist(currentVariant?.id)
                         ? "border-black bg-black text-white"
                         : "border-black text-black hover:bg-black hover:text-white"
@@ -619,7 +619,7 @@ export default function ProductDetailPage() {
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
                     {addWishLoading ? (
-                      <span className="flex items-center justify-center gap-1">
+                      <span className="flex items-center justify-center gap-2">
                         Adding...
                       </span>
                     ) : isInWishlist(currentVariant?.id) ? (
@@ -711,7 +711,7 @@ export default function ProductDetailPage() {
                             dangerouslySetInnerHTML={{
                               __html: product.description,
                             }}
-                            className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
+                            className="jodit-wysiwyg mb-2 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
                           />
 
                           <h3 className="text-sm sm:text-sm font-medium mb-1 sm:mb-1 text-[#595959]">
@@ -720,19 +720,19 @@ export default function ProductDetailPage() {
                           <table className="w-full text-xs sm:text-xs mb-2 sm:mb-3 table-auto text-left stripe">
                             <tbody className="">
                               <tr className="bg-gray">
-                                <td className="py-1 sm:py-2 font-normal text-gray w-1/2 px-1 sm:px-2">
+                                <td className="py-2 sm:py-2 font-normal text-gray w-1/2 px-1 sm:px-2">
                                   SKU
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                   {currentVariant?.sku}
                                 </td>
                               </tr>
                               {product.productStyle?.length > 0 && (
                                 <tr className="bg-white">
-                                  <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                  <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                     Style
                                   </td>
-                                  <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                  <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                     {product.productStyle.map((style, idx) => (
                                       <span key={style.id || idx}>
                                         {style.name}
@@ -745,19 +745,19 @@ export default function ProductDetailPage() {
                                 </tr>
                               )}
                               <tr className="bg-gray">
-                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Gross Weight (Product)
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                   {currentVariant?.grossWeight} Grams
                                 </td>
                               </tr>
                               {product.collection?.length > 0 && (
                               <tr className="bg-white">
-                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Collection
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 !capitalize font-medium text-darkGray">
+                                <td className="py-2 sm:py-2 px-1 sm:px-2 !capitalize font-medium text-darkGray">
                                   {/* {product.collection?.name} */}
                                   {product.collection.map((style, idx) => (
                                     <span key={style.id || idx}>
@@ -771,18 +771,18 @@ export default function ProductDetailPage() {
                               </tr>
                               )}
                               <tr className="bg-gray">
-                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Net Gold Weight
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                   {currentVariant?.metalWeightInGram} Grams
                                 </td>
                               </tr>
                               <tr className="bg-white">
-                                <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                   Metal Type & Color
                                 </td>
-                                <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                   {metalVariant?.purityLabel}{" "}
                                   {metalVariant?.metalType?.name} -{" "}
                                   {selectedColor?.color}
@@ -799,10 +799,10 @@ export default function ProductDetailPage() {
                               <table className="w-full text-xs sm:text-xs table-auto text-left">
                                 <tbody className="">
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Total Carat Weight
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {(
                                         (currentVariant?.gemstoneWeightInCarat ||
                                           0) +
@@ -812,52 +812,52 @@ export default function ProductDetailPage() {
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Shape
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant?.shape}
                                     </td>
                                   </tr>
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Weight
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant?.gemstoneWeightInCarat}{" "}
                                       Carat
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Main Diamond Color
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant.color}
                                     </td>
                                   </tr>
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray  px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray  px-1 sm:px-2">
                                       Main Diamond Clarity
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant.clarity}
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Main Diamond Cut
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant.cut}
                                     </td>
                                   </tr>
                                   {gemstoneVariant.certification && (
                                     <tr className="bg-white">
-                                      <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                      <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                         Certification
                                       </td>
-                                      <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                      <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                         <div className="flex items-center justify-between">
                                           <span>
                                             {gemstoneVariant.certification}
@@ -870,7 +870,7 @@ export default function ProductDetailPage() {
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               download={`${gemstoneVariant.certification}_certificate.pdf`}
-                                              className="flex items-center gap-1 text-brown text-xs hover:font-normal ml-2 group"
+                                              className="flex items-center gap-2 text-brown text-xs hover:font-normal ml-2 group"
                                               title="Download Certificate"
                                             >
                                               Download{" "}
@@ -882,43 +882,43 @@ export default function ProductDetailPage() {
                                     </tr>
                                   )}
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray w-1/2 bg-gray px-1 sm:px-2">
                                       Main Diamond Type
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {gemstoneVariant.gemstoneType?.name}
                                     </td>
                                   </tr>
 
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Side Diamond Weight
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant.sideDiamondWeight} Carat
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Number of Diamonds
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant.numberOfDiamonds}
                                     </td>
                                   </tr>
                                   <tr className="bg-white">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Number of Side Diamonds
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant.numberOfSideDiamonds}
                                     </td>
                                   </tr>
                                   <tr className="bg-gray">
-                                    <td className="py-1 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Side Diamonds Quality
                                     </td>
-                                    <td className="py-1 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
                                       {currentVariant.sideDiamondQuality}
                                     </td>
                                   </tr>
@@ -977,15 +977,15 @@ export default function ProductDetailPage() {
                       {openSections.price && (
                         <>
                           <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                            <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                            <div className="grid grid-cols-1 bg-white p-2 sm:p-2 font-medium">
                               <span className="text-center">Metal Details</span>
                             </div>
-                            <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                            <div className="grid grid-cols-2 bg-brown text-white p-2 sm:p-2 font-medium border-t">
                               <span>Gold Weight</span>
                               <span className="text-right">Value</span>
                             </div>
 
-                            <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                            <div className="grid grid-cols-2 p-2 sm:p-2 border-t">
                               <span>
                                 {currentVariant?.metalWeightInGram} gms
                               </span>
@@ -997,17 +997,17 @@ export default function ProductDetailPage() {
 
                           {gemstoneVariant && (
                             <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                              <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                              <div className="grid grid-cols-1 bg-white p-2 sm:p-2 font-medium">
                                 <span className="text-center">
                                   Diamond/Gemstone Details
                                 </span>
                               </div>
-                              <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                              <div className="grid grid-cols-2 bg-brown text-white p-2 sm:p-2 font-medium border-t">
                                 <span>Diamond/Gemstone</span>
                                 <span className="text-right">Value</span>
                               </div>
 
-                              <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                              <div className="grid grid-cols-2 p-2 sm:p-2 border-t">
                                 <span>
                                   {gemstoneVariant.shape} {"- "}
                                   {gemstoneVariant.clarity}
@@ -1021,17 +1021,17 @@ export default function ProductDetailPage() {
 
                           {currentVariant?.makingChargePrice && (
                             <div className="border-2 border-brown text-xs sm:text-xs overflow-hidden mb-3 sm:mb-2">
-                              <div className="grid grid-cols-1 bg-white p-1 sm:p-2 font-medium">
+                              <div className="grid grid-cols-1 bg-white p-2 sm:p-2 font-medium">
                                 <span className="text-center">
                                   Making Details
                                 </span>
                               </div>
-                              <div className="grid grid-cols-2 bg-brown text-white p-1 sm:p-2 font-medium border-t">
+                              <div className="grid grid-cols-2 bg-brown text-white p-2 sm:p-2 font-medium border-t">
                                 <span>Components</span>
                                 <span className="text-right">Value</span>
                               </div>
 
-                              <div className="grid grid-cols-2 p-1 sm:p-2 border-t">
+                              <div className="grid grid-cols-2 p-2 sm:p-2 border-t">
                                 <span>Making & Wastage</span>
                                 <span className="text-right">
                                   {/* {currentVariant?.MakingChargeWeightRange
@@ -1061,7 +1061,7 @@ export default function ProductDetailPage() {
                         </>
                       )}
                       <div className="border-t text-xs sm:text-xs border-brown overflow-hidden font-normal bg-white">
-                        {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-1 sm:p-2 border-t">
+                        {/* <div className="grid grid-cols-2 border-2 border-brown font-normal p-2 sm:p-2 border-t">
                         <span>Net Value</span>
                         <span className="text-right">
                           {displayPrice(
@@ -1071,7 +1071,7 @@ export default function ProductDetailPage() {
                       </div> */}
                         {currentVariant?.GlobalDiscount && (
                           <>
-                            <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                            <div className="grid grid-cols-2 border-2 border-brown p-2 sm:p-2 border-t">
                               <span>Discount</span>
                               <span className="text-right">
                                 {currentVariant?.GlobalDiscount
@@ -1084,14 +1084,14 @@ export default function ProductDetailPage() {
                           </>
                         )}
                         {currentVariant?.gst > 0 && (
-                          <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                          <div className="grid grid-cols-2 border-2 border-brown p-2 sm:p-2 border-t">
                             <span>GST</span>
                             <span className="text-right">
                               {currentVariant?.gst}%
                             </span>
                           </div>
                         )}
-                        <div className="grid grid-cols-2 border-2 border-brown p-1 sm:p-2 border-t">
+                        <div className="grid grid-cols-2 border-2 border-brown p-2 sm:p-2 border-t">
                           <span>Grand Total</span>
                           <span className="text-right">
                             {displayPrice(currentVariant?.finalPrice)}
