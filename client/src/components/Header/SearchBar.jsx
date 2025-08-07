@@ -2,14 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { MdSearch, MdClose } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 
-const SearchBar = () => {
+const SearchBar = ({ jewelleryType }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
-  // Available search suggestions with their paths
+
   const availableSuggestions = [
     { title: "About Us", path: "/about-us" },
     { title: "Blogs", path: "/blogs" },
@@ -46,13 +46,18 @@ const SearchBar = () => {
     },
   ];
 
-  const jewelryTypeMappings = {
-    "earrings": "earrings",
-    "rings": "rings",
-    "men's collection": "mens-collection",
-    "necklaces": "necklaces",
-    "bracelets": "bracelets"
-  };
+  // const jewelryTypeMappings = {
+  //   "earrings": "earrings",
+  //   "rings": "rings",
+  //   "men's collection": "mens-collection",
+  //   "necklaces": "necklaces",
+  //   "bracelets": "bracelets"
+  // };
+
+  const jewelryTypeMappings = jewelleryType.reduce((acc, type) => {
+    acc[type.name.toLowerCase()] = type.jewelryTypeSlug;
+    return acc;
+  }, {});
 
   useEffect(() => {
     if (isOpen && searchInputRef.current) {
@@ -88,7 +93,7 @@ const SearchBar = () => {
       const query = searchQuery.toLowerCase().trim();
 
       const jewelryTypeSlug = jewelryTypeMappings[query];
-      
+
       let bestMatch = availableSuggestions.find(
         (item) => item.title.toLowerCase() === query
       );

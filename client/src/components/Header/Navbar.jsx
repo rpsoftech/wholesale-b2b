@@ -306,8 +306,8 @@ const Navbar = () => {
               }),
             })),
           },
-        
-           {
+
+          {
             title: "Shop By Shape",
             links: navbarData?.shape.map((item) => ({
               name: item.name,
@@ -540,7 +540,7 @@ const Navbar = () => {
           <div className="flex justify-center items-center gap-5 md:ml-20  text-xl text-black w-full sm:w-0 relative">
             <div className="flex items-center sm:hidden absolute left-4 gap-5">
               <MobileDrawer navItems={navItems} megaMenuData={megaMenuData} />
-              <SearchBar />
+              <SearchBar jewelleryType={navbarData?.jewelleryType} />
               <CurrencyToggle
                 currencyList={currencyList}
                 className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6"
@@ -560,7 +560,7 @@ const Navbar = () => {
 
             <div className="flex items-center gap-5 absolute right-4">
               <div className="hidden sm:block">
-                <SearchBar />
+                <SearchBar jewelleryType={navbarData?.jewelleryType} />
               </div>
               <div className="hidden lg:block">
                 <Link to="/wishlist" className="relative">
