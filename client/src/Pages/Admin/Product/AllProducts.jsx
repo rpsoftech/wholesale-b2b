@@ -763,7 +763,7 @@ const AllProducts = () => {
                         <span className="font-medium text-xs text-gray-700">
                           {item.productSize && item.productSize.length > 0
                             ? item.productSize
-                                .map((size) => `${size.label} ${size.unit}`)
+                                .map((size) => `${size.label || size.labelSize} ${size.unit}`)
                                 .join(", ")
                             : "N/A"}
                         </span>

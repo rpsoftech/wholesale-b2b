@@ -253,11 +253,11 @@ const orderService = {
       }
 
       //cart delete from customer.......................
-      // await prisma.cart.delete({
-      //   where: {
-      //     customerId,
-      //   },
-      // });
+      await prisma.cart.delete({
+        where: {
+          customerId,
+        },
+      });
 
       let orderDetail;
       if (paymentMethod === "RAZORPAY") {
