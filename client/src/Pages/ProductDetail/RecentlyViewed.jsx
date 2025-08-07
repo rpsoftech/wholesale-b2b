@@ -77,6 +77,7 @@ const RecentlyViewed = React.memo(() => {
                             {media.imageUrl.endsWith(".mp4") ? (
                               <video
                                 src={media.imageUrl}
+                                loading="lazy"
                                 autoPlay
                                 loop
                                 muted
@@ -87,6 +88,7 @@ const RecentlyViewed = React.memo(() => {
                             ) : (
                               <img
                                 src={media.imageUrl}
+                                loading="lazy"
                                 alt={`${product.products?.name} - ${index + 1}`}
                                 className="w-full h-full object-cover"
                               />

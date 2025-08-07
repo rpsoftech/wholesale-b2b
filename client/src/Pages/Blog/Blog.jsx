@@ -158,6 +158,7 @@ const Blog = () => {
                     <img
                       src={blog.coverImage}
                       alt={blog.title}
+                      loading="lazy"
                       className="w-full h-96 object-cover "
                     />
                     <div className="absolute bottom-4 left-4 right-0">
@@ -190,6 +191,7 @@ const Blog = () => {
                       <img
                         src={blog.coverImage}
                         alt={blog.title}
+                        loading="lazy"
                         className="w-full h-96 object-fill "
                       />
                       <div className="absolute bottom-3 left-3 right-3">
@@ -218,6 +220,7 @@ const Blog = () => {
                       <img
                         src={blog.coverImage}
                         alt={blog.title}
+                        loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300 ease-in-out"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent via-black/20" />
@@ -244,6 +247,7 @@ const Blog = () => {
                         <img
                           src={blog.coverImage}
                           alt={blog.title}
+                          loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300 ease-in-out"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent via-black/20" />
@@ -270,6 +274,7 @@ const Blog = () => {
                         <img
                           src={blog.coverImage}
                           alt={blog.title}
+                          loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300 ease-in-out"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent via-black/20" />
@@ -301,6 +306,7 @@ const Blog = () => {
                         <img
                           src={blog.coverImage}
                           alt={blog.title}
+                          loading="lazy"
                           className="w-full h-[170px] md:h-[190px] object-fill"
                         />
                         <div className="p-2 sm:p-4">
@@ -355,6 +361,7 @@ const Blog = () => {
                       <img
                         src={featured.coverImage}
                         alt="Card Image"
+                        loading="lazy"
                         className="w-full h-40 lg:h-40 xl:h-52 object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>

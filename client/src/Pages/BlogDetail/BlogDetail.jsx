@@ -144,6 +144,7 @@ const BlogDetail = () => {
             <img
               src={blog.coverImage}
               alt={blog.title}
+              loading="lazy"
               className="w-full h-auto max-h-[500px] object-contain "
             />
           </div>
@@ -171,6 +172,7 @@ const BlogDetail = () => {
                     <img
                       src={blog.author.avatar}
                       alt={blog.author.name}
+                      loading="lazy"
                       className="w-16 h-16 rounded-full object-cover"
                     />
                   )}
@@ -194,6 +196,7 @@ const BlogDetail = () => {
                       <img
                         src={featured.coverImage}
                         alt="Card Image"
+                        loading="lazy"
                         className="w-full h-40 lg:h-40 xl:h-52 object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>

@@ -72,6 +72,7 @@ const RelatedSuggestions = React.memo(({ product }) => {
                         <img
                           src={media.imageUrl}
                           alt={`${product.products?.name} - ${index + 1}`}
+                          loading="lazy"
                           className="w-full h-full object-cover"
                         />
                       )}

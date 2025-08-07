@@ -4,56 +4,7 @@ import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 
-const collections = [
-  {
-    title: "Diamond Rings",
-    image: "/home/Diamond-Rings.png",
-    alt: "Diamond Rings",
-    link: "/Diamond-Rings",
-  },
-  {
-    title: "Diamond Bracelet",
-    image: "/home/Diamond-Bracelet.png",
-    alt: "Diamond earrings",
-    link: "/Diamond-Bracelet",
-  },
-  {
-    title: "Diamond Bands",
-    image: "/home/Diamond-Bands.png",
-    alt: "Diamond necklace",
-    link: "/Diamond-Bands",
-  },
-  {
-    title: "Classic Bands",
-    image: "/home/Classic-Band.png",
-    alt: "Silver bracelet",
-    link: "/Classic-Band",
-  },
-  {
-    title: "Diamond Rings",
-    image: "/home/Diamond-Rings.png",
-    alt: "Diamond ring with blue stone",
-    link: "/Diamond-Rings",
-  },
-  {
-    title: "Diamond Bracelet",
-    image: "/home/Diamond-Bracelet.png",
-    alt: "Diamond earrings",
-    link: "/Diamond-Bracelet",
-  },
-  {
-    title: "Diamond Bands",
-    image: "/home/Diamond-Bands.png",
-    alt: "Diamond necklace",
-    link: "/Diamond-Bands",
-  },
-  {
-    title: "Classic Bands",
-    image: "/home/Classic-Band.png",
-    alt: "Silver bracelet",
-    link: "/Classic-Band",
-  },
-];
+
 
 const MensCollection = React.memo(({ collections }) => {
   const navigationPrevRef = useRef(null);

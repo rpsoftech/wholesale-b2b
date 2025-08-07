@@ -73,6 +73,7 @@ const Banner = React.memo(({ banners }) => {
                 {banner.mobileFiles.endsWith(".mp4") ? (
                   <video
                     src={banner.mobileFiles}
+                    loading="lazy"
                     autoPlay
                     loop
                     muted

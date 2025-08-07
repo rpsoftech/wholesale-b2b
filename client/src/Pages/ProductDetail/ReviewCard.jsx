@@ -173,7 +173,8 @@ const ReviewCard = ({ variantId }) => {
                       <img
                         src={image}
                         alt={`Review ${index + 1}`}
-                        className="w-16 h-16 object-cover rounded"
+                        loading="lazy"
+                        className="w-16 h-16 object-cover rounded cp"
                         onError={(e) => {
                           e.target.onerror = null;
                           e.target.src = "https://via.placeholder.com/80";

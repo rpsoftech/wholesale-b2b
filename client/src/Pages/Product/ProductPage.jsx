@@ -365,7 +365,6 @@ const ProductPage = React.memo(() => {
         pagination={{
           clickable: true,
           dynamicBullets: true, // improves pagination visibility
-         
         }}
         autoplay={{
           delay: 3000,
@@ -387,6 +386,8 @@ const ProductPage = React.memo(() => {
               {image.imageUrl.endsWith(".mp4") ? (
                 <video
                   src={image.imageUrl}
+                  loading="lazy"
+                  preload="none"
                   autoPlay
                   loop
                   muted
@@ -1128,8 +1129,7 @@ const ProductPage = React.memo(() => {
                               {product.productVariantTitle}
                             </h3>
                             <h3 className="text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
-                              {product.productVariantTitle
-                                }
+                              {product.productVariantTitle}
                             </h3>
 
                             <div className="items-center space-x-2 hidden md:flex">
@@ -1165,6 +1165,7 @@ const ProductPage = React.memo(() => {
                       src="/home/no_product_available.png"
                       alt="No products"
                       className="w-auto h-80 "
+                      loading="lazy"
                     />
                   </div>
                 ) : null}

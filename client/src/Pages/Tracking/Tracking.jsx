@@ -181,6 +181,7 @@ const TrackingMap = ({ trackingData }) => {
       <img
         src="/tracking.png"
         alt="Warehouse"
+        loading="lazy"
         className="w-full h-full object-cover"
       />
       <div className="sm:absolute bottom-4 left-4 right-4">
