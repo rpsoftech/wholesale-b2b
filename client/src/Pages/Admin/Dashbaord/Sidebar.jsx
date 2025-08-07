@@ -558,6 +558,7 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
   const currentPath = location.pathname;
   const [openDropdown, setOpenDropdown] = useState(null);
   const { isAdmin } = useAuth();
+  
 
   const getUserObject = () => {
     return typeof isAdmin === "object" ? isAdmin : null;
