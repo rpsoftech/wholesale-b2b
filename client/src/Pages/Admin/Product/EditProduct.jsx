@@ -1699,8 +1699,11 @@ const EditProduct = () => {
                       <SelectContent>
                         {filterOptions.gemstoneVariant.map((gemstone) => (
                           <SelectItem key={gemstone.id} value={gemstone.id}>
-                            {gemstone?.gemstoneType?.name} - {gemstone?.clarity}{" "}
-                            - ₹{gemstone?.gemstonePrice} - {gemstone?.color}
+                           
+                            {gemstone?.gemstoneType?.name} - {gemstone?.color} -{" "}
+                            {gemstone?.shape}{" "}
+                            {gemstone?.size ? ` - ${gemstone?.size}` : ""} - ₹
+                            {gemstone?.gemstonePrice}
                           </SelectItem>
                         ))}
                       </SelectContent>

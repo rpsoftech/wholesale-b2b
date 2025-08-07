@@ -93,7 +93,7 @@ const menuItems = [
       {
         icon: <IoDiamondOutline />,
         label: "Gemstone Master History",
-        link: "/admin/master-panel/gemstone-master-history",
+        link: "/admin/master-panel/gemstone-master-history/:id",
         permission: "gemstone-master",
       },
       {

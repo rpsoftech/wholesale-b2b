@@ -129,6 +129,7 @@ const GemstoneMaster = () => {
       cut: "",
       shape: "",
       color: "",
+      size: "",
       gemstonePrice: "",
 
       certification: "",
@@ -368,6 +369,18 @@ const GemstoneMaster = () => {
                           </div>
                         )}
                       </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="size">Size</Label>
+                        <Input
+                          id="size"
+                          name="size"
+                          type="text"
+                          value={formik.values.size}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          placeholder="e.g. 1.0 ct, 2.0 ct"
+                        />
+                      </div>
 
                       {/* Price */}
                       <div className="space-y-2">
@@ -478,6 +491,7 @@ const GemstoneMaster = () => {
                               <img
                                 src={imagePreview}
                                 alt="Preview"
+                                loading="lazy"
                                 className="w-full h-48 object-contain bg-gray-100"
                               />
                             </div>
@@ -619,6 +633,7 @@ const GemstoneMaster = () => {
                   "Cut",
                   // "Clarity",
                   "Price",
+                  "Size",
                   "Certification",
                   "Certificate No.",
                   "Certificate PDF",
@@ -678,6 +693,10 @@ const GemstoneMaster = () => {
                     <TableCell className="min-w-[100px]">
                       ₹ {item.gemstonePrice || "N/A"}
                     </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item.size || "-"}
+                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       {item.certification || "N/A"}
                     </TableCell>
@@ -750,7 +769,6 @@ const GemstoneMaster = () => {
                         <Button
                           variant="edit"
                           size="sm"
-                         
                           onClick={() =>
                             navigate(
                               `/admin/master-panel/gemstone-master-history/${item.id}`

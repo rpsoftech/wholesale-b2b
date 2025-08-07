@@ -60,6 +60,7 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
       cut: "",
       shape: "",
       color: "",
+      size: "",
       gemstonePrice: "",
       certification: "",
       certificateNumber: "",
@@ -258,6 +259,19 @@ const AddGemstoneVariantDialog = ({ onSuccess, children }) => {
                   {formik.errors.color}
                 </div>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="size">Size</Label>
+              <Input
+                id="size"
+                name="size"
+                value={formik.values.size}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder="e.g. 1.0 carat, 2.0 carat"
+              />
+            
             </div>
 
             {/* Price */}

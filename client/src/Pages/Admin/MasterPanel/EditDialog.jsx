@@ -62,6 +62,7 @@ const EditDialog = ({
       cut: "",
       shape: "",
       color: "",
+      size: "", 
       gemstonePrice: "",
 
       certification: "",
@@ -82,6 +83,7 @@ const EditDialog = ({
         formData.append("cut", values.cut);
         formData.append("shape", values.shape);
         formData.append("color", values.color);
+        formData.append("size", values.size);
         formData.append("gemstonePrice", values.gemstonePrice);
         formData.append("certification", values.certification);
         formData.append("certificateNumber", values.certificateNumber);
@@ -100,9 +102,9 @@ const EditDialog = ({
           formData.append("removeCertificate", "true");
         }
 
-        for (let [key, value] of formData.entries()) {
-          console.log(key, value);
-        }
+        // for (let [key, value] of formData.entries()) {
+        //   console.log(key, value);
+        // }
 
         const res = await updateGemstoneVariant(gemstoneId, formData);
         if (res.status === 200) {
@@ -135,6 +137,7 @@ const EditDialog = ({
         cut: data.cut,
         shape: data.shape,
         color: data.color,
+        size: data.size || "", 
         gemstonePrice: data.gemstonePrice,
 
         certification: data.certification,
@@ -330,6 +333,20 @@ const EditDialog = ({
                   {formik.errors.color}
                 </p>
               )}
+            </div>
+
+             <div className="space-y-2">
+              <Label htmlFor="size">Size</Label>
+              <Input
+                id="size"
+                name="size"
+                type="text"
+                value={formik.values.size}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder="e.g. 1.0 ct, 2.0 ct"
+              />
+             
             </div>
 
             <div className="space-y-2">
