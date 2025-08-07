@@ -230,9 +230,9 @@ const ProductPage = React.memo(() => {
     async (loadMore = false) => {
       try {
         if (!loadMore) {
-          setLoading(true);
-          setAllProducts([]);
-          setIsInitialLoad(true);
+          setLoading(!loadMore);
+          // setAllProducts([]);
+          // setIsInitialLoad(true);
         } else {
           setIsLoadingMore(true);
         }
@@ -248,13 +248,13 @@ const ProductPage = React.memo(() => {
           ...filters,
         });
 
-        const newProducts = response.data.data.productVariant;
-        const totalProducts = response.data.data.pagination.totalCount;
+        const newProducts = response?.data?.data?.productVariant;        
+        const totalProducts = response?.data?.data?.pagination?.totalCount;
 
         setAllProducts(newProducts);
         setPagination(response.data.data.pagination);
         setHasMore(newProducts.length < totalProducts);
-        setIsInitialLoad(false);
+        // setIsInitialLoad(false);
         handleFilterChangeHook({
           target: {
             name: "limit",
@@ -277,13 +277,13 @@ const ProductPage = React.memo(() => {
       } catch (err) {
         console.log("Error fetching products:", err);
         setHasMore(false);
-        setIsInitialLoad(false);
+        // setIsInitialLoad(false);
       } finally {
         setLoading(false);
         setIsLoadingMore(false);
       }
     },
-    [filters.limit, loading, searchParams]
+    [filters, loading, searchParams,debouncedSearch,allProducts]
   );
 
   const handleLoadMore = () => {
@@ -297,7 +297,7 @@ const ProductPage = React.memo(() => {
       fetchProductData();
     }, 100);
 
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     return () => clearTimeout(timer);
   }, [
     location.search,
@@ -359,25 +359,25 @@ const ProductPage = React.memo(() => {
   const toggleWeightDropdown = () => setIsWeightOpen(!isWeightOpen);
 
   const renderProductImages = (product) => (
-    <div className="relative w-full aspect-square">
+    <div className="product-media relative w-full aspect-square">
       <Swiper
         loop={true}
         pagination={{
           clickable: true,
-          dynamicBullets: true, // improves pagination visibility
+          dynamicBullets: true, 
         }}
         autoplay={{
           delay: 3000,
           disableOnInteraction: false,
-          pauseOnMouseEnter: true, // pauses autoplay on hover
+          pauseOnMouseEnter: true, 
         }}
         modules={[Pagination, Autoplay]}
         className="w-full aspect-square"
       >
         {product.productVariantImage.length === 0 ? (
           <SwiperSlide>
-            <div className="flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
-              <span className="text-gray-400 font-semibold">No Image</span>
+            <div className=" no-image-placeholder flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
+              <span className="placeholder-text text-gray-400 font-semibold">No Image</span>
             </div>
           </SwiperSlide>
         ) : (
@@ -392,7 +392,7 @@ const ProductPage = React.memo(() => {
                   loop
                   muted
                   playsInline
-                  className="w-full h-full object-cover aspect-square"
+                  className=" product-video w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${
                     index + 1
                   }`}
@@ -401,7 +401,7 @@ const ProductPage = React.memo(() => {
                 <img
                   src={image.imageUrl}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
-                  className="w-full h-full object-cover aspect-square"
+                  className="product-image w-full h-full object-cover aspect-square"
                   loading="lazy"
                 />
               )}
@@ -1058,7 +1058,7 @@ const ProductPage = React.memo(() => {
                 </div>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-3  xl:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
-                {loading && isInitialLoad ? (
+                {loading ? (
                   Array.from({ length: 8 }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
@@ -1069,11 +1069,11 @@ const ProductPage = React.memo(() => {
                       <Link
                         to={`/shop-all/details/${product?.productVariantSlug}`}
                         key={product.id}
-                        className="bg-white  hover:shadow-md group transition duration-200 overflow-hidden relative"
+                        className="product-card bg-white   hover:shadow-md group transition duration-200 overflow-hidden relative"
                       >
                         <button
                           ref={(el) => (wishlistRefs.current[product.id] = el)}
-                          className="absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200"
+                          className="wishlist-btn absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200"
                           onClick={(e) => handleWishlistClick(e, product.id)}
                           aria-label={
                             isProductWishlisted
@@ -1088,7 +1088,7 @@ const ProductPage = React.memo(() => {
                           )}
                         </button>
                         <button
-                          className={`absolute top-12 md:top-16 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200 ${
+                          className={`compare-btn absolute top-12 md:top-16 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200 ${
                             compareProducts.some(
                               (p) =>
                                 p.productVariantSlug ===
@@ -1123,16 +1123,16 @@ const ProductPage = React.memo(() => {
 
                         {renderProductImages(product)}
 
-                        <div className="p-2">
+                        <div className="product-info p-2">
                           <div>
-                            <h3 className="text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
+                            <h3 className="product-title text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
                               {product.productVariantTitle}
                             </h3>
-                            <h3 className="text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
+                            <h3 className=" text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
                               {product.productVariantTitle}
                             </h3>
 
-                            <div className="items-center space-x-2 hidden md:flex">
+                            <div className=" price-container items-center space-x-2 hidden md:flex">
                               <span className="text-lg font-semibold text-gray-900">
                                 {getCurrencySymbol(currency)}
                                 {convertPrice(
@@ -1143,7 +1143,7 @@ const ProductPage = React.memo(() => {
                                 })}
                               </span>
                             </div>
-                            <div className="items-start space-x-2 flex flex-col md:hidden">
+                            <div className=" price-container-mobile  items-start space-x-2 flex flex-col md:hidden">
                               <span className="text-gray-900 font-semibold text-xs">
                                 {getCurrencySymbol(currency)}
                                 {convertPrice(
@@ -1159,7 +1159,7 @@ const ProductPage = React.memo(() => {
                       </Link>
                     );
                   })
-                ) : !isInitialLoad ? (
+                ) : (
                   <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
                     <img
                       src="/home/no_product_available.png"
@@ -1168,7 +1168,7 @@ const ProductPage = React.memo(() => {
                       loading="lazy"
                     />
                   </div>
-                ) : null}
+                ) }
 
                 {isLoadingMore &&
                   Array.from({ length: 4 }).map((_, index) => (
@@ -1176,45 +1176,48 @@ const ProductPage = React.memo(() => {
                   ))}
               </div>
 
-              {hasMore && (
-                <div className="flex justify-center mt-8">
-                  <button
-                    onClick={handleLoadMore}
-                    disabled={!hasMore || isLoadingMore}
-                    className={`bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white flex items-center justify-center min-w-[120px] ${
-                      isLoadingMore ? "opacity-75 cursor-not-allowed" : ""
-                    }`}
-                  >
-                    {isLoadingMore ? (
-                      <span className="flex items-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        Loading...
-                      </span>
-                    ) : (
-                      "Load More"
-                    )}
-                  </button>
-                </div>
-              )}
+              {hasMore &&
+                !loading  &&
+                allProducts.length > 0 &&
+                !isLoadingMore && (
+                  <div className="flex justify-center mt-8">
+                    <button
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className={`bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white flex items-center justify-center min-w-[120px] ${
+                        isLoadingMore ? "opacity-75 cursor-not-allowed" : ""
+                      }`}
+                    >
+                      {isLoadingMore ? (
+                        <span className="flex items-center">
+                          <svg
+                            className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
+                          </svg>
+                          Loading...
+                        </span>
+                      ) : (
+                        "Load More"
+                      )}
+                    </button>
+                  </div>
+                )}
             </div>
           </div>
           <MobileFilterDrawer
