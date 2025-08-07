@@ -374,83 +374,178 @@ export const CartProvider = ({ children }) => {
     }
   };
 
+  //   const buyNow = async (
+  //   productVariantId,
+  //   optionId,
+  //   quantity = 1,
+  //   optionType
+  // ) => {
+  //   setBuyNowLoading(true);
+  //   try {
+  //     if (!user) {
+  //       // For guest users, add to guest cart and redirect to login
+  //       const res = await getProductDetails(productVariantId);
+  //       const product = res.data?.data;
+
+  //       // Create guest cart with just this item
+  //       const newItem = {
+  //         id: `guest-${Date.now()}`,
+  //         productVariantId,
+  //         optionId,
+  //         optionType,
+  //         quantity,
+  //         priceAtAddition: product.finalPrice * quantity,
+  //         productVariant: product,
+  //         isBuyNow: true, // Flag this as a buy now item
+  //       };
+
+  //       setGuestCart({
+  //         items: [newItem],
+  //         count: quantity,
+  //         total: product.finalPrice * quantity,
+  //       });
+
+  //       // Redirect to login with state to indicate buy now flow
+  //       navigate("/login", {
+  //         state: {
+  //           from: {
+  //             pathname: "/checkout",
+  //             isBuyNow: true
+  //           },
+  //           productData: { // Pass the product data along
+  //             productVariantId,
+  //             optionId,
+  //             quantity,
+  //             optionType
+  //           }
+  //         }
+  //       });
+  //       return { success: true };
+  //     } else {
+  //       // For logged-in users, clear cart and add this single item
+  //       if (cartData?.cart?.cartItems?.length > 0) {
+  //         await Promise.all(
+  //           cartData.cart.cartItems.map((item) => deleteCartItem(item.id))
+  //         );
+  //       }
+
+  //       const data = {
+  //         productVariantId,
+  //         quantity: quantity.toString(),
+  //         optionId,
+  //         optionType,
+  //       };
+
+  //       const response = await addItemToCart(data);
+  //       await fetchCart();
+  //       navigate("/checkout");
+  //       return { success: true, data: response.data };
+  //     }
+  //   } catch (error) {
+  //     console.log("Error in buy now:", error);
+  //     const message =
+  //       error.response?.data?.message || "Failed to process your order";
+  //     toast.error(message);
+  //     return { success: false, message };
+  //   } finally {
+  //     setBuyNowLoading(false);
+  //   }
+  // };
+
   const buyNow = async (
-  productVariantId,
-  optionId,
-  quantity = 1,
-  optionType
-) => {
-  setBuyNowLoading(true);
-  try {
-    if (!user) {
-      // For guest users, add to guest cart and redirect to login
-      const res = await getProductDetails(productVariantId);
-      const product = res.data?.data;
+    productVariantId,
+    optionId,
+    quantity = 1,
+    optionType
+  ) => {
+    setBuyNowLoading(true);
+    try {
+      if (!user) {
+        // For guest users, clear existing cart and add only this item
+        const res = await getProductDetails(productVariantId);
+        const product = res.data?.data;
 
-      // Create guest cart with just this item
-      const newItem = {
-        id: `guest-${Date.now()}`,
-        productVariantId,
-        optionId,
-        optionType,
-        quantity,
-        priceAtAddition: product.finalPrice * quantity,
-        productVariant: product,
-        isBuyNow: true, // Flag this as a buy now item
-      };
+        // Find the selected option details
+        let optionDetails = null;
+        if (optionType === "SIZE") {
+          optionDetails = product.productVariant?.productSize?.find(
+            (size) => size.id === optionId
+          );
+        } else if (optionType === "SCREW_OPTION") {
+          optionDetails = product.productVariant?.ScrewOption?.find(
+            (screw) => screw.id === optionId
+          );
+        }
 
-      setGuestCart({
-        items: [newItem],
-        count: quantity,
-        total: product.finalPrice * quantity,
-      });
+        // Create guest cart with just this item
+        const newItem = {
+          id: `guest-${Date.now()}`,
+          productVariantId,
+          optionId,
+          optionType,
+          optionDetails,
+          quantity,
+          priceAtAddition: product.finalPrice * quantity,
+          productVariant: product,
+          isBuyNow: true, // Flag this as a buy now item
+        };
 
-      // Redirect to login with state to indicate buy now flow
-      navigate("/login", { 
-        state: { 
-          from: { 
-            pathname: "/checkout",
-            isBuyNow: true 
+        // Clear existing cart and set only this item
+        setGuestCart({
+          items: [newItem],
+          count: quantity,
+          total: product.finalPrice * quantity,
+        });
+        setCartCount(quantity);
+
+        // Redirect to login with state to indicate buy now flow
+        navigate("/login", {
+          state: {
+            from: {
+              pathname: "/checkout",
+              isBuyNow: true,
+            },
+            productData: {
+              productVariantId,
+              optionId,
+              quantity,
+              optionType,
+            },
           },
-          productData: { // Pass the product data along
-            productVariantId,
-            optionId,
-            quantity,
-            optionType
-          }
-        } 
-      });
-      return { success: true };
-    } else {
-      // For logged-in users, clear cart and add this single item
-      if (cartData?.cart?.cartItems?.length > 0) {
-        await Promise.all(
-          cartData.cart.cartItems.map((item) => deleteCartItem(item.id))
-        );
+        });
+        return { success: true };
+      } else {
+        // For logged-in users, clear existing cart and add this single item
+        if (cartData?.cart?.cartItems?.length > 0) {
+          // Delete all existing cart items
+          await Promise.all(
+            cartData.cart.cartItems.map((item) => deleteCartItem(item.id))
+          );
+        }
+
+        // Add the new item
+        const data = {
+          productVariantId,
+          quantity: quantity.toString(),
+          optionId,
+          optionType,
+        };
+
+        const response = await addItemToCart(data);
+        await fetchCart(); // Refresh cart data
+        navigate("/checkout");
+        return { success: true, data: response.data };
       }
-
-      const data = {
-        productVariantId,
-        quantity: quantity.toString(),
-        optionId,
-        optionType,
-      };
-
-      const response = await addItemToCart(data);
-      await fetchCart();
-      navigate("/checkout");
-      return { success: true, data: response.data };
+    } catch (error) {
+      console.log("Error in buy now:", error);
+      const message =
+        error.response?.data?.message || "Failed to process your order";
+      toast.error(message);
+      return { success: false, message };
+    } finally {
+      setBuyNowLoading(false);
     }
-  } catch (error) {
-    console.log("Error in buy now:", error);
-    const message =
-      error.response?.data?.message || "Failed to process your order";
-    toast.error(message);
-    return { success: false, message };
-  } finally {
-    setBuyNowLoading(false);
-  }
-};
+  };
 
   const value = {
     cartData: getCurrentCart(),
