@@ -67,7 +67,9 @@ const ProductPage = React.memo(() => {
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
   const [isWeightOpen, setIsWeightOpen] = useState(true);
-  const [openSections, setOpenSections] = useState({});
+  const [openSections, setOpenSections] = useState({
+    0: true, // Jewellery type section always open by default
+  });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -248,7 +250,7 @@ const ProductPage = React.memo(() => {
           ...filters,
         });
 
-        const newProducts = response?.data?.data?.productVariant;        
+        const newProducts = response?.data?.data?.productVariant;
         const totalProducts = response?.data?.data?.pagination?.totalCount;
 
         setAllProducts(newProducts);
@@ -283,7 +285,7 @@ const ProductPage = React.memo(() => {
         setIsLoadingMore(false);
       }
     },
-    [filters, loading, searchParams,debouncedSearch,allProducts]
+    [filters, loading, searchParams, debouncedSearch, allProducts]
   );
 
   const handleLoadMore = () => {
@@ -351,25 +353,104 @@ const ProductPage = React.memo(() => {
     }
   }, []);
 
+  const hasActiveFilters = (filterTitle) => {
+    const filterValue = filters[filterTitle];
+
+    if (Array.isArray(filterValue)) {
+      return filterValue.length > 0;
+    }
+
+    // Special handling for price range
+    if (filterTitle === "minPrice" || filterTitle === "maxPrice") {
+      const DEFAULT_MIN_PRICE = 0;
+      const DEFAULT_MAX_PRICE = 100000;
+      return (
+        filters.minPrice !== DEFAULT_MIN_PRICE ||
+        filters.maxPrice !== DEFAULT_MAX_PRICE
+      );
+    }
+
+    // Special handling for weight range
+    if (filterTitle === "minWeight" || filterTitle === "maxWeight") {
+      const DEFAULT_MIN_WEIGHT = 0;
+      const DEFAULT_MAX_WEIGHT = 200;
+      return (
+        filters.minWeight !== DEFAULT_MIN_WEIGHT ||
+        filters.maxWeight !== DEFAULT_MAX_WEIGHT
+      );
+    }
+
+    return false;
+  };
+
+  // Modify the toggleSection function to respect active filters
   const toggleSection = (index) => {
+    const filterTitle = filterDisplayData[index]?.title;
+
+    // Always keep jewellery type section open (index 0)
+    if (index === 0) {
+      return;
+    }
+
+    if (filterTitle && hasActiveFilters(filterTitle)) {
+      // Don't close if there are active filters
+      return;
+    }
     setOpenSections((prev) => ({ ...prev, [index]: !prev[index] }));
   };
 
-  const toggleDropdown = () => setIsOpen(!isOpen);
-  const toggleWeightDropdown = () => setIsWeightOpen(!isWeightOpen);
+  const toggleDropdown = () => {
+    if (hasActiveFilters("minPrice") || hasActiveFilters("maxPrice")) {
+      // Keep price dropdown open if price filters are active
+      return;
+    }
+    setIsOpen(!isOpen);
+  };
 
+  const toggleWeightDropdown = () => {
+    if (hasActiveFilters("minWeight") || hasActiveFilters("maxWeight")) {
+      // Keep weight dropdown open if weight filters are active
+      return;
+    }
+    setIsWeightOpen(!isWeightOpen);
+  };
+
+  useEffect(() => {
+    if (sideFilterData && Object.keys(sideFilterData).length > 0) {
+      const sections = {};
+
+      // Check each filter section for active filters
+      filterDisplayData.forEach((filter, index) => {
+        // Always keep jewellery type section open (index 0)
+        sections[index] = index === 0 || hasActiveFilters(filter.title);
+      });
+
+      // Special handling for diamond color
+      sections["diamondColor"] = hasActiveFilters("gemstoneVariantSlug");
+
+      // Price and weight sections
+      sections["price"] =
+        hasActiveFilters("minPrice") || hasActiveFilters("maxPrice");
+      sections["weight"] =
+        hasActiveFilters("minWeight") || hasActiveFilters("maxWeight");
+
+      setOpenSections(sections);
+      setIsOpen(sections["price"]);
+      setIsWeightOpen(sections["weight"]);
+    }
+  }, [sideFilterData, filters]);
   const renderProductImages = (product) => (
     <div className="product-media relative w-full aspect-square">
       <Swiper
         loop={true}
         pagination={{
           clickable: true,
-          dynamicBullets: true, 
+          dynamicBullets: true,
         }}
         autoplay={{
           delay: 3000,
           disableOnInteraction: false,
-          pauseOnMouseEnter: true, 
+          pauseOnMouseEnter: true,
         }}
         modules={[Pagination, Autoplay]}
         className="w-full aspect-square"
@@ -377,7 +458,9 @@ const ProductPage = React.memo(() => {
         {product.productVariantImage.length === 0 ? (
           <SwiperSlide>
             <div className=" no-image-placeholder flex items-center bg-gray-200 justify-center h-full w-full aspect-square">
-              <span className="placeholder-text text-gray-400 font-semibold">No Image</span>
+              <span className="placeholder-text text-gray-400 font-semibold">
+                No Image
+              </span>
             </div>
           </SwiperSlide>
         ) : (
@@ -888,7 +971,19 @@ const ProductPage = React.memo(() => {
                             name="gemstoneVariantSlug"
                             value={allSlugs}
                             checked={isChecked}
-                            onChange={handleFilterMultipleChangeHook}
+                             onChange={(e) => {
+              // Handle the change for each individual slug
+              const newEvent = {
+                ...e,
+                target: {
+                  ...e.target,
+                  name: "gemstoneVariantSlug",
+                  value: slugs, // Pass the individual slugs array
+                  checked: e.target.checked,
+                },
+              };
+              handleFilterMultipleChangeHook(newEvent);
+            }}
                           />
                           <label
                             htmlFor={`diamondColor-${allSlugs}`}
@@ -1168,7 +1263,7 @@ const ProductPage = React.memo(() => {
                       loading="lazy"
                     />
                   </div>
-                ) }
+                )}
 
                 {isLoadingMore &&
                   Array.from({ length: 4 }).map((_, index) => (
@@ -1177,7 +1272,7 @@ const ProductPage = React.memo(() => {
               </div>
 
               {hasMore &&
-                !loading  &&
+                !loading &&
                 allProducts.length > 0 &&
                 !isLoadingMore && (
                   <div className="flex justify-center mt-8">

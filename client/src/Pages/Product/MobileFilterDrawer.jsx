@@ -31,7 +31,6 @@ const MobileFilterDrawer = ({
   isDrawerOpen,
   setIsDrawerOpen,
 }) => {
-
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
 
@@ -84,26 +83,21 @@ const MobileFilterDrawer = ({
     }
   };
 
-  const isOptionSelected = (filterName, optionSlug, isShape = false) => {
-    if (isShape) {
-      const option = allFilters
-        .find((f) => f.isShapeFilter)
-        ?.options?.find((opt) => opt.slug === optionSlug);
+ const isOptionSelected = (filterName, optionSlug, isShape = false) => {
+  if (isShape) {
+    const option = allFilters
+      .find((f) => f.isShapeFilter)
+      ?.options?.find((opt) => opt.slug === optionSlug);
 
-      if (!option) return false;
+    if (!option || !option.individualSlugs) return false;
 
-      // If individualSlugs exists, check if any of them are selected
-      if (option.individualSlugs) {
-        return option.individualSlugs.some((slug) =>
-          filterValues.gemstoneVariantSlug?.includes(slug)
-        );
-      }
-
-      // Fallback to checking the main slug
-      return filterValues.gemstoneVariantSlug?.includes(option.slug);
-    }
-    return filterValues[filterName]?.includes(optionSlug);
-  };
+    // Check if ALL individual slugs for this shape are selected
+    return option.individualSlugs.every((slug) =>
+      filterValues.gemstoneVariantSlug?.includes(slug)
+    );
+  }
+  return filterValues[filterName]?.includes(optionSlug);
+};
 
   // Add diamond color filter to the filters array
   const allFilters = filters.map((filter) => {
@@ -161,87 +155,87 @@ const MobileFilterDrawer = ({
   }
 
   const handleShapeSelect = (option) => {
-    if (!option?.individualSlugs) {
-      // Fallback to single slug if individualSlugs not available
-      handleFilterMultipleChangeHook({
-        target: {
-          name: "gemstoneVariantSlug",
-          value: option.slug,
-          type: "checkbox",
-          checked: !filterValues.gemstoneVariantSlug?.includes(option.slug),
-        },
-      });
-      return;
-    }
+  if (!option?.individualSlugs?.length) {
+    // Fallback to single slug if individualSlugs not available
+    handleFilterMultipleChangeHook({
+      target: {
+        name: "gemstoneVariantSlug",
+        value: option.slug,
+        type: "checkbox",
+        checked: !filterValues.gemstoneVariantSlug?.includes(option.slug),
+      },
+    });
+    return;
+  }
 
-    // For shape, we need to handle multiple slugs
-    const isCurrentlySelected = option.individualSlugs.some((slug) =>
-      filterValues.gemstoneVariantSlug?.includes(slug)
+  // Check if this shape is currently selected
+  const isSelected = isOptionSelected("gemstoneVariantSlug", option.slug, true);
+
+  if (isSelected) {
+    // If already selected, remove all individual slugs for this shape
+    const newSlugs = (filterValues.gemstoneVariantSlug || []).filter(
+      (slug) => !option.individualSlugs.includes(slug)
+    );
+    
+    handleFilterMultipleChangeHook({
+      target: {
+        name: "gemstoneVariantSlug",
+        value: newSlugs,
+        type: "checkbox",
+        checked: false,
+      },
+    });
+  } else {
+    // First remove any existing shape filters (only allow one shape at a time)
+    const allShapeOptions = allFilters.find((f) => f.isShapeFilter)?.options || [];
+    const allShapeSlugs = allShapeOptions.flatMap(
+      (opt) => opt.individualSlugs || []
     );
 
-    if (isCurrentlySelected) {
-      // Remove all individual slugs for this shape
-      const newSlugs =
-        filterValues.gemstoneVariantSlug?.filter(
-          (slug) => !option.individualSlugs.includes(slug)
-        ) || [];
+    // Get current filters excluding any shape slugs
+    const otherFilters = (filterValues.gemstoneVariantSlug || []).filter(
+      (slug) => !allShapeSlugs.includes(slug)
+    );
 
-      handleFilterMultipleChangeHook({
-        target: {
-          name: "gemstoneVariantSlug",
-          value: newSlugs,
-          type: "checkbox",
-          checked: false,
-        },
-      });
-    } else {
-      // Add all individual slugs for this shape
-      const newSlugs = [
-        ...(filterValues.gemstoneVariantSlug || []),
-        ...option.individualSlugs,
-      ];
+    // Add the new shape's slugs
+    const newSlugs = [...otherFilters, ...option.individualSlugs];
 
-      handleFilterMultipleChangeHook({
-        target: {
-          name: "gemstoneVariantSlug",
-          value: newSlugs,
-          type: "checkbox",
-          checked: true,
-        },
-      });
-    }
-  };
+    handleFilterChangeHook({
+      target: {
+        name: "gemstoneVariantSlug",
+        value: newSlugs,
+        type: "checkbox",
+        checked: true,
+      },
+    });
+  }
+};
 
   // Special handling for diamond color selection
   const handleDiamondColorSelect = (option) => {
-    // For diamond color, we need to handle multiple slugs
-    const isCurrentlySelected = option.individualSlugs.some((slug) =>
-      filterValues.gemstoneVariantSlug?.includes(slug)
-    );
+    // Check if this option is currently selected
+    const isSelected = isDiamondColorSelected(option);
 
-    if (isCurrentlySelected) {
-      // Remove all individual slugs for this color
-      const newSlugs =
-        filterValues.gemstoneVariantSlug?.filter(
-          (slug) => !option.individualSlugs.includes(slug)
-        ) || [];
-
-      handleFilterMultipleChangeHook({
-        target: {
-          name: "gemstoneVariantSlug",
-          value: newSlugs,
-          type: "checkbox",
-          checked: false,
-        },
-      });
+    if (isSelected) {
+      // If already selected, clear all filters (including this one)
+      clearFilters();
     } else {
-      // Add all individual slugs for this color
-      const newSlugs = [
-        ...(filterValues.gemstoneVariantSlug || []),
-        ...option.individualSlugs,
-      ];
+      // If not selected, first clear any existing diamond color filters
+      const allDiamondColorOptions =
+        allFilters.find((f) => f.isDiamondColorFilter)?.options || [];
+      const allDiamondSlugs = allDiamondColorOptions.flatMap(
+        (opt) => opt.individualSlugs || []
+      );
 
-      handleFilterMultipleChangeHook({
+      // Get current filters excluding any diamond color slugs
+      const otherFilters = (filterValues.gemstoneVariantSlug || []).filter(
+        (slug) => !allDiamondSlugs.includes(slug)
+      );
+
+      // Add the new color's slugs
+      const newSlugs = [...otherFilters, ...option.individualSlugs];
+
+      handleFilterChangeHook({
         target: {
           name: "gemstoneVariantSlug",
           value: newSlugs,
@@ -253,11 +247,9 @@ const MobileFilterDrawer = ({
   };
 
   const isDiamondColorSelected = (option) => {
-    if (!option?.individualSlugs) return false; // Add this check
-    const gemstoneVariantSlug = filterValues.gemstoneVariantSlug || []; // Ensure it's always an array
-    return option.individualSlugs.some((slug) =>
-      gemstoneVariantSlug.includes(slug)
-    );
+    if (!option?.individualSlugs?.length) return false;
+    const currentSlugs = filterValues.gemstoneVariantSlug || [];
+    return option.individualSlugs.every((slug) => currentSlugs.includes(slug));
   };
 
   return (
