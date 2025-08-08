@@ -121,7 +121,7 @@ const AllProducts = () => {
     try {
       const response = await bulkUploadProductsFromExcel(selectedFile);
       console.log("Bulk Upload Response:", response);
-      
+
       if (response.data.success) {
         toast.success(
           response.data.message || "Products uploaded successfully!"
@@ -763,7 +763,12 @@ const AllProducts = () => {
                         <span className="font-medium text-xs text-gray-700">
                           {item.productSize && item.productSize.length > 0
                             ? item.productSize
-                                .map((size) => `${size.label || size.labelSize} ${size.unit}`)
+                                .map(
+                                  (size) =>
+                                    `${size.label || size.labelSize} ${
+                                      size.unit
+                                    }`
+                                )
                                 .join(", ")
                             : "N/A"}
                         </span>
@@ -863,10 +868,12 @@ const AllProducts = () => {
                         onCheckedChange={() => handleSingleSelect(item.id)}
                       />
                     </TableCell>
-                    <ProductImageCell
-                      item={item}
-                      refreshData={refreshProductData}
-                    />
+                    <TableCell className="min-w-[80px]">
+                      <ProductImageCell
+                        item={item}
+                        refreshData={refreshProductData}
+                      />
+                    </TableCell>
                     <TableCell className="min-w-[200px] text-left px-4">
                       <div
                         onClick={() => handleProductClick(item.id)}
@@ -879,19 +886,19 @@ const AllProducts = () => {
                       {item.products?.jewelryType?.name}
                     </TableCell>
                     <TableCell className="min-w-[80px]">
-                     <div className="flex items-center justify-center">
-                       <EditableStockCell
-                        variant={item}
-                        onStockUpdate={handleStockUpdate}
-                      />
-                     </div>
-                    </TableCell>{" "}
+                      <div className="flex items-center justify-center">
+                        <EditableStockCell
+                          variant={item}
+                          onStockUpdate={handleStockUpdate}
+                        />
+                      </div>
+                    </TableCell> 
                     <TableCell className="min-w-[160px]">
-                      {item.metalVariant?.metalType?.name} -{" "}
+                      {item.metalVariant?.metalType?.name} - 
                       {item.metalVariant?.purityLabel} - {item.metalColor?.name}
                     </TableCell>
                     <TableCell className="min-w-[160px]">
-                      {item.gemstoneVariant?.gemstoneType?.name} -{" "}
+                      {item.gemstoneVariant?.gemstoneType?.name} - 
                       {item.gemstoneVariant?.clarity}
                     </TableCell>
                     <TableCell className="min-w-[120px]">

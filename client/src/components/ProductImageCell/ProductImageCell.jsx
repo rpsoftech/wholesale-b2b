@@ -445,7 +445,7 @@ const ProductImageCell = ({ item, refreshData }) => {
   const isVideo = firstMedia?.imageUrl?.match(/\.(mp4|mov|avi|webm)$/i);
 
   return (
-    <TableCell className="min-w-[80px]">
+   
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         {hasMedia ? (
           <div className="relative aspect-square w-16">
@@ -491,7 +491,7 @@ const ProductImageCell = ({ item, refreshData }) => {
           />
         </DialogContent>
       </Dialog>
-    </TableCell>
+   
   );
 };
 

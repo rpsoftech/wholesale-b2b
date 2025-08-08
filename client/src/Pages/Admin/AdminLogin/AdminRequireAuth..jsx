@@ -41,6 +41,12 @@ const menuItems = [
     permission: "dashboard",
   },
   {
+    icon: <LuLayoutDashboard />,
+    label: "My Profile",
+    link: "/admin/my-profile",
+    permission: "dashboard",
+  },
+  {
     icon: <LuPanelsRightBottom />,
     label: "Master Panel",
     permission: "master-panel",
@@ -250,7 +256,7 @@ const menuItems = [
   {
     icon: <HiOutlineShoppingCart />,
     label: "Orders",
-    link: "/admin/order-details/:id",
+    link: "/admin/orders/order-details/:id",
     permission: "orders",
   },
   // {

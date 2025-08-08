@@ -70,8 +70,8 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="2xl:container mx-auto relative min-h-screen bg-gradient-to-br from-lime-50 to-gray-100">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-400 to-emerald-500"></div>
+    <div className="2xl:container mx-auto relative min-h-screen bg-gradient-to-br from-slate-100 to-gray-200">
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gray-400 to-slate-500"></div>
       <Link
         to="/"
         className="absolute top-4 left-3 sm:top-6 sm:left-6 lg:top-8 lg:left-8 z-10"
@@ -86,7 +86,7 @@ export default function AdminLogin() {
 
       <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col xl:flex-row items-center justify-center min-h-screen">
         <div className="w-full  xl:w-1/2 flex flex-col items-center justify-center lg:pr-8 xl:pr-16 mb-8 lg:mb-0">
-          <div className="hidden sm:block w-full max-w-md xl:max-w-none">
+          <div className="hidden sm:block w-full max-w-md xl:max-w-none rounded">
             <Slider />
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function AdminLogin() {
                     type="text"
                     name="email"
                     placeholder="your@email.com"
-                    className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
+                    className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition"
                     value={formData.email}
                     onChange={handleChange}
                   />
@@ -151,7 +151,7 @@ export default function AdminLogin() {
                     type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder="••••••••"
-                    className="w-full pl-9 sm:pl-10 pr-9 sm:pr-10 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-transparent transition"
+                    className="w-full pl-9 sm:pl-10 pr-9 sm:pr-10 py-2 sm:py-2.5 text-xs xl:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition"
                     value={formData.password}
                     onChange={handleChange}
                   />
@@ -172,7 +172,7 @@ export default function AdminLogin() {
                 <div className="text-xs xl:text-sm">
                   <Link
                     to="/forgot-password"
-                    className="font-medium text-lime-600 hover:text-lime-500"
+                    className="font-medium text-gray-600 hover:text-gray-500"
                   >
                     Forgot password?
                   </Link>
@@ -181,7 +181,7 @@ export default function AdminLogin() {
 
               <button
                 type="submit"
-                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-lime-500 hover:bg-lime-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-400 transition ${
+                className={`w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent rounded-lg shadow-sm font-medium text-white bg-slate-500 hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition ${
                   loading ? "opacity-70 cursor-not-allowed" : ""
                 }`}
                 disabled={loading}
@@ -193,7 +193,7 @@ export default function AdminLogin() {
 
           <div className="mt-4 sm:mt-6 text-center text-xs xl:text-sm text-gray-500">
             <p>
-              © {new Date().getFullYear()} Jupi Diamons. All rights reserved.
+              © {new Date().getFullYear()} Jupi Diamonds. All rights reserved.
             </p>
           </div>
         </div>
