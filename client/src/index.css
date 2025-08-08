@@ -712,7 +712,7 @@ body {
 }
 
 .carousel-item-container::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
@@ -736,7 +736,6 @@ body {
   transition: all 0.3s ease;
 }
 
-
 .jewelry-card {
   position: relative;
   transition: all 0.6s ease;
@@ -747,16 +746,17 @@ body {
 }
 
 .jewelry-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: 
-    radial-gradient(circle at center, 
-    rgba(255,255,255,0.4) 0%, 
-    rgba(255,255,255,0) 70%);
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
   opacity: 0;
   transition: opacity 0.6s ease;
   z-index: 1;
@@ -772,13 +772,13 @@ body {
 }
 
 .jewelry-card .absolute {
-  background: linear-gradient(to top, 
-    rgba(0,0,0,0.8) 0%, 
-    rgba(100, 100, 100, 0.5) 100%) !important;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(100, 100, 100, 0.5) 100%
+  ) !important;
   transition: all 0.6s ease;
 }
-
-
 
 /* Product card styling with creative hover effects */
 .product-card {
@@ -794,8 +794,6 @@ body {
   transform: translateY(-8px) scale(1.03);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 20px rgba(198, 139, 115, 0.3);
 }
-
-
 
 .product-card:hover .wishlist-btn,
 .product-card:hover .compare-btn {
@@ -848,7 +846,7 @@ body {
 
 /* Overlay effect on hover */
 .product-media::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -882,7 +880,6 @@ body {
   overflow: hidden;
 }
 
-
 .product-card:hover .product-title::after,
 .product-card:hover .product-title-mobile::after {
   left: 0;
@@ -896,13 +893,13 @@ body {
 
 .product-card:hover .price-container,
 .product-card:hover .price-container-mobile {
-  color: #C68B73;
+  color: #c68b73;
   text-shadow: 0 0 10px rgba(198, 139, 115, 0.5);
 }
 
 /* Swiper pagination styling */
 .swiper-pagination-bullet {
-  background: #C68B73;
+  background: #c68b73;
   opacity: 0.6;
   transition: all 0.3s ease;
 }
@@ -931,20 +928,7 @@ body {
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  
-
   .product-card:hover {
-    transform: translateY(-5px) scale(1.02);
+    transform: none;
   }
-
-  /* .wishlist-btn,
-  .compare-btn {
-    top: 8px;
-    right: 8px;
-    padding: 1.5px;
-  } */
-
-  /* .compare-btn {
-    top: 40px;
-  } */
 }

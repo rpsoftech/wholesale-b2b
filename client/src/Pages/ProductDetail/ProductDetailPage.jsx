@@ -910,8 +910,10 @@ export default function ProductDetailPage() {
                                     <td className="py-2 sm:py-2 font-normal text-gray w-1/2  px-1 sm:px-2">
                                       Main Diamond Type
                                     </td>
-                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {gemstoneVariant.gemstoneType?.name}
+                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray capitalize">
+                                      {gemstoneVariant?.origin
+                                        ?.toLowerCase()
+                                        .replace(/_/g, " ")} Diamond
                                     </td>
                                   </tr>
 
@@ -923,15 +925,16 @@ export default function ProductDetailPage() {
                                       {currentVariant.sideDiamondWeight} Carat
                                     </td>
                                   </tr>
-
-                                  <tr className="bg-white">
-                                    <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
-                                      Number of Side Diamonds
-                                    </td>
-                                    <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
-                                      {currentVariant.numberOfSideDiamonds}
-                                    </td>
-                                  </tr>
+                                  {currentVariant.numberOfSideDiamonds != 0 && (
+                                    <tr className="bg-white">
+                                      <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
+                                        Number of Side Diamonds
+                                      </td>
+                                      <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray">
+                                        {currentVariant.numberOfSideDiamonds}
+                                      </td>
+                                    </tr>
+                                  )}
                                   <tr className="bg-gray">
                                     <td className="py-2 sm:py-2 font-normal text-gray px-1 sm:px-2">
                                       Side Diamonds Quality
