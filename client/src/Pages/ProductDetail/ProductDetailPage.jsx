@@ -303,17 +303,11 @@ export default function ProductDetailPage() {
     baseCost -= (makingChargePrice * discount) / 100;
   }
 
-
-
-  
-  
-
   // Calculate GST amount
   const gstAmount = (baseCost * gstPercentage) / 100;
 
-
-    console.log("base cost is",baseCost);
-  console.log("gst percnrage is",gstPercentage);
+  console.log("base cost is", baseCost);
+  console.log("gst percnrage is", gstPercentage);
 
   return (
     <>
@@ -833,7 +827,7 @@ export default function ProductDetailPage() {
                                         (currentVariant?.gemstoneWeightInCarat ||
                                           0) +
                                         (currentVariant?.sideDiamondWeight || 0)
-                                      ).toFixed(2)}
+                                      ).toFixed(2)}{" "}
                                       Carat
                                     </td>
                                   </tr>
@@ -922,7 +916,8 @@ export default function ProductDetailPage() {
                                     <td className="py-2 sm:py-2 px-1 sm:px-2 font-medium text-darkGray capitalize">
                                       {gemstoneVariant?.origin
                                         ?.toLowerCase()
-                                        .replace(/_/g, " ")} Diamond
+                                        .replace(/_/g, " ")}{" "}
+                                      Diamond
                                     </td>
                                   </tr>
 
@@ -1039,8 +1034,14 @@ export default function ProductDetailPage() {
 
                               <div className="grid grid-cols-2 p-2 sm:p-2 border-t">
                                 <span>
-                                  {gemstoneVariant.shape} {"- "}
-                                  {gemstoneVariant.clarity}
+                                  {/* {gemstoneVariant.shape} {"- "}
+                                  {gemstoneVariant.clarity} */}
+                                  {(
+                                    (currentVariant?.gemstoneWeightInCarat ||
+                                      0) +
+                                    (currentVariant?.sideDiamondWeight || 0)
+                                  ).toFixed(2)}{' '}
+                                  Carat
                                 </span>
                                 <span className="text-right">
                                   {displayPrice(currentVariant.diamondPrice)}
