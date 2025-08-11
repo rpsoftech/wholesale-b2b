@@ -266,7 +266,7 @@ const OrderHistoryDetail = () => {
   const subtotal =
     (convertedFinalAmount + convertedDiscount) / (1 + gstPercentage / 100);
   const gstAmount = convertedFinalAmount + convertedDiscount - subtotal;
->>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
+
 
   const OrderDetailsCard = () => {
     return (
