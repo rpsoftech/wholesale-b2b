@@ -12,7 +12,10 @@ import {
 } from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
-import { cancelOrderNotification, createOrderNotification } from "../../utils/orderNotification.js";
+import {
+  cancelOrderNotification,
+  createOrderNotification,
+} from "../../utils/orderNotification.js";
 import { getOrderStatusTemplate } from "../../template/orderStatus.js";
 import { sendEmail } from "../../helper/sendEmail.js";
 
@@ -191,9 +194,8 @@ const orderService = {
       });
 
       const customer = await prisma.customer.findUnique({
-        where: { id: customerId }
-      })
-
+        where: { id: customerId },
+      });
 
       const order = await prisma.order.create({
         data: {
@@ -282,10 +284,9 @@ const orderService = {
         },
       });
 
+      await createOrderNotification(order.id);
 
-      await createOrderNotification(order.id)
-
-      const smsType = 'ORDER_CONFIRM'; // Directly use the exact SMS type
+      const smsType = "ORDER_CONFIRM"; // Directly use the exact SMS type
       const phoneNumber = `+91${customer?.phone}`; // Ensure the phone number is in correct format.
 
       const smsData = {
@@ -295,18 +296,9 @@ const orderService = {
 
       await sendTwilioSMS(
         phoneNumber,
-        smsType,  // Use 'ORDER_CONFIRM' directly here
+        smsType, // Use 'ORDER_CONFIRM' directly here
         smsData
       );
-
-
-
-
-
-
-
-
-
 
       return { ...order, orderDetail };
     } catch (error) {
@@ -544,7 +536,18 @@ const orderService = {
     }
     if (status) whereClause.status = status;
 
-    return await prisma.order.findMany({
+    const totalCount = await prisma.order.count({
+      where: whereClause,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const orders = await prisma.order.findMany({
+      skip,
+      take: limit,
       where: whereClause,
       orderBy: { createdAt: "desc" },
       select: {
@@ -553,7 +556,6 @@ const orderService = {
         OrderStatusHistory: true,
         status: true,
         finalAmount: true,
-
 
         paymentStatus: true,
         createdAt: true,
@@ -575,6 +577,17 @@ const orderService = {
         },
       },
     });
+
+    return {
+      orders,
+      pagination: {
+        page,
+        totalPages,
+        currentPage,
+        totalCount,
+        limit,
+      },
+    };
   },
 
   async updateOrderStatus(orderId, status) {
@@ -592,7 +605,7 @@ const orderService = {
               phone: true,
               firstName: true,
               lastName: true,
-              email: true
+              email: true,
             },
           },
           address: true,
@@ -603,7 +616,6 @@ const orderService = {
           discountAmount: true,
           gstAmount: true,
         },
-
       });
 
       const existingHistory = await prisma.orderStatusHistory.findFirst({
@@ -645,11 +657,13 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-            smsType === SmsTypes.ORDER_SHIPPED
+          smsType === SmsTypes.ORDER_SHIPPED
             ? {
-              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-            }
-            : { trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`, }),
+                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+              }
+            : {
+                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+              }),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
@@ -660,9 +674,7 @@ const orderService = {
           smsType,
           smsData
         );
-
       }
-
 
       const orderData = {
         customerName: `${order?.customer?.firstName} ${order?.customer?.lastName}`,
@@ -675,22 +687,14 @@ const orderService = {
         orderNumber: order?.orderNumber,
       };
 
-
-
-
       const orderStatus = status;
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
-
-
-
-
 
       sendEmail({
         to: order?.customer?.email,
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
-
 
       return updated;
     } catch (error) {
@@ -1015,7 +1019,7 @@ const orderService = {
         },
       });
 
-      await cancelOrderNotification(order.id)
+      await cancelOrderNotification(order.id);
 
       // 3. Send cancellation SMS
       await sendTwilioSMS(
@@ -1162,7 +1166,9 @@ const orderService = {
       startOfRange = new Date(new Date(startDate).setHours(0, 0, 0, 0));
       endOfRange = new Date(new Date(endDate).setHours(23, 59, 59, 999));
     } else {
-      throw new Error("Either provide a single 'date' or both 'startDate' and 'endDate'");
+      throw new Error(
+        "Either provide a single 'date' or both 'startDate' and 'endDate'"
+      );
     }
 
     // Validate
@@ -1241,11 +1247,8 @@ const orderService = {
     };
   },
 
-
-
   async getOrderReportByStatusFilter(query = {}) {
     try {
-
       const { startDate, endDate } = query;
       let startOfRange, endOfRange;
 
