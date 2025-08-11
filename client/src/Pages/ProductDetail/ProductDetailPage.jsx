@@ -303,8 +303,17 @@ export default function ProductDetailPage() {
     baseCost -= (makingChargePrice * discount) / 100;
   }
 
+
+
+  
+  
+
   // Calculate GST amount
   const gstAmount = (baseCost * gstPercentage) / 100;
+
+
+    console.log("base cost is",baseCost);
+  console.log("gst percnrage is",gstPercentage);
 
   return (
     <>

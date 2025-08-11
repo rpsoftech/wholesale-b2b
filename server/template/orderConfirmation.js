@@ -8,6 +8,7 @@ export const getOrderConfirmationTemplate = (data) => {
     discountAmount,
     gstAmount,
     orderDate,
+    orderNumber
   } = data;
   console.log("items=", items);
 
@@ -76,9 +77,10 @@ export const getOrderConfirmationTemplate = (data) => {
 
   <!-- Track Order Button -->
   <div style="text-align: center; margin-top: 30px;">
-    <a href="#" style="background-color: #2e7d32; color: #fff; padding: 12px 30px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
-      Track Your Order
-    </a>
+<a href="${process.env.FRONTEND_URL}/track-order/${orderNumber}" 
+   style="background-color: #2e7d32; color: #fff; padding: 12px 30px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
+   Track Your Order
+</a>
   </div>
 
   <!-- Info Note -->

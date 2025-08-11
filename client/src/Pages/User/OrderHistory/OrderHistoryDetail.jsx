@@ -216,6 +216,13 @@ const OrderHistoryDetail = () => {
     );
   };
 
+
+  const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
+  const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
+  const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
+
+
+
   const OrderDetailsCard = () => {
     return (
       <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
@@ -333,14 +340,14 @@ const OrderHistoryDetail = () => {
 
           {(orderDetail.status === "PENDING" ||
             orderDetail.status === "CONFIRMED") && (
-            <Button
-              className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
-              size="sm"
-              onClick={() => handleCancelClick(orderDetail)}
-            >
-              Cancel Order
-            </Button>
-          )}
+              <Button
+                className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+                size="sm"
+                onClick={() => handleCancelClick(orderDetail)}
+              >
+                Cancel Order
+              </Button>
+            )}
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -363,19 +370,19 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                        new Date(orderDetail.paymentHistory.paidAt),
-                        "dd MMM yyyy, hh:mm a"
-                      )
+                      new Date(orderDetail.paymentHistory.paidAt),
+                      "dd MMM yyyy, hh:mm a"
+                    )
                     : "N/A"}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span> {displayPrice(orderDetail.finalAmount)}</span>
+                <span>{displayPrice(subtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>GST</span>
-                <span>{displayPrice(orderDetail.gstAmount)}</span>
+                <span>GST ({gstPercentage}%)</span>
+                <span>{displayPrice(gstAmount)}</span>
               </div>
               {orderDetail?.discountValue && (
                 <div className="flex justify-between font-semibold">
