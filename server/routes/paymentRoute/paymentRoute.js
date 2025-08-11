@@ -4,5 +4,6 @@ import paymentController from "../../controller/paymentController/paymentControl
 const router = Router();
 
 router.post("/verify", paymentController.verifyRazorpayPayment);
+router.post("/verify/paypall", paymentController.verifyPayPalPayment);
 
 export default router;

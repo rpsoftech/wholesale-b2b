@@ -46,5 +46,21 @@ const paymentController = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
+  async verifyPayPalPayment(req, res) {
+    try {
+      const { paypalOrderId, orderId } = req.body; // from frontend
+
+      await paymentService.verifyPayPalPayment({ paypalOrderId, orderId });
+
+      res.status(200).json({ message: "Payment verified successfully" });
+    } catch (error) {
+      console.error("PayPal Verify Error:", error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+
+
 };
 export default paymentController;

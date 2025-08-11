@@ -16,7 +16,7 @@ export const CurrencyProvider = ({ children }) => {
       setLoading(true);
       const res = await getAllPublicCurrencies();
       setCurrencyList(res.data.data);
-      
+
       // Create exchange rates object from the API data
       const rates = {};
       res.data.data.forEach(curr => {
@@ -46,6 +46,40 @@ export const CurrencyProvider = ({ children }) => {
     [currency, exchangeRates]
   );
 
+  const convertFromTo = useCallback(
+    (amount, fromCurrency, toCurrency) => {
+      if (!amount) return 0;
+      if (!exchangeRates[fromCurrency] || !exchangeRates[toCurrency]) {
+        console.warn("Missing exchange rate for", fromCurrency, toCurrency);
+        return amount;
+      }
+      // Pehle amount ko INR me badlo
+      const amountInINR = fromCurrency === "INR"
+        ? Number(amount)
+        : Number(amount) * (exchangeRates["INR"] / exchangeRates[fromCurrency]);
+
+      // Fir INR se target currency me convert karo
+      return toCurrency === "INR"
+        ? amountInINR
+        : amountInINR * (exchangeRates[toCurrency] || 1);
+    },
+    [exchangeRates]
+  );
+
+  const formatPrice = useCallback(
+    (amount, currCode = currency) => {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: currCode,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(amount);
+    },
+    [currency]
+  );
+
+
+
   const getCurrencySymbol = useCallback((currCode) => {
     const currency = currencyList.find((c) => c.code === currCode);
     return currency ? currency.symbol : currCode;
@@ -57,8 +91,11 @@ export const CurrencyProvider = ({ children }) => {
         currency,
         switchCurrency,
         convertPrice,
+        formatPrice, 
+        convertFromTo,
         countryCurrencyMap: currencyList,
         fetchExchangeRates: fetchData,
+        exchangeRates,
         getCurrencySymbol,
         loading
       }}

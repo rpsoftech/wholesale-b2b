@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOrderById } from "../../../api/Admin/OrderApi";
@@ -25,8 +25,9 @@ const OrderHistoryDetail = () => {
   const navigate = useNavigate();
   const [orderDetail, setOrderDetail] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { convertPrice, currency, getCurrencySymbol } =
+  const { convertPrice, currency, getCurrencySymbol, convertFromTo, exchangeRates,formatPrice } =
     useContext(CurrencyContext);
+
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [cancelledReason, setCancelledReason] = useState("");
   const [currentItemToCancel, setCurrentItemToCancel] = useState(null);
@@ -47,7 +48,7 @@ const OrderHistoryDetail = () => {
       setLoading(true);
       try {
         const response = await getOrderById(id);
-        console.log(response);
+    
 
         setOrderDetail(response.data.data);
       } catch (error) {
@@ -76,7 +77,7 @@ const OrderHistoryDetail = () => {
 
     setIsCancelling(true);
     try {
-      console.log(currentItemToCancel);
+
 
       await cancelCustomerOrder(currentItemToCancel.id, cancelledReason);
       toast.success("Order item cancelled successfully");
@@ -86,7 +87,7 @@ const OrderHistoryDetail = () => {
       setIsCancelModalOpen(false);
       setCancelledReason("");
     } catch (error) {
-      console.error("Error cancelling order:", error);
+     
       toast.error(error.response?.data?.message || "Failed to cancel order");
     } finally {
       setIsCancelling(false);
@@ -217,10 +218,29 @@ const OrderHistoryDetail = () => {
   };
 
 
-  const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
-  const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
-  const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
+  // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
+  // const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
+  // const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
 
+  const backendCurrency = orderDetail?.orderCurrency || 'INR';
+
+  const convertedFinalAmount = convertFromTo(orderDetail.finalAmount, backendCurrency, currency);
+  const convertedDiscount = convertFromTo(orderDetail.discountAmount, backendCurrency, currency);
+  const convertedGSTAmount = convertFromTo(orderDetail.gstAmount, backendCurrency, currency);
+  const convertGiftAmount=convertFromTo((orderDetail?.giftCard?.value || 0),backendCurrency,currency)
+  const convertCouponAmount=convertFromTo((orderDetail?.discountValue|| 0).backendCurrency,currency)
+
+  // Agar gstAmount percent value hai (jaise 3), to use waise hi treat karo
+  const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value same rahegi
+  const subtotal = (convertedFinalAmount + convertedDiscount) / (1 + gstPercentage / 100);
+  const gstAmount = (convertedFinalAmount + convertedDiscount) - subtotal;
+
+
+  
+ 
+
+  
+  
 
 
   const OrderDetailsCard = () => {
@@ -312,7 +332,7 @@ const OrderHistoryDetail = () => {
                             : "text-red-600 font-semibold"
                         }
                       >
-                        {val?.isApproved ? "Approved" : "Pending"}
+                        {val?.isApproved ? "RETURN-APPROVED" : "RETURN-Pending"}
                       </span>
                     </p>
                     {Array.isArray(val.photos) && val.photos.length > 0 && (
@@ -378,35 +398,35 @@ const OrderHistoryDetail = () => {
               </div>
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>{displayPrice(subtotal)}</span>
+                <span>{formatPrice(subtotal || 0)}</span>
               </div>
               <div className="flex justify-between">
                 <span>GST ({gstPercentage}%)</span>
-                <span>{displayPrice(gstAmount)}</span>
+                <span>{formatPrice(gstAmount || 0)}</span>
               </div>
-              {orderDetail?.discountValue && (
+              {true &&  (
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
-                  <span>-{displayPrice(orderDetail.discountValue)}</span>
+                  <span>-{formatPrice(convertCouponAmount)}</span>
                 </div>
               )}
 
-              {orderDetail?.giftCard?.value && (
+              {true  && (
                 <div className="flex justify-between font-semibold">
                   <span>Gift Discount</span>
-                  <span>-{displayPrice(orderDetail.giftCard.value)}</span>
+                  <span>-{formatPrice(convertGiftAmount)}</span>
                 </div>
               )}
 
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
-                <span>- {displayPrice(orderDetail.discountAmount)}</span>
+                <span>-{formatPrice(convertedDiscount)}</span>
               </div>
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">
                 <span>Total Amount</span>
-                <span>{displayPrice(orderDetail.finalAmount)}</span>
+                <span> {formatPrice(convertedFinalAmount)}</span>
               </div>
             </div>
           </div>

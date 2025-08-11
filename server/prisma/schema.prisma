@@ -1009,6 +1009,7 @@ model PaymentHistory {
   razorpayPaymentId String?
   razorpayOrderId   String?
   razorpaySignature String?
+  paypalOrderId     String?
   amountPaid        Float
   currency          String            @default("INR")
   status            PaymentStatusEnum @default(PENDING)

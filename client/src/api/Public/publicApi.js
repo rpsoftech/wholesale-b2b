@@ -155,6 +155,10 @@ export const verifyRazorpayPayment = (data) => {
   return axiosPrivate.post(`/payment/verify`, data);
 };
 
+export const verifyPaypalPayment = (data) => {
+  return axiosPrivate.post(`/payment/verify/paypall`, data);
+};
+
 export const fetchFooterCmsPage = (slug) => {
   return axios.get(`/footer-cms/fetch/${slug}`);
 };
