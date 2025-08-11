@@ -126,7 +126,7 @@ const Carat = React.memo(() => {
             <SwiperSlide key={index}>
               <Link
                 to={generateShopAllUrl({ caratWeight: item.link })}
-                className="effect"
+                className="effect aspect-[1]"
               >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
                   <div className="relative pt-[100%]">

@@ -519,7 +519,7 @@ const Footer = () => {
                 href="tel:+919560658306"
                 title="Call Jupi Diamonds"
                 aria-label="Call Jupi Diamonds at +91 9560658306"
-                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73]"
+                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73] inline-block py-1 px-2"
               >
                 (+91) 95606 58306
               </a>
@@ -530,7 +530,7 @@ const Footer = () => {
                 href="mailto:support@jupidiamonds.com"
                 title="Email Jupi Diamonds Support"
                 aria-label="Email Jupi Diamonds Support at support@jupidiamonds.com"
-                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73]"
+                className="font-semibold hover:underline hover:underline-offset-2 hover:text-[#C68B73] inline-block py-1 px-2"
               >
                 support@jupidiamonds.com
               </a>

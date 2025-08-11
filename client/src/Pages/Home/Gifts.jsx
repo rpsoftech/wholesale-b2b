@@ -70,7 +70,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
             key={index}
             className="min-w-[280px] flex-shrink-0 group"
           >
-            <div className="jewelry-card relative overflow-hidden shadow-md">
+            <div className="jewelry-card relative overflow-hidden shadow-md  aspect-[1]">
               <img
                 src={item.imageUrl}
                 alt={item.name}
