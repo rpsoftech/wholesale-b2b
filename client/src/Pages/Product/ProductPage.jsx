@@ -299,7 +299,7 @@ const ProductPage = React.memo(() => {
       fetchProductData();
     }, 100);
 
-    // window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     return () => clearTimeout(timer);
   }, [
     location.search,
@@ -971,19 +971,18 @@ const ProductPage = React.memo(() => {
                             name="gemstoneVariantSlug"
                             value={allSlugs}
                             checked={isChecked}
-                             onChange={(e) => {
-              // Handle the change for each individual slug
-              const newEvent = {
-                ...e,
-                target: {
-                  ...e.target,
-                  name: "gemstoneVariantSlug",
-                  value: slugs, // Pass the individual slugs array
-                  checked: e.target.checked,
-                },
-              };
-              handleFilterMultipleChangeHook(newEvent);
-            }}
+                            onChange={(e) => {
+                              const newEvent = {
+                                ...e,
+                                target: {
+                                  ...e.target,
+                                  name: "gemstoneVariantSlug",
+                                  value: slugs,
+                                  checked: e.target.checked,
+                                },
+                              };
+                              handleFilterMultipleChangeHook(newEvent);
+                            }}
                           />
                           <label
                             htmlFor={`diamondColor-${allSlugs}`}

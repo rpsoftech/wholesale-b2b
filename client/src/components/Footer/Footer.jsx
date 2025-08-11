@@ -462,7 +462,7 @@ const Footer = () => {
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to={generateShopAllUrl({ productStyleSlug: "solitaire" })}
+                  to={generateShopAllUrl({ productStyleSlug: "solitaire,solitaire-earrings,studs--tops,solitaire-pendant,mens-stud" })}
                 >
                   Solitaire
                 </Link>
