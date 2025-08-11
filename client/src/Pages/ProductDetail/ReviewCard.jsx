@@ -27,6 +27,8 @@ const ReviewCard = ({ variantId }) => {
         limit: filters.limit || 5,
       });
       setReviews(response.data.data.reviews);
+      console.log("Reviews fetched:", response.data.data.reviews);
+
       // Check if there are more reviews available
       setHasMore(
         response.data.data?.pagination.totalCount > (filters.limit || 5)
@@ -119,8 +121,21 @@ const ReviewCard = ({ variantId }) => {
           <div className="flex justify-between p-4 bg-[#F1EEEE] items-center sm:mb-2">
             <div className="flex items-center text-sm sm:text-base gap-3">
               <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
-                {review.customer.firstName.charAt(0)}
-                {review.customer.lastName.charAt(0)}
+                {review.customer.profileImage ? (
+                  <img
+                    src={review.customer.profileImage}
+                    alt="Profile"
+                    loading="lazy"
+                    className="w-full h-full rounded-full object-fill"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-gray-200 flex items-center justify-center">
+                    <span className="text-gray-700 font-medium">
+                      {review.customer.firstName?.[0]?.toUpperCase()}
+                      {review.customer.lastName?.[0]?.toUpperCase()}
+                    </span>
+                  </div>
+                )}
               </div>
               <span className="font-medium">
                 {review.customer.firstName} {review.customer.lastName}

@@ -417,7 +417,10 @@ export const updateCustomer = async (customerId, data) => {
       dob,
       profileImage,
       bio,
+      removeProfileImage,
     } = data;
+
+    
 
     // ✅ Step 1: Check if customer exists
     const existingCustomer = await prisma.customer.findUnique({
@@ -449,10 +452,14 @@ export const updateCustomer = async (customerId, data) => {
       ...(alternatePhone && { alternatePhone: alternatePhone.trim() }),
       ...(gender && { gender }),
       ...(dob && { dob: new Date(dob) }),
-      ...(profileImage && { profileImage }),
+      ...(profileImage && { profileImage: profileImage[0]?.url }),
       ...(bio && { bio: bio.trim() }),
       ...(countryCode && { countryCode: countryCode.trim() }),
     };
+
+      if (removeProfileImage === 'true' || removeProfileImage === true) {
+      updatedData.profileImage = null;
+    }
 
     // ✅ Step 4: Prevent restricted fields from being updated
     const forbiddenFields = [

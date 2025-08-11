@@ -9,14 +9,18 @@ import {
   getAllCustomers,
   updateCustomerController,
 } from "../../controller/auth/customerController.js";
-import { logoutAdmin, logoutUser } from "../../controller/user/userController.js";
+import {
+  logoutAdmin,
+  logoutUser,
+} from "../../controller/user/userController.js";
+import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 
 router.post("/register", customerRegister);
 router.get("/fetch", fetchCustomer);
 router.post("/login", customerLogin);
-router.patch("/update", updateCustomerController);
+router.patch("/update", upload.any(), updateCustomerController);
 router.get("/verifyemail", verifyEmail);
 router.get("/check/session", checkSession);
 router.post("/user/logout", logoutUser);

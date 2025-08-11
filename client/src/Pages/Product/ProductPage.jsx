@@ -569,12 +569,12 @@ const ProductPage = React.memo(() => {
           sideFilterData.style?.map((style) => ({
             slug: style.productStyleSlug,
             label: style.name,
-            count:
-              style.products?.reduce(
-                (total, product) =>
-                  total + (product._count?.productVariant || 0),
-                0
-              ) || 0,
+            count: 0,
+            // style.products?.reduce(
+            //   (total, product) =>
+            //     total + (product._count?.productVariant || 0),
+            //   0
+            // ) || 0,
             jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
@@ -853,7 +853,7 @@ const ProductPage = React.memo(() => {
                             >
                               <span>{option.label}</span>
                               <span className="text-gray-400">
-                                ({option.count})
+                                {option.count ? `(${option.count})` : ""}
                               </span>
                             </label>
                           </li>

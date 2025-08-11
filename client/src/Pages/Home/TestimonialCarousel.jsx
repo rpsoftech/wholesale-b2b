@@ -8,50 +8,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-const testimonials = [
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test1.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test2.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test3.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test1.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test2.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-  {
-    name: "Pranika",
-    title: "Fashion Designer, India",
-    image: "/home/Test3.png",
-    quote:
-      "There are many websites which sells same things as they do but where these people have the upper hand is the quality of product and service they provide.",
-  },
-];
+
 
 export default function TestimonialCarousel({ reviews }) {
   const progressCircle = useRef(null);
@@ -128,10 +85,21 @@ export default function TestimonialCarousel({ reviews }) {
                 </div>
                 <div className="flex items-center gap-3 mt-auto">
                   <div className="w-14 h-14 md:w-10 md:h-10 xl:w-14 xl:h-14 rounded-full bg-gray-200 uppercase flex items-center justify-center">
-                    <span className="text-lg md:text-sm xl:text-lg">
-                      {testimonial.customer?.firstName?.charAt(0)}
-                      {testimonial.customer?.lastName?.charAt(0)}
-                    </span>
+                    {testimonial.customer.profileImage ? (
+                      <img
+                        src={testimonial.customer.profileImage}
+                        alt="Profile"
+                        loading="lazy"
+                        className="w-full h-full rounded-full object-fill bg-gray-200 border-1"
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-gray-700 font-medium">
+                          {testimonial.customer.firstName?.[0]?.toUpperCase()}
+                          {testimonial.customer.lastName?.[0]?.toUpperCase()}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div>
                     <p className="font-normal text-md sm:text-lg md:text-sm xl:text-lg capitalize text-black">

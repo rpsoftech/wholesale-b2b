@@ -78,7 +78,7 @@ const productReviewService = {
         take: limit,
         orderBy: { createdAt: "desc" },
         include: {
-          customer: { select: { firstName: true, lastName: true } },
+          customer: { select: { firstName: true, lastName: true, profileImage: true } },
         },
       });
 
@@ -175,7 +175,7 @@ const productReviewService = {
         orderBy: { createdAt: "desc" },
         include: {
           productVariant: { select: { productVariantTitle: true } },
-          customer: { select: { firstName: true, lastName: true } },
+          customer: { select: { firstName: true, lastName: true , profileImage: true } },
         },
       });
 

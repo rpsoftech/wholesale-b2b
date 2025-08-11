@@ -11,36 +11,33 @@ import * as yup from "yup";
 import countryData from "country-telephone-data";
 import Select from "react-select";
 import ReactCountryFlag from "react-country-flag";
-
+import ProfileImageUploader from "./ProfileImageUploader";
 
 export default function Profile() {
-
   const allCountries = countryData.allCountries;
-  
-   
-  
-    const countryOptions = allCountries.map((country) => ({
-      label: (
-        <div className="flex items-center gap-2">
-          <ReactCountryFlag
-            countryCode={country.iso2}
-            svg
-            loading="lazy"
-            style={{ width: "1.5em", height: "1.5em" }}
-          />
-          <span>+{country.dialCode}</span>
-        </div>
-      ),
-        value: `+${country.dialCode}`, 
-      name: country.name,
-      iso2: country.iso2,
-    }));
+
+  const countryOptions = allCountries.map((country) => ({
+    label: (
+      <div className="flex items-center gap-2">
+        <ReactCountryFlag
+          countryCode={country.iso2}
+          svg
+          loading="lazy"
+          style={{ width: "1.5em", height: "1.5em" }}
+        />
+        <span>+{country.dialCode}</span>
+      </div>
+    ),
+    value: `+${country.dialCode}`,
+    name: country.name,
+    iso2: country.iso2,
+  }));
 
   const initialFormState = {
     firstName: "",
     lastName: "",
     phone: "",
-    countryCode: "+91", 
+    countryCode: "+91",
     alternatePhone: "",
     email: "",
     dob: "",
@@ -58,12 +55,7 @@ export default function Profile() {
       .matches(/^[0-9]+$/, "Phone number must contain only digits")
       .min(10, "Phone number must be at least 10 digits")
       .max(15, "Phone number can't be longer than 15 digits"),
-    alternatePhone: yup
-      .string()
-      .optional()
-      .matches(/^[0-9]+$/, "Alternate phone must contain only digits")
-      .min(10, "Alternate phone must be at least 10 digits")
-      .max(15, "Alternate phone can't be longer than 15 digits"),
+    alternatePhone: yup.string().nullable(),
     email: yup.string().email("Invalid email").optional(),
     dob: yup
       .date()
@@ -79,6 +71,7 @@ export default function Profile() {
   const [error, setError] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [errors, setErrors] = useState({});
+  const [profileImage, setProfileImage] = useState(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -100,6 +93,7 @@ export default function Profile() {
         };
 
         setFormData(formattedData);
+        setProfileImage(customerData.profileImage || null);
       } catch (err) {
         setError(err.response?.data?.message || "Failed to fetch profile");
         toast.error("Failed to load profile data");
@@ -153,7 +147,26 @@ export default function Profile() {
 
     try {
       setIsLoading(true);
-      const response = await updateUserProfile(formData);
+
+      // Create FormData for file upload
+      const dataToSend = new FormData();
+
+      // Append all regular form data
+      for (const key in formData) {
+        if (formData[key] !== undefined && formData[key] !== null) {
+          dataToSend.append(key, formData[key]);
+        }
+      }
+
+      // Append the image file if it exists
+      if (profileImage instanceof File) {
+        dataToSend.append("files", profileImage);
+      } else if (profileImage === null) {
+        // This handles the case when image is removed
+        dataToSend.append("removeProfileImage", "true");
+      }
+
+      const response = await updateUserProfile(dataToSend);
       toast.success(response.data.message || "Profile updated successfully");
       setIsEditing(false);
     } catch (err) {
@@ -167,7 +180,36 @@ export default function Profile() {
   };
 
   const handleCancel = () => {
-    setIsEditing(false);
+    const fetchAndResetProfile = async () => {
+      try {
+        setIsProfileLoading(true);
+        const response = await getUserProfile();
+        const customerData = response.data;
+
+        const formattedData = {
+          firstName: customerData.firstName || "",
+          lastName: customerData.lastName || "",
+          phone: customerData.phone || "",
+          countryCode: customerData.countryCode || "",
+          alternatePhone: customerData.alternatePhone || "",
+          email: customerData.email || "",
+          dob: customerData.dob ? formatDate(customerData.dob) : "",
+          gender: customerData.gender || "",
+          bio: customerData.bio || "",
+        };
+
+        setFormData(formattedData);
+        setProfileImage(customerData.profileImage || null);
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to fetch profile");
+        toast.error("Failed to load profile data");
+      } finally {
+        setIsProfileLoading(false);
+        setIsEditing(false);
+      }
+    };
+
+    fetchAndResetProfile();
   };
 
   if (isProfileLoading) {
@@ -212,36 +254,49 @@ export default function Profile() {
         onSubmit={handleSubmit}
         className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6"
       >
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">First Name</label>
-          <input
-            type="text"
-            name="firstName"
-            value={formData.firstName}
-            placeholder="Enter your first name"
-            onChange={handleChange}
-            className="w-full border border-gray-800 px-3 py-2 outline-none"
-            disabled={!isEditing}
+        <div className="w-full   flex flex-col items-center">
+          <ProfileImageUploader
+            initialImage={profileImage}
+            onImageChange={setProfileImage}
+            isEditing={isEditing}
           />
-          {errors.firstName && (
-            <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>
-          )}
         </div>
+        <div className="grid grid-cols-1  gap-4">
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              First Name
+            </label>
+            <input
+              type="text"
+              name="firstName"
+              value={formData.firstName}
+              placeholder="Enter your first name"
+              onChange={handleChange}
+              className="w-full border border-gray-800 px-3 py-2 outline-none"
+              disabled={!isEditing}
+            />
+            {errors.firstName && (
+              <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>
+            )}
+          </div>
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">Last Name</label>
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            placeholder="Enter your last name"
-            onChange={handleChange}
-            className="w-full border border-gray-800 px-3 py-2 outline-none"
-            disabled={!isEditing}
-          />
-          {errors.lastName && (
-            <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>
-          )}
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Last Name
+            </label>
+            <input
+              type="text"
+              name="lastName"
+              value={formData.lastName}
+              placeholder="Enter your last name"
+              onChange={handleChange}
+              className="w-full border border-gray-800 px-3 py-2 outline-none"
+              disabled={!isEditing}
+            />
+            {errors.lastName && (
+              <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>
+            )}
+          </div>
         </div>
 
         <div>
@@ -271,7 +326,7 @@ export default function Profile() {
                     },
                   }),
                 }}
-                 isDisabled={!isEditing}
+                isDisabled={!isEditing}
               />
             </div>
             <input

@@ -26,6 +26,8 @@ import { toast } from "sonner";
 import { fetchUser } from "../../../api/Admin/UserApi";
 import { FiSearch, FiUser, FiX } from "react-icons/fi";
 import UserFilters from "../../../components/UserFilters/UserFilters";
+import Zoom from "react-medium-image-zoom";
+import "react-medium-image-zoom/dist/styles.css";
 
 const UserManagement = () => {
   const {
@@ -171,24 +173,26 @@ const UserManagement = () => {
                 users.map((item, index) => (
                   <TableRow key={index} className="">
                     <TableCell className="min-w-[160px] ">
-                      <div className="flex items-center gap-2">
-                        {item.profileImage ? (
-                          <img
-                            src={item.profileImage}
-                            alt="Profile"
-                            className="w-10 h-10 rounded-full object-cover"
-                            onError={(e) => (e.target.style.display = "none")}
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                            <span className="text-gray-700 font-medium">
-                              {item.firstName?.[0]?.toUpperCase()}
-                              {item.lastName?.[0]?.toUpperCase()}
-                            </span>
-                          </div>
-                        )}
-                        {item.firstName} {item.lastName || ""}
-                      </div>
+                      <Zoom>
+                        <div className="flex items-center gap-2">
+                          {item.profileImage ? (
+                            <img
+                              src={item.profileImage}
+                              alt="Profile"
+                              className="w-10 h-10 rounded-full object-fill"
+                              onError={(e) => (e.target.style.display = "none")}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-gray-700 font-medium">
+                                {item.firstName?.[0]?.toUpperCase()}
+                                {item.lastName?.[0]?.toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                          {item.firstName} {item.lastName || ""}
+                        </div>
+                      </Zoom>
                     </TableCell>
 
                     <TableCell className="text-center">
@@ -248,7 +252,7 @@ const UserManagement = () => {
                                 <img
                                   src={item.profileImage}
                                   alt="Profile"
-                                  className="w-16 h-16 rounded-full object-cover border-2 border-gray-300 transition-transform hover:scale-105 focus:scale-105"
+                                  className="w-16 h-16 rounded-full object-fill border-2 border-gray-300 transition-transform hover:scale-105 focus:scale-105"
                                   onError={(e) =>
                                     (e.target.style.display = "none")
                                   }

@@ -1,3 +1,4 @@
+import { uploadFilesToS3 } from "../../middleware/aws.file.stream.js";
 import {
   checkCustomerSession,
   deleteCustomer,
@@ -73,13 +74,18 @@ export async function customerLogin(req, res, next) {
 export const updateCustomerController = async (req, res) => {
   try {
     const customerId = req.session?.user?.id;
+    const profileImage  = req.files && (await uploadFilesToS3(req.files));
+
     if (!customerId) {
       return res
         .status(401)
         .json({ message: "Unauthorized - Please login to continue" });
     }
 
-    const result = await updateCustomer(customerId, req.body);
+    const result = await updateCustomer(customerId, {
+      ...req.body,
+      ...(profileImage  && { profileImage  }),
+    });
     return res.status(200).json(result);
   } catch (error) {
     return res.status(error.status || 500).json({
@@ -107,7 +113,6 @@ export const checkSession = async (req, res) => {
   }
 };
 
-
 export const deleteCustomerController = async (req, res) => {
   try {
     const customerId = req.params?.id;
@@ -118,7 +123,7 @@ export const deleteCustomerController = async (req, res) => {
     }
 
     const result = await deleteCustomer(customerId);
-    
+
     // Destroy the session after successful deletion
     req.session.destroy((err) => {
       if (err) {

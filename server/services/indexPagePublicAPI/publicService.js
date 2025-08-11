@@ -136,6 +136,7 @@ const publicService = {
                 select: {
                   firstName: true,
                   lastName: true,
+                  profileImage: true,
                 },
               },
               rating: true,
