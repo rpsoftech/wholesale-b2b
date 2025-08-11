@@ -218,28 +218,12 @@ const OrderHistoryDetail = () => {
   };
 
 
-  // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
-  // const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
-  // const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
-
-  const backendCurrency = orderDetail?.orderCurrency || 'INR';
-
-  const convertedFinalAmount = convertFromTo(orderDetail.finalAmount, backendCurrency, currency);
-  const convertedDiscount = convertFromTo(orderDetail.discountAmount, backendCurrency, currency);
-  const convertedGSTAmount = convertFromTo(orderDetail.gstAmount, backendCurrency, currency);
-  const convertGiftAmount=convertFromTo((orderDetail?.giftCard?.value || 0),backendCurrency,currency)
-  const convertCouponAmount=convertFromTo((orderDetail?.discountValue|| 0).backendCurrency,currency)
-
-  // Agar gstAmount percent value hai (jaise 3), to use waise hi treat karo
-  const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value same rahegi
-  const subtotal = (convertedFinalAmount + convertedDiscount) / (1 + gstPercentage / 100);
-  const gstAmount = (convertedFinalAmount + convertedDiscount) - subtotal;
 
 
-  
- 
 
-  
+
+   
+
   
 
 
@@ -398,35 +382,35 @@ const OrderHistoryDetail = () => {
               </div>
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>{formatPrice(subtotal || 0)}</span>
+                <span>{displayPrice(orderDetail?.baseAmount || 0)}</span>
               </div>
               <div className="flex justify-between">
-                <span>GST ({gstPercentage}%)</span>
-                <span>{formatPrice(gstAmount || 0)}</span>
+                <span>GST</span>
+                <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
-              {true &&  (
+              {orderDetail?.discountValue &&  (
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
-                  <span>-{formatPrice(convertCouponAmount)}</span>
+                  <span>-{displayPrice(orderDetail?.discountValue || 0)}</span>
                 </div>
               )}
 
-              {true  && (
+              {orderDetail?.giftCard  && (
                 <div className="flex justify-between font-semibold">
                   <span>Gift Discount</span>
-                  <span>-{formatPrice(convertGiftAmount)}</span>
+                  <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
                 </div>
               )}
 
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
-                <span>-{formatPrice(convertedDiscount)}</span>
+                <span>-{displayPrice(orderDetail.discountAmount)}</span>
               </div>
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">
                 <span>Total Amount</span>
-                <span> {formatPrice(convertedFinalAmount)}</span>
+                <span> {displayPrice(orderDetail?.finalAmount)}</span>
               </div>
             </div>
           </div>

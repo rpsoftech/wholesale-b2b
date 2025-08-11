@@ -8,8 +8,6 @@ export async function calculateOrderPricing(
   giftCardId = null,
   customerId
 ) {
-
-
   let totalAmountPrice = 0;
   let gstAmountPrice = 0;
   let discountAmountPrice = 0;
@@ -30,47 +28,43 @@ export async function calculateOrderPricing(
       const quantity = parseInt(item.quantity) || 1;
       const finalPrice = parseFloat(productVariant.finalPrice);
 
-      const gst = parseFloat(productVariant.gst) || 0;
+      const gstRate = parseFloat(productVariant.gst) || 0; // GST in %
       const discount =
         parseFloat(productVariant?.GlobalDiscount?.discountValue) || 0;
-  
+
       const itemSubtotal = finalPrice * quantity;
-      const itemGst = gst * quantity;
+
+      // ✅ Calculate GST amount in currency
+      const itemGst = (itemSubtotal * gstRate) / 100;
+
       const itemDiscount = discount * quantity;
 
       totalAmountPrice += itemSubtotal;
-      gstAmountPrice += itemGst;
+      gstAmountPrice += itemGst; // accumulate total GST
       discountAmountPrice += itemDiscount;
 
       return {
         productVariantId: item.productVariantId,
         quantity,
         priceAtPurchase: finalPrice,
-        gst,
+        gst: itemGst, // GST amount for this item
         discountValue: discount,
         total: itemSubtotal,
       };
     })
   );
 
-
-  console.log("coupin card id is",couponId);
-  
-
   // Optional: Apply coupon
   if (couponId) {
     const coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
-    
+
     if (
       coupon &&
       coupon.isActive &&
       (!coupon.validFrom || new Date() >= coupon.validFrom) &&
       (!coupon.validTo || new Date() <= coupon.validTo) &&
       (!coupon.minCartValue || totalAmountPrice >= coupon.minCartValue)
-    )
-  
-     
-    {
+    ) {
       if (coupon.discountType === "PERCENTAGE") {
         discountAmountPrice += (totalAmountPrice * coupon.discountValue) / 100;
       } else if (coupon.discountType === "FIXED") {
@@ -80,36 +74,28 @@ export async function calculateOrderPricing(
   }
 
   if (giftCardId) {
-    const giftCard = await prisma.giftCard.findUnique({ where: { id: giftCardId } })
+    const giftCard = await prisma.giftCard.findUnique({ where: { id: giftCardId } });
 
-   
-    
-  
-    if (giftCard &&
+    if (
+      giftCard &&
       !giftCard.isRedeemed &&
       (!giftCard.expiresAt || giftCard.expiresAt > new Date()) &&
-      giftCard.assignedToId === customerId) {
-
+      giftCard.assignedToId === customerId
+    ) {
       discountAmountPrice += giftCard.value;
     }
-
   }
 
-  
-  
-
-  const finalAmountPrice =
-    totalAmountPrice  - discountAmountPrice;
-
-
+  const baseAmountPriceBeforeDiscount = totalAmountPrice - gstAmountPrice;
+  const finalAmountPrice = totalAmountPrice - discountAmountPrice;
   const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
-
 
   return {
     itemDetails,
     totalAmountPrice: convertedAmt,
-    gstAmountPrice,
+    gstAmountPrice, // total GST in currency
     discountAmountPrice,
+    totalBasePrice:baseAmountPriceBeforeDiscount
     // finalAmountPrice,
   };
 }

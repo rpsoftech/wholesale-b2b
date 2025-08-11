@@ -163,6 +163,7 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
+        totalBasePrice
       } = await calculateOrderPricing(
         orderItems,
         couponId,
@@ -206,6 +207,7 @@ const orderService = {
           },
           addressSnapshot: address ? { ...address } : null,
           paymentMethod,
+          baseAmount:totalBasePrice,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(totalAmountPrice),
           gstAmount: Number.parseFloat(gstAmountPrice),
