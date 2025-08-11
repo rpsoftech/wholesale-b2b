@@ -12,7 +12,7 @@ import { FaRegImage } from "react-icons/fa6";
 import ReturnOrderDialog from "./OrderReturnDialog";
 import { customerOrderReturn } from "../../../api/User/returnOrderApi";
 
-const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
+const OrderCard = ({ order, displayPrice, fetchOrders }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
 
@@ -62,9 +62,6 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
     setSelectedOrderItem(orderItem);
     setIsReviewDialogOpen(true);
   };
-
-
-
 
   return (
     <>
@@ -215,13 +212,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
             </button>
           </div>
         )}
-
-
       </div>
-
-
-
-
 
       {/* Mobile */}
       <div className="block lg:hidden mx-auto border-b border-brown  shadow overflow-hidden bg-white mb-4">
@@ -315,7 +306,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
                     <span className="ml-1 text-xs text-gray-500">Reviewed</span>
                   </div>
                 ) : (
-                  order.paymentStatus === "SUCCESS" && (
+                  order.status === "DELIVERED" && (
                     <button
                       onClick={(e) => {
                         e.preventDefault();
@@ -347,7 +338,6 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
           open={isReviewDialogOpen}
           onOpenChange={setIsReviewDialogOpen}
           orderItemId={selectedOrderItem.id}
-   
           customerId={order.customerId}
           productVariantId={selectedOrderItem.productVariantId}
         />
@@ -356,10 +346,9 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
       <ReturnOrderDialog
         open={isReturnDialogOpen}
         onClose={() => setIsReturnDialogOpen(false)}
-      onSuccess={fetchOrders} 
+        onSuccess={fetchOrders}
         orderId={order.id}
       />
-
     </>
   );
 };
@@ -426,7 +415,6 @@ export default function OrderHistory() {
         search: debouncedSearch,
       });
 
-      
       setOrderHistory(response.data.data);
     } catch (err) {
       console.log(err.message);
@@ -451,10 +439,6 @@ export default function OrderHistory() {
   const handleSearchClick = () => {
     fetchData();
   };
-
-
-
-
 
   return (
     <div className="max-w-4xl ">
@@ -514,15 +498,14 @@ export default function OrderHistory() {
         </div>
       ) : (
         orderHistory.map((order) => (
-          <OrderCard displayPrice={displayPrice} key={order.id} order={order} fetchOrders={fetchData} />
+          <OrderCard
+            displayPrice={displayPrice}
+            key={order.id}
+            order={order}
+            fetchOrders={fetchData}
+          />
         ))
       )}
-
-
-
-
-
-
     </div>
   );
 }

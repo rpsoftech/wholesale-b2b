@@ -48,8 +48,13 @@ const Checkout = () => {
     code: country.code,
   }));
 
-  const { convertPrice, currency, getCurrencySymbol, switchCurrency, convertFromTo } =
-    useContext(CurrencyContext);
+  const {
+    convertPrice,
+    currency,
+    getCurrencySymbol,
+    switchCurrency,
+    convertFromTo,
+  } = useContext(CurrencyContext);
   const [couponCode, setCouponCode] = useState("");
   const [giftCode, setGiftCode] = useState("");
   const [couponId, setCouponId] = useState("");
@@ -76,7 +81,6 @@ const Checkout = () => {
   const [showPayPalButton, setShowPayPalButton] = useState(false);
   const [orderData, setOrderData] = useState(null);
   const navigate = useNavigate();
-
 
   useEffect(() => {
     if (selectedCountry) {
@@ -218,7 +222,10 @@ const Checkout = () => {
             );
             setAddresses(formattedAddresses);
             // Set the newly created address as selected
-            setSelectedAddress(response.data.data);
+            if (values.isBilling) {
+              setSelectedAddress(response.data.data);
+              setBillingSameAsShipping(false);
+            }
           }
           setShowAddressForm(false);
           addressForm.resetForm();
@@ -244,17 +251,24 @@ const Checkout = () => {
   }) => {
     return (
       <div
-        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${selectedAddress?.id === id ? "border-2 border-b-4 border-brown" : ""
-          }`}
-        onClick={() => setSelectedAddress(rawAddress)}
+        className={`bg-white shadow-md border p-4 mb-6 cursor-pointer ${
+          selectedAddress?.id === id ? "border-2 border-b-4 border-brown" : ""
+        }`}
+        onClick={() => {
+          setSelectedAddress(rawAddress);
+          if (!isDefault) {
+            setBillingSameAsShipping(false);
+          }
+        }}
       >
         <div className="flex justify-between items-start w-full">
           <div className="flex flex-col w-full">
             <p className="font-medium">{name}</p>
             <p className="mt-1 text-xs sm:text-sm">{address}</p>
             <div
-              className={`${selectedAddress?.id === id ? "text-brown" : ""
-                } mt-2 flex flex-col justify-between items-start gap-1 w-full`}
+              className={`${
+                selectedAddress?.id === id ? "text-brown" : ""
+              } mt-2 flex flex-col justify-between items-start gap-1 w-full`}
             >
               <p className=" font-medium">Mobile: {mobile}</p>
               {panNumber && (
@@ -266,8 +280,9 @@ const Checkout = () => {
             </div>
           </div>
           <span
-            className={`text-[10px] sm:text-xs  px-3 py-1 ${selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
-              }  rounded-full text-white`}
+            className={`text-[10px] sm:text-xs  px-3 py-1 ${
+              selectedAddress?.id === id ? "bg-brown" : "bg-gray-300 "
+            }  rounded-full text-white`}
           >
             {tag}
           </span>
@@ -304,18 +319,19 @@ const Checkout = () => {
 
   const renderProductImages = (productVariant, isCartItem = false) => (
     <div
-      className={`relative ${isCartItem
-        ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
-        : "w-full aspect-square"
-        }`}
+      className={`relative ${
+        isCartItem
+          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+          : "w-full aspect-square"
+      }`}
     >
       <Swiper
         loop={true}
         pagination={
           !isCartItem
             ? {
-              clickable: true,
-            }
+                clickable: true,
+              }
             : false
         }
         autoplay={{
@@ -344,15 +360,16 @@ const Checkout = () => {
                   loop
                   muted
                   playsInline
-                  className="w-full h-full object-cover"
-                  aria-label={`${productVariant.productVariantTitle} video ${index + 1
-                    }`}
+                  className="w-full h-full object-cover bg-white"
+                  aria-label={`${productVariant.productVariantTitle} video ${
+                    index + 1
+                  }`}
                 />
               ) : (
                 <img
                   src={image.imageUrl}
                   alt={`${productVariant.productVariantTitle} - ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover bg-white"
                   loading="lazy"
                 />
               )}
@@ -466,8 +483,8 @@ const Checkout = () => {
           paymentMethod === "paypal"
             ? "USD"
             : currency === "INR"
-              ? "INR"
-              : "USD",
+            ? "INR"
+            : "USD",
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
@@ -562,9 +579,14 @@ const Checkout = () => {
       } else if (paymentMethod === "paypal") {
         if (orderResponse?.data) {
           const paypalScript = document.createElement("script");
-          paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${import.meta.env.VITE_PAYPAL_CLIENT_ID
-            }&currency=USD`;
-          const amountForPayPal = convertFromTo(finalAmount, "INR", "USD").toFixed(2);
+          paypalScript.src = `https://www.paypal.com/sdk/js?client-id=${
+            import.meta.env.VITE_PAYPAL_CLIENT_ID
+          }&currency=USD`;
+          const amountForPayPal = convertFromTo(
+            finalAmount,
+            "INR",
+            "USD"
+          ).toFixed(2);
           paypalScript.onload = () => {
             window.paypal
               .Buttons({
@@ -573,7 +595,7 @@ const Checkout = () => {
                     purchase_units: [
                       {
                         amount: {
-                          value:amountForPayPal,
+                          value: amountForPayPal,
                           currency_code: "USD",
                         },
                         description: "Order Payment - Jupi Diamonds",
@@ -632,9 +654,6 @@ const Checkout = () => {
       setPayLoading(false);
     }
   };
-
-
-
 
   return (
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -708,7 +727,7 @@ const Checkout = () => {
                       }}
                     />
                     {addressForm.touched.country &&
-                      addressForm.errors.country ? (
+                    addressForm.errors.country ? (
                       <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.country}
                       </div>
@@ -726,7 +745,7 @@ const Checkout = () => {
                       onBlur={addressForm.handleBlur}
                     />
                     {addressForm.touched.houseNo &&
-                      addressForm.errors.houseNo ? (
+                    addressForm.errors.houseNo ? (
                       <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.houseNo}
                       </div>
@@ -787,7 +806,7 @@ const Checkout = () => {
                       }}
                     />
                     {addressForm.touched.addressType &&
-                      addressForm.errors.addressType ? (
+                    addressForm.errors.addressType ? (
                       <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                         {addressForm.errors.addressType}
                       </div>
@@ -805,7 +824,7 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.landMark &&
-                        addressForm.errors.landMark ? (
+                      addressForm.errors.landMark ? (
                         <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.landMark}
                         </div>
@@ -823,7 +842,7 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.street &&
-                        addressForm.errors.street ? (
+                      addressForm.errors.street ? (
                         <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.street}
                         </div>
@@ -883,7 +902,7 @@ const Checkout = () => {
                           }}
                         />
                         {addressForm.touched.state &&
-                          addressForm.errors.state ? (
+                        addressForm.errors.state ? (
                           <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                             {addressForm.errors.state}
                           </div>
@@ -957,7 +976,7 @@ const Checkout = () => {
                         onBlur={addressForm.handleBlur}
                       />
                       {addressForm.touched.postalCode &&
-                        addressForm.errors.postalCode ? (
+                      addressForm.errors.postalCode ? (
                         <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                           {addressForm.errors.postalCode}
                         </div>
@@ -993,7 +1012,7 @@ const Checkout = () => {
                           onBlur={addressForm.handleBlur}
                         />
                         {addressForm.touched.panNumber &&
-                          addressForm.errors.panNumber ? (
+                        addressForm.errors.panNumber ? (
                           <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                             {addressForm.errors.panNumber}
                           </div>
@@ -1011,7 +1030,7 @@ const Checkout = () => {
                           onBlur={addressForm.handleBlur}
                         />
                         {addressForm.touched.gstNumber &&
-                          addressForm.errors.gstNumber ? (
+                        addressForm.errors.gstNumber ? (
                           <div className="text-red-500 text-[11px] sm:text-xs mt-1">
                             {addressForm.errors.gstNumber}
                           </div>
@@ -1140,20 +1159,34 @@ const Checkout = () => {
             Billing Address
           </h2>
           <div className="space-y-4">
-            <label className="flex items-center border-2 border-gray px-4 py-2 ">
+            <label className="flex items-center border-2 border-gray px-4 py-2">
               <input
                 type="radio"
+                name="billingAddress"
                 checked={billingSameAsShipping}
-                onChange={() => setBillingSameAsShipping(true)}
+                onChange={() => {
+                  setBillingSameAsShipping(true);
+                  const defaultBillingAddress = addresses.find(
+                    (addr) => addr.isDefault
+                  );
+                  if (defaultBillingAddress) {
+                    setSelectedAddress(defaultBillingAddress.rawAddress);
+                  }
+                }}
                 className="mr-2"
               />
               Same as Shipping address
             </label>
-            <label className="flex items-center border-2 border-gray px-4 py-2 ">
+            <label className="flex items-center border-2 border-gray px-4 py-2">
               <input
                 type="radio"
+                name="billingAddress"
                 checked={!billingSameAsShipping}
-                onChange={() => setBillingSameAsShipping(false)}
+                onChange={() => {
+                  setBillingSameAsShipping(false);
+                  setShowAddressForm(true);
+                  addressForm.setFieldValue("isBilling", false);
+                }}
                 className="mr-2"
               />
               Use a different billing address
@@ -1239,18 +1272,18 @@ const Checkout = () => {
                         Size:{" "}
                         {item.productSize?.label || item.productSize?.labelSize}{" "}
                         {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
-                          "bangles"
+                        "bangles"
                           ? ""
                           : formatSizeUnit(item.productSize?.unit)}
-                        { }{" "}
+                        {}{" "}
                         {item.productSize?.circumference
                           ? `- ${item.productSize?.circumference}`
                           : ""}
                         {item.productVariant?.products?.jewelryType?.name.toLowerCase() ===
-                          "bangles"
+                        "bangles"
                           ? formatSizeUnit(item.productSize?.unit)
                           : ""}
-                        { }{" "}
+                        {}{" "}
                       </p>
                     )}
                     {/* Display screw option if available */}
@@ -1294,8 +1327,9 @@ const Checkout = () => {
               />
               {couponMessage && (
                 <p
-                  className={`text-xs mt-1 ${isCouponApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isCouponApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {couponMessage}
                 </p>
@@ -1304,14 +1338,15 @@ const Checkout = () => {
             <button
               onClick={handleApplyCoupon}
               disabled={couponLoading || isCouponApplied}
-              className={`${isCouponApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
+              className={`${
+                isCouponApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
             >
               {couponLoading
                 ? "Applying..."
                 : isCouponApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
 
@@ -1327,8 +1362,9 @@ const Checkout = () => {
               />
               {giftMessage && (
                 <p
-                  className={`text-xs mt-1 ${isGiftApplied ? "text-green-600" : "text-red-500"
-                    }`}
+                  className={`text-xs mt-1 ${
+                    isGiftApplied ? "text-green-600" : "text-red-500"
+                  }`}
                 >
                   {giftMessage}
                 </p>
@@ -1337,14 +1373,15 @@ const Checkout = () => {
             <button
               onClick={handleGift}
               disabled={giftLoading || isGiftApplied}
-              className={`${isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-                } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
+              className={`${
+                isGiftApplied ? "bg-green-100" : "bg-lightBrown"
+              } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
             >
               {giftLoading
                 ? "Applying..."
                 : isGiftApplied
-                  ? "Applied"
-                  : "Apply"}
+                ? "Applied"
+                : "Apply"}
             </button>
           </div>
         </div>
@@ -1386,13 +1423,13 @@ const Checkout = () => {
             <span>
               {isCouponApplied
                 ? displayPrice(
-                  (couponData?.finalAmount || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )
+                    (couponData?.finalAmount || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )
                 : displayPrice(
-                  (cartData?.cartSummery.grandTotal || 0) -
-                  (isGiftApplied ? giftData?.value || 0 : 0)
-                )}
+                    (cartData?.cartSummery.grandTotal || 0) -
+                      (isGiftApplied ? giftData?.value || 0 : 0)
+                  )}
             </span>{" "}
           </div>
         </div>
