@@ -374,6 +374,38 @@ const publicService = {
           },
         }),
 
+        //         prisma.$queryRaw`
+        //   WITH all_ranges AS (
+        //     SELECT 'Below 1 carat' as range_name, 1 as sort_order UNION ALL
+        //     SELECT '1 - 2 carat', 2 UNION ALL
+        //     SELECT '2 - 3 carat', 3 UNION ALL
+        //     SELECT '3 - 4 carat', 4 UNION ALL
+        //     SELECT '4 - 5 carat', 5 UNION ALL
+        //     SELECT 'Plus 5 carat', 6
+        //   ),
+        //   actual_ranges AS (
+        //     SELECT
+        //       CASE
+        //         WHEN "gemstoneWeightInCarat" < 1 THEN 'Below 1 carat'
+        //         WHEN "gemstoneWeightInCarat" >= 1 AND "gemstoneWeightInCarat" < 2 THEN '1 - 2 carat'
+        //         WHEN "gemstoneWeightInCarat" >= 2 AND "gemstoneWeightInCarat" < 3 THEN '2 - 3 carat'
+        //         WHEN "gemstoneWeightInCarat" >= 3 AND "gemstoneWeightInCarat" < 4 THEN '3 - 4 carat'
+        //         WHEN "gemstoneWeightInCarat" >= 4 AND "gemstoneWeightInCarat" < 5 THEN '4 - 5 carat'
+        //         WHEN "gemstoneWeightInCarat" >= 5 THEN 'Plus 5 carat'
+        //       END as range_name,
+        //       COUNT(*) as count
+        //     FROM "ProductVariant"
+        //     WHERE "gemstoneWeightInCarat" IS NOT NULL
+        //     GROUP BY 1
+        //   )
+        //   SELECT
+        //     ar.range_name as range,
+        //     COALESCE(actual.count, 0) as count
+        //   FROM all_ranges ar
+        //   LEFT JOIN actual_ranges actual ON ar.range_name = actual.range_name
+        //   ORDER BY ar.sort_order
+        // `,
+
         prisma.$queryRaw`
   WITH all_ranges AS (
     SELECT 'Below 1 carat' as range_name, 1 as sort_order UNION ALL
@@ -386,17 +418,23 @@ const publicService = {
   actual_ranges AS (
     SELECT 
       CASE 
-        WHEN "gemstoneWeightInCarat" < 1 THEN 'Below 1 carat'
-        WHEN "gemstoneWeightInCarat" >= 1 AND "gemstoneWeightInCarat" < 2 THEN '1 - 2 carat'
-        WHEN "gemstoneWeightInCarat" >= 2 AND "gemstoneWeightInCarat" < 3 THEN '2 - 3 carat'
-        WHEN "gemstoneWeightInCarat" >= 3 AND "gemstoneWeightInCarat" < 4 THEN '3 - 4 carat'
-        WHEN "gemstoneWeightInCarat" >= 4 AND "gemstoneWeightInCarat" < 5 THEN '4 - 5 carat'
-        WHEN "gemstoneWeightInCarat" >= 5 THEN 'Plus 5 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) < 1 THEN 'Below 1 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) >= 1 
+             AND (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) < 2 THEN '1 - 2 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) >= 2 
+             AND (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) < 3 THEN '2 - 3 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) >= 3 
+             AND (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) < 4 THEN '3 - 4 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) >= 4 
+             AND (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) < 5 THEN '4 - 5 carat'
+        WHEN (COALESCE("gemstoneWeightInCarat", 0) + COALESCE("sideDiamondWeight", 0)) >= 5 THEN 'Plus 5 carat'
       END as range_name,
       COUNT(*) as count
     FROM "ProductVariant"
-    WHERE "gemstoneWeightInCarat" IS NOT NULL
+    WHERE "isActive" = true
+    AND ("gemstoneWeightInCarat" > 0 OR "sideDiamondWeight" > 0)
     GROUP BY 1
+
   )
   SELECT 
     ar.range_name as range,
@@ -407,12 +445,17 @@ const publicService = {
 `,
       ]);
 
+      // const formattedCaratRanges = caratWeightRanges.map((range) => ({
+      //   name: range.range,
+      //   count: Number(range.count),
+      //   slug: range.range.toLowerCase().replace(/\s+/g, "-"),
+      // }));
+
       const formattedCaratRanges = caratWeightRanges.map((range) => ({
         name: range.range,
         count: Number(range.count),
         slug: range.range.toLowerCase().replace(/\s+/g, "-"),
       }));
-
       const groupedByColor = diamondColor.reduce((acc, variant) => {
         const color = variant.color || "Unknown";
         if (!acc[color]) {
@@ -480,11 +523,10 @@ const publicService = {
         ],
       }));
 
-
       return {
         jewelleryType,
         style,
-        shape:shapeGroups,
+        shape: shapeGroups,
         metalVariant,
         diamondColor: colorGroups,
         diamondGemstone,

@@ -496,7 +496,7 @@ const MobileFilterDrawer = ({
                       </div>
 
                       <span className="text-md font-medium text-gray-500">
-                        ({option.count})
+                       {option.count ? `(${option.count})` : null}
                       </span>
                     </div>
                   );

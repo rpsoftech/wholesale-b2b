@@ -204,8 +204,8 @@ const Cart = ({ onClose }) => {
         </div>
         <div className="flex-1 overflow-y-auto px-2 md:px-4">
           {currentCartItems?.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full py-12 px-4 text-center">
-              <div className="relative w-full h-40 md:h-48 mb-6">
+            <div className="flex flex-col items-center justify-center h-full py-12 px-4 text-center ">
+              <div className="relative w-full h-40 md:h-60 mb-6 ">
                 <div className="absolute inset-4 flex items-center aspect-auto justify-center">
                   <img
                     src="/empty_cart.png"

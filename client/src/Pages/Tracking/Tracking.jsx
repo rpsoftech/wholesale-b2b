@@ -30,9 +30,6 @@ const Tracking = () => {
     try {
       const response = await trackCustomerOrder(orderNumber);
 
-
-
-
       if (response.status === 200) {
         setTrackingData(response.data.data);
       } else {
@@ -44,7 +41,9 @@ const Tracking = () => {
       }
     } catch (err) {
       console.error("API Error:", err.response?.data?.message);
-      toast.error(err.response?.data?.message || "Failed to fetch tracking data");
+      toast.error(
+        err.response?.data?.message || "Failed to fetch tracking data"
+      );
       setTrackingData(null);
     } finally {
       setLoading(false);
@@ -69,7 +68,9 @@ const Tracking = () => {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-14 xl:px-6 py-4 sm:py-8 bg-white">
       <div className="flex flex-col lg:flex-row items-center justify-between">
-        <h2 className="text-lg sm:text-2xl font-semibold text-gray-800 mb-6">Tracking</h2>
+        <h2 className="text-lg sm:text-2xl font-semibold text-gray-800 mb-6">
+          Tracking
+        </h2>
         <div className="flex items-center w-full sm:max-w-md border rounded shadow-sm">
           <input
             type="text"
@@ -89,7 +90,7 @@ const Tracking = () => {
             ) : (
               <>
                 <FaSearch className="mr-1 sm:mr-2" />
-                Search{" "} <span className="hidden sm:block"> Order</span>
+                Search <span className="hidden sm:block"> Order</span>
               </>
             )}
           </button>
@@ -167,7 +168,8 @@ const TrackingSidebar = ({ trackingData }) => {
           aria-label={`Call Customer at ${trackingData.customer.phone}`}
           className="text-xs flex items-center gap-1 text-gray-600 p-3 bg-white rounded-sm shadow"
         >
-          <FiPhone />{trackingData.customer.phone}
+          <FiPhone />
+          {trackingData.customer.phone}
         </a>
       </div>
     </div>
@@ -175,7 +177,6 @@ const TrackingSidebar = ({ trackingData }) => {
 };
 
 const TrackingMap = ({ trackingData }) => {
-
   return (
     <div className="flex-1 relative bg-gray-200">
       <img
@@ -241,13 +242,17 @@ const TrackingMap = ({ trackingData }) => {
             </div>
             <div className="text-xs sm:text-sm text-gray-700 flex items-center justify-between mb-4 sm:mb-2">
               <span>
-                From <br /> <strong>Warehouse, Gurugram , Haryana,  India</strong>
+                From <br />{" "}
+                <strong>Warehouse, Gurugram , Haryana, India</strong>
               </span>
-              <span className="mx-6"><HiOutlineArrowLongRight className="size-5" /></span>
+              <span className="mx-6">
+                <HiOutlineArrowLongRight className="size-5" />
+              </span>
               <span>
                 To <br />
                 <strong>
-                  {trackingData?.addressSnapshot?.city},  {trackingData?.addressSnapshot?.state}
+                  {trackingData?.addressSnapshot?.city},{" "}
+                  {trackingData?.addressSnapshot?.state}
                 </strong>
               </span>
             </div>
@@ -259,17 +264,19 @@ const TrackingMap = ({ trackingData }) => {
                 </span>
               </div>
 
-
-              { trackingData?.expectedDeliveryDate && (
-                <div className="text-xs text-gray-500 text-end">
-                  Expected delivery: <br />
-                  <span className="text-black font-medium ">
-                    {format(new Date(trackingData.expectedDeliveryDate), "MMMM dd, yyyy - hh:mm a")}
-                  </span>
-                </div>
-              )}
-
-
+              {/* { trackingData?.expectedDeliveryDate && ( */}
+              <div className="text-xs text-gray-500 text-end">
+                Expected delivery: <br />
+                <span className="text-black font-medium">
+                  {trackingData?.expectedDeliveryDate
+                    ? format(
+                        new Date(trackingData.expectedDeliveryDate),
+                        "MMMM dd, yyyy - hh:mm a"
+                      )
+                    : "Not available"}
+                </span>
+              </div>
+              {/* )} */}
 
               {/* <div className="text-xs text-gray-500">Est. delivery:</div> */}
             </div>
