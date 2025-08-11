@@ -219,7 +219,7 @@ const OrderHistoryDetail = () => {
     );
   };
 
-<<<<<<< HEAD
+
 
 
 
@@ -229,7 +229,7 @@ const OrderHistoryDetail = () => {
 
   
 
-=======
+
   // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
   // const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
   // const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
@@ -429,41 +429,25 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
-<<<<<<< HEAD
-              {orderDetail?.discountValue &&  (
-=======
               {convertCouponAmount !== 0 && (
->>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
                   <span>-{displayPrice(orderDetail?.discountValue || 0)}</span>
                 </div>
               )}
 
-<<<<<<< HEAD
-              {orderDetail?.giftCard  && (
-=======
               {convertGiftAmount !== 0 && (
->>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
                 <div className="flex justify-between font-semibold">
                   <span>Gift Discount</span>
                   <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
                 </div>
               )}
-<<<<<<< HEAD
-
-              <div className="flex justify-between font-semibold">
-                <span>Discount</span>
-                <span>-{displayPrice(orderDetail.discountAmount)}</span>
-              </div>
-=======
               {convertedDiscount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Discount</span>
                   <span>-{formatPrice(convertedDiscount)}</span>
                 </div>
               )}
->>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">
