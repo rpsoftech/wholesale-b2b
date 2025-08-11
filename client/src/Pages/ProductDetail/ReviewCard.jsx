@@ -27,7 +27,6 @@ const ReviewCard = ({ variantId }) => {
         limit: filters.limit || 5,
       });
       setReviews(response.data.data.reviews);
-      console.log("Reviews fetched:", response.data.data.reviews);
 
       // Check if there are more reviews available
       setHasMore(

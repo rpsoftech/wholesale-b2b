@@ -25,8 +25,14 @@ const OrderHistoryDetail = () => {
   const navigate = useNavigate();
   const [orderDetail, setOrderDetail] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { convertPrice, currency, getCurrencySymbol, convertFromTo, exchangeRates,formatPrice } =
-    useContext(CurrencyContext);
+  const {
+    convertPrice,
+    currency,
+    getCurrencySymbol,
+    convertFromTo,
+    exchangeRates,
+    formatPrice,
+  } = useContext(CurrencyContext);
 
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [cancelledReason, setCancelledReason] = useState("");
@@ -48,7 +54,6 @@ const OrderHistoryDetail = () => {
       setLoading(true);
       try {
         const response = await getOrderById(id);
-    
 
         setOrderDetail(response.data.data);
       } catch (error) {
@@ -77,8 +82,6 @@ const OrderHistoryDetail = () => {
 
     setIsCancelling(true);
     try {
-
-
       await cancelCustomerOrder(currentItemToCancel.id, cancelledReason);
       toast.success("Order item cancelled successfully");
       // Refresh order details
@@ -87,7 +90,6 @@ const OrderHistoryDetail = () => {
       setIsCancelModalOpen(false);
       setCancelledReason("");
     } catch (error) {
-     
       toast.error(error.response?.data?.message || "Failed to cancel order");
     } finally {
       setIsCancelling(false);
@@ -173,14 +175,14 @@ const OrderHistoryDetail = () => {
                 </p>
 
                 <p className="text-xs sm:text-sm">
-                  {`${orderDetail?.address?.houseNo}, ${orderDetail?.address?.street}, ${orderDetail?.address?.landMark}, ${orderDetail?.address?.city}, ${orderDetail?.address?.state}, ${orderDetail?.address?.country}`}
+                  {`${orderDetail?.addressSnapshot?.houseNo}, ${orderDetail?.addressSnapshot?.street}, ${orderDetail?.addressSnapshot?.landMark}, ${orderDetail?.addressSnapshot?.city}, ${orderDetail?.addressSnapshot?.state}, ${orderDetail?.addressSnapshot?.country}`}
                 </p>
               </>
             )}
             <p className="text-xs sm:text-sm mt-2 font-semibold">
               Phone number -{" "}
               <span className="font-normal">
-                {orderDetail?.customer?.phone}
+                {orderDetail?.addressSnapshot?.phone}
               </span>
             </p>
           </div>
@@ -217,6 +219,7 @@ const OrderHistoryDetail = () => {
     );
   };
 
+<<<<<<< HEAD
 
 
 
@@ -226,11 +229,49 @@ const OrderHistoryDetail = () => {
 
   
 
+=======
+  // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
+  // const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
+  // const gstAmount = (orderDetail.finalAmount + orderDetail.discountAmount) - subtotal;
+
+  const backendCurrency = orderDetail?.orderCurrency || "INR";
+
+  const convertedFinalAmount = convertFromTo(
+    orderDetail.finalAmount,
+    backendCurrency,
+    currency
+  );
+  const convertedDiscount = convertFromTo(
+    orderDetail.discountAmount,
+    backendCurrency,
+    currency
+  );
+  const convertedGSTAmount = convertFromTo(
+    orderDetail.gstAmount,
+    backendCurrency,
+    currency
+  );
+  const convertGiftAmount = convertFromTo(
+    orderDetail?.giftCard?.value || 0,
+    backendCurrency,
+    currency
+  );
+  const convertCouponAmount = convertFromTo(
+    (orderDetail?.discountValue || 0).backendCurrency,
+    currency
+  );
+
+  // Agar gstAmount percent value hai (jaise 3), to use waise hi treat karo
+  const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value same rahegi
+  const subtotal =
+    (convertedFinalAmount + convertedDiscount) / (1 + gstPercentage / 100);
+  const gstAmount = convertedFinalAmount + convertedDiscount - subtotal;
+>>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
 
   const OrderDetailsCard = () => {
     return (
       <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row gap-10 !px-0">
+        <div className="flex flex-col md:flex-row gap-5 sm:gap-10 !px-0">
           {/* Left: Order Items */}
           <div className="w-full flex flex-col gap-6 md:w-2/3">
             {orderDetail.orderItems.map((item, index) => (
@@ -337,21 +378,21 @@ const OrderHistoryDetail = () => {
           </div>
 
           <p>
-            <span className="text-xs bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
+            <span className="text-xs  bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
               {orderDetail.status}
             </span>
           </p>
 
           {(orderDetail.status === "PENDING" ||
             orderDetail.status === "CONFIRMED") && (
-              <Button
-                className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
-                size="sm"
-                onClick={() => handleCancelClick(orderDetail)}
-              >
-                Cancel Order
-              </Button>
-            )}
+            <Button
+              className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+              size="sm"
+              onClick={() => handleCancelClick(orderDetail)}
+            >
+              Cancel Order
+            </Button>
+          )}
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -374,9 +415,9 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                      new Date(orderDetail.paymentHistory.paidAt),
-                      "dd MMM yyyy, hh:mm a"
-                    )
+                        new Date(orderDetail.paymentHistory.paidAt),
+                        "dd MMM yyyy, hh:mm a"
+                      )
                     : "N/A"}
                 </span>
               </div>
@@ -388,24 +429,41 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
+<<<<<<< HEAD
               {orderDetail?.discountValue &&  (
+=======
+              {convertCouponAmount !== 0 && (
+>>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
                   <span>-{displayPrice(orderDetail?.discountValue || 0)}</span>
                 </div>
               )}
 
+<<<<<<< HEAD
               {orderDetail?.giftCard  && (
+=======
+              {convertGiftAmount !== 0 && (
+>>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
                 <div className="flex justify-between font-semibold">
                   <span>Gift Discount</span>
                   <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
                 </div>
               )}
+<<<<<<< HEAD
 
               <div className="flex justify-between font-semibold">
                 <span>Discount</span>
                 <span>-{displayPrice(orderDetail.discountAmount)}</span>
               </div>
+=======
+              {convertedDiscount !== 0 && (
+                <div className="flex justify-between font-semibold">
+                  <span>Discount</span>
+                  <span>-{formatPrice(convertedDiscount)}</span>
+                </div>
+              )}
+>>>>>>> cf0fc1b798e053106d16d90a68c8bb6f107849ae
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">

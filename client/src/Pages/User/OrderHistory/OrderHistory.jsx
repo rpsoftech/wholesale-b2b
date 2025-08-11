@@ -12,7 +12,7 @@ import { FaRegImage } from "react-icons/fa6";
 import ReturnOrderDialog from "./OrderReturnDialog";
 import { customerOrderReturn } from "../../../api/User/returnOrderApi";
 
-const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
+const OrderCard = ({ order, displayPrice, fetchOrders }) => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
 
@@ -62,9 +62,6 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
     setSelectedOrderItem(orderItem);
     setIsReviewDialogOpen(true);
   };
-
-
-
 
   return (
     <>
@@ -215,13 +212,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
             </button>
           </div>
         )}
-
-
       </div>
-
-
-
-
 
       {/* Mobile */}
       <div className="block lg:hidden mx-auto border-b border-brown  shadow overflow-hidden bg-white mb-4">
@@ -315,7 +306,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
                     <span className="ml-1 text-xs text-gray-500">Reviewed</span>
                   </div>
                 ) : (
-                  order.paymentStatus === "SUCCESS" && (
+                  order.status === "DELIVERED" && (
                     <button
                       onClick={(e) => {
                         e.preventDefault();
@@ -347,7 +338,6 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
           open={isReviewDialogOpen}
           onOpenChange={setIsReviewDialogOpen}
           orderItemId={selectedOrderItem.id}
-   
           customerId={order.customerId}
           productVariantId={selectedOrderItem.productVariantId}
         />
@@ -356,10 +346,9 @@ const OrderCard = ({ order, displayPrice, fetchOrders  }) => {
       <ReturnOrderDialog
         open={isReturnDialogOpen}
         onClose={() => setIsReturnDialogOpen(false)}
-      onSuccess={fetchOrders} 
+        onSuccess={fetchOrders}
         orderId={order.id}
       />
-
     </>
   );
 };
@@ -380,6 +369,8 @@ export default function OrderHistory() {
     useContext(CurrencyContext);
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+
   const [orderHistory, setOrderHistory] = useState([]);
   const {
     clearFilters,
@@ -424,10 +415,15 @@ export default function OrderHistory() {
       const response = await fetchOrdersByUser({
         status: filters.status === "ALL" ? undefined : filters.status,
         search: debouncedSearch,
+        page: 1,
+        limit: filters.limit || 10,
       });
 
-      
-      setOrderHistory(response.data.data);
+      setOrderHistory(response.data.data.orders);
+
+      setHasMore(
+        response.data.data?.pagination.totalCount > (filters.limit || 10)
+      );
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -437,7 +433,16 @@ export default function OrderHistory() {
 
   useEffect(() => {
     fetchData();
-  }, [debouncedSearch, filters.status]);
+  }, [debouncedSearch, filters.status, filters.limit]);
+
+  const handleViewMore = () => {
+    handleFilterChangeHook({
+      target: {
+        name: "limit",
+        value: (parseInt(filters.limit) || 10) + 10,
+      },
+    });
+  };
 
   const handleStatusChange = (e) => {
     handleFilterChangeHook({
@@ -451,10 +456,6 @@ export default function OrderHistory() {
   const handleSearchClick = () => {
     fetchData();
   };
-
-
-
-
 
   return (
     <div className="max-w-4xl ">
@@ -514,15 +515,47 @@ export default function OrderHistory() {
         </div>
       ) : (
         orderHistory.map((order) => (
-          <OrderCard displayPrice={displayPrice} key={order.id} order={order} fetchOrders={fetchData} />
+          <OrderCard
+            displayPrice={displayPrice}
+            key={order.id}
+            order={order}
+            fetchOrders={fetchData}
+          />
         ))
       )}
+      {hasMore && (
+        <div className="flex justify-center mt-4">
+          <>
+            <button
+              onClick={handleViewMore}
+              className="cursor-pointer hidden md:block bg-white shadow hover:bg-[#F1EEEE] border-b border-[#CE967E] hover:border-[#F1EEEE] px-8 py-1.5 text-xs sm:text-sm rounded text-[#000] hover:text-black font-medium group transition-all duration-300 ease-in-out"
+            >
+              <div className="relative overflow-hidden">
+                <p className="group-hover:-translate-y-7 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  View
+                </p>
+                <p className="absolute top-7 left-0 group-hover:top-0 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  More
+                </p>
+              </div>
+            </button>
 
-
-
-
-
-
+            <button
+              onClick={handleViewMore}
+              className="cursor-pointer block md:hidden bg-[#F1EEEE] border-b border-brown px-6 py-1.5 text-xs sm:text-sm rounded text-[#000] hover:text-black font-medium group transition-all duration-300 ease-in-out"
+            >
+              <div className="relative overflow-hidden">
+                <p className="group-hover:-translate-y-7 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  View More
+                </p>
+                <p className="absolute top-7 left-0 group-hover:top-0 duration-[1.125s] ease-[cubic-bezier(0.19,1,0.22,1)]">
+                  More
+                </p>
+              </div>
+            </button>
+          </>
+        </div>
+      )}
     </div>
   );
 }
