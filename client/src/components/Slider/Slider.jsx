@@ -6,28 +6,35 @@ import { IoLocationOutline } from "react-icons/io5";
 const Slider = () => {
   const images = [
     {
-      src: "/admin/Jewellery1.jpg",
+      src: "/admin/J4.webp",
+      alt: "Diamond Necklace",
+      description:
+        "A stunning diamond necklace with a graceful pendant, adding elegance and brilliance to your ensemble.",
+    },
+    {
+      src: "/admin/J1.webp",
       alt: "Elegant Solitaire Diamond Ring",
       description:
         "Timeless solitaire diamond ring featuring a flawless cut stone set in a sleek platinum band — perfect for engagements or anniversaries.",
     },
     {
-      src: "/admin/Jewellery2.webp",
-      alt: "Vintage-Inspired Diamond Ring",
+      src: "/admin/j7.jpg",
+      alt: "Diamond Earrings",
       description:
-        "A vintage-style diamond ring with intricate milgrain detailing and side stones, blending classic charm with modern brilliance.",
+        "Exquisite diamond earrings with a delicate design, offering a touch of sophistication and sparkle for any occasion.",
     },
+
     {
-      src: "/admin/Jewellery3.jpg",
-      alt: "Halo Diamond Engagement Ring",
-      description:
-        "Dazzling halo diamond ring with a round center stone encircled by a radiant diamond halo, set in white gold for extra sparkle.",
-    },
-    {
-      src: "/admin/Jewellery4.jpg",
+      src: "/admin/J5.webp",
       alt: "Three-Stone Diamond Ring",
       description:
         "Symbolizing past, present, and future, this three-stone diamond ring is a meaningful and luxurious gift for special occasions.",
+    },
+    {
+      src: "/admin/J6.webp",
+      alt: "Diamond Pendant",
+      description:
+        "A beautifully crafted diamond pendant, perfect for adding a touch of timeless elegance to any outfit.",
     },
   ];
 
@@ -60,9 +67,9 @@ const Slider = () => {
           alt={currentImage.alt}
           className=" rounded-lg h-full absolute inset-0 size-full transition-opacity duration-500"
         />
-        <div className="flex relative flex-col px-4 pt-64 pb-4 w-full rounded-xl max-md:pt- max-md:pr-5 max-md:max-w-full bg-gradient-to-t from-black/50 to-transparent">
+        <div className="flex relative flex-col px-4 pt-64 pb-4 w-full rounded-xl max-md:pt- max-md:pr-5 max-md:max-w-full ">
           <div className="flex gap-5 justify-between  w-full max-md:max-w-full">
-            <p className="mr-7 text-sm leading-6 text-white max-md:mr-2.5 max-md:max-w-full">
+            <p className="mr-7 text-sm leading-6 text-black max-md:mr-2.5 max-md:max-w-full">
               {currentImage.description}
             </p>
             <div className="flex gap-3.5 my-auto">
