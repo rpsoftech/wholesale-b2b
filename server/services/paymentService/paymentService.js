@@ -68,6 +68,7 @@ const paymentService = {
         discountAmount: findOrder.discountAmount,
         gstAmount: findOrder.gstAmount,
         orderDate: findOrder.createdAt,
+        orderNumber:findOrder?.orderNumber
       });
 
       sendEmail({
@@ -75,6 +76,8 @@ const paymentService = {
         subject: `Your Order ${findOrder.orderNumber} Confirmation`,
         html: emailHtml,
       });
+
+      
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }

@@ -634,6 +634,9 @@ const Checkout = () => {
     }
   };
 
+  console.log(cartData);
+  
+
   return (
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
       <div className="md:col-span-3 text-xs sm:text-sm lg:col-span-2 xl:col-span-3 space-y-6">

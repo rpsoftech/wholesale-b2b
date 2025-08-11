@@ -13,6 +13,8 @@ import {
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 import { cancelOrderNotification, createOrderNotification } from "../../utils/orderNotification.js";
+import { getOrderStatusTemplate } from "../../template/orderStatus.js";
+import { sendEmail } from "../../helper/sendEmail.js";
 
 const orderService = {
   async createOrder(data) {
@@ -67,11 +69,11 @@ const orderService = {
               );
             }
 
-            if (variant.stock < item.quantity) {
-              throw new Error(
-                `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
-              );
-            }
+            // if (variant.stock < item.quantity) {
+            //   throw new Error(
+            //     `Product ${variant.productVariantTitle} is out of stock or does not have enough quantity.`
+            //   );
+            // }
 
             if (variant.stock <= 5) {
               await sendStockLowAlert(item.productVariantId);
@@ -188,6 +190,11 @@ const orderService = {
         where: { id: addressId },
       });
 
+      const customer = await prisma.customer.findUnique({
+        where: { id: customerId }
+      })
+
+
       const order = await prisma.order.create({
         data: {
           orderNumber: generateReadableOrderNumber(),
@@ -277,6 +284,28 @@ const orderService = {
 
 
       await createOrderNotification(order.id)
+
+      const smsType = 'ORDER_CONFIRM'; // Directly use the exact SMS type
+      const phoneNumber = `+91${customer?.phone}`; // Ensure the phone number is in correct format.
+
+      const smsData = {
+        orderId: order?.orderNumber,
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+      };
+
+      await sendTwilioSMS(
+        phoneNumber,
+        smsType,  // Use 'ORDER_CONFIRM' directly here
+        smsData
+      );
+
+
+
+
+
+
+
+
 
 
       return { ...order, orderDetail };
@@ -479,7 +508,7 @@ const orderService = {
           address: true,
           orderItems: true,
           returnRequest: true,
-          giftCard:true,
+          giftCard: true,
           paymentHistory: true,
           OrderStatusHistory: true,
         },
@@ -524,8 +553,8 @@ const orderService = {
         OrderStatusHistory: true,
         status: true,
         finalAmount: true,
-    
-        
+
+
         paymentStatus: true,
         createdAt: true,
         customer: {
@@ -561,11 +590,20 @@ const orderService = {
             select: {
               countryCode: true,
               phone: true,
+              firstName: true,
+              lastName: true,
+              email: true
             },
           },
+          address: true,
+          orderItems: true,
           finalAmount: true,
+          createdAt: true,
           orderNumber: true,
+          discountAmount: true,
+          gstAmount: true,
         },
+
       });
 
       const existingHistory = await prisma.orderStatusHistory.findFirst({
@@ -611,7 +649,7 @@ const orderService = {
             ? {
               trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
             }
-            : {trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,}),
+            : { trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`, }),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
@@ -622,11 +660,42 @@ const orderService = {
           smsType,
           smsData
         );
-        
+
       }
+
+
+      const orderData = {
+        customerName: `${order?.customer?.firstName} ${order?.customer?.lastName}`,
+        orderId: order?.orderNumber,
+        items: order?.orderItems,
+        totalAmount: order?.finalAmount,
+        discountAmount: order?.discountAmount,
+        gstAmount: order?.gstAmount,
+        orderDate: order?.createdAt,
+        orderNumber: order?.orderNumber,
+      };
+
+
+
+
+      const orderStatus = status;
+      const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
+
+
+
+
+
+      sendEmail({
+        to: order?.customer?.email,
+        subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
+        html: emailHtml,
+      });
+
 
       return updated;
     } catch (error) {
+      console.log(err);
+
       throw new Error("Something went wrong " + error.message);
     }
   },
