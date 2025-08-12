@@ -72,22 +72,39 @@ const userAddressService = {
       };
     }
 
-    return prisma.address.create({
-      data: {
-        customerId,
-        houseNo,
-        landMark,
-        street,
-        city,
-        state,
-        country,
-        postalCode,
-        isBilling,
-        addressType,
-        panNumber,
-        gstNumber,
-        phone,
-      },
+    // Start a transaction to ensure data consistency
+    return prisma.$transaction(async (prisma) => {
+      // If new address is billing, update ALL existing billing addresses to false
+      if (isBilling) {
+        await prisma.address.updateMany({
+          where: {
+            customerId,
+            isBilling: true,
+          },
+          data: {
+            isBilling: false,
+          },
+        });
+      }
+
+      // Create the new address
+      return prisma.address.create({
+        data: {
+          customerId,
+          houseNo,
+          landMark,
+          street,
+          city,
+          state,
+          country,
+          postalCode,
+          isBilling,
+          addressType,
+          panNumber,
+          gstNumber,
+          phone,
+        },
+      });
     });
   },
 

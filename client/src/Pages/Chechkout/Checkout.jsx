@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useCart } from "../../Context/CartContext";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
@@ -41,6 +41,7 @@ const Checkout = () => {
   const [selectedCity, setSelectedCity] = useState(null);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const billingFormRef = useRef(null);
 
   const countryOptions = countryList.getData().map((country) => ({
     label: country.name,
@@ -80,6 +81,7 @@ const Checkout = () => {
   const [error, setError] = useState(null);
   const [showPayPalButton, setShowPayPalButton] = useState(false);
   const [orderData, setOrderData] = useState(null);
+  const [showBillingAddressForm, setShowBillingAddressForm] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -203,7 +205,11 @@ const Checkout = () => {
     onSubmit: async (values) => {
       setFormLoading(true);
       try {
-        const response = await createUserAddress(values);
+        const finalValues = showBillingAddressForm
+          ? { ...values, isBilling: true }
+          : values;
+
+        const response = await createUserAddress(finalValues);
         if (response.status === 201) {
           const newAddresses = await getUserAddress();
           if (newAddresses.data.data && user) {
@@ -222,9 +228,13 @@ const Checkout = () => {
             );
             setAddresses(formattedAddresses);
             // Set the newly created address as selected
-            if (values.isBilling) {
+
+            if (finalValues.isBilling) {
               setSelectedAddress(response.data.data);
               setBillingSameAsShipping(false);
+              setShowBillingAddressForm(false);
+            } else {
+              setSelectedAddress(response.data.data);
             }
           }
           setShowAddressForm(false);
@@ -659,11 +669,11 @@ const Checkout = () => {
     <div className="min-h-screen 2xl:container mx-auto bg-white p-3 sm:p-6 md:p-12 grid grid-cols-1 lg:grid-cols-5 gap-6">
       <div className="md:col-span-3 text-xs sm:text-sm lg:col-span-2 xl:col-span-3 space-y-6">
         <div>
-          <div className="flex justify-between items-center mb-4">
+          <div ref={billingFormRef}  className="flex justify-between items-center mb-4">
             <h2 className="font-medium text-[14px] sm:text-lg">
-              Shipping Address
+              {showBillingAddressForm ? "Billing Address" : "Shipping Address"}
             </h2>
-            {!showAddressForm && (
+            {!showAddressForm  && !showBillingAddressForm && (
               <button
                 onClick={() => setShowAddressForm(true)}
                 className="bg-brown text-white px-4 py-2 rounded text-[10px] sm:text-sm"
@@ -673,9 +683,11 @@ const Checkout = () => {
             )}
           </div>
 
-          {showAddressForm ? (
+          {showAddressForm || showBillingAddressForm ? (
             <div className="bg-white  p-0 mb-6">
-              <h3 className="font-medium mb-4">Add New Address</h3>
+              <h3 className="font-medium mb-4">
+                Add {showBillingAddressForm ? "Billing" : "New"} Address
+              </h3>
               <form onSubmit={addressForm.handleSubmit} autoComplete="off">
                 <div className="space-y-2 sm:space-y-4">
                   <div className="flex-1">
@@ -1045,10 +1057,26 @@ const Checkout = () => {
                       name="isBilling"
                       id="isBilling"
                       className="mr-2"
-                      checked={addressForm.values.isBilling}
-                      onChange={addressForm.handleChange}
+                      checked={
+                        showBillingAddressForm
+                          ? true
+                          : addressForm.values.isBilling
+                      }
+                      onChange={(e) => {
+                        if (!showBillingAddressForm) {
+                          addressForm.setFieldValue(
+                            "isBilling",
+                            e.target.checked
+                          );
+                        }
+                      }}
+                      disabled={showBillingAddressForm}
                     />
-                    <label htmlFor="isBilling">Set as billing address</label>
+                    <label htmlFor="isBilling">
+                      {showBillingAddressForm
+                        ? "Billing address"
+                        : "Set as billing address"}
+                    </label>
                   </div>
 
                   <div className="flex justify-end gap-2">
@@ -1056,6 +1084,7 @@ const Checkout = () => {
                       type="button"
                       onClick={() => {
                         setShowAddressForm(false);
+                        setShowBillingAddressForm(false);
                         addressForm.resetForm();
                       }}
                       className="px-4 py-2 cp border border-gray-300 rounded"
@@ -1158,7 +1187,7 @@ const Checkout = () => {
           <h2 className="font-medium text-md sm:text-lg mb-2">
             Billing Address
           </h2>
-          <div className="space-y-4">
+          <div className="space-y-4 mt-4">
             <label className="flex items-center border-2 border-gray px-4 py-2">
               <input
                 type="radio"
@@ -1166,8 +1195,9 @@ const Checkout = () => {
                 checked={billingSameAsShipping}
                 onChange={() => {
                   setBillingSameAsShipping(true);
+                  setShowBillingAddressForm(false);
                   const defaultBillingAddress = addresses.find(
-                    (addr) => addr.isDefault
+                    (addr) => addr.isBilling
                   );
                   if (defaultBillingAddress) {
                     setSelectedAddress(defaultBillingAddress.rawAddress);
@@ -1182,11 +1212,14 @@ const Checkout = () => {
                 type="radio"
                 name="billingAddress"
                 checked={!billingSameAsShipping}
-                onChange={() => {
-                  setBillingSameAsShipping(false);
-                  setShowAddressForm(true);
-                  addressForm.setFieldValue("isBilling", false);
-                }}
+               onChange={() => {
+      setBillingSameAsShipping(false);
+      setShowBillingAddressForm(true);
+      // Scroll to the form after a small delay to allow state update
+      setTimeout(() => {
+        billingFormRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }}
                 className="mr-2"
               />
               Use a different billing address
