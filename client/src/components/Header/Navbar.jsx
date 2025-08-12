@@ -553,7 +553,7 @@ const Navbar = () => {
                   src="/jupi_logos.png"
                   alt="Jupi Logo"
                   loading="lazy"
-                  className="h-8 sm:h-14 w-auto max-w-[100%] "
+                  className="h-9 sm:h-14 w-auto max-w-[100%] "
                 />
               </Link>
             </div>
