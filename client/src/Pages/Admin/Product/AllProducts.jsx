@@ -120,7 +120,6 @@ const AllProducts = () => {
 
     try {
       const response = await bulkUploadProductsFromExcel(selectedFile);
-      console.log("Bulk Upload Response:", response);
 
       if (response.data.success) {
         toast.success(
@@ -338,11 +337,9 @@ const AllProducts = () => {
   const handleDailyWearChange = async (id, dailyWear) => {
     try {
       const response = await updateDailyWearStatus(id, dailyWear);
-      console.log("Daily wear update response:", response);
 
       if (response.status === 200) {
         toast.success("Daily wear type updated successfully");
-        // Update the local state to reflect the change
         setProduct((prevProducts) =>
           prevProducts.map((item) =>
             item.id === id ? { ...item, dailyWear } : item
