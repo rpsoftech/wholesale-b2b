@@ -209,7 +209,7 @@ const orderService = {
           },
           addressSnapshot: address ? { ...address } : null,
           paymentMethod,
-          baseAmount:totalBasePrice,
+          baseAmount: totalBasePrice,
           totalAmount: Number.parseFloat(totalAmount),
           finalAmount: Number.parseFloat(totalAmountPrice),
           gstAmount: Number.parseFloat(gstAmountPrice),
@@ -503,6 +503,7 @@ const orderService = {
           orderItems: true,
           returnRequest: true,
           giftCard: true,
+          // coupon:true,
           paymentHistory: true,
           OrderStatusHistory: true,
         },
@@ -659,13 +660,13 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-          smsType === SmsTypes.ORDER_SHIPPED
+            smsType === SmsTypes.ORDER_SHIPPED
             ? {
-                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-              }
+              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+            }
             : {
-                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-              }),
+              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+            }),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
@@ -1502,6 +1503,7 @@ const orderService = {
         where: { id: orderId },
         include: {
           orderItems: true,
+          customer:true
         },
       });
 
@@ -1533,12 +1535,30 @@ const orderService = {
         },
       });
 
+
+      const smsType = "ORDER_CONFIRM"; // Directly use the exact SMS type
+      const phoneNumber = `+91${existingOrder?.customer?.phone}`; // Ensure the phone number is in correct format.
+
+      const smsData = {
+        orderId: existingOrder?.orderNumber,
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${existingOrder?.orderNumber}`,
+      };
+
+      await sendTwilioSMS(
+        phoneNumber,
+        smsType, // Use 'ORDER_CONFIRM' directly here
+        smsData
+      );
+
+
       await prisma.order.update({
         where: { id: orderId },
         data: {
           status: "RETURN_REQUESTED",
         },
       });
+
+
 
       return returnRequest;
     } catch (error) {
