@@ -1,9 +1,12 @@
 import React, { useEffect } from "react";
 import { gsap } from "gsap";
 import { Link } from "react-router-dom";
+import { useCart } from "../../../Context/CartContext";
 
 const Success = () => {
+  const { fetchCart } = useCart();
   useEffect(() => {
+    fetchCart()
     window.scrollTo(0, 0);
     // 3D perspective container animation
     gsap.fromTo(".success-container", 
@@ -94,6 +97,8 @@ const Success = () => {
       });
     });
   }, []);
+
+
 
   return (
     <div className="min-h-[60vh] sm:min-h-[80vh] bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center px-4 py-4 perspective-1000">

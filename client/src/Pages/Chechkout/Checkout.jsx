@@ -70,7 +70,7 @@ const Checkout = () => {
   const [giftLoading, setGiftLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
-  const { cartData, loading } = useCart();
+  const { cartData, loading,fetch } = useCart();
   const [payLoading, setPayLoading] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,6 +83,7 @@ const Checkout = () => {
   const [orderData, setOrderData] = useState(null);
   const [showBillingAddressForm, setShowBillingAddressForm] = useState(false);
   const navigate = useNavigate();
+
 
   useEffect(() => {
     if (selectedCountry) {
@@ -539,6 +540,7 @@ const Checkout = () => {
                   );
                   if (verificationResponse.status === 200) {
                     console.log("Payment verified:", verificationResponse.data);
+                    // await fetchCart();
                     navigate(`/payment/success`);
                     setTimeout(() => {
                       navigate(`/user/order-history`);

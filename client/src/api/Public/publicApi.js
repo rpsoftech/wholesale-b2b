@@ -77,7 +77,26 @@ export const getPublicProductVariant = (filters) => {
     params.makingChargeCategorySetId = makingChargeCategorySetId;
 
   if (dailyWear) params.dailyWear = dailyWear;
-  if (caratWeight) params.caratWeight = caratWeight;
+
+  if (caratWeight) {
+    let values = Array.isArray(caratWeight)
+      ? caratWeight
+      : String(caratWeight).split(",");
+
+    const rangeValues = values.filter(v => v.includes("---") || v.includes("plus"));
+    const numberValues = values.filter(v => !v.includes("---") && !v.includes("plus"));
+
+    // Agar range hai to sirf range bhejo
+    if (rangeValues.length) {
+      params.caratWeight = rangeValues.join(",");
+    }
+    // Agar range nahi hai to sirf numbers bhejo
+    else {
+      params.caratWeight = numberValues.join(",");
+    }
+  }
+  
+
   if (metalColorSlug) params.metalColorSlug = metalColorSlug;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
@@ -147,7 +166,7 @@ export const addProductReview = (formdata) => {
   });
 };
 
-export const fetchReviewsByVariant = (variantId,params={}) => {
+export const fetchReviewsByVariant = (variantId, params = {}) => {
   return axios.get(`/product-review/fetch/${variantId}`, { params });
 };
 

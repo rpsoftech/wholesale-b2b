@@ -1024,11 +1024,22 @@ const orderService = {
 
       await cancelOrderNotification(order.id);
 
+
+      const smsData = {
+        orderId: updatedOrder.orderNumber,
+        reason: updatedOrder.cancelledReason,
+        cancelledAt: new Date().toISOString(),
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${updatedOrder.orderNumber}`,
+      };
+
+      const smsType = "ORDER_CANCELLED"; // Directly use the exact SMS type
+
+
       // 3. Send cancellation SMS
       await sendTwilioSMS(
         `${order.customer.countryCode}${order.customer.phone}`,
-        SmsTypes.ORDER_CANCELLED,
-        { orderId: updatedOrder.orderNumber }
+         smsType,
+        smsData
       );
 
       return updatedOrder;
@@ -1436,7 +1447,17 @@ const orderService = {
   // Refund Order
   async adminrefundOrder({ orderId, refundAmount, reason }) {
     try {
-      const order = await prisma.order.findUnique({ where: { id: orderId } });
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: {
+          customer: {
+            select: {
+              countryCode: true,
+              phone: true,
+            },
+          },
+        },
+      });
 
       if (!order) throw new Error("Order not found");
 
@@ -1485,6 +1506,24 @@ const orderService = {
         }),
       ]);
 
+
+      // Prepare refund SMS data
+      const smsData = {
+        orderId: order.orderNumber,
+        amount: refundAmount,
+        reason: reason || "No reason provided",
+        refundedAt: new Date().toISOString(),
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order.orderNumber}`,
+      };
+
+      // Send refund SMS
+      await sendTwilioSMS(
+        `${order.customer.countryCode}${order.customer.phone}`,
+        SmsTypes.ORDER_REFUNDED,
+        smsData
+      );
+
+
       return {
         success: true,
         message: "✅ Refund processed successfully",
@@ -1503,7 +1542,7 @@ const orderService = {
         where: { id: orderId },
         include: {
           orderItems: true,
-          customer:true
+          customer: true
         },
       });
 
@@ -1536,17 +1575,16 @@ const orderService = {
       });
 
 
-      const smsType = "ORDER_CONFIRM"; // Directly use the exact SMS type
-      const phoneNumber = `+91${existingOrder?.customer?.phone}`; // Ensure the phone number is in correct format.
-
       const smsData = {
-        orderId: existingOrder?.orderNumber,
-        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${existingOrder?.orderNumber}`,
+        orderId: existingOrder.orderNumber,
+        reason: reason || "No reason provided",
+        requestedAt: new Date().toISOString(),
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${existingOrder.orderNumber}`,
       };
 
       await sendTwilioSMS(
-        phoneNumber,
-        smsType, // Use 'ORDER_CONFIRM' directly here
+        `${existingOrder.customer.countryCode}${existingOrder.customer.phone}`,
+        SmsTypes.RETURN_REQUESTED, // New SMS type for returns
         smsData
       );
 
@@ -1570,22 +1608,53 @@ const orderService = {
   // --- Admin Return Status Change ---
   async adminReturnRequestStatus({ id, orderId }) {
     try {
-      console.log("mis", id, orderId);
-
       if (!id) {
         throw new Error("Invalid input data");
       }
 
-      // Update the return request
+      // Fetch order and customer details
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: {
+          customer: {
+            select: {
+              countryCode: true,
+              phone: true,
+            },
+          },
+        },
+      });
+
+      if (!order) {
+        throw new Error("Order not found.");
+      }
+
+      // Update the return request to approved
       const updatedReturnRequest = await prisma.returnRequest.update({
         where: { id },
         data: { isApproved: true },
       });
 
-      const updateOrder = await prisma.order.update({
+      // Update order status
+      await prisma.order.update({
         where: { id: orderId },
         data: { status: "RETURN_APPROVED" },
       });
+
+      // Prepare SMS data
+      const smsData = {
+        orderId: order.orderNumber,
+        approvedAt: new Date().toISOString(),
+        message: "Your return request has been approved.",
+        trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order.orderNumber}`,
+      };
+
+      // Send return approval SMS
+      await sendTwilioSMS(
+        `${order.customer.countryCode}${order.customer.phone}`,
+        SmsTypes.RETURN_APPROVED,
+        smsData
+      );
 
       return updatedReturnRequest;
     } catch (error) {
@@ -1594,6 +1663,7 @@ const orderService = {
       );
     }
   },
+
 
   //  fetch admin all Return Request
   async fetchAdminAllReturnRequests(query) {
