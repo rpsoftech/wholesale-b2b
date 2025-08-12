@@ -306,8 +306,8 @@ export default function ProductDetailPage() {
   // Calculate GST amount
   const gstAmount = (baseCost * gstPercentage) / 100;
 
-  console.log("base cost is", baseCost);
-  console.log("gst percnrage is", gstPercentage);
+  // console.log("base cost is", baseCost);
+  // console.log("gst percnrage is", gstPercentage);
 
   return (
     <>
@@ -428,7 +428,12 @@ export default function ProductDetailPage() {
             {/* Product Info Section */}
             <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
               <h1 className="text-md sm:text-lg md:text-2xl font-medium">
-                {currentVariant?.productVariantTitle || product.name}
+                {/* {currentVariant?.productVariantTitle } */}
+                <span className="text-wrap">
+                  {currentVariant.productVariantTitle
+                    .split(/\s+with\s+/i)[0]
+                    .trim()} Gold
+                </span>
               </h1>
 
               <div className="flex items-center gap-2 sm:gap-3 md:gap-3 text-sm sm:text-base md:text-base">
@@ -1040,7 +1045,7 @@ export default function ProductDetailPage() {
                                     (currentVariant?.gemstoneWeightInCarat ||
                                       0) +
                                     (currentVariant?.sideDiamondWeight || 0)
-                                  ).toFixed(2)}{' '}
+                                  ).toFixed(2)}{" "}
                                   Carat
                                 </span>
                                 <span className="text-right">
