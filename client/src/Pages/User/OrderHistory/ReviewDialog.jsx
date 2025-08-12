@@ -23,7 +23,7 @@ const ReviewDialog = ({
   orderItemId,
   customerId,
   productVariantId,
-  onSuccess
+  onSuccess,
 }) => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -70,9 +70,9 @@ const ReviewDialog = ({
 
         toast.success("Review submitted successfully!");
         onOpenChange(false);
-         if (onSuccess) {
-        onSuccess(); 
-      }
+        if (onSuccess) {
+          onSuccess();
+        }
         formik.resetForm();
         setImagePreviews([]);
       } catch (error) {
@@ -156,7 +156,9 @@ const ReviewDialog = ({
 
         <form onSubmit={formik.handleSubmit} className="space-y-4 ">
           <div>
-            <Label htmlFor="rating" className="text-xs sm:text-sm">Rating</Label>
+            <Label htmlFor="rating" className="text-xs sm:text-sm">
+              Rating
+            </Label>
             <div className="flex items-center mt-1 gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -183,7 +185,9 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label htmlFor="reviewTitle" className="text-xs sm:text-sm">Review Title</Label>
+            <Label htmlFor="reviewTitle" className="text-xs sm:text-sm">
+              Review Title
+            </Label>
             <Input
               id="reviewTitle"
               name="reviewTitle"
@@ -202,7 +206,9 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label htmlFor="reviewBody" className="text-xs sm:text-sm">Review Content</Label>
+            <Label htmlFor="reviewBody" className="text-xs sm:text-sm">
+              Review Content
+            </Label>
             <Textarea
               id="reviewBody"
               name="reviewBody"
@@ -221,7 +227,9 @@ const ReviewDialog = ({
           </div>
 
           <div>
-            <Label className={"mb-2 text-xs sm:text-sm"} >Upload Images (Optional, max 5)</Label>
+            <Label className={"mb-2 text-xs sm:text-sm"}>
+              Upload Images (Optional, max 5)
+            </Label>
             <input
               id="images"
               name="images"
@@ -298,7 +306,9 @@ const ReviewDialog = ({
                 setImagePreviews([]);
               }}
               disabled={isSubmitting}
-              className={"rounded-none text-xs sm:text-sm bg-white text-brown hover:bg-gray-100"}
+              className={
+                "rounded-none text-xs sm:text-sm bg-white text-brown hover:bg-gray-100"
+              }
             >
               Cancel
             </Button>

@@ -340,6 +340,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders }) => {
           orderItemId={selectedOrderItem.id}
           customerId={order.customerId}
           productVariantId={selectedOrderItem.productVariantId}
+          onSuccess={fetchOrders}
         />
       )}
 
