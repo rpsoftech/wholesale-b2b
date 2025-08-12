@@ -829,13 +829,13 @@ const AllProducts = () => {
                 {[
                   "Image",
                   "Product Name",
-                  "Jewellery Type",
+                  // "Jewellery Type",
                   "Stock",
-                  "Metal ",
-                  "Gemstone ",
+                  // "Metal ",
+                  // "Gemstone ",
                   "Daily Wear",
                   "Discount",
-                  "Price",
+                  // "Price",
                   "Created At",
                   "Status",
                   // "Featured",
@@ -855,7 +855,7 @@ const AllProducts = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={13} className="h-20 text-center">
+                  <TableCell colSpan={9} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -874,17 +874,26 @@ const AllProducts = () => {
                         refreshData={refreshProductData}
                       />
                     </TableCell>
-                    <TableCell className="min-w-[200px] text-left px-4">
+                    <TableCell className="min-w-[200px] text-left flex flex-col px-4">
                       <div
                         onClick={() => handleProductClick(item.id)}
                         className="text-lime-600 cp hover:text-lime-800 hover:underline font-medium"
                       >
                         {item.products?.name} - {item.gemstoneVariant?.clarity}
                       </div>
+                      <span className="font-medium text-xs"> {item.products?.jewelryType?.name}</span>
+                      <span className="font-medium text-xs">
+                        {item.metalVariant?.metalType?.name} - {" "}
+                        {item.metalVariant?.purityLabel} - {" "}
+                        {item.metalColor?.name}
+                      </span>
+                      <span className="font-medium text-xs">
+                        {item.gemstoneVariant?.gemstoneType?.name} -
+                        {item.gemstoneVariant?.clarity}
+                      </span>
+                      <span className="font-medium text-xs">₹{item.finalPrice}</span>
                     </TableCell>
-                    <TableCell className="min-w-[40px]">
-                      {item.products?.jewelryType?.name}
-                    </TableCell>
+
                     <TableCell className="min-w-[80px]">
                       <div className="flex items-center justify-center">
                         <EditableStockCell
@@ -892,14 +901,6 @@ const AllProducts = () => {
                           onStockUpdate={handleStockUpdate}
                         />
                       </div>
-                    </TableCell> 
-                    <TableCell className="min-w-[160px]">
-                      {item.metalVariant?.metalType?.name} - 
-                      {item.metalVariant?.purityLabel} - {item.metalColor?.name}
-                    </TableCell>
-                    <TableCell className="min-w-[160px]">
-                      {item.gemstoneVariant?.gemstoneType?.name} - 
-                      {item.gemstoneVariant?.clarity}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       <Select
@@ -931,9 +932,7 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      ₹ {item.finalPrice}
-                    </TableCell>
+
                     {/* <TableCell className="min-w-[120px]">
                       {item.MakingChargeWeightRange?.discountType === "FIXED"
                         ? "₹ "
@@ -944,7 +943,7 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
-                    <TableCell className="min-w-[140px] truncate">
+                    <TableCell className="min-w-[80px] truncate">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
@@ -953,7 +952,7 @@ const AllProducts = () => {
                         minute: "2-digit",
                       })}
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
@@ -973,7 +972,7 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell> */}
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isGift}
                         onCheckedChange={() =>
@@ -1048,7 +1047,7 @@ const AllProducts = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={13} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>

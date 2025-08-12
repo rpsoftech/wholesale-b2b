@@ -115,7 +115,7 @@ const AddProduct = () => {
           gemstoneWeightCarat: "",
           stock: 0,
           gst: "",
-          // isFeatured: false,
+          isActive: false,
           // isNewArrival: false,
           // newArrivalUntil: "",
           numberOfDiamonds: null,
@@ -486,7 +486,7 @@ const AddProduct = () => {
           gemstoneWeightCarat: "",
           stock: "",
           gst: "",
-          // isFeatured: false,
+          isActive: false,
           // isNewArrival: false,
           numberOfDiamonds: null,
           numberOfSideDiamonds: null,
@@ -794,10 +794,10 @@ const AddProduct = () => {
           `productVariantData[${index}][note]`,
           variant.note
         );
-        // formDataToSend.append(
-        //   `productVariantData[${index}][isFeatured]`,
-        //   variant.isFeatured ? "true" : "false"
-        // );
+        formDataToSend.append(
+          `productVariantData[${index}][isActive]`,
+          variant.isActive ? "true" : "false"
+        );
         // formDataToSend.append(
         //   `productVariantData[${index}][isNewArrival]`,
         //   variant.isNewArrival ? "true" : "false"
@@ -1830,17 +1830,17 @@ const AddProduct = () => {
                   />
                 </div>
 
-                {/* <div className="space-y-2">
+                <div className="space-y-2">
                   <Label
-                    htmlFor={`isFeatured-${index}`}
+                    htmlFor={`isActive-${index}`}
                     className="text-gray-700"
                   >
-                    Is Featured
+                    Is Active
                   </Label>
                   <Select
-                    value={variant.isFeatured ? "true" : "false"}
+                    value={variant.isActive ? "true" : "false"}
                     onValueChange={(value) =>
-                      handleVariantChange(index, "isFeatured", value === "true")
+                      handleVariantChange(index, "isActive", value === "true")
                     }
                   >
                     <SelectTrigger className="">
@@ -1851,7 +1851,7 @@ const AddProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div> */}
+                </div>
 
                 {/* <div className="space-y-2">
                   <Label
@@ -2479,7 +2479,7 @@ const AddProduct = () => {
                       gemstoneWeightCarat: "",
                       stock: "",
                       gst: "",
-                      // isFeatured: false,
+                      isActive: false,
                       // isNewArrival: false,
                       // newArrivalUntil: "",
                       returnPolicy: "",

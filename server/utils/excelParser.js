@@ -81,6 +81,8 @@ export const parseExcelToProductPayload = (filePath) => {
       totalPriceSideDiamond: parseFloat(row["totalPriceSideDiamond"]) || 0,
       screwOption: row["screwOption"] ? JSON.parse(row["screwOption"]) : null,
       returnPolicyText: row["returnPolicyText"] || null,
+      isActive: row["isActive"]?.toString().toLowerCase() === "true" || false,
+      isGift: row["isGift"]?.toString().toLowerCase() === "true" || false,
       note: row["note"] || null,
       length: parseFloat(row["length"]) || null,
       width: parseFloat(row["width"]) || null,

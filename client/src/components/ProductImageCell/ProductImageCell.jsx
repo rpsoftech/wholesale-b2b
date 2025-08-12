@@ -448,7 +448,7 @@ const ProductImageCell = ({ item, refreshData }) => {
    
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         {hasMedia ? (
-          <div className="relative aspect-square w-16">
+          <div className="relative aspect-square w-20">
             {isVideo ? (
               <video className="w-full h-full object-cover rounded bg-gray-100">
                 <source src={firstMedia.imageUrl} type="video/mp4" />
@@ -474,7 +474,7 @@ const ProductImageCell = ({ item, refreshData }) => {
           </div>
         ) : (
           <DialogTrigger asChild>
-            <div className="relative aspect-square w-16 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-50">
+            <div className="relative aspect-square w-20 border border-dashed rounded flex items-center justify-center cursor-pointer hover:bg-gray-100">
               <div className="flex gap-1">
                 <FiImage className="h-4 w-4 text-gray-400" />
               </div>

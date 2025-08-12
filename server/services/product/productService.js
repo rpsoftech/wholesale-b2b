@@ -252,7 +252,7 @@ const productService = {
                 width: variant.width,
                 height: variant.height,
                 gst: Number.parseInt(variant.gst) ?? 0,
-                // isFeatured: variant.isFeatured === "false" ? false : true,
+                isActive: variant.isActive === "false" ? false : true,
                 // isNewArrival: variant.isNewArrival === "false" ? false : true,
                 // newArrivalUntil: variant.newArrivalUntil || null,
                 returnPolicyText: variant.returnPolicyText || null,
@@ -904,7 +904,7 @@ const productService = {
                   karigarId: variant.karigarId,
                   stock: variant.stock,
                   gst: variant.gst,
-                  // isFeatured: variant.isFeatured,
+                  isActive: variant.isActive,
                   // isNewArrival: variant.isNewArrival,
                   // newArrivalUntil: variant.newArrivalUntil,
                   returnPolicyText: variant.returnPolicyText,
@@ -1010,7 +1010,7 @@ const productService = {
                   width: variant.width,
                   height: variant.height,
                   gst: variant.gst,
-                  // isFeatured: !!variant.isFeatured,
+                  isActive: !!variant.isActive,
                   // isNewArrival: !!variant.isNewArrival,
                   // newArrivalUntil: variant.newArrivalUntil || null,
                   returnPolicyText: variant.returnPolicyText || null,
@@ -1479,7 +1479,6 @@ const productService = {
               productVariants,
             } = product;
 
-
             if (
               !name ||
               !jewelryTypeSlug ||
@@ -1584,11 +1583,13 @@ const productService = {
                 metalColorSlug,
                 globalDiscountSlug,
                 metalWeightInGram: rawMetalWeight,
-                 diamondInWeightCarat,
+                diamondInWeightCarat,
                 stock,
                 gst,
                 productSizeSlug,
                 // isFeatured,
+                isActive,
+                isGift,
                 // isNewArrival,
                 // newArrivalUntil,
                 returnPolicyText,
@@ -1596,14 +1597,13 @@ const productService = {
                 screwOption = "[]",
                 images = [],
               } = variant;
-              // console.log("Processing variant:", variant.productSizeSlug);             
-
+              console.log("Processing isActive:", variant);
 
               const metalWeightInGram = parseFloat(rawMetalWeight) || 0;
-              const gemstoneWeightInCarat = parseFloat(variant.diamondInWeightCarat) || 0;
+              const gemstoneWeightInCarat =
+                parseFloat(variant.diamondInWeightCarat) || 0;
 
               // console.log("gemstoneWeightInCarat==>", gemstoneWeightInCarat);
-              
 
               const [
                 metalVariant,
@@ -1769,6 +1769,10 @@ const productService = {
                   note: variant.note,
                   sku,
                   // isFeatured: isFeatured ?? false,
+                  // isActive,
+                  isActive: variant.isActive,
+                  isGift: variant.isGift,
+
                   // isNewArrival: isNewArrival ?? false,
                   // newArrivalUntil: newArrivalUntil || null,
                   returnPolicyText: returnPolicyText || null,

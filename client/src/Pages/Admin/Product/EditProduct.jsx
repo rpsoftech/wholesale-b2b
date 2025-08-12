@@ -189,6 +189,7 @@ const EditProduct = () => {
         sideDiamondWeight: null,
         sideDiamondQuality: null,
         // isFeatured: false,
+        isActive: false,
         // isNewArrival: false,
         length: null,
         width: null,
@@ -399,6 +400,7 @@ const EditProduct = () => {
           sideDiamondWeight: variant.sideDiamondWeight || null,
           sideDiamondQuality: variant.sideDiamondQuality || null,
           // isFeatured: variant.isFeatured || false,
+          isActive: variant.isActive || false,
           // isNewArrival: variant.isNewArrival || false,
           // newArrivalUntil: variant.newArrivalUntil || "",
           returnPolicy: variant.returnPolicyText || "",
@@ -682,6 +684,7 @@ const EditProduct = () => {
           sideDiamondPriceCarat: null,
           sideDiamondWeight: null,
           sideDiamondQuality: null,
+          isActive: false,
           // isFeatured: false,
           // isNewArrival: false,
           // newArrivalUntil: "",
@@ -907,6 +910,7 @@ const EditProduct = () => {
           sideDiamondWeight: variant.sideDiamondWeight || null,
           sideDiamondQuality: variant.sideDiamondQuality || null,
           // isFeatured: Boolean(variant.isFeatured),
+          isActive: Boolean(variant.isActive),
           // isNewArrival: Boolean(variant.isNewArrival),
           length: variant.length ? variant.length : null,
           width: variant.width ? variant.width : null,
@@ -2005,17 +2009,17 @@ const EditProduct = () => {
                     className="w-full"
                   />
                 </div>
-                {/* <div className="space-y-2">
+                <div className="space-y-2">
                   <Label
-                    htmlFor={`isFeatured-${index}`}
+                    htmlFor={`isActive-${index}`}
                     className="text-gray-700"
                   >
-                    Is Featured
+                    Is Active
                   </Label>
                   <Select
-                    value={variant.isFeatured ? "true" : "false"}
+                    value={variant.isActive ? "true" : "false"}
                     onValueChange={(value) =>
-                      handleVariantChange(index, "isFeatured", value === "true")
+                      handleVariantChange(index, "isActive", value === "true")
                     }
                   >
                     <SelectTrigger className="">
@@ -2026,7 +2030,7 @@ const EditProduct = () => {
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
                   </Select>
-                </div> */}
+                </div>
                 {/* <div className="space-y-2">
                   <Label
                     htmlFor={`isNewArrival-${index}`}
