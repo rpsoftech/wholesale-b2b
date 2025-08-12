@@ -208,11 +208,19 @@ const Navbar = () => {
           },
         ],
         images: [
-          { src: "/home/Rings1.png", alt: "Rings", path: "/rings" },
           {
-            src: "/home/Rings2.png",
-            alt: "Ring Collection",
-            path: "/rings/collection",
+            src: "/home/Ring-1.webp",
+            alt: "Ring Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "rings",
+            }),
+          },
+          {
+            src: "/home/Ring-2.webp",
+            alt: "Ring Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "rings",
+            }),
           },
         ],
       },
@@ -253,11 +261,19 @@ const Navbar = () => {
           },
         ],
         images: [
-          { src: "/home/earrings1.png", alt: "Earrings", path: "/earrings" },
           {
-            src: "/home/earrings2.png",
-            alt: "Earrings Collection",
-            path: "/earrings/collection",
+            src: "/home/earrings1.webp",
+            alt: "Earring Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "earrings",
+            }),
+          },
+          {
+            src: "/home/earrings2.webp",
+            alt: "Earring Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "earrings",
+            }),
           },
         ],
       },
@@ -285,11 +301,19 @@ const Navbar = () => {
           },
         ],
         images: [
-          { src: "/home/necklaces1.png", alt: "Necklaces", path: "/necklaces" },
           {
-            src: "/home/necklaces2.png",
-            alt: "Necklaces Collection",
-            path: "/necklaces/collection",
+            src: "/home/nacklace-1.webp",
+            alt: "Necklace Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "necklaces",
+            }),
+          },
+          {
+            src: "/home/nacklace-2.webp",
+            alt: "Necklace Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "necklaces",
+            }),
           },
         ],
       },
@@ -330,11 +354,19 @@ const Navbar = () => {
           },
         ],
         images: [
-          { src: "/home/Bracelets1.png", alt: "Bracelets", path: "/bracelets" },
           {
-            src: "/home/Bracelets2.png",
-            alt: "Bracelets Collection",
-            path: "/bracelets/collection",
+            src: "/home/Bracelet-1.webp",
+            alt: "Bracelet Image ",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "bracelets",
+            }),
+          },
+          {
+            src: "/home/Bracelet-2.webp",
+            alt: "Bracelet Image",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "bracelets",
+            }),
           },
         ],
       },
@@ -358,21 +390,25 @@ const Navbar = () => {
               name: `${metal.name} Gold `,
               path: generateShopAllUrl({
                 metalColorSlug: metal.metalColorSlug,
-                collectionSlug: "mens-collection",
+                jewelryTypeSlug: "mens-collection",
               }),
             })),
           },
         ],
         images: [
           {
-            src: "/home/Mens1.png",
+            src: "/home/Mens-Collection-1.webp",
             alt: "Men's Collection",
-            path: "/mens-collection",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "mens-collection",
+            }),
           },
           {
-            src: "/home/Mens2.png",
+            src: "/home/Mens-Collection-2.webp",
             alt: "Men's Jewelry",
-            path: "/mens-collection",
+            path: generateShopAllUrl({
+              jewelryTypeSlug: "mens-collection",
+            }),
           },
         ],
       },
@@ -416,8 +452,21 @@ const Navbar = () => {
           },
         ],
         images: [
-          { src: "/home/Gift1.png", alt: "Gifts", path: "/gifts" },
-          { src: "/home/Gift2.png", alt: "Gifts", path: "/gifts" },
+          {
+            src: "/home/Gift-1.webp",
+            alt: "Gifts",
+            path: "/gifts",
+            path: generateShopAllUrl({
+              isGift: "true",
+            }),
+          },
+          {
+            src: "/home/Gift-2.webp",
+            alt: "Gifts",
+            path: generateShopAllUrl({
+              isGift: "true",
+            }),
+          },
         ],
       },
     };
@@ -519,12 +568,12 @@ const Navbar = () => {
                       <div className="pl-0 border-l">
                         <div className="grid grid-cols-2 gap-4 aspect-auto">
                           {megaMenu.images.map((image, imgIndex) => (
-                            <Link to={image.path} key={imgIndex}>
+                            <Link to={image.path} key={imgIndex} className="shine-wrapper">
                               <img
                                 src={image.src}
                                 alt={image.alt}
                                 loading="lazy"
-                                className="w-auto h-[200px] xl:h-[240px] object-cover "
+                                className="w-auto h-[200px] xl:h-[240px] object-fill"
                               />
                             </Link>
                           ))}

@@ -4,28 +4,28 @@ import { Link } from "react-router-dom";
 const collections = [
   {
     title: "Work Wear",
-    image: "/home/Work-Wea.png",
+    image: "/home/Work Wear.webp",
     alt: "Diamond ring with blue stone",
     link: "/Work-Wear",
     dailyWear: "WORK_WEAR",
   },
   {
     title: "Everyday Wear",
-    image: "/home/Everyday-Wear.png",
+    image: "/home/Everyday Wear.webp",
     alt: "Diamond Everyday Wear",
     link: "/Everyday-Wear",
     dailyWear: "EVERYDAY_WEAR",
   },
   {
     title: "The Party Edit",
-    image: "/home/The-Party-Edit.png",
+    image: "/home/The Party Edit.webp",
     alt: "Diamond necklace",
     link: "/The-Party-Edit",
     dailyWear: "PARTY_WEAR",
   },
   {
     title: "Statement Wear",
-    image: "/home/Statement-Wear.png",
+    image: "/home/Statement Wear.webp",
     alt: "Silver bracelet",
     link: "/Statement-Wear",
     dailyWear: "STATEMENT_WEAR",
@@ -113,7 +113,7 @@ const DailyWear = React.memo(() => {
                     src={item.image}
                     alt={item.alt}
                     loading="lazy"
-                    className="w-full h-68 object-fill"
+                    className="w-full h-68 object-cover"
                   />
                   <div className="carousel-item-title brown text-white py-2 font-medium text-sm sm:text-base">
                     {item.title}
@@ -132,7 +132,7 @@ const DailyWear = React.memo(() => {
                 src={item.image}
                 alt={item.alt}
                 loading="lazy"
-                className="w-full h-68 object-fill"
+                className="w-full h-68 object-cover"
               />
               <div className="carousel-item-title brown text-white py-2 font-medium text-xs sm:text-base">
                 {item.title}

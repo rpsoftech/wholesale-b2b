@@ -9,31 +9,31 @@ import "swiper/css/navigation";
 const collections = [
   {
     title: "1 Carat Diamond Rings",
-    image: "/home/Caret1.png",
+    image: "/home/Carat1.webp",
     alt: "Diamond ring with blue stone",
     link: "1",
   },
   {
     title: "2 Carat Diamond Rings",
-    image: "/home/Caret2.png",
+    image: "/home/Carat2.webp",
     alt: "Diamond earrings",
     link: "2",
   },
   {
     title: "3 Carat Diamond Rings",
-    image: "/home/Caret3.png",
+    image: "/home/Carat3.webp",
     alt: "Diamond necklace",
     link: "3",
   },
   {
     title: "4 Carat Diamond Earrings",
-    image: "/home/Caret4.png",
+    image: "/home/Carat4.webp",
     alt: "Silver bracelet",
     link: "4",
   },
   {
     title: "5 Carat Diamond Rings",
-    image: "/home/Caret1.png",
+    image: "/home/Carat5.webp",
     alt: "Diamond ring with blue stone",
     link: "5",
   },
