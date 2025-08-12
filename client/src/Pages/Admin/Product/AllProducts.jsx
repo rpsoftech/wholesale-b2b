@@ -720,15 +720,25 @@ const AllProducts = () => {
                     to={`/admin/product/product-details/${item?.id}`}
                     className="block flex-grow"
                   >
-                    <div className="mb-3 h-16 ">
-                      <h3 className="text-base font-semibold text-gray-900 line-clamp-2 hover:text-primary-600 transition-colors">
-                        {item.products?.name}
-                      </h3>
-                      {item.gemstoneVariant?.clarity && (
-                        <p className="text-xs text-gray-500 mt-1 line-clamp-1">
-                          {item.gemstoneVariant?.clarity}
-                        </p>
-                      )}
+                    <div className="mb-3 h-16 flex justify-between items-start">
+                      <span>
+                        <h3 className="text-base font-semibold text-gray-900 line-clamp-2 hover:text-primary-600 transition-colors">
+                          {item.products?.name}
+                        </h3>
+                        {item.gemstoneVariant?.clarity && (
+                          <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+                            {item.gemstoneVariant?.clarity}
+                          </p>
+                        )}
+                      </span>
+
+                      <Link
+                        to={`/admin/product/edit-product/${item.products?.id}`}
+                      >
+                        <button className="text-[10px] md:text-xs cp px-3 rounded py-1 font-medium  bg-white shadow-sm hover:bg-lime-300 hover:shadow-sm transition-all duration-300 ease-in-out">
+                          Edit
+                        </button>
+                      </Link>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 text-sm mb-2">
@@ -878,17 +888,22 @@ const AllProducts = () => {
                       >
                         {item.products?.name} - {item.gemstoneVariant?.clarity}
                       </div>
-                      <span className="font-medium text-xs"> {item.products?.jewelryType?.name}</span>
                       <span className="font-medium text-xs">
-                        {item.metalVariant?.metalType?.name} - {" "}
-                        {item.metalVariant?.purityLabel} - {" "}
+                        {" "}
+                        {item.products?.jewelryType?.name}
+                      </span>
+                      <span className="font-medium text-xs">
+                        {item.metalVariant?.metalType?.name} -{" "}
+                        {item.metalVariant?.purityLabel} -{" "}
                         {item.metalColor?.name}
                       </span>
                       <span className="font-medium text-xs">
                         {item.gemstoneVariant?.gemstoneType?.name} -
                         {item.gemstoneVariant?.clarity}
                       </span>
-                      <span className="font-medium text-xs">₹{item.finalPrice}</span>
+                      <span className="font-medium text-xs">
+                        ₹{item.finalPrice}
+                      </span>
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
