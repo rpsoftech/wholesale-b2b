@@ -12,6 +12,7 @@ export async function calculateOrderPricing(
   let gstAmountPrice = 0;
   let discountAmountPrice = 0;
 
+
   const itemDetails = await Promise.all(
     orderItems.map(async (item) => {
       const productVariant = await prisma.productVariant.findUnique({
@@ -88,6 +89,15 @@ export async function calculateOrderPricing(
 
   const baseAmountPriceBeforeDiscount = totalAmountPrice - gstAmountPrice;
   const finalAmountPrice = totalAmountPrice - discountAmountPrice;
+
+  // Step 1: price after all discounts
+  const discountedTotal = totalAmountPrice - discountAmountPrice;
+
+  // Step 2: remove GST from that price to get base price
+  const totalBasePrice = discountedTotal / (1 + (gstAmountPrice / (totalAmountPrice - gstAmountPrice)));
+
+  // Step 3: GST after discount
+  gstAmountPrice = discountedTotal - totalBasePrice;
   const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
 
   return {
@@ -95,7 +105,7 @@ export async function calculateOrderPricing(
     totalAmountPrice: convertedAmt,
     gstAmountPrice, // total GST in currency
     discountAmountPrice,
-    totalBasePrice:baseAmountPriceBeforeDiscount
+    totalBasePrice
     // finalAmountPrice,
   };
 }

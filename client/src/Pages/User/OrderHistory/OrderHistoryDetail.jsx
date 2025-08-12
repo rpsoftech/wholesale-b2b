@@ -429,25 +429,26 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
-              {convertCouponAmount !== 0 && (
+              {/* {convertCouponAmount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
                   <span>-{displayPrice(orderDetail?.discountValue || 0)}</span>
                 </div>
-              )}
+              )} */}
 
-              {convertGiftAmount !== 0 && (
+              {/* {convertGiftAmount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Gift Discount</span>
                   <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
                 </div>
-              )}
+              )} */}
+{/* 
               {convertedDiscount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Discount</span>
                   <span>-{formatPrice(convertedDiscount)}</span>
                 </div>
-              )}
+              )} */}
 
               <hr className="my-2" />
               <div className="flex justify-between text-sm sm:text-base font-bold">
@@ -460,6 +461,9 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
+
+  console.log(orderDetail);
+  
 
   return (
     <main className="p-4 md:p-10 space-y-4">
