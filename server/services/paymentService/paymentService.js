@@ -24,6 +24,7 @@ const paymentService = {
               firstName: true,
               lastName: true,
               email: true,
+              id: true
             },
           },
           address: true,
@@ -60,6 +61,14 @@ const paymentService = {
         },
       });
 
+
+      // add to cart remove
+      await prisma.cart.delete({
+        where: {
+          customerId: findOrder.customer.id
+        },
+      });
+
       const emailHtml = getOrderConfirmationTemplate({
         customerName: `${findOrder?.customer?.firstName} ${findOrder?.customer?.lastName}`,
         orderId: findOrder.orderNumber,
@@ -68,7 +77,7 @@ const paymentService = {
         discountAmount: findOrder.discountAmount,
         gstAmount: findOrder.gstAmount,
         orderDate: findOrder.createdAt,
-        orderNumber:findOrder?.orderNumber
+        orderNumber: findOrder?.orderNumber
       });
 
       sendEmail({
@@ -77,7 +86,7 @@ const paymentService = {
         html: emailHtml,
       });
 
-      
+
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
@@ -99,8 +108,8 @@ const paymentService = {
     }
   },
 
-  
-   //paypal payment verify...................................
+
+  //paypal payment verify...................................
   async verifyPayPalPayment(data) {
     try {
       const { paypalOrderId, orderId } = data;
@@ -146,7 +155,7 @@ const paymentService = {
       const findOrder = await prisma.order.findFirst({
         where: { id: orderId },
         select: {
-          customer: { select: { firstName: true, lastName: true, email: true } },
+          customer: { select: { firstName: true, lastName: true, email: true, id: true } },
           address: true,
           orderItems: true,
           finalAmount: true,
@@ -178,6 +187,14 @@ const paymentService = {
         },
       });
 
+
+      // add to cart remove
+      await prisma.cart.delete({
+        where: {
+          customerId: findOrder.customer.id
+        },
+      });
+
       // Send email
       const emailHtml = getOrderConfirmationTemplate({
         customerName: `${findOrder?.customer?.firstName} ${findOrder?.customer?.lastName}`,
@@ -200,7 +217,7 @@ const paymentService = {
       throw new Error("Something went wrong " + error.message);
     }
   }
-  
+
 
 
 
