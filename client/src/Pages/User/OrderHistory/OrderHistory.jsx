@@ -25,6 +25,16 @@ const OrderCard = ({ order, displayPrice, fetchOrders }) => {
     });
   };
 
+  const isWithinReturnWindow = (order) => {
+    if (!order.expectedDeliveryDate) return false;
+
+    const deliveryDate = new Date(order.expectedDeliveryDate);
+    const today = new Date();
+    const thirtyDaysAfterDelivery = new Date(deliveryDate);
+    thirtyDaysAfterDelivery.setDate(deliveryDate.getDate() + 30);
+    return today <= thirtyDaysAfterDelivery;
+  };
+
   const orderStatusOptions = [
     { value: "PENDING", label: "Pending", color: "text-yellow-600" },
     { value: "CONFIRMED", label: "Confirmed", color: "text-blue-600" },
@@ -202,16 +212,18 @@ const OrderCard = ({ order, displayPrice, fetchOrders }) => {
           </Link>
         ))}
 
-        {order.status === "DELIVERED" && !order.returnStatus && (
-          <div className="px-4 py-2 text-right">
-            <button
-              onClick={() => setIsReturnDialogOpen(true)}
-              className="bg-red-100 text-red-600 hover:bg-red-200 text-sm px-4 py-2 rounded"
-            >
-              Return this Order
-            </button>
-          </div>
-        )}
+        {order.status === "DELIVERED" &&
+          !order.returnStatus &&
+          isWithinReturnWindow(order) && (
+            <div className="px-4 py-2 text-right">
+              <button
+                onClick={() => setIsReturnDialogOpen(true)}
+                className="bg-red-100 text-red-600 hover:bg-red-200 text-xs cp px-4 py-2 rounded"
+              >
+                Return this Order
+              </button>
+            </div>
+          )}
       </div>
 
       {/* Mobile */}
@@ -330,6 +342,18 @@ const OrderCard = ({ order, displayPrice, fetchOrders }) => {
             <span className="font-medium text-black">Shipped to:</span>{" "}
             {order.customer?.firstName} {order.customer?.lastName}
           </div>
+          {order.status === "DELIVERED" &&
+            !order.returnStatus &&
+            isWithinReturnWindow(order) && (
+              <div className=" text-right">
+                <button
+                  onClick={() => setIsReturnDialogOpen(true)}
+                  className="bg-red-100 text-red-600 hover:bg-red-200 text-xs cp px-2 py-1 rounded"
+                >
+                  Return this Order
+                </button>
+              </div>
+            )}
         </div>
       </div>
 

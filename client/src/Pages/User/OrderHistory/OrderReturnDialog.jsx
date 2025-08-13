@@ -66,8 +66,8 @@ export default function ReturnOrderDialog({ open, onClose, orderId, backendUrl }
     if (!open) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center">
-            <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
+        <div className="fixed inset-0  bg-black/50 backdrop-blur-sm  z-50 flex justify-center items-center p-4">
+            <div className="bg-white p-4 rounded-lg w-full max-w-md shadow-lg max-h-[90vh] ">
                 <h2 className="text-lg font-semibold mb-4">Return Order</h2>
 
                 <label className="block mb-2 text-sm font-medium text-gray-700">
@@ -76,8 +76,9 @@ export default function ReturnOrderDialog({ open, onClose, orderId, backendUrl }
                 <textarea
                     rows="3"
                     value={reason}
+                    placeholder="Enter your reason for return"
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded mb-4"
+                    className="w-full p-2 border border-gray-300 text-sm sm:text-base rounded mb-4"
                 />
 
                 <label className="block mb-2 text-sm font-medium text-gray-700">
@@ -88,7 +89,7 @@ export default function ReturnOrderDialog({ open, onClose, orderId, backendUrl }
                     accept="image/*"
                     multiple
                     onChange={handleFileChange}
-                    className="mb-2"
+                    className="mb-2 text-xs sm:text-sm"
                 />
 
                 <div className="flex flex-wrap gap-2 mb-4">
@@ -112,14 +113,14 @@ export default function ReturnOrderDialog({ open, onClose, orderId, backendUrl }
                 <div className="flex justify-end gap-2">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
+                        className="cp px-4 py-2 text-xs sm:text-sm text-gray-700 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
                         disabled={loading}
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleSubmit}
-                        className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                        className="cp px-4 py-2 text-xs sm:text-sm bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50"
                         disabled={loading}
                     >
                         {loading ? "Submitting..." : "Submit Return"}

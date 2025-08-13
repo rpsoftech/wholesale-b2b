@@ -335,7 +335,7 @@ const OrderDetail = () => {
                               </div>
                               <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                 <Hash className="h-3 w-3" />
-                                <span>Size: {item.size}</span>
+                                <span>Size: {item.size || item.sizeLabel}</span>
                               </div>
                             </div>
                           </div>

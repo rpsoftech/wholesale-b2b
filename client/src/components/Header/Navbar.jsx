@@ -455,7 +455,6 @@ const Navbar = () => {
           {
             src: "/home/Gift-1.webp",
             alt: "Gifts",
-            path: "/gifts",
             path: generateShopAllUrl({
               isGift: "true",
             }),

@@ -166,7 +166,7 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-        totalBasePrice
+        totalBasePrice,
       } = await calculateOrderPricing(
         orderItems,
         couponId,
@@ -559,7 +559,7 @@ const orderService = {
         OrderStatusHistory: true,
         status: true,
         finalAmount: true,
-
+        expectedDeliveryDate: true,
         paymentStatus: true,
         createdAt: true,
         customer: {
@@ -660,13 +660,13 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-            smsType === SmsTypes.ORDER_SHIPPED
+          smsType === SmsTypes.ORDER_SHIPPED
             ? {
-              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-            }
+                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+              }
             : {
-              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-            }),
+                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+              }),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
@@ -1503,7 +1503,7 @@ const orderService = {
         where: { id: orderId },
         include: {
           orderItems: true,
-          customer:true
+          customer: true,
         },
       });
 
@@ -1535,7 +1535,6 @@ const orderService = {
         },
       });
 
-
       const smsType = "ORDER_CONFIRM"; // Directly use the exact SMS type
       const phoneNumber = `+91${existingOrder?.customer?.phone}`; // Ensure the phone number is in correct format.
 
@@ -1550,15 +1549,12 @@ const orderService = {
         smsData
       );
 
-
       await prisma.order.update({
         where: { id: orderId },
         data: {
           status: "RETURN_REQUESTED",
         },
       });
-
-
 
       return returnRequest;
     } catch (error) {

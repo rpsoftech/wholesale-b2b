@@ -189,7 +189,7 @@ const Orders = () => {
                   "Total Amt",
                   "Status",
                   "Date",
-                  "DELIVERY TIME",
+                  "Delivery Time",
                   "Action",
                 ].map((header) => (
                   <TableHead
@@ -413,14 +413,7 @@ const Orders = () => {
                             />
                             <div className="flex gap-2">
                               <button
-                                className="bg-blue-500 text-white px-2 py-1 text-xs rounded"
-                                disabled={!selectedDate}
-                                onClick={() => updateExpectedDate(item.id)}
-                              >
-                                Update
-                              </button>
-                              <button
-                                className="bg-gray-300 text-gray-800 px-2 py-1 text-xs rounded"
+                                className="bg-white text-gray-800 px-2 py-1 text-xs rounded shadow-sm cp"
                                 onClick={() => {
                                   setEditingDeliveryId(null);
                                   setSelectedDate("");
@@ -428,13 +421,20 @@ const Orders = () => {
                               >
                                 Cancel
                               </button>
+                              <button
+                                className="bg-emerald-500 text-white px-2 py-1 text-xs rounded shadow-sm cp"
+                                disabled={!selectedDate}
+                                onClick={() => updateExpectedDate(item.id)}
+                              >
+                                Update
+                              </button>
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center gap-1 text-sm">
+                          <div className="flex flex-col items-center gap-1 text-[13px]">
                             <span className="text-red-600">Not set</span>
                             <button
-                              className="text-blue-500 underline"
+                              className="text-blue-500 hover:underline cp"
                               onClick={() => {
                                 setEditingDeliveryId(item.id);
                                 setSelectedDate("");
@@ -454,6 +454,7 @@ const Orders = () => {
                         orderId={item.id}
                         currentStatus={item.status}
                         onStatusUpdate={fetchData}
+                         expectedDeliveryDate={item.expectedDeliveryDate}
                       />
                     </TableCell>
                   </TableRow>
