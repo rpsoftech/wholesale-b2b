@@ -1632,6 +1632,24 @@ const orderService = {
       });
 
 
+
+      const existingHistory = await prisma.orderStatusHistory.findFirst({
+        where: { orderId, status: "RETURN_REQUESTED" },
+      });
+
+      if (existingHistory) {
+        await prisma.orderStatusHistory.update({
+          where: { id: existingHistory.id },
+          data: { updatedAt: new Date() },
+        });
+      } else {
+        await prisma.orderStatusHistory.create({
+          data: { orderId, status: "RETURN_REQUESTED" },
+        });
+      }
+
+
+
       const smsData = {
         orderId: existingOrder.orderNumber,
         reason: reason || "No reason provided",
@@ -1660,7 +1678,7 @@ const orderService = {
         orderNumber: existingOrder?.orderNumber,
       };
 
-            await prisma.order.update({
+      await prisma.order.update({
         where: { id: orderId },
         data: {
           status: "RETURN_REQUESTED",
@@ -1724,6 +1742,22 @@ const orderService = {
         where: { id: orderId },
         data: { status: "RETURN_APPROVED" },
       });
+
+      const existingHistory = await prisma.orderStatusHistory.findFirst({
+        where: { orderId, status: "RETURN_APPROVED" },
+      });
+
+      if (existingHistory) {
+        await prisma.orderStatusHistory.update({
+          where: { id: existingHistory.id },
+          data: { updatedAt: new Date() },
+        });
+      } else {
+        await prisma.orderStatusHistory.create({
+          data: { orderId, status: "RETURN_APPROVED" },
+        });
+      }
+
 
       // Prepare SMS data
       const smsData = {
