@@ -46,95 +46,89 @@ const MobileFilterDrawer = ({
     Oldest: { sortBy: "createdAt", sortOrder: "asc" },
   };
 
-  const handleOptionSelect = (
-    filterName,
-    optionSlug,
-    isDiamondColor = false,
-    isShape = false
-  ) => {
-    if (isDiamondColor) {
-      // Handle diamond color selection
-      const option = allFilters
-        .find((f) => f.isDiamondColorFilter)
-        ?.options?.find((opt) => opt.slug === optionSlug);
+  const handleFilterOptionChange = (filterName, option) => {
+    if (option.individualSlugs) {
+      const currentSlugs = filterValues[filterName] || [];
+      const isSelected = option.individualSlugs.every((slug) =>
+        currentSlugs.includes(slug)
+      );
 
-      if (option) {
-        handleDiamondColorSelect(option);
-      }
-    } else if (isShape) {
-      // Handle shape selection
-      const option = allFilters
-        .find((f) => f.isShapeFilter)
-        ?.options?.find((opt) => opt.slug === optionSlug);
-
-      if (option) {
-        handleShapeSelect(option);
+      if (isSelected) {
+        const newSlugs = currentSlugs.filter(
+          (slug) => !option.individualSlugs.includes(slug)
+        );
+        handleFilterChangeHook({
+          target: {
+            name: filterName,
+            value: newSlugs,
+          },
+        });
+      } else {
+        const newSlugs = [...currentSlugs];
+        option.individualSlugs.forEach((slug) => {
+          if (!newSlugs.includes(slug)) {
+            newSlugs.push(slug);
+          }
+        });
+        handleFilterChangeHook({
+          target: {
+            name: filterName,
+            value: newSlugs,
+          },
+        });
       }
     } else {
-      // Default handling
       handleFilterMultipleChangeHook({
         target: {
           name: filterName,
-          value: optionSlug,
+          value: option.slug,
           type: "checkbox",
-          checked: !filterValues[filterName]?.includes(optionSlug),
+          checked: !filterValues[filterName]?.includes(option.slug),
         },
       });
     }
   };
 
- const isOptionSelected = (filterName, optionSlug, isShape = false) => {
-  if (isShape) {
-    const option = allFilters
-      .find((f) => f.isShapeFilter)
-      ?.options?.find((opt) => opt.slug === optionSlug);
+  const isOptionSelected = (filterName, option) => {
+    if (!option) return false;
 
-    if (!option || !option.individualSlugs) return false;
+    if (option.individualSlugs) {
+      const currentSlugs = filterValues[filterName] || [];
+      return option.individualSlugs.every((slug) =>
+        currentSlugs.includes(slug)
+      );
+    }
 
-    // Check if ALL individual slugs for this shape are selected
-    return option.individualSlugs.every((slug) =>
-      filterValues.gemstoneVariantSlug?.includes(slug)
-    );
-  }
-  return filterValues[filterName]?.includes(optionSlug);
-};
+    return filterValues[filterName]?.includes(option.slug);
+  };
 
   // Add diamond color filter to the filters array
   const allFilters = filters.map((filter) => {
-    if (
-      filter.title === "gemstoneVariantSlug" &&
-      filter.displayTitle.includes("SHOP BY Shape")
-    ) {
-      // This is the shape filter - process the options
-      const processedOptions = filter.options?.map((option) => {
-        // Check if individualSlugs already exists (from API)
-        if (option.individualSlugs) {
-          return option; // If already processed, use as-is
-        }
-
-        // Otherwise, process the slug string
-        const slugs = option.slug.split(",").map((s) => s.trim()) || [];
-        return {
+    if (filter.title === "gemstoneVariantSlug") {
+      if (filter.displayTitle.includes("SHOP BY Shape")) {
+        // Shape filter - process options
+        const processedOptions = filter.options?.map((option) => ({
           ...option,
-          individualSlugs: slugs, // Store individual slugs for handling
-        };
-      });
+          individualSlugs: option.slug.split(",").map((s) => s.trim()) || [],
+        }));
 
-      return {
-        ...filter,
-        displayTitle: "SHAPE",
-        isShapeFilter: true,
-        options: processedOptions,
-      };
+        return {
+          ...filter,
+          displayTitle: "SHAPE",
+          isShapeFilter: true,
+          options: processedOptions,
+        };
+      }
     }
     return filter;
   });
 
-  if (!allFilters.some((f) => f.displayTitle === "DIAMOND COLOR")) {
+  // Add diamond color filter if not already present
+  if (!allFilters.some((f) => f.isDiamondColorFilter)) {
     allFilters.push({
       title: "gemstoneVariantSlug",
       displayTitle: "DIAMOND COLOR",
-      isDiamondColorFilter: true, // Add marker to identify diamond color filter
+      isDiamondColorFilter: true,
       options:
         sideFilterData.diamondColor?.map((color) => {
           const slugs = color.variants[0]?.slug.split(",") || [];
@@ -153,104 +147,6 @@ const MobileFilterDrawer = ({
         }) || [],
     });
   }
-
-  const handleShapeSelect = (option) => {
-  if (!option?.individualSlugs?.length) {
-    // Fallback to single slug if individualSlugs not available
-    handleFilterMultipleChangeHook({
-      target: {
-        name: "gemstoneVariantSlug",
-        value: option.slug,
-        type: "checkbox",
-        checked: !filterValues.gemstoneVariantSlug?.includes(option.slug),
-      },
-    });
-    return;
-  }
-
-  // Check if this shape is currently selected
-  const isSelected = isOptionSelected("gemstoneVariantSlug", option.slug, true);
-
-  if (isSelected) {
-    // If already selected, remove all individual slugs for this shape
-    const newSlugs = (filterValues.gemstoneVariantSlug || []).filter(
-      (slug) => !option.individualSlugs.includes(slug)
-    );
-    
-    handleFilterMultipleChangeHook({
-      target: {
-        name: "gemstoneVariantSlug",
-        value: newSlugs,
-        type: "checkbox",
-        checked: false,
-      },
-    });
-  } else {
-    // First remove any existing shape filters (only allow one shape at a time)
-    const allShapeOptions = allFilters.find((f) => f.isShapeFilter)?.options || [];
-    const allShapeSlugs = allShapeOptions.flatMap(
-      (opt) => opt.individualSlugs || []
-    );
-
-    // Get current filters excluding any shape slugs
-    const otherFilters = (filterValues.gemstoneVariantSlug || []).filter(
-      (slug) => !allShapeSlugs.includes(slug)
-    );
-
-    // Add the new shape's slugs
-    const newSlugs = [...otherFilters, ...option.individualSlugs];
-
-    handleFilterChangeHook({
-      target: {
-        name: "gemstoneVariantSlug",
-        value: newSlugs,
-        type: "checkbox",
-        checked: true,
-      },
-    });
-  }
-};
-
-  // Special handling for diamond color selection
-  const handleDiamondColorSelect = (option) => {
-    // Check if this option is currently selected
-    const isSelected = isDiamondColorSelected(option);
-
-    if (isSelected) {
-      // If already selected, clear all filters (including this one)
-      clearFilters();
-    } else {
-      // If not selected, first clear any existing diamond color filters
-      const allDiamondColorOptions =
-        allFilters.find((f) => f.isDiamondColorFilter)?.options || [];
-      const allDiamondSlugs = allDiamondColorOptions.flatMap(
-        (opt) => opt.individualSlugs || []
-      );
-
-      // Get current filters excluding any diamond color slugs
-      const otherFilters = (filterValues.gemstoneVariantSlug || []).filter(
-        (slug) => !allDiamondSlugs.includes(slug)
-      );
-
-      // Add the new color's slugs
-      const newSlugs = [...otherFilters, ...option.individualSlugs];
-
-      handleFilterChangeHook({
-        target: {
-          name: "gemstoneVariantSlug",
-          value: newSlugs,
-          type: "checkbox",
-          checked: true,
-        },
-      });
-    }
-  };
-
-  const isDiamondColorSelected = (option) => {
-    if (!option?.individualSlugs?.length) return false;
-    const currentSlugs = filterValues.gemstoneVariantSlug || [];
-    return option.individualSlugs.every((slug) => currentSlugs.includes(slug));
-  };
 
   return (
     <>
@@ -433,37 +329,19 @@ const MobileFilterDrawer = ({
               ) : allFilters[selectedTab]?.options?.length > 0 ? (
                 // Regular filter options
                 allFilters[selectedTab]?.options?.map((option, i) => {
-                  // Special handling for diamond color
-                  const isDiamondColor =
-                    allFilters[selectedTab].isDiamondColorFilter;
-                  const isShape = allFilters[selectedTab].isShapeFilter;
-
-                  // In the options rendering part:
-                  const isSelected = isDiamondColor
-                    ? isDiamondColorSelected(option)
-                    : isShape
-                    ? isOptionSelected(
-                        allFilters[selectedTab].title,
-                        option.slug,
-                        true
-                      )
-                    : isOptionSelected(
-                        allFilters[selectedTab].title,
-                        option.slug
-                      );
-
-                  if (!option || !option.slug) return null;
+                  const isSelected = isOptionSelected(
+                    allFilters[selectedTab].title,
+                    option
+                  );
 
                   return (
                     <div
                       key={i}
                       className="flex items-center justify-between py-3 px-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                       onClick={() =>
-                        handleOptionSelect(
+                        handleFilterOptionChange(
                           allFilters[selectedTab].title,
-                          option.slug,
-                          isDiamondColor,
-                          isShape
+                          option
                         )
                       }
                     >
@@ -496,7 +374,7 @@ const MobileFilterDrawer = ({
                       </div>
 
                       <span className="text-md font-medium text-gray-500">
-                       {option.count ? `(${option.count})` : null}
+                        {option.count ? `(${option.count})` : null}
                       </span>
                     </div>
                   );

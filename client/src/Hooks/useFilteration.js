@@ -209,9 +209,7 @@ const useFiltration = () => {
     productStyleSlug: Array.isArray(initialProductStyleSlug)
       ? initialProductStyleSlug
       : [],
-      caratWeight: Array.isArray(initialCaratWeight)
-      ? initialCaratWeight
-      : [],
+    caratWeight: Array.isArray(initialCaratWeight) ? initialCaratWeight : [],
     collectionSlug: Array.isArray(initialCollectionSlug)
       ? initialCollectionSlug
       : [],
@@ -239,7 +237,6 @@ const useFiltration = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [currentPage, setCurrentPage] = useState(initialPage);
-  // console.log("current page = ", currentPage);
   // Update debounced search with a delay
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -274,8 +271,9 @@ const useFiltration = () => {
       searchParams.get("collectionSlug")?.split(",").filter(Boolean) || [];
     newFilters.jewelryTypeSlug =
       searchParams.get("jewelryTypeSlug")?.split(",").filter(Boolean) || [];
-    newFilters.caratWeight =
-      Array.isArray(initialCaratWeight) ? initialCaratWeight : [];
+    newFilters.caratWeight = Array.isArray(initialCaratWeight)
+      ? initialCaratWeight
+      : [];
 
     if (searchParams.get("metalColorSlug")) {
       newFilters.metalColorSlug =
@@ -296,7 +294,6 @@ const useFiltration = () => {
   // Update URL query string when filters change
 
   useEffect(() => {
-    // console.log("Filters Called === > ",filters);
     const params = new URLSearchParams();
     if (debouncedSearch) params.set("search", debouncedSearch);
     if (filters.clientStatus) params.set("clientStatus", filters.clientStatus);
@@ -528,6 +525,44 @@ const useFiltration = () => {
     }));
   };
 
+  // const handleFilterMultipleChangeHook = (event) => {
+  //   const { name, value, checked, type } = event.target;
+
+  //   // Handle checkbox selections (multiple values)
+  //   if (type === "checkbox") {
+  //     setFilters((prevFilters) => {
+  //       const currentValues = Array.isArray(prevFilters[name])
+  //         ? prevFilters[name]
+  //         : [];
+
+  //       if (checked) {
+  //         return {
+  //           ...prevFilters,
+  //           [name]: [...currentValues, value],
+  //         };
+  //       } else {
+  //         return {
+  //           ...prevFilters,
+  //           [name]: currentValues.filter((item) => item !== value),
+  //         };
+  //       }
+  //     });
+  //   }
+  //   // Handle other input types (single values)
+  //   else {
+  //     let processedValue = value;
+
+  //     if (value === "nullOptions") processedValue = "";
+  //     if (name === "myLeads") {
+  //       processedValue = value === "true" || value === true;
+  //     }
+  //     setFilters((prevFilters) => ({
+  //       ...prevFilters,
+  //       [name]: processedValue,
+  //     }));
+  //   }
+  // };
+
   const handleFilterMultipleChangeHook = (event) => {
     const { name, value, checked, type } = event.target;
 
@@ -538,15 +573,32 @@ const useFiltration = () => {
           ? prevFilters[name]
           : [];
 
+        // Convert value to array if it's a string of comma-separated values
+        const valuesToHandle = Array.isArray(value)
+          ? value
+          : typeof value === "string"
+          ? value.split(",")
+          : [value];
+
         if (checked) {
+          // Add new values that aren't already present
+          const newValues = [...currentValues];
+          valuesToHandle.forEach((val) => {
+            if (!newValues.includes(val)) {
+              newValues.push(val);
+            }
+          });
           return {
             ...prevFilters,
-            [name]: [...currentValues, value],
+            [name]: newValues,
           };
         } else {
+          // Remove all the values that were in this option
           return {
             ...prevFilters,
-            [name]: currentValues.filter((item) => item !== value),
+            [name]: currentValues.filter(
+              (item) => !valuesToHandle.includes(item)
+            ),
           };
         }
       });
@@ -554,7 +606,6 @@ const useFiltration = () => {
     // Handle other input types (single values)
     else {
       let processedValue = value;
-
       if (value === "nullOptions") processedValue = "";
       if (name === "myLeads") {
         processedValue = value === "true" || value === true;
