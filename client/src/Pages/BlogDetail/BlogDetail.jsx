@@ -11,7 +11,6 @@ import { Skeleton } from "../../components/ui/skeleton";
 
 const BlogDetail = () => {
   const { slug } = useParams();
-
   const [blog, setBlog] = useState(null);
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
