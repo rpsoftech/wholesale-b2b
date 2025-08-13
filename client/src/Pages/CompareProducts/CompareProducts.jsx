@@ -347,16 +347,16 @@ const CompareProducts = () => {
       label: "Stock",
       accessor: (product) => product.stock,
     },
-    {
-      key: "isFeatured",
-      label: "Featured",
-      accessor: (product) => (product.isFeatured ? "Yes" : "No"),
-    },
-    {
-      key: "isNewArrival",
-      label: "New Arrival",
-      accessor: (product) => (product.isNewArrival ? "Yes" : "No"),
-    },
+    // {
+    //   key: "isFeatured",
+    //   label: "Featured",
+    //   accessor: (product) => (product.isFeatured ? "Yes" : "No"),
+    // },
+    // {
+    //   key: "isNewArrival",
+    //   label: "New Arrival",
+    //   accessor: (product) => (product.isNewArrival ? "Yes" : "No"),
+    // },
     {
       key: "returnPolicyText",
       label: "Return Policy",
