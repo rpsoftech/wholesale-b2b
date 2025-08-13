@@ -111,21 +111,21 @@ export default function EditAddressModal({
       setFormData((prev) => ({
         ...prev,
         country: addressData.country,
-        state: "", 
-        city: "", 
+        state: "",
+        city: "",
       }));
 
       setTimeout(() => {
         setFormData((prev) => ({
           ...prev,
           state: addressData.state,
-          city: "", 
+          city: "",
         }));
 
         setTimeout(() => {
           setFormData((prev) => ({
             ...prev,
-            ...addressData, 
+            ...addressData,
           }));
         }, 100);
       }, 100);
@@ -180,7 +180,6 @@ export default function EditAddressModal({
     e.preventDefault();
     setIsLoading(true);
     try {
-
       const res = await updateUserAddress(addressId, formData);
       toast.success("Address updated successfully");
       onUpdateSuccess?.();
@@ -198,7 +197,7 @@ export default function EditAddressModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded w-full max-w-2xl">
-        <div className="flex justify-between items-center p-6 pb-0">
+        <div className="flex justify-between items-center p-4 sm:p-6 pb-0">
           <h3 className="text-lg font-medium">Edit Address</h3>
           <button
             onClick={onClose}
@@ -208,7 +207,7 @@ export default function EditAddressModal({
           </button>
         </div>
         {isFetching ? (
-          <div className="p-6 space-y-6">
+          <div className="p-4 sm:p-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div className="space-y-3">
                 <Skeleton className="h-4 w-[200px]" />
@@ -245,8 +244,8 @@ export default function EditAddressModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} autoComplete="off" className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <form onSubmit={handleSubmit} autoComplete="off" className="p-4 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm">
               <div className="space-y-2 sm:space-y-4">
                 <div>
                   <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
@@ -318,7 +317,8 @@ export default function EditAddressModal({
                   />
                 </div>
 
-                <div>
+               <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
+                 <div>
                   <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Landmark
                   </label>
@@ -345,19 +345,35 @@ export default function EditAddressModal({
                     required
                   />
                 </div>
+               </div>
 
-                <div>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    PAN Number
-                  </label>
-                  <input
-                    type="text"
-                    name="panNumber"
-                    value={formData.panNumber}
-                    placeholder="Enter PAN Number"
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                  />
+                <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                      PAN Number
+                    </label>
+                    <input
+                      type="text"
+                      name="panNumber"
+                      value={formData.panNumber}
+                      placeholder="Enter PAN Number"
+                      onChange={handleChange}
+                      className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    />
+                  </div>
+                  <div className="block sm:hidden">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                      GST Number
+                    </label>
+                    <input
+                      type="tel"
+                      name="gstNumber"
+                      value={formData?.gstNumber}
+                      onChange={handleChange}
+                      placeholder="Enter GST Number"
+                      className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    />
+                  </div>
                 </div>
               </div>
               <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
@@ -541,7 +557,7 @@ export default function EditAddressModal({
                   />
                 </div>
 
-                <div>
+                <div className="hidden sm:block">
                   <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     GST Number
                   </label>
@@ -557,7 +573,7 @@ export default function EditAddressModal({
               </div>
             </div>
 
-            <div className="mt-6 flex items-center">
+            <div className="mt-3 sm:mt-6 flex items-center">
               <input
                 type="checkbox"
                 name="isBilling"
@@ -574,7 +590,7 @@ export default function EditAddressModal({
               </label>
             </div>
 
-            <div className="mt-8 flex justify-end space-x-3">
+            <div className="mt-4 sm:mt-8 flex justify-end space-x-3">
               <button
                 type="button"
                 onClick={onClose}

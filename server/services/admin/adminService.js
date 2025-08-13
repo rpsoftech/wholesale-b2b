@@ -196,6 +196,7 @@ const adminService = {
             id: true,
           },
           orderBy: { createdAt: "desc" },
+          take: 5,
         }),
         prisma.order.findMany({
           where: {
@@ -223,7 +224,7 @@ const adminService = {
             jewelryType: {
               not: null,
             },
-          },
+          },         
         }),
         prisma.wishlist.groupBy({
           by: ["productVariantId"],

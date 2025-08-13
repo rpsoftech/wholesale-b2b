@@ -267,7 +267,6 @@ const ProductPage = React.memo(() => {
         if (!loadMore) {
           const res = await getSideFilterData(filters.jewelryTypeSlug);
           setSideFilterData(res.data.data);
-          // console.log("Side Filter Data:", res.data.data);
 
           const sections = {};
           Object.keys(res.data.data).forEach((key, index) => {
@@ -845,7 +844,19 @@ const ProductPage = React.memo(() => {
                               name={filter.title}
                               value={option.slug}
                               checked={isChecked}
-                              onChange={handleFilterMultipleChangeHook}
+                              onChange={(e) => {
+                                const newEvent = {
+                                  ...e,
+                                  target: {
+                                    ...e.target,
+                                    name: filter.title,
+                                    value: option.slug, // Pass the array of slugs
+                                    checked: e.target.checked,
+                                    type: "checkbox",
+                                  },
+                                };
+                                handleFilterMultipleChangeHook(newEvent);
+                              }}
                             />
                             <label
                               htmlFor={`${filter.title}-${option.slug}`}
@@ -950,11 +961,14 @@ const ProductPage = React.memo(() => {
                 {openSections["diamondColor"] && (
                   <ul className="space-y-2 pl-1">
                     {sideFilterData.diamondColor?.map((color, i) => {
-                      const slugs = color.variants[0]?.slug.split(",");
-                      const counts = color.variants[0]?.count.split(",");
-                      const allSlugs = slugs.join(",");
+                      const slugs = color.variants[0]?.slug.split(",") || [];
+                      const counts = color.variants[0]?.count.split(",") || [];
+                      const totalCount = counts.reduce(
+                        (sum, count) => sum + parseInt(count),
+                        0
+                      );
 
-                      // Check if any of the individual slugs in `allSlugs` is selected in filters
+                      // Check if any of the individual slugs are selected
                       const isChecked = slugs.some((slug) =>
                         filters.gemstoneVariantSlug?.includes(slug)
                       );
@@ -967,9 +981,8 @@ const ProductPage = React.memo(() => {
                           <input
                             type="checkbox"
                             className="accent-black w-4 h-4"
-                            id={`diamondColor-${allSlugs}`}
+                            id={`diamondColor-${color.name}`}
                             name="gemstoneVariantSlug"
-                            value={allSlugs}
                             checked={isChecked}
                             onChange={(e) => {
                               const newEvent = {
@@ -979,18 +992,19 @@ const ProductPage = React.memo(() => {
                                   name: "gemstoneVariantSlug",
                                   value: slugs,
                                   checked: e.target.checked,
+                                  type: "checkbox",
                                 },
                               };
                               handleFilterMultipleChangeHook(newEvent);
                             }}
                           />
                           <label
-                            htmlFor={`diamondColor-${allSlugs}`}
+                            htmlFor={`diamondColor-${color.name}`}
                             className="flex w-full cursor-pointer"
                           >
                             <span>{color.name}</span>
                             <span className="text-gray-400">
-                              ({color.count || 0})
+                              ({totalCount || 0})
                             </span>
                           </label>
                         </li>
