@@ -182,7 +182,7 @@ const OrderHistoryDetail = () => {
             <p className="text-xs sm:text-sm mt-2 font-semibold">
               Phone number -{" "}
               <span className="font-normal">
-                {orderDetail?.addressSnapshot?.phone}
+                {orderDetail?.addressSnapshot?.phone || orderDetail?.customer?.phone}
               </span>
             </p>
           </div>
@@ -197,7 +197,7 @@ const OrderHistoryDetail = () => {
             <p className="text-xs sm:text-sm lg:text-xs xl:text-sm text-center mb-4 text-muted-foreground mt-2">
               {orderDetail.status === "REFUNDED"
                 ? "Your refund has been processed."
-                : `Your order is currently ${orderDetail.status.toLowerCase()}.`}
+                : `Your order is currently ${orderDetail.status.replace(/_/g, " ").toLowerCase()}.`}
             </p>
 
             {/* Buttons */}
@@ -378,8 +378,8 @@ const OrderHistoryDetail = () => {
           </div>
 
           <p>
-            <span className="text-xs  bg-sky-100  px-2 py-1 rounded-sm text-sky-800">
-              {orderDetail.status}
+            <span className="text-xs  bg-sky-100  px-2 py-1 truncate rounded-sm text-sky-800">
+              {orderDetail.status.replace(/_/g, " ")}
             </span>
           </p>
 

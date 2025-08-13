@@ -57,6 +57,19 @@ const StatusTracking = ({ historyStatus }) => {
   // Determine which statuses are active
   const activeStatuses = historyStatus?.map((s) => s.status) || [];
 
+
+  const statusDisplayMap = {
+  PENDING: "Order Received",
+  CONFIRMED: "Confirmed",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  RETURN_REQUESTED: "Return Requested",
+  RETURN_APPROVED: "Return Approved",
+  RETURNED: "Returned",
+  REFUNDED: "Refunded",
+};
+
   return (
     <>
       <div className="ml-2">
@@ -108,7 +121,8 @@ const StatusTracking = ({ historyStatus }) => {
                     isActive ? "text-gray-800 font-medium" : "text-gray-500"
                   }`}
                 >
-                  {step.status.replace(/_/g, " ")}
+                  {/* {step.status.replace(/_/g, " ")} */}
+                  {statusDisplayMap[step.status] || step.status.replace(/_/g, " ")}
                 </div>
                 {isActive && (
                   <div className="text-xs text-gray-400">

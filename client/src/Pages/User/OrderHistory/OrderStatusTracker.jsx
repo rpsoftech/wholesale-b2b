@@ -1,5 +1,4 @@
 import { format } from "date-fns";
-import React from "react";
 
 const OrderStatusTracker = ({ historyStatus }) => {
   // Default statuses to always show
@@ -36,22 +35,21 @@ const OrderStatusTracker = ({ historyStatus }) => {
     return realStatus || statusItem;
   });
 
-  // Determine which statuses are active
-  const activeStatuses = historyStatus?.map(s => s.status) || [];
+  // Get status updates in order
+  const chronologicalStatuses = [...(historyStatus || [])].sort(
+    (a, b) => new Date(a.updatedAt) - new Date(b.updatedAt)
+  );
 
-  
-  
-
-  
-  
-
+  // Determine highest completed status
+  const highestCompletedStatus = chronologicalStatuses.length > 0 
+    ? chronologicalStatuses[chronologicalStatuses.length - 1].status 
+    : null;
 
   return (
     <>
-    
       {/* Desktop - Horizontal Layout */}
       <div className="hidden md:flex items-center justify-between mb-3 pb-4 relative overflow-x-auto scrollbarWidthThin">
-        <div className="flex  min-w-[600px]">
+        <div className="flex min-w-[600px]">
           {mergedStatuses.map((step, index) => {
             let statusColor;
             if (
@@ -64,14 +62,14 @@ const OrderStatusTracker = ({ historyStatus }) => {
             ) {
               statusColor = "bg-red-600";
             } else if (step.status === "RETURNED") {
-              statusColor = "bg-yellow-500";
+              statusColor = "bg-red-600";
             } else {
               statusColor = "bg-green-600";
             }
 
-            const isActive = activeStatuses.includes(step.status);
-            const isCompleted = index < mergedStatuses.findIndex(s => activeStatuses.includes(s.status)) || 
-                                (index === mergedStatuses.findIndex(s => activeStatuses.includes(s.status)) && isActive);
+            const isActive = historyStatus?.some(s => s.status === step.status);
+            const isCompleted = mergedStatuses.findIndex(s => s.status === step.status) <= 
+                              mergedStatuses.findIndex(s => s.status === highestCompletedStatus);
 
             return (
               <div key={`desktop-${step.id}`} className="text-center flex-1 relative px-2">
@@ -87,10 +85,10 @@ const OrderStatusTracker = ({ historyStatus }) => {
                     }`}
                   ></div>
                 )}
-                <div className={`text-xs mt-1 ${isActive ? "text-gray-800 font-medium" : "text-gray-500"} truncate`}>
-                  {step.status.replace(/_/g, " ")}
+                <div className={`text-xs mt-1 ${isActive ? "text-gray-800 font-medium" : "text-gray-500"} `}>
+                  {step.status === "PENDING" ? "ORDER RECEIVED" : step.status.replace(/_/g, " ")}
                 </div>
-                <div className="text-xs text-gray-400 truncate">
+                <div className="text-xs text-gray-400 ">
                   {isActive ? format(new Date(step.updatedAt), "dd MMM yyyy, hh:mm a") : ""}
                 </div>
               </div>
@@ -100,7 +98,7 @@ const OrderStatusTracker = ({ historyStatus }) => {
       </div>
 
       {/* Mobile - Vertical Layout */}
-      <div className="md:hidden ">
+      <div className="md:hidden">
         {mergedStatuses.map((step, index) => {
           let statusColor;
           if (
@@ -118,8 +116,9 @@ const OrderStatusTracker = ({ historyStatus }) => {
             statusColor = "bg-green-600";
           }
 
-          const isActive = activeStatuses.includes(step.status);
-          const isCompleted = index < mergedStatuses.findIndex(s => activeStatuses.includes(s.status));
+          const isActive = historyStatus?.some(s => s.status === step.status);
+          const isCompleted = mergedStatuses.findIndex(s => s.status === step.status) <= 
+                            mergedStatuses.findIndex(s => s.status === highestCompletedStatus);
 
           return (
             <div key={`mobile-${step.id}`} className="flex items-start gap-3">
@@ -139,7 +138,7 @@ const OrderStatusTracker = ({ historyStatus }) => {
               </div>
               <div className="flex-1">
                 <div className={`text-sm ${isActive ? "text-gray-800 font-medium" : "text-gray-500"}`}>
-                  {step.status.replace(/_/g, " ")}
+                  {step.status === "PENDING" ? "ORDER RECEIVED" : step.status.replace(/_/g, " ")}
                 </div>
                 {isActive && (
                   <div className="text-xs text-gray-400">
