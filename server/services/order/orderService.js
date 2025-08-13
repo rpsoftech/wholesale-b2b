@@ -1660,6 +1660,14 @@ const orderService = {
         orderNumber: existingOrder?.orderNumber,
       };
 
+            await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          status: "RETURN_REQUESTED",
+        },
+      });
+
+
       const orderStatus = "RETURN_REQUESTED";
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
@@ -1670,14 +1678,6 @@ const orderService = {
       });
 
 
-
-
-      await prisma.order.update({
-        where: { id: orderId },
-        data: {
-          status: "RETURN_REQUESTED",
-        },
-      });
 
 
 
