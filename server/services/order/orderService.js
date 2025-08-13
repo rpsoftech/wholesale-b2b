@@ -1664,7 +1664,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: order?.customer?.email,
+        to: existingOrder?.customer?.email,
         subject: `Your Order ${existingOrder?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
