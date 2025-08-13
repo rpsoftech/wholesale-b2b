@@ -46,7 +46,7 @@ export const getOrderConfirmationTemplate = (data) => {
     <div style="max-width: 600px; margin: auto; font-family: 'Segoe UI', sans-serif; background-color: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
       <!-- Header -->
       <div style="background-color: #ce967e; padding: 24px; text-align: center;">
-        <img src="https://yourdomain.com/logo.png" alt="Jewellery Logo" style="max-height: 40px;" />
+        <img src="https://demo.jupidiamonds.com/jupi_logos.png" alt="Jewellery Logo" style="max-height: 40px;" />
       </div>
 
       <!-- Content -->
