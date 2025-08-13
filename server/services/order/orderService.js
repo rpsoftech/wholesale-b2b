@@ -6,16 +6,10 @@ import { generateReadableOrderNumber } from "../../utils/generateOrder.js";
 import { calculateOrderPricing } from "../../utils/orderPaymentVerify.js";
 import { paginate } from "../../utils/pagination.js";
 import { createPaypalOrder } from "../../utils/paypalOrderCreate.js";
-import {
-  createRazorpayOrder,
-  refundRazorpayPayment,
-} from "../../utils/razorPay.js";
+import { createRazorpayOrder, refundRazorpayPayment} from "../../utils/razorPay.js";
 import { sendStockLowAlert } from "../../utils/sendStockAlert.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
-import {
-  cancelOrderNotification,
-  createOrderNotification,
-} from "../../utils/orderNotification.js";
+import { cancelOrderNotification, createOrderNotification} from "../../utils/orderNotification.js";
 import { getOrderStatusTemplate } from "../../template/orderStatus.js";
 import { sendEmail } from "../../helper/sendEmail.js";
 
@@ -298,7 +292,7 @@ const orderService = {
 
       await sendTwilioSMS(
         phoneNumber,
-        smsType, // Use 'ORDER_CONFIRM' directly here
+        smsType, 
         smsData
       );
 
@@ -969,7 +963,8 @@ const orderService = {
               countryCode: true,
               phone: true,
               firstName: true,
-              lastName: true
+              lastName: true,
+              email:true
             },
           },
         },
@@ -1482,7 +1477,8 @@ const orderService = {
               countryCode: true,
               phone: true,
               firstName: true,
-              lastName: true
+              lastName: true,
+              email:true
             },
           },
           orderItems: true
@@ -1590,7 +1586,7 @@ const orderService = {
     }
   },
 
-  // RETURN -MODULES:-
+  // RETURN -MODULES :-
   //---- Customer Return Request
   async customerReturnRequest(orderId, reason, imagesUrls) {
     try {
@@ -1721,6 +1717,9 @@ const orderService = {
             select: {
               countryCode: true,
               phone: true,
+              email:true,
+              firstName:true,
+              lastName:true
             },
           },
           orderItems: true
@@ -1794,7 +1793,6 @@ const orderService = {
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
-
 
 
       return updatedReturnRequest;
@@ -1907,10 +1905,6 @@ const orderService = {
       throw new Error("Failed to update payment status. Please try again.");
     }
   }
-
-
-
-
 
 };
 
