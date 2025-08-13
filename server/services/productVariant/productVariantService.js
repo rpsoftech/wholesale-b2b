@@ -1140,18 +1140,28 @@ const productVariantService = {
 
       // Carat weight wise filter - updated to consider total diamond weight and ranges
       // Carat weight wise filter
+      // Carat weight wise filter
       if (
         caratWeight !== null &&
         caratWeight !== undefined &&
         caratWeight !== "" &&
         !(Array.isArray(caratWeight) && caratWeight.length === 0)
       ) {
-        const caratRanges = Array.isArray(caratWeight)
-          ? caratWeight
-          : [caratWeight];
+        // First normalize the input - handle both array and comma-separated string cases
+        let caratRanges = [];
+
+        if (Array.isArray(caratWeight)) {
+          caratRanges = caratWeight;
+        } else {
+          // Split the string by commas and trim each part
+          caratRanges = caratWeight.split(",").map((item) => item.trim());
+        }
+
+        console.log("Processed caratRanges", caratRanges);
 
         const rangeConditions = caratRanges
           .map((range) => {
+            // Clean up the range string by replacing multiple hyphens with single ones
             const cleanRange = range.replace(/-+/g, "-").replace(/-$/, "");
             const numericValue = Number.parseFloat(range);
 
