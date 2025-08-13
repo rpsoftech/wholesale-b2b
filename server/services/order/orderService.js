@@ -697,7 +697,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to: order?.customer?.email,
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
@@ -1063,7 +1063,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to: order?.customer?.email,
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
@@ -1571,7 +1571,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to: order?.customer?.email,
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
@@ -1664,7 +1664,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to: order?.customer?.email,
         subject: `Your Order ${existingOrder?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
@@ -1756,7 +1756,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to: order?.customer?.email,
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
