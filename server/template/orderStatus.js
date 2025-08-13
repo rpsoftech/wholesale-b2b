@@ -8,7 +8,6 @@ const OrderStatusEnum = {
   CANCELLED: 'CANCELLED',
   RETURN_REQUESTED: 'RETURN_REQUESTED',
   RETURN_APPROVED: 'RETURN_APPROVED',
-  RETURNED: 'RETURNED',
   REFUNDED: 'REFUNDED'
 };
 
@@ -19,11 +18,14 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
       orderId,
       items,
       totalAmount,
+      subtotal,
       discountAmount,
       gstAmount,
       orderDate,
       orderNumber
     } = data;
+
+    
 
     // Check if items are empty or null
     if (!items || items.length === 0) {
@@ -110,6 +112,9 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
 
     const { heading, iconUrl } = getHeadingAndIcon();
 
+    console.log(heading, orderStatus);
+
+
     // Return the full HTML email content with dynamic content insertion
     return `
       <div style="max-width: 600px; margin: auto; font-family: 'Segoe UI', sans-serif; background-color: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
@@ -122,7 +127,6 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
         <div style="padding: 24px;">
           <!-- Title with Icon -->
           <div style="text-align: center; margin-bottom: 20px;">
-            <img src="${iconUrl}" alt="${heading}" width="40" style="vertical-align: middle;" />
             <h2 style="display: inline-block; margin: 0 0 0 10px; font-size: 22px; color: #2e7d32; font-weight: 700; vertical-align: middle;">
               ${heading}
             </h2>
@@ -139,12 +143,12 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
           <!-- Price Breakdown -->
           <h3 style="margin-top: 30px; font-size: 18px; color: #2e7d32;">Price Breakdown</h3>
           <table style="width: 100%; font-size: 15px; border-collapse: collapse; color: #333;">
-            <tr><td style="padding: 6px 0;">Discount</td><td style="text-align: right;">- ₹${discountAmount}</td></tr>
-            <tr><td style="padding: 6px 0;">GST</td><td style="text-align: right;">₹${gstAmount}</td></tr>
-            <tr style="border-top: 1px solid #ccc; font-weight: bold;">
-              <td style="padding: 10px 0;">Total</td>
-              <td style="text-align: right;">₹${totalAmount}</td>
-            </tr>
+               <tr><td style="padding: 6px 0;">Subtotal</td><td style="text-align: right;">₹${subtotal.toFixed(2)}</td></tr>
+    <tr><td style="padding: 6px 0;">GST</td><td style="text-align: right;">₹${gstAmount.toFixed(2)}</td></tr>
+    <tr style="border-top: 1px solid #ccc; font-weight: bold;">
+      <td style="padding: 10px 0;">Total</td>
+      <td style="text-align: right;">₹${totalAmount.toFixed(2)}</td>
+    </tr>
           </table>
 
           <!-- Track Order Button -->

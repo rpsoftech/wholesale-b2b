@@ -5,12 +5,15 @@ export const getOrderConfirmationTemplate = (data) => {
     orderId,
     items,
     totalAmount,
+    subtotal,
     discountAmount,
     gstAmount,
     orderDate,
     orderNumber
   } = data;
-  console.log("items=", items);
+  
+  console.log("subtoto",subtotal,discountAmount,gstAmount,totalAmount);
+  
 
   const formattedItems = items
     .map(
@@ -52,7 +55,7 @@ export const getOrderConfirmationTemplate = (data) => {
   <div style="text-align: center; margin-bottom: 20px;">
     <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" alt="Confirmed" width="40" style="vertical-align: middle;" />
     <h2 style="display: inline-block; margin: 0 0 0 10px; font-size: 22px; color: #2e7d32; font-weight: 700; vertical-align: middle;">
-      Order Confirmed
+     Order Received
     </h2>
   </div>
 
@@ -67,11 +70,12 @@ export const getOrderConfirmationTemplate = (data) => {
   <!-- Price Breakdown -->
   <h3 style="margin-top: 30px; font-size: 18px; color: #2e7d32;">Price Breakdown</h3>
   <table style="width: 100%; font-size: 15px; border-collapse: collapse; color: #333;">
-    <tr><td style="padding: 6px 0;">Discount</td><td style="text-align: right;">- ₹${discountAmount}</td></tr>
-    <tr><td style="padding: 6px 0;">GST</td><td style="text-align: right;">₹${gstAmount}</td></tr>
+
+        <tr><td style="padding: 6px 0;">Subtotal</td><td style="text-align: right;">₹${subtotal.toFixed(2)}</td></tr>
+    <tr><td style="padding: 6px 0;">GST</td><td style="text-align: right;">₹${gstAmount.toFixed(2)}</td></tr>
     <tr style="border-top: 1px solid #ccc; font-weight: bold;">
       <td style="padding: 10px 0;">Total</td>
-      <td style="text-align: right;">₹${totalAmount}</td>
+      <td style="text-align: right;">₹${totalAmount.toFixed(2)}</td>
     </tr>
   </table>
 

@@ -20,20 +20,23 @@ router.post("/customer/cancel/:orderId", orderController.customerOrderCancel);
 router.post("/customer/refund/:orderId", orderController.refundOrder);
 
 //  return request api .............................
-router.post("/customer/return-request/:orderId",upload.any(), orderController.customerReturnRequest); 
-router.post("/admin/return-request/approved/:id",upload.any(), orderController.adminReturnRequestStatus); 
+router.post("/customer/return-request/:orderId", upload.any(), orderController.customerReturnRequest);
+router.post("/admin/return-request/approved/:id", upload.any(), orderController.adminReturnRequestStatus);
 //  admin private
-router.get("/admin/fetch/return-request", isAdmin,orderController.fetchReturnRequest); 
-router.post("/admin/status/return-request/:id", isAdmin,orderController.adminReturnRequestStatus);
+router.get("/admin/fetch/return-request", isAdmin, orderController.fetchReturnRequest);
+router.post("/admin/status/return-request/:id", isAdmin, orderController.adminReturnRequestStatus);
 
 
 // expected delivery time
-router.post("/admin/expected-delivery/:id",isAdmin,orderController.addExpectedDeliveryTime);
+router.post("/admin/expected-delivery/:id", isAdmin, orderController.addExpectedDeliveryTime);
+
+// order payment failed
+router.post("/payment-failed/:id", orderController.orderPaymentFailed);
 
 
 
 //  private----for admin
-router.get("/sales-report",orderController.orderSalesReport)
-router.get("/order-report",orderController.orderReport)
+router.get("/sales-report", orderController.orderSalesReport)
+router.get("/order-report", orderController.orderReport)
 
 export default router;

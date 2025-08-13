@@ -1145,6 +1145,7 @@ enum OrderStatusEnum {
   RETURN_APPROVED
   RETURNED
   REFUNDED
+  PAYMENT_FAILED
 }
 
 enum PaymentStatusEnum {

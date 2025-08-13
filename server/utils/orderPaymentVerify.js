@@ -87,18 +87,70 @@ export async function calculateOrderPricing(
     }
   }
 
-  const baseAmountPriceBeforeDiscount = totalAmountPrice - gstAmountPrice;
-  const finalAmountPrice = totalAmountPrice - discountAmountPrice;
+  // Step 1: Final total after all discounts (GST included)
+  // const discountedTotal = totalAmountPrice - discountAmountPrice;
 
-  // Step 1: price after all discounts
+  // // Step 2: Calculate GST rate (based on original amounts)
+  // const gstRate = gstAmountPrice / (totalAmountPrice - gstAmountPrice); // this becomes a % in decimal
+
+  // // Step 3: Remove GST from discounted total to get base price
+  // const totalBasePrice = discountedTotal / (1 + gstRate);
+
+  // // Step 4: GST after discount
+  // gstAmountPrice = discountedTotal - totalBasePrice;
+
+
+  // ✅ Step 1: Total after discount (still includes GST)
+  // const discountedTotal = totalAmountPrice - discountAmountPrice;
+
+  // // ✅ Step 2: GST rate from original calculation (in %)
+  // const gstRatePercent = (gstAmountPrice / (totalAmountPrice - gstAmountPrice)) * 100;
+
+  // // ✅ Step 3: Subtotal (without GST) after discount
+  // const totalBasePrice = +(discountedTotal / (1 + gstRatePercent / 100)).toFixed(2);
+
+  // // ✅ Step 4: GST amount after discount
+  // gstAmountPrice = +(totalBasePrice * (gstRatePercent / 100)).toFixed(2);
+
+
+
+  // Total after discount (includes GST)
   const discountedTotal = totalAmountPrice - discountAmountPrice;
 
-  // Step 2: remove GST from that price to get base price
-  const totalBasePrice = discountedTotal / (1 + (gstAmountPrice / (totalAmountPrice - gstAmountPrice)));
+  // Overall GST rate as percentage
+  const gstRatePercent = (gstAmountPrice / totalAmountPrice) * 100;
 
-  // Step 3: GST after discount
-  gstAmountPrice = discountedTotal - totalBasePrice;
-  const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
+  // Subtotal (without GST) after discount
+  const totalBasePrice = +(discountedTotal / (1 + gstRatePercent / 100)).toFixed(2);
+
+  // GST after discount
+  gstAmountPrice = +(discountedTotal - totalBasePrice).toFixed(2);
+
+  console.log("Subtotal and GST after discount:", totalBasePrice, gstAmountPrice);
+
+
+
+
+
+  // Step 5: Convert
+  const convertedAmt = await convertCurrency(discountedTotal, "INR", currency);
+
+
+
+  // const baseAmountPriceBeforeDiscount = totalAmountPrice - gstAmountPrice;
+  // const finalAmountPrice = totalAmountPrice - discountAmountPrice;
+
+  // // Step 1: price after all discounts
+  // const discountedTotal = totalAmountPrice - discountAmountPrice;
+
+  // // Step 2: remove GST from that price to get base price
+  // const totalBasePrice = discountedTotal / (1 + (gstAmountPrice / (totalAmountPrice - gstAmountPrice)));
+
+  // // Step 3: GST after discount
+  // gstAmountPrice = discountedTotal - totalBasePrice;
+  // const convertedAmt = await convertCurrency(finalAmountPrice, "INR", currency);
+
+
 
   return {
     itemDetails,
