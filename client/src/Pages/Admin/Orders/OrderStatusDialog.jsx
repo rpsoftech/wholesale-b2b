@@ -52,8 +52,8 @@ export function OrderStatusDialog({
         STATUS_FLOW[currentIndex + 1],
         "CANCELLED",
         // "RETURN_REQUESTED",
-        "RETURNED",
         "RETURN_APPROVED",
+        "RETURNED",
         "REFUNDED",
       ];
     }
