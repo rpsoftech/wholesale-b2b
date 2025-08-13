@@ -91,7 +91,7 @@ const MensCollection = React.memo(({ collections }) => {
                     />
                   </div>
                   <div className="bg-[#C68B73] capitalize text-white py-2 font-medium text-xs sm:text-base md:text-[10px] xl:text-sm">
-                    {item.name}
+                    {item.name.toLowerCase()}
                   </div>
                 </div>
               </Link>

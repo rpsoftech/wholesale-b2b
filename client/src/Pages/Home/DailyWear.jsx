@@ -91,7 +91,7 @@ const DailyWear = React.memo(() => {
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center">
-      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-10 md:mb-5 lg:mb-10">
+      <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-10 md:mb-5 lg:mb-5">
         Daily Wear
       </h2>
       <div
