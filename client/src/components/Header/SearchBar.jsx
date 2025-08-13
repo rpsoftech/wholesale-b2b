@@ -11,7 +11,9 @@ const SearchBar = ({ jewelleryType }) => {
 
 
   const availableSuggestions = [
+    { title: "Home", path: "/" },
     { title: "About Us", path: "/about-us" },
+    { title: "Shop all", path: "/shop-all" },
     { title: "Blogs", path: "/blogs" },
     { title: "Contact Us", path: "/contact-us" },
     { title: "Payment Options", path: "/payment-options" },
@@ -20,30 +22,35 @@ const SearchBar = ({ jewelleryType }) => {
       title: "Lab Grown Diamond Vs Natural Diamond",
       path: "/lab-grown-vs-natural-diamonds",
     },
-    { title: "Ring Size Chart", path: "/ring-size-chart" },
+    { title: "Ring Size Chart", path: "/rings-size-chart" },
     { title: "FAQs", path: "/faqs" },
     {
       title: "IGI Lab Grown Diamond Grading Report",
       path: "/lab-grown-diamond-grading-report",
     },
-    { title: "Bracelet Size Chart", path: "/bracelet-size-chart" },
-    { title: "Necklace Size Chart", path: "/necklace-size-chart" },
+    { title: "Bracelet Size Chart", path: "/bracelets-size-chart" },
+    { title: "Necklace Size Chart", path: "/necklaces-size-chart" },
     { title: "Bangles Size Chart", path: "/bangles-size-chart" },
     { title: "Privacy Policy", path: "/privacy-policy" },
     { title: "Terms And Conditions", path: "/terms-and-conditions" },
     {
       title: "Exchange Return And Refund Policy",
-      path: "/exchange-return-and-refund",
+      path: "/exchange-return-and-refund-policy",
     },
     { title: "Shipping Policy", path: "/shipping-policy" },
     {
       title: "Lifetime Returns and Exchange Policy",
-      path: "/lifetime-return-and-refund",
+      path: "/lifetime-returns-and-exchange-policy",
     },
     {
       title: "Diamond Color Customization Policy",
       path: "/diamond-color-customization-policy",
     },
+    { title: "Profile", path: "/user/profile" },
+    { title: "Address Book", path: "/user/address-book" },
+    { title: "Order History", path: "/user/order-history" },
+    { title: "My Gifts", path: "/user/my-gifts" },
+
   ];
 
   // const jewelryTypeMappings = {
