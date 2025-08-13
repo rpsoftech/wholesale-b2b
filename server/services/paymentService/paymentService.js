@@ -89,7 +89,7 @@ const paymentService = {
       });
 
       sendEmail({
-        to: "ayushm185@gmail.com",
+        to:  findOrder?.customer?.email,
         subject: `Your Order ${findOrder.orderNumber} Confirmation`,
         html: emailHtml,
       });
