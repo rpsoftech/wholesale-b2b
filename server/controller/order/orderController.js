@@ -227,7 +227,6 @@ const orderController = {
   },
 
 
-
   // customer return request 
   async customerReturnRequest(req, res, next) {
     try {
@@ -295,6 +294,38 @@ const orderController = {
         success: true,
         message: "Return Request Approved",
         data: result
+      })
+
+
+    } catch (error) {
+      console.log(error);
+      
+      res.status(500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  },
+
+  // order Payment Failded
+    async orderPaymentFailed(req, res, next) {
+    try {
+
+      const { id } = req.params
+      if (!id) {
+        return res.status(400).json({
+          success: false,
+          message: " Id is Required",
+        });
+      }
+
+      const result = await orderService.markPaymentCancelled(id)
+
+
+      return res.status(200).json({
+        success: true,
+        message: "Order Payment Failed",
+
       })
 
 

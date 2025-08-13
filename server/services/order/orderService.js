@@ -166,7 +166,7 @@ const orderService = {
         totalAmountPrice,
         gstAmountPrice,
         discountAmountPrice,
-        totalBasePrice,
+        totalBasePrice
       } = await calculateOrderPricing(
         orderItems,
         couponId,
@@ -559,7 +559,7 @@ const orderService = {
         OrderStatusHistory: true,
         status: true,
         finalAmount: true,
-        expectedDeliveryDate: true,
+
         paymentStatus: true,
         createdAt: true,
         customer: {
@@ -596,6 +596,7 @@ const orderService = {
   async updateOrderStatus(orderId, status) {
     try {
       if (!orderId || !status) {
+
         throw new Error("Order ID and new status are required.");
       }
 
@@ -612,6 +613,7 @@ const orderService = {
             },
           },
           address: true,
+          baseAmount: true,
           orderItems: true,
           finalAmount: true,
           createdAt: true,
@@ -660,13 +662,13 @@ const orderService = {
         const smsData = {
           orderId: order?.orderNumber,
           ...(smsType === SmsTypes.ORDER_CONFIRM ||
-          smsType === SmsTypes.ORDER_SHIPPED
+            smsType === SmsTypes.ORDER_SHIPPED
             ? {
-                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-              }
+              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+            }
             : {
-                trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
-              }),
+              trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
+            }),
           ...(smsType === SmsTypes.ORDER_REFUNDED
             ? { amount: order?.finalAmount }
             : {}),
@@ -685,7 +687,8 @@ const orderService = {
         items: order?.orderItems,
         totalAmount: order?.finalAmount,
         discountAmount: order?.discountAmount,
-        gstAmount: order?.gstAmount,
+        gstAmount: order?.gstAmount || 0,
+        subtotal: order?.baseAmount || 0,
         orderDate: order?.createdAt,
         orderNumber: order?.orderNumber,
       };
@@ -694,7 +697,7 @@ const orderService = {
       const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
 
       sendEmail({
-        to: order?.customer?.email,
+        to: "ayushm185@gmail.com",
         subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
         html: emailHtml,
       });
@@ -965,6 +968,8 @@ const orderService = {
             select: {
               countryCode: true,
               phone: true,
+              firstName: true,
+              lastName: true
             },
           },
         },
@@ -1038,9 +1043,31 @@ const orderService = {
       // 3. Send cancellation SMS
       await sendTwilioSMS(
         `${order.customer.countryCode}${order.customer.phone}`,
-         smsType,
+        smsType,
         smsData
       );
+
+      const orderData = {
+        customerName: `${order?.customer?.firstName} ${order?.customer?.lastName}`,
+        orderId: order?.orderNumber,
+        items: order?.orderItems,
+        totalAmount: order?.finalAmount,
+        subtotal: order?.baseAmount || 0,
+        gstAmount: order?.gstAmount || 0,
+        discountAmount: order?.discountAmount,
+        orderDate: order?.createdAt,
+        orderNumber: order?.orderNumber,
+      };
+
+      const orderStatus = "CANCELLED";
+      const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
+
+      sendEmail({
+        to: "ayushm185@gmail.com",
+        subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
+        html: emailHtml,
+      });
+
 
       return updatedOrder;
     } catch (error) {
@@ -1454,8 +1481,11 @@ const orderService = {
             select: {
               countryCode: true,
               phone: true,
+              firstName: true,
+              lastName: true
             },
           },
+          orderItems: true
         },
       });
 
@@ -1524,6 +1554,32 @@ const orderService = {
       );
 
 
+
+      const orderData = {
+        customerName: `${order?.customer?.firstName} ${order?.customer?.lastName}`,
+        orderId: order?.orderNumber,
+        items: order?.orderItems,
+        totalAmount: order?.finalAmount,
+        subtotal: order?.baseAmount || 0,
+        discountAmount: order?.discountAmount,
+        gstAmount: order?.gstAmount,
+        orderDate: order?.createdAt,
+        orderNumber: order?.orderNumber,
+      };
+
+      const orderStatus = "REFUNDED";
+      const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
+
+      sendEmail({
+        to: "ayushm185@gmail.com",
+        subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
+        html: emailHtml,
+      });
+
+
+
+
+
       return {
         success: true,
         message: "✅ Refund processed successfully",
@@ -1538,6 +1594,7 @@ const orderService = {
   //---- Customer Return Request
   async customerReturnRequest(orderId, reason, imagesUrls) {
     try {
+
       const existingOrder = await prisma.order.findUnique({
         where: { id: orderId },
         include: {
@@ -1588,12 +1645,41 @@ const orderService = {
         smsData
       );
 
+
+
+
+      const orderData = {
+        customerName: `${existingOrder?.customer?.firstName} ${existingOrder?.customer?.lastName}`,
+        orderId: existingOrder?.orderNumber,
+        items: existingOrder?.orderItems,
+        totalAmount: existingOrder?.finalAmount,
+        subtotal: existingOrder?.baseAmount || 0,
+        gstAmount: existingOrder?.gstAmount || 0,
+        discountAmount: existingOrder?.discountAmount,
+        orderDate: existingOrder?.createdAt,
+        orderNumber: existingOrder?.orderNumber,
+      };
+
+      const orderStatus = "RETURN_REQUESTED";
+      const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
+
+      sendEmail({
+        to: "ayushm185@gmail.com",
+        subject: `Your Order ${existingOrder?.orderNumber} ${orderStatus}`,
+        html: emailHtml,
+      });
+
+
+
+
       await prisma.order.update({
         where: { id: orderId },
         data: {
           status: "RETURN_REQUESTED",
         },
       });
+
+
 
       return returnRequest;
     } catch (error) {
@@ -1619,6 +1705,7 @@ const orderService = {
               phone: true,
             },
           },
+          orderItems: true
         },
       });
 
@@ -1652,6 +1739,29 @@ const orderService = {
         SmsTypes.RETURN_APPROVED,
         smsData
       );
+
+      const orderData = {
+        customerName: `${order?.customer?.firstName} ${order?.customer?.lastName}`,
+        orderId: order?.orderNumber,
+        items: order?.orderItems,
+        totalAmount: order?.finalAmount,
+        subtotal: order?.baseAmount || 0,
+        discountAmount: order?.discountAmount,
+        gstAmount: order?.gstAmount,
+        orderDate: order?.createdAt,
+        orderNumber: order?.orderNumber,
+      };
+
+      const orderStatus = "RETURN_APPROVED";
+      const emailHtml = getOrderStatusTemplate(orderData, orderStatus);
+
+      sendEmail({
+        to: "ayushm185@gmail.com",
+        subject: `Your Order ${order?.orderNumber} ${orderStatus}`,
+        html: emailHtml,
+      });
+
+
 
       return updatedReturnRequest;
     } catch (error) {
@@ -1728,6 +1838,46 @@ const orderService = {
       );
     }
   },
+
+
+  async markPaymentCancelled(orderId) {
+    try {
+      // 1️⃣ Fetch the order
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+      });
+
+      if (!order) {
+        throw new Error("Order not found.");
+      }
+
+      // 2️⃣ Only update if payment is still pending
+      if (order.paymentStatus !== "PENDING") {
+        throw new Error("Payment cannot be cancelled as it is already processed.");
+      }
+
+      // 3️⃣ Update paymentStatus and optionally store reason
+      const updatedOrder = await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          status: "PAYMENT_FAILED",
+          paymentStatus: "FAILED",
+          updatedAt: new Date(),
+        },
+
+      });
+
+      return updatedOrder;
+    } catch (error) {
+      console.error("Error marking payment as cancelled:", error);
+      throw new Error("Failed to update payment status. Please try again.");
+    }
+  }
+
+
+
+
+
 };
 
 export default orderService;

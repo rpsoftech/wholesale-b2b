@@ -30,6 +30,7 @@ const paymentService = {
           address: true,
           orderItems: true,
           finalAmount: true,
+          baseAmount:true,
           createdAt: true,
           orderNumber: true,
           discountAmount: true,
@@ -69,19 +70,26 @@ const paymentService = {
         },
       });
 
+      
+   
+      console.log("find order is",findOrder);
+      
+      
+
       const emailHtml = getOrderConfirmationTemplate({
         customerName: `${findOrder?.customer?.firstName} ${findOrder?.customer?.lastName}`,
         orderId: findOrder.orderNumber,
         items: findOrder.orderItems,
-        totalAmount: findOrder.finalAmount,
-        discountAmount: findOrder.discountAmount,
-        gstAmount: findOrder.gstAmount,
+        totalAmount: findOrder?.finalAmount || 0,
+        subtotal:findOrder?.baseAmount || 0,
+        discountAmount: findOrder?.discountAmount || 0,
+        gstAmount: findOrder?.gstAmount || 0,
         orderDate: findOrder.createdAt,
         orderNumber: findOrder?.orderNumber
       });
 
       sendEmail({
-        to: findOrder?.customer?.email,
+        to: "ayushm185@gmail.com",
         subject: `Your Order ${findOrder.orderNumber} Confirmation`,
         html: emailHtml,
       });

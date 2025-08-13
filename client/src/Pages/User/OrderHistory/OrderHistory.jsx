@@ -26,7 +26,7 @@ const OrderCard = ({ order, displayPrice, fetchOrders }) => {
   };
 
   const isWithinReturnWindow = (order) => {
-    if (!order.expectedDeliveryDate) return false;
+    if (!order.expectedDeliveryDate) return true;
 
     const deliveryDate = new Date(order.expectedDeliveryDate);
     const today = new Date();
