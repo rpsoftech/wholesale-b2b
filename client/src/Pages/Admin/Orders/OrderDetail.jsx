@@ -80,7 +80,7 @@ const OrderDetail = () => {
     setLoading(true);
     try {
       const response = await getOrderById(id);
-      setOrderDetail(response.data.data);
+      setOrderDetail(response?.data?.data);
     } catch (error) {
       console.log("Error fetching order details:", error);
       navigate("/admin/orders");
@@ -349,7 +349,7 @@ const OrderDetail = () => {
                             <div className="flex items-center gap-2">
                               <Layers className="h-3 w-3" />
                               <span>
-                                Origin: {item.origin.replace("_", " ")}
+                                Origin: {item?.origin?.replace("_", " ")}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
