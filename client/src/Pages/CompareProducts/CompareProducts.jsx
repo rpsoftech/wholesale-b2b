@@ -360,7 +360,30 @@ const CompareProducts = () => {
     {
       key: "returnPolicyText",
       label: "Return Policy",
-      accessor: (product) => product.returnPolicyText,
+      // accessor: (product) => product.returnPolicyText,
+      accessor: (product) => (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: product.returnPolicyText || "",
+          }}
+          className="jodit-wysiwyg"
+        />
+      ),
+      disableFormatting: true,
+    },
+    {
+      key: "note",
+      label: "Note",
+      // accessor: (product) => product.returnPolicyText,
+      accessor: (product) => (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: product.note || "",
+          }}
+          className="jodit-wysiwyg"
+        />
+      ),
+      disableFormatting: true,
     },
     {
       key: "gst",
@@ -446,7 +469,7 @@ const CompareProducts = () => {
                     className="text-xs sm:text-sm bg-brown rounded-none w-full py-2"
                   >
                     <a
-                      href={`/shop-all/details/${product.products?.productSlug}`}
+                      href={`/shop-all/details/${product?.productVariantSlug}`}
                     >
                       <AiFillThunderbolt className="inline mr-1" /> Buy Now
                     </a>
@@ -522,7 +545,7 @@ const CompareProducts = () => {
                     className="text-xs bg-brown text-white rounded-none w-full py-1.5"
                   >
                     <a
-                      href={`/shop-all/details/${product.products?.productSlug}`}
+                      href={`/shop-all/details/${product?.productVariantSlug}`}
                     >
                       <AiFillThunderbolt className="inline mr-1" /> Buy Now
                     </a>
