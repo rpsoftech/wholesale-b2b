@@ -8,8 +8,6 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-
-
 const DiamondShape = React.memo(({ shapes }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
@@ -39,20 +37,28 @@ const DiamondShape = React.memo(({ shapes }) => {
     return null;
   }
 
-  const generateShopAllUrl = (params) => {
+  const generateShopAllUrl = (slugs) => {
     const baseUrl = "/shop-all";
-    const queryParams = new URLSearchParams();
-
-    Object.entries(params).forEach(([key, value]) => {
-      if (value) {
-        queryParams.set(key, value);
-      }
-    });
-
-    return queryParams.toString()
-      ? `${baseUrl}?${queryParams.toString()}`
-      : baseUrl;
+    if (!slugs || slugs.length === 0) return baseUrl;
+    return `${baseUrl}?gemstoneVariantSlug=${slugs.join(',')}`;
   };
+
+  // Group variants by shape and color
+  const groupedShapes = shapes.reduce((acc, shapeGroup) => {
+    const key = `${shapeGroup.shape}-${shapeGroup.color}`;
+    if (!acc[key]) {
+      acc[key] = {
+        shape: shapeGroup.shape,
+        color: shapeGroup.color,
+        variants: [],
+        imageUrl: shapeGroup.variants[0]?.imageUrl // Take first image as representative
+      };
+    }
+    acc[key].variants.push(...shapeGroup.variants.map(v => v.gemstoneVariantSlug));
+    return acc;
+  }, {});
+
+  const shapeGroups = Object.values(groupedShapes);
 
   return (
     <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
@@ -84,18 +90,18 @@ const DiamondShape = React.memo(({ shapes }) => {
           }}
           className="px-2"
         >
-          {shapes.map((item, index) => (
+          {shapeGroups.map((group, index) => (
             <SwiperSlide key={index}>
               <Link
-                to={generateShopAllUrl({ gemstoneVariantSlug: item.gemstoneVariantSlug })}
-                aria-label={`View details for ${item.shape} diamond with ${item.clarity} clarity`}
+                to={generateShopAllUrl(group.variants)}
+                aria-label={`View details for ${group.shape} ${group.color} diamond`}
                 className="effect"
               >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
-                  {item.imageUrl ? (
+                  {group.imageUrl ? (
                     <img
-                      src={item.imageUrl}
-                      alt={`${item.shape} diamond`}
+                      src={group.imageUrl}
+                      alt={`${group.shape} ${group.color} diamond`}
                       loading="lazy"
                       className="w-full h-full object-cover aspect-square transition-transform duration-300 "
                     />
@@ -105,7 +111,7 @@ const DiamondShape = React.memo(({ shapes }) => {
                     </div>
                   )}
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm lg:text-[10px] xl:text-base text-center">
-                    {item.shape}
+                    {group.shape} 
                   </div>
                 </div>
               </Link>

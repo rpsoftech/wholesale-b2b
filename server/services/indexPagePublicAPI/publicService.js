@@ -72,11 +72,49 @@ const publicService = {
             where: whereFilter,
             select: {
               shape: true,
+              color: true,
               gemstoneVariantSlug: true,
               clarity: true,
               imageUrl: true,
             },
             orderBy: { createdAt: "desc" },
+          })
+          .then((variants) => {
+            // First group by color, then by shape within each color
+            const groupedByColorAndShape = variants.reduce((acc, variant) => {
+              const color = variant.color || "Uncategorized";
+              const shape = variant.shape || "Uncategorized";
+
+              // Initialize color group if it doesn't exist
+              if (!acc[color]) {
+                acc[color] = {};
+              }
+
+              // Initialize shape group within color if it doesn't exist
+              if (!acc[color][shape]) {
+                acc[color][shape] = {
+                  color: color,
+                  shape: shape,
+                  variants: [],
+                };
+              }
+
+              // Add variant to the appropriate group
+              acc[color][shape].variants.push({
+                gemstoneVariantSlug: variant.gemstoneVariantSlug,
+                imageUrl: variant.imageUrl,
+                clarity: variant.clarity,
+              });
+
+              return acc;
+            }, {});
+
+            // Flatten the structure into an array of color groups with nested shapes
+            const result = Object.values(groupedByColorAndShape).flatMap(
+              (colorGroup) => Object.values(colorGroup)
+            );
+
+            return result;
           })
           .catch((error) => {
             throw new Error("Error fetching diamond Shape: " + error.message);
