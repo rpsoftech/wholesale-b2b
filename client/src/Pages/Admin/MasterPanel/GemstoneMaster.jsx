@@ -628,12 +628,12 @@ const GemstoneMaster = () => {
                   "Image",
                   "Type",
                   "Origin Type",
-                  "Color",
-                  "Shape",
                   "Cut",
+                  "Shape",
+                  "Color",
                   // "Clarity",
-                  "Price",
                   "Size",
+                  "Price",
                   "Certification",
                   "Certificate No.",
                   "Certificate PDF",
@@ -683,18 +683,20 @@ const GemstoneMaster = () => {
                     <TableCell className="min-w-[80px]">
                       {item.origin}
                     </TableCell>
-                    <TableCell className="min-w-[80px] ">
-                      {item.color || "N/A"}
-                    </TableCell>
+
+                    <TableCell className="min-w-[100px]">{item.cut}</TableCell>
                     <TableCell className="min-w-[120px]">
                       {item.shape || "N/A"}
                     </TableCell>
-                    <TableCell className="min-w-[100px]">{item.cut}</TableCell>
-                    <TableCell className="min-w-[100px]">
-                      ₹ {item.gemstonePrice || "N/A"}
+                    <TableCell className="min-w-[80px] ">
+                      {item.color || "N/A"}
                     </TableCell>
+
                     <TableCell className="min-w-[100px]">
                       {item.size || "-"}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      ₹ {item.gemstonePrice || "N/A"}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
@@ -718,7 +720,7 @@ const GemstoneMaster = () => {
                         "N/A"
                       )}
                     </TableCell>
-                    <TableCell className="min-w-[160px]">
+                    <TableCell className="min-w-[200px]">
                       <div className="flex items-center justify-center gap-1">
                         {item.gemstoneVariantSlug || "N/A"}
                         <button

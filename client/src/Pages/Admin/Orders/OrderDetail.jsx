@@ -335,7 +335,7 @@ const OrderDetail = () => {
                               </div>
                               <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                 <Hash className="h-3 w-3" />
-                                <span>Size: {item.size || item.sizeLabel}</span>
+                                <span>Size: {item.size || item.sizeLabel || 'N/A'}</span>
                               </div>
                             </div>
                           </div>
@@ -344,21 +344,21 @@ const OrderDetail = () => {
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <Award className="h-3 w-3" />
-                              <span>Certification: {item.certification}</span>
+                              <span>Certification: {item.certification || 'N/A'}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Layers className="h-3 w-3" />
                               <span>
-                                Origin: {item?.origin?.replace("_", " ")}
+                                Origin: {item?.origin?.replace("_", " ") || 'N/A'}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Scissors className="h-3 w-3" />
-                              <span>Cut: {item.gemstoneCut}</span>
+                              <span>Cut: {item.gemstoneCut || 'N/A'}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Palette className="h-3 w-3" />
-                              <span>Shape: {item.gemstoneShape}</span>
+                              <span>Shape: {item.gemstoneShape || 'N/A'}</span>
                             </div>
                           </div>
                         </TableCell>

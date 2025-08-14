@@ -131,7 +131,7 @@ const gemstoneVariantService = {
       }
 
       const slug = generateSlug(
-        `${existing.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
+        `${existing.name}-${shape}-${color}-${size}-${gemstonePrice}`
       );
 
       const newGemstoneVariant = await prisma.gemstoneVariant.create({
@@ -197,8 +197,11 @@ const gemstoneVariantService = {
       const priceChanged =
         Number(gemstonePrice) !== Number(existingVariant.gemstonePrice);
 
+      // const slug = generateSlug(
+      //   `${gemstoneType.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
+      // );
       const slug = generateSlug(
-        `${gemstoneType.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
+        `${gemstoneType.name}-${shape}-${color}-${size}-${gemstonePrice}`
       );
 
       const updatedGemstoneVariant = await prisma.gemstoneVariant.update({
