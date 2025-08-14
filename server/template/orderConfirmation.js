@@ -61,7 +61,7 @@ export const getOrderConfirmationTemplate = (data) => {
 
   <!-- Greeting and Confirmation -->
   <p style="font-size: 16px; color: #333;">Hi <strong>${customerName}</strong>,</p>
-  <p style="font-size: 15px; color: #444;">Thank you for shopping with us! Your order <strong>#${orderId}</strong> placed on <strong>${orderDate}</strong> has been successfully confirmed.</p>
+  <p style="font-size: 15px; color: #444;">Thank you for shopping with us! Your order <strong>#${orderId}</strong> placed on <strong>${orderDate}</strong> has been successfully received.</p>
 
   <!-- Items -->
   <h3 style="margin-top: 30px; font-size: 18px; color: #2e7d32;">Items Ordered</h3>
