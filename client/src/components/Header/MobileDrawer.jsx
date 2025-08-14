@@ -52,104 +52,118 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   };
 
   const generateMegaMenuDataWithStyles = () => {
-    return {
-      RINGS: {
-        categories: [
-          {
-            title: "Shop By Style",
-            links: (
-              productStyles["rings"] || megaMenuData.RINGS.categories[0].links
-            ).map((style) => ({
-              name: style.name,
-              path:
-                megaMenuData.RINGS.categories[0].links.find(
-                  (link) => link.name === style.name
-                )?.path || "#",
-            })),
-          },
-          ...megaMenuData.RINGS.categories.slice(1),
-        ],
-        images: megaMenuData.RINGS.images,
-      },
-      EARRINGS: {
-        categories: [
-          {
-            title: "Shop By Style",
-            links: (
-              productStyles["earrings"] ||
-              megaMenuData.EARRINGS.categories[0].links
-            ).map((style) => ({
-              name: style.name,
-              path:
-                megaMenuData.EARRINGS.categories[0].links.find(
-                  (link) => link.name === style.name
-                )?.path || "#",
-            })),
-          },
-          ...megaMenuData.EARRINGS.categories.slice(1),
-        ],
-        images: megaMenuData.EARRINGS.images,
-      },
-      NECKLACES: {
-        categories: [
-          {
-            title: "Shop By Style",
-            links: (
-              productStyles["necklaces"] ||
-              megaMenuData.NECKLACES.categories[0].links
-            ).map((style) => ({
-              name: style.name,
-              path:
-                megaMenuData.NECKLACES.categories[0].links.find(
-                  (link) => link.name === style.name
-                )?.path || "#",
-            })),
-          },
-          ...megaMenuData.NECKLACES.categories.slice(1),
-        ],
-        images: megaMenuData.NECKLACES.images,
-      },
-      BRACELETS: {
-        categories: [
-          {
-            title: "Shop By Style",
-            links: (
-              productStyles["bracelets"] ||
-              megaMenuData.BRACELETS.categories[0].links
-            ).map((style) => ({
-              name: style.name,
-              path:
-                megaMenuData.BRACELETS.categories[0].links.find(
-                  (link) => link.name === style.name
-                )?.path || "#",
-            })),
-          },
-          ...megaMenuData.BRACELETS.categories.slice(1),
-        ],
-        images: megaMenuData.BRACELETS.images,
-      },
-      "MEN'S COLLECTION": {
-        categories: [
-          {
-            title: "Shop By Style",
-            links: (
-              productStyles["mens-collection"] ||
-              megaMenuData["MEN'S COLLECTION"].categories[0].links
-            ).map((style) => ({
-              name: style.name,
-              path:
-                megaMenuData["MEN'S COLLECTION"].categories[0].links.find(
-                  (link) => link.name === style.name
-                )?.path || "#",
-            })),
-          },
-          ...megaMenuData["MEN'S COLLECTION"].categories.slice(1),
-        ],
-      },
-      GIFTS: megaMenuData.GIFTS,
-    };
+  const generateShopAllUrl = (params) => {
+    const baseUrl = "/shop-all";
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          queryParams.set(key, value.join(","));
+        }
+      } else if (value) {
+        queryParams.set(key, value.toString());
+      }
+    });
+
+    return queryParams.toString()
+      ? `${baseUrl}?${queryParams.toString()}`
+      : baseUrl;
   };
 
+  const jewelryTypeMap = {
+    "RINGS": "rings",
+    "EARRINGS": "earrings",
+    "NECKLACES": "necklaces",
+    "BRACELETS": "bracelets",
+    "MEN'S COLLECTION": "mens-collection",
+    "GIFTS": "gifts"
+  };
+
+  return {
+    RINGS: {
+      categories: [
+        {
+          title: "Shop By Style",
+          links: (productStyles["rings"] || []).map((style) => ({
+            name: style.name,
+            path: generateShopAllUrl({
+              productStyleSlug: style.productStyleSlug,
+              jewelryTypeSlug: "rings"
+            })
+          }))
+        },
+        ...megaMenuData.RINGS.categories.slice(1)
+      ],
+      images: megaMenuData.RINGS.images
+    },
+    EARRINGS: {
+      categories: [
+        {
+          title: "Shop By Style",
+          links: (productStyles["earrings"] || []).map((style) => ({
+            name: style.name,
+            path: generateShopAllUrl({
+              productStyleSlug: style.productStyleSlug,
+              jewelryTypeSlug: "earrings"
+            })
+          }))
+        },
+        ...megaMenuData.EARRINGS.categories.slice(1)
+      ],
+      images: megaMenuData.EARRINGS.images
+    },
+    NECKLACES: {
+      categories: [
+        {
+          title: "Shop By Style",
+          links: (productStyles["necklaces"] || []).map((style) => ({
+            name: style.name,
+            path: generateShopAllUrl({
+              productStyleSlug: style.productStyleSlug,
+              jewelryTypeSlug: "necklaces"
+            })
+          }))
+        },
+        ...megaMenuData.NECKLACES.categories.slice(1)
+      ],
+      images: megaMenuData.NECKLACES.images
+    },
+    BRACELETS: {
+      categories: [
+        {
+          title: "Shop By Style",
+          links: (productStyles["bracelets"] || []).map((style) => ({
+            name: style.name,
+            path: generateShopAllUrl({
+              productStyleSlug: style.productStyleSlug,
+              jewelryTypeSlug: "bracelets"
+            })
+          }))
+        },
+        ...megaMenuData.BRACELETS.categories.slice(1)
+      ],
+      images: megaMenuData.BRACELETS.images
+    },
+    "MEN'S COLLECTION": {
+      categories: [
+        {
+          title: "Shop By Style",
+          links: (productStyles["mens-collection"] || []).map((style) => ({
+            name: style.name,
+            path: generateShopAllUrl({
+              productStyleSlug: style.productStyleSlug,
+              jewelryTypeSlug: "mens-collection"
+            })
+          }))
+        },
+        ...megaMenuData["MEN'S COLLECTION"].categories.slice(1)
+      ],
+      images: megaMenuData["MEN'S COLLECTION"].images
+    },
+    GIFTS: megaMenuData.GIFTS
+  };
+};
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
   };
