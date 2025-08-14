@@ -1597,13 +1597,11 @@ const productService = {
                 screwOption = "[]",
                 images = [],
               } = variant;
-              console.log("Processing isActive:", variant);
 
               const metalWeightInGram = parseFloat(rawMetalWeight) || 0;
               const gemstoneWeightInCarat =
                 parseFloat(variant.diamondInWeightCarat) || 0;
 
-              // console.log("gemstoneWeightInCarat==>", gemstoneWeightInCarat);
 
               const [
                 metalVariant,
@@ -1643,7 +1641,6 @@ const productService = {
                   : [],
               ]);
 
-              // console.log("productSizeData==>", productSizeData);
 
               if (!metalVariant || !chargeRange) continue;
 
@@ -1694,7 +1691,7 @@ const productService = {
                 gemstoneVariant,
                 chargeRange
               );
-
+             
               if (
                 discount?.isActive &&
                 (!discount.validTo || new Date(discount.validTo) > new Date())
@@ -1733,9 +1730,9 @@ const productService = {
                   productVariantSlug,
                   productVariantTitle: `${name} - ${metalVariant.purityLabel}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`,
                   numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
-                  numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
+                  // numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
                   metalPrice: metalCost,
-                  diamondPrice: gemstoneCost,
+                  diamondPrice: gemstoneCost + sideDiamondCost,
                   gemstoneWeightInCarat:
                     parseFloat(variant.diamondInWeightCarat) || 0,
                   makingChargePrice: Math.round(makingCharge),
@@ -1746,8 +1743,8 @@ const productService = {
                     parseFloat(variant.sideDiamondPriceCarat) || 0,
                   sideDiamondWeight: parseFloat(variant.sideDiamondWeight) || 0,
                   sideDiamondQuality: variant.sideDiamondQuality || null,
-                  totalPriceSideDiamond:
-                    parseFloat(variant.totalPriceSideDiamond) || 0,
+
+                  totalPriceSideDiamond: parseFloat(sideDiamondCost),
                   metalVariantId: metalVariant.id,
                   metalColorId: metalColor.id,
                   gemstoneVariantId: gemstoneVariant?.id || null,

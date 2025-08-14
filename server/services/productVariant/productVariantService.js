@@ -339,7 +339,6 @@ const productVariantService = {
         numberOfSideDiamonds: parseInt(numberOfSideDiamonds) || 0,
         sideDiamondPriceCarat: parseFloat(sideDiamondPriceCarat) || 0,
         sideDiamondWeight: parseFloat(sideDiamondWeight) || 0,
-        makingChargePrice: Math.round(makingCharge),
         sideDiamondQuality: sideDiamondQuality,
         totalPriceSideDiamond: sideDiamondCost,
         metalVariantId,
@@ -360,6 +359,8 @@ const productVariantService = {
         },
         // sellingPrice: Math.round(base + makingCharge),
         // finalPrice: Math.round(finalWithGst),
+        makingChargePrice: Math.round(makingCharge),
+
         metalPrice: metalCost,
         diamondPrice: gemstoneCost + sideDiamondCost,
         sellingPrice: Math.round(base + makingCharge),
