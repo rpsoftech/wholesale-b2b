@@ -89,6 +89,10 @@ const orderController = {
 
   async trackCustomerOrder(req, res) {
     try {
+        //  const customerId = req.session?.user?.id;
+        //  if(!customerId){
+        //    return res.status(400).json({success:true,message:"User Not Login!"})
+        //  }
       const result = await orderService.trackCustomerOrder(
         req.params.orderNumber
       );

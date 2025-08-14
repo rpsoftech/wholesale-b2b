@@ -282,7 +282,7 @@ const orderService = {
 
       await createOrderNotification(order.id);
 
-      const smsType = "ORDER_CONFIRM"; // Directly use the exact SMS type
+      const smsType = "ORDER_RECEIVED"; 
       const phoneNumber = `+91${customer?.phone}`; // Ensure the phone number is in correct format.
 
       const smsData = {

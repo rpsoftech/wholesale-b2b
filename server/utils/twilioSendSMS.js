@@ -9,6 +9,7 @@ const SmsTypes = {
   OTP: "OTP",
   WELCOME: "WELCOME",
   ORDER_CONFIRM: "ORDER_CONFIRM",
+  ORDER_RECEIVED:"ORDER_RECEIVED",
   PAYMENT_SUCCESS: "PAYMENT_SUCCESS",
   APPOINTMENT: "APPOINTMENT",
   PROMOTIONAL: "PROMOTIONAL",
@@ -36,6 +37,10 @@ const smsTemplates = {
 
   WELCOME: ({ name }) =>
     `Dear ${name}, welcome to our community! Your account has been successfully registered. – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
+
+ 
+  ORDER_RECEIVED: ({ orderId, trackingUrl }) =>
+    `Thank you for your order! #${orderId} received. Track: ${trackingUrl} – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
 
   ORDER_CONFIRM: ({ orderId, trackingUrl }) =>
     `Thank you for your order! #${orderId} confirmed. Track: ${trackingUrl} – ${process.env.SMS_BRAND_NAME || "YourCompany"}`,
