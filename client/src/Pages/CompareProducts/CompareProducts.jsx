@@ -360,7 +360,6 @@ const CompareProducts = () => {
     {
       key: "returnPolicyText",
       label: "Return Policy",
-      // accessor: (product) => product.returnPolicyText,
       accessor: (product) => (
         <div
           dangerouslySetInnerHTML={{
@@ -374,7 +373,6 @@ const CompareProducts = () => {
     {
       key: "note",
       label: "Note",
-      // accessor: (product) => product.returnPolicyText,
       accessor: (product) => (
         <div
           dangerouslySetInnerHTML={{
