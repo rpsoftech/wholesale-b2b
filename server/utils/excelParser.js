@@ -73,7 +73,7 @@ export const parseExcelToProductPayload = (filePath) => {
       metalWeightInGram: parseFloat(row["metalWeightInGram"]) || 0,
       diamondInWeightCarat: parseFloat(row["gemstoneWeightInCarat"]) || 0,
       numberOfDiamonds: parseInt(row["numberOfDiamonds"], 10) || 0,
-      numberOfgemStones: parseInt(row["numberOfgemStones"], 10) || 0,
+      // numberOfgemStones: parseInt(row["numberOfgemStones"], 10) || 0,
       numberOfSideDiamonds: parseInt(row["numberOfSideDiamonds"], 10) || 0,
       sideDiamondPriceCarat: parseFloat(row["sideDiamondPriceCarat"]) || 0,
       sideDiamondWeight: parseFloat(row["sideDiamondWeight"]) || 0,

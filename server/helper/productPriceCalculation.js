@@ -9,7 +9,7 @@ export const calculateFinalProductCost = (
   // console.log("variant=>", variant);
   // --- Step 1: Individual Cost Calculations ---
   const metalWeight = parseFloat(variant.metalWeightInGram) || 0;
-  const gemstoneCarat = parseFloat(variant.gemstoneWeightInCarat) || 0;
+  const gemstoneCarat = parseFloat(variant.gemstoneWeightInCarat || variant?.diamondInWeightCarat || 0) ;
   const sideDiamondCarat = parseFloat(variant.sideDiamondWeight) || 0;
 
   const metalRate = metalVariant?.metalPriceInGram || 0;

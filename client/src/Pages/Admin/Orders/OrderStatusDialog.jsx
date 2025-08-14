@@ -26,8 +26,8 @@ const STATUS_FLOW = [
   // These can be selected from any previous state
   "CANCELLED",
   // "RETURN_REQUESTED",
-  "RETURNED",
   "RETURN_APPROVED",
+  "RETURNED",
   "REFUNDED",
 ];
 
