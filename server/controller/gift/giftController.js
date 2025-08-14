@@ -42,6 +42,7 @@ export const adminGiftCardController = {
       const giftCards = await giftCardService.getAllGiftCards({
         search,
         isRedeemed,
+        query: req.query,
       });
       return successResponse(
         res,

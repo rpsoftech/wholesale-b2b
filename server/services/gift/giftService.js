@@ -1,5 +1,6 @@
 import prisma from "../../config/prismaClient.js";
 import { generateGiftCardCode } from "../../utils/giftCodeGenerator.js";
+import { paginate } from "../../utils/pagination.js";
 
 export const giftCardService = {
   // CREATE
@@ -36,8 +37,12 @@ export const giftCardService = {
   },
 
   // READ ALL
-  async getAllGiftCards({ search, isRedeemed }) {
+  async getAllGiftCards({ search, isRedeemed ,query }) {
+    console.log("query",query);
+    
     const where = {};
+
+    
     if (search) {
       where.OR = [
         { code: { contains: search, mode: "insensitive" } },
@@ -50,8 +55,20 @@ export const giftCardService = {
           ? isRedeemed.toLowerCase() === "true"
           : Boolean(isRedeemed);
     }
-    return await prisma.giftCard.findMany({
+
+    const totalCount = await prisma.giftCard.count({
       where,
+    });
+
+    const { page, limit, skip, totalPages, currentPage } = paginate(
+      query,
+      totalCount
+    );
+
+    const gifts = await prisma.giftCard.findMany({
+      where,
+      skip,
+      take: limit,
       include: {
         assignedTo: {
           select: {
@@ -64,6 +81,17 @@ export const giftCardService = {
       },
       orderBy: { createdAt: "desc" },
     });
+
+    return {
+      gifts,
+      pagination: {
+        page,
+        totalPages,
+        currentPage,
+        totalCount,
+        limit,
+      },
+    };
   },
 
   // READ SINGLE

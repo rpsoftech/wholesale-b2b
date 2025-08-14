@@ -46,6 +46,7 @@ import {
 } from "../../../api/Admin/GiftApi";
 import { fetchUser } from "../../../api/Admin/UserApi";
 import useFiltration from "../../../Hooks/useFilteration";
+import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 
 const voucherSchema = Yup.object().shape({
   assignedToId: Yup.string().required("Customer is required"),
@@ -67,6 +68,7 @@ const GiftVouchers = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [voucherToDelete, setVoucherToDelete] = useState(null);
+  const [pagination, setPagination] = useState({});
   const {
     clearFilters,
     filters,
@@ -81,11 +83,13 @@ const GiftVouchers = () => {
       const response = await fetchAllGiftCards({
         search: debouncedSearch,
         isRedeemed: filters.isRedeemed || "",
+        page: filters.page,
+        limit: 9,
       });
-      setVouchers(response.data.data);
+      setVouchers(response?.data?.data?.gifts);
+      setPagination(response?.data?.data?.pagination);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch vouchers");
     } finally {
       setLoading(false);
     }
@@ -112,7 +116,7 @@ const GiftVouchers = () => {
   useEffect(() => {
     fetchVouchers();
     fetchCustomers();
-  }, [debouncedSearch, filters.isRedeemed]);
+  }, [debouncedSearch, filters.isRedeemed,filters.page, filters.limit]);
 
   const formik = useFormik({
     initialValues: {
@@ -148,7 +152,6 @@ const GiftVouchers = () => {
           );
         }
       } catch (error) {
-        console.log("Submit error:", error);
         toast.error(
           error.response?.data?.message ||
             `Failed to ${isEditMode ? "update" : "create"} voucher`
@@ -159,12 +162,16 @@ const GiftVouchers = () => {
     },
   });
 
+  const handlePageChange = (page) => {
+    handlePaginationChange(page);
+    fetchVouchers(page);
+  };
+
   const handleEdit = async (id) => {
     try {
       setLoading(true);
       const response = await fetchGiftCardById(id);
       const voucherData = response.data.data;
-      console.log("Fetched voucher data:", voucherData);
 
       formik.setValues({
         assignedToId: voucherData.assignedToId,
@@ -423,6 +430,15 @@ const GiftVouchers = () => {
           {vouchers.map((voucher) => (
             <VoucherCard key={voucher.id} voucher={voucher} />
           ))}
+
+          <div className="col-span-3 flex justify-center p-2 md:p-4 border-t">
+            <PaginationComponent
+              currentPage={Number(pagination.page) || 1}
+              totalPages={pagination.totalPages || 1}
+              totalCount={pagination.totalCount || 0}
+              onPageChange={handlePageChange}
+            />
+          </div>
         </div>
       ) : (
         <div className="flex justify-center items-center h-40">
