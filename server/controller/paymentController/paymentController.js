@@ -21,8 +21,6 @@ const paymentController = {
         return res.status(400).json({ message: "Invalid signature" });
       }
 
-      console.log("generatedSignature==", generatedSignature);
-      console.log("razorpay_signature==", razorpay_signature);
 
       // Save payment info and update order
       await paymentService.verifyRazorPayPayment({

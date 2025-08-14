@@ -280,7 +280,7 @@ const orderService = {
         },
       });
 
-      await createOrderNotification(order.id);
+      await createOrderNotification(order.id,order?.orderNumber);
 
       const smsType = "ORDER_RECEIVED"; 
       const phoneNumber = `+91${customer?.phone}`; // Ensure the phone number is in correct format.

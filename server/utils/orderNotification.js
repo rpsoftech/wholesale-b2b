@@ -1,8 +1,8 @@
 import prisma from "../config/prismaClient.js";
 import { io } from "../index.js";
 
-export async function createOrderNotification(orderId) {
-  const message = `New order has been placed. (Order ID: ${orderId})`;
+export async function createOrderNotification(orderId, orderNumber) {
+  const message = `New order has been placed. (Order ID: ${orderNumber})`;
 
   const notification = await prisma.notification.create({
     data: {
@@ -21,6 +21,7 @@ export async function createOrderNotification(orderId) {
     id: notification.id,
     title: notification.title,
     message: notification.message,
+    referenceType: "ORDER",
     createdAt: notification.createdAt,
     referenceId: orderId,
     url: "order"
