@@ -1642,9 +1642,26 @@ const productService = {
                   : [],
               ]);
 
-              // console.log(`Metal variant lookup for ${metalVariantSlug}:`, metalVariant);
-              // console.log(`Charge range lookup for ${globalMakingChargeSlug}:`, chargeRange);
-              if (!metalVariant || !chargeRange) continue;
+              // console.log(
+              //   `Metal variant lookup for ${metalVariantSlug}:`,
+              //   metalVariant
+              // );
+              // console.log(
+              //   `Charge range lookup for ${globalMakingChargeSlug}:`,
+              //   chargeRange
+              // );
+              // console.log(
+              //   `Metal color lookup for ${metalColorSlug}:`,
+              //   metalColor
+              // );
+              if (!metalVariant || !chargeRange || !metalColor) {
+                console.log(`SKIPPING: Required data not found for variant -`, {
+                  metalVariant: !!metalVariant,
+                  chargeRange: !!chargeRange,
+                  metalColor: !!metalColor,
+                });
+                continue;
+              }
 
               const existingVariant = await tx.productVariant.findFirst({
                 where: {
@@ -1653,13 +1670,20 @@ const productService = {
                   gemstoneVariantId: gemstoneVariant?.id || null,
                   metalWeightInGram,
                   gemstoneWeightInCarat,
+                  metalColorId: metalColor.id,
                 },
               });
 
-              
-
               if (existingVariant) {
-                console.log(`SKIPPED: Variant already exists for ${name}`);
+                console.log(
+                  `SKIPPED: Variant already exists for ${name} with:`,
+                  {
+                    metal: metalVariant.purityLabel,
+                    color: metalColor.name,
+                    weight: metalWeightInGram,
+                    gemstoneWeight: gemstoneWeightInCarat,
+                  }
+                );
                 continue;
               }
 
@@ -1719,7 +1743,7 @@ const productService = {
               const baseSlug = generateSlug(
                 `${name}-${metalVariant.purityLabel}-${metalWeightInGram}-${gemstoneWeightInCarat}`
               );
-              console.log("baseSlug", baseSlug);
+              // console.log("baseSlug", baseSlug);
 
               let productVariantSlug = baseSlug;
               let suffix = 1;
@@ -1839,7 +1863,6 @@ const productService = {
 
               createdVariants.push(createdVariant);
             }
-
 
             createdProducts.push({
               product: newProduct,
