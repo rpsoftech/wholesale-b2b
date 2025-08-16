@@ -93,6 +93,7 @@ import OrderReport from "./Pages/Admin/Analytics/OrderReport";
 import SalesReport from "./Pages/Admin/Analytics/SalesReport";
 import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHistory";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
+import DiamondSizeGuide from "./Pages/DiamondSizeGuide/DiamondSizeGuide";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -163,6 +164,7 @@ function App() {
               />
               <Route path="/rings-size-chart" element={<RingSizeGuide />} />
               <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
+              <Route path="/diamond-size-guide" element={<DiamondSizeGuide />} />
               <Route
                 path="/bracelets-size-chart"
                 element={<BraceletSizeGuide />}

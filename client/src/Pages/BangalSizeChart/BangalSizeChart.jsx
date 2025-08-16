@@ -26,7 +26,7 @@ const BangleSizeChart = () => {
         </h1>
 
         <section className="mb-10">
-          <h2 className="text-xs sm:text-md font-medium mb-3 sm:mb-4">
+          <h2 className="text-xs sm:text-sm font-medium mb-3 sm:mb-4">
             1. Measure the inside Diameter of the bangle already you have and
             compare with the below measurement chart.
           </h2>

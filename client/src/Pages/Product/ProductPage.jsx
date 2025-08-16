@@ -589,6 +589,27 @@ const ProductPage = React.memo(() => {
       },
       {
         title: "gemstoneVariantSlug",
+        displayTitle: "SHOP BY Diamond Color",
+
+        options:
+          sideFilterData.diamondColor?.map((metal) => {
+            const slugs = metal.variants[0]?.slug.split(",") || [];
+            const counts = metal.variants[0]?.count.split(",") || [];
+            const totalCount = counts.reduce(
+              (sum, count) => sum + parseInt(count),
+              0
+            );
+
+            return {
+              slug: slugs.join(","),
+              label: metal.name,
+              count: totalCount,
+              individualSlugs: slugs,
+            };
+          }) || [],
+      },
+      {
+        title: "gemstoneVariantSlug",
         displayTitle: "SHOP BY Shape",
         options:
           sideFilterData.shape?.map((metal) => {
@@ -617,16 +638,7 @@ const ProductPage = React.memo(() => {
             count: wt.count || 0,
           })) || [],
       },
-      // {
-      //   title: "gemstoneVariantSlug",
-      //   displayTitle: "SHOP BY Diamond Color",
-      //   options:
-      //     sideFilterData.diamondColor?.map((color) => ({
-      //       slug: color.gemstoneVariantSlug,
-      //       label: `${color?.color}`,
-      //       count: color._count?.productVariant || 0,
-      //     })) || [],
-      // },
+
       // {
       //   title: "gemstoneVariantSlug",
       //   displayTitle: "SHOP BY GEMSTONE",
@@ -944,7 +956,7 @@ const ProductPage = React.memo(() => {
             </div>
 
             {/* Diamond Color Filter */}
-            <div className="w-full px-4 pb-4 hidden md:block">
+            {/* <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
                   onClick={() => toggleSection("diamondColor")}
@@ -1013,7 +1025,7 @@ const ProductPage = React.memo(() => {
                   </ul>
                 )}
               </div>
-            </div>
+            </div> */}
 
             {/* Weight Range Filter */}
             {/* <div className="w-full px-4 pb-4 hidden md:block">
@@ -1233,11 +1245,17 @@ const ProductPage = React.memo(() => {
 
                         <div className="product-info p-2">
                           <div>
-                            <h3 className="product-title text-sm text-black font-medium h-16 hidden md:block line-clamp-2">
-                              {product.productVariantTitle}
+                            <h3 className="product-title text-sm text-black font-medium h-10 hidden md:block line-clamp-2">
+                              {product.productVariantTitle
+                                .split(/\s+with\s+/i)[0]
+                                .trim()}{" "}
+                              Gold
                             </h3>
                             <h3 className=" text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
-                              {product.productVariantTitle}
+                              {product.productVariantTitle
+                                .split(/\s+with\s+/i)[0]
+                                .trim()}{" "}
+                              Gold
                             </h3>
 
                             <div className=" price-container items-center space-x-2 hidden md:flex">

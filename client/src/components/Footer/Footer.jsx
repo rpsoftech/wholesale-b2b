@@ -35,7 +35,7 @@ const FooterDropdown = ({ title, children }) => {
       </button>
       <div
         className={`overflow-hidden  transition-all duration-200 ${
-          isOpen ? "max-h-96" : "max-h-0"
+          isOpen ? "max-h-auto" : "max-h-0"
         }`}
       >
         <div className="pb-4">{children}</div>
@@ -88,9 +88,7 @@ const MobileFooter = () => {
               Lab Grown Diamond Vs Natural Diamond
             </Link>
           </li>
-          <li>
-            <Link to="/rings-size-chart">Ring Size Chart</Link>
-          </li>
+
           <li>
             <Link to="/faqs">FAQs</Link>
           </li>
@@ -101,6 +99,9 @@ const MobileFooter = () => {
             </Link>
           </li>
           <li>
+            <Link to="/rings-size-chart">Ring Size Chart</Link>
+          </li>
+          <li>
             <Link to="/bracelets-size-chart">Bracelet Size Chart</Link>
           </li>
           <li>
@@ -108,6 +109,9 @@ const MobileFooter = () => {
           </li>
           <li>
             <Link to="/bangles-size-chart">Bangles Size Chart</Link>
+          </li>
+          <li>
+            <Link to="/diamond-size-guide">Diamond Size Guide</Link>
           </li>
         </ul>
       </FooterDropdown>
@@ -316,14 +320,7 @@ const Footer = () => {
                   Lab Grown Diamond Vs Natural Diamond
                 </Link>
               </li>
-              <li>
-                <Link
-                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
-                  to="/rings-size-chart"
-                >
-                  Ring Size Chart
-                </Link>
-              </li>
+
               <li>
                 <Link
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
@@ -338,6 +335,14 @@ const Footer = () => {
                   to="/lab-grown-diamond-grading-report"
                 >
                   IGI Lab Grown Diamond Grading Report
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/rings-size-chart"
+                >
+                  Ring Size Chart
                 </Link>
               </li>
               <li>
@@ -362,6 +367,14 @@ const Footer = () => {
                   to="/bangles-size-chart"
                 >
                   Bangles Size Chart
+                </Link>
+              </li>
+               <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
+                  to="/diamond-size-guide"
+                >
+                  Diamond Size Guide
                 </Link>
               </li>
             </ul>

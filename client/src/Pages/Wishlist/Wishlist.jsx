@@ -92,7 +92,6 @@ const Wishlist = ({ onClose }) => {
   const { wishlistItems, wishlistCount, removeFromWishlist, loading, error } =
     useWishlist();
 
-
   if (error) return null;
 
   const renderProductImages = (productVariant) => (
@@ -212,7 +211,11 @@ const Wishlist = ({ onClose }) => {
                     {renderProductImages(item?.productVariant)}
                     <div>
                       <h3 className="text-[13px] sm:text-sm font-medium pb-2 w-[200px] text-pretty">
-                        {item?.productVariant?.productVariantTitle}
+                        {/* {item?.productVariant?.productVariantTitle} */}
+                        {item?.productVariant?.productVariantTitle
+                          .split(/\s+with\s+/i)[0]
+                          .trim()}{" "}
+                        Gold
                       </h3>
                       <p className="text-xs sm:text-sm">
                         From {displayPrice(item?.productVariant?.finalPrice)}
@@ -290,7 +293,10 @@ const Wishlist = ({ onClose }) => {
                       </div>
                     </td>
                     <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
-                      {item?.productVariant?.productVariantTitle}
+                      {item?.productVariant?.productVariantTitle
+                        .split(/\s+with\s+/i)[0]
+                        .trim()}{" "}
+                      Gold
                     </td>
                     <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
                       {displayPrice(item?.productVariant?.finalPrice)}
