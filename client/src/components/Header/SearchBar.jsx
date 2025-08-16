@@ -31,6 +31,7 @@ const SearchBar = ({ jewelleryType }) => {
     { title: "Bracelet Size Chart", path: "/bracelets-size-chart" },
     { title: "Necklace Size Chart", path: "/necklaces-size-chart" },
     { title: "Bangles Size Chart", path: "/bangles-size-chart" },
+    { title: "Diamond Size Guide", path: "/diamond-size-guide" },
     { title: "Privacy Policy", path: "/privacy-policy" },
     { title: "Terms And Conditions", path: "/terms-and-conditions" },
     {
