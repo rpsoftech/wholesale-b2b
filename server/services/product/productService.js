@@ -1598,10 +1598,11 @@ const productService = {
                 images = [],
               } = variant;
 
+              // console.log('Processing variant:', variant);
+
               const metalWeightInGram = parseFloat(rawMetalWeight) || 0;
               const gemstoneWeightInCarat =
                 parseFloat(variant.diamondInWeightCarat) || 0;
-
 
               const [
                 metalVariant,
@@ -1641,7 +1642,8 @@ const productService = {
                   : [],
               ]);
 
-
+              // console.log(`Metal variant lookup for ${metalVariantSlug}:`, metalVariant);
+              // console.log(`Charge range lookup for ${globalMakingChargeSlug}:`, chargeRange);
               if (!metalVariant || !chargeRange) continue;
 
               const existingVariant = await tx.productVariant.findFirst({
@@ -1653,6 +1655,8 @@ const productService = {
                   gemstoneWeightInCarat,
                 },
               });
+
+              
 
               if (existingVariant) {
                 console.log(`SKIPPED: Variant already exists for ${name}`);
@@ -1691,7 +1695,7 @@ const productService = {
                 gemstoneVariant,
                 chargeRange
               );
-             
+
               if (
                 discount?.isActive &&
                 (!discount.validTo || new Date(discount.validTo) > new Date())
@@ -1715,6 +1719,8 @@ const productService = {
               const baseSlug = generateSlug(
                 `${name}-${metalVariant.purityLabel}-${metalWeightInGram}-${gemstoneWeightInCarat}`
               );
+              console.log("baseSlug", baseSlug);
+
               let productVariantSlug = baseSlug;
               let suffix = 1;
               while (
@@ -1728,7 +1734,7 @@ const productService = {
               const createdVariant = await tx.productVariant.create({
                 data: {
                   productVariantSlug,
-                  productVariantTitle: `${name} - ${metalVariant.purityLabel}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`,
+                  productVariantTitle: `${name} - ${metalVariant.purityLabel} - ${metalColor.name}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`,
                   numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
                   // numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
                   metalPrice: metalCost,
@@ -1834,6 +1840,7 @@ const productService = {
               createdVariants.push(createdVariant);
             }
 
+
             createdProducts.push({
               product: newProduct,
               variants: createdVariants,
@@ -1848,7 +1855,7 @@ const productService = {
         }
       );
     } catch (error) {
-      console.error("Bulk product creation failed:", error);
+      console.log("Bulk product creation failed:", error);
       throw new Error("Bulk product creation failed: " + error.message);
     }
   },
