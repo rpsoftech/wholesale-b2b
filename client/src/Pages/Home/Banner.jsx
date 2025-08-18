@@ -49,13 +49,13 @@ const Banner = React.memo(({ banners }) => {
         {banners.map((banner, index) => (
           <SwiperSlide key={index}>
             <div className="relative w-full h-[450px] md:h-[500px] lg:h-[600px]">
-              <div className="absolute top-24 sm:left-5 md:top-20 md:left-10 z-10 flex items-center justify-center px-4 md:px-8">
+              <div className="absolute bottom-14 sm:left-5 md:bottom-20 md:left-10 z-10 flex items-center justify-center px-4 md:px-8">
                 {banner.title && (
                   <div className="bg-black/50 md:bg-black/30 p-4 md:p-6 rounded-lg max-w-2xl transition-all duration-500 hover:scale-[1.03]">
-                    <h2 className="text-xl md:text-3xl lg:text-5xl tracking-wide leading-[1.2] font-bold text-white mb-2 md:mb-3">
+                    <h2 className="text-xl md:text-3xl lg:text-4xl tracking-wide leading-[1.2] font-bold text-white mb-2 md:mb-3">
                       {banner.title || ""}
                     </h2>
-                    <p className="text-xs md:text-base max-w-md text-gray-100 mb-5 md:mb-6">
+                    <p className="text-xs md:text-sm max-w-md text-gray-100 mb-5 md:mb-6">
                       {banner.subtitle || ""}
                     </p>
                     {banner.redirectUrl && (
