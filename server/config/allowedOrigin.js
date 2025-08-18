@@ -5,6 +5,10 @@ export const allowedOrigins = [
   "https://jupi-diamond.vercel.app",
   "https://demo.jupidiamonds.com",
   "https://demo.jupidiamonds.com/",
+  "https://jupidiamonds.com",
+  "https://jupidiamonds.com/",
+  "https://www.jupidiamonds.com",
+  "https://www.jupidiamonds.com/",
   "https://api.jupidiamonds.com/api/v1",
   "https://api.jupidiamonds.com/api/v1/",
 ];
