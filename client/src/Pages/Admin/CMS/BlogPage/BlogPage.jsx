@@ -162,9 +162,9 @@ const BlogPage = () => {
         limit: 10,
         search: debouncedSearch,
       });
-      setBlogs(response.data.data?.blogs);
+      setBlogs(response?.data?.data?.blogs);
 
-      setPagination(response.data.data.pagination || {});
+      setPagination(response?.data?.data?.pagination || {});
 
       const res = await fetchBlogCategory();
       setBlogCategories(res.data.data);
