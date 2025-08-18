@@ -67,6 +67,12 @@ const productController = {
         metaDescription,
         metaKeywords,
         tags,
+         karigarName: request.body.karigarName,
+        karigarEmail: request.body.karigarEmail,
+        karigarPhone: request.body.karigarPhone,
+        karigarLocation: request.body.karigarLocation,
+        karigarExpertise: request.body.karigarExpertise,
+        karigarBio: request.body.karigarBio,
       });
       return response.status(201).json({
         message: "Product created successfully",

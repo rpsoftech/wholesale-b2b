@@ -709,21 +709,33 @@ const AddProduct = () => {
         //     : null
         // );
 
+        // if (variant.screwOption && variant.screwOption.length > 0) {
+        //   variant.screwOption.forEach((screw, screwIndex) => {
+        //     formDataToSend.append(
+        //       `productVariantData[${index}][screwOption][${screwIndex}][screwType]`,
+        //       screw.screwType || ""
+        //     );
+        //     formDataToSend.append(
+        //       `productVariantData[${index}][screwOption][${screwIndex}][screwMaterial]`,
+        //       screw.screwMaterial || ""
+        //     );
+        //     formDataToSend.append(
+        //       `productVariantData[${index}][screwOption][${screwIndex}][notes]`,
+        //       screw.notes || ""
+        //     );
+        //   });
+        // }
+
         if (variant.screwOption && variant.screwOption.length > 0) {
-          variant.screwOption.forEach((screw, screwIndex) => {
-            formDataToSend.append(
-              `productVariantData[${index}][screwOption][${screwIndex}][screwType]`,
-              screw.screwType || ""
-            );
-            formDataToSend.append(
-              `productVariantData[${index}][screwOption][${screwIndex}][screwMaterial]`,
-              screw.screwMaterial || ""
-            );
-            formDataToSend.append(
-              `productVariantData[${index}][screwOption][${screwIndex}][notes]`,
-              screw.notes || ""
-            );
-          });
+          formDataToSend.append(
+            `productVariantData[${index}][screwOption]`,
+            JSON.stringify(variant.screwOption)
+          );
+        } else {
+          formDataToSend.append(
+            `productVariantData[${index}][screwOption]`,
+            "[]"
+          );
         }
 
         formDataToSend.append(
@@ -832,8 +844,6 @@ const AddProduct = () => {
           formDataToSend.append(`variant_${index}`, image);
         });
       });
-      // console.log("formData=", formData);
-      debugger;
       const response = await createProduct(formDataToSend);
       if (response.status === 201) {
         toast.success("Product created successfully!");
