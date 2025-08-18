@@ -14,6 +14,6 @@ export default defineConfig({
   preview: {
     port: 4173,
     host: "0.0.0.0",
-    allowedHosts: ["demo.jupidiamonds.com"],
+    allowedHosts: ["demo.jupidiamonds.com","jupidiamonds.com","www.jupidiamonds.com"],
   },
 });
