@@ -92,7 +92,7 @@ const ProductInsights = ({
           ))
         ) : (
           <div className="text-center py-8 text-gray-500">
-            No best selling product data available
+            No best selling product data available !!
           </div>
         )}
       </div>
@@ -161,7 +161,7 @@ const ProductInsights = ({
           ))
         ) : (
           <div className="text-center py-8 text-gray-500">
-            No wishlisted products found
+            No wishlisted products available !!
           </div>
         )}
       </div>
@@ -215,7 +215,7 @@ const ProductInsights = ({
           ))
         ) : (
           <div className="text-center py-8 text-gray-500">
-            No category data available
+            No category data available !!
           </div>
         )}
       </div>

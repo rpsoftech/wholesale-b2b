@@ -97,7 +97,7 @@ const RecentOrdersTable = ({ loading, data }) => {
   }
 
   if (!data || data.length === 0) {
-    return <div>No orders found</div>;
+    return null;
   }
 
   return (

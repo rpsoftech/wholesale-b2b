@@ -119,7 +119,7 @@ const productService = {
               throw new Error("Making charge is required for each variant.");
             }
 
-             let karigarId = variant.karigarId || null;
+            let karigarId = variant.karigarId || null;
 
             if (variant.karigarId === "other") {
               if (!karigarName || !karigarEmail || !karigarPhone) {
@@ -329,7 +329,7 @@ const productService = {
                 //       })(),
                 //     }
                 //   : undefined,
-                 ScrewOption: {
+                ScrewOption: {
                   create: variant.screwOption
                     ? JSON.parse(variant.screwOption)
                         .filter(
@@ -339,7 +339,7 @@ const productService = {
                             screw.notes
                         )
                         .map((screw) => ({
-                           productVariantId: variant.id,
+                          productVariantId: variant.id,
                           screwType: screw.screwType,
                           screwMaterial: screw.screwMaterial,
                           notes: screw.notes,
@@ -524,7 +524,11 @@ const productService = {
                 },
               },
               MakingChargeWeightRange: true,
-              productVariantImage: true,
+              productVariantImage: {
+                orderBy: {
+                  displayOrder: "asc",
+                },
+              },
               productSize: true,
             },
           },

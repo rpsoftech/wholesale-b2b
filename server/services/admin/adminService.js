@@ -224,7 +224,7 @@ const adminService = {
             jewelryType: {
               not: null,
             },
-          },         
+          },
         }),
         prisma.wishlist.groupBy({
           by: ["productVariantId"],
@@ -246,7 +246,16 @@ const adminService = {
           where: {
             order: {
               ...whereFilter,
-              status: "DELIVERED",
+              status: {
+                notIn: [
+                  "CANCELLED",
+                  "RETURNED",
+                  "REFUNDED",
+                  "PAYMENT_FAILED",
+                  "RETURN_REQUESTED",
+                  "RETURN_APPROVED",
+                ],
+              },
             },
           },
           orderBy: {
@@ -307,31 +316,35 @@ const adminService = {
         })
       );
 
-      const bestSellingProductDetails = await Promise.all(
-        bestSellingProducts.map(async (item) => {
-          const productVariant = await prisma.productVariant.findUnique({
-            where: { id: item.productVariantId },
-            select: {
-              productVariantTitle: true,
-              productVariantImage: true,
-              products: {
-                select: {
-                  name: true,
-                  productSlug: true,
+      const bestSellingProductDetails = (
+        await Promise.all(
+          bestSellingProducts.map(async (item) => {
+            const productVariant = await prisma.productVariant.findUnique({
+              where: { id: item.productVariantId },
+              select: {
+                productVariantTitle: true,
+                productVariantImage: true,
+                products: {
+                  select: {
+                    name: true,
+                    productSlug: true,
+                  },
                 },
               },
-            },
-          });
+            });
 
-          return {
-            id: item.productVariantId,
-            title: productVariant?.productVariantTitle || "Unknown Product",
-            image: productVariant?.productVariantImage[0]?.imageUrl || null,
-            productSlug: productVariant?.products?.productSlug || "",
-            quantitySold: item._sum.quantity,
-          };
-        })
-      );
+            if (!productVariant) return null; // Skip if not found
+
+            return {
+              id: item.productVariantId,
+              title: productVariant.productVariantTitle,
+              image: productVariant?.productVariantImage[0]?.imageUrl || null,
+              productSlug: productVariant.products?.productSlug || "",
+              quantitySold: item._sum.quantity,
+            };
+          })
+        )
+      ).filter(Boolean); // Remove null entries
 
       console.log("category order=>", topCategory);
       // Group monthly sales manually without date-fns

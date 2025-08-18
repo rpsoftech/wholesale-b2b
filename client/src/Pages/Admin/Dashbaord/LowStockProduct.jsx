@@ -80,37 +80,43 @@ const LowStockProduct = ({ stock }) => {
         Low Stock Product
       </h2>
       <ul className="space-y-4">
-        {stock?.map((product, idx) => (
-          <li key={idx} className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-2 sm:gap-4">
-              {renderProductImages(product || "")}
-              <Link to={`/admin/product/product-details/${product?.id}`}>
-                <p className="font-semibold text-xs lg:text-xs xl:text-sm text-[#242424] w-[180px] lg:w-[180px] xl:w-[300px]">
-                  {product?.productVariantTitle}
-                </p>
+        {stock?.length > 0 ? (
+          stock?.map((product, idx) => (
+            <li key={idx} className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-2 sm:gap-4">
+                {renderProductImages(product || "")}
+                <Link to={`/admin/product/product-details/${product?.id}`}>
+                  <p className="font-semibold text-xs lg:text-xs xl:text-sm text-[#242424] w-[180px] lg:w-[180px] xl:w-[300px]">
+                    {product?.productVariantTitle}
+                  </p>
 
-                <p className="text-xs lg:text-xs xl:text-xs text-[#242424]">
-                  ₹{formatPrice(product?.finalPrice)}
-                </p>
-              </Link>
-            </div>
-            <div className="flex items-center gap-2 w-auto text-end  pr-2  text-xs lg:text-xs xl:text-xs">
-              {product.stock > 0 ? (
-                <span className="sm:bg-[#fddfdc] lg:bg-white xl:sm:bg-[#fddfdc] text-black flex items-center gap-1  font-medium sm:px-3 py-1 sm:rounded-full">
-                  {product?.stock} left{" "}
-                  <span className="hidden sm:block lg:hidden xl:block">
-                    {" "}
-                    in stock
+                  <p className="text-xs lg:text-xs xl:text-xs text-[#242424]">
+                    ₹{formatPrice(product?.finalPrice)}
+                  </p>
+                </Link>
+              </div>
+              <div className="flex items-center gap-2 w-auto text-end  pr-2  text-xs lg:text-xs xl:text-xs">
+                {product.stock > 0 ? (
+                  <span className="sm:bg-[#fddfdc] lg:bg-white xl:sm:bg-[#fddfdc] text-black flex items-center gap-1  font-medium sm:px-3 py-1 sm:rounded-full">
+                    {product?.stock} left{" "}
+                    <span className="hidden sm:block lg:hidden xl:block">
+                      {" "}
+                      in stock
+                    </span>
                   </span>
-                </span>
-              ) : (
-                <span className="sm:bg-[#f06c6c] lg:bg-white xl:sm:bg-[#f06c6c] text-black sm:text-white lg:text-black xl:text-white  font-medium sm:px-3 py-1 sm:rounded-full">
-                  Out of Stock
-                </span>
-              )}
-            </div>
-          </li>
-        ))}
+                ) : (
+                  <span className="sm:bg-[#f06c6c] lg:bg-white xl:sm:bg-[#f06c6c] text-black sm:text-white lg:text-black xl:text-white  font-medium sm:px-3 py-1 sm:rounded-full">
+                    Out of Stock
+                  </span>
+                )}
+              </div>
+            </li>
+          ))
+        ) : (
+        <div className="text-center py-4 text-gray-500">
+            Low stock currently not available !!
+          </div>
+        )}
       </ul>
     </div>
   );
