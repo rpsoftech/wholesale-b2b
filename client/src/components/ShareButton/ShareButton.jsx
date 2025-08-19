@@ -135,7 +135,7 @@ const ShareButton = ({
                   type="text"
                   value={url}
                   readOnly
-                  className="flex-1 px-3 py-2 text-xs sm:text-sm border-none outline-none bg-gray-50"
+                  className="flex-1 px-3 py-2 w-full text-xs sm:text-sm border-none outline-none bg-gray-50"
                 />
                 <button
                   onClick={() => {
