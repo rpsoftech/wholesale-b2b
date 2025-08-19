@@ -152,7 +152,6 @@ const RingSizeGuide = () => {
           <h1 className="text-xl font-medium text-center mb-3 sm:mb-6 text-black">
             Ring Size Chart
           </h1>
-
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white border-2 text-xs sm:text-sm border-gray-200 table-fixed cursor-pointer">
               <thead>
@@ -161,16 +160,16 @@ const RingSizeGuide = () => {
                     Inside Diameter (mm)
                   </th>
                   <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
-                    United States & Canada
+                    India (IN)
+                  </th>
+                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
+                    United States & Canada (US)
                   </th>
                   <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     Europe
                   </th>
                   <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     UK, Australia & South Africa
-                  </th>
-                  <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
-                    India
                   </th>
                   <th className="py-3 px-4 border-2 border-gray-200 text-center font-medium">
                     China
@@ -184,9 +183,12 @@ const RingSizeGuide = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr className="hover:bg-gray-50 ">
+                <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.05
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    4
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3
@@ -196,9 +198,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     F
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    4
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
@@ -215,6 +214,9 @@ const RingSizeGuide = () => {
                     14.24
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.25
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -222,9 +224,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     F.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -241,6 +240,9 @@ const RingSizeGuide = () => {
                     14.45
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    5
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -248,9 +250,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     G
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -267,6 +266,9 @@ const RingSizeGuide = () => {
                     14.65
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    6
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     3.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -274,9 +276,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     G.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    6
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -293,6 +292,9 @@ const RingSizeGuide = () => {
                     14.88
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    7
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -300,9 +302,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     H
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    7
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
@@ -319,6 +318,9 @@ const RingSizeGuide = () => {
                     15.09
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.25
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -326,9 +328,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     H.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
@@ -345,6 +344,9 @@ const RingSizeGuide = () => {
                     15.29
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    8
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -352,9 +354,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     I
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    8
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -369,6 +368,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15.49
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     4.75
@@ -388,13 +390,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    15.70
+                    15.7
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    9
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5
@@ -404,9 +406,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     J.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    9
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
@@ -420,7 +419,10 @@ const RingSizeGuide = () => {
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    15.90
+                    15.9
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.25
@@ -440,13 +442,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    16.10
+                    16.1
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    10
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.5
@@ -456,9 +458,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     K.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    10
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
@@ -473,6 +472,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.31
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     5.75
@@ -492,13 +494,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16.51
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    11
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6
@@ -508,9 +510,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     L.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    11
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
@@ -527,6 +526,9 @@ const RingSizeGuide = () => {
                     16.71
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    12
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.25
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -534,9 +536,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     M
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    12
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
@@ -553,6 +552,9 @@ const RingSizeGuide = () => {
                     16.92
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    13
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -560,9 +562,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     M.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    13
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -579,6 +578,9 @@ const RingSizeGuide = () => {
                     17.12
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     6.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -586,9 +588,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     N
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
@@ -605,6 +604,9 @@ const RingSizeGuide = () => {
                     17.32
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    14
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -612,9 +614,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     N.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    14
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -631,6 +630,9 @@ const RingSizeGuide = () => {
                     17.53
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.25
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -638,9 +640,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     O
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     15
@@ -657,6 +656,9 @@ const RingSizeGuide = () => {
                     17.73
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    15
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -664,9 +666,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     O.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    15
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -683,6 +682,9 @@ const RingSizeGuide = () => {
                     17.93
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     7.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -690,9 +692,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     P
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     16
@@ -709,6 +708,9 @@ const RingSizeGuide = () => {
                     18.14
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    16
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -716,9 +718,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     P.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    16
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     17
@@ -733,6 +732,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.34
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.1
@@ -752,13 +754,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18.54
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    17
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.25
@@ -768,9 +770,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Q.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    17
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -787,6 +786,9 @@ const RingSizeGuide = () => {
                     18.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -794,9 +796,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     R
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     18
@@ -813,6 +812,9 @@ const RingSizeGuide = () => {
                     18.95
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    18
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     8.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -820,9 +822,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     R.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    18
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -835,8 +834,11 @@ const RingSizeGuide = () => {
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                  <td className="py-2 px-олго px-4 border-2 border-gray-200 text-center">
                     19.15
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9
@@ -854,15 +856,15 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.5
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.35
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    19
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.25
@@ -872,9 +874,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     S.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    19
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19
@@ -891,6 +890,9 @@ const RingSizeGuide = () => {
                     19.56
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -898,9 +900,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     T
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -915,6 +914,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.76
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     9.75
@@ -932,15 +934,15 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     19.96
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    20
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10
@@ -950,9 +952,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     U
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    20
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -969,6 +968,9 @@ const RingSizeGuide = () => {
                     20.17
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    21
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.25
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -976,9 +978,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     U.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    21
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -995,6 +994,9 @@ const RingSizeGuide = () => {
                     20.37
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -1002,9 +1004,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     V
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20
@@ -1019,6 +1018,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.57
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     10.75
@@ -1036,15 +1038,15 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     24
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.78
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11
@@ -1062,15 +1064,15 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     25
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     20.98
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.25
@@ -1090,13 +1092,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.18
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.5
@@ -1106,9 +1108,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     X
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21
@@ -1125,6 +1124,9 @@ const RingSizeGuide = () => {
                     21.39
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    22
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     11.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -1132,9 +1134,6 @@ const RingSizeGuide = () => {
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     X.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    22
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -1149,6 +1148,9 @@ const RingSizeGuide = () => {
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.59
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12
@@ -1166,15 +1168,15 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     27.5
                   </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     21.79
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.25
@@ -1185,22 +1187,21 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     Z
                   </td>
+                  <td className="py-2"> 67</td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
+                
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    22.00
+                    22
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.5
@@ -1220,22 +1221,19 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    22.20
+                    22.2
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     12.75
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     68
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -1252,7 +1250,10 @@ const RingSizeGuide = () => {
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    22.40
+                    22.4
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13
@@ -1272,13 +1273,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     22.61
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     13.25
@@ -1296,9 +1297,6 @@ const RingSizeGuide = () => {
                     -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     30
                   </td>
                 </tr>
@@ -1307,10 +1305,10 @@ const RingSizeGuide = () => {
                     22.81
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    13.5
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
+                    13.5
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
@@ -1333,6 +1331,9 @@ const RingSizeGuide = () => {
                     23.01
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -1350,13 +1351,13 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     23.22
+                  </td>
+                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
+                    -
                   </td>
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     14.25
@@ -1376,88 +1377,9 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
                 </tr>
-                <tr className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    23.42
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    14.5
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                </tr>
-                <tr className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    23.62
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    14.75
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    Z4
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                </tr>
-                <tr className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    24.23
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    15
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                  <td className="py-2 px-4 border-2 border-gray-200 text-center">
-                    -
-                  </td>
-                </tr>
+              
+              
               </tbody>
             </table>
           </div>

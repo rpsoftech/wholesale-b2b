@@ -701,7 +701,11 @@ const productService = {
         GlobalDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
-        productSize: true,
+        productSize: {
+          orderBy:{
+            label: 'asc'
+          }
+        },
         ScrewOption: true,
       },
     });

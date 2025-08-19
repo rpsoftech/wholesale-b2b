@@ -153,7 +153,7 @@ const faqData = [
       },
       {
         q: "How Much Time Will It Take To Deliver It To My Home?",
-        a: "After dispatch, expect your delivery in 8-14 business days. Keep in mind that crafting time for rings and fine jewelry is not included in this period.",
+        a: "After ordering, expect your delivery in 20-26 business days. Keep in mind that crafting time for rings and fine jewelry is not included in this period.",
       },
       {
         q: "Can I Track My Order Online?",

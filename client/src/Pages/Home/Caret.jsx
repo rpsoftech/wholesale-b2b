@@ -37,24 +37,7 @@ const collections = [
     alt: "Diamond ring with blue stone",
     link: "5",
   },
-  {
-    title: "6 Carat Diamond Rings",
-    image: "/home/Caret2.png",
-    alt: "Diamond earrings",
-    link: "6",
-  },
-  {
-    title: "7 Carat Diamond Rings",
-    image: "/home/Caret3.png",
-    alt: "Diamond necklace",
-    link: "7",
-  },
-  {
-    title: "8 Carat Diamond Earrings",
-    image: "/home/Caret4.png",
-    alt: "Silver bracelet",
-    link: "8",
-  },
+  
 ];
 
 const Carat = React.memo(() => {
