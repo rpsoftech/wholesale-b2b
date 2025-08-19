@@ -33,7 +33,7 @@ const Blog = () => {
     debouncedSearch,
   } = useFiltration();
 
-  const fetchBlogs = async (loadMore = false) => {
+  const fetchBlogs = useCallback(async (loadMore = false) => {
     try {
       if (loadMore) {
         setLoadingMore(true);
@@ -78,7 +78,7 @@ const Blog = () => {
         setLoading(false);
       }
     }
-  };
+  });
 
   const fetchFeatured = async () => {
     try {
@@ -111,7 +111,6 @@ const Blog = () => {
   }, [filters.limit]);
 
   const handleCategoryClick = (category) => {
-   
     handleFilterChangeHook({
       target: {
         name: "limit",
@@ -121,7 +120,6 @@ const Blog = () => {
   };
 
   const handleClearFilter = () => {
-    
     handleFilterChangeHook({
       target: {
         name: "limit",
@@ -296,7 +294,9 @@ const Blog = () => {
             {/* Regular Blogs - Only this section will be filtered */}
             <div className="py-4">
               <div className="flex justify-between items-center pb-3 sm:pb-6">
-                <h2 className="text-lg sm:text-lg font-semibold text-black">Regular Blogs</h2>
+                <h2 className="text-lg sm:text-lg font-semibold text-black">
+                  Regular Blogs
+                </h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {blogs.length > 0 ? (

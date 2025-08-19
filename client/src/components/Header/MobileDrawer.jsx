@@ -294,9 +294,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                       ? "bg-brown text-white"
                       : "text-gray-700 bg-gray-100"
                   }`}
-                  role="tab"
-                  aria-selected={activeTab === item.title}
-                  aria-controls={`panel-${item.title}`}
+                  aria-label={`Open ${item.title} submenu`}
                 >
                   {item.title}
                 </button>
@@ -324,7 +322,13 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                     </div>
 
                     {openIndex === idx && category.links.length > 0 && (
-                      <div className={` ${category.links.length > 6 ? 'h-52 overflow-y-auto' : 'h-auto'} px-6 py-4 space-y-4  `}>
+                      <div
+                        className={` ${
+                          category.links.length > 6
+                            ? "h-52 overflow-y-auto"
+                            : "h-auto"
+                        } px-6 py-4 space-y-4  `}
+                      >
                         {category.links.map((link, i) => (
                           <Link
                             key={i}
