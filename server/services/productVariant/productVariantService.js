@@ -328,7 +328,7 @@ const productVariantService = {
       `${parseFloat(metalWeightInGram)}`,
       metalColor?.name
     );
-    const variantTitle = `${product?.name} - ${metalVariant?.purityLabel} - ${metalColor?.name}${gemstoneVariant ? " with " + gemstoneVariant?.clarity : ""}`;
+    const variantTitle = `${product?.name} ${metalVariant?.purityLabel} ${metalColor?.name}${gemstoneVariant ? " with " + gemstoneVariant?.clarity : ""}`;
 
     const createdVariant = await prisma.productVariant.create({
       data: {
@@ -534,7 +534,7 @@ const productVariantService = {
       const gstAmount = (final * gst) / 100;
       const finalWithGst = final + gstAmount;
 
-      const variantTitle = `${product.name} - ${metalVariant.purityLabel} - ${metalColor?.name}${
+      const variantTitle = `${product.name} ${metalVariant.purityLabel} ${metalColor?.name}${
         gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
       }`;
       console.log("variantTitle==>", variantTitle);
@@ -543,7 +543,7 @@ const productVariantService = {
         where: { id },
         data: {
           productVariantSlug: variantSlug,
-          productVariantTitle: `${product.name} - ${metalVariant.purityLabel} - ${metalColor?.name}${
+          productVariantTitle: `${product.name} ${metalVariant.purityLabel} ${metalColor?.name}${
             gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
           }`,
           metalVariantId,

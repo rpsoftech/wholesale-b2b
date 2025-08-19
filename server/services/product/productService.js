@@ -243,7 +243,7 @@ const productService = {
               metalColor?.name
             );
 
-            const variantTitle = `${product.name} - ${metalVariant.purityLabel} - ${metalColor?.name}${
+            const variantTitle = `${product.name} ${metalVariant.purityLabel} ${metalColor?.name}${
               gemstoneVariant ? " with " + gemstoneVariant.clarity : ""
             }`;
             console.log("variantTitle==>", variantTitle);
@@ -1012,7 +1012,7 @@ const productService = {
               });
             } else {
               // Update existing variant
-              const variantTitle = `${name} - ${metalVariant?.purityLabel} - ${metalColor.name}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`;
+              const variantTitle = `${name} ${metalVariant?.purityLabel} ${metalColor.name}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`;
               const productVariantSlug = generateSlug(
                 name,
                 metalVariant.purityLabel || "",
@@ -1109,7 +1109,7 @@ const productService = {
 
           return { product, variants };
         },
-        { timeout: 20000 }
+        { timeout: 70000  }
       );
     } catch (error) {
       console.error("Update Product Error:", error);
@@ -1825,7 +1825,7 @@ const productService = {
               const createdVariant = await tx.productVariant.create({
                 data: {
                   productVariantSlug,
-                  productVariantTitle: `${name} - ${metalVariant.purityLabel} - ${metalColor.name}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`,
+                  productVariantTitle: `${name} ${metalVariant.purityLabel} ${metalColor.name}${gemstoneVariant ? " with " + gemstoneVariant.clarity : ""}`,
                   numberOfDiamonds: parseInt(variant.numberOfDiamonds) || 0,
                   // numberOfgemStones: parseInt(variant.numberOfgemStones) || 0,
                   metalPrice: metalCost,
