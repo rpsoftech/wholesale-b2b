@@ -29,7 +29,7 @@ export const AuthContextProvider = ({ children }) => {
         }
       })
       .catch((err) => {
-        console.log("Customer session check failed", err.message);
+        // console.log("Customer session check failed", err.message);
         setUser(null);
       });
 
@@ -42,7 +42,7 @@ export const AuthContextProvider = ({ children }) => {
         }
       })
       .catch((err) => {
-        console.log("Admin session check failed", err.message);
+        // console.log("Admin session check failed", err.message);
         setIsAdmin(null);
       });
 

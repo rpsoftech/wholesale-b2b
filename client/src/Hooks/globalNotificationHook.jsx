@@ -6,7 +6,7 @@ const audio = new Audio("/Sound/happy-pop.mp3");
 
 const socket = io(import.meta.env.VITE_SOCKET_URL, {
   withCredentials: true,
-  transports: ["websocket"],
+  transports: ["websocket","polling"],
 });
 
 export function useGlobalAdminNotifications() {

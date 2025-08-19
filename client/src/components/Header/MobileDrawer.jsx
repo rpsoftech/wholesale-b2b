@@ -17,9 +17,9 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   useEffect(() => {
     fetchProductStyles("rings");
   }, []);
-  
+
   const fetchProductStyles = async (jewelryTypeSlug) => {
-    if (productStyles[jewelryTypeSlug]) return; 
+    if (productStyles[jewelryTypeSlug]) return;
 
     try {
       const response = await fetchProductStylesByJewelryType(jewelryTypeSlug);
@@ -52,118 +52,118 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
   };
 
   const generateMegaMenuDataWithStyles = () => {
-  const generateShopAllUrl = (params) => {
-    const baseUrl = "/shop-all";
-    const queryParams = new URLSearchParams();
+    const generateShopAllUrl = (params) => {
+      const baseUrl = "/shop-all";
+      const queryParams = new URLSearchParams();
 
-    Object.entries(params).forEach(([key, value]) => {
-      if (Array.isArray(value)) {
-        if (value.length > 0) {
-          queryParams.set(key, value.join(","));
+      Object.entries(params).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          if (value.length > 0) {
+            queryParams.set(key, value.join(","));
+          }
+        } else if (value) {
+          queryParams.set(key, value.toString());
         }
-      } else if (value) {
-        queryParams.set(key, value.toString());
-      }
-    });
+      });
 
-    return queryParams.toString()
-      ? `${baseUrl}?${queryParams.toString()}`
-      : baseUrl;
-  };
+      return queryParams.toString()
+        ? `${baseUrl}?${queryParams.toString()}`
+        : baseUrl;
+    };
 
-  const jewelryTypeMap = {
-    "RINGS": "rings",
-    "EARRINGS": "earrings",
-    "NECKLACES": "necklaces",
-    "BRACELETS": "bracelets",
-    "MEN'S COLLECTION": "mens-collection",
-    "GIFTS": "gifts"
-  };
+    const jewelryTypeMap = {
+      RINGS: "rings",
+      EARRINGS: "earrings",
+      NECKLACES: "necklaces",
+      BRACELETS: "bracelets",
+      "MEN'S COLLECTION": "mens-collection",
+      GIFTS: "gifts",
+    };
 
-  return {
-    RINGS: {
-      categories: [
-        {
-          title: "Shop By Style",
-          links: (productStyles["rings"] || []).map((style) => ({
-            name: style.name,
-            path: generateShopAllUrl({
-              productStyleSlug: style.productStyleSlug,
-              jewelryTypeSlug: "rings"
-            })
-          }))
-        },
-        ...megaMenuData.RINGS.categories.slice(1)
-      ],
-      images: megaMenuData.RINGS.images
-    },
-    EARRINGS: {
-      categories: [
-        {
-          title: "Shop By Style",
-          links: (productStyles["earrings"] || []).map((style) => ({
-            name: style.name,
-            path: generateShopAllUrl({
-              productStyleSlug: style.productStyleSlug,
-              jewelryTypeSlug: "earrings"
-            })
-          }))
-        },
-        ...megaMenuData.EARRINGS.categories.slice(1)
-      ],
-      images: megaMenuData.EARRINGS.images
-    },
-    NECKLACES: {
-      categories: [
-        {
-          title: "Shop By Style",
-          links: (productStyles["necklaces"] || []).map((style) => ({
-            name: style.name,
-            path: generateShopAllUrl({
-              productStyleSlug: style.productStyleSlug,
-              jewelryTypeSlug: "necklaces"
-            })
-          }))
-        },
-        ...megaMenuData.NECKLACES.categories.slice(1)
-      ],
-      images: megaMenuData.NECKLACES.images
-    },
-    BRACELETS: {
-      categories: [
-        {
-          title: "Shop By Style",
-          links: (productStyles["bracelets"] || []).map((style) => ({
-            name: style.name,
-            path: generateShopAllUrl({
-              productStyleSlug: style.productStyleSlug,
-              jewelryTypeSlug: "bracelets"
-            })
-          }))
-        },
-        ...megaMenuData.BRACELETS.categories.slice(1)
-      ],
-      images: megaMenuData.BRACELETS.images
-    },
-    "MEN'S COLLECTION": {
-      categories: [
-        {
-          title: "Shop By Style",
-          links: (productStyles["mens-collection"] || []).map((style) => ({
-            name: style.name,
-            path: generateShopAllUrl({
-              productStyleSlug: style.productStyleSlug,
-              jewelryTypeSlug: "mens-collection"
-            })
-          }))
-        },
-        ...megaMenuData["MEN'S COLLECTION"].categories.slice(1)
-      ],
-      images: megaMenuData["MEN'S COLLECTION"].images
-    },
-    GIFTS: megaMenuData.GIFTS
+    return {
+      RINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (productStyles["rings"] || []).map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "rings",
+              }),
+            })),
+          },
+          ...megaMenuData.RINGS.categories.slice(1),
+        ],
+        images: megaMenuData.RINGS.images,
+      },
+      EARRINGS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (productStyles["earrings"] || []).map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "earrings",
+              }),
+            })),
+          },
+          ...megaMenuData.EARRINGS.categories.slice(1),
+        ],
+        images: megaMenuData.EARRINGS.images,
+      },
+      NECKLACES: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (productStyles["necklaces"] || []).map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "necklaces",
+              }),
+            })),
+          },
+          ...megaMenuData.NECKLACES.categories.slice(1),
+        ],
+        images: megaMenuData.NECKLACES.images,
+      },
+      BRACELETS: {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (productStyles["bracelets"] || []).map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "bracelets",
+              }),
+            })),
+          },
+          ...megaMenuData.BRACELETS.categories.slice(1),
+        ],
+        images: megaMenuData.BRACELETS.images,
+      },
+      "MEN'S COLLECTION": {
+        categories: [
+          {
+            title: "Shop By Style",
+            links: (productStyles["mens-collection"] || []).map((style) => ({
+              name: style.name,
+              path: generateShopAllUrl({
+                productStyleSlug: style.productStyleSlug,
+                jewelryTypeSlug: "mens-collection",
+              }),
+            })),
+          },
+          ...megaMenuData["MEN'S COLLECTION"].categories.slice(1),
+        ],
+        images: megaMenuData["MEN'S COLLECTION"].images,
+      },
+      GIFTS: megaMenuData.GIFTS,
+    };
   };
-};
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
   };
@@ -206,28 +206,41 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
       <button
         onClick={() => setIsOpen(true)}
         className="xl:hidden focus:outline-none"
+        aria-label="Open navigation menu"
       >
-        <HiOutlineMenuAlt1 className="cursor-pointer size-5 sm:size-6" />
+        <HiOutlineMenuAlt1
+          className="cursor-pointer size-5 sm:size-6"
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 lg:hidden"></div>
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-50 lg:hidden"
+          role="presentation"
+        ></div>
       )}
-      
+
       <div
         className={`drawer-container fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
+        aria-label="Main navigation"
       >
         <div className=" ">
           {/* Header */}
           <div className="flex items-center justify-between p-4 bg-brown text-white">
             {!user ? (
-              <div                className="flex items-center gap-3 px-1 py-2 "
+              <button
+                className="flex items-center gap-3 px-1 py-2 w-full text-left"
                 onClick={toggleAuthDrawer}
+                aria-label="Tap to log in or sign up"
               >
                 <div className="bg-white text-black rounded-full p-3">
-                  <FaRegUser className="w-4 h-4 text-black" />
+                  <FaRegUser
+                    className="w-4 h-4 text-black"
+                    aria-hidden="true"
+                  />
                 </div>
                 <div>
                   <p className="text-xs font-light">Guest User</p>
@@ -235,9 +248,9 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                     Tap to Log In / Sign Up
                   </div>
                 </div>
-              </div>
+              </button>
             ) : (
-              <a href="/user/profile">
+              <Link to="/user/profile" aria-label="Go to my account">
                 <div className="flex items-center gap-3 px-1 py-2">
                   <div className="bg-white text-black rounded-full p-3">
                     {user.firstName?.charAt(0)}
@@ -250,13 +263,14 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                     </p>
                   </div>
                 </div>
-              </a>
+              </Link>
             )}
             <button
               onClick={() => setIsOpen(false)}
               className="text-white hover:text-black focus:outline-none"
+              aria-label="Close navigation menu"
             >
-              <HiX className="size-4" />
+              <HiX className="size-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -264,6 +278,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
             to="/shop-all"
             className="block px-4 py-4 border-b-2 border-gray-300"
             onClick={() => setIsOpen(false)}
+            aria-label="Shop all products"
           >
             <span className="text-sm font-medium text-gray-800">SHOP ALL</span>
           </Link>
@@ -279,6 +294,9 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                       ? "bg-brown text-white"
                       : "text-gray-700 bg-gray-100"
                   }`}
+                  role="tab"
+                  aria-selected={activeTab === item.title}
+                  aria-controls={`panel-${item.title}`}
                 >
                   {item.title}
                 </button>
@@ -332,8 +350,11 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                   <h2 className="text-xl font-bold text-white">
                     Welcome to Jupi Diamonds
                   </h2>
-                  <button onClick={toggleAuthDrawer}>
-                    <X size={24} className="text-white" />
+                  <button
+                    onClick={toggleAuthDrawer}
+                    aria-label="Close authentication dialog"
+                  >
+                    <X size={24} className="text-white" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -341,12 +362,20 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                   Login or Signup to access account and manage your orders.
                 </p>
                 <div className="flex gap-5">
-                  <button className="w-full text-xs  bg-white text-brown py-2 rounded-lg font-medium">
-                    <Link to="/signup">Sign Up</Link>
-                  </button>
-                  <button className="w-full text-xs bg-brown border border-white text-white py-2 rounded-lg font-medium">
-                    <Link to="/login">Login</Link>
-                  </button>
+                  <Link
+                    to="/signup"
+                    className="w-full text-xs bg-white text-brown py-2 rounded-lg font-medium text-center"
+                    aria-label="Sign up for an account"
+                  >
+                    Sign Up
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="w-full text-xs bg-brown border border-white text-white py-2 rounded-lg font-medium text-center"
+                    aria-label="Log in to your account"
+                  >
+                    Login
+                  </Link>
                 </div>
               </div>
             </div>

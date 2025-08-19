@@ -192,6 +192,7 @@ const Wishlist = ({ onClose }) => {
                   alt="Wishlist Empty"
                   className="w-40 h-32 opacity-90"
                   aria-hidden="true"
+                   style={{ aspectRatio: "1/1" }} 
                 />
                 <div className="text-center py-4 space-y-1">
                   <h3 className="text-lg font-medium text-gray-900">

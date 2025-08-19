@@ -1245,18 +1245,18 @@ const ProductPage = React.memo(() => {
 
                         <div className="product-info p-2">
                           <div>
-                            <h3 className="product-title text-sm text-black font-medium h-10 hidden md:block line-clamp-2">
+                            <h2 className="product-title text-sm text-black font-medium h-12 hidden md:block line-clamp-2">
                               {product.productVariantTitle
                                 .split(/\s+with\s+/i)[0]
                                 .trim()}{" "}
                               Gold
-                            </h3>
-                            <h3 className=" text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
+                            </h2>
+                            <h2 className=" text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
                               {product.productVariantTitle
                                 .split(/\s+with\s+/i)[0]
                                 .trim()}{" "}
                               Gold
-                            </h3>
+                            </h2>
 
                             <div className=" price-container items-center space-x-2 hidden md:flex">
                               <span className="text-lg font-semibold text-gray-900">

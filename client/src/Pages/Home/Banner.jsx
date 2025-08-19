@@ -16,13 +16,19 @@ const Banner = React.memo(({ banners }) => {
   return (
     <div className="relative w-full group">
       <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 md:pl-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <button className="swiper-button-prev-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform ">
+        <button
+          aria-label="Previous slide"
+          className="swiper-button-prev-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform "
+        >
           <ChevronLeft className="w-6 h-6 text-gray-800" />
         </button>
       </div>
 
       <div className="absolute inset-y-0 right-0 z-20 flex items-center pr-2 md:pr-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <button className="swiper-button-next-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform ">
+        <button
+          aria-label="Next slide"
+          className="swiper-button-next-custom cp bg-white bg-opacity-80 hover:bg-opacity-100 p-1 md:p-2 rounded-full shadow-lg transition-all duration-300 transform "
+        >
           <ChevronRight className="w-6 h-6 text-gray-800" />
         </button>
       </div>

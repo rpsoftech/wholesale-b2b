@@ -491,7 +491,7 @@ const Navbar = () => {
           <Link to="/" className=" items-center hidden sm:flex ">
             <img
               src="/jupi_logos.png"
-              alt="Jupi Logo"
+              alt="Jupi Logo - Home"
               loading="lazy"
               className="w-full h-12 xl:h-14 "
             />
@@ -567,7 +567,12 @@ const Navbar = () => {
                       <div className="pl-0 border-l">
                         <div className="grid grid-cols-2 gap-4 aspect-auto">
                           {megaMenu.images.map((image, imgIndex) => (
-                            <Link to={image.path} key={imgIndex} className="shine-wrapper">
+                            <Link
+                              to={image.path}
+                              key={imgIndex}
+                              className="shine-wrapper"
+                              aria-label={image.alt || `Product category ${imgIndex + 1}`}
+                            >
                               <img
                                 src={image.src}
                                 alt={image.alt}
@@ -599,7 +604,7 @@ const Navbar = () => {
               <Link to="/" className="flex items-center mr-4 ">
                 <img
                   src="/jupi_logos.png"
-                  alt="Jupi Logo"
+                  alt="Jupi Logo - Home"
                   loading="lazy"
                   className="h-9 sm:h-14 w-auto max-w-[100%] "
                 />
@@ -611,8 +616,15 @@ const Navbar = () => {
                 <SearchBar jewelleryType={navbarData?.jewelleryType} />
               </div>
               <div className="hidden lg:block">
-                <Link to="/wishlist" className="relative">
-                  <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5 " />
+                <Link
+                  to="/wishlist"
+                  className="relative"
+                  aria-label={`Wishlist with ${wishlistCount} items`}
+                >
+                  <FaRegHeart
+                    className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5 "
+                    aria-hidden="true"
+                  />
                   {wishlistCount > 0 && (
                     <span className="absolute -top-2 -right-2 bg-brown text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                       {wishlistCount}
@@ -621,8 +633,15 @@ const Navbar = () => {
                 </Link>
               </div>
               <div className="block lg:hidden">
-                <Link onClick={toggleWishlist} className="relative">
-                  <FaRegHeart className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5" />
+                <Link
+                  onClick={toggleWishlist}
+                  className="relative"
+                  aria-label={`Wishlist with ${wishlistCount} items`}
+                >
+                  <FaRegHeart
+                    className="cursor-pointer w-4 h-4 xl:w-5 xl:h-5"
+                    aria-hidden="true"
+                  />
                   {wishlistCount > 0 && (
                     <span className="absolute -top-2 -right-2 bg-brown text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
                       {wishlistCount}
@@ -643,12 +662,17 @@ const Navbar = () => {
                   onClick={() => setIsWishlistOpen(false)}
                 />
               )}
-              <button onClick={toggleCart} className="cursor-pointer relative">
+              <button
+                aria-label={`Shopping cart with ${cartCount} items`}
+                onClick={toggleCart}
+                className="cursor-pointer relative"
+              >
                 <svg
                   fill="none"
                   viewBox="0 0 28 28"
                   xmlns="http://www.w3.org/2000/svg"
                   className="w-5 h-5  xl:w-6 xl:h-6"
+                  aria-hidden="true"
                 >
                   <path
                     d="M9.647 9.412V8.265a4.588 4.588 0 019.177 0v1.147m-1.148 6.882V14m-6.882 2.294V14"
@@ -671,10 +695,14 @@ const Navbar = () => {
 
               <div className="relative ">
                 <button
+                  aria-label="User account"
                   onClick={toggleLoginDropdown}
                   className="login-dropdown-trigger flex items-center gap-1 hover:text-[#ce967e] transition"
                 >
-                  <BsPerson className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6" />
+                  <BsPerson
+                    aria-hidden="true"
+                    className="cursor-pointer w-5 h-5 xl:w-6 xl:h-6"
+                  />
                 </button>
 
                 {isLoginDropdownOpen && (
