@@ -116,7 +116,7 @@ const GiftVouchers = () => {
   useEffect(() => {
     fetchVouchers();
     fetchCustomers();
-  }, [debouncedSearch, filters.isRedeemed,filters.page, filters.limit]);
+  }, [debouncedSearch, filters.isRedeemed, filters.page, filters.limit]);
 
   const formik = useFormik({
     initialValues: {
@@ -302,10 +302,6 @@ const GiftVouchers = () => {
             <>
               <div className="bg-gray-100 p-2 rounded-md text-xs">
                 <div className="flex flex-col gap-1 text-gray-600">
-                  <div className="flex items-center text-gray-600">
-                    <FiCreditCard className="text-gray-400 mr-2 flex-shrink-0" />
-                    <span>Order: {voucher.orderId}</span>
-                  </div>
                   {voucher.redeemedAt && (
                     <>
                       <div className="flex items-center">
