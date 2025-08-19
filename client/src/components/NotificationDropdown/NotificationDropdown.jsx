@@ -12,8 +12,8 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
      
   const handleClick = async (e) => {
     e.preventDefault();
-    if (notification.status === "UNREAD") {
-      await markAsRead(notification.id);
+    if (notification.status === "UNREAD") {  
+      await markAsRead(notification.id);         
     }
     closeDropdown();
      if (!notification.referenceId) {
