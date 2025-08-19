@@ -74,6 +74,8 @@ export async function calculateOrderPricing(
     }
   }
 
+  let giftAmountValue=0
+
   if (giftCardId) {
     const giftCard = await prisma.giftCard.findUnique({ where: { id: giftCardId } });
 
@@ -83,7 +85,7 @@ export async function calculateOrderPricing(
       (!giftCard.expiresAt || giftCard.expiresAt > new Date()) &&
       giftCard.assignedToId === customerId
     ) {
-      discountAmountPrice += giftCard.value;
+      giftAmountValue += giftCard.value;
     }
   }
 
@@ -115,7 +117,7 @@ export async function calculateOrderPricing(
 
 
   // Total after discount (includes GST)
-  const discountedTotal = totalAmountPrice - discountAmountPrice;
+  let discountedTotal = totalAmountPrice - discountAmountPrice;
 
   // Overall GST rate as percentage
   const gstRatePercent = (gstAmountPrice / totalAmountPrice) * 100;
@@ -126,15 +128,12 @@ export async function calculateOrderPricing(
   // GST after discount
   gstAmountPrice = +(discountedTotal - totalBasePrice).toFixed(2);
 
-  console.log("Subtotal and GST after discount:", totalBasePrice, gstAmountPrice);
-
-
-
+  discountAmountPrice+=giftAmountValue
+  discountedTotal=totalAmountPrice-discountAmountPrice
 
 
   // Step 5: Convert
   const convertedAmt = await convertCurrency(discountedTotal, "INR", currency);
-
 
 
   // const baseAmountPriceBeforeDiscount = totalAmountPrice - gstAmountPrice;
