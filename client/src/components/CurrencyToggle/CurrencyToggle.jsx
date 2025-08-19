@@ -46,6 +46,7 @@ const CurrencyToggle = ({ currencyList }) => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={toggleDropdown}
+        aria-label={`Toggle currency dropdown`}
         className="flex items-center gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
       >
         <span className="hidden sm:block">({selectedCurrency})</span>
@@ -57,6 +58,7 @@ const CurrencyToggle = ({ currencyList }) => {
           className={`transition-transform hidden sm:block ${
             isOpen ? "rotate-180" : ""
           }`}
+          aria-hidden={true}
         />
       </button>
 

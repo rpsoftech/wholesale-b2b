@@ -33,7 +33,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
           to={generateShopAllUrl(occasions[0].occasionSlug,true)}
           className="sm:col-span-2 group block"
         >
-          <div className="jewelry-card relative overflow-hidden shadow-md">
+          <div className="jewelry-card relative overflow-hidden shadow-md aspect-auto">
             <img
               src={occasions[0].imageUrl}
               alt={occasions[0].name}
@@ -50,7 +50,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
           to={generateShopAllUrl(occasions[1].occasionSlug,true)}
           className="sm:col-span-2 group"
         >
-          <div className="jewelry-card relative overflow-hidden shadow-md">
+          <div className="jewelry-card relative overflow-hidden shadow-md aspect-auto">
             <img
               src={occasions[1].imageUrl}
               alt={occasions[1].name}
@@ -70,7 +70,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
             key={index}
             className="min-w-[280px] flex-shrink-0 group"
           >
-            <div className="jewelry-card relative overflow-hidden shadow-md  aspect-[1]">
+            <div className="jewelry-card relative overflow-hidden shadow-md  aspect-square">
               <img
                 src={item.imageUrl}
                 alt={item.name}
