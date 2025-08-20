@@ -569,6 +569,7 @@ export default function ProductDetailPage() {
               <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
                 <div className="flex gap-2 sm:gap-2 md:gap-3 text-xs md:text-xs xl:text-sm">
                   <button
+                    aria-label="Add to Cart"
                     onClick={async () => {
                       if (
                         currentVariant?.ScrewOption?.length > 0 &&
@@ -627,6 +628,7 @@ export default function ProductDetailPage() {
                     )}
                   </button>
                   <button
+                    aria-label="Add to Wishlist"
                     onClick={async () => {
                       if (isInWishlist(currentVariant?.id)) {
                         await removeFromWishlist(currentVariant?.id);
@@ -662,6 +664,7 @@ export default function ProductDetailPage() {
                 </div>
 
                 <button
+                  aria-label="Buy Now"
                   onClick={async () => {
                     if (
                       currentVariant?.ScrewOption?.length > 0 &&

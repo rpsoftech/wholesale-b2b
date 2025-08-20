@@ -56,7 +56,7 @@ const ShareButton = ({
 
   return (
     <>
-      <button
+      <button      
         onClick={() => setShowSharePopup(true)}
         className={`${positionClasses[position]} cp bg-white/60 hover:bg-white p-2 rounded-full shadow-md ${className}`}
         aria-label="Share product"

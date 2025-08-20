@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import { getPublicBanners } from "../../api/Public/publicApi";
+import React, { memo, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
@@ -8,7 +7,7 @@ import "swiper/css/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const Banner = React.memo(({ banners }) => {
+const Banner = memo(({ banners }) => {
   if (!banners || banners.length === 0) {
     return null;
   }
