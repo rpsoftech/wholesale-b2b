@@ -225,9 +225,9 @@ const OrderHistoryDetail = () => {
 
 
 
-   
 
-  
+
+
 
 
   // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
@@ -385,14 +385,14 @@ const OrderHistoryDetail = () => {
 
           {(orderDetail.status === "PENDING" ||
             orderDetail.status === "CONFIRMED") && (
-            <Button
-              className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
-              size="sm"
-              onClick={() => handleCancelClick(orderDetail)}
-            >
-              Cancel Order
-            </Button>
-          )}
+              <Button
+                className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+                size="sm"
+                onClick={() => handleCancelClick(orderDetail)}
+              >
+                Cancel Order
+              </Button>
+            )}
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -415,9 +415,9 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                        new Date(orderDetail.paymentHistory.paidAt),
-                        "dd MMM yyyy, hh:mm a"
-                      )
+                      new Date(orderDetail.paymentHistory.paidAt),
+                      "dd MMM yyyy, hh:mm a"
+                    )
                     : "N/A"}
                 </span>
               </div>
@@ -429,6 +429,12 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
+              {orderDetail?.giftCard?.value &&
+                <div className="flex justify-between">
+                  <span>Voucher</span>
+                  <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
+                </div>
+              }
               {/* {convertCouponAmount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
@@ -442,7 +448,7 @@ const OrderHistoryDetail = () => {
                   <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
                 </div>
               )} */}
-{/* 
+              {/* 
               {convertedDiscount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Discount</span>
@@ -463,7 +469,7 @@ const OrderHistoryDetail = () => {
   };
 
   console.log(orderDetail);
-  
+
 
   return (
     <main className="p-4 md:p-10 space-y-4">

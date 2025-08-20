@@ -71,9 +71,6 @@ const paymentService = {
       });
 
       
-   
-      console.log("find order is",findOrder);
-      
       
 
       const emailHtml = getOrderConfirmationTemplate({
