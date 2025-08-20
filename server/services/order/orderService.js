@@ -290,11 +290,11 @@ const orderService = {
         trackingUrl: `${process.env.FRONTEND_URL}/track-order/${order?.orderNumber}`,
       };
 
-      // await sendTwilioSMS(
-      //   phoneNumber,
-      //   smsType, 
-      //   smsData
-      // );
+      await sendTwilioSMS(
+        phoneNumber,
+        smsType, 
+        smsData
+      );
 
       return { ...order, orderDetail };
     } catch (error) {
