@@ -470,6 +470,7 @@ const GiftVouchers = () => {
                     onValueChange={(value) =>
                       formik.setFieldValue("assignedToId", value)
                     }
+                    disabled={isEditMode}
                   >
                     <SelectTrigger className="text-xs sm:text-sm">
                       <SelectValue placeholder="Select a customer">

@@ -86,7 +86,8 @@ export const adminGiftCardController = {
   async updateGiftCard(req, res) {
     try {
       const { id } = req.params;
-      const { value, expiresAt } = req.body;
+      const {  value, expiresAt } = req.body;
+
       const giftCard = await giftCardService.updateGiftCard(id, {
         value,
         expiresAt: expiresAt ? new Date(expiresAt) : null,

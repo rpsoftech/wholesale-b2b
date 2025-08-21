@@ -15,16 +15,20 @@ export const giftCardService = {
     const existingGiftCard = await prisma.giftCard.findFirst({
       where: {
         assignedToId,
+        value,
         isRedeemed: false,
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
     });
 
     if (existingGiftCard) {
-      throw new Error("Customer already has an active gift card");
+      throw new Error(
+        "Customer already has an active gift card with the same value"
+      );
     }
 
     const code = generateGiftCardCode(customer?.firstName); // Pass customer name to code generator
+
     return await prisma.giftCard.create({
       data: {
         code,
@@ -37,12 +41,11 @@ export const giftCardService = {
   },
 
   // READ ALL
-  async getAllGiftCards({ search, isRedeemed ,query }) {
-    console.log("query",query);
-    
+  async getAllGiftCards({ search, isRedeemed, query }) {
+    console.log("query", query);
+
     const where = {};
 
-    
     if (search) {
       where.OR = [
         { code: { contains: search, mode: "insensitive" } },
@@ -117,11 +120,81 @@ export const giftCardService = {
       if (!id) {
         throw new Error("Gift card id is required");
       }
+
+      // First, get the current gift card to check its current state
+      const currentGiftCard = await prisma.giftCard.findUnique({
+        where: { id },
+        select: {
+          assignedToId: true,
+          value: true,
+          isRedeemed: true,
+          expiresAt: true,
+        },
+      });
+
+      if (!currentGiftCard) {
+        throw new Error("Gift card not found");
+      }
+
+      // Check if the gift card is already redeemed
+      if (currentGiftCard.isRedeemed) {
+        throw new Error("Cannot update a redeemed gift card");
+      }
+
+      // Determine what values to check for duplicates
+      const checkAssignedToId =
+        data.assignedToId !== undefined
+          ? data.assignedToId
+          : currentGiftCard.assignedToId;
+      const checkValue =
+        data.value !== undefined ? data.value : currentGiftCard.value;
+
+      const isValueChanging =
+        data.value !== undefined && data.value !== currentGiftCard.value;
+      const isCustomerChanging =
+        data.assignedToId !== undefined &&
+        data.assignedToId !== currentGiftCard.assignedToId;
+
+      // Only check for duplicates if either value or assignedToId is being changed
+      if (isValueChanging || isCustomerChanging) {
+        // If assignedToId is changing, ensure the customer exists
+        if (data.assignedToId !== undefined) {
+          const customerExists = await prisma.customer.findUnique({
+            where: { id: data.assignedToId },
+            select: { id: true },
+          });
+
+          if (!customerExists) {
+            throw new Error("Assigned customer not found");
+          }
+        }
+
+        // Check if the target customer already has an active gift card with the target value
+        const existingGiftCard = await prisma.giftCard.findFirst({
+          where: {
+            id: { not: id }, // Exclude the current gift card
+            assignedToId: checkAssignedToId,
+            value: checkValue,
+            isRedeemed: false,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+        });
+
+        if (existingGiftCard) {
+          throw new Error(
+            "Customer already has an active gift card with this value"
+          );
+        }
+      }
+
+      // Update the gift card in the database
       return await prisma.giftCard.update({
         where: { id },
         data,
       });
-    } catch (error) {}
+    } catch (error) {
+      throw error;
+    }
   },
 
   // DELETE
