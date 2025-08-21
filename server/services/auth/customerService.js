@@ -72,11 +72,49 @@ export const registerCustomer = async (data, session) => {
     const existingUser = await prisma.customer.findFirst({
       where: { OR: [{ email }, { phone }] },
     });
-    if (existingUser)
-      throw {
-        statusCode: 409,
-        message: "A user with this email or phone number already exists",
-      };
+
+    if (existingUser) {
+      if (existingUser.isVerifiedEmail) {
+        throw {
+          statusCode: 409,
+          message: "A user with this email or phone number already exists",
+        };
+      } else {
+        // Resend verification email for unverified user
+        const verifyLink = `${process.env.FRONTEND_URL}/auth/verifyemail?token=${existingUser.verifyToken}&role=${existingUser.role}`;
+
+        transporter
+          .sendMail({
+            to: email,
+            subject: "Verify Your Email",
+            html: `
+            <div>
+              <h2>${process.env.GREET_MESSAGE || "Welcome to Our Platform"}</h2>
+            </div>
+            <div style="max-width: 600px; margin: 0 auto; font-family: 'Segoe UI', sans-serif; color: #000; background-color: #fff; padding: 40px 30px; border: 1px solid #ddd;">
+              <h2 style="text-align: center; font-size: 22px; margin-bottom: 25px; border-bottom: 1px solid #000; padding-bottom: 10px;">Email Verification</h2>
+              <p style="font-size: 16px;">Hello ${existingUser.firstName},</p>
+              <p style="font-size: 16px;">Click below to verify your email:</p>
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${verifyLink}" style="background-color: #000; color: #fff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">
+                  Verify Email
+                </a>
+              </div>
+              <p style="font-size: 14px; color: #444;">If you didn't create this account, you can ignore this email.</p>
+              <p style="margin-top: 40px; font-size: 14px;">– The Team</p>
+            </div>
+          `,
+          })
+          .catch((err) => console.error("Email resend failed:", err));
+
+        return {
+          message:
+            "Verification email resent. Please check your email to verify your account.",
+          userId: existingUser.id,
+        };
+      }
+    }
+
     const [hashedPassword, token] = await Promise.all([
       bcrypt.hash(String(password), 10),
       bcrypt.hash(uuidv4(), 16),
@@ -321,8 +359,11 @@ export const loginCustomer = async (data, session) => {
     }
 
     if (!user.isVerifiedEmail) {
-  throw { status: 403, message: "Please verify your email before logging in" };
-}
+      throw {
+        status: 403,
+        message: "Please verify your email before logging in",
+      };
+    }
 
     // ✅ Check password
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -420,8 +461,6 @@ export const updateCustomer = async (customerId, data) => {
       removeProfileImage,
     } = data;
 
-    
-
     // ✅ Step 1: Check if customer exists
     const existingCustomer = await prisma.customer.findUnique({
       where: { id: customerId },
@@ -457,7 +496,7 @@ export const updateCustomer = async (customerId, data) => {
       ...(countryCode && { countryCode: countryCode.trim() }),
     };
 
-      if (removeProfileImage === 'true' || removeProfileImage === true) {
+    if (removeProfileImage === "true" || removeProfileImage === true) {
       updatedData.profileImage = null;
     }
 
