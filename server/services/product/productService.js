@@ -886,6 +886,7 @@ const productService = {
 
           for (let index = 0; index < productVariantData.length; index++) {
             const variant = productVariantData[index];
+            console.log("Processing variant:", variant);
 
             if (!variant.metalVariantId) {
               throw {
@@ -899,14 +900,16 @@ const productService = {
                 ? JSON.parse(variant.productSizeId)
                 : variant.productSizeId || [];
 
-            const screwOptions = (() => {
-              try {
-                const parsed = JSON.parse(variant.screwOption);
-                return Array.isArray(parsed) ? parsed : [];
-              } catch {
-                return [];
-              }
-            })();
+            // const screwOptions = (() => {
+            //   try {
+            //     const parsed = JSON.parse(variant.screwOption);
+            //     return Array.isArray(parsed) ? parsed : [];
+            //   } catch {
+            //     return [];
+            //   }
+            // })();
+
+            // console.log("Screw options:", screwOptions);
 
             const [metalVariant, gemstoneVariant, metalColor, chargeRange] =
               await Promise.all([
@@ -976,7 +979,7 @@ const productService = {
                   // newArrivalUntil: variant.newArrivalUntil,
                   returnPolicyText: variant.returnPolicyText,
                   note: variant.note,
-                  screwOptions,
+                  // screwOptions,
                   numberOfDiamonds: variant.numberOfDiamonds,
                   numberOfgemStones: variant.numberOfgemStones,
                   numberOfSideDiamonds: variant.numberOfSideDiamonds,
@@ -1082,14 +1085,14 @@ const productService = {
                   // newArrivalUntil: variant.newArrivalUntil || null,
                   returnPolicyText: variant.returnPolicyText || null,
                   note: variant.note || null,
-                  ScrewOption: {
-                    deleteMany: {},
-                    create: screwOptions.map((s) => ({
-                      screwMaterial: s.screwMaterial,
-                      screwType: s.screwType,
-                      notes: s.notes,
-                    })),
-                  },
+                  // ScrewOption: {
+                  //   deleteMany: {},
+                  //   create: screwOptions.map((s) => ({
+                  //     screwMaterial: s.screwMaterial,
+                  //     screwType: s.screwType,
+                  //     notes: s.notes,
+                  //   })),
+                  // },
                   updatedAt: new Date(),
                 },
                 include: {
