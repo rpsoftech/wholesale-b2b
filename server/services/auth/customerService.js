@@ -437,6 +437,7 @@ export const checkCustomerSession = async (customerId) => {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        profileImage: user.profileImage,
       },
       isAuthenticated: true,
     };

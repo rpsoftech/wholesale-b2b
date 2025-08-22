@@ -252,10 +252,20 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
             ) : (
               <Link to="/user/profile" aria-label="Go to my account">
                 <div className="flex items-center gap-3 px-1 py-2">
-                  <div className="bg-white text-black rounded-full p-3">
-                    {user.firstName?.charAt(0)}
-                    {user.lastName?.charAt(0)}
-                  </div>
+                  {user.profileImage ? (
+                    <img
+                      src={user.profileImage}
+                      alt="Profile"
+                      className="w-12 h-12 rounded-full object-fill"
+                    />
+                  ) : (
+                    <>
+                      <div className="bg-white text-black rounded-full p-3">
+                        {user.firstName?.charAt(0)}
+                        {user.lastName?.charAt(0)}
+                      </div>
+                    </>
+                  )}
                   <div>
                     <p className="text-xs font-light">My Account</p>
                     <p className="text-sm font-normal  cursor-pointer truncate">
