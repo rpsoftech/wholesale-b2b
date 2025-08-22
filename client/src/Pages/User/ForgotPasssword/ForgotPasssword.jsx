@@ -38,12 +38,12 @@ export default function ForgotPassword() {
   return (
     <>
       <div className="relative 2xl:container mx-auto">
-        <Link to="/" className="absolute top-4 md:top-6 left-4 md:left-6  ">
+        <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
           <img
-            src="/jupi-logo.png"
+            src="/jupi_logos.webp"
             loading="lazy"
             alt="Jupi Logo"
-            className="h-14 sm:h-14  "
+            className="h-8 sm:h-10"
           />
         </Link>
         <div className="min-h-screen text-xs xl:text-sm flex justify-between">
@@ -94,7 +94,7 @@ export default function ForgotPassword() {
           <div className="hidden lg:flex md:w-[350px] lg:w-[300px] xl:w-[450px] 2xl:w-[500px] bg-brown items-center relative">
             <div className="w-[110%] h-[85%] overflow-hidden rounded-lg absolute sm:-left-30 md:-left-40 lg:w-[140%] lg:-left-50 xl:w-[110%] xl:-left-50 2xl:w-[110%] 2xl:-left-60">
               <img
-                src="/home/LoginBanner.jpg"
+                src="/home/LoginBanner.webp"
                 alt="Jewelry"
                 loading="lazy"
                 className="w-full h-full object-cover"

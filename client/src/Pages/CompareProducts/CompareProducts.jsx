@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useCompare } from "../../Context/CompareContext";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { getProductComparison } from "../../api/Public/publicApi";
@@ -542,11 +542,11 @@ const CompareProducts = () => {
                     asChild
                     className="text-xs bg-brown text-white rounded-none w-full py-1.5"
                   >
-                    <a
-                      href={`/shop-all/details/${product?.productVariantSlug}`}
+                    <Link
+                      to={`/shop-all/details/${product?.productVariantSlug}`}
                     >
                       <AiFillThunderbolt className="inline mr-1" /> Buy Now
-                    </a>
+                    </Link>
                   </Button>
                 </div>
               ))}

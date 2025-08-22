@@ -3,7 +3,7 @@ import React from "react";
 const AboutBanner = () => {
   return (
     <div>
-      <section className="text-center py-6 md:py-10">
+      <section className="text-center py-6 md:py-10 2xl:container mx-auto">
         <h2 className="text-2xl md:text-3xl font-medium mb-2 md:mb-3">About Us</h2>
         <p className="text-sm md:text-base font-medium text-black mb-4 px-4 md:px-0 md:mb-2 leading-snug">
           Unveiling Love's Brilliance: Elevating Unforgettable Moments With Our
@@ -11,7 +11,7 @@ const AboutBanner = () => {
         </p>
         <div className="py-4 md:py-6">
           <img
-            src="/home/AbBanner.jpg"
+            src="/home/AbBanner.webp"
             alt="Diamonds"
             loading="lazy"
             className="mx-auto h-[200px] sm:h-[350px] md:h-[500px] object-cover w-full max-w-full shadow-md"

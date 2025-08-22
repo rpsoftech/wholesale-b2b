@@ -791,7 +791,7 @@ const ProductPage = React.memo(() => {
         image="/jupi-logo.png"
         url={window.location.href}
       />
-      <div className="flex flex-col py-4 md:py-8">
+      <div className="flex flex-col py-4 md:py-8 2xl:container mx-auto">
         <div className="flex items-start flex-col md:flex-row justify-between gap-0 md:gap-0 mt-2">
           <div className="md:sticky  md:top-4 md:h-screen overflow-y-auto scrollbarWidthNone border-r-2 w-full xl:px-4 md:w-[30%] lg:w-[25%] xl:w-[20%]">
             <nav className="text-xs xl:text-sm text-brown mb-2 md:mb-4 flex items-start md:items-center gap-2 px-4 md:px-6">
@@ -1288,7 +1288,7 @@ const ProductPage = React.memo(() => {
                 ) : (
                   <div className="col-span-2 lg:col-span-4  flex flex-col items-center justify-center space-y-4">
                     <img
-                      src="/home/no_product_available.png"
+                      src="/home/no_product_available.webp"
                       alt="No products"
                       className="w-auto h-80 "
                       loading="lazy"

@@ -13,7 +13,7 @@ const Banner = memo(({ banners }) => {
   }
 
   return (
-    <div className="relative w-full group">
+    <div className="relative w-full group 2xl:container mx-auto">
       <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 md:pl-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         <button
           aria-label="Previous slide"

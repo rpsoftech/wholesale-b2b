@@ -61,7 +61,7 @@ const DiamondShape = React.memo(({ shapes }) => {
   const shapeGroups = Object.values(groupedShapes);
 
   return (
-    <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative">
+    <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-12 bg-white text-center relative 2xl:container mx-auto">
       <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-3 md:mb-2 lg:mb-3">
         Shop by Diamond Shape
       </h2>

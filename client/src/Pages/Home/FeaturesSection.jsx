@@ -2,7 +2,7 @@ import React from "react";
 
 const FeaturesSection = () => {
   return (
-    <div className="w-full  py-8 bg-white">
+    <div className="w-full  py-8 bg-white 2xl:container mx-auto">
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img

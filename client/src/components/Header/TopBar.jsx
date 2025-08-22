@@ -34,7 +34,7 @@ const TopBar = () => {
     return null;
   }
   return (
-    <div className="bg-[#C68B73] text-white text-[11px] xl:text-sm px-4 md:px-6 py-2 sm:py-3 flex justify-center sm:justify-between items-center">
+    <div className="2xl:container mx-auto bg-[#C68B73] text-white text-[11px] xl:text-sm px-4 md:px-6 py-2 sm:py-3 flex justify-center sm:justify-between items-center ">
       {loading ? (
         <Skeleton width={200} height={16} />
       ) : (

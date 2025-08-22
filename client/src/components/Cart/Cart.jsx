@@ -208,7 +208,7 @@ const Cart = ({ onClose }) => {
               <div className="relative w-full h-40 md:h-60 mb-6">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <img
-                    src="/empty_cart.png"
+                    src="/empty_cart.webp"
                     alt="Empty Cart"
                     className="h-auto max-h-full w-auto max-w-full object-contain"
                     loading="lazy"

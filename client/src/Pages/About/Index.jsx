@@ -26,7 +26,7 @@ const About = () => {
       />
       <AboutBanner />
 
-      <section className="w-full bg-white py-6 md:py-12 px-4 md:px-16">
+      <section className="w-full bg-white py-6 md:py-12 px-4 md:px-16 2xl:container mx-auto">
         <div className=" mx-auto flex flex-col-reverse md:flex-row items-center justify-between gap-8 mb-16">
           <div className="md:w-1/2 text-center md:text-left">
             <p className="text-gray-800 text-sm sm:text-base text-balance sm:text-pretty md:text-lg leading-relaxed">
@@ -44,7 +44,7 @@ const About = () => {
           <div className="md:w-1/2 flex justify-center">
             <div className=" relative">
               <img
-                src="/home/Rectangle.png"
+                src="/home/Rectangle.webp"
                 alt="Diamond Ring"
                 loading="lazy"
                 className="w-full h-full object-cover "
@@ -66,7 +66,7 @@ const About = () => {
           <div className="md:w-1/2 flex justify-center">
             <div className=" relative">
               <img
-                src="/home/Subtract.png"
+                src="/home/Subtract.webp"
                 alt="Diamond Ring"
                 loading="lazy"
                 className="w-full h-full object-cover "
