@@ -106,7 +106,7 @@ const DailyWear = React.memo(() => {
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
         >
           {collections.map((item, index) => (
-            <div key={index} className="w-full flex-shrink-0 px-2">
+            <div key={index} className="w-full flex-shrink-0 ">
               <Link to={generateShopAllUrl(item.dailyWear)}>
                 <div className="carousel-item-container">
                   <img
