@@ -144,9 +144,9 @@ const adminService = {
                   ],
                 },
               },
-              {
-                isPaid: true,
-              },
+              // {
+              //   isPaid: true,
+              // },
             ],
           },
         }),
