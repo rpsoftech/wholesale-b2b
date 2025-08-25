@@ -962,7 +962,7 @@ const productVariantService = {
   async getProductVariantByName(query) {
     try {
       const productVariant = await prisma.productVariant.findMany({
-        where:{isActive:true},
+        where: { isActive: true },
         select: {
           productVariantTitle: true,
           id: true,
@@ -1484,69 +1484,69 @@ const productVariantService = {
       // }
 
       //filter by productStyle.......................................................
-      if (
-        productStyleSlug !== null &&
-        productStyleSlug !== undefined &&
-        productStyleSlug !== ""
-      ) {
-        whereFilter = {
-          ...whereFilter,
-          products: {
-            productStyle: {
-              some: {
-                productStyleSlug: {
-                  in: Array.isArray(productStyleSlug)
-                    ? productStyleSlug
-                    : productStyleSlug?.split(","),
-                },
-              },
-            },
-          },
-        };
-      }
+      // if (
+      //   productStyleSlug !== null &&
+      //   productStyleSlug !== undefined &&
+      //   productStyleSlug !== ""
+      // ) {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     products: {
+      //       productStyle: {
+      //         some: {
+      //           productStyleSlug: {
+      //             in: Array.isArray(productStyleSlug)
+      //               ? productStyleSlug
+      //               : productStyleSlug?.split(","),
+      //           },
+      //         },
+      //       },
+      //     },
+      //   };
+      // }
       //filter by collection.......................................................
-      if (
-        collectionSlug !== null &&
-        collectionSlug !== undefined &&
-        collectionSlug !== ""
-      ) {
-        whereFilter = {
-          ...whereFilter,
-          products: {
-            collection: {
-              some: {
-                collectionSlug: {
-                  in: Array.isArray(collectionSlug)
-                    ? collectionSlug
-                    : collectionSlug?.split(","),
-                },
-              },
-            },
-          },
-        };
-      }
+      // if (
+      //   collectionSlug !== null &&
+      //   collectionSlug !== undefined &&
+      //   collectionSlug !== ""
+      // ) {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     products: {
+      //       collection: {
+      //         some: {
+      //           collectionSlug: {
+      //             in: Array.isArray(collectionSlug)
+      //               ? collectionSlug
+      //               : collectionSlug?.split(","),
+      //           },
+      //         },
+      //       },
+      //     },
+      //   };
+      // }
 
       //filter by productStyle.......................................................
-      if (
-        jewelryTypeSlug !== null &&
-        jewelryTypeSlug !== undefined &&
-        jewelryTypeSlug !== ""
-      ) {
-        whereFilter = {
-          ...whereFilter,
-          products: {
-            jewelryType: {
-              jewelryTypeSlug: {
-                in: Array.isArray(jewelryTypeSlug)
-                  ? jewelryTypeSlug
-                  : jewelryTypeSlug?.split(","),
-              },
-            },
-          },
-        };
-      }
+      // if (
+      //   jewelryTypeSlug !== null &&
+      //   jewelryTypeSlug !== undefined &&
+      //   jewelryTypeSlug !== ""
+      // ) {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     products: {
+      //       jewelryType: {
+      //         jewelryTypeSlug: {
+      //           in: Array.isArray(jewelryTypeSlug)
+      //             ? jewelryTypeSlug
+      //             : jewelryTypeSlug?.split(","),
+      //         },
+      //       },
+      //     },
+      //   };
+      // }
 
-      //filter by occasion.......................................................
+      // filter by occasion.......................................................
       if (
         occasionSlug !== null &&
         occasionSlug !== undefined &&
@@ -1565,6 +1565,89 @@ const productVariantService = {
               },
             },
           },
+        };
+      }
+
+      //filter by jewelryType and productStyle with proper nesting
+      if (
+        (jewelryTypeSlug !== null &&
+          jewelryTypeSlug !== undefined &&
+          jewelryTypeSlug !== "") ||
+        (productStyleSlug !== null &&
+          productStyleSlug !== undefined &&
+          productStyleSlug !== "")
+      ) {
+        const productFilter = {};
+
+        // Add jewelry type filter if present
+        if (
+          jewelryTypeSlug !== null &&
+          jewelryTypeSlug !== undefined &&
+          jewelryTypeSlug !== ""
+        ) {
+          productFilter.jewelryType = {
+            jewelryTypeSlug: {
+              in: Array.isArray(jewelryTypeSlug)
+                ? jewelryTypeSlug
+                : jewelryTypeSlug?.split(","),
+            },
+          };
+        }
+
+        // Add product style filter if present
+        if (
+          productStyleSlug !== null &&
+          productStyleSlug !== undefined &&
+          productStyleSlug !== ""
+        ) {
+          productFilter.productStyle = {
+            some: {
+              productStyleSlug: {
+                in: Array.isArray(productStyleSlug)
+                  ? productStyleSlug
+                  : productStyleSlug?.split(","),
+              },
+            },
+          };
+        }
+
+        // Add collection filter if present (you might want to add this too)
+        if (
+          collectionSlug !== null &&
+          collectionSlug !== undefined &&
+          collectionSlug !== ""
+        ) {
+          productFilter.collection = {
+            some: {
+              collectionSlug: {
+                in: Array.isArray(collectionSlug)
+                  ? collectionSlug
+                  : collectionSlug?.split(","),
+              },
+            },
+          };
+        }
+
+        // Add occasion filter if present
+        // if (
+        //   occasionSlug !== null &&
+        //   occasionSlug !== undefined &&
+        //   occasionSlug !== ""
+        // ) {
+        //   productFilter.occasion = {
+        //     some: {
+        //       occasionSlug: {
+        //         in: Array.isArray(occasionSlug)
+        //           ? occasionSlug
+        //           : occasionSlug?.split(","),
+        //       },
+        //     },
+        //   };
+        // }
+
+        whereFilter = {
+          ...whereFilter,
+          products: productFilter,
         };
       }
 

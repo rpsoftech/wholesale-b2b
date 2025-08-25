@@ -569,11 +569,11 @@ const ProductPage = React.memo(() => {
             slug: style.productStyleSlug,
             label: style.name,
             count: 0,
-            // style.products?.reduce(
-            //   (total, product) =>
-            //     total + (product._count?.productVariant || 0),
-            //   0
-            // ) || 0,
+          //  count: style.products?.reduce(
+          //     (total, product) =>
+          //       total + (product._count?.productVariant || 0),
+          //     0
+          //   ) || 0,
             jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
