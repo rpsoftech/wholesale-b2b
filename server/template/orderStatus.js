@@ -120,7 +120,7 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
       <div style="max-width: 600px; margin: auto; font-family: 'Segoe UI', sans-serif; background-color: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
         <!-- Header -->
         <div style="background-color: #ce967e; padding: 24px; text-align: center;">
-              <img src="https://demo.jupidiamonds.com/jupi_logos.png" alt="Jupi Diamonds Logo" style="max-height: 40px;" />
+              <img src="https://jupidiamonds.com/jupi_logos.png" alt="Jupi Diamonds Logo" style="max-height: 40px;" />
         </div>
 
         <!-- Content -->
