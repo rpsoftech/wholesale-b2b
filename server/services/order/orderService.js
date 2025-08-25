@@ -317,6 +317,7 @@ const orderService = {
       transactionId,
       startDate,
       endDate,
+      isPaid,
     } = query;
     try {
       let whereFilter = {};
@@ -440,6 +441,14 @@ const orderService = {
         whereFilter = {
           ...whereFilter,
           status: status,
+        };
+      }
+
+      if (isPaid !== null && isPaid !== undefined && isPaid !== "") {
+        const paidBoolean = isPaid === 'true' || isPaid === true;
+        whereFilter = {
+          ...whereFilter,
+          isPaid: paidBoolean,
         };
       }
 

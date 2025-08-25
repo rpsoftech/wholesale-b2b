@@ -23,13 +23,13 @@ const OrderStatusCards = ({
       title: "Pending Orders",
       value: loading ? "..." : pendingOrder || 0,
       icon: <FaWallet className="text-md" />,
-      link: "/admin/orders?status=PENDING",
+      link: "/admin/orders?status=PENDING&isPaid=true",
     },
     {
       title: "Shipped Orders",
       value: loading ? "..." : shippedOrder || 0,
       icon: <GiTruck className="text-lg" />,
-      link: "/admin/orders?status=SHIPPED",
+      link: "/admin/orders?status=SHIPPED&isPaid=true",
     },
     // {
     //   title: "In Confirm Orders",
@@ -40,19 +40,19 @@ const OrderStatusCards = ({
       title: "Delivered Orders",
       value: loading ? "..." : completedOrder || 0,
       icon: <FaClipboardCheck className="text-md" />,
-      link: "/admin/orders?status=DELIVERED",
+      link: "/admin/orders?status=DELIVERED&isPaid=true",
     },
     {
       title: "Cancelled Orders",
       value: loading ? "..." : cancelledOrder || 0,
       icon: <FaBan className="text-md" />,
-      link: "/admin/orders?status=CANCELLED",
+      link: "/admin/orders?status=CANCELLED&isPaid=true",
     },
     {
       title: "Refund Requests",
       value: loading ? "..." : refundedOrder || 0,
       icon: <FaUndo className="text-md" />,
-      link: "/admin/orders?status=REFUNDED",
+      link: "/admin/orders?status=REFUNDED&isPaid=true",
     },
   ];
 

@@ -53,6 +53,7 @@ const Orders = () => {
         maxAmount: filters.maxAmount,
         startDate: filters.startDate,
         endDate: filters.endDate,
+        isPaid: filters.isPaid,
       });
       setOrder(response.data.data.order || []);
       console.log(response.data.data.order);
@@ -124,6 +125,7 @@ const Orders = () => {
     filters.maxAmount,
     filters.startDate,
     filters.endDate,
+    filters.isPaid,
   ]);
 
   const handlePageChange = (page) => {

@@ -122,6 +122,7 @@ const useFiltration = () => {
   const initialIsGift = searchParams.get("isGift") || "";
   const initialDailyWear = searchParams.get("dailyWear") || "";
   const initialMetalColorSlug = searchParams.get("metalColorSlug") || "";
+  const initialIsPaid = searchParams.get("isPaid") || "";
 
   const [filters, setFilters] = useState({
     clientStatus: initialClientStatus,
@@ -233,6 +234,7 @@ const useFiltration = () => {
     isGift: initialIsGift,
     dailyWear: initialDailyWear,
     metalColorSlug: initialMetalColorSlug,
+    isPaid: initialIsPaid,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -440,6 +442,7 @@ const useFiltration = () => {
     if (filters.dailyWear) params.set("dailyWear", filters.dailyWear);
     if (filters.metalColorSlug)
       params.set("metalColorSlug", filters.metalColorSlug);
+    if (filters.isPaid) params.set("isPaid", filters.isPaid);
 
     // For Multilpe Selects
     const arrayParams = [
@@ -763,6 +766,8 @@ const useFiltration = () => {
       isGift: "",
       dailyWear: "",
       metalColorSlug: "",
+
+      isPaid: "",
     });
   };
 

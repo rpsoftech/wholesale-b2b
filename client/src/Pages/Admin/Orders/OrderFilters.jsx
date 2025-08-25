@@ -67,6 +67,7 @@ const OrderFilters = ({ filters, handleFilterChangeHook, onApplyFilters,clearFil
       endDate: "",
       clearFilters: "",
     };
+    clearFilters();
     setLocalFilters(resetFilters);
     Object.entries(resetFilters).forEach(([name, value]) => {
       handleFilterChangeHook({ target: { name, value } });
