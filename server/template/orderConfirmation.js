@@ -96,10 +96,10 @@ export const getOrderConfirmationTemplate = (data) => {
 
       <!-- Footer -->
       <div style="background-color: #f2f2f2; text-align: center; padding: 16px; font-size: 13px; color: #666;">
-        © ${new Date().getFullYear()} Jupi Diamond. All rights reserved.
+        © ${new Date().getFullYear()} Jupi Diamonds. All rights reserved.
         <br/>
-        <a href="https://jupidiamonds.com/contact" style="color: #444; text-decoration: underline;">Contact Us</a> |
-        <a href="https://jupidiamonds.com/privacy" style="color: #444; text-decoration: underline;">Privacy Policy</a>
+        <a href="https://jupidiamonds.com/contact-us" style="color: #444; text-decoration: underline;">Contact Us</a> |
+        <a href="https://jupidiamonds.com/privacy-policy" style="color: #444; text-decoration: underline;">Privacy Policy</a>
       </div>
     </div>
   `;
