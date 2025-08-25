@@ -85,6 +85,7 @@ export const registerCustomer = async (data, session) => {
 
         transporter
           .sendMail({
+            from: process.env.SENDING_EMAIL,
             to: email,
             subject: "Verify Your Email",
             html: `
@@ -161,6 +162,7 @@ export const registerCustomer = async (data, session) => {
 
     transporter
       .sendMail({
+        from: process.env.SENDING_EMAIL,
         to: email,
         subject: "Verify Your Email",
         html: `

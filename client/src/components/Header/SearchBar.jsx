@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { MdSearch, MdClose } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { fetchProductName } from "../../api/Public/publicApi";
 
 const SearchBar = ({ jewelleryType }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,6 +10,24 @@ const SearchBar = ({ jewelleryType }) => {
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await fetchProductName();
+      setData(response?.data?.data?.productVariant);
+    } catch (err) {
+      console.log(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const availableSuggestions = [
     { title: "Home", path: "/" },
@@ -51,7 +70,6 @@ const SearchBar = ({ jewelleryType }) => {
     { title: "Address Book", path: "/user/address-book" },
     { title: "Order History", path: "/user/order-history" },
     { title: "My Gifts", path: "/user/my-gifts" },
-
   ];
 
   // const jewelryTypeMappings = {

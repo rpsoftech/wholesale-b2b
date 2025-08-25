@@ -75,6 +75,7 @@ export async function retailerRegister(data) {
   console.log("Verification Link:", verifyLink);
 
   await transporter.sendMail({
+    from: process.env.SENDING_EMAIL,
     to: email,
     subject: "Please Verify Your Email",
     html: `

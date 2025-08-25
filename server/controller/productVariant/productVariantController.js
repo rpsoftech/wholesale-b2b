@@ -50,6 +50,28 @@ const productVariantController = {
     }
   },
 
+    async getProductVariantByName(request, response) {
+    try {
+      const result = await productVariantService.getProductVariantByName(
+        request.query
+      );
+      return response.status(200).json({
+        success: true,
+        message: "ProductVariant fetched successfully",
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in getting ProductVariant: ${error}`);
+      const prismaError = handlePrismaError(error);
+      return response.json({
+        statusCode: prismaError.statusCode,
+        message: prismaError.message,
+        success: false,
+        code: prismaError.code,
+      });
+    }
+  },
+
   //fetch product variant public.........................................
   async getPublicProductVariant(request, response) {
     try {

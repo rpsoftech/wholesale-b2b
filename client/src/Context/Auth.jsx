@@ -42,7 +42,7 @@ export const AuthContextProvider = ({ children }) => {
         }
       })
       .catch((err) => {
-        // console.log("Admin session check failed", err.message);
+    // console.log("Admin session check failed", err.message);
         setIsAdmin(null);
       });
 

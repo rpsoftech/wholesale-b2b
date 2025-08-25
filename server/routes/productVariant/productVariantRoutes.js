@@ -4,6 +4,7 @@ import { upload } from "../../middleware/aws.file.stream.js";
 
 const router = Router();
 router.get("/fetch", productVariantController.getProductVariant);
+router.get("/fetch/name", productVariantController.getProductVariantByName);
 router.get("/fetch/:id", productVariantController.getProductVariantById);
 router.post(
   "/create",

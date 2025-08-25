@@ -51,6 +51,7 @@ export async function sendForgotPassword(request, response) {
 
     // Send password reset email
     await transporter.sendMail({
+      from: process.env.SENDING_EMAIL,
       to: user.email,
       subject: "Reset Your Password",
       html: `
@@ -155,10 +156,10 @@ export async function logoutUser(req, res) {
 
 export async function logoutAdmin(req, res) {
   try {
-    const result = await adminLogout(req); 
+    const result = await adminLogout(req);
     res.status(result.status).json({
       message: result.message,
-      role: result.role, 
+      role: result.role,
     });
   } catch (error) {
     console.error(`Error in Logout: ${error}`);

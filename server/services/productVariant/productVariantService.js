@@ -427,7 +427,6 @@ const productVariantService = {
         ScrewOption: true,
       },
     });
-    
 
     return {
       success: true,
@@ -953,6 +952,30 @@ const productVariantService = {
       return {
         productVariant,
         pagination: { page, limit, skip, totalPages, currentPage },
+      };
+    } catch (error) {
+      console.log(error);
+      throw error;
+    }
+  },
+
+  async getProductVariantByName(query) {
+    try {
+      const productVariant = await prisma.productVariant.findMany({
+        where:{isActive:true},
+        select: {
+          productVariantTitle: true,
+          id: true,
+        },
+      });
+
+      if (!productVariant) {
+        throw {
+          message: "ProductVariant not found",
+        };
+      }
+      return {
+        productVariant,
       };
     } catch (error) {
       console.log(error);
