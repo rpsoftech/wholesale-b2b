@@ -248,6 +248,17 @@ const useFiltration = () => {
     };
   }, [filters.search]);
 
+  useEffect(() => {
+    const searchParam = searchParams.get("search");
+    if (searchParam && searchParam !== filters.search) {
+      setFilters((prev) => ({
+        ...prev,
+        search: searchParam,
+      }));
+      setDebouncedSearch(searchParam);
+    }
+  }, [searchParams.get("search")]);
+
   const handlePaginationChange = (page, pageSize) => {
     setFilters((prev) => ({
       ...prev,
@@ -283,6 +294,11 @@ const useFiltration = () => {
     if (searchParams.get("maxPrice")) {
       newFilters.maxPrice =
         searchParams.get("maxPrice")?.split(",").filter(Boolean) || [];
+    }
+
+    if (searchParams.get("debouncedSearch")) {
+      newFilters.debouncedSearch =
+        searchParams.get("debouncedSearch")?.filter(Boolean) || [];
     }
 
     setFilters((prev) => ({

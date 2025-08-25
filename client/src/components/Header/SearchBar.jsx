@@ -3,6 +3,12 @@ import { MdSearch, MdClose } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { fetchProductName } from "../../api/Public/publicApi";
 
+// Define types for our suggestions
+const SuggestionType = {
+  PAGE: "page",
+  PRODUCT: "product",
+};
+
 const SearchBar = ({ jewelleryType }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -10,14 +16,14 @@ const SearchBar = ({ jewelleryType }) => {
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
-  const [data, setData] = useState([]);
+  const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const response = await fetchProductName();
-      setData(response?.data?.data?.productVariant);
+      setProductData(response?.data?.data?.productVariant || []);
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -30,55 +36,100 @@ const SearchBar = ({ jewelleryType }) => {
   }, []);
 
   const availableSuggestions = [
-    { title: "Home", path: "/" },
-    { title: "About Us", path: "/about-us" },
-    { title: "Shop all", path: "/shop-all" },
-    { title: "Blogs", path: "/blogs" },
-    { title: "Contact Us", path: "/contact-us" },
-    { title: "Payment Options", path: "/payment-options" },
-    { title: "4C's of Diamond", path: "/diamonds-4cs" },
+    { title: "Home", path: "/", type: SuggestionType.PAGE },
+    { title: "About Us", path: "/about-us", type: SuggestionType.PAGE },
+    { title: "Shop all", path: "/shop-all", type: SuggestionType.PAGE },
+    { title: "Blogs", path: "/blogs", type: SuggestionType.PAGE },
+    { title: "Contact Us", path: "/contact-us", type: SuggestionType.PAGE },
+    {
+      title: "Payment Options",
+      path: "/payment-options",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "4C's of Diamond",
+      path: "/diamonds-4cs",
+      type: SuggestionType.PAGE,
+    },
     {
       title: "Lab Grown Diamond Vs Natural Diamond",
       path: "/lab-grown-vs-natural-diamonds",
+      type: SuggestionType.PAGE,
     },
-    { title: "Ring Size Chart", path: "/rings-size-chart" },
-    { title: "FAQs", path: "/faqs" },
+    {
+      title: "Ring Size Chart",
+      path: "/rings-size-chart",
+      type: SuggestionType.PAGE,
+    },
+    { title: "FAQs", path: "/faqs", type: SuggestionType.PAGE },
     {
       title: "IGI Lab Grown Diamond Grading Report",
       path: "/lab-grown-diamond-grading-report",
+      type: SuggestionType.PAGE,
     },
-    { title: "Bracelet Size Chart", path: "/bracelets-size-chart" },
-    { title: "Necklace Size Chart", path: "/necklaces-size-chart" },
-    { title: "Bangles Size Chart", path: "/bangles-size-chart" },
-    { title: "Diamond Size Guide", path: "/diamond-size-guide" },
-    { title: "Privacy Policy", path: "/privacy-policy" },
-    { title: "Terms And Conditions", path: "/terms-and-conditions" },
+    {
+      title: "Bracelet Size Chart",
+      path: "/bracelets-size-chart",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Necklace Size Chart",
+      path: "/necklaces-size-chart",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Bangles Size Chart",
+      path: "/bangles-size-chart",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Diamond Size Guide",
+      path: "/diamond-size-guide",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Privacy Policy",
+      path: "/privacy-policy",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Terms And Conditions",
+      path: "/terms-and-conditions",
+      type: SuggestionType.PAGE,
+    },
     {
       title: "Exchange Return And Refund Policy",
       path: "/exchange-return-and-refund-policy",
+      type: SuggestionType.PAGE,
     },
-    { title: "Shipping Policy", path: "/shipping-policy" },
+    {
+      title: "Shipping Policy",
+      path: "/shipping-policy",
+      type: SuggestionType.PAGE,
+    },
     {
       title: "Lifetime Returns and Exchange Policy",
       path: "/lifetime-returns-and-exchange-policy",
+      type: SuggestionType.PAGE,
     },
     {
       title: "Diamond Color Customization Policy",
       path: "/diamond-color-customization-policy",
+      type: SuggestionType.PAGE,
     },
-    { title: "Profile", path: "/user/profile" },
-    { title: "Address Book", path: "/user/address-book" },
-    { title: "Order History", path: "/user/order-history" },
-    { title: "My Gifts", path: "/user/my-gifts" },
+    { title: "Profile", path: "/user/profile", type: SuggestionType.PAGE },
+    {
+      title: "Address Book",
+      path: "/user/address-book",
+      type: SuggestionType.PAGE,
+    },
+    {
+      title: "Order History",
+      path: "/user/order-history",
+      type: SuggestionType.PAGE,
+    },
+    { title: "My Gifts", path: "/user/my-gifts", type: SuggestionType.PAGE },
   ];
-
-  // const jewelryTypeMappings = {
-  //   "earrings": "earrings",
-  //   "rings": "rings",
-  //   "men's collection": "mens-collection",
-  //   "necklaces": "necklaces",
-  //   "bracelets": "bracelets"
-  // };
 
   const jewelryTypeMappings = jewelleryType.reduce((acc, type) => {
     acc[type.name.toLowerCase()] = type.jewelryTypeSlug;
@@ -104,43 +155,82 @@ const SearchBar = ({ jewelleryType }) => {
 
   useEffect(() => {
     if (searchQuery.trim()) {
-      const filtered = availableSuggestions.filter((item) =>
-        item.title.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setSuggestions(filtered);
+      // Filter page suggestions
+      const pageSuggestions = availableSuggestions
+        .filter((item) =>
+          item.title.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        .map((item) => ({ ...item, id: item.path }));
+
+      // Filter product suggestions
+      const productSuggestions = productData
+        .filter((product) =>
+          product.productVariantTitle
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())
+        )
+        .map((product) => ({
+          title: product.productVariantTitle,
+          id: product.id,
+          type: SuggestionType.PRODUCT,
+          productData: product, // Keep product data for better matching
+        }));
+
+      // Combine both with pages first, then products
+      const allSuggestions = [...pageSuggestions, ...productSuggestions];
+      setSuggestions(allSuggestions);
     } else {
       setSuggestions([]);
     }
-  }, [searchQuery]);
+  }, [searchQuery, productData]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
 
+      // First check if it's a jewelry type
       const jewelryTypeSlug = jewelryTypeMappings[query];
-
-      let bestMatch = availableSuggestions.find(
-        (item) => item.title.toLowerCase() === query
-      );
-
-      if (!bestMatch) {
-        bestMatch = availableSuggestions.find(
-          (item) =>
-            item.title.toLowerCase().startsWith(query) ||
-            item.title.toLowerCase().includes(query)
-        );
-      }
-
-      if (bestMatch && query.length >= 3) {
-        navigate(bestMatch.path);
-      } else if (jewelryTypeSlug) {
+      if (jewelryTypeSlug) {
         navigate(
           `/shop-all?jewelryTypeSlug=${jewelryTypeSlug}&limit=12&page=1`
         );
-      } else {
+        setIsOpen(false);
+        setSearchQuery("");
+        setSuggestions([]);
+        return;
+      }
+
+      // Check for exact page matches
+      const exactPageMatch = availableSuggestions.find(
+        (item) => item.title.toLowerCase() === query
+      );
+      
+      if (exactPageMatch) {
+        navigate(exactPageMatch.path);
+        setIsOpen(false);
+        setSearchQuery("");
+        setSuggestions([]);
+        return;
+      }
+
+      // Check for product matches in our suggestions
+      const productMatch = suggestions.find(
+        (suggestion) => 
+          suggestion.type === SuggestionType.PRODUCT && 
+          suggestion.title.toLowerCase().includes(query)
+      );
+      
+      if (productMatch) {
         navigate(
-          `/shop-all?search=${encodeURIComponent(searchQuery)}&limit=12&page=1`
+          `/shop-all?search=${encodeURIComponent(searchQuery)}&limit=12&page=1`,
+          { replace: true }
+        );
+      } else {
+        // Default to product search
+        navigate(
+          `/shop-all?search=${encodeURIComponent(searchQuery)}&limit=12&page=1`,
+          { replace: true }
         );
       }
 
@@ -150,8 +240,20 @@ const SearchBar = ({ jewelleryType }) => {
     }
   };
 
-  const handleSuggestionClick = (path) => {
-    navigate(path);
+  const handleSuggestionClick = (suggestion) => {
+    if (suggestion.type === SuggestionType.PAGE) {
+      navigate(suggestion.path);
+    } else if (suggestion.type === SuggestionType.PRODUCT) {
+      navigate(
+        `/shop-all?search=${encodeURIComponent(
+          suggestion.title
+        )}&limit=12&page=1`,
+        {
+          replace: true,
+        }
+      );
+    }
+
     setIsOpen(false);
     setSearchQuery("");
     setSuggestions([]);
@@ -210,10 +312,17 @@ const SearchBar = ({ jewelleryType }) => {
               <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-none shadow-lg max-h-60 overflow-auto">
                 {suggestions.map((suggestion, index) => (
                   <div
-                    key={index}
-                    className="px-2 sm:px-4 py-2 text-xs sm:text-sm hover:bg-gray-100 cursor-pointer"
-                    onClick={() => handleSuggestionClick(suggestion.path)}
+                    key={suggestion.id || suggestion.path}
+                    className={`px-2 sm:px-4 py-2 text-xs sm:text-sm hover:bg-gray-100 cursor-pointer flex items-center ${
+                      suggestion.type === SuggestionType.PRODUCT
+                        ? "text-[#bf592d]"
+                        : "text-gray-800"
+                    }`}
+                    onClick={() => handleSuggestionClick(suggestion)}
                   >
+                    {suggestion.type === SuggestionType.PRODUCT && (
+                      <MdSearch className="mr-2 size-4" />
+                    )}
                     {suggestion.title}
                   </div>
                 ))}
