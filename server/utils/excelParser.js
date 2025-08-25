@@ -66,7 +66,7 @@ export const parseExcelToProductPayload = (filePath) => {
 
     grouped[productKey].productVariants.push({
       metalVariantSlug: row["metalVariantSlug"]?.trim() || null,
-      metalColorSlug: row["metalColorSlug"]?.trim() || null,
+      metalColorSlug: row["metalColorSlug"]?.trim().toLowerCase() || null,
       gemstoneVariantSlug: row["gemstoneVariantSlug"]?.trim() || null,
       globalMakingChargeSlug: row["globalMakingChargeSlug"]?.trim() || null,
       globalDiscountSlug: row["globalDiscountSlug"]?.trim() || null,
