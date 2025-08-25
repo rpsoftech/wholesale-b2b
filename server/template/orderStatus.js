@@ -120,7 +120,7 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
       <div style="max-width: 600px; margin: auto; font-family: 'Segoe UI', sans-serif; background-color: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
         <!-- Header -->
         <div style="background-color: #ce967e; padding: 24px; text-align: center;">
-              <img src="https://demo.jupidiamonds.com/jupi_logos.png" alt="Jewellery Logo" style="max-height: 40px;" />
+              <img src="https://demo.jupidiamonds.com/jupi_logos.png" alt="Jupi Diamonds Logo" style="max-height: 40px;" />
         </div>
 
         <!-- Content -->
@@ -169,8 +169,8 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
        <div style="background-color: #f2f2f2; text-align: center; padding: 16px; font-size: 13px; color: #666;">
         © ${new Date().getFullYear()} Jupi Diamond. All rights reserved.
         <br/>
-        <a href="https://jupidiamonds.com/contact" style="color: #444; text-decoration: underline;">Contact Us</a> |
-        <a href="https://jupidiamonds.com/privacy" style="color: #444; text-decoration: underline;">Privacy Policy</a>
+        <a href="https://jupidiamonds.com/contact-us" style="color: #444; text-decoration: underline;">Contact Us</a> |
+        <a href="https://jupidiamonds.com/privacy-policy" style="color: #444; text-decoration: underline;">Privacy Policy</a>
       </div>
       </div>
     `;
