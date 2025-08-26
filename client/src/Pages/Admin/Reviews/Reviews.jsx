@@ -55,8 +55,6 @@ const Reviews = () => {
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [pagination, setPagination] = useState({});
 
-  const currentPage = pagination.page;
-  const totalPages = Math.ceil(pagination.totalCount / pagination.limit);
   const fetchData = async (page = 1) => {
     setLoading(true);
     try {
@@ -66,10 +64,10 @@ const Reviews = () => {
         search: debouncedSearch,
         isApproved: filters.isApproved || "",
       });
-      setReviews(response.data.data.reviews);
+      setReviews(response?.data?.data?.reviews);
+      setPagination(response?.data?.data?.pagination);
     } catch (err) {
       console.log(err.message);
-      toast.error("Failed to fetch reviews");
     } finally {
       setLoading(false);
     }
