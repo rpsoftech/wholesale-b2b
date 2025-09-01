@@ -230,6 +230,9 @@ const OrderDetail = () => {
   ];
 
 
+  
+
+
   return (
     <div className="container mx-auto py-8 text-xs sm:text-sm">
       <div className="flex flex-col gap-6">
@@ -862,7 +865,7 @@ const OrderDetail = () => {
 
         </div>
         <div>
-          {(orderDetail.status !== "REFUNDED") &&
+          {(orderDetail.status === "RETURN_APPROVED") &&
             <Button
               variant="outline"
               className="text-xs sm:text-sm text-white bg-red-500 w-fit"
