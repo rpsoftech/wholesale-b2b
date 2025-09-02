@@ -148,7 +148,7 @@ const MobileFooter = () => {
       <FooterDropdown title="Shopping">
         <ul className="space-y-4 text-xs">
           <li>
-            <Link to="/shop-all">Diamond Jewelery</Link>
+            <Link to="/shop-all">Diamond Jewelry</Link>
           </li>
           <li>
             <Link to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}>
@@ -440,7 +440,7 @@ const Footer = () => {
                   className="text-gray-800 hover:text-[#C68B73] hover:underline hover:underline-offset-2"
                   to={"/shop-all"}
                 >
-                  Diamond Jewelery
+                  Diamond Jewelry
                 </Link>
               </li>
               <li>
