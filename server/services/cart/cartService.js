@@ -127,7 +127,7 @@ const cartService = {
                         select: {
                           id: true,
                           jewelryTypeSlug: true,
-                          name: true, 
+                          name: true,
                         },
                       },
                     },
@@ -135,6 +135,9 @@ const cartService = {
                   ScrewOption: true,
                 },
               },
+            },
+            orderBy: {
+              createdAt: "desc",
             },
           },
         },

@@ -151,39 +151,39 @@ const Cart = ({ onClose }) => {
   const currentCartItems = getCurrentCartItems();
   const currentCartSummary = getCurrentCartSummary();
 
-  if (loading && !isGuest) {
-    return (
-      <div className=" p-6 bg-white rounded shadow">
-        <div className="flex justify-between items-center border-b pb-4 mb-4">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-6 w-6 rounded-full" />
-        </div>
+  // if (loading && !isGuest) {
+  //   return (
+  //     <div className=" p-6 bg-white rounded shadow">
+  //       <div className="flex justify-between items-center border-b pb-4 mb-4">
+  //         <Skeleton className="h-6 w-32" />
+  //         <Skeleton className="h-6 w-6 rounded-full" />
+  //       </div>
 
-        <div className="space-y-4 md:space-y-6 overflow-auto">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="flex gap-3 md:gap-4 items-start border-b pb-3 md:pb-4"
-            >
-              <Skeleton className="w-20 h-20 md:w-36 md:h-36" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-8 w-20" />
-              </div>
-            </div>
-          ))}
-        </div>
+  //       <div className="space-y-4 md:space-y-6 overflow-auto">
+  //         {[1, 2, 3].map((item) => (
+  //           <div
+  //             key={item}
+  //             className="flex gap-3 md:gap-4 items-start border-b pb-3 md:pb-4"
+  //           >
+  //             <Skeleton className="w-20 h-20 md:w-36 md:h-36" />
+  //             <div className="flex-1 space-y-2">
+  //               <Skeleton className="h-4 w-full" />
+  //               <Skeleton className="h-4 w-3/4" />
+  //               <Skeleton className="h-8 w-20" />
+  //             </div>
+  //           </div>
+  //         ))}
+  //       </div>
 
-        <div className="flex justify-between mt-6">
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-6 w-24" />
-        </div>
+  //       <div className="flex justify-between mt-6">
+  //         <Skeleton className="h-6 w-24" />
+  //         <Skeleton className="h-6 w-24" />
+  //       </div>
 
-        <Skeleton className="w-full h-12 mt-4" />
-      </div>
-    );
-  }
+  //       <Skeleton className="w-full h-12 mt-4" />
+  //     </div>
+  //   );
+  // }
 
   return (
     <>

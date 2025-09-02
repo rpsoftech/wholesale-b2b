@@ -81,10 +81,10 @@ export default function Login() {
       );
 
       if (failedMigrations.length > 0) {
-        console.error("Failed migrations:", failedMigrations);
-        toast.error(
-          `${failedMigrations.length} of ${guestCart.items.length} items couldn't be migrated`
-        );
+        console.log("Failed migrations:", failedMigrations);
+        // toast.error(
+        //   `${failedMigrations.length} of ${guestCart.items.length} items couldn't be migrated`
+        // );
       }
 
       if (successfulMigrations.length > 0) {
