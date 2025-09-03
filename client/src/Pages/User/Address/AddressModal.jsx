@@ -144,7 +144,6 @@ export default function AddressModal({
         cityDisplay: formData.cityName,
       };
 
-      console.log("Form Data:", dataToSend);
       await onSave(dataToSend);
     } catch (error) {
       console.error("Error saving address:", error);
