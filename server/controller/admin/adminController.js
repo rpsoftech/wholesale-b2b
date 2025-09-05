@@ -38,7 +38,6 @@ const adminController = {
     }
   },
 
-
   async fetchDashboardCount(request, response) {
     try {
       const result = await adminService.fetchDashboardCount(request.query);
@@ -56,7 +55,6 @@ const adminController = {
       });
     }
   },
-
 
   async fetchOutOfStockProducts(request, response) {
     try {
@@ -76,9 +74,6 @@ const adminController = {
     }
   },
 
-
-
-  
   //fetch by id...............................................
   async fetchStaffById(request, response) {
     try {
@@ -122,10 +117,23 @@ const adminController = {
         request.session
       );
 
+      if (result.statusCode === 206 && result.requiresOtp) {
+        return response.status(206).json({
+          message: result.message,
+          requiresOtp: true,
+        });
+      }
+
       return response.status(200).json(result);
     } catch (error) {
       console.error("Error in adminLogin:", error);
-
+      // Handle OTP required case from error (for backward compatibility)
+      if (error.statusCode === 206 && error.requiresOtp) {
+        return response.status(206).json({
+          message: error.message,
+          requiresOtp: true,
+        });
+      }
       // const prismaError = handlePrismaError(error);
       return response.status(error.statusCode || 500).json({
         message: error.message,

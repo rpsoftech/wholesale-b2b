@@ -348,7 +348,7 @@ const sendOTPEmail = async (email, firstName, otp) => {
       subject: "Your Login OTP",
       html: `
       
-          <div style="max-width: 600px; margin: 0 auto;  padding: 0; background-color: #fff; font-family: 'Segoe UI', Arial, sans-serif;">
+          <div style="max-width: 600px; margin: 0 auto;  padding: 0; background-color: #fff; font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse;">
     <tr>
       <td align="center" style="padding: 40px 0;">

@@ -2,6 +2,45 @@ import bcrypt from "bcryptjs";
 import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
 import { getEndOfDayUTCDate, getTodayUTCDate } from "../../utils/dateUtil.js";
+import crypto from "crypto";
+import transporter from "../../utils/nodeMailer.js";
+
+const generateOTP = () => {
+  return crypto.randomInt(100000, 999999).toString();
+};
+
+const sendAdminOTPEmail = async (email, name, otp) => {
+  try {
+    await transporter.sendMail({
+      from: process.env.SENDING_EMAIL,
+      to: email,
+      subject: "Your Admin Login OTP",
+      html: `
+        <div style="margin: 0; padding: 0;padding-top:60px; background-color: #fff; font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
+  <div style="max-width: 600px; border:2px solid #C68B73; margin: 0 auto; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); background-color: #fff; overflow: hidden;">
+    <div style="padding: 20px; background-color: #fff; text-align: center;">
+      <h2 style="color: #C68B73; margin-bottom: 20px; font-size: 24px;">Admin Login Verification</h2>
+      <p style="color: #666; font-size: 16px; line-height: 1.6;">Hello ${name},</p>
+      <p style="color: #666; font-size: 16px; line-height: 1.6;">Your one-time password (OTP) to access the admin dashboard is:</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <div style="display: inline-block; background-color: #f0f0f0; padding: 15px 25px; border-radius: 6px; font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #333;">
+          ${otp}
+        </div>
+      </div>
+      <p style="color: #999; font-size: 14px; text-align: center;">This OTP is valid for 10 minutes. Do not share it with anyone.</p>
+    </div>
+
+    <div style="text-align: center; padding: 30px; font-size: 12px; color: #fff; background-color: #C68B73;">
+      <p style="margin: 0;">© 2025, Jupi Diamonds. All Rights Reserved.</p>
+    </div>
+  </div>
+</div>
+      `,
+    });
+  } catch (error) {
+    console.error("Failed to send OTP email:", error);
+  }
+};
 
 const adminService = {
   async adminRegisteration(data) {
@@ -644,7 +683,7 @@ const adminService = {
   },
 
   async adminLoginFunction(data, session) {
-    const { email, password } = data;
+    const { email, password, otp } = data;
 
     if (!email || !password) {
       throw { statusCode: 400, message: "Provide all the required fields" };
@@ -675,13 +714,58 @@ const adminService = {
         );
       }
 
-      const isPasswordCorrect = await bcrypt.compare(
-        password,
-        existingAdmin.password
-      );
+      if (otp) {
+        // Verify OTP
+        if (existingAdmin.loginOtp !== otp) {
+          throw { statusCode: 400, message: "Invalid OTP" };
+        }
+
+        if (existingAdmin.loginOtpExpiry < new Date()) {
+          throw { statusCode: 400, message: "OTP has expired" };
+        }
+
+        // Clear OTP after successful verification
+        await prisma.admin.update({
+          where: { id: existingAdmin.id },
+          data: {
+            loginOtp: null,
+            loginOtpExpiry: null,
+            otpAttempts: 0,
+          },
+        });
+      } else {
+        // Password verification flow (only when OTP is not provided)
+       const isPasswordCorrect = await bcrypt.compare(password, existingAdmin.password);
 
       if (!isPasswordCorrect) {
         throw { statusCode: 401, message: "Invalid credential" };
+      }
+
+        // Generate and send OTP if not provided
+        const generatedOtp = generateOTP();
+        const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+        await prisma.admin.update({
+          where: { id: existingAdmin.id },
+          data: {
+            loginOtp: generatedOtp,
+            loginOtpExpiry: otpExpiry,
+            otpAttempts: 0,
+          },
+        });
+
+        // Send OTP via email
+        await sendAdminOTPEmail(
+          existingAdmin.email,
+          existingAdmin.name,
+          generatedOtp
+        );
+
+         return {
+        statusCode: 206,
+        message: "OTP sent to your email",
+        requiresOtp: true,
+      };
       }
 
       if (!session) {

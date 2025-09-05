@@ -212,6 +212,11 @@ model Admin {
   MetalVariantHistory MetalVariantHistory[]
   gemstoneUpdates     GemstoneHistory[]     @relation("AdminToGemstoneHistories")
   GiftCard            GiftCard[]
+
+  loginOtp            String?
+  loginOtpExpiry      DateTime?
+  otpAttempts         Int       @default(0)
+  otpLastAttempt      DateTime?
 }
 
 model Roles {
