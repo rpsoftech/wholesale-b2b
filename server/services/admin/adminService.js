@@ -682,8 +682,139 @@ const adminService = {
     }
   },
 
+  // async adminLoginFunction(data, session) {
+  //   const { email, password, otp } = data;
+
+  //   if (!email || !password) {
+  //     throw { statusCode: 400, message: "Provide all the required fields" };
+  //   }
+
+  //   try {
+  //     const existingAdmin = await prisma.admin.findFirst({
+  //       where: {
+  //         email,
+  //       },
+  //       include: {
+  //         role: {
+  //           include: {
+  //             permissions: true,
+  //           },
+  //         },
+  //         extraPermissions: true,
+  //       },
+  //     });
+  //     console.log("existingAdmin==", existingAdmin);
+  //     if (!existingAdmin) {
+  //       throw { statusCode: 404, message: "Admin not found" };
+  //     }
+
+  //     if (existingAdmin.isActive === false) {
+  //       throw new Error(
+  //         "Your account is currently inactive. Please contact support for verification."
+  //       );
+  //     }
+
+  //     if (otp) {
+  //       // Verify OTP
+  //       if (existingAdmin.loginOtp !== otp) {
+  //         throw { statusCode: 400, message: "Invalid OTP" };
+  //       }
+
+  //       if (existingAdmin.loginOtpExpiry < new Date()) {
+  //         throw { statusCode: 400, message: "OTP has expired" };
+  //       }
+
+  //       // Clear OTP after successful verification
+  //       await prisma.admin.update({
+  //         where: { id: existingAdmin.id },
+  //         data: {
+  //           loginOtp: null,
+  //           loginOtpExpiry: null,
+  //           otpAttempts: 0,
+  //         },
+  //       });
+  //     } else {
+  //       // Password verification flow (only when OTP is not provided)
+  //      const isPasswordCorrect = await bcrypt.compare(password, existingAdmin.password);
+
+  //     if (!isPasswordCorrect) {
+  //       throw { statusCode: 401, message: "Invalid credential" };
+  //     }
+
+  //       // Generate and send OTP if not provided
+  //       const generatedOtp = generateOTP();
+  //       const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+  //       await prisma.admin.update({
+  //         where: { id: existingAdmin.id },
+  //         data: {
+  //           loginOtp: generatedOtp,
+  //           loginOtpExpiry: otpExpiry,
+  //           otpAttempts: 0,
+  //         },
+  //       });
+
+  //       // Send OTP via email
+  //       await sendAdminOTPEmail(
+  //         existingAdmin.email,
+  //         existingAdmin.name,
+  //         generatedOtp
+  //       );
+
+  //        return {
+  //       statusCode: 206,
+  //       message: "OTP sent to your email",
+  //       requiresOtp: true,
+  //     };
+  //     }
+
+  //     if (!session) {
+  //       console.log("Session not initialized");
+  //       throw { statusCode: 500, message: "Session not initialized" };
+  //     }
+
+  //     const rolePermissions = existingAdmin?.role?.permissions?.map(
+  //       (rp) => rp.permission
+  //     );
+  //     const extraPermissions = existingAdmin.extraPermissions;
+  //     const permissions = [
+  //       ...(rolePermissions?.filter((p) => p) || []),
+  //       ...(extraPermissions?.filter(
+  //         (ep) =>
+  //           ep && !(rolePermissions || [])?.some((rp) => rp?.id === ep?.id)
+  //       ) || []),
+  //     ];
+
+  //     session.admin = {
+  //       id: existingAdmin.id,
+  //       email: existingAdmin.email,
+  //       phone: existingAdmin.phone,
+  //       name: existingAdmin.name,
+  //       role: existingAdmin?.role?.name,
+  //       status: existingAdmin.isActive,
+  //       permissions,
+  //     };
+
+  //     return {
+  //       message: "Admin login successfully",
+  //       data: {
+  //         id: existingAdmin.id,
+  //         email: existingAdmin.email,
+  //         phone: existingAdmin.phone,
+  //         name: existingAdmin.name,
+  //         role: existingAdmin?.role?.name,
+  //         status: existingAdmin.isActive,
+  //         permissions,
+  //       },
+  //     };
+  //   } catch (error) {
+  //     console.error("Error in adminLoginFunction:", error);
+  //     throw new Error("Something went wrong while login " + error.message);
+  //   }
+  // },
+
   async adminLoginFunction(data, session) {
-    const { email, password, otp } = data;
+    const { email, password } = data;
 
     if (!email || !password) {
       throw { statusCode: 400, message: "Provide all the required fields" };
@@ -714,58 +845,13 @@ const adminService = {
         );
       }
 
-      if (otp) {
-        // Verify OTP
-        if (existingAdmin.loginOtp !== otp) {
-          throw { statusCode: 400, message: "Invalid OTP" };
-        }
-
-        if (existingAdmin.loginOtpExpiry < new Date()) {
-          throw { statusCode: 400, message: "OTP has expired" };
-        }
-
-        // Clear OTP after successful verification
-        await prisma.admin.update({
-          where: { id: existingAdmin.id },
-          data: {
-            loginOtp: null,
-            loginOtpExpiry: null,
-            otpAttempts: 0,
-          },
-        });
-      } else {
-        // Password verification flow (only when OTP is not provided)
-       const isPasswordCorrect = await bcrypt.compare(password, existingAdmin.password);
+      const isPasswordCorrect = await bcrypt.compare(
+        password,
+        existingAdmin.password
+      );
 
       if (!isPasswordCorrect) {
         throw { statusCode: 401, message: "Invalid credential" };
-      }
-
-        // Generate and send OTP if not provided
-        const generatedOtp = generateOTP();
-        const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-        await prisma.admin.update({
-          where: { id: existingAdmin.id },
-          data: {
-            loginOtp: generatedOtp,
-            loginOtpExpiry: otpExpiry,
-            otpAttempts: 0,
-          },
-        });
-
-        // Send OTP via email
-        await sendAdminOTPEmail(
-          existingAdmin.email,
-          existingAdmin.name,
-          generatedOtp
-        );
-
-         return {
-        statusCode: 206,
-        message: "OTP sent to your email",
-        requiresOtp: true,
-      };
       }
 
       if (!session) {

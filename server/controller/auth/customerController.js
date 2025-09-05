@@ -107,30 +107,48 @@ export async function resendLoginOtpController(req, res, next) {
   }
 }
 
+// export async function customerLogin(req, res, next) {
+//   try {
+//     const result = await loginCustomer(req.body, req.session);
+
+//     if (result.requiresOtp) {
+//       return res.status(206).json({
+//         message: result.message,
+//         requiresOtp: true,
+//       });
+//     }
+
+//     return res.status(200).json({
+//       message: "User logged in successfully",
+//       data: result,
+//     });
+//   } catch (error) {
+//     console.error(`Error in customer Login ${error}`);
+//     if (error.status === 206 && error.requiresOtp) {
+//       return res.status(206).json({
+//         message: error.message,
+//         requiresOtp: true,
+//       });
+//     }
+
+//     return res.status(error.statusCode || 500).json({
+//       message: error.message || "Internal Server Error",
+//       statusCode: error.statusCode,
+//       code: error.code || "UNKNOWN",
+//     });
+//   }
+// }
+
+
 export async function customerLogin(req, res, next) {
   try {
     const result = await loginCustomer(req.body, req.session);
-
-    if (result.requiresOtp) {
-      return res.status(206).json({
-        message: result.message,
-        requiresOtp: true,
-      });
-    }
-
     return res.status(200).json({
       message: "User logged in successfully",
       data: result,
     });
   } catch (error) {
     console.error(`Error in customer Login ${error}`);
-    if (error.status === 206 && error.requiresOtp) {
-      return res.status(206).json({
-        message: error.message,
-        requiresOtp: true,
-      });
-    }
-
     return res.status(error.statusCode || 500).json({
       message: error.message || "Internal Server Error",
       statusCode: error.statusCode,
