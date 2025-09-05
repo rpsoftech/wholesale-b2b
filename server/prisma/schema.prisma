@@ -94,6 +94,11 @@ model Customer {
   // Gift cards assigned to this customer
   GiftCards     GiftCard[]      @relation("AssignedGiftCards")
 
+  loginOtp          String?
+  loginOtpExpiry    DateTime?
+  otpAttempts       Int       @default(0)
+  otpLastAttempt    DateTime?
+
   // Gift cards redeemed by this customer
   RedeemedGiftCards GiftCard[] @relation("RedeemedGiftCards")
   wishlist          Wishlist[]

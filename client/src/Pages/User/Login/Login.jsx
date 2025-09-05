@@ -1,11 +1,11 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { userLogin } from "../../../api/User/AuthApi";
+import { resendOtp, userLogin, verifyOtp } from "../../../api/User/AuthApi";
 import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { AuthContext } from "../../../Context/Auth";
 import useAuth from "../../../Hooks/useAuth";
-import { FaEye, FaEyeSlash } from "react-icons/fa6";
+import { FaArrowLeft, FaEye, FaEyeSlash } from "react-icons/fa6";
 import {
   addItemToCart,
   fetchCartByCustomer,
@@ -19,8 +19,15 @@ export default function Login() {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    otp: "",
   });
   const [loading, setLoading] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+   const [otpDigits, setOtpDigits] = useState(Array(6).fill(""));
+  const otpInputRefs = useRef([]);
+
   const navigate = useNavigate();
   const location = useLocation();
   const { setCartData, setCartCount } = useCart();
@@ -29,6 +36,14 @@ export default function Login() {
   const from =
     (location.state && location.state.from && location.state.from.pathname) ||
     "/";
+
+  // Countdown timer for OTP resend
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countdown]);
 
   // Function to migrate guest cart to user cart
   const migrateGuestCart = async () => {
@@ -124,6 +139,85 @@ export default function Login() {
     }));
   };
 
+
+  // Handle OTP digit input
+  const handleOtpChange = (index, value) => {
+    // Only allow numbers
+    if (!/^\d*$/.test(value)) return;
+    
+    const newOtpDigits = [...otpDigits];
+    newOtpDigits[index] = value;
+    setOtpDigits(newOtpDigits);
+    
+    // Update the formData.otp with the complete OTP
+    const otpValue = newOtpDigits.join('');
+    setFormData(prev => ({ ...prev, otp: otpValue }));
+    
+    // Auto-focus next input if value is entered
+    if (value && index < 5) {
+      otpInputRefs.current[index + 1].focus();
+    }
+  };
+
+  // Handle backspace in OTP inputs
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      // Move to previous input on backspace if current is empty
+      otpInputRefs.current[index - 1].focus();
+    }
+  };
+
+  // Handle paste event for OTP
+  const handleOtpPaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text');
+    const pastedDigits = pastedData.slice(0, 6).split('');
+    
+    if (/^\d+$/.test(pastedData)) {
+      const newOtpDigits = [...otpDigits];
+      
+      pastedDigits.forEach((digit, i) => {
+        if (i < 6) {
+          newOtpDigits[i] = digit;
+        }
+      });
+      
+      setOtpDigits(newOtpDigits);
+      setFormData(prev => ({ ...prev, otp: newOtpDigits.join('') }));
+      
+      // Focus the next empty input or the last one
+      const nextEmptyIndex = newOtpDigits.findIndex(digit => digit === '');
+      if (nextEmptyIndex !== -1 && nextEmptyIndex < 6) {
+        otpInputRefs.current[nextEmptyIndex].focus();
+      } else {
+        otpInputRefs.current[5].focus();
+      }
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setResendLoading(true);
+    try {
+      const response = await resendOtp({ email: formData.email });
+      setCountdown(60); // 60 seconds countdown
+      setOtpDigits(Array(6).fill(""));
+      setFormData(prev => ({ ...prev, otp: "" }));
+      otpInputRefs.current[0].focus();
+      toast.success("OTP resent successfully");
+    } catch (error) {
+      console.error("Resend OTP error:", error);
+      if (error.response && error.response.data) {
+        toast.error(
+          error.response.data.message ||
+            "Failed to resend OTP. Please try again."
+        );
+      } else {
+        toast.error("Failed to resend OTP. Please try again.");
+      }
+    } finally {
+      setResendLoading(false);
+    }
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email) {
@@ -136,19 +230,54 @@ export default function Login() {
       return;
     }
 
+    if (otpSent && !formData.otp) {
+      toast.error("OTP is required");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await userLogin(formData);
+      let response;
+
+      if (otpSent) {
+        // Verify OTP
+        response = await verifyOtp({
+          email: formData.email,
+          otp: formData.otp,
+        });
+        console.log("OTP verification response:", response);
+      } else {
+        // Initial login request
+        response = await userLogin(formData);
+        console.log("Login response:", response);
+
+        // Handle 206 status (OTP required)
+        if (response.status === 206 && response.data.requiresOtp) {
+          setOtpSent(true);
+          setCountdown(60);
+          toast.success("OTP sent to your email");
+          setLoading(false);
+          return;
+        }
+      }
+
       if (response.status === 200) {
         toast.success("Login successful!", {
           description: "You are now being redirected...",
         });
-        setUser(response.data.data.data);
+
+        let userData;
+        if (otpSent) {
+          userData = response.data.data;
+        } else {
+          userData = response.data.data.data;
+        }
+        setUser(userData);
+
         const isBuyNow = location.state?.from?.isBuyNow;
         const productData = location.state?.productData;
 
-        
         if (isBuyNow && productData) {
           // Add the buy now item to the user's cart
           const payload = {
@@ -159,7 +288,7 @@ export default function Login() {
           };
 
           await addItemToCart(payload);
-          
+
           const response = await fetchCartByCustomer();
           setCartData(response.data.data);
           setCartCount(response.data.data?.cartSummery?.cartItemsCount || 0);
@@ -189,6 +318,19 @@ export default function Login() {
       }
     } catch (err) {
       console.log("Login error:", err);
+
+      if (
+        err.response &&
+        err.response.status === 206 &&
+        err.response.data.requiresOtp
+      ) {
+        setOtpSent(true);
+        setCountdown(60);
+        toast.success("OTP sent to your email");
+        setLoading(false);
+        return;
+      }
+
       if (err.response && err.response.data) {
         toast.error(
           err.response.data.message || "Login failed. Please try again."
@@ -199,6 +341,12 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const goBackToLogin = () => {
+    setOtpSent(false);
+    setFormData((prev) => ({ ...prev, otp: "" }));
+    setOtpDigits(Array(6).fill(""));
   };
 
   return (
@@ -216,7 +364,19 @@ export default function Login() {
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-10 md:px-20 py-20 lg:py-0">
           <div className=" mx-auto w-full">
             {" "}
-            <h1 className="text-2xl font-medium mb-6">Login</h1>
+            {otpSent && (
+              <button
+                onClick={goBackToLogin}
+                className="flex items-center text-gray-600 mb-4 hover:text-brown"
+              >
+                <FaArrowLeft className="mr-2" />
+                Back to Login
+              </button>
+            )}
+            <h1 className="text-2xl font-medium mb-6">
+              {" "}
+              {otpSent ? "Verify OTP" : "Login"}
+            </h1>
             <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
               <div>
                 <label className="block  font-medium text-gray-700 mb-1">
@@ -229,60 +389,107 @@ export default function Login() {
                   className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
                   value={formData.email}
                   onChange={handleChange}
+                  disabled={otpSent}
                 />
               </div>
 
-              <div>
-                <label className="block  font-medium text-gray-700 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    placeholder="Enter your password"
-                    className="w-full px-4 py-2 border border-gray-300 rounded pr-10 focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
-                    value={formData.password}
-                    onChange={handleChange}
-                  />
-                  <span
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer"
-                    onClick={togglePasswordVisibility}
-                  >
-                    {showPassword ? (
-                      <FaEyeSlash className="size-4 md:size-5" />
-                    ) : (
-                      <FaEye className="size-4 md:size-5" />
-                    )}
-                  </span>
-                </div>
-              </div>
+              {!otpSent && (
+                <>
+                  <div>
+                    <label className="block font-medium text-gray-700 mb-1">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="Enter your password"
+                        className="w-full px-4 py-2 border border-gray-300 rounded pr-10 focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
+                        value={formData.password}
+                        onChange={handleChange}
+                      />
+                      <span
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer"
+                        onClick={togglePasswordVisibility}
+                      >
+                        {showPassword ? (
+                          <FaEyeSlash className="size-4 md:size-5" />
+                        ) : (
+                          <FaEye className="size-4 md:size-5" />
+                        )}
+                      </span>
+                    </div>
+                  </div>
 
-              <div className="flex justify-end  text-gray-600 items-center">
-                <Link to="/forgot-password" className="hover:underline">
-                  Forgot Password?
-                </Link>
-              </div>
+                  <div className="flex justify-end text-gray-600 items-center">
+                    <Link to="/forgot-password" className="hover:underline">
+                      Forgot Password?
+                    </Link>
+                  </div>
+                </>
+              )}
+
+               {otpSent && (
+                <div>
+                  <label className="block font-medium text-gray-700 mb-1">
+                    Enter 6-digit OTP
+                  </label>
+                  <div className="flex space-x-2 justify-between mb-2">
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <input
+                        key={index}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={1}
+                        className="w-10 h-10 text-center border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#ce967e]"
+                        value={otpDigits[index]}
+                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                        onPaste={handleOtpPaste}
+                        ref={(el) => (otpInputRefs.current[index] = el)}
+                      />
+                    ))}
+                  </div>
+                  <div className="text-sm text-gray-600 mt-2">
+                    OTP sent to your email. Valid for 10 minutes.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    disabled={countdown > 0 || resendLoading}
+                    className="text-brown hover:underline text-sm mt-2 disabled:opacity-50"
+                  >
+                    {resendLoading
+                      ? "Sending..."
+                      : countdown > 0
+                      ? `Resend in ${countdown}s`
+                      : "Resend OTP"}
+                  </button>
+                </div>
+              )}
 
               <button
                 type="submit"
                 className={`${
                   loading ? "cursor-not-allowed" : "cp"
-                } w-full bg-brown text-white font-medium py-2 rounded  shadow transition disabled:opacity-70`}
+                } w-full bg-brown text-white font-medium py-2 rounded shadow transition disabled:opacity-70`}
                 disabled={loading}
               >
-                {loading ? <ButtonLoading /> : "Login"}
+                {loading ? <ButtonLoading /> : otpSent ? "Verify OTP" : "Login"}
               </button>
 
-              <div className="text-center  text-gray-600 mt-2">
-                Don't have an account?{" "}
-                <Link
-                  to="/signup"
-                  className="text-brown hover:underline font-medium"
-                >
-                  Sign up
-                </Link>
-              </div>
+              {!otpSent && (
+                <div className="text-center text-gray-600 mt-2">
+                  Don't have an account?{" "}
+                  <Link
+                    to="/signup"
+                    className="text-brown hover:underline font-medium"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
             </form>
           </div>
         </div>

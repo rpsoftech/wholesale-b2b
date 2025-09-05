@@ -6,6 +6,7 @@ import {
   getCustomer,
   loginCustomer,
   registerCustomer,
+  resendLoginOtp,
   updateCustomer,
 } from "../../services/auth/customerService.js";
 
@@ -54,15 +55,82 @@ export async function getAllCustomers(req, res, next) {
   }
 }
 
+export async function verifyLoginOtp(req, res, next) {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        message: "Email and OTP are required",
+      });
+    }
+
+    const result = await loginCustomer({ email, otp }, req.session);
+
+    return res.status(200).json({
+      message: "OTP verified successfully",
+      data: result.data,
+    });
+  } catch (error) {
+    console.error(`Error in OTP verification ${error}`);
+    return res.status(error.statusCode || 500).json({
+      message: error.message || "Internal Server Error",
+      statusCode: error.statusCode,
+      code: error.code || "UNKNOWN",
+    });
+  }
+}
+
+// Add this controller for resending OTP
+export async function resendLoginOtpController(req, res, next) {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: "Email is required",
+      });
+    }
+
+    const result = await resendLoginOtp(email);
+
+    return res.status(200).json({
+      message: result.message,
+    });
+  } catch (error) {
+    console.error(`Error in resending OTP ${error}`);
+    return res.status(error.statusCode || 500).json({
+      message: error.message || "Internal Server Error",
+      statusCode: error.statusCode,
+      code: error.code || "UNKNOWN",
+    });
+  }
+}
+
 export async function customerLogin(req, res, next) {
   try {
     const result = await loginCustomer(req.body, req.session);
+
+    if (result.requiresOtp) {
+      return res.status(206).json({
+        message: result.message,
+        requiresOtp: true,
+      });
+    }
+
     return res.status(200).json({
       message: "User logged in successfully",
       data: result,
     });
   } catch (error) {
     console.error(`Error in customer Login ${error}`);
+    if (error.status === 206 && error.requiresOtp) {
+      return res.status(206).json({
+        message: error.message,
+        requiresOtp: true,
+      });
+    }
+
     return res.status(error.statusCode || 500).json({
       message: error.message || "Internal Server Error",
       statusCode: error.statusCode,
@@ -74,7 +142,7 @@ export async function customerLogin(req, res, next) {
 export const updateCustomerController = async (req, res) => {
   try {
     const customerId = req.session?.user?.id;
-    const profileImage  = req.files && (await uploadFilesToS3(req.files));
+    const profileImage = req.files && (await uploadFilesToS3(req.files));
 
     if (!customerId) {
       return res
@@ -84,7 +152,7 @@ export const updateCustomerController = async (req, res) => {
 
     const result = await updateCustomer(customerId, {
       ...req.body,
-      ...(profileImage  && { profileImage  }),
+      ...(profileImage && { profileImage }),
     });
     return res.status(200).json(result);
   } catch (error) {
