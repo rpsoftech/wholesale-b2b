@@ -246,11 +246,9 @@ export default function Login() {
           email: formData.email,
           otp: formData.otp,
         });
-        console.log("OTP verification response:", response);
       } else {
         // Initial login request
         response = await userLogin(formData);
-        console.log("Login response:", response);
 
         // Handle 206 status (OTP required)
         if (response.status === 206 && response.data.requiresOtp) {
@@ -317,7 +315,6 @@ export default function Login() {
         toast.error(response.data.message || "Login failed. Please try again.");
       }
     } catch (err) {
-      console.log("Login error:", err);
 
       if (
         err.response &&
