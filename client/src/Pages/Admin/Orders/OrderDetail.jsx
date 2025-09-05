@@ -183,7 +183,6 @@ const OrderDetail = () => {
         const response = await orderRequestApproved(id, data);
 
         toast.success("Request approved successfully!");
-        console.log(response);
         if (response?.data?.data) {
           fetchOrderDetails()
         }

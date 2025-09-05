@@ -56,7 +56,6 @@ const Orders = () => {
         isPaid: filters.isPaid,
       });
       setOrder(response.data.data.order || []);
-      console.log(response.data.data.order);
 
       setPagination(response.data.data.pagination || {});
     } catch (err) {

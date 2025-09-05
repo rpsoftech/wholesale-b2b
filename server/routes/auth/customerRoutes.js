@@ -7,7 +7,9 @@ import {
   deleteCustomerController,
   fetchCustomer,
   getAllCustomers,
+  resendLoginOtpController,
   updateCustomerController,
+  verifyLoginOtp,
 } from "../../controller/auth/customerController.js";
 import {
   logoutAdmin,
@@ -25,6 +27,8 @@ router.get("/verifyemail", verifyEmail);
 router.get("/check/session", checkSession);
 router.post("/user/logout", logoutUser);
 router.post("/admin/logout", logoutAdmin);
+router.post('/verify-otp', verifyLoginOtp);
+router.post('/resend-otp', resendLoginOtpController);
 
 //admin access..............................
 router.get("/fetch/all", getAllCustomers);

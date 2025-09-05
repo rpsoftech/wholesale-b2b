@@ -2,7 +2,6 @@ import { format } from "date-fns";
 import React from "react";
 
 const StatusTracking = ({ historyStatus }) => {
-  console.log("History Status:", historyStatus);
 
   // Default statuses to always show
   const defaultStatuses = [
