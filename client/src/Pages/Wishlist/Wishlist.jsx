@@ -9,7 +9,6 @@ import { CurrencyContext } from "../../Context/CurrencyContext";
 import { FiShoppingBag, FiTrash2 } from "react-icons/fi";
 import { FaRegImage } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import { FaHeartBroken } from "react-icons/fa";
 
 export function WishlistTableSkeleton() {
   return (
