@@ -151,8 +151,7 @@ function App() {
               /> */}
               {/* <Route path="/return-and-refund" element={<ReturnAndRefund />} /> */}
               {/* <Route path="/shipping-policy" element={<ShippingPolicy />} /> */}
-
-             
+              {/* ABc              */}
               <Route path="/faqs" element={<FAQPage />} />
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
