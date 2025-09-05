@@ -6,6 +6,11 @@ import transporter from "../../utils/nodeMailer.js";
 import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
+import crypto from "crypto";
+
+const generateOTP = () => {
+  return crypto.randomInt(100000, 999999).toString();
+};
 
 export const registerCustomer = async (data, session) => {
   try {
@@ -335,9 +340,82 @@ export const getAllCustomer = async (query) => {
   }
 };
 
+const sendOTPEmail = async (email, firstName, otp) => {
+  try {
+    await transporter.sendMail({
+      from: process.env.SENDING_EMAIL,
+      to: email,
+      subject: "Your Login OTP",
+      html: `
+      
+          <div style="max-width: 600px; margin: 0 auto;  padding: 0; background-color: #fff; font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse;">
+    <tr>
+      <td align="center" style="padding: 40px 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; border-collapse: collapse; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+          <tr>
+            <td style="padding: 25px 30px; background: linear-gradient(135deg, #CE967E 0%, #CE967E 100%); border-bottom: 1px solid #eaeaea; border-radius: 8px 8px 0 0; text-align: center;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                <tr>                  
+                  <td>
+                    <h1 style="margin: 0; color: #fff; font-size: 24px; font-weight: 700;">Jupi Diamonds</h1>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <tr>
+            <td style="padding: 30px;">
+              <h2 style="margin-top: 0; color: #2c3e50; text-align: center; font-weight: 500;">Login Verification</h2>
+              <p style="font-size: 16px; line-height: 1.6; color: #34495e;">Hello ${firstName},</p>
+              <p style="font-size: 16px; line-height: 1.6; color: #34495e;">Your OTP for login to your Jupi Diamonds account is:</p>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <div style="display: inline-block; background: linear-gradient(135deg, #f6f9fc 0%, #e9f2f8 100%); padding: 15px 30px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                  <span style="font-size: 36px; font-weight: bold; color: #2c3e50; letter-spacing: 8px; font-family: 'Courier New', monospace;">
+                    ${otp}
+                  </span>
+                </div>
+              </div>
+              
+              <p style="font-size: 14px; line-height: 1.6; color: #000; background-color: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #CE967E;">
+                This OTP is valid for 10 minutes. For your security, please do not share this code with anyone.
+              </p>
+              
+              <p style="font-size: 14px; color: #95a5a6; text-align: center; margin-top: 30px;">
+                If you did not request this code, please immediately contact our support team.
+              </p>
+            </td>
+          </tr>
+          
+          <tr>
+            <td style="padding: 20px 30px; background-color: #CE967E; color: #fff; border-radius: 0 0 8px 8px; text-align: center;font-weight:600;">
+              <p style="margin: 0; font-size: 12px; line-height: 1.4;">
+                &copy; 2025 Jupi Diamonds. All rights reserved.<br>
+              </p>
+              <p style="margin: 10px 0 0 0; font-size: 12px;">
+                <a href="https://jupidiamonds.com/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a> • 
+                <a href="https://jupidiamonds.com/terms-and-conditions" style="color: #fff; text-decoration: none;">Terms of Service</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>
+       
+      `,
+    });
+  } catch (error) {
+    console.error("Failed to send OTP email:", error);
+  }
+};
+
 export const loginCustomer = async (data, session) => {
   try {
-    let { email, password } = data;
+    let { email, password, otp } = data;
 
     // ✅ Normalize and trim input
     email = email?.trim().toLowerCase();
@@ -345,9 +423,9 @@ export const loginCustomer = async (data, session) => {
     if (!email) {
       throw { status: 400, message: "Provide either email or phone number" };
     }
-    if (!password) {
-      throw { status: 400, message: "Password is required" };
-    }
+    // if (!password) {
+    //   throw { status: 400, message: "Password is required" };
+    // }
 
     // ✅ Find user by email or phone
     const user = await prisma.customer.findFirst({
@@ -367,10 +445,59 @@ export const loginCustomer = async (data, session) => {
       };
     }
 
-    // ✅ Check password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+    // ✅ Check if OTP is provided for verification
+    if (otp) {
+      // Verify OTP
+      if (user.loginOtp !== otp) {
+        throw { status: 400, message: "Invalid OTP" };
+      }
+
+      if (user.loginOtpExpiry < new Date()) {
+        throw { status: 400, message: "OTP has expired" };
+      }
+
+      // Clear OTP after successful verification
+      await prisma.customer.update({
+        where: { id: user.id },
+        data: {
+          loginOtp: null,
+          loginOtpExpiry: null,
+          otpAttempts: 0,
+        },
+      });
+    } else {
+      //  Password verification flow (only when OTP is not provided)
+      if (!password) {
+        throw { status: 400, message: "Password is required" };
+      }
+
+      // Check password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        throw { status: 401, message: "Invalid credentials" };
+      }
+
+      // Generate and send OTP if not provided
+      const generatedOtp = generateOTP();
+      const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      await prisma.customer.update({
+        where: { id: user.id },
+        data: {
+          loginOtp: generatedOtp,
+          loginOtpExpiry: otpExpiry,
+          otpAttempts: 0,
+        },
+      });
+
+      // Send OTP via email
+      await sendOTPEmail(user.email, user.firstName, generatedOtp);
+
+      throw {
+        status: 206, // Partial content - OTP sent
+        message: "OTP sent to your email",
+        requiresOtp: true,
+      };
     }
 
     // ✅ Initialize session
@@ -400,11 +527,50 @@ export const loginCustomer = async (data, session) => {
     };
   } catch (error) {
     console.error("Login error:", error);
+    if (error.status === 206 && error.requiresOtp) {
+      throw error;
+    }
     if (error.code) throw handlePrismaError(error);
     throw {
       statusCode: error.statusCode || 500,
       message: error.message || "Unexpected server error",
     };
+  }
+};
+
+export const resendLoginOtp = async (email) => {
+  try {
+    const user = await prisma.customer.findFirst({
+      where: {
+        OR: [{ email: email.toLowerCase() }, { phone: email }],
+      },
+    });
+
+    if (!user) {
+      throw { status: 404, message: "User not found" };
+    }
+
+    const generatedOtp = generateOTP();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    await prisma.customer.update({
+      where: { id: user.id },
+      data: {
+        loginOtp: generatedOtp,
+        loginOtpExpiry: otpExpiry,
+        otpAttempts: 0,
+      },
+    });
+
+    await sendOTPEmail(user.email, user.firstName, generatedOtp);
+
+    return {
+      status: 200,
+      message: "OTP resent successfully",
+    };
+  } catch (error) {
+    console.error("Resend OTP error:", error);
+    throw error;
   }
 };
 

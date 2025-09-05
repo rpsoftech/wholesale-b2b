@@ -247,6 +247,8 @@ export function handlePrismaError(error) {
     };
   }
 
+
+
   return {
     statusCode: 500,
     message: "Unknown server error",
