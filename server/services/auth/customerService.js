@@ -413,136 +413,9 @@ const sendOTPEmail = async (email, firstName, otp) => {
   }
 };
 
-// export const loginCustomer = async (data, session) => {
-//   try {
-//     let { email, password, otp } = data;
-
-//     // ✅ Normalize and trim input
-//     email = email?.trim().toLowerCase();
-
-//     if (!email) {
-//       throw { status: 400, message: "Provide either email or phone number" };
-//     }
-//     // if (!password) {
-//     //   throw { status: 400, message: "Password is required" };
-//     // }
-
-//     // ✅ Find user by email or phone
-//     const user = await prisma.customer.findFirst({
-//       where: {
-//         OR: [{ email: email.toLowerCase() }, { phone: email }],
-//       },
-//     });
-
-//     if (!user) {
-//       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
-//     }
-
-//     if (!user.isVerifiedEmail) {
-//       throw {
-//         status: 403,
-//         message: "Please verify your email before logging in",
-//       };
-//     }
-
-//     // ✅ Check if OTP is provided for verification
-//     if (otp) {
-//       // Verify OTP
-//       if (user.loginOtp !== otp) {
-//         throw { status: 400, message: "Invalid OTP" };
-//       }
-
-//       if (user.loginOtpExpiry < new Date()) {
-//         throw { status: 400, message: "OTP has expired" };
-//       }
-
-//       // Clear OTP after successful verification
-//       await prisma.customer.update({
-//         where: { id: user.id },
-//         data: {
-//           loginOtp: null,
-//           loginOtpExpiry: null,
-//           otpAttempts: 0,
-//         },
-//       });
-//     } else {
-//       //  Password verification flow (only when OTP is not provided)
-//       if (!password) {
-//         throw { status: 400, message: "Password is required" };
-//       }
-
-//       // Check password
-//       const isPasswordValid = await bcrypt.compare(password, user.password);
-//       if (!isPasswordValid) {
-//         throw { status: 401, message: "Invalid credentials" };
-//       }
-
-//       // Generate and send OTP if not provided
-//       const generatedOtp = generateOTP();
-//       const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-//       await prisma.customer.update({
-//         where: { id: user.id },
-//         data: {
-//           loginOtp: generatedOtp,
-//           loginOtpExpiry: otpExpiry,
-//           otpAttempts: 0,
-//         },
-//       });
-
-//       // Send OTP via email
-//       await sendOTPEmail(user.email, user.firstName, generatedOtp);
-
-//       throw {
-//         status: 206, // Partial content - OTP sent
-//         message: "OTP sent to your email",
-//         requiresOtp: true,
-//       };
-//     }
-
-//     // ✅ Initialize session
-//     if (!session) {
-//       throw { status: 500, message: "Session not initialized" };
-//     }
-
-//     session.user = {
-//       id: user.id,
-//       email: user.email,
-//       phone: user.phone,
-//       role: user.role,
-//     };
-
-//     return {
-//       status: 200, // Added explicit success status
-//       message: "User logged in successfully",
-//       data: {
-//         id: user.id,
-//         firstName: user.firstName,
-//         lastName: user.lastName,
-//         email: user.email,
-//         phone: user.phone,
-//         role: user.role,
-//         profileImage: user.profileImage,
-//       },
-//     };
-//   } catch (error) {
-//     console.error("Login error:", error);
-//     if (error.status === 206 && error.requiresOtp) {
-//       throw error;
-//     }
-//     if (error.code) throw handlePrismaError(error);
-//     throw {
-//       statusCode: error.statusCode || 500,
-//       message: error.message || "Unexpected server error",
-//     };
-//   }
-// };
-
-
-
 export const loginCustomer = async (data, session) => {
   try {
-    let { email, password } = data;
+    let { email, password, otp } = data;
 
     // ✅ Normalize and trim input
     email = email?.trim().toLowerCase();
@@ -550,9 +423,9 @@ export const loginCustomer = async (data, session) => {
     if (!email) {
       throw { status: 400, message: "Provide either email or phone number" };
     }
-    if (!password) {
-      throw { status: 400, message: "Password is required" };
-    }
+    // if (!password) {
+    //   throw { status: 400, message: "Password is required" };
+    // }
 
     // ✅ Find user by email or phone
     const user = await prisma.customer.findFirst({
@@ -572,10 +445,59 @@ export const loginCustomer = async (data, session) => {
       };
     }
 
-    // ✅ Check password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+    // ✅ Check if OTP is provided for verification
+    if (otp) {
+      // Verify OTP
+      if (user.loginOtp !== otp) {
+        throw { status: 400, message: "Invalid OTP" };
+      }
+
+      if (user.loginOtpExpiry < new Date()) {
+        throw { status: 400, message: "OTP has expired" };
+      }
+
+      // Clear OTP after successful verification
+      await prisma.customer.update({
+        where: { id: user.id },
+        data: {
+          loginOtp: null,
+          loginOtpExpiry: null,
+          otpAttempts: 0,
+        },
+      });
+    } else {
+      //  Password verification flow (only when OTP is not provided)
+      if (!password) {
+        throw { status: 400, message: "Password is required" };
+      }
+
+      // Check password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        throw { status: 401, message: "Invalid credentials" };
+      }
+
+      // Generate and send OTP if not provided
+      const generatedOtp = generateOTP();
+      const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      await prisma.customer.update({
+        where: { id: user.id },
+        data: {
+          loginOtp: generatedOtp,
+          loginOtpExpiry: otpExpiry,
+          otpAttempts: 0,
+        },
+      });
+
+      // Send OTP via email
+      await sendOTPEmail(user.email, user.firstName, generatedOtp);
+
+      throw {
+        status: 206, // Partial content - OTP sent
+        message: "OTP sent to your email",
+        requiresOtp: true,
+      };
     }
 
     // ✅ Initialize session
@@ -605,6 +527,9 @@ export const loginCustomer = async (data, session) => {
     };
   } catch (error) {
     console.error("Login error:", error);
+    if (error.status === 206 && error.requiresOtp) {
+      throw error;
+    }
     if (error.code) throw handlePrismaError(error);
     throw {
       statusCode: error.statusCode || 500,
@@ -612,6 +537,10 @@ export const loginCustomer = async (data, session) => {
     };
   }
 };
+
+
+
+
 
 export const resendLoginOtp = async (email) => {
   try {
