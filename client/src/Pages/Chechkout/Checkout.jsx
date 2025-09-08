@@ -1288,11 +1288,19 @@ const Checkout = () => {
                       to={`/shop-all/details/${item.productVariant?.productVariantSlug}`}
                       className="hover:text-black hover:underline"
                     >
-                      <p className="text-xs sm:text-sm  font-medium text-wrap ">
-                        {item.productVariant.productVariantTitle
+                      <p className="text-xs sm:text-sm  font-medium text-wrap capitalize">
+                        {/* {item.productVariant.productVariantTitle
                           .split(/\s+with\s+/i)[0]
                           .trim()}{" "}
-                        Gold
+                        Gold */}
+
+                         {item?.productVariant?.productVariantTitle
+                        .split(
+                          " with " +
+                            item?.productVariant?.gemstoneVariant?.clarity
+                        )[0]
+                        .trim()}{" "}
+                      {item?.productVariant?.metalVariant?.metalType?.name.toLowerCase()}
                       </p>
                     </Link>
                     {/* Display size if available */}

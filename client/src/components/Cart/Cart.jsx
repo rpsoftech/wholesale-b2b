@@ -290,12 +290,19 @@ const Cart = ({ onClose }) => {
                               to={`/shop-all/details/${productVariant?.productVariantSlug}`}
                               className="hover:underline hover:text-black"
                             >
-                              <p className="text-xs xl:text-sm font-semibold text-gray-800 line-clamp-2">
+                              <p className="text-xs xl:text-sm font-semibold capitalize text-gray-800 line-clamp-2">
                                 {/* {productVariant?.productVariantTitle} */}
-                                {productVariant.productVariantTitle
+                                {/* {productVariant.productVariantTitle
                                   .split(/\s+with\s+/i)[0]
                                   .trim()}{" "}
-                                Gold
+                                Gold */}
+                                {productVariant?.productVariantTitle
+                                  .split(
+                                    " with " +
+                                      productVariant?.gemstoneVariant?.clarity
+                                  )[0]
+                                  .trim()}{" "}
+                                {productVariant?.metalVariant?.metalType?.name.toLowerCase()}
                               </p>
                             </Link>
                             {/* Display both size and screw options if they exist */}

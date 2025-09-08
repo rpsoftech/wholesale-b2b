@@ -569,11 +569,11 @@ const ProductPage = React.memo(() => {
             slug: style.productStyleSlug,
             label: style.name,
             count: 0,
-          //  count: style.products?.reduce(
-          //     (total, product) =>
-          //       total + (product._count?.productVariant || 0),
-          //     0
-          //   ) || 0,
+            //  count: style.products?.reduce(
+            //     (total, product) =>
+            //       total + (product._count?.productVariant || 0),
+            //     0
+            //   ) || 0,
             jewelryTypeSlug: style.jewelryType?.jewelryTypeSlug,
           })) || [],
       },
@@ -1245,17 +1245,21 @@ const ProductPage = React.memo(() => {
 
                         <div className="product-info p-2">
                           <div>
-                            <h2 className="product-title text-sm text-black font-medium h-12 hidden md:block line-clamp-2">
+                            <h2 className="product-title text-sm capitalize text-black font-medium h-auto hidden md:block line-clamp-2">
                               {product.productVariantTitle
-                                .split(/\s+with\s+/i)[0]
+                                .split(
+                                  " with " + product.gemstoneVariant.clarity
+                                )[0]
                                 .trim()}{" "}
-                              Gold
+                              {product.metalVariant.metalType.name.toLowerCase()}
                             </h2>
-                            <h2 className=" text-xs text-black font-normal h-14  block md:hidden line-clamp-2">
+                            <h2 className=" text-xs text-black font-normal h-14 capitalize  block md:hidden line-clamp-2">
                               {product.productVariantTitle
-                                .split(/\s+with\s+/i)[0]
+                                .split(
+                                  " with " + product.gemstoneVariant.clarity
+                                )[0]
                                 .trim()}{" "}
-                              Gold
+                              {product.metalVariant.metalType.name.toLowerCase()}
                             </h2>
 
                             <div className=" price-container items-center space-x-2 hidden md:flex">
@@ -1408,8 +1412,14 @@ const ProductPage = React.memo(() => {
                       <div className="flex items-center gap-3 truncate">
                         {renderProductComapreImages(product)}
                         <div className="flex flex-col gap-2">
-                          <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance">
-                            {product.productVariantTitle}
+                          <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance capitalize">
+                            {/* {product.productVariantTitle} */}
+                            {product?.productVariantTitle
+                              .split(
+                                " with " + product?.gemstoneVariant?.clarity
+                              )[0]
+                              .trim()}{" "}
+                            {product?.metalVariant?.metalType?.name.toLowerCase()}
                           </span>
                           <span className="text-xs  font-medium text-gray-500 text-balance">
                             {getCurrencySymbol(currency)}

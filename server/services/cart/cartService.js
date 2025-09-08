@@ -93,6 +93,7 @@ const cartService = {
                       purityLabel: true,
                       metalPriceInGram: true,
                       byBackPrice: true,
+                      metalType:true,
                     },
                   },
                   gemstoneVariant: {

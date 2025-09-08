@@ -429,10 +429,14 @@ export default function ProductDetailPage() {
             <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
               <h1 className="text-md sm:text-lg md:text-2xl font-medium">
                 {/* {currentVariant?.productVariantTitle } */}
-                <span className="text-wrap">
-                  {currentVariant.productVariantTitle
+                <span className="text-wrap capitalize">
+                  {/* {currentVariant.productVariantTitle
                     .split(/\s+with\s+/i)[0]
-                    .trim()} Gold
+                    .trim()} Gold */}
+                  {currentVariant.productVariantTitle
+                    .split(" with " + currentVariant.gemstoneVariant.clarity)[0]
+                    .trim()}{" "}
+                  {currentVariant.metalVariant.metalType.name.toLowerCase()}
                 </span>
               </h1>
 

@@ -652,6 +652,7 @@ const productService = {
         gemstoneVariant: {
           include: {
             gemstoneType: { select: { id: true, name: true } },
+            
           },
         },
         GlobalDiscount: true,
@@ -695,7 +696,7 @@ const productService = {
         },
         gemstoneVariant: {
           include: {
-            gemstoneType: { select: { id: true, name: true } },
+            gemstoneType: { select: { id: true, name: true} },
           },
         },
         GlobalDiscount: true,
@@ -1943,8 +1944,8 @@ const productService = {
           return createdProducts;
         },
         {
-          maxWait: 10000,
-          timeout: 30000,
+          maxWait: 30000,
+          timeout: 120000,
         }
       );
     } catch (error) {

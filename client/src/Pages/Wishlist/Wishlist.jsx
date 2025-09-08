@@ -191,7 +191,7 @@ const Wishlist = ({ onClose }) => {
                   alt="Wishlist Empty"
                   className="w-40 h-32 opacity-90"
                   aria-hidden="true"
-                   style={{ aspectRatio: "1/1" }} 
+                  style={{ aspectRatio: "1/1" }}
                 />
                 <div className="text-center py-4 space-y-1">
                   <h3 className="text-lg font-medium text-gray-900">
@@ -211,11 +211,13 @@ const Wishlist = ({ onClose }) => {
                     {renderProductImages(item?.productVariant)}
                     <div>
                       <h3 className="text-[13px] sm:text-sm font-medium pb-2 w-[200px] text-pretty">
-                        {/* {item?.productVariant?.productVariantTitle} */}
                         {item?.productVariant?.productVariantTitle
-                          .split(/\s+with\s+/i)[0]
+                          .split(
+                            " with " +
+                              item?.productVariant?.gemstoneVariant?.clarity
+                          )[0]
                           .trim()}{" "}
-                        Gold
+                        {item?.productVariant?.metalVariant?.metalType?.name.toLowerCase()}
                       </h3>
                       <p className="text-xs sm:text-sm">
                         From {displayPrice(item?.productVariant?.finalPrice)}
@@ -292,11 +294,18 @@ const Wishlist = ({ onClose }) => {
                         {renderProductImages(item?.productVariant)}
                       </div>
                     </td>
-                    <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
-                      {item?.productVariant?.productVariantTitle
+                    <td className="p-4 text-sm lg:text-xs xl:text-sm capitalize text-center">
+                      {/* {item?.productVariant?.productVariantTitle
                         .split(/\s+with\s+/i)[0]
                         .trim()}{" "}
-                      Gold
+                      Gold */}
+                      {item?.productVariant?.productVariantTitle
+                        .split(
+                          " with " +
+                            item?.productVariant?.gemstoneVariant?.clarity
+                        )[0]
+                        .trim()}{" "}
+                      {item?.productVariant?.metalVariant?.metalType?.name.toLowerCase()}
                     </td>
                     <td className="p-4 text-sm lg:text-xs xl:text-sm  text-center">
                       {displayPrice(item?.productVariant?.finalPrice)}

@@ -365,7 +365,7 @@ const CompareProducts = () => {
           dangerouslySetInnerHTML={{
             __html: product.returnPolicyText || "",
           }}
-          className="jodit-wysiwyg"
+          className="jodit-wysiwyg text-left"
         />
       ),
       disableFormatting: true,
@@ -378,7 +378,7 @@ const CompareProducts = () => {
           dangerouslySetInnerHTML={{
             __html: product.note || "",
           }}
-          className="jodit-wysiwyg"
+          className="jodit-wysiwyg text-left"
         />
       ),
       disableFormatting: true,
@@ -398,7 +398,7 @@ const CompareProducts = () => {
           dangerouslySetInnerHTML={{
             __html: product.products?.description || "",
           }}
-          className="jodit-wysiwyg"
+          className="jodit-wysiwyg text-left"
         />
       ),
       disableFormatting: true,
