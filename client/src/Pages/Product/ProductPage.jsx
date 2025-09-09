@@ -447,7 +447,6 @@ const ProductPage = React.memo(() => {
           dynamicBullets: true,
         }}
         autoplay={{
-          delay: 3000,
           disableOnInteraction: false,
           pauseOnMouseEnter: true,
         }}

@@ -40,7 +40,7 @@ app.use(
     resave: false, // Don't save session if unmodified
     saveUninitialized: false, // Don't create session until something is stored
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24, // 1 day session
+      maxAge: 1000 * 60 * 60 * 24  * 7, // 7 day session
     },
   })
 );

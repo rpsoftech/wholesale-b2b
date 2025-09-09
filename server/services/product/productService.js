@@ -652,7 +652,7 @@ const productService = {
         gemstoneVariant: {
           include: {
             gemstoneType: { select: { id: true, name: true } },
-            
+
           },
         },
         GlobalDiscount: true,
@@ -1953,6 +1953,7 @@ const productService = {
       throw new Error("Bulk product creation failed: " + error.message);
     }
   },
+  
   // async bulkCreateProductAndProductVariant(products) {
   //   try {
   //     return await prisma.$transaction(async (tx) => {
