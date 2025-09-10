@@ -648,16 +648,17 @@ const ProductPage = React.memo(() => {
       //       count: gemstone._count?.productVariant || 0,
       //     })) || [],
       // },
-      // {
-      //   title: "occasionSlug",
-      //   displayTitle: "SHOP BY OCCASION",
-      //   options:
-      //     sideFilterData.occasion?.map((occasion) => ({
-      //       slug: occasion.occasionSlug,
-      //       label: occasion.name,
-      //       count: occasion._count?.product || 0,
-      //     })) || [],
-      // },
+      {
+        title: "occasionSlug",
+        displayTitle: "SHOP BY OCCASION",
+        options:
+          sideFilterData.occasion?.map((occasion) => ({
+            slug: occasion.occasionSlug,
+            label: occasion.name.toLowerCase(),
+            // count: occasion?.totalVariants || 0,
+            count: 0,
+          })) || [],
+      },
       // {
       //   title: "collectionSlug",
       //   displayTitle: "SHOP BY COLLECTION",
@@ -873,7 +874,7 @@ const ProductPage = React.memo(() => {
                               htmlFor={`${filter.title}-${option.slug}`}
                               className="flex w-full cursor-pointer"
                             >
-                              <span>{option.label}</span>
+                              <span className="capitalize">{option.label}</span>
                               <span className="text-gray-400">
                                 {option.count ? `(${option.count})` : ""}
                               </span>

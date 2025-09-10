@@ -368,7 +368,7 @@ const MobileFilterDrawer = ({
                           )}
                         </div>
 
-                        <label className="text-md font-medium text-gray-800 cursor-pointer">
+                        <label className="text-md capitalize font-medium text-gray-800 cursor-pointer">
                           {option.label}
                         </label>
                       </div>

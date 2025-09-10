@@ -381,12 +381,12 @@ const publicService = {
           select: {
             name: true,
             occasionSlug: true,
-            _count: {
+            product: {
               select: {
-                product: {
-                  where: {
+                _count: {
+                  select: {
                     productVariant: {
-                      some: {},
+                      where: { isActive: true },
                     },
                   },
                 },
@@ -561,6 +561,19 @@ const publicService = {
         ],
       }));
 
+      // Calculate total variants for each occasion
+      const occasionsWithTotalVariants = occasion.map((occasion) => {
+        const totalVariants = occasion.product.reduce((sum, product) => {
+          return sum + product._count.productVariant;
+        }, 0);
+
+        return {
+          ...occasion,
+          totalVariants,
+          productCount: occasion.product.length,
+        };
+      });
+
       return {
         jewelleryType,
         style,
@@ -569,7 +582,7 @@ const publicService = {
         diamondColor: colorGroups,
         diamondGemstone,
         collection,
-        occasion,
+        occasion:occasionsWithTotalVariants,
         color,
         caratWeightRanges: formattedCaratRanges,
       };
