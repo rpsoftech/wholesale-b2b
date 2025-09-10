@@ -652,7 +652,6 @@ const productService = {
         gemstoneVariant: {
           include: {
             gemstoneType: { select: { id: true, name: true } },
-
           },
         },
         GlobalDiscount: true,
@@ -696,16 +695,16 @@ const productService = {
         },
         gemstoneVariant: {
           include: {
-            gemstoneType: { select: { id: true, name: true} },
+            gemstoneType: { select: { id: true, name: true } },
           },
         },
         GlobalDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
         productSize: {
-          orderBy:{
-            label: 'asc'
-          }
+          orderBy: {
+            label: "asc",
+          },
         },
         ScrewOption: true,
       },
@@ -1113,7 +1112,7 @@ const productService = {
 
           return { product, variants };
         },
-        { timeout: 70000  }
+        { timeout: 70000 }
       );
     } catch (error) {
       console.error("Update Product Error:", error);
@@ -1806,11 +1805,17 @@ const productService = {
               // const gstAmount = (final * gstPercentage) / 100;
               // const finalWithGst = final + gstAmount;
 
-              const sku = generateSku(
+              let sku = generateSku(
                 jewelryType,
                 metalVariant.purityLabel,
                 gemstoneVariant?.clarity
               );
+
+              let suff = 1;
+              while (await tx.productVariant.findUnique({ where: { sku } })) {
+                sku = `${sku}-${suff++}`;
+              }
+              
               const baseSlug = generateSlug(
                 `${name}-${metalVariant.purityLabel}-${metalWeightInGram}-${gemstoneWeightInCarat}`
               );
@@ -1953,7 +1958,7 @@ const productService = {
       throw new Error("Bulk product creation failed: " + error.message);
     }
   },
-  
+
   // async bulkCreateProductAndProductVariant(products) {
   //   try {
   //     return await prisma.$transaction(async (tx) => {

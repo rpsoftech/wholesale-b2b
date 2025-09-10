@@ -36,6 +36,7 @@ export const parseExcelToProductPayload = (filePath) => {
         occasionSlug:
           row["occasionSlug"]
             ?.trim()
+            ?.toLowerCase()
             ?.split(",")
             .map((s) => s.trim())
             .filter(Boolean) || [],

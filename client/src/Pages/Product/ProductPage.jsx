@@ -447,9 +447,11 @@ const ProductPage = React.memo(() => {
           dynamicBullets: true,
         }}
         autoplay={{
+          delay: 3000,
           disableOnInteraction: false,
           pauseOnMouseEnter: true,
         }}
+        speed={1000}
         modules={[Pagination, Autoplay]}
         className="w-full aspect-square"
       >
@@ -467,8 +469,6 @@ const ProductPage = React.memo(() => {
               {image.imageUrl.endsWith(".mp4") ? (
                 <video
                   src={image.imageUrl}
-                  loading="lazy"
-                  preload="none"
                   autoPlay
                   loop
                   muted

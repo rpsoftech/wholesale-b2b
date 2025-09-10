@@ -358,6 +358,10 @@ const makingWeightServices = {
       throw new Error("Making charge not exists");
     }
 
+     const slug = generateSlug(
+      `${metalVariant.metalVariantSlug}-${chargeCategory}-${chargeType}`
+    );
+
     const updateCharge = await prisma.makingChargeWeightRange.update({
       where: { id },
       data: {
