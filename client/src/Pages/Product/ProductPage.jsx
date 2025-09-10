@@ -451,7 +451,7 @@ const ProductPage = React.memo(() => {
           disableOnInteraction: false,
           pauseOnMouseEnter: true,
         }}
-        speed={1000}
+        speed="600"
         modules={[Pagination, Autoplay]}
         className="w-full aspect-square"
       >
