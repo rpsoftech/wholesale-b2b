@@ -274,13 +274,11 @@ const productController = {
       });
     } catch (error) {
       console.error(`Error in BulkUpload Product: ${error}`);
-      
-      const prismaError = handlePrismaError(error);
-      return res.json({
-        statusCode: prismaError.statusCode,
-        message: prismaError.message,
+
+      return res.status(500).json({
         success: false,
-        code: prismaError.code,
+        message: error.message || "An error occurred during the upload process",
+        errorDetails: error.stack, 
       });
     }
   },
