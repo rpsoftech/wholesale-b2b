@@ -1023,6 +1023,30 @@ const productService = {
                 metalColor?.name
               );
 
+              let newSku = generateSku(
+                jewelryType,
+                metalVariant?.purityLabel,
+                gemstoneVariant?.clarity || null
+              );
+
+              let suffix = 1;
+              while (
+                await tx.productVariant.findFirst({
+                  where: {
+                    sku: newSku,
+                    NOT: { id: variant.productVariantId },
+                  },
+                })
+              ) {
+                newSku = `${newSku}-${suffix++}`;
+                if (suffix > 50) {
+                  throw {
+                    statusCode: 400,
+                    message: `Failed to generate a unique SKU for variant at index ${index}`,
+                  };
+                }
+              }
+
               updatedVariant = await tx.productVariant.update({
                 where: { id: variant.productVariantId },
                 data: {
@@ -1075,7 +1099,7 @@ const productService = {
                   grossWeight: grossWeight,
 
                   stock: parseInt(variant.stock) || 0,
-                  sku,
+                  sku: newSku,
                   length: variant.length,
                   width: variant.width,
                   height: variant.height,
@@ -1815,7 +1839,7 @@ const productService = {
               while (await tx.productVariant.findUnique({ where: { sku } })) {
                 sku = `${sku}-${suff++}`;
               }
-              
+
               const baseSlug = generateSlug(
                 `${name}-${metalVariant.purityLabel}-${metalWeightInGram}-${gemstoneWeightInCarat}`
               );
