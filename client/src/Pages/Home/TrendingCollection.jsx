@@ -41,13 +41,8 @@ const TrendingCollections = React.memo(({ products }) => {
     <div className="relative  aspect-square">
       <Swiper
         loop={true}
-        pagination={false}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
-        modules={[Pagination, Autoplay]}
+        pagination={false}       
+        modules={[Pagination]}
         className="w-full aspect-square"
       >
         {product.productVariantImage.length === 0 ? (
