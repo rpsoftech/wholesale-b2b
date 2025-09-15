@@ -1383,18 +1383,38 @@ const productVariantService = {
       }
 
       //minPrice & maxPrice filter.................................
-      if (minPrice !== null && minPrice !== undefined && minPrice !== "") {
+      // if (minPrice !== null && minPrice !== undefined && minPrice !== "") {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     finalPrice: { gte: Number.parseFloat(minPrice) },
+      //   };
+      // }
+      //minPrice & maxPrice filter.................................
+      if (
+        (minPrice !== null && minPrice !== undefined && minPrice !== "") ||
+        (maxPrice !== null && maxPrice !== undefined && maxPrice !== "")
+      ) {
+        const priceFilter = {};
+
+        if (minPrice !== null && minPrice !== undefined && minPrice !== "") {
+          priceFilter.gte = Number.parseFloat(minPrice);
+        }
+
+        if (maxPrice !== null && maxPrice !== undefined && maxPrice !== "") {
+          priceFilter.lte = Number.parseFloat(maxPrice);
+        }
+
         whereFilter = {
           ...whereFilter,
-          finalPrice: { gte: Number.parseFloat(minPrice) },
+          finalPrice: priceFilter,
         };
       }
-      if (maxPrice !== null && maxPrice !== undefined && maxPrice !== "") {
-        whereFilter = {
-          ...whereFilter,
-          finalPrice: { lte: Number.parseFloat(maxPrice) },
-        };
-      }
+      // if (maxPrice !== null && maxPrice !== undefined && maxPrice !== "") {
+      //   whereFilter = {
+      //     ...whereFilter,
+      //     finalPrice: { lte: Number.parseFloat(maxPrice) },
+      //   };
+      // }
 
       //filter by isActive.........................................................
       if (isActive !== null && isActive !== undefined && isActive !== "") {

@@ -162,20 +162,61 @@ const ProductPage = React.memo(() => {
   };
 
   // Handle price slider change
+  // const handlePriceSliderChange = (value) => {
+  //   handleFilterChangeHook({
+  //     target: {
+  //       name: "minPrice",
+  //       value: value[0],
+  //     },
+  //   });
+  //   handleFilterChangeHook({
+  //     target: {
+  //       name: "maxPrice",
+  //       value: value[1],
+  //     },
+  //   });
+  // };
+
+  // Inside your component
+  const [priceSliderValues, setPriceSliderValues] = useState([
+    filters.minPrice || 0,
+    filters.maxPrice || 1000000,
+  ]);
+
+  useEffect(() => {
+    setPriceSliderValues([filters.minPrice || 0, filters.maxPrice || 1000000]);
+  }, [filters.minPrice, filters.maxPrice]);
+
   const handlePriceSliderChange = (value) => {
-    handleFilterChangeHook({
-      target: {
-        name: "minPrice",
-        value: value[0],
-      },
-    });
-    handleFilterChangeHook({
-      target: {
-        name: "maxPrice",
-        value: value[1],
-      },
-    });
+    setPriceSliderValues(value);
+
+    if (window.priceSliderTimeout) {
+      clearTimeout(window.priceSliderTimeout);
+    }
+
+    window.priceSliderTimeout = setTimeout(() => {
+      handleFilterChangeHook({
+        target: {
+          name: "minPrice",
+          value: value[0],
+        },
+      });
+      handleFilterChangeHook({
+        target: {
+          name: "maxPrice",
+          value: value[1],
+        },
+      });
+    }, 500); // 500ms delay
   };
+
+  useEffect(() => {
+    return () => {
+      if (window.priceSliderTimeout) {
+        clearTimeout(window.priceSliderTimeout);
+      }
+    };
+  }, []);
 
   // Handle weight slider change
   const handleWeightSliderChange = (value) => {
@@ -221,11 +262,6 @@ const ProductPage = React.memo(() => {
     }
   };
 
-  // Get current slider values
-  const priceSliderValues = [
-    filters.minPrice || 0,
-    filters.maxPrice || 1000000,
-  ];
   const weightSliderValues = [filters.minWeight || 0, filters.maxWeight || 200];
 
   const fetchProductData = useCallback(
@@ -1413,7 +1449,6 @@ const ProductPage = React.memo(() => {
                         {renderProductComapreImages(product)}
                         <div className="flex flex-col gap-2">
                           <span className="text-xs sm:text-sm lg:text-xs xl:text-sm font-medium  text-balance capitalize">
-                            {/* {product.productVariantTitle} */}
                             {product?.productVariantTitle
                               .split(
                                 " with " + product?.gemstoneVariant?.clarity
