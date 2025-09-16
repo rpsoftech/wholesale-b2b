@@ -1282,17 +1282,17 @@ const ProductPage = React.memo(() => {
                         <div className="product-info p-2">
                           <div>
                             <h2 className="product-title text-sm capitalize text-black font-medium h-auto hidden md:block line-clamp-2">
-                              {product.productVariantTitle
+                              {product?.productVariantTitle
                                 .split(
-                                  " with " + product.gemstoneVariant.clarity
+                                  " with " + product?.gemstoneVariant?.clarity
                                 )[0]
                                 .trim()}{" "}
                               {product.metalVariant.metalType.name.toLowerCase()}
                             </h2>
                             <h2 className=" text-xs text-black font-normal h-14 capitalize  block md:hidden line-clamp-2">
-                              {product.productVariantTitle
+                              {product?.productVariantTitle
                                 .split(
-                                  " with " + product.gemstoneVariant.clarity
+                                  " with " + product?.gemstoneVariant?.clarity
                                 )[0]
                                 .trim()}{" "}
                               {product.metalVariant.metalType.name.toLowerCase()}
