@@ -1335,7 +1335,7 @@ const ProductPage = React.memo(() => {
                                 })}
                               </span>
                             </div>
-                            <div className=" price-container-mobile  items-start space-x-2 flex flex-col md:hidden">
+                            <div className=" price-container-mobile mt-1.5  items-start space-x-2 flex flex-col md:hidden">
                               <span className="text-gray-900 font-semibold text-xs">
                                 {getCurrencySymbol(currency)}
                                 {convertPrice(
