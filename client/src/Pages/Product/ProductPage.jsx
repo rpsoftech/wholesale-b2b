@@ -1315,7 +1315,7 @@ const ProductPage = React.memo(() => {
                                 .trim()}{" "}
                               {product.metalVariant.metalType.name.toLowerCase()}
                             </h2>
-                            <h2 className=" text-xs text-black font-normal h-14 capitalize  block md:hidden line-clamp-2">
+                            <h2 className=" text-xs text-black font-normal h-auto capitalize  block md:hidden line-clamp-2">
                               {product?.productVariantTitle
                                 .split(
                                   " with " + product?.gemstoneVariant?.clarity
