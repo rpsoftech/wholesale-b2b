@@ -72,12 +72,10 @@ const ProductPage = React.memo(() => {
   });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { compareProducts, addToCompare, removeFromCompare } = useCompare();
   const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  // const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+
   const {
     clearFilters,
     filters,
@@ -93,6 +91,9 @@ const ProductPage = React.memo(() => {
   const [sideFilterData, setSideFilterData] = useState({});
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const [hasMore, setHasMore] = useState(true);
+  const [currentSkip, setCurrentSkip] = useState(0);
+  const limit = parseInt(filters.limit) || 12;
 
   const wishlistRefs = useRef({});
 
@@ -268,37 +269,44 @@ const ProductPage = React.memo(() => {
     async (loadMore = false) => {
       try {
         if (!loadMore) {
-          setLoading(!loadMore);
-          // setAllProducts([]);
-          // setIsInitialLoad(true);
+          setLoading(true);
+          setCurrentSkip(0);
+          setAllProducts([]);
         } else {
           setIsLoadingMore(true);
         }
         const params = Object.fromEntries(searchParams.entries());
-        const currentLimit = parseInt(filters.limit) || 12;
-        const newLimit = loadMore ? currentLimit + 12 : currentLimit;
+        const skipToUse = loadMore ? currentSkip : 0;
 
         const response = await getPublicProductVariant({
           ...params,
-          page: 1,
           search: debouncedSearch,
-          limit: newLimit,
+          limit: limit,
+          skip: skipToUse,
           ...filters,
         });
 
         const newProducts = response?.data?.data?.productVariant;
-        const totalProducts = response?.data?.data?.pagination?.totalCount;
+        const paginationData = response?.data?.data?.pagination;
 
-        setAllProducts(newProducts);
-        setPagination(response.data.data.pagination);
-        setHasMore(newProducts.length < totalProducts);
-        // setIsInitialLoad(false);
-        handleFilterChangeHook({
-          target: {
-            name: "limit",
-            value: newLimit.toString(),
-          },
-        });
+        if (loadMore) {
+          setAllProducts((prev) => {
+            const combined = [...prev, ...newProducts];
+            return combined;
+          });
+        } else {
+          setAllProducts(newProducts);
+        }
+
+        setHasMore(paginationData?.hasMore || false);
+
+        setPagination(paginationData?.totalCount);
+
+        if (paginationData?.loadedCount) {
+          setCurrentSkip(paginationData.loadedCount);
+        } else {
+          setCurrentSkip((prev) => prev + newProducts.length);
+        }
 
         if (!loadMore) {
           const res = await getSideFilterData(filters.jewelryTypeSlug);
@@ -314,18 +322,16 @@ const ProductPage = React.memo(() => {
       } catch (err) {
         console.log("Error fetching products:", err);
         setHasMore(false);
-        // setIsInitialLoad(false);
       } finally {
         setLoading(false);
         setIsLoadingMore(false);
       }
     },
-    [filters, loading, searchParams, debouncedSearch, allProducts]
+    [filters, searchParams, debouncedSearch, currentSkip, limit]
   );
 
   const handleLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
-    setIsLoadingMore(true);
     fetchProductData(true);
   };
 
@@ -339,7 +345,7 @@ const ProductPage = React.memo(() => {
   }, [
     location.search,
     debouncedSearch,
-    filters.limit,
+    // filters.limit,
     filters.minWeight,
     filters.maxWeight,
     filters.metalVariantSlug,
@@ -373,6 +379,25 @@ const ProductPage = React.memo(() => {
     filters.dailyWear,
     filters.metalColorSlug,
   ]);
+
+  useEffect(() => {
+    if (filters.limit) {
+      setCurrentSkip(0);
+      setAllProducts([]);
+      const timer = setTimeout(() => {
+        fetchProductData(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [filters.limit]);
+
+  useEffect(() => {
+    return () => {
+      setCurrentSkip(0);
+      setAllProducts([]);
+      setHasMore(true);
+    };
+  }, []);
 
   useEffect(() => {
     const jewelryTypeSlug = searchParams.get("jewelryTypeSlug");
@@ -474,6 +499,7 @@ const ProductPage = React.memo(() => {
       setIsWeightOpen(sections["weight"]);
     }
   }, [sideFilterData, filters]);
+
   const renderProductImages = (product) => (
     <div className="product-media relative w-full aspect-square">
       <Swiper
@@ -1153,7 +1179,7 @@ const ProductPage = React.memo(() => {
                 <div className="flex flex-row sm:items-center sm:justify-between gap-4">
                   <div className="text-xs sm:text-sm md:text-xs xl:text-sm font-medium">
                     <span className="text-black font-semibold">
-                      {pagination?.totalCount || products.length}
+                      {pagination || allProducts.length}
                     </span>{" "}
                     <span className="text-gray-500">Products</span>
                   </div>
@@ -1215,16 +1241,16 @@ const ProductPage = React.memo(() => {
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-3  xl:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4 md:gap-6">
                 {loading ? (
-                  Array.from({ length: 8 }).map((_, index) => (
+                  Array.from({ length: limit }).map((_, index) => (
                     <ProductCardSkeleton key={`skeleton-${index}`} />
                   ))
                 ) : allProducts?.length > 0 ? (
-                  allProducts.map((product) => {
+                  allProducts.map((product, index) => {
                     const isProductWishlisted = isInWishlist(product.id);
                     return (
                       <Link
                         to={`/shop-all/details/${product?.productVariantSlug}`}
-                        key={product.id}
+                        key={`${product.id}-${index}`}
                         className="product-card bg-white   hover:shadow-md group transition duration-200 overflow-hidden relative"
                       >
                         <button
@@ -1350,8 +1376,8 @@ const ProductPage = React.memo(() => {
                     <button
                       onClick={handleLoadMore}
                       disabled={isLoadingMore}
-                      className={`bg-[#C68B73] py-2 px-6 hover:bg-[#C68B73]/90 text-white flex items-center justify-center min-w-[120px] ${
-                        isLoadingMore ? "opacity-75 cursor-not-allowed" : ""
+                      className={`bg-[#C68B73] text-xs sm:text-sm xl:text-base py-2 px-3 sm:px-6 hover:bg-[#C68B73]/90 text-white flex items-center justify-center min-w-[120px] ${
+                        isLoadingMore ? "opacity-75 cursor-not-allowed" : "cp"
                       }`}
                     >
                       {isLoadingMore ? (
@@ -1379,7 +1405,7 @@ const ProductPage = React.memo(() => {
                           Loading...
                         </span>
                       ) : (
-                        "Load More"
+                        `Load More`
                       )}
                     </button>
                   </div>

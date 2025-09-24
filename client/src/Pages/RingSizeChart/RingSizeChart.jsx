@@ -1194,7 +1194,6 @@ const RingSizeGuide = () => {
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
                     -
                   </td>
-                
                 </tr>
                 <tr className="hover:bg-gray-50">
                   <td className="py-2 px-4 border-2 border-gray-200 text-center">
@@ -1378,12 +1377,98 @@ const RingSizeGuide = () => {
                     -
                   </td>
                 </tr>
-              
-              
               </tbody>
             </table>
           </div>
         </div>
+
+        <section className="my-10">
+          <h2 className="text-md sm:text-xl font-semibold mb-2 sm:mb-3">
+            For INDIAN Customer only
+          </h2>
+          <ul
+            role="list"
+            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-xs sm:text-sm text-gray-700"
+          >
+            <li>
+              If you are still Confused about the exact size, you just order the
+              ring by following the above mention procedure.
+            </li>
+            <li>
+              After receiving your order along with payment, we will courier you
+              the “Ring Sizer Measuring Tool”. The image of “Ring Sizer
+              Measuring Tool” is shown below for your reference. From the sizer
+              you can find out the actual ring size suitable for your figure.
+            </li>
+          </ul>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-6">
+            <img
+              src="/home/RingSizeChart.webp"
+              alt="Ring Measurement Side View"
+              loading="lazy"
+              className="max-w-[180px] sm:max-w-xs rounded shadow"
+            />
+          </div>
+          <ul
+            role="list"
+            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-xs sm:text-sm text-gray-700  my-5 sm:my-10"
+          >
+            <li>
+              Check the ring suitable for your figure and note down the size
+              best fit for you.
+            </li>
+          </ul>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-6">
+            <img
+              src="/home/RingSizeChart2.webp"
+              alt="Ring Measurement Side View"
+              loading="lazy"
+              className="max-w-[180px] sm:max-w-xs rounded shadow"
+            />
+          </div>
+
+          <ul
+            role="list"
+            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-xs sm:text-sm text-gray-700  my-5 sm:my-10"
+          >
+            <li>
+              On top loop of the selected ring, you will find a size number
+              (This number will be in mm and as per US sizes).
+            </li>
+          </ul>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-6">
+            <img
+              src="/home/RingSizeChart3.webp"
+              alt="Ring Measurement Side View"
+              loading="lazy"
+              className="max-w-[180px] sm:max-w-xs rounded shadow"
+            />
+          </div>
+
+          <ul
+            role="list"
+            className="list-disc list-outside  space-y-2 ml-7 sm:ml-10 text-xs sm:text-sm text-gray-700  my-5 sm:my-10"
+          >
+            <li>
+              Just note down this number and email/WhatsApp to us as final size
+              for your ring. If, you are confused in noting down the number just
+              take pictures of the ring both side with clear visibility of the
+              numbers and email/WhatsApp to us. We will find out the number
+              ourselves.
+            </li>
+
+            <li>
+              We will start production of your ring only after confirmation of
+              exact size from you.
+            </li>
+            <li>
+              There will not be any additional cost to you for this “Ring Sizer
+              Measuring Tool”. You can keep this tool with you, which may be
+              useful to you for your future orders.
+            </li>
+          </ul>
+        </section>
       </div>
     </>
   );

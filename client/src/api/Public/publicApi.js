@@ -15,6 +15,7 @@ export const getPublicProductVariant = (filters) => {
     minWeight,
     maxWeight,
     limit,
+    skip,
     metalVariantSlug,
     gemstoneVariantSlug,
     sortBy,
@@ -50,6 +51,7 @@ export const getPublicProductVariant = (filters) => {
   if (minWeight) params.minWeight = minWeight;
   if (maxWeight) params.maxWeight = maxWeight;
   if (limit) params.limit = limit;
+  if (skip) params.skip = skip;
   if (metalVariantSlug) params.metalVariantSlug = metalVariantSlug;
   if (gemstoneVariantSlug) params.gemstoneVariantSlug = gemstoneVariantSlug;
   if (sortBy) params.sortBy = sortBy;

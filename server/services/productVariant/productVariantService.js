@@ -1720,18 +1720,17 @@ const productVariantService = {
         orderBy[sortBy] = sortOrder;
       }
 
+      const skip = parseInt(query.skip) || 0;
+      const limit = Math.max(parseInt(query.limit) || 12, 1);
+
+      // Get total count for hasMore calculation
       const totalCount = await prisma.productVariant.count({
         where: whereFilter,
       });
 
-      const { page, limit, skip, totalPages, currentPage } = paginate(
-        query,
-        totalCount
-      );
-
       const productVariant = await prisma.productVariant.findMany({
         where: whereFilter,
-        skip,
+        skip: skip,
         take: limit,
         include: {
           gemstoneVariant: {
@@ -1776,9 +1775,19 @@ const productVariantService = {
           message: "ProductVariant not found",
         };
       }
+
+      const hasMore = skip + productVariant.length < totalCount;
+      const loadedCount = skip + productVariant.length;
+
       return {
         productVariant,
-        pagination: { page, limit, skip, totalPages, currentPage, totalCount },
+        pagination: {
+          skip,
+          limit,
+          totalCount,
+          hasMore,
+          loadedCount
+        },
       };
     } catch (error) {
       console.log(error);
