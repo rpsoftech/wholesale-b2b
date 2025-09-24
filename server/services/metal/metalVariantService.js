@@ -278,18 +278,21 @@ const metalVariantService = {
       await Promise.all(
         relatedVariants.map((variant) => {
           const metalVariant = { metalPriceInGram };
-          const { final, finalWithGst } = calculateFinalProductCost(
+          const { final, finalWithGst, metalCost } = calculateFinalProductCost(
             variant,
             metalVariant,
             variant.gemstoneVariant,
             variant.MakingChargeWeightRange
           );
 
+          
+
           return prisma.productVariant.update({
             where: { id: variant.id },
             data: {
               sellingPrice: final,
               finalPrice: finalWithGst,
+              metalPrice: metalCost,
             },
           });
         })
