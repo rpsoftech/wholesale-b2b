@@ -268,12 +268,24 @@ const globalDiscountService = {
         };
       }
 
-      const existing = await prisma.globalDiscount.findUnique({
+      const existingDiscount = await prisma.globalDiscount.findUnique({
         where: { id },
+        include: {
+          ProductVariant: {
+            include: {
+              gemstoneVariant: true,
+              MakingChargeWeightRange: true,
+              metalVariant: true,
+            },
+          },
+        },
       });
-      if (!existing) throw { statusCode: 404, message: "Discount not found" };
 
-      return await prisma.globalDiscount.update({
+      if (!existingDiscount) {
+        throw { statusCode: 404, message: "Discount not found" };
+      }
+
+      const updatedDiscount = await prisma.globalDiscount.update({
         where: { id },
         data: {
           title,
@@ -284,6 +296,54 @@ const globalDiscountService = {
           validTo: validTo ? new Date(validTo) : null,
         },
       });
+
+      const discountChanged =
+        discountValue !== existingDiscount.discountValue ||
+        discountType !== existingDiscount.discountType;
+
+      if (!discountChanged) {
+        return updatedDiscount;
+      }
+
+      const affectedVariants = existingDiscount.ProductVariant;
+
+      if (affectedVariants.length > 0) {
+        await Promise.all(
+          affectedVariants.map(async (variant) => {
+            let basePrice = variant.sellingPrice || 0;
+            let discountedPrice = basePrice;
+
+            if (!updatedDiscount.isActive) {
+              discountedPrice = basePrice;
+            } else {
+              if (updatedDiscount.discountType === "PERCENTAGE") {
+                discountedPrice =
+                  basePrice - (basePrice * updatedDiscount.discountValue) / 100;
+              } else if (updatedDiscount.discountType === "FIXED") {
+                discountedPrice = basePrice - updatedDiscount.discountValue;
+              }
+            }
+
+            if (discountedPrice < 0) discountedPrice = 0;
+
+            const gst = variant.gst || 0;
+            const finalWithGst =
+              discountedPrice + (discountedPrice * gst) / 100;
+
+            return prisma.productVariant.update({
+              where: { id: variant.id },
+              data: {
+                globalDiscountId: !updatedDiscount.isActive
+                  ? null
+                  : updatedDiscount.id,
+                finalPrice: Math.round(finalWithGst),
+              },
+            });
+          })
+        );
+      }
+
+      return updatedDiscount;
     } catch (error) {
       throw error;
     }
