@@ -109,6 +109,30 @@ function App() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
+  useEffect(() => {
+    // Disable Right Click
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
+    document.onkeydown = function (e) {
+      if (
+        e.keyCode === 123 || // F12
+        (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
+        (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
+        (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+        (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
+        (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
+        e.keyCode === 116 // F5
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    };
+
+    return () => clearInterval(interval);
+  }, []);
+
   const isAuthPage =
     ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
     location.pathname.startsWith("/user-forgot-password/") ||
@@ -151,8 +175,8 @@ function App() {
               /> */}
               {/* <Route path="/return-and-refund" element={<ReturnAndRefund />} /> */}
               {/* <Route path="/shipping-policy" element={<ShippingPolicy />} /> */}
-             
-             {/* abc */}
+
+              {/* abc */}
               <Route path="/faqs" element={<FAQPage />} />
               <Route path="/payment-options" element={<PaymentOptions />} />
               <Route path="/shop-all" element={<ProductPage />} />
@@ -166,7 +190,10 @@ function App() {
               />
               <Route path="/rings-size-chart" element={<RingSizeGuide />} />
               <Route path="/bangles-size-chart" element={<BangleSizeChart />} />
-              <Route path="/diamond-size-guide" element={<DiamondSizeGuide />} />
+              <Route
+                path="/diamond-size-guide"
+                element={<DiamondSizeGuide />}
+              />
               <Route
                 path="/bracelets-size-chart"
                 element={<BraceletSizeGuide />}
@@ -303,17 +330,22 @@ function App() {
                   <Route path="manage-customer" element={<UserManagement />} />
                   <Route path="coupon" element={<Coupon />} />
                   {/* <Route path="promotions" element={<Promotion />} /> */}
-                  <Route path="analytics/sales-reports" element={<SalesReport />} />
-                  <Route path="analytics/order-reports" element={<OrderReport />} />
+                  <Route
+                    path="analytics/sales-reports"
+                    element={<SalesReport />}
+                  />
+                  <Route
+                    path="analytics/order-reports"
+                    element={<OrderReport />}
+                  />
                   <Route path="reviews-and-ratings" element={<Reviews />} />
-
                 </Route>
               </Route>
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard   && <ScrollToTop />}
-            {!isAuthPage && !isAdminDashboard && <Footer /> }
+            {!isAuthPage && !isAdminDashboard && <ScrollToTop />}
+            {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}
       </div>
