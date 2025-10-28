@@ -18,13 +18,27 @@ const currencyService = {
 
   async getAllCurrencies() {
     try {
-      const currency = await prisma.currency.findMany({
-        orderBy: { createdAt: "desc" },
+      const currencies = await prisma.currency.findMany({
+        orderBy: { createdAt: "asc" },
       });
-      if (!currency) {
+
+
+      if (!currencies || currencies.length === 0) {
         throw new Error("Currency not found");
       }
-      return currency;
+
+      const orderPriority = {
+        INR: 1,
+        USD: 2,
+        GBP: 3,
+        EUR: 4,
+      };
+
+      return currencies.sort((a, b) => {
+        const priorityA = orderPriority[a.code] || 999;
+        const priorityB = orderPriority[b.code] || 999;
+        return priorityA - priorityB;
+      });
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
@@ -32,13 +46,24 @@ const currencyService = {
 
   async getAllPublicCurrencies() {
     try {
-      const currency = await prisma.currency.findMany({
-        orderBy: { createdAt: "desc" },
+      const currencies = await prisma.currency.findMany({
+        orderBy: { createdAt: "asc" },
       });
-      if (!currency) {
+      if (!currencies) {
         throw new Error("Currency not found");
       }
-      return currency;
+     const orderPriority = {
+        INR: 1,
+        USD: 2,
+        GBP: 3,
+        EUR: 4,
+      };
+
+      return currencies.sort((a, b) => {
+        const priorityA = orderPriority[a.code] || 999;
+        const priorityB = orderPriority[b.code] || 999;
+        return priorityA - priorityB;
+      });
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
