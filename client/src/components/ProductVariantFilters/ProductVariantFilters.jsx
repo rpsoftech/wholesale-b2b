@@ -202,6 +202,7 @@ const ProductVariantFilters = ({
       startDate: "",
       endDate: "",
       jewelryTypeId: "",
+      dailyWear: "",
     };
     clearFilters();
     setLocalFilters(resetFilters);
@@ -217,6 +218,14 @@ const ProductVariantFilters = ({
     { value: "createdAt", label: "Creation Date" },
     { value: "updatedAt", label: "Updated Date" },
   ];
+ 
+
+const dailyWearOption =[
+  { value: "WORK_WEAR", label: "Work Wear" },
+  { value: "EVERYDAY_WEAR", label: "Everyday Wear" },
+  { value: "PARTY_WEAR", label: "Party Wear" },
+  { value: "STATEMENT_WEAR", label: "Statement Wear" },
+]
 
   const gridOptions = [
     { value: "true", label: "True" },
@@ -433,6 +442,25 @@ const ProductVariantFilters = ({
                     {filterOptions.jewelleryType.map((option) => (
                       <SelectItem key={option.id} value={option.id}>
                         {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+               <div className="space-y-2">
+                <Label>Daily Wear</Label>
+                <Select
+                  value={localFilters.dailyWear}
+                  onValueChange={(value) => handleFilterChange("dailyWear", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Daily Wear" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {dailyWearOption.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -730,6 +758,8 @@ const ProductVariantFilters = ({
             {/* Sorting */}
             <div className="space-y-4">
               <h3 className="font-medium">Sorting</h3>
+
+ 
 
               <div className="space-y-2">
                 <Label>Sort By</Label>

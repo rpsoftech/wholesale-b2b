@@ -256,6 +256,7 @@ const AllProducts = () => {
     filters.productSizeId,
     filters.makingChargeWeightRangeId,
     filters.makingChargeCategorySetId,
+    filters.dailyWear,
   ]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);

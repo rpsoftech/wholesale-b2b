@@ -627,6 +627,7 @@ const productVariantService = {
         startDate,
         endDate,
         jewelryTypeId,
+        dailyWear,
       } = query;
       let whereFilter = {};
 
@@ -726,6 +727,16 @@ const productVariantService = {
       //filter by isActive.........................................................
       if (isActive !== null && isActive !== undefined && isActive !== "") {
         whereFilter = { ...whereFilter, isActive: isActive === "true" };
+      }
+
+      //filter by dailyWear.......................................................
+       if (dailyWear !== null && dailyWear !== undefined && dailyWear !== "") {
+        whereFilter = {
+          ...whereFilter,
+          dailyWear: {
+            in: Array.isArray(dailyWear) ? dailyWear : dailyWear?.split(","),
+          },
+        };
       }
 
       //filter by isFeatured.......................................................
