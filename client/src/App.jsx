@@ -109,29 +109,29 @@ function App() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
-  useEffect(() => {
-    // Disable Right Click
-    document.addEventListener("contextmenu", (event) => event.preventDefault());
+  // useEffect(() => {
+  //   // Disable Right Click
+  //   document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-    // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
-    document.onkeydown = function (e) {
-      if (
-        e.keyCode === 123 || // F12
-        (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
-        (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
-        (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
-        (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
-        (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
-        e.keyCode === 116 // F5
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    };
+  //   // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
+  //   document.onkeydown = function (e) {
+  //     if (
+  //       e.keyCode === 123 || // F12
+  //       (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
+  //       (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
+  //       (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+  //       (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
+  //       (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
+  //       e.keyCode === 116 // F5
+  //     ) {
+  //       e.preventDefault();
+  //       e.stopPropagation();
+  //       return false;
+  //     }
+  //   };
 
-    return () => clearInterval(interval);
-  }, []);
+  //   return () => clearInterval(interval);
+  // }, []);
 
   const isAuthPage =
     ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||

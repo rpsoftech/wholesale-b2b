@@ -79,7 +79,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
       <h2 className="text-xl sm:text-3xl md:text-2xl lg:text-3xl font-normal mb-2 sm:mb-8 md:mb-5 lg:mb-5 text-black text-center">
         Gifts By Occasion
       </h2>
-      <div className="hidden sm:grid  grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ">
+      {/* <div className="hidden sm:grid  grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ">
         <Link
           to={generateShopAllUrl(occasions[0].occasionSlug, true)}
           className="sm:col-span-2 group block"
@@ -177,10 +177,9 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
         >
           <FiChevronRight size={20} />
         </button>
-      </div>
+      </div> */}
 
-      {/* FOR MOBILE */}
-      <div className="relative mt-2 block sm:hidden">
+      <div className="relative mt-2 ">
         <Swiper
           modules={[Navigation, Autoplay]}
           onSwiper={(swiper) => (swiperRef.current = swiper)}
