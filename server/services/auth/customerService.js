@@ -438,6 +438,28 @@ const sendOTPEmail = async (email, firstName, otp) => {
 //       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
 //     }
 
+//  if (user.status === "INACTIVE") {
+//       throw { 
+//         status: 403, 
+//         message: "Your account is inactive. Please contact support." 
+//       };
+//     }
+
+//     if (user.status === "BANNED") {
+//       throw { 
+//         status: 403, 
+//         message: "Your account has been banned. Please contact support." 
+//       };
+//     }
+
+//     // ✅ Only allow ACTIVE users to proceed
+//     if (user.status !== "ACTIVE") {
+//       throw { 
+//         status: 403, 
+//         message: "Account status prevents login. Please contact support." 
+//       };
+//     }
+
 //     if (!user.isVerifiedEmail) {
 //       throw {
 //         status: 403,
@@ -555,12 +577,37 @@ export const loginCustomer = async (data, session) => {
     // ✅ Find user by email or phone
     const user = await prisma.customer.findFirst({
       where: {
-        OR: [{ email: email.toLowerCase() }, { phone: email }],
+        OR: [
+          { email: email.toLowerCase() },
+          { phone: email },         
+        ],
       },
     });
 
     if (!user) {
       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+    }
+
+     if (user.status === "INACTIVE") {
+      throw { 
+        status: 403, 
+        message: "Your account is inactive. Please contact support." 
+      };
+    }
+
+    if (user.status === "BANNED") {
+      throw { 
+        status: 403, 
+        message: "Your account has been banned. Please contact support." 
+      };
+    }
+
+    // ✅ Only allow ACTIVE users to proceed
+    if (user.status !== "ACTIVE") {
+      throw { 
+        status: 403, 
+        message: "Account status prevents login. Please contact support." 
+      };
     }
 
     if (!user.isVerifiedEmail) {
@@ -828,4 +875,11 @@ export const deleteCustomer = async (customerId) => {
       message: error.message || "Unexpected error during account deletion",
     };
   }
+};
+
+export const updateUserStatusService = async (id, status) => {
+  return await prisma.customer.update({
+    where: { id },
+    data: { status },
+  });
 };

@@ -13,3 +13,11 @@ export const fetchUser = (params = {}) => {
 
   return axiosPrivate.get(`/auth/customer/fetch/all`, { params: cleanParams });
 };
+
+export const deleteUser = (id) => {
+  return axiosPrivate.delete(`/auth/customer/delete/${id}`);
+};
+
+export const updateUserStatus = (id, data) => {
+  return axiosPrivate.patch(`/auth/customer/update/${id}/status`, data);
+};

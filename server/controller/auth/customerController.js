@@ -8,6 +8,7 @@ import {
   registerCustomer,
   resendLoginOtp,
   updateCustomer,
+  updateUserStatusService,
 } from "../../services/auth/customerService.js";
 
 export async function customerRegister(requset, response, next) {
@@ -212,3 +213,22 @@ export const deleteCustomerController = async (req, res) => {
     });
   }
 };
+
+ export const updateUserStatus= async (req, res) => {
+    try {
+      const { status } = req.body;
+      if (!["ACTIVE", "INACTIVE", "BANNED"].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      const data = await updateUserStatusService(
+        req.params.id,
+        status
+      );
+      res.status(200).json({ message: "Status updated", data });
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Failed to update status", error: error.message });
+    }
+  };
