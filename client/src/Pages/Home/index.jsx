@@ -12,6 +12,7 @@ import TestimonialCarousel from "./TestimonialCarousel";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { fetchIndexPageData } from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
+import Advertisement from "../../components/Advertisement/Advertisement";
 
 const Home = React.memo(() => {
   const [pageData, setPageData] = useState(null);
@@ -82,6 +83,7 @@ const Home = React.memo(() => {
       <GiftsByOccasion occasions={pageData?.occasions} />
       <DailyWear />
       <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
+      <Advertisement/>
     </>
   );
 });

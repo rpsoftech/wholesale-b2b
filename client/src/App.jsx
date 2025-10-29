@@ -94,6 +94,7 @@ import SalesReport from "./Pages/Admin/Analytics/SalesReport";
 import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHistory";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import DiamondSizeGuide from "./Pages/DiamondSizeGuide/DiamondSizeGuide";
+import BannerManagement from "./Pages/Admin/CMS/Banners/BannerManagement";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -288,7 +289,7 @@ function App() {
                     element={<ProductVariantSize />}
                   />
                   <Route path="master-panel/occasion" element={<Occasion />} />
-                  <Route path="cms/banners" element={<Banners />} />
+                  <Route path="cms/banners" element={<BannerManagement />} />
                   <Route path="cms/important-links" element={<LegalDocs />} />
                   <Route path="cms/currency" element={<Currency />} />
                   <Route path="cms/promotional-script" element={<Shipping />} />
@@ -344,7 +345,7 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard && <ScrollToTop />}
+            {!isAuthPage && !isAdminDashboard && <ScrollToTop /> }
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}

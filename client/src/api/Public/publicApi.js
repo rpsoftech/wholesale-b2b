@@ -4,6 +4,10 @@ export const getPublicBanners = () => {
   return axios.get(`/banner/public/list`);
 };
 
+export const getAnnouncementPublicBanners = () => {
+  return axios.get(`/announcement-banner/public`);
+};
+
 export const submitContactForm = (data) => {
   return axios.post(`/public/contact/create`, data);
 };

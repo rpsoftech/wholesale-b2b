@@ -1182,3 +1182,15 @@ enum OptionType {
   SIZE
   SCREW_OPTION
 }
+
+model AnnouncementBanner {
+  id          String  @id @default(uuid())
+  imageDesktopUrl    String?   
+  imageMobileUrl    String?   
+  redirectUrl String? 
+  isActive    Boolean?  @default(false) 
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+}
