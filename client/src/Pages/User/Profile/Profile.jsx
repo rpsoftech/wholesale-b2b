@@ -43,12 +43,16 @@ export default function Profile() {
     dob: "",
     gender: "",
     bio: "",
+    designation: "",
+    companyName: "",
   };
 
   // Validation schema with optional fields
   const profileSchema = yup.object().shape({
     firstName: yup.string().optional(),
     lastName: yup.string().optional(),
+    companyName: yup.string().optional(),
+    designation: yup.string().optional(),
     phone: yup
       .string()
       .optional()
@@ -83,6 +87,8 @@ export default function Profile() {
         const formattedData = {
           firstName: customerData.firstName || "",
           lastName: customerData.lastName || "",
+          designation: customerData.designation || "",
+          companyName: customerData.companyName || "",
           phone: customerData.phone || "",
           countryCode: customerData.countryCode || "",
           alternatePhone: customerData.alternatePhone || "",
@@ -189,6 +195,8 @@ export default function Profile() {
         const formattedData = {
           firstName: customerData.firstName || "",
           lastName: customerData.lastName || "",
+          designation: customerData.designation || "",
+          companyName: customerData.companyName || "",
           phone: customerData.phone || "",
           countryCode: customerData.countryCode || "",
           alternatePhone: customerData.alternatePhone || "",
@@ -391,6 +399,42 @@ export default function Profile() {
             <p className="text-red-500 text-xs mt-1">{errors.dob}</p>
           )}
         </div>
+
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+             Designation
+            </label>
+            <input
+              type="text"
+              name="designation"
+              value={formData.designation}
+              placeholder="Enter your designation"
+              onChange={handleChange}
+              className="w-full border border-gray-800 px-3 py-2 outline-none"
+              disabled={!isEditing}
+            />
+            {errors.designation && (
+              <p className="text-red-500 text-xs mt-1">{errors.designation}</p>
+            )}
+          </div>
+
+           <div>
+            <label className="block text-sm text-gray-400 mb-1">
+             Company Name
+            </label>
+            <input
+              type="text"
+              name="companyName"
+              value={formData.companyName}
+              placeholder="Enter your company name"
+              onChange={handleChange}
+              className="w-full border border-gray-800 px-3 py-2 outline-none"
+              disabled={!isEditing}
+            />
+            {errors.companyName && (
+              <p className="text-red-500 text-xs mt-1">{errors.companyName}</p>
+            )}
+          </div>
 
         <div>
           <label className="block text-sm text-gray-400 mb-1">Gender</label>

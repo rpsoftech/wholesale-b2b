@@ -119,7 +119,7 @@ const ReviewCard = ({ variantId }) => {
         >
           <div className="flex justify-between p-4 bg-[#F1EEEE] items-center sm:mb-2">
             <div className="flex items-center text-sm sm:text-base gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+              <div className="w-12 sm:w-10 h-12 sm:h-10 rounded-full bg-gray-300 flex items-center justify-center">
                 {review.customer.profileImage ? (
                   <img
                     src={review.customer.profileImage}
@@ -136,9 +136,20 @@ const ReviewCard = ({ variantId }) => {
                   </div>
                 )}
               </div>
-              <span className="font-medium">
-                {review.customer.firstName} {review.customer.lastName}
-              </span>
+              <div>
+                <span className="font-medium">
+                  {review.customer.firstName} {review.customer.lastName}
+                </span>
+                <p className="font-normal flex flex-col sm:flex-row text-xs  md:text-sm capitalize text-black">
+                  <span> {review.customer?.designation} </span>
+                  <span>
+                    {" "}
+                    {review.customer?.companyName
+                      ? `- ${review.customer?.companyName}`
+                      : ""}
+                  </span>
+                </p>
+              </div>
             </div>
             <div className="text-sm text-right">
               <p className="text-[10px] sm:text-[11px] text-[#716E6E]">

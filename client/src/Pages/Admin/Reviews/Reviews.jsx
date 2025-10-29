@@ -65,6 +65,7 @@ const Reviews = () => {
         isApproved: filters.isApproved || "",
       });
       setReviews(response?.data?.data?.reviews);
+      
       setPagination(response?.data?.data?.pagination);
     } catch (err) {
       console.log(err.message);
@@ -422,6 +423,28 @@ const Reviews = () => {
                         : "Guest"}
                     </p>
                   </div>
+
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Designation
+                    </h4>
+                    <p className="text-xs text-gray-700">
+                      {selectedReview.customer?.designation
+                        ? `${selectedReview.customer.designation}`
+                        : "N/A"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Company Name
+                    </h4>
+                    <p className="text-xs text-gray-700">
+                      {selectedReview.customer?.companyName
+                        ? `${selectedReview.customer.companyName}`
+                        : "N/A"}
+                    </p>
+                  </div>
                 </div>
                 <div className="space-y-4">
                   <div>
@@ -457,11 +480,7 @@ const Reviews = () => {
                       )}
                     </p>
                   </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 items-center md:grid-cols-2 gap-6">
-                <div>
+ <div>
                   <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Verified Buyer
                   </h4>
@@ -483,7 +502,11 @@ const Reviews = () => {
                     {selectedReview.isApproved ? "Approved" : "Pending"}
                   </Badge>
                 </div>
+                  
+                </div>
               </div>
+
+             
 
               <div className="flex justify-between gap-4 items-start">
                 <div className="space-y-4 w-[80%]">

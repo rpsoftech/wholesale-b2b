@@ -70,6 +70,8 @@ model Customer {
   profileImage      String?
   bio               String?
   role              Role?          @default(CUSTOMER)
+  designation       String?
+  companyName       String?
   businessName      String?
   businessAddress   String?
   gstNumber         String?        @unique

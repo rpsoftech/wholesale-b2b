@@ -409,6 +409,22 @@ const UserManagement = () => {
                                       : "N/A"}
                                   </span>
                                 </div>
+                                 <div className="flex items-center gap-2">
+                                  <span className="w-28 text-xs font-semibold text-gray-700">
+                                    Designation:
+                                  </span>
+                                  <span className="text-xs text-gray-600 truncate">
+                                    {item.designation || "N/A"}
+                                  </span>
+                                </div>
+                                 <div className="flex items-center gap-2">
+                                  <span className="w-28 text-xs font-semibold text-gray-700">
+                                    Company Name:
+                                  </span>
+                                  <span className="text-xs text-gray-600 truncate">
+                                    {item.companyName || "N/A"}
+                                  </span>
+                                </div>
                                 <div className="flex items-center gap-2">
                                   <span className="w-28 text-xs font-semibold text-gray-700">
                                     Bio:

@@ -175,6 +175,8 @@ const publicService = {
                   firstName: true,
                   lastName: true,
                   profileImage: true,
+                  designation: true,
+                  companyName: true,
                 },
               },
               rating: true,

@@ -325,6 +325,8 @@ export const getAllCustomer = async (query) => {
         role: true,
         profileImage: true,
         address: true,
+        designation: true,
+        companyName: true,
       },
     });
     if (!customer) {
@@ -748,6 +750,8 @@ export const updateCustomer = async (customerId, data) => {
       profileImage,
       bio,
       removeProfileImage,
+      designation,
+      companyName,
     } = data;
 
     // ✅ Step 1: Check if customer exists
@@ -783,6 +787,8 @@ export const updateCustomer = async (customerId, data) => {
       ...(profileImage && { profileImage: profileImage[0]?.url }),
       ...(bio && { bio: bio.trim() }),
       ...(countryCode && { countryCode: countryCode.trim() }),
+      ...(designation && { designation: designation.trim() }),
+      ...(companyName && { companyName: companyName.trim() }),
     };
 
     if (removeProfileImage === "true" || removeProfileImage === true) {
@@ -838,6 +844,8 @@ export const updateCustomer = async (customerId, data) => {
         role: updatedUser.role,
         status: updatedUser.status,
         updatedAt: updatedUser.updatedAt,
+        designation: updatedUser.designation,
+        companyName: updatedUser.companyName,
       },
     };
   } catch (error) {
