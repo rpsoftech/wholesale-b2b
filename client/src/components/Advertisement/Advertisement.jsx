@@ -3,8 +3,16 @@ import React, { useEffect, useState } from "react";
 import { getAnnouncementPublicBanners } from "../../api/Public/publicApi";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { Dialog, DialogContent } from "../ui/dialog";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+} from "../ui/dialog";
 
 const Advertisement = () => {
   const [open, setOpen] = useState(false);
@@ -16,6 +24,7 @@ const Advertisement = () => {
     try {
       const response = await getAnnouncementPublicBanners({});
       const bannerData = response?.data?.data;
+      console.log("bannerData", bannerData);
 
       if (bannerData && bannerData?.isActive) {
         setData(bannerData);
@@ -33,38 +42,32 @@ const Advertisement = () => {
     fetchData();
   }, []);
 
-//   useEffect(() => {
-//     // Only open dialog if there's active banner data
-//     if (data && data.isActive) {
-//       const lastShownDate = localStorage.getItem("adLastShown");
-//       const today = new Date().toDateString();
+  //   useEffect(() => {
+  //     // Only open dialog if there's active banner data
+  //     if (data && data.isActive) {
+  //       const lastShownDate = localStorage.getItem("adLastShown");
+  //       const today = new Date().toDateString();
 
-//       if (!lastShownDate || lastShownDate !== today) {
-//         const timer = setTimeout(() => {
-//           setOpen(true);
-//           localStorage.setItem("adLastShown", today);
-//         }, 3000);
+  //       if (!lastShownDate || lastShownDate !== today) {
+  //         const timer = setTimeout(() => {
+  //           setOpen(true);
+  //           localStorage.setItem("adLastShown", today);
+  //         }, 3000);
 
-//         return () => clearTimeout(timer);
-//       }
-//     }
-//   }, [data]);
+  //         return () => clearTimeout(timer);
+  //       }
+  //     }
+  //   }, [data]);
 
-useEffect(() => {
-  if (data && data.isActive) {
-    const timer = setTimeout(() => {
-      setOpen(true);
-    }, 3000); 
+  useEffect(() => {
+    if (data && data.isActive) {
+      const timer = setTimeout(() => {
+        setOpen(true);
+      }, 3000);
 
-    return () => clearTimeout(timer);
-  }
-}, [data]);
-
-  const handleBannerClick = () => {
-    if (data?.redirectUrl) {
-      navigate(data.redirectUrl);
+      return () => clearTimeout(timer);
     }
-  };
+  }, [data]);
 
   const handleClose = () => {
     setOpen(false);
@@ -76,41 +79,60 @@ useEffect(() => {
 
   return (
     <div>
-      <div className={`${open ? 'block' : 'hidden'} fixed inset-0 bg-black/60 backdrop-blur-sm z-40`} />
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="lg:min-w-[800px] p-0 overflow-hidden bg-transparent border-none shadow-none">
-          <div className="relative w-full h-full flex items-center justify-center z-50">
-            <Button
-              variant="secondary"
-              size="icon"
-              className="absolute top-6  sm:top-7 right-6 sm:right-7 z-50 bg-white/90 hover:bg-white text-gray-800 rounded-full w-6 sm:w-10 h-6 sm:h-10  "
-              onClick={handleClose}
-            >
-              <X className="h-5 w-5" />
-            </Button>
+        <DialogPortal>
+          <DialogOverlay className="bg-black/60 backdrop-blur-sm" />
+          <DialogContent
+            className={`lg:min-w-[800px] ${
+              data.title || data.content
+                ? "p-4 sm:p-6 bg-white border shadow-lg"
+                : "p-0 border-none bg-transparent"
+            } xl:min-w-[800px]    md:max-h-[80vh] xl:max-h-[96vh] overflow-y-auto`}
+          >
+            {data.title || data.content ? (
+              <DialogHeader>
+                <DialogTitle>{data.title || ""}</DialogTitle>
+                <DialogDescription className={"text-xs sm:text-base"}>
+                  {data.content || ""}
+                </DialogDescription>
+              </DialogHeader>
+            ) : null}
 
-            <div
-              className={`relative w-full h-full flex items-center justify-center p-4 ${
-                data.redirectUrl ? "cursor-pointer" : ""
-              }`}
-              onClick={handleBannerClick}
-            >
-              {/* Desktop Image - Larger on all breakpoints */}
-              <img
-                src={data.imageDesktopUrl}
-                alt="Announcement Banner"
-                className="hidden sm:block w-auto h-auto max-h-[90vh] object-contain rounded-xl shadow-2xl"
-              />
+            <div className="relative ">
+              {/* {!data.title || !data.content ? (
+          <Button
+            variant="secondary"
+            size="icon"
+            className="absolute top-6 sm:top-7 right-6 sm:right-7 z-50 bg-white/90 hover:bg-white text-gray-800 rounded-full w-6 sm:w-10 h-6 sm:h-10"
+            onClick={handleClose}
+          >
+            <X className="h-5 w-5" />
+          </Button>
+          ) : null} */}
 
-              {/* Mobile Image */}
-              <img
-                src={data.imageMobileUrl || data.imageDesktopUrl}
-                alt="Announcement Banner"
-                className="block sm:hidden w-auto  h-auto max-h-[85vh] object-contain rounded-sm shadow-2xl"
-              />
+              <Link
+                to={data.redirectUrl || "#"}
+                className={`relative w-full h-full flex items-center justify-center  ${
+                  data.redirectUrl ? "cursor-pointer" : ""
+                }`}
+              >
+                {/* Desktop Image - Larger on all breakpoints */}
+                <img
+                  src={data.imageDesktopUrl}
+                  alt="Announcement Banner"
+                  className="hidden sm:block w-auto h-auto xl:max-h-[80vh] object-contain rounded-xl shadow-2xl"
+                />
+
+                {/* Mobile Image */}
+                <img
+                  src={data.imageMobileUrl || data.imageDesktopUrl}
+                  alt="Announcement Banner"
+                  className="block sm:hidden w-auto h-auto max-h-[85vh] object-contain rounded-sm shadow-2xl"
+                />
+              </Link>
             </div>
-          </div>
-        </DialogContent>
+          </DialogContent>
+        </DialogPortal>
       </Dialog>
     </div>
   );

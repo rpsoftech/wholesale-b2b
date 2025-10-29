@@ -20,6 +20,7 @@ import {
   getAnnouncementBanner,
 } from "../../../../api/Admin/BannerApi";
 import { Button } from "../../../../components/ui/button";
+import { Textarea } from "../../../../components/ui/textarea";
 
 const AnnouncementBanner = () => {
   const [announcementData, setAnnouncementData] = useState(null);
@@ -51,7 +52,8 @@ const AnnouncementBanner = () => {
       // Set form values if data exists
       if (response.data.data) {
         setValue("redirectUrl", response.data.data.redirectUrl || "");
-        
+        setValue("title", response.data.data.title || "");
+        setValue("content", response.data.data.content || "");
         // Set previews for existing images
         if (response.data.data.imageDesktopUrl) {
           setDesktopFilePreview({
@@ -167,6 +169,8 @@ const AnnouncementBanner = () => {
     try {
       const formData = new FormData();
       formData.append("redirectUrl", data.redirectUrl || "");
+      formData.append("title", data.title || "");
+      formData.append("content", data.content || "");
 
       if (selectedDesktopFile) {
         formData.append("desktopImg", selectedDesktopFile);
@@ -305,6 +309,19 @@ const AnnouncementBanner = () => {
         </div>
       </div>
 
+       {announcementData?.title && (
+      <div className="border rounded-lg p-4 mb-6">
+        <h3 className="font-semibold mb-2">Title</h3>
+        <p className="text-sm text-gray-600">{announcementData?.title || "No title set"}</p>
+      </div>
+      )}
+      {announcementData?.content && (
+      <div className="border rounded-lg p-4 mb-6">
+        <h3 className="font-semibold mb-2">Content</h3>
+        <p className="text-sm text-gray-600">{announcementData?.content || "No content set"}</p>
+      </div>
+      )}
+
       {/* Redirect URL Display */}
       {announcementData?.redirectUrl && (
         <div className="border rounded-lg p-4 mb-6">
@@ -313,17 +330,36 @@ const AnnouncementBanner = () => {
         </div>
       )}
 
+     
+
       {/* Edit Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[625px]">
+        <DialogContent className="sm:max-w-[625px] h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Announcement Banner</DialogTitle>
             <DialogDescription>
-              Update the announcement banner images and redirect URL.
+              Update the announcement banner images ,title , content and redirect URL.
+
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
             <div className="grid gap-6 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  {...register("title")}
+                  placeholder="Enter title (optional)"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="content">Content</Label>
+                <Textarea
+                  id="content"
+                  {...register("content")}
+                  placeholder="Enter content (optional)"
+                />
+              </div>
               <div className="grid gap-2">
                 <Label htmlFor="redirectUrl">Redirect URL</Label>
                 <Input

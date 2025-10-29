@@ -13,6 +13,8 @@ const announcementBannerService = {
             imageDesktopUrl: "",
             imageMobileUrl: "",
             redirectUrl: "",
+            title: "",
+            content: "",
             isActive: false,
           },
         });
@@ -40,6 +42,8 @@ const announcementBannerService = {
     imageDesktopUrl,
     imageMobileUrl,
     redirectUrl,
+    title,
+    content,
   }) {
     try {
       // Get the existing banner
@@ -52,6 +56,8 @@ const announcementBannerService = {
             imageDesktopUrl: imageDesktopUrl || "",
             imageMobileUrl: imageMobileUrl || "",
             redirectUrl: redirectUrl || "",
+            title: title || "",
+            content: content || "",
             isActive: false,
           },
         });
@@ -64,6 +70,8 @@ const announcementBannerService = {
           imageDesktopUrl: imageDesktopUrl !== undefined ? imageDesktopUrl : existingBanner.imageDesktopUrl,
           imageMobileUrl: imageMobileUrl !== undefined ? imageMobileUrl : existingBanner.imageMobileUrl,
           redirectUrl: redirectUrl !== undefined ? redirectUrl : existingBanner.redirectUrl,
+          title: title !== undefined ? title : existingBanner.title,
+          content: content !== undefined ? content : existingBanner.content,
         },
       });
     } catch (error) {
@@ -83,6 +91,8 @@ const announcementBannerService = {
             imageDesktopUrl: "",
             imageMobileUrl: "",
             redirectUrl: "",
+            title: "",
+            content: "",
             isActive: true,
           },
         });

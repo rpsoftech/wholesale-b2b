@@ -49,7 +49,7 @@ const announcementBannerController = {
 
   // Update announcement banner
   async updateAnnouncementBanner(request, response) {
-    const { redirectUrl } = request.body;
+    const { title, content, redirectUrl } = request.body;
 
     const fileUrls = request.files && (await uploadFilesToS3(request.files));
 
@@ -63,6 +63,8 @@ const announcementBannerController = {
         imageDesktopUrl: desktopImg?.url,
         imageMobileUrl: mobileImg?.url,
         redirectUrl,
+        title,
+        content,
       });
 
       return successResponse(

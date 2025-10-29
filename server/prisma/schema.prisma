@@ -94,10 +94,10 @@ model Customer {
   // Gift cards assigned to this customer
   GiftCards     GiftCard[]      @relation("AssignedGiftCards")
 
-  loginOtp          String?
-  loginOtpExpiry    DateTime?
-  otpAttempts       Int       @default(0)
-  otpLastAttempt    DateTime?
+  loginOtp       String?
+  loginOtpExpiry DateTime?
+  otpAttempts    Int       @default(0)
+  otpLastAttempt DateTime?
 
   // Gift cards redeemed by this customer
   RedeemedGiftCards GiftCard[] @relation("RedeemedGiftCards")
@@ -213,10 +213,10 @@ model Admin {
   gemstoneUpdates     GemstoneHistory[]     @relation("AdminToGemstoneHistories")
   GiftCard            GiftCard[]
 
-  loginOtp            String?
-  loginOtpExpiry      DateTime?
-  otpAttempts         Int       @default(0)
-  otpLastAttempt      DateTime?
+  loginOtp       String?
+  loginOtpExpiry DateTime?
+  otpAttempts    Int       @default(0)
+  otpLastAttempt DateTime?
 }
 
 model Roles {
@@ -406,7 +406,7 @@ model GemstoneVariant {
   imageUrl            String?
   certificateUrl      String?
   gemstoneHistory     GemstoneHistory[]
-  size                String? 
+  size                String?
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
@@ -1184,13 +1184,14 @@ enum OptionType {
 }
 
 model AnnouncementBanner {
-  id          String  @id @default(uuid())
-  imageDesktopUrl    String?   
-  imageMobileUrl    String?   
-  redirectUrl String? 
-  isActive    Boolean?  @default(false) 
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(uuid())
+  title           String?
+  content         String?
+  imageDesktopUrl String?
+  imageMobileUrl  String?
+  redirectUrl     String?
+  isActive        Boolean? @default(false)
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
