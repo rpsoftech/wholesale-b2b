@@ -24,7 +24,6 @@ const Advertisement = () => {
     try {
       const response = await getAnnouncementPublicBanners({});
       const bannerData = response?.data?.data;
-      console.log("bannerData", bannerData);
 
       if (bannerData && bannerData?.isActive) {
         setData(bannerData);

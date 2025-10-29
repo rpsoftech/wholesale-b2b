@@ -846,6 +846,7 @@ const AllProducts = () => {
                   // "Price",
                   "Created At",
                   "Status",
+                  "New Arrival",
                   // "Featured",
                   "Gift",
                   // "On Sale",
@@ -965,11 +966,20 @@ const AllProducts = () => {
                         minute: "2-digit",
                       })}
                     </TableCell>
+                   
                     <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
                           handleToggleStatus(item.id, "isActive", item.isActive)
+                        }
+                      />
+                    </TableCell>
+                     <TableCell className="min-w-[100px]">
+                      <Switch
+                        checked={item.isNewArrival}
+                        onCheckedChange={() =>
+                          handleToggleStatus(item.id, "isNewArrival", item.isNewArrival)
                         }
                       />
                     </TableCell>

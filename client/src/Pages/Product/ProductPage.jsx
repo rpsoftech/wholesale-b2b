@@ -1268,6 +1268,11 @@ const ProductPage = React.memo(() => {
                         key={`${product.id}-${index}`}
                         className="product-card bg-white   hover:shadow-md group transition duration-200 overflow-hidden relative"
                       >
+                        {product.isNewArrival && (                       
+                        <span className="new-arrival-badge absolute -top-2 sm:-top-3 -left-2 sm:-left-3   z-10">
+                         <img src="/NewArrival.png" loading="lazy" alt="New Arrival icon" className="size-14 sm:size-20"/>
+                        </span>
+                        )}  
                         <button
                           ref={(el) => (wishlistRefs.current[product.id] = el)}
                           className="wishlist-btn absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200"
