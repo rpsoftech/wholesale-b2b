@@ -63,7 +63,7 @@ const Advertisement = () => {
     if (data && data.isActive) {
       const timer = setTimeout(() => {
         setOpen(true);
-      }, 3000);
+      }, 5000);
 
       return () => clearTimeout(timer);
     }

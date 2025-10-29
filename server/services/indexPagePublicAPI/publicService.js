@@ -235,6 +235,7 @@ const publicService = {
         occasion,
         color,
         caratWeightRanges,
+        dailyWear
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
@@ -481,6 +482,17 @@ const publicService = {
   LEFT JOIN actual_ranges actual ON ar.range_name = actual.range_name
   ORDER BY ar.sort_order
 `,
+
+ prisma.productVariant.groupBy({
+        by: ['dailyWear'],
+        where: {
+          isActive: true
+        },
+        _count: {
+          id: true
+        }
+      })
+
       ]);
 
       // const formattedCaratRanges = caratWeightRanges.map((range) => ({
@@ -574,6 +586,13 @@ const publicService = {
         };
       });
 
+       // Format daily wear data - NEW
+    const formattedDailyWear = dailyWear.map((item) => ({
+      name: item.dailyWear.replace(/_/g, ' '), // Convert WORK_WEAR to "WORK WEAR"
+      slug: item.dailyWear, 
+      count: item._count.id
+    }));
+
       return {
         jewelleryType,
         style,
@@ -585,6 +604,7 @@ const publicService = {
         occasion:occasionsWithTotalVariants,
         color,
         caratWeightRanges: formattedCaratRanges,
+         dailyWear: formattedDailyWear,
       };
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);

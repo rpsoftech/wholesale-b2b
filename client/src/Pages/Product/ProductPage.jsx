@@ -305,7 +305,7 @@ const ProductPage = React.memo(() => {
         if (paginationData?.loadedCount) {
           setCurrentSkip(paginationData.loadedCount);
         } else {
-          setCurrentSkip((prev) => prev + newProducts.length);
+          setCurrentSkip((prev) => prev + newProducts?.length);
         }
 
         if (!loadMore) {
@@ -420,6 +420,11 @@ const ProductPage = React.memo(() => {
       return filterValue.length > 0;
     }
 
+     // Handle string values (like dailyWear)
+  if (typeof filterValue === 'string') {
+    return filterValue !== '' && filterValue !== undefined && filterValue !== null;
+  }
+  
     // Special handling for price range
     if (filterTitle === "minPrice" || filterTitle === "maxPrice") {
       const DEFAULT_MIN_PRICE = 0;
@@ -720,6 +725,16 @@ const ProductPage = React.memo(() => {
             // count: occasion?.totalVariants || 0,
             count: 0,
           })) || [],
+      },
+       {
+        title: "dailyWear",
+        displayTitle: "SHOP BY DAILY WEAR",
+        options:
+        sideFilterData?.dailyWear?.map((daily) => ({
+          slug: daily?.slug,
+          label: daily?.name.toLowerCase(),
+          count: daily?.count || 0,
+        })) || [],
       },
       // {
       //   title: "collectionSlug",
@@ -1179,7 +1194,7 @@ const ProductPage = React.memo(() => {
                 <div className="flex flex-row sm:items-center sm:justify-between gap-4">
                   <div className="text-xs sm:text-sm md:text-xs xl:text-sm font-medium">
                     <span className="text-black font-semibold">
-                      {pagination || allProducts.length}
+                      {pagination || allProducts?.length}
                     </span>{" "}
                     <span className="text-gray-500">Products</span>
                   </div>

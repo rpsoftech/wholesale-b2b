@@ -356,7 +356,7 @@ const dailyWearOption =[
                 </Select>
               </div>
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label>Gemstone Variant</Label>
                 <Select
                   value={localFilters.gemstoneVariantId || ""}
@@ -375,9 +375,9 @@ const dailyWearOption =[
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label>Making Charge Category</Label>
                 <Select
                   value={localFilters.makingChargeCategorySetId}
@@ -425,7 +425,7 @@ const dailyWearOption =[
                     )}
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
 
               <div className="space-y-2">
                 <Label>Jewelry Type</Label>
@@ -610,7 +610,7 @@ const dailyWearOption =[
                 </Select>
               </div>
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label>Product Size</Label>
                 <Select
                   value={localFilters.productSizeId || ""}
@@ -629,7 +629,7 @@ const dailyWearOption =[
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
 
               <div className="space-y-2">
                 <Label>Global Discount</Label>
