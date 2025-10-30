@@ -253,12 +253,12 @@ const menuItems = [
     link: "/admin/orders",
     permission: "orders",
   },
-  // {
-  //   icon: <FiGift />,
-  //   label: "Custom",
-  //   link: "/admin/custom-orders",
-  //   permission: "custom-orders",
-  // },
+ {
+     icon: <FiGift />,
+     label: "Custom Design",
+     link: "/admin/custom-design",
+     permission: "custom-design",
+   },
   {
     icon: <FiUsers />,
     label: "Manage Customer",

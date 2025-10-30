@@ -89,8 +89,12 @@ export const getPublicProductVariant = (filters) => {
       ? caratWeight
       : String(caratWeight).split(",");
 
-    const rangeValues = values.filter(v => v.includes("---") || v.includes("plus"));
-    const numberValues = values.filter(v => !v.includes("---") && !v.includes("plus"));
+    const rangeValues = values.filter(
+      (v) => v.includes("---") || v.includes("plus")
+    );
+    const numberValues = values.filter(
+      (v) => !v.includes("---") && !v.includes("plus")
+    );
 
     // Agar range hai to sirf range bhejo
     if (rangeValues.length) {
@@ -101,16 +105,14 @@ export const getPublicProductVariant = (filters) => {
       params.caratWeight = numberValues.join(",");
     }
   }
-  
 
   if (metalColorSlug) params.metalColorSlug = metalColorSlug;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };
 
-
 export const fetchProductName = () => {
-  return axios.get(`/product-variant/fetch/name`, );
+  return axios.get(`/product-variant/fetch/name`);
 };
 
 export const fetchNewArrivalProductVariant = (params) => {
@@ -265,4 +267,12 @@ export const cancelCustomerOrder = (orderId, cancelledReason) => {
 
 export const fetchProductStylesByJewelryType = (jewelryTypeSlug) => {
   return axios.get(`/public/product-styles/${jewelryTypeSlug}`);
+};
+
+export const submitCustomizationRequest = (formData) => {
+  return axios.post(`/customization-requests/create`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
 };

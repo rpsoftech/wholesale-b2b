@@ -6,6 +6,7 @@ import {
   FiTag,
   FiMessageCircle,
   FiBarChart2,
+  FiGift,
 } from "react-icons/fi";
 import {
   IoColorPaletteOutline,
@@ -26,10 +27,7 @@ import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
 import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { MdCurrencyExchange } from "react-icons/md";
-import {
-  LiaBoxesSolid,
-  LiaGiftSolid,
-} from "react-icons/lia";
+import { LiaBoxesSolid, LiaGiftSolid } from "react-icons/lia";
 import { SiPurescript } from "react-icons/si";
 import AdminNotFound from "../../../components/NotFound/AdminNotFound";
 
@@ -259,12 +257,12 @@ const menuItems = [
     link: "/admin/orders/order-details/:id",
     permission: "orders",
   },
-  // {
-  //   icon: <FiGift />,
-  //   label: "Custom",
-  //   link: "/admin/custom-orders",
-  //   permission: "custom-orders",
-  // },
+  {
+    icon: <FiGift />,
+    label: "Custom Design",
+    link: "/admin/custom-design",
+    permission: "custom-design",
+  },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -656,7 +654,6 @@ const AdminRequireAuth = () => {
     return <AdminNotFound />;
   }
 
- 
   return <Outlet />;
 };
 

@@ -95,6 +95,8 @@ import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHisto
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import DiamondSizeGuide from "./Pages/DiamondSizeGuide/DiamondSizeGuide";
 import BannerManagement from "./Pages/Admin/CMS/Banners/BannerManagement";
+import DesignYourOwn from "./Pages/DesignYourOwn/DesignYourOwn";
+import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -217,6 +219,7 @@ function App() {
               <Route path="/payment/failed" element={<Failed />} />
               <Route path="/track-order/:id" element={<Tracking />} />
               <Route path="/compare" element={<CompareProducts />} />
+              <Route path="/design-your-own" element={<DesignYourOwn />} />
 
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
@@ -330,6 +333,7 @@ function App() {
                   {/* <Route path="custom-orders" element={<CustomOrder />} /> */}
                   <Route path="manage-customer" element={<UserManagement />} />
                   <Route path="coupon" element={<Coupon />} />
+                  <Route path="custom-design" element={<CustomDesign />} />
                   {/* <Route path="promotions" element={<Promotion />} /> */}
                   <Route
                     path="analytics/sales-reports"

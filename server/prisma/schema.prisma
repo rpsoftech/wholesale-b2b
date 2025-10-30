@@ -1197,3 +1197,55 @@ model AnnouncementBanner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model CustomizationRequest {
+  id String @id @default(uuid())
+
+  // Personal Info
+  name  String?
+  phone String?
+  email String?
+
+  // Jewelry Details
+  customJewelry String?
+  jewelryType   String?
+  specifics     String?
+  ringSize      String?
+
+  // Diamond Specs
+  diamondShape       String?
+  diamondCaratWeight String?
+
+  // Metal Specs
+  metalType  String?
+  metalColor String?
+
+  // Budget
+  budget Float?
+
+  // Design Specifics
+  designSpecifics String?
+
+  // Product Reference
+  isProductRelated Boolean?
+  nameOfProduct    String?
+  designChanges    String?
+  fileUrls         String[]
+
+  // Timeline & Expectations
+  estimatedTime String?
+  expectations  String?
+
+  // System
+  status    CustomizationStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+enum CustomizationStatus {
+  PENDING
+  REVIEWED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}

@@ -13,7 +13,6 @@ import "swiper/css/pagination";
 export default function TestimonialCarousel({ reviews }) {
   const progressCircle = useRef(null);
   const progressContent = useRef(null);
-  console.log("reviews=>",reviews);
   
 
   const onAutoplayTimeLeft = (s, time, progress) => {
