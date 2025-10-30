@@ -606,7 +606,7 @@ model ProductVariant {
   makingChargePrice         Float?
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
-  sku                       String?                  @unique
+  sku                       String?                  
   length                    String?
   width                     String?
   height                    String?

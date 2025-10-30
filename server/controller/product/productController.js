@@ -218,6 +218,8 @@ const productController = {
     }
   },
 
+  
+
   async addProductVariant(request, response) {
     const { productId } = request.params;
     const variantData = request.body;

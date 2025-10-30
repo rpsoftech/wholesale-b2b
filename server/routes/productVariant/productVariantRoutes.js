@@ -13,6 +13,7 @@ router.post(
 );
 router.patch("/update/:id", productVariantController.updateProductVariant);
 router.delete("/delete/:id", productVariantController.deleteProductVariant);
+router.delete("/delete-variants/bulk", productVariantController.bulkDeleteProductVariants);
 
 //add crew on variant..................................................
 router.post("/add/crew", productVariantController.addScrew);

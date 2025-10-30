@@ -11,6 +11,7 @@ import {
 import { FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { Switch } from "../../../components/ui/switch";
 import {
+  bulkDeleteProductVariants,
   bulkUploadProductsFromExcel,
   deleteProductVariant,
   getProductVariant,
@@ -289,6 +290,29 @@ const AllProducts = () => {
       toast.error(error.response?.data?.message || "Failed to delete product");
     }
   };
+  const handleBulkDelete = async () => {
+    if (selectedVariants.length === 0) {
+      toast.error("Please select at least one variant to delete");
+      return;
+    }
+
+    try {
+      const response = await bulkDeleteProductVariants(selectedVariants);
+      console.log("Bulk delete response:", response.data);
+
+      if (response.data.success) {
+        toast.success(response.data.message);
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(response.data.message || "Failed to delete variants");
+      }
+    } catch (error) {
+      console.error("Bulk delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete variants");
+    }
+  };
 
   const handleProductClick = (productId) => {
     navigate(`/admin/product/product-details/${productId}`);
@@ -461,7 +485,14 @@ const AllProducts = () => {
                 >
                   Remove
                 </Button>
-
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleBulkDelete}
+                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                >
+                  Delete Products
+                </Button>
                 <Button
                   variant="edit"
                   size="sm"
@@ -966,7 +997,7 @@ const AllProducts = () => {
                         minute: "2-digit",
                       })}
                     </TableCell>
-                   
+
                     <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isActive}
@@ -975,11 +1006,15 @@ const AllProducts = () => {
                         }
                       />
                     </TableCell>
-                     <TableCell className="min-w-[100px]">
+                    <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isNewArrival}
                         onCheckedChange={() =>
-                          handleToggleStatus(item.id, "isNewArrival", item.isNewArrival)
+                          handleToggleStatus(
+                            item.id,
+                            "isNewArrival",
+                            item.isNewArrival
+                          )
                         }
                       />
                     </TableCell>

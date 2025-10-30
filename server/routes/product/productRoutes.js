@@ -11,6 +11,7 @@ router.get("/fetch/:id", productController.getProductById);
 router.patch("/update/:id", upload.any(), productController.updateProduct);
 router.delete("/delete/:id", productController.deleteProduct);
 
+
 router.post(
   "/bulk-create/excel",
   uploadExcel.single("file"),

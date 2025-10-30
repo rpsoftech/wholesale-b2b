@@ -127,6 +127,12 @@ export const deleteProductVariant = (id) => {
   return axiosPrivate.delete(`/product-variant/delete/${id}`);
 };
 
+export const bulkDeleteProductVariants = (variantIds) => {
+  return axiosPrivate.delete(`/product-variant/delete-variants/bulk`, {
+    data: { variantIds }
+  });
+};
+
 export const toggleProductVariantStatus = (id, status) => {
   return axiosPrivate.patch(`/product-variant/update/status/${status}/${id}`);
 };

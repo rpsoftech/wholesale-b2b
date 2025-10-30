@@ -227,7 +227,7 @@ const EditProduct = () => {
     metalColor: [],
   });
 
-  console.log("filterOptions:", filterOptions);
+  // console.log("filterOptions:", filterOptions);
 
   useEffect(() => {
     const fetchAllData = async () => {
