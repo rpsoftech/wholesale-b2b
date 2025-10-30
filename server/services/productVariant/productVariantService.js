@@ -1037,6 +1037,7 @@ const productVariantService = {
           ...whereFilter,
           OR: [
             { productVariantTitle: { contains: search, mode: "insensitive" } },
+            { productVariantSlug: { contains: search, mode: "insensitive" } },
             { sku: { contains: search, mode: "insensitive" } },
           ],
         };
