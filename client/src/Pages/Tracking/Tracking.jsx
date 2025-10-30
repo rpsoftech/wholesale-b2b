@@ -271,7 +271,7 @@ const TrackingMap = ({ trackingData }) => {
                   {trackingData?.expectedDeliveryDate
                     ? format(
                         new Date(trackingData.expectedDeliveryDate),
-                        "MMMM dd, yyyy - hh:mm a"
+                        "MMMM dd, yyyy"
                       )
                     : "Not available"}
                 </span>
