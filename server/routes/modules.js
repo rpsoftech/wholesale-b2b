@@ -49,6 +49,7 @@ import giftVoucher from "./gift/giftRoute.js";
 import wishlistRoutes from "./wishlist/wishlistRoute.js";
 import announcementBannerRoutes from "./announcementBanner/announcementBannerRoutes.js";
 import customizationRequestRouter from './customizationRequest/customizationRequestRouter.js';
+import headerImageRoutes from './headerImage/headerImageRoutes.js';
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -114,6 +115,8 @@ router.use("/product-variant", productVariantRouter);
 router.use("/banner", bannerRoutes);
 router.use("/announcement-banner", announcementBannerRoutes);
 router.use("/customization-requests", customizationRequestRouter);
+router.use("/header-image", headerImageRoutes);
+
 
 //global making charge api
 router.use("/global-making-charge", globalMakingChargesRouter);

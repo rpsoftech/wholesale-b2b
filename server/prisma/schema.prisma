@@ -1249,3 +1249,27 @@ enum CustomizationStatus {
   COMPLETED
   REJECTED
 }
+
+model HeaderImage {
+  id         String   @id @default(cuid())  
+  name1      String?   // Rings
+  image1Url1 String?   
+  image1Url2 String?   
+  name2      String?   //Earrings
+  image2Url1 String?  
+  image2Url2 String?   
+  name3      String?   //Necklaces
+  image3Url1 String?   
+  image3Url2 String?   
+  name4      String?   //Bracelets
+  image4Url1 String?  
+  image4Url2 String?   
+  name5      String?   //Men's Collection
+  image5Url1 String?   
+  image5Url2 String?   
+  name6      String?   //Gifts
+  image6Url1 String?   
+  image6Url2 String?   
+  createdAt  DateTime @default(now())      
+  updatedAt  DateTime @updatedAt          
+}

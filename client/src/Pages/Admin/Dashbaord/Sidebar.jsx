@@ -26,7 +26,7 @@ import {
   LuUsersRound,
 } from "react-icons/lu";
 import { CiDiscount1 } from "react-icons/ci";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { IoMdImages, IoMdInformationCircleOutline } from "react-icons/io";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
@@ -367,6 +367,12 @@ const menuItems = [
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
+      },
+      {
+        icon: <IoMdImages   className="size-4" />,
+        label: "Navbar Images",
+        link: "/admin/cms/navbar-image",
+        permission: "navbar-image",
       },
     ],
   },

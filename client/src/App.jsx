@@ -97,6 +97,7 @@ import DiamondSizeGuide from "./Pages/DiamondSizeGuide/DiamondSizeGuide";
 import BannerManagement from "./Pages/Admin/CMS/Banners/BannerManagement";
 import DesignYourOwn from "./Pages/DesignYourOwn/DesignYourOwn";
 import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
+import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -298,6 +299,7 @@ function App() {
                   <Route path="cms/promotional-script" element={<Shipping />} />
                   <Route path="cms/blog-page" element={<BlogPage />} />
                   <Route path="cms/blog-category" element={<BlogCategory />} />
+                  <Route path="cms/navbar-image" element={<HeaderImage />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}
@@ -349,7 +351,7 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard && <ScrollToTop /> }
+            {!isAuthPage && !isAdminDashboard && <ScrollToTop />}
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}

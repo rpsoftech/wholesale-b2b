@@ -276,3 +276,7 @@ export const submitCustomizationRequest = (formData) => {
     },
   });
 };
+
+export const getPublicHeaderImage = () => {
+  return axios.get(`/header-image/public`);
+}

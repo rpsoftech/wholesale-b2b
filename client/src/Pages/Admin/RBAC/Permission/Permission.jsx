@@ -55,7 +55,7 @@ import {
 } from "react-icons/lu";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { HiOutlineShoppingBag, HiOutlineShoppingCart } from "react-icons/hi";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { IoMdImages, IoMdInformationCircleOutline } from "react-icons/io";
 import { CiDiscount1 } from "react-icons/ci";
 import {
   IoColorPaletteOutline,
@@ -67,7 +67,11 @@ import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { TfiLink } from "react-icons/tfi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaBoxesSolid, LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
+import {
+  LiaBoxesSolid,
+  LiaGiftSolid,
+  LiaShippingFastSolid,
+} from "react-icons/lia";
 
 const menuItems = [
   {
@@ -253,12 +257,12 @@ const menuItems = [
     link: "/admin/orders",
     permission: "orders",
   },
- {
-     icon: <FiGift />,
-     label: "Custom Design",
-     link: "/admin/custom-design",
-     permission: "custom-design",
-   },
+  {
+    icon: <FiGift />,
+    label: "Custom Design",
+    link: "/admin/custom-design",
+    permission: "custom-design",
+  },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -390,6 +394,12 @@ const menuItems = [
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
+      },
+      {
+        icon: <IoMdImages className="size-4" />,
+        label: "Navbar Images",
+        link: "/admin/cms/navbar-image",
+        permission: "navbar-image",
       },
     ],
   },
