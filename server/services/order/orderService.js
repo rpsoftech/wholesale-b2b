@@ -34,6 +34,8 @@ const orderService = {
         discountAmount = 0,
         couponId = null,
         giftCardId = null,
+        nameonthejewelry,
+        remark,
       } = data;
 
       const orderResult = await prisma.$transaction(async (tx) => {
@@ -226,6 +228,8 @@ const orderService = {
             "USD"
           ),
           couponId,
+          nameonthejewelry,
+          remark,
           ...(giftCardId && {
             giftCard: {
               connect: { id: giftCardId },

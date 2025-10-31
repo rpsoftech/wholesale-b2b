@@ -85,6 +85,9 @@ const Checkout = () => {
   const [showBillingAddressForm, setShowBillingAddressForm] = useState(false);
   const navigate = useNavigate();
 
+  const [nameOnJewelry, setNameOnJewelry] = useState("");
+  const [remark, setRemark] = useState("");
+
   useEffect(() => {
     if (selectedCountry) {
       const countryStates = State.getStatesOfCountry(selectedCountry.code); // Changed from getStatesByCountry
@@ -496,6 +499,8 @@ const Checkout = () => {
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
         giftCardId: isGiftApplied ? giftId : null,
+        nameonthejewelry: nameOnJewelry || null,
+        remark: remark || null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
           quantity: item.quantity,
@@ -508,8 +513,6 @@ const Checkout = () => {
       const orderResponse = await createOrder(orderData);
 
       if (paymentMethod === "razorpay") {
-        // const orderResponse = await createOrder(orderData);
-
         if (orderResponse?.data) {
           const script = document.createElement("script");
           script.src = "https://checkout.razorpay.com/v1/checkout.js";
@@ -540,6 +543,8 @@ const Checkout = () => {
                     setTimeout(() => {
                       navigate(`/user/order-history`);
                     }, 6000);
+                    setNameOnJewelry("");
+                    setRemark("");
                   } else {
                     navigate(`/payment/failed`);
                   }
@@ -623,6 +628,8 @@ const Checkout = () => {
                     setTimeout(() => {
                       navigate(`/user/order-history`);
                     }, 6000);
+                    setNameOnJewelry("");
+                    setRemark("");
                   } else {
                     navigate(`/payment/failed`);
                   }
@@ -1242,6 +1249,51 @@ const Checkout = () => {
           </button>
         )}
 
+        {/* Name on Jewelry Field */}
+        {/* Name on Jewelry Field */}
+        <div className="mt-4">
+          <label className="text-xs sm:text-sm font-medium">
+            Do you want to engrave any name on the jewelry? Please mention
+            below. Max 8 Characters. (Optional)
+          </label>
+          <input
+            type="text"
+            placeholder="Enter name to engrave"
+            className="w-full mt-2 border-2 bg-white border-gray px-3 py-2 text-xs sm:text-sm"
+            value={nameOnJewelry}
+            onChange={(e) => {
+              if (e.target.value.length <= 8) {
+                setNameOnJewelry(e.target.value);
+              }
+            }}
+            maxLength={8}
+          />
+          {nameOnJewelry.length > 0 && (
+            <p className="text-xs mt-1 text-gray-600">
+              {nameOnJewelry.length}/8 characters
+              {nameOnJewelry.length === 8 && (
+                <span className="text-red-500 ml-1">
+                  (Maximum limit reached)
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+
+        {/* Remark Field */}
+        <div className="space-y-2">
+          <label className="text-xs sm:text-sm font-medium ">
+            Any remarks? Please mention below (Optional)
+          </label>
+          <textarea
+            placeholder="Enter any special instructions or remarks"
+            className="w-full mt-2 border-2 bg-white border-gray px-3 py-2 text-xs sm:text-sm resize-none"
+            rows="3"
+            value={remark}
+            onChange={(e) => setRemark(e.target.value)}
+          />
+        </div>
+
         {paymentMethod !== "paypal" && (
           <button
             type="button"
@@ -1293,14 +1345,13 @@ const Checkout = () => {
                           .split(/\s+with\s+/i)[0]
                           .trim()}{" "}
                         Gold */}
-
-                         {item?.productVariant?.productVariantTitle
-                        .split(
-                          " with " +
-                            item?.productVariant?.gemstoneVariant?.clarity
-                        )[0]
-                        .trim()}{" "}
-                      {item?.productVariant?.metalVariant?.metalType?.name.toLowerCase()}
+                        {item?.productVariant?.productVariantTitle
+                          .split(
+                            " with " +
+                              item?.productVariant?.gemstoneVariant?.clarity
+                          )[0]
+                          .trim()}{" "}
+                        {item?.productVariant?.metalVariant?.metalType?.name.toLowerCase()}
                       </p>
                     </Link>
                     {/* Display size if available */}

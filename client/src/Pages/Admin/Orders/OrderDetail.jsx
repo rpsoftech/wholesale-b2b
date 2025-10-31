@@ -2,7 +2,11 @@ import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getOrderById, orderRefunded, orderRequestApproved } from "../../../api/Admin/OrderApi";
+import {
+  getOrderById,
+  orderRefunded,
+  orderRequestApproved,
+} from "../../../api/Admin/OrderApi";
 import {
   Card,
   CardHeader,
@@ -21,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { BiSolidMessageSquareDetail } from "react-icons/bi";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
 import {
@@ -50,7 +55,14 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import AdminRefundDialog from "./AdminRefundDialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
 import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { toast } from "sonner";
@@ -68,12 +80,10 @@ const OrderDetail = () => {
   );
   const [refundReason, setRefundReason] = useState("");
 
-
   const handleOpenRefundDialog = (order) => {
     setItemToRefund(order); // Store selected item
     setIsRefundDialogOpen(true);
     setRefundAmount(order.paymentHistory?.amountPaid || 0);
-
   };
 
   const fetchOrderDetails = async () => {
@@ -89,34 +99,27 @@ const OrderDetail = () => {
     }
   };
 
-
-
-
   const handleRefundConfirm = async () => {
     try {
-      setLoading(true)
-      const result = await orderRefunded(orderDetail.id, { refundAmount, refundReason })
+      setLoading(true);
+      const result = await orderRefunded(orderDetail.id, {
+        refundAmount,
+        refundReason,
+      });
       if (result?.data?.data?.success) {
         toast.success("Refund initiated successfully");
         setIsRefundDialogOpen(false);
-        setLoading(false)
-        fetchOrderDetails()
+        setLoading(false);
+        fetchOrderDetails();
       }
     } catch (error) {
-
-
       toast.error(error?.response?.data?.message || "Refund failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
-
-
-
   useEffect(() => {
-
-
     if (id) {
       fetchOrderDetails();
     }
@@ -174,8 +177,9 @@ const OrderDetail = () => {
   };
 
   const handleRequestApproved = async (id, orderID) => {
-    const result = window.confirm("Do you want to approve this return request?");
-
+    const result = window.confirm(
+      "Do you want to approve this return request?"
+    );
 
     if (result) {
       try {
@@ -184,7 +188,7 @@ const OrderDetail = () => {
 
         toast.success("Request approved successfully!");
         if (response?.data?.data) {
-          fetchOrderDetails()
+          fetchOrderDetails();
         }
       } catch (error) {
         toast.error("Failed to approve request");
@@ -219,7 +223,6 @@ const OrderDetail = () => {
     return <div className="container mx-auto px-4 py-8">Order not found</div>;
   }
 
-
   const orderSteps = [
     { label: "Order received", date: "Sun, 11th Aug", completed: true },
     { label: "Confirmed", date: "Mon, 12th Aug", completed: true },
@@ -227,10 +230,6 @@ const OrderDetail = () => {
     { label: "Delivered", date: "Sun, 18th Aug", completed: true },
     { label: "Returned", date: "Sun, 18th Sep", completed: false },
   ];
-
-
-  
-
 
   return (
     <div className="container mx-auto py-8 text-xs sm:text-sm">
@@ -337,7 +336,9 @@ const OrderDetail = () => {
                               </div>
                               <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                 <Hash className="h-3 w-3" />
-                                <span>Size: {item.size || item.sizeLabel || 'N/A'}</span>
+                                <span>
+                                  Size: {item.size || item.sizeLabel || "N/A"}
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -346,21 +347,24 @@ const OrderDetail = () => {
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <Award className="h-3 w-3" />
-                              <span>Certification: {item.certification || 'N/A'}</span>
+                              <span>
+                                Certification: {item.certification || "N/A"}
+                              </span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Layers className="h-3 w-3" />
                               <span>
-                                Origin: {item?.origin?.replace("_", " ") || 'N/A'}
+                                Origin:{" "}
+                                {item?.origin?.replace("_", " ") || "N/A"}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Scissors className="h-3 w-3" />
-                              <span>Cut: {item.gemstoneCut || 'N/A'}</span>
+                              <span>Cut: {item.gemstoneCut || "N/A"}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Palette className="h-3 w-3" />
-                              <span>Shape: {item.gemstoneShape || 'N/A'}</span>
+                              <span>Shape: {item.gemstoneShape || "N/A"}</span>
                             </div>
                           </div>
                         </TableCell>
@@ -450,7 +454,6 @@ const OrderDetail = () => {
                             Amount Paid
                           </p>
                           <p className="font-medium ml-6">
-
                             {orderDetail.paymentHistory?.amountPaid.toLocaleString(
                               "en-IN"
                             )}{" "}
@@ -608,9 +611,9 @@ const OrderDetail = () => {
                     <span className="font-medium">
                       {orderDetail.paidAt
                         ? format(
-                          new Date(orderDetail.paidAt),
-                          "dd MMM yyyy, h:mm a"
-                        )
+                            new Date(orderDetail.paidAt),
+                            "dd MMM yyyy, h:mm a"
+                          )
                         : "N/A"}
                     </span>
                   </div>
@@ -637,7 +640,6 @@ const OrderDetail = () => {
                       )}
                     </span>
                   </div>
-
 
                   <Separator />
                   {orderDetail.couponId && (
@@ -684,8 +686,34 @@ const OrderDetail = () => {
               </Card>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
             {/* Customer Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`grid grid-cols-1 ${(orderDetail.nameonthejewelry || orderDetail.remark) ? "md:grid-cols-3" : "md:grid-cols-2"} gap-6`}>
+              {(orderDetail.nameonthejewelry || orderDetail.remark) && (
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <BiSolidMessageSquareDetail className="h-5 w-5" />
+                      <CardTitle>Additional Details</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">
+                        Name on the Jewelry
+                      </p>
+                      <p className="font-medium">
+                        {orderDetail.nameonthejewelry}{" "}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Remark</p>
+                      <p className="font-medium">{orderDetail.remark}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-2">
@@ -728,7 +756,8 @@ const OrderDetail = () => {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">
-                      {orderDetail?.addressSnapshot?.city}, {orderDetail?.addressSnapshot?.state} -{" "}
+                      {orderDetail?.addressSnapshot?.city},{" "}
+                      {orderDetail?.addressSnapshot?.state} -{" "}
                       {orderDetail?.addressSnapshot?.postalCode}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -786,16 +815,18 @@ const OrderDetail = () => {
                               className="text-center flex-1 relative px-2"
                             >
                               <div
-                                className={`w-4 h-4 mx-auto rounded-full z-10 ${isCompleted ? statusColor : "bg-gray-300"
-                                  }`}
+                                className={`w-4 h-4 mx-auto rounded-full z-10 ${
+                                  isCompleted ? statusColor : "bg-gray-300"
+                                }`}
                               ></div>
                               {index <
                                 orderDetail.OrderStatusHistory.length - 1 && (
-                                  <div
-                                    className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${isCompleted ? statusColor : "bg-gray-300"
-                                      }`}
-                                  ></div>
-                                )}
+                                <div
+                                  className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
+                                    isCompleted ? statusColor : "bg-gray-300"
+                                  }`}
+                                ></div>
+                              )}
                               <div className="text-xs mt-1 text-gray-500 truncate">
                                 {step.status.replace(/_/g, " ")}
                               </div>
@@ -812,59 +843,70 @@ const OrderDetail = () => {
               </div>
             )}
 
+          {Array.isArray(orderDetail?.returnRequest) &&
+            orderDetail?.returnRequest.length > 0 &&
+            orderDetail.returnRequest.map((val, idx) => (
+              <CardContent>
+                <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
+                  <div
+                    key={idx}
+                    className="mb-2 border-l-2 border-yellow-400 pl-2"
+                  >
+                    <p className="font-semibold text-gray-700 mb-1">
+                      🔁 Return Request
+                    </p>
+                    <p className="text-gray-600 mb-0.5">
+                      <span className="font-medium">Reason:</span> {val?.reason}
+                    </p>
+                    <p className="text-gray-600 mb-1">
+                      <span className="font-medium">Status:</span>{" "}
+                      <span
+                        className={
+                          val?.isApproved
+                            ? "text-green-600 font-semibold"
+                            : "text-red-600 font-semibold"
+                        }
+                      >
+                        {val?.isApproved ? "Approved" : "Pending"}
+                      </span>
+                    </p>
+                    {Array.isArray(val.photos) && val.photos.length > 0 && (
+                      <div className="flex gap-1 mt-1 flex-wrap">
+                        {val.photos.map((photo, i) => (
+                          <a
+                            key={i}
+                            href={photo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Click to view full size"
+                          >
+                            <img
+                              src={photo}
+                              alt={`Return photo ${i + 1}`}
+                              className="w-16 h-16 object-cover rounded border border-gray-300 hover:scale-105 transition"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
 
-
-            {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
-                <CardContent>
-              <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
-                <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
-                  <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
-                  <p className="text-gray-600 mb-0.5">
-                    <span className="font-medium">Reason:</span> {val?.reason}
-                  </p>
-                  <p className="text-gray-600 mb-1">
-                    <span className="font-medium">Status:</span>{" "}
-                    <span className={val?.isApproved ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
-                      {val?.isApproved ? "Approved" : "Pending"}
-                    </span>
-                  </p>
-                  {Array.isArray(val.photos) && val.photos.length > 0 && (
-                    <div className="flex gap-1 mt-1 flex-wrap">
-                      {val.photos.map((photo, i) => (
-                        <a
-                          key={i}
-                          href={photo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Click to view full size"
-                        >
-                          <img
-                            src={photo}
-                            alt={`Return photo ${i + 1}`}
-                            className="w-16 h-16 object-cover rounded border border-gray-300 hover:scale-105 transition"
-                          />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-
-                  {!val?.isApproved && (
-                    <button onClick={() => handleRequestApproved(val.id, orderDetail.id)} className="flex items-center gap-1 mt-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition">
-                      <span className="text-green-600">✔</span> Approve
-                    </button>
-                  )}
-
+                    {!val?.isApproved && (
+                      <button
+                        onClick={() =>
+                          handleRequestApproved(val.id, orderDetail.id)
+                        }
+                        className="flex items-center gap-1 mt-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition"
+                      >
+                        <span className="text-green-600">✔</span> Approve
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-                   </CardContent>
+              </CardContent>
             ))}
-  
-
-
-
         </div>
         <div>
-          {(orderDetail.status === "RETURN_APPROVED") &&
+          {orderDetail.status === "RETURN_APPROVED" && (
             <Button
               variant="outline"
               className="text-xs sm:text-sm text-white bg-red-500 w-fit"
@@ -872,13 +914,9 @@ const OrderDetail = () => {
             >
               {loading ? "Processing....." : "Initiate Refund"}
             </Button>
-          }
-
-
+          )}
         </div>
-
       </div>
-
 
       <Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
         <DialogContent>
@@ -917,13 +955,10 @@ const OrderDetail = () => {
             >
               Cancel
             </Button>
-            <Button onClick={handleRefundConfirm}>
-              Confirm Refund
-            </Button>
+            <Button onClick={handleRefundConfirm}>Confirm Refund</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 };
