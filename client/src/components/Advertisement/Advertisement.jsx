@@ -119,6 +119,7 @@ const Advertisement = () => {
                 <img
                   src={data.imageDesktopUrl}
                   alt="Announcement Banner"
+                  loading="lazy"
                   className="hidden sm:block w-auto h-auto xl:max-h-[80vh] object-contain rounded-xl shadow-2xl"
                 />
 
@@ -126,6 +127,7 @@ const Advertisement = () => {
                 <img
                   src={data.imageMobileUrl || data.imageDesktopUrl}
                   alt="Announcement Banner"
+                  loading="lazy"
                   className="block sm:hidden w-auto h-auto max-h-[85vh] object-contain rounded-sm shadow-2xl"
                 />
               </Link>

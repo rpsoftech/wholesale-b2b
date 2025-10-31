@@ -19,6 +19,7 @@ import ButtonLoading from "../../components/Loaders/ButtonLoading";
 import { ImDownload2 } from "react-icons/im";
 import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouselModal";
 import { formatSizeUnit } from "../../lib/sizeUtils";
+import Hightlight from "../../components/Highlight/Highlight";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -347,7 +348,7 @@ export default function ProductDetailPage() {
             <div className="lg:sticky md:top-20 self-start lg:col-span-2">
               <div className="bg-white flex flex-col lg:flex-row-reverse items-start gap-4 md:gap-5">
                 {/* RIGHT */}
-                <div className="w-full  lg:aspect-square flex justify-center items-start relative">
+                <div className="w-full   flex justify-center items-start relative">
                   {selectedImage ? (
                     selectedImage.endsWith(".mp4") ? (
                       <video
@@ -423,6 +424,8 @@ export default function ProductDetailPage() {
                   ))}
                 </div>
               </div>
+
+              <Hightlight/>
             </div>
 
             {/* Product Info Section */}
