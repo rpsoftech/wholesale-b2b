@@ -97,3 +97,38 @@ export const parseExcelToProductPayload = (filePath) => {
 
   return Object.values(grouped);
 };
+
+
+export const parseExcelToDeliveryServicePayload = (filePath) => {
+  const workbook = xlsx.readFile(filePath);
+  const sheetName = workbook.SheetNames[0];
+  const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], {
+    defval: "",
+    raw: false,
+  });
+
+  const deliveryServiceAreas = [];
+
+  for (const row of sheetData) {
+    const deliveryPincode = row["Delivery Pincode"]?.toString().trim();
+    
+    if (!deliveryPincode) continue;
+
+    deliveryServiceAreas.push({
+      deliveryPincode,
+      pickupService: row["Pickup Service"]?.toString().toLowerCase() === "yes",
+      deliveryService: row["Delivery Service"]?.toString().toLowerCase() === "yes",
+      codDeliveryService: row["COD Delivery Service"]?.toString().toLowerCase() === "yes",
+      reversePickupService: row["Reverse Pickup Service"]?.toString().toLowerCase() === "yes",
+      deliveryCity: row["Delivery City"]?.trim() || "",
+      state: row["State"]?.trim() || "",
+      region: row["Region"]?.trim() || "",
+      bvcDeliveryLoc: row["BVC Delivery LOC"]?.trim() || "",
+      deliveryAreaName: row["Delivery Area name"]?.trim() || "",
+      serviceDays: row["Service Days"]?.trim() || "",
+      isActive: true,
+    });
+  }
+
+  return deliveryServiceAreas;
+};

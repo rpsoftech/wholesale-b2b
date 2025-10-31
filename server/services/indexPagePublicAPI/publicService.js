@@ -648,6 +648,184 @@ const publicService = {
       );
     }
   },
+
+
+  async bulkCreateDeliveryServiceAreas(serviceAreas) {
+    try {
+      return await prisma.$transaction(
+        async (tx) => {
+          const createdAreas = [];
+          const skippedAreas = [];
+
+          for (const area of serviceAreas) {
+            const {
+              deliveryPincode,
+              pickupService,
+              deliveryService,
+              codDeliveryService,
+              reversePickupService,
+              deliveryCity,
+              state,
+              region,
+              bvcDeliveryLoc,
+              deliveryAreaName,
+              serviceDays,
+              isActive,
+            } = area;
+
+            // Validate required fields
+            if (!deliveryPincode || !deliveryCity || !state || !region) {
+              console.log(`Skipping area with missing required fields: ${deliveryPincode}`);
+              skippedAreas.push({
+                pincode: deliveryPincode,
+                reason: "Missing required fields"
+              });
+              continue;
+            }
+
+            try {
+              // Check if area already exists
+              const existingArea = await tx.deliveryServiceArea.findUnique({
+                where: { deliveryPincode },
+              });
+
+              let createdArea;
+
+              if (existingArea) {
+                // Update existing area
+                createdArea = await tx.deliveryServiceArea.update({
+                  where: { deliveryPincode },
+                  data: {
+                    pickupService,
+                    deliveryService,
+                    codDeliveryService,
+                    reversePickupService,
+                    deliveryCity,
+                    state,
+                    region,
+                    bvcDeliveryLoc,
+                    deliveryAreaName,
+                    serviceDays,
+                    isActive,
+                  },
+                });
+                console.log(`Updated delivery service area: ${deliveryPincode}`);
+              } else {
+                // Create new area
+                createdArea = await tx.deliveryServiceArea.create({
+                  data: {
+                    deliveryPincode,
+                    pickupService,
+                    deliveryService,
+                    codDeliveryService,
+                    reversePickupService,
+                    deliveryCity,
+                    state,
+                    region,
+                    bvcDeliveryLoc,
+                    deliveryAreaName,
+                    serviceDays,
+                    isActive,
+                  },
+                });
+                console.log(`Created delivery service area: ${deliveryPincode}`);
+              }
+
+              createdAreas.push(createdArea);
+            } catch (error) {
+              console.error(`Error processing area ${deliveryPincode}:`, error);
+              skippedAreas.push({
+                pincode: deliveryPincode,
+                reason: error.message
+              });
+            }
+          }
+
+          return {
+            created: createdAreas,
+            skipped: skippedAreas,
+            summary: {
+              totalProcessed: serviceAreas.length,
+              successfullyCreated: createdAreas.length,
+              skipped: skippedAreas.length,
+            },
+          };
+        },
+        {
+          maxWait: 900000,
+          timeout: 900000,
+        }
+      );
+    } catch (error) {
+      console.error("Bulk delivery service area creation failed:", error);
+      throw new Error("Bulk delivery service area creation failed: " + error.message);
+    }
+  },
+
+  async getDeliveryServiceAreas(filters = {}) {
+    const {
+      pincode,
+      city,
+      state,
+      region,
+      page = 1,
+      limit = 50,
+    } = filters;
+
+    const skip = (page - 1) * limit;
+    
+    const where = {};
+    
+    if (pincode) {
+      where.deliveryPincode = {
+        contains: pincode,
+        mode: 'insensitive'
+      };
+    }
+    
+    if (city) {
+      where.deliveryCity = {
+        contains: city,
+        mode: 'insensitive'
+      };
+    }
+    
+    if (state) {
+      where.state = {
+        contains: state,
+        mode: 'insensitive'
+      };
+    }
+    
+    if (region) {
+      where.region = {
+        contains: region,
+        mode: 'insensitive'
+      };
+    }
+
+    const [areas, totalCount] = await Promise.all([
+      prisma.deliveryServiceArea.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: {
+          deliveryPincode: 'asc',
+        },
+      }),
+      prisma.deliveryServiceArea.count({ where }),
+    ]);
+
+    return {
+      data: areas,
+      pagination: {
+        currentPage: page,
+        totalPages: Math.ceil(totalCount / limit),
+        totalItems: totalCount,
+        itemsPerPage: limit,
+      },
+    };
+  },
 };
 
 export default publicService;

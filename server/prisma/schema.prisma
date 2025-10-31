@@ -1275,3 +1275,23 @@ model HeaderImage {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
+
+model DeliveryServiceArea {
+  id                      String   @id @default(cuid())
+  deliveryPincode         String?   @unique
+  pickupService           Boolean?  @default(false)
+  deliveryService         Boolean?  @default(false)
+  codDeliveryService      Boolean?  @default(false)
+  reversePickupService    Boolean?  @default(false)
+  deliveryCity            String?
+  state                   String?
+  region                  String?
+  bvcDeliveryLoc          String?
+  deliveryAreaName        String?
+  serviceDays             String?
+  isActive                Boolean?  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@map("delivery_service_areas")
+}

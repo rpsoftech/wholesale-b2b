@@ -280,3 +280,7 @@ export const submitCustomizationRequest = (formData) => {
 export const getPublicHeaderImage = () => {
   return axios.get(`/header-image/public`);
 }
+
+export const checkServiceAvailability = (pincode) => {
+  return axios.get(`/public/check-availability/${pincode}`);
+};

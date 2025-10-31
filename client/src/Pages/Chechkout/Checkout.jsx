@@ -30,6 +30,7 @@ import { IoImage } from "react-icons/io5";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { formatSizeUnit } from "../../lib/sizeUtils";
 import { orderPaymentFailed } from "../../api/User/returnOrderApi";
+import { usePincodeValidation } from "../../Hooks/usePincodeValidation";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -49,6 +50,15 @@ const Checkout = () => {
     value: country.name,
     code: country.code,
   }));
+
+  const {
+    isCheckingPincode,
+    pincodeError,
+    setPincodeError,
+    validatePincode,
+    handlePostalCodeChange,
+    validatePincodeBeforeSubmit,
+  } = usePincodeValidation();
 
   const {
     convertPrice,
@@ -206,6 +216,12 @@ const Checkout = () => {
       addressType: Yup.string().required("Address type is required"),
     }),
     onSubmit: async (values) => {
+      const isPincodeValid = await validatePincodeBeforeSubmit(
+        values.postalCode
+      );
+      if (!isPincodeValid) {
+        return;
+      }
       setFormLoading(true);
       try {
         const finalValues = showBillingAddressForm
@@ -980,10 +996,19 @@ const Checkout = () => {
                         type="text"
                         name="postalCode"
                         placeholder="Postal Code"
-                        className="w-full border-2 border-gray px-2 sm:px-4 py-2"
+                        className={`w-full border-2 focus:outline-none focus:border-none focus:ring-2 focus:ring-[#868686] px-2 sm:px-4 py-2 ${
+                          pincodeError ? "border-red-500" : "border-gray"
+                        }`}
                         value={addressForm.values.postalCode}
-                        onChange={addressForm.handleChange}
+                        onChange={async (e) => {
+                          addressForm.handleChange(e);
+                          await handlePostalCodeChange(
+                            e.target.value,
+                            addressForm.setFieldValue
+                          );
+                        }}
                         onBlur={addressForm.handleBlur}
+                        maxLength={6}
                       />
                       {addressForm.touched.postalCode &&
                       addressForm.errors.postalCode ? (
@@ -991,6 +1016,25 @@ const Checkout = () => {
                           {addressForm.errors.postalCode}
                         </div>
                       ) : null}
+
+                      {/* Pincode validation status messages */}
+                      {isCheckingPincode && (
+                        <p className="text-blue-600 text-[11px] sm:text-xs mt-1">
+                          Checking serviceability...
+                        </p>
+                      )}
+                      {pincodeError && (
+                        <p className="text-red-500 text-[11px] sm:text-xs mt-1">
+                          {pincodeError}
+                        </p>
+                      )}
+                      {!pincodeError &&
+                        addressForm.values.postalCode.length === 6 &&
+                        !isCheckingPincode && (
+                          <p className="text-green-600 text-[11px] sm:text-xs mt-1">
+                            ✓ Serviceable area
+                          </p>
+                        )}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
@@ -1249,8 +1293,6 @@ const Checkout = () => {
           </button>
         )}
 
-        {/* Name on Jewelry Field */}
-        {/* Name on Jewelry Field */}
         <div className="mt-4">
           <label className="text-xs sm:text-sm font-medium">
             Do you want to engrave any name on the jewelry? Please mention
