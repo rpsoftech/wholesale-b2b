@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import http from "http";
 import { Server as SocketIOServer } from "socket.io";
+import "./cronJobs/metalPriceCron.js";
 
 import apiRoutes from "./routes/modules.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
