@@ -5,7 +5,7 @@ import { calculateProductPricing } from "../../utils/metalPriceProductRecalculat
 import { paginate } from "../../utils/pagination.js";
 
 const metalVariantService = {
-  async getMetalVariant(query) {
+  async getMetalVariant(query={}) {
     try {
       const { search } = query;
       let whereFilter = {};

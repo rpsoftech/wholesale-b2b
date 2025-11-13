@@ -370,7 +370,7 @@ const MetalMaster = () => {
         <Table>
           <TableHeader className="bg-Lime">
             <TableRow>
-              {["purity", "unitPrice", "Slug", "Created At", "action"].map(
+              {["purity", "unitPrice", "Slug", "Updated At", "Actions"].map(
                 (field) => (
                   <TableHead
                     key={field}
@@ -434,7 +434,7 @@ const MetalMaster = () => {
                     </div>
                   </TableCell>
                   <TableCell className='min-w-[100px]'>
-                    {new Date(item.createdAt).toLocaleDateString("en-US", {
+                    {new Date(item.updatedAt).toLocaleDateString("en-US", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",

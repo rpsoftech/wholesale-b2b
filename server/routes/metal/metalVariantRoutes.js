@@ -1,5 +1,6 @@
 import { Router } from "express";
 import metalVariantController from "../../controller/metal/metalVariantController.js";
+import metalPriceApiController from "../../controller/metalPriceApi/metalPriceApiController.js";
 
 const router = Router();
 
@@ -14,4 +15,5 @@ router.get(
   metalVariantController.fetchUpdateHistoryByMetal
 );
 
+router.post("/metal/latest-combined", metalPriceApiController.UpdateMetalPrice);
 export default router;

@@ -327,8 +327,8 @@ model MetalVariantHistory {
   purityLabel      String
   metalPriceInGram Float
   byBackPrice      Float?
-  staffId          String
-  updatedBy        Admin    @relation(fields: [staffId], references: [id])
+  staffId          String?  
+  updatedBy        Admin?    @relation(fields: [staffId], references: [id])
   updatedAt        DateTime @default(now())
 
   metalVariant MetalVariant @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
@@ -890,7 +890,7 @@ model Order {
   OrderStatusHistory OrderStatusHistory[]
   returnRequest      ReturnRequest[]
   nameonthejewelry   String?
-  remark            String?
+  remark             String?
 
   expectedDeliveryDate DateTime?
 
@@ -1277,21 +1277,21 @@ model HeaderImage {
 }
 
 model DeliveryServiceArea {
-  id                      String   @id @default(cuid())
-  deliveryPincode         String?   @unique
-  pickupService           Boolean?  @default(false)
-  deliveryService         Boolean?  @default(false)
-  codDeliveryService      Boolean?  @default(false)
-  reversePickupService    Boolean?  @default(false)
-  deliveryCity            String?
-  state                   String?
-  region                  String?
-  bvcDeliveryLoc          String?
-  deliveryAreaName        String?
-  serviceDays             String?
-  isActive                Boolean?  @default(true)
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  deliveryPincode      String?  @unique
+  pickupService        Boolean? @default(false)
+  deliveryService      Boolean? @default(false)
+  codDeliveryService   Boolean? @default(false)
+  reversePickupService Boolean? @default(false)
+  deliveryCity         String?
+  state                String?
+  region               String?
+  bvcDeliveryLoc       String?
+  deliveryAreaName     String?
+  serviceDays          String?
+  isActive             Boolean? @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   @@map("delivery_service_areas")
 }
