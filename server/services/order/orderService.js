@@ -33,7 +33,7 @@ const orderService = {
         gstAmount = 0,
         discountAmount = 0,
         couponId = null,
-        giftCardId = null,
+        giftCardIds = null,
         nameonthejewelry,
         remark,
       } = data;
@@ -155,13 +155,13 @@ const orderService = {
         });
       }
 
-      let findGift;
+      // let findGift;
 
-      if (giftCardId) {
-        findGift = await prisma.giftCard.findUnique({
-          where: { id: giftCardId },
-        });
-      }
+      // if (giftCardId) {
+      //   findGift = await prisma.giftCard.findUnique({
+      //     where: { id: giftCardId },
+      //   });
+      // }
 
       const {
         itemDetails,
@@ -169,11 +169,12 @@ const orderService = {
         gstAmountPrice,
         discountAmountPrice,
         totalBasePrice,
+        totalGiftValue,
       } = await calculateOrderPricing(
         orderItems,
         couponId,
         currency,
-        giftCardId,
+        giftCardIds,
         customerId
       );
 
@@ -186,7 +187,10 @@ const orderService = {
         );
       }
 
-      if (Number(frontendAmountToMatch) !== Number(totalAmountPrice)) {
+      console.log("frontendAmountToMatch", frontendAmountToMatch);
+      console.log("totalAmountPrice", totalAmountPrice);
+
+      if (Number(frontendAmountToMatch).toFixed(2) !== Number(totalAmountPrice).toFixed(2)) {
         throw new Error("Total amount mismatch. Please verify your cart.");
       }
 
@@ -199,6 +203,48 @@ const orderService = {
       const customer = await prisma.customer.findUnique({
         where: { id: customerId },
       });
+
+      if (totalGiftValue > totalAmountPrice) {
+        throw new Error("Gift card value cannot exceed order total");
+      }
+
+      let giftOrderCardsToCreate = [];
+
+      if (giftCardIds && giftCardIds.length > 0) {
+        const foundGiftCards = await prisma.giftCard.findMany({
+          where: {
+            id: { in: giftCardIds },
+            isRedeemed: false,
+            assignedToId: customerId, // Ensure gift card belongs to this customer
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          select: {
+            id: true,
+            code: true,
+            value: true,
+            currency: true,
+            expiresAt: true,
+          },
+        });
+
+        // Validate if all requested gift cards were found and are valid
+        if (foundGiftCards.length !== giftCardIds.length) {
+          const foundIds = foundGiftCards.map((card) => card.id);
+          const missingIds = giftCardIds.filter((id) => !foundIds.includes(id));
+          throw new Error(
+            `Invalid or already redeemed gift cards: ${missingIds.join(", ")}`
+          );
+        }
+
+        // Prepare data for GiftOrderCard creation
+        giftOrderCardsToCreate = foundGiftCards.map((card) => ({
+          code: card.code,
+          value: card.value,
+          currency: card.currency,
+          expiresAt: card.expiresAt,
+          isRedeemed: false,
+        }));
+      }
 
       const order = await prisma.order.create({
         data: {
@@ -230,11 +276,17 @@ const orderService = {
           couponId,
           nameonthejewelry,
           remark,
-          ...(giftCardId && {
-            giftCard: {
-              connect: { id: giftCardId },
-            },
-          }),
+          giftCards: giftCardIds
+            ? {
+                connect: giftCardIds.map((id) => ({ id })),
+              }
+            : undefined,
+          giftOrderCards:
+            giftOrderCardsToCreate.length > 0
+              ? {
+                  create: giftOrderCardsToCreate,
+                }
+              : undefined,
           code: findCoupon?.code,
           discountType: findCoupon?.discountType,
           discountValue: findCoupon?.discountValue,
@@ -252,12 +304,17 @@ const orderService = {
               total: true,
             },
           },
+          giftOrderCards: true,
         },
       });
 
-      if (giftCardId) {
-        const updateGift = await prisma.giftCard.update({
-          where: { id: giftCardId },
+      // Update all gift cards as redeemed
+      if (giftCardIds && giftCardIds.length > 0) {
+        await prisma.giftCard.updateMany({
+          where: {
+            id: { in: giftCardIds },
+            isRedeemed: false,
+          },
           data: {
             isRedeemed: true,
             redeemedById: customerId,
@@ -511,7 +568,8 @@ const orderService = {
           address: true,
           orderItems: true,
           returnRequest: true,
-          giftCard: true,
+          giftCards: true,
+          giftOrderCards: true,
           // coupon:true,
           paymentHistory: true,
           OrderStatusHistory: true,

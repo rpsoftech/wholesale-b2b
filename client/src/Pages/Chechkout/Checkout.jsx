@@ -68,17 +68,11 @@ const Checkout = () => {
     convertFromTo,
   } = useContext(CurrencyContext);
   const [couponCode, setCouponCode] = useState("");
-  const [giftCode, setGiftCode] = useState("");
   const [couponId, setCouponId] = useState("");
-  const [giftId, setGiftId] = useState("");
   const [couponMessage, setCouponMessage] = useState(null);
   const [isCouponApplied, setIsCouponApplied] = useState(false);
-  const [isGiftApplied, setIsGiftApplied] = useState(false);
   const [couponData, setCouponData] = useState(false);
   const [couponLoading, setCouponLoading] = useState(false);
-  const [giftData, setGiftData] = useState(false);
-  const [giftMessage, setGiftMessage] = useState(null);
-  const [giftLoading, setGiftLoading] = useState(false);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { cartData, loading, fetch } = useCart();
@@ -94,6 +88,10 @@ const Checkout = () => {
   const [orderData, setOrderData] = useState(null);
   const [showBillingAddressForm, setShowBillingAddressForm] = useState(false);
   const navigate = useNavigate();
+  const [giftCode, setGiftCode] = useState("");
+  const [appliedGifts, setAppliedGifts] = useState([]);
+  const [giftMessage, setGiftMessage] = useState(null);
+  const [giftLoading, setGiftLoading] = useState(false);
 
   const [nameOnJewelry, setNameOnJewelry] = useState("");
   const [remark, setRemark] = useState("");
@@ -325,17 +323,6 @@ const Checkout = () => {
   };
 
   const displayPrice = (price) => {
-    // if(isGiftApplied){
-    //    price=price-giftData?.value
-    // }
-
-    // let giftValue=0
-
-    // if(isGiftApplied){
-    //    giftValue=giftData?.value
-    // }
-    // price=price-giftValue
-
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
       "en-IN",
       {
@@ -446,9 +433,16 @@ const Checkout = () => {
 
   const handleGift = async () => {
     if (!giftCode.trim()) {
-      setGiftMessage("Please Enter a Gift  code");
+      setGiftMessage("Please enter a gift card code");
       return;
     }
+
+    // Check if gift card is already applied
+    if (appliedGifts.some((gift) => gift.code === giftCode.trim())) {
+      setGiftMessage("This gift card is already applied");
+      return;
+    }
+
     setGiftLoading(true);
     setGiftMessage(null);
 
@@ -459,22 +453,35 @@ const Checkout = () => {
       });
 
       if (response.data.success) {
-        setGiftMessage("Gift applied successfully!");
-        setIsGiftApplied(true);
-        setGiftId(response.data?.data?.giftId);
-        setGiftData(response?.data?.data);
-        toast.success("Gift applied successfully!");
+        const newGift = {
+          code: giftCode,
+          value: response.data.data.value,
+          currency: response.data.data.currency,
+          giftId: response.data.data.giftId,
+        };
 
-        // You might want to update cart data here if the API returns updated cart info
+        setAppliedGifts((prev) => [...prev, newGift]);
+        setGiftMessage("Gift card applied successfully!");
+        setGiftCode(""); // Clear input after successful application
+        toast.success("Gift card applied successfully!");
       } else {
         toast.error(response.data.message || "Failed to apply gift card");
       }
     } catch (error) {
       console.error("Error applying gift:", error);
-      setGiftMessage(error.response?.data?.message || "Failed to apply gift");
+      setGiftMessage(
+        error.response?.data?.message || "Failed to apply gift card"
+      );
     } finally {
       setGiftLoading(false);
     }
+  };
+
+  const removeGift = (giftCodeToRemove) => {
+    setAppliedGifts((prev) =>
+      prev.filter((gift) => gift.code !== giftCodeToRemove)
+    );
+    toast.success("Gift card removed");
   };
 
   const handleOrderSubmit = async () => {
@@ -492,12 +499,19 @@ const Checkout = () => {
     setError(null);
     setPayLoading(true);
     try {
+      const totalGiftValue = appliedGifts.reduce(
+        (total, gift) => total + gift.value,
+        0
+      );
       const finalAmount =
         (isCouponApplied
           ? couponData?.finalAmount
-          : cartData?.cartSummery.grandTotal) -
-        (isGiftApplied ? giftData?.value || 0 : 0);
+          : cartData?.cartSummery.grandTotal) - totalGiftValue;
 
+      if (finalAmount < 0) {
+        toast.error("Gift card value cannot exceed order total");
+        return;
+      }
       const orderData = {
         customerId: user?.id,
         addressId: selectedAddress.id,
@@ -514,7 +528,10 @@ const Checkout = () => {
         discountAmount: cartData?.cartSummery.totalDiscount || 0,
         finalAmount: finalAmount,
         couponId: isCouponApplied ? couponId : null,
-        giftCardId: isGiftApplied ? giftId : null,
+        giftCardIds:
+          appliedGifts.length > 0
+            ? appliedGifts.map((gift) => gift.giftId)
+            : null,
         nameonthejewelry: nameOnJewelry || null,
         remark: remark || null,
         orderItems: cartData?.cart?.cartItems.map((item) => ({
@@ -525,7 +542,7 @@ const Checkout = () => {
           total: item.priceAtAddition * item.quantity,
         })),
       };
-
+      
       const orderResponse = await createOrder(orderData);
 
       if (paymentMethod === "razorpay") {
@@ -1480,39 +1497,67 @@ const Checkout = () => {
             </button>
           </div>
 
-          <div className="flex flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm ">
-            <div className="flex flex-col w-[70%] gap-0">
-              <input
-                type="text"
-                placeholder="Gift Card Code"
-                className="w-full border-2 bg-white border-gray px-3 py-2"
-                value={giftCode}
-                onChange={(e) => setGiftCode(e.target.value)}
-                disabled={isGiftApplied}
-              />
-              {giftMessage && (
-                <p
-                  className={`text-xs mt-1 ${
-                    isGiftApplied ? "text-green-600" : "text-red-500"
-                  }`}
-                >
-                  {giftMessage}
-                </p>
-              )}
+          <div className="flex flex-col  gap-3 sm:gap-5 text-xs sm:text-sm ">
+            <div className="flex flex-row sm:items-start gap-3 sm:gap-5 text-xs sm:text-sm">
+              <div className="flex flex-col w-[70%] gap-0">
+                <input
+                  type="text"
+                  placeholder="Gift Card Code"
+                  className="w-full border-2 bg-white border-gray px-3 py-2"
+                  value={giftCode}
+                  onChange={(e) => setGiftCode(e.target.value)}
+                  disabled={giftLoading}
+                />
+                {giftMessage && (
+                  <p
+                    className={`text-xs mt-1 ${
+                      giftMessage.includes("successfully")
+                        ? "text-green-600"
+                        : "text-red-500"
+                    }`}
+                  >
+                    {giftMessage}
+                  </p>
+                )}
+              </div>
+              <button
+                onClick={handleGift}
+                disabled={giftLoading}
+                className="bg-lightBrown cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black"
+              >
+                {giftLoading ? "Applying..." : "Apply"}
+              </button>
             </div>
-            <button
-              onClick={handleGift}
-              disabled={giftLoading || isGiftApplied}
-              className={`${
-                isGiftApplied ? "bg-green-100" : "bg-lightBrown"
-              } cursor-pointer py-2 h-9 sm:h-auto w-[30%] border border-black`}
-            >
-              {giftLoading
-                ? "Applying..."
-                : isGiftApplied
-                ? "Applied"
-                : "Apply"}
-            </button>
+
+            {/* Applied Gift Cards Display */}
+            {appliedGifts.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium">Applied Gift Cards:</p>
+                {appliedGifts.map((gift, index) => (
+                  <div
+                    key={gift.code}
+                    className="flex justify-between items-center bg-white  px-4 py-3"
+                  >
+                    <div>
+                      <p className="text-xs font-medium">{gift.code}</p>
+                      <p className="text-xs text-green-600">
+                        -{getCurrencySymbol(currency)}
+                        {convertPrice(gift.value).toLocaleString("en-IN", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => removeGift(gift.code)}
+                      className="text-red-500 hover:text-red-700 text-xs cp"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -1537,10 +1582,15 @@ const Checkout = () => {
             </div>
           )}
 
-          {isGiftApplied && (
+          {appliedGifts.length > 0 && (
             <div className="flex justify-between">
-              <span>Gift discount:</span>
-              <span>-{displayPrice(giftData?.value)}</span>
+              <span>Gift card discount:</span>
+              <span>
+                -
+                {displayPrice(
+                  appliedGifts.reduce((total, gift) => total + gift.value, 0)
+                )}
+              </span>
             </div>
           )}
 
@@ -1554,11 +1604,17 @@ const Checkout = () => {
               {isCouponApplied
                 ? displayPrice(
                     (couponData?.finalAmount || 0) -
-                      (isGiftApplied ? giftData?.value || 0 : 0)
+                      appliedGifts.reduce(
+                        (total, gift) => total + gift.value,
+                        0
+                      )
                   )
                 : displayPrice(
                     (cartData?.cartSummery.grandTotal || 0) -
-                      (isGiftApplied ? giftData?.value || 0 : 0)
+                      appliedGifts.reduce(
+                        (total, gift) => total + gift.value,
+                        0
+                      )
                   )}
             </span>{" "}
           </div>

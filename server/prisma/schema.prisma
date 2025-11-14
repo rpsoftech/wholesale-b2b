@@ -117,17 +117,32 @@ model GiftCard {
   expiresAt    DateTime?
   assignedToId String
   assignedTo   Customer  @relation("AssignedGiftCards", fields: [assignedToId], references: [id])
-  order        Order?
+  // order        Order?    @relation(fields: [orderId], references: [id])
 
+  orderId      String?
+  order        Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
   redeemedById String?
   redeemedBy   Customer? @relation("RedeemedGiftCards", fields: [redeemedById], references: [id])
   createdById  String? // Admin who issued it
   createdBy    Admin?    @relation(fields: [createdById], references: [id])
 
-  orderId    String? // Order ID if redeemed during checkout
+  // orderId    String? // Order ID if redeemed during checkout
   redeemedAt DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+}
+
+model GiftOrderCard {
+  id         String    @id @default(uuid())
+  code       String    @unique
+  value      Float // Voucher amount
+  currency   String    @default("INR")
+  isRedeemed Boolean   @default(false)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  order      Order?    @relation(fields: [orderId], references: [id])
+  orderId    String?
 }
 
 // enum AddressTypeEnum {
@@ -327,8 +342,8 @@ model MetalVariantHistory {
   purityLabel      String
   metalPriceInGram Float
   byBackPrice      Float?
-  staffId          String?  
-  updatedBy        Admin?    @relation(fields: [staffId], references: [id])
+  staffId          String?
+  updatedBy        Admin?   @relation(fields: [staffId], references: [id])
   updatedAt        DateTime @default(now())
 
   metalVariant MetalVariant @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
@@ -864,8 +879,10 @@ model Order {
   paidAt             DateTime?
   gatewayResponse    Json?
   cancelledReason    String? // ✅ Add this line
-  giftCardId         String?              @unique
-  giftCard           GiftCard?            @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+  // giftCardId         String?              @unique
+  // giftCard           GiftCard?            @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+  giftCards          GiftCard[]
+  giftOrderCards     GiftOrderCard[]
   totalAmount        Float
   gstAmount          Float?               @default(0)
   discountAmount     Float?               @default(0)

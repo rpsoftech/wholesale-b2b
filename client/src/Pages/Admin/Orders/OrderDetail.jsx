@@ -90,6 +90,7 @@ const OrderDetail = () => {
     setLoading(true);
     try {
       const response = await getOrderById(id);
+
       setOrderDetail(response?.data?.data);
     } catch (error) {
       console.log("Error fetching order details:", error);
@@ -622,12 +623,27 @@ const OrderDetail = () => {
 
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">
-                      GST Value
-                    </span>
+                      GST Value (incl.)                    </span>
                     <span>
                       ₹{orderDetail.gstAmount.toLocaleString("en-IN")}
                     </span>
                   </div>
+
+                
+                  {orderDetail.giftOrderCards.length > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-sm text-muted-foreground">
+                        Gift Card Discount
+                      </span>
+                      <span className="text-sm font-semibold text-red-600">
+                        -₹
+                        {orderDetail.giftOrderCards.reduce(
+                          (total, giftCard) => total + giftCard.value,
+                          0
+                        )}
+                      </span>
+                    </div>
+                  )}
 
                   <Separator />
 
@@ -673,6 +689,29 @@ const OrderDetail = () => {
                       )}
                     </div>
                   )}
+
+                  <Separator />
+                  {orderDetail.giftOrderCards.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Gift className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">
+                          Gift Applied
+                        </span>
+                      </div>
+                      {orderDetail.giftOrderCards.map((giftCard) => (
+                        <div
+                          className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3"
+                          key={giftCard.id}
+                        >
+                          <div className="flex justify-between">
+                            <span className="font-medium">{giftCard.code}</span>
+                            <div className=" text-sm">₹{giftCard.value}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
                 <CardFooter className="flex flex-col items-start gap-2">
                   <div className="text-xs text-muted-foreground font-medium">
@@ -689,7 +728,13 @@ const OrderDetail = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
 
             {/* Customer Information */}
-            <div className={`grid grid-cols-1 ${(orderDetail.nameonthejewelry || orderDetail.remark) ? "md:grid-cols-3" : "md:grid-cols-2"} gap-6`}>
+            <div
+              className={`grid grid-cols-1 ${
+                orderDetail.nameonthejewelry || orderDetail.remark
+                  ? "md:grid-cols-3"
+                  : "md:grid-cols-2"
+              } gap-6`}
+            >
               {(orderDetail.nameonthejewelry || orderDetail.remark) && (
                 <Card>
                   <CardHeader>

@@ -481,7 +481,6 @@ const OrderHistoryDetail = () => {
     );
   };
 
-  console.log(orderDetail);
 
   return (
     <main className="p-4 md:p-10 space-y-4">
