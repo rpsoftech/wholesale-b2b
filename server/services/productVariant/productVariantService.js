@@ -1032,16 +1032,48 @@ const productVariantService = {
       let whereFilter = { isActive: true };
 
       //product variant searching..............................................
-      if (search !== null && search !== undefined && search !== "") {
+   if (search && search.trim() !== "") {
+      const cleanSearch = search.trim();
+      
+      // Exact phrase search
+      const exactMatchWhereFilter = {
+        ...whereFilter,
+        OR: [
+          { productVariantTitle: { contains: cleanSearch, mode: "insensitive" } },
+          { productVariantSlug: { contains: cleanSearch, mode: "insensitive" } },
+          { sku: { contains: cleanSearch, mode: "insensitive" } },
+        ],
+      };
+
+      // Pehle exact match check karo
+      const exactMatchCount = await prisma.productVariant.count({
+        where: exactMatchWhereFilter,
+      });
+
+      if (exactMatchCount > 0) {
+        // Agar exact match mil gaya, toh wahi use karo
+        whereFilter = exactMatchWhereFilter;
+      } else {
+        // Agar exact match nahi mila, tab individual words se search karo
+        const searchTerms = cleanSearch.split(/\s+/).filter(term => term.length > 0);
+        
+        const searchConditions = [];
+
+        // Har individual word ke liye alag search
+        searchTerms.forEach(term => {
+          searchConditions.push(
+            // { productVariantTitle: { contains: term, mode: "insensitive" } },
+            { productVariantTitle: { contains: term, mode: "insensitive" } },
+            // { sku: { contains: term, mode: "insensitive" } }
+          );
+        });
+
         whereFilter = {
           ...whereFilter,
-          OR: [
-            { productVariantTitle: { contains: search, mode: "insensitive" } },
-            { productVariantSlug: { contains: search, mode: "insensitive" } },
-            { sku: { contains: search, mode: "insensitive" } },
-          ],
+          AND: searchConditions,
         };
       }
+    }
 
       //filter by metal variant...............................................
       if (
@@ -2278,93 +2310,92 @@ const productVariantService = {
     }
   },
 
- async bulkDeleteProductVariants(variantIds) {
-  try {
-    // Ensure variantIds is an array
-    if (!Array.isArray(variantIds) || variantIds.length === 0) {
-      throw {
-        statusCode: 400,
-        message: "Variant IDs array is required and cannot be empty",
-      };
-    }
+  async bulkDeleteProductVariants(variantIds) {
+    try {
+      // Ensure variantIds is an array
+      if (!Array.isArray(variantIds) || variantIds.length === 0) {
+        throw {
+          statusCode: 400,
+          message: "Variant IDs array is required and cannot be empty",
+        };
+      }
 
-    // Fetch existing variants to validate that they exist
-    const existingVariants = await prisma.productVariant.findMany({
-      where: {
-        id: { in: variantIds },
-      },
-      select: { id: true, productId: true },
-    });
-
-    const existingVariantIds = existingVariants.map((v) => v.id);
-    const nonExistentIds = variantIds.filter(
-      (id) => !existingVariantIds.includes(id)
-    );
-
-    // If some variants don't exist, throw error with non-existent variant IDs
-    if (nonExistentIds.length > 0) {
-      throw {
-        statusCode: 404,
-        message: `Some variants not found: ${nonExistentIds.join(", ")}`,
-      };
-    }
-
-    // Start a Prisma transaction for bulk deletion
-    return await prisma.$transaction(async (tx) => {
-      // Get all product IDs associated with the variants
-      const productIds = existingVariants.map((v) => v.productId);
-
-      // Delete related product variant images
-      await tx.productVariantImage.deleteMany({
-        where: {
-          productVariantId: { in: variantIds },
-        },
-      });
-
-      // Delete related screw options
-      await tx.screwOption.deleteMany({
-        where: {
-          productVariantId: { in: variantIds },
-        },
-      });
-
-      // Delete the product variants
-      const result = await tx.productVariant.deleteMany({
+      // Fetch existing variants to validate that they exist
+      const existingVariants = await prisma.productVariant.findMany({
         where: {
           id: { in: variantIds },
         },
+        select: { id: true, productId: true },
       });
 
-      // Now, check if any products are left with variants, and delete products if needed
-      for (const productId of productIds) {
-        // Check if the product exists before deleting
-        const product = await tx.product.findFirst({
-          where: { id: productId },
-          include: { productVariant: true }, // Include variants to check
-        });
+      const existingVariantIds = existingVariants.map((v) => v.id);
+      const nonExistentIds = variantIds.filter(
+        (id) => !existingVariantIds.includes(id)
+      );
 
-        if (product && product.productVariant.length === 0) {
-          // Delete the product only if no variants are left
-          await tx.product.delete({
-            where: { id: productId },
-          });
-        }
+      // If some variants don't exist, throw error with non-existent variant IDs
+      if (nonExistentIds.length > 0) {
+        throw {
+          statusCode: 404,
+          message: `Some variants not found: ${nonExistentIds.join(", ")}`,
+        };
       }
 
-      // Return result summary
-      return {
-        deletedCount: result.count,
-        deletedVariantIds: variantIds,
-      };
-    });
-  } catch (error) {
-    console.error("Bulk delete product variants error:", error);
-    throw new Error(
-      `Something went wrong while deleting product variants: ${error.message}`
-    );
-  }
-},
+      // Start a Prisma transaction for bulk deletion
+      return await prisma.$transaction(async (tx) => {
+        // Get all product IDs associated with the variants
+        const productIds = existingVariants.map((v) => v.productId);
 
+        // Delete related product variant images
+        await tx.productVariantImage.deleteMany({
+          where: {
+            productVariantId: { in: variantIds },
+          },
+        });
+
+        // Delete related screw options
+        await tx.screwOption.deleteMany({
+          where: {
+            productVariantId: { in: variantIds },
+          },
+        });
+
+        // Delete the product variants
+        const result = await tx.productVariant.deleteMany({
+          where: {
+            id: { in: variantIds },
+          },
+        });
+
+        // Now, check if any products are left with variants, and delete products if needed
+        for (const productId of productIds) {
+          // Check if the product exists before deleting
+          const product = await tx.product.findFirst({
+            where: { id: productId },
+            include: { productVariant: true }, // Include variants to check
+          });
+
+          if (product && product.productVariant.length === 0) {
+            // Delete the product only if no variants are left
+            await tx.product.delete({
+              where: { id: productId },
+            });
+          }
+        }
+
+        // Return result summary
+        return {
+          deletedCount: result.count,
+          deletedVariantIds: variantIds,
+        };
+      });
+    } catch (error) {
+      console.error("Bulk delete product variants error:", error);
+      throw new Error(
+        `Something went wrong while deleting product variants: ${error.message}`
+      );
+    }
+  },
 
   async activeInactiveProductVariant(id, status) {
     try {
