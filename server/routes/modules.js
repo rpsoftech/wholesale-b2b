@@ -50,6 +50,7 @@ import wishlistRoutes from "./wishlist/wishlistRoute.js";
 import announcementBannerRoutes from "./announcementBanner/announcementBannerRoutes.js";
 import customizationRequestRouter from './customizationRequest/customizationRequestRouter.js';
 import headerImageRoutes from './headerImage/headerImageRoutes.js';
+import gemstoneDiscountRouter from "./gemstoneDiscount/gemstoneDiscountRoutes.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -129,6 +130,7 @@ router.use(
 //coupon & discount api
 router.use("/coupon", couponRouter);
 router.use("/global-discount", globalDiscountRouter);
+router.use("/gemstone-discount", gemstoneDiscountRouter);
 
 //cart api
 router.use("/cart", cartRouter);

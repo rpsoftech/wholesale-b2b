@@ -646,6 +646,8 @@ model ProductVariant {
   // OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
+  GemstoneDiscount          GemstoneDiscount?        @relation(fields: [gemstoneDiscountId], references: [id], onDelete: Cascade)
+  gemstoneDiscountId        String?
   ScrewOption               ScrewOption[]
   ProductReview             ProductReview[]
   metalColor                MetalColor?              @relation(fields: [metalColorId], references: [id])
@@ -769,6 +771,18 @@ model GlobalDiscount {
   updatedAt      DateTime         @updatedAt
   ProductVariant ProductVariant[]
 }
+
+model GemstoneDiscount {
+  id             String           @id @default(uuid())
+  title          String           @unique // Name of the discount like "Festive Offer", "Summer Sale"
+  description    String?
+  discountType   DiscountType
+  discountValue  Float
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  ProductVariant ProductVariant[]
+}
+
 
 //schema for coupon
 model Coupon {

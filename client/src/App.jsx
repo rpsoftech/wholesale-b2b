@@ -98,6 +98,7 @@ import BannerManagement from "./Pages/Admin/CMS/Banners/BannerManagement";
 import DesignYourOwn from "./Pages/DesignYourOwn/DesignYourOwn";
 import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
 import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
+import GemstoneDiscount from "./Pages/Admin/MasterPanel/GemstoneDiscount";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -287,6 +288,10 @@ function App() {
                   <Route
                     path="master-panel/global-discount"
                     element={<GlobalDiscount />}
+                  />
+                  <Route
+                    path="master-panel/gemstone-discount"
+                    element={<GemstoneDiscount />}
                   />
                   <Route
                     path="master-panel/size-management"

@@ -1,0 +1,448 @@
+import prisma from "../../config/prismaClient.js";
+import { paginate } from "../../utils/pagination.js";
+
+const gemstoneDiscountService = {
+  async createGemstoneDiscountService(data) {
+    try {
+      const {
+        title,
+        description,
+        discountType,
+        discountValue,
+      } = data;
+
+      if (discountType !== "PERCENTAGE" && discountType !== "FIXED") {
+        throw {
+          statusCode: 400,
+          message: "Please discount value enter FIXED/PERCENTAGE",
+        };
+      }
+
+      if (!title || !discountType) {
+        throw { statusCode: 400, message: "Missing required fields" };
+      }
+
+      if (!discountValue || discountValue <= 0) {
+        throw {
+          statusCode: 400,
+          message: "Discount value must be greater than 0",
+        };
+      }
+
+      if (discountType === "PERCENTAGE" && discountValue > 100) {
+        throw {
+          statusCode: 400,
+          message: "Percentage discount cannot exceed 100%",
+        };
+      }
+
+      //find unique & validate
+      const findDiscount = await prisma.gemstoneDiscount.findFirst({
+        where: {
+          title,
+        },
+      });
+
+      if (findDiscount) {
+        throw new Error("Discount is already created!");
+      }
+
+      return await prisma.gemstoneDiscount.create({
+        data: {
+          title,
+          description,
+          discountType,
+          discountValue,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+      throw new Error(
+        "Something went wrong while creating discount: " + error.message
+      );
+    }
+  },
+
+  async getAllGemstoneDiscountsService(query) {
+    const { search, discountType } = query;
+    try {
+      let whereFilter = {};
+      // Validate database connection
+      if (!prisma) {
+        throw { statusCode: 500, message: "Database connection error" };
+      }
+      //searching
+      if (search !== "" && search !== undefined && search !== null) {
+        whereFilter = {
+          ...whereFilter,
+          OR: [
+            {
+              title: {
+                contains: search,
+                mode: "insensitive",
+              },
+            },
+          ],
+        };
+      }
+
+      //filter by discountType
+      if (discountType === "FIXED" || discountType === "PERCENTAGE") {
+        whereFilter = {
+          ...whereFilter,
+          discountType,
+        };
+      }
+
+      const totalCount = await prisma.gemstoneDiscount.count({
+        where: { ...whereFilter },
+      });
+
+      const { page, limit, skip, totalPages, currentPage } = paginate(
+        query,
+        totalCount
+      );
+
+      const discounts = await prisma.gemstoneDiscount.findMany({
+        where: whereFilter,
+        skip,
+        take: limit,
+        include: {
+          ProductVariant: {
+            include: {
+              gemstoneVariant: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      // Validate that discounts were retrieved successfully
+      if (!discounts) {
+        throw { statusCode: 404, message: "Unable to retrieve discounts" };
+      }
+
+      return {
+        discounts,
+        pagination: {
+          page,
+          totalPages,
+          currentPage,
+          totalCount,
+          limit,
+        },
+      };
+    } catch (error) {
+      throw new Error("Something went wrong fetching " + error.message);
+    }
+  },
+
+  async getGemstoneDiscountByIdService(id) {
+    try {
+      // Validate id is provided
+      if (!id) {
+        throw { statusCode: 400, message: "Discount ID is required" };
+      }
+
+      // Validate id format
+      if (typeof id !== "string" || id.trim() === "") {
+        throw { statusCode: 400, message: "Invalid discount ID format" };
+      }
+
+      // Validate database connection
+      if (!prisma) {
+        throw { statusCode: 500, message: "Database connection error" };
+      }
+
+      const discount = await prisma.gemstoneDiscount.findUnique({
+        where: { id },
+        include: {
+          ProductVariant: {
+            include: {
+              gemstoneVariant: true,
+            },
+          },
+        },
+      });
+
+      if (!discount) throw { statusCode: 404, message: "Discount not found" };
+      return discount;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async updateGemstoneDiscountService(id, data) {
+    try {
+      const {
+        title,
+        description,
+        discountType,
+        discountValue,
+      } = data;
+
+      // Validate discount type
+      if (
+        discountType &&
+        discountType !== "PERCENTAGE" &&
+        discountType !== "FIXED"
+      ) {
+        throw {
+          statusCode: 400,
+          message: "Please discount value enter FIXED/PERCENTAGE",
+        };
+      }
+
+      // Validate required fields if being updated
+      if (discountType && !title) {
+        throw { statusCode: 400, message: "Missing required fields" };
+      }
+
+      // Validate discount value if being updated
+      if (discountValue !== undefined) {
+        if (discountValue <= 0) {
+          throw {
+            statusCode: 400,
+            message: "Discount value must be greater than 0",
+          };
+        }
+
+        if (discountType === "PERCENTAGE" && discountValue > 100) {
+          throw {
+            statusCode: 400,
+            message: "Percentage discount cannot exceed 100%",
+          };
+        }
+      }
+
+      const existingDiscount = await prisma.gemstoneDiscount.findUnique({
+        where: { id },
+        include: {
+          ProductVariant: {
+            include: {
+              gemstoneVariant: true,
+            },
+          },
+        },
+      });
+
+      if (!existingDiscount) {
+        throw { statusCode: 404, message: "Discount not found" };
+      }
+
+      const updatedDiscount = await prisma.gemstoneDiscount.update({
+        where: { id },
+        data: {
+          title,
+          description,
+          discountType,
+          discountValue,
+        },
+      });
+
+      const discountChanged =
+        discountValue !== existingDiscount.discountValue ||
+        discountType !== existingDiscount.discountType;
+
+      if (!discountChanged) {
+        return updatedDiscount;
+      }
+
+      const affectedVariants = existingDiscount.ProductVariant;
+
+      if (affectedVariants.length > 0) {
+        await Promise.all(
+          affectedVariants.map(async (variant) => {
+            if (!variant.gemstoneVariant) {
+              return;
+            }
+
+            let basePrice = variant.gemstoneVariant.price || 0;
+            let discountedPrice = basePrice;
+
+            if (updatedDiscount.discountType === "PERCENTAGE") {
+              discountedPrice =
+                basePrice - (basePrice * updatedDiscount.discountValue) / 100;
+            } else if (updatedDiscount.discountType === "FIXED") {
+              discountedPrice = basePrice - updatedDiscount.discountValue;
+            }
+
+            if (discountedPrice < 0) discountedPrice = 0;
+
+            const gst = variant.gst || 0;
+            const finalWithGst =
+              discountedPrice + (discountedPrice * gst) / 100;
+
+            return prisma.productVariant.update({
+              where: { id: variant.id },
+              data: {
+                gemstoneDiscountId: updatedDiscount.id,
+                finalPrice: Math.round(finalWithGst),
+              },
+            });
+          })
+        );
+      }
+
+      return updatedDiscount;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async deleteGemstoneDiscountService(id) {
+    try {
+      // Validate id is provided
+      if (!id) {
+        throw { statusCode: 400, message: "Discount ID is required" };
+      }
+
+      // Validate id format
+      if (typeof id !== "string" || id.trim() === "") {
+        throw { statusCode: 400, message: "Invalid discount ID format" };
+      }
+
+      const existing = await prisma.gemstoneDiscount.findUnique({
+        where: { id },
+      });
+      if (!existing) throw { statusCode: 404, message: "Discount not found" };
+
+      // Disconnect all variants first
+      await prisma.productVariant.updateMany({
+        where: { gemstoneDiscountId: id },
+        data: { gemstoneDiscountId: null },
+      });
+
+      return await prisma.gemstoneDiscount.delete({ where: { id } });
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async applyDiscountToMultipleVariants(discountId, variantIds = []) {
+    if (!variantIds.length) {
+      throw { statusCode: 400, message: "No variant IDs provided." };
+    }
+
+    const discount = await prisma.gemstoneDiscount.findUnique({
+      where: { id: discountId },
+    });
+
+    if (!discount) {
+      throw { statusCode: 404, message: "Discount not found." };
+    }
+
+    const variants = await prisma.productVariant.findMany({
+      where: {
+        id: { in: variantIds },
+        isActive: true,
+      },
+      include: {
+        gemstoneVariant: true,
+      },
+    });
+
+    const results = [];
+    for (const variant of variants) {
+      if (!variant.gemstoneVariant) {
+        results.push({
+          variantId: variant.id,
+          status: "not a gemstone variant",
+        });
+        continue;
+      }
+
+      if (variant.gemstoneDiscountId === discountId) {
+        results.push({ variantId: variant.id, status: "already applied" });
+        continue;
+      }
+
+      if (variant.gemstoneDiscountId) {
+        results.push({
+          variantId: variant.id,
+          status: "other discount already applied",
+        });
+        continue;
+      }
+
+      let basePrice = variant.gemstoneVariant.price || 0;
+      let discounted = basePrice;
+
+      if (discount.discountType === "PERCENTAGE") {
+        discounted = basePrice - (basePrice * discount.discountValue) / 100;
+      } else if (discount.discountType === "FIXED") {
+        discounted = basePrice - discount.discountValue;
+      }
+
+      if (discounted < 0) discounted = 0;
+      const gst = variant.gst || 0;
+      const finalWithGst = discounted + (discounted * gst) / 100;
+
+      const updated = await prisma.productVariant.update({
+        where: { id: variant.id },
+        data: {
+          gemstoneDiscountId: discountId,
+          finalPrice: Math.round(finalWithGst),
+        },
+      });
+
+      results.push({ variantId: variant.id, status: "discount applied" });
+    }
+
+    return results;
+  },
+
+  // remove discount service
+  async removeDiscountFromVariants(variantIds = []) {
+    if (!variantIds.length) {
+      throw { statusCode: 400, message: "No variant IDs provided." };
+    }
+
+    const variants = await prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, isActive: true },
+      include: {
+        gemstoneVariant: true,
+      },
+    });
+
+    const results = [];
+
+    for (const variant of variants) {
+      if (!variant.gemstoneDiscountId) {
+        results.push({
+          variantId: variant.id,
+          status: "no discount to remove",
+        });
+        continue;
+      }
+
+      if (!variant.gemstoneVariant) {
+        results.push({
+          variantId: variant.id,
+          status: "not a gemstone variant",
+        });
+        continue;
+      }
+
+      const basePrice = variant.gemstoneVariant.price || 0;
+      const gst = variant.gst || 0;
+      const newFinalPrice = basePrice + (basePrice * gst) / 100;
+
+      await prisma.productVariant.update({
+        where: { id: variant.id },
+        data: {
+          gemstoneDiscountId: null,
+          finalPrice: Math.round(newFinalPrice),
+        },
+      });
+
+      results.push({ variantId: variant.id, status: "discount removed" });
+    }
+
+    return results;
+  },
+};
+
+export default gemstoneDiscountService;
