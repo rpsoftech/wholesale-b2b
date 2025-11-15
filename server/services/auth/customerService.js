@@ -7,6 +7,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 import crypto from "crypto";
+import { create } from "domain";
 
 const generateOTP = () => {
   return crypto.randomInt(100000, 999999).toString();
@@ -26,6 +27,7 @@ export const registerCustomer = async (data, session) => {
       password,
       profileImage,
       bio,
+      countryName,
     } = data;
 
     // ✅ Validation
@@ -144,6 +146,8 @@ export const registerCustomer = async (data, session) => {
         bio,
         verifyToken: token,
         verifyTokenExpiry: expiry,
+        countryName,
+        status:"INACTIVE",
       },
     });
 
@@ -213,7 +217,7 @@ export const getCustomer = async (customerId) => {
     }
 
     const customer = await prisma.customer.findFirst({
-      where: { id: customerId },
+      where: { id: customerId , status:"ACTIVE" },
       select: {
         id: true,
         firstName: true,
@@ -227,6 +231,9 @@ export const getCustomer = async (customerId) => {
         dob: true,
         email: true,
         profileImage: true,
+        designation: true,
+        companyName: true,
+        countryName: true,
       },
     });
     if (!customer) {
@@ -292,7 +299,7 @@ export const getAllCustomer = async (query) => {
     }
 
     //sortBy.............................................
-    let orderBy = {};
+    let orderBy = {createdAt: "desc"};
     if (sortBy && sortOrder) {
       orderBy[sortBy] = sortOrder;
     }
@@ -327,6 +334,8 @@ export const getAllCustomer = async (query) => {
         address: true,
         designation: true,
         companyName: true,
+        countryCode: true,
+        isVerifiedEmail: true,
       },
     });
     if (!customer) {
@@ -708,6 +717,7 @@ export const checkCustomerSession = async (customerId) => {
     const user = await prisma.customer.findFirst({
       where: {
         id: customerId,
+        status:"ACTIVE",
       },
     });
 
@@ -752,6 +762,7 @@ export const updateCustomer = async (customerId, data) => {
       removeProfileImage,
       designation,
       companyName,
+      countryName,
     } = data;
 
     // ✅ Step 1: Check if customer exists
@@ -789,6 +800,7 @@ export const updateCustomer = async (customerId, data) => {
       ...(countryCode && { countryCode: countryCode.trim() }),
       ...(designation && { designation: designation.trim() }),
       ...(companyName && { companyName: companyName.trim() }),
+      ...(countryName && { countryName: countryName.trim() }),
     };
 
     if (removeProfileImage === "true" || removeProfileImage === true) {
@@ -846,6 +858,7 @@ export const updateCustomer = async (customerId, data) => {
         updatedAt: updatedUser.updatedAt,
         designation: updatedUser.designation,
         companyName: updatedUser.companyName,
+        countryName: updatedUser.countryName,
       },
     };
   } catch (error) {

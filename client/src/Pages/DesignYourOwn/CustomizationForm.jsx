@@ -279,7 +279,7 @@ const CustomizationForm = () => {
                   inputProps={{
                     name: "phone",
                     required: true,
-                    className: `w-full px-11 py-2 rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
+                    className: `w-full px-11 py-2 !rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
                       errors.phone
                         ? "border-red-500 ring-2 ring-red-200"
                         : "border-gray-300"
@@ -291,7 +291,7 @@ const CustomizationForm = () => {
                   buttonClass={`${
                     errors.phone ? "border-red-500" : "border-gray-300"
                   }`}
-                  inputClass="w-full"
+                  inputClass="w-full rounded-lg"
                   countryCodeEditable={false}
                   enableSearch={true}
                 />

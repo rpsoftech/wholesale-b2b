@@ -932,4 +932,13 @@ body {
   }
 }
 
+.react-tel-input .flag-dropdown {
+  border-radius: 12px 0 0 12px !important;
+}
+.react-tel-input :hover {
+  border-radius: 12px 0 0 12px !important;
+}
 
+.react-tel-input  {
+  border-radius: 12px 0 0 12px !important;
+}

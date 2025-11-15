@@ -27,7 +27,7 @@ const customizationRequestService = {
               mode: "insensitive",
             },
           },
-           {
+          {
             phone: {
               contains: search,
               mode: "insensitive",
@@ -131,10 +131,16 @@ const customizationRequestService = {
       };
     }
 
+    let formattedPhone = phone;
+    if (phone) {
+      // Remove any existing + and whitespace, then add +
+      formattedPhone = "+" + phone.replace(/^\+|\s/g, "");
+    }
+
     const result = await prisma.customizationRequest.create({
       data: {
         name,
-        phone,
+        phone: formattedPhone,
         email,
         customJewelry,
         jewelryType,

@@ -24,12 +24,22 @@ import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
-import { deleteUser, fetchUser, updateUserStatus } from "../../../api/Admin/UserApi";
+import {
+  deleteUser,
+  fetchUser,
+  updateUserStatus,
+} from "../../../api/Admin/UserApi";
 import { FiSearch, FiTrash2, FiUser, FiX } from "react-icons/fi";
 import UserFilters from "../../../components/UserFilters/UserFilters";
 import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 const UserManagement = () => {
   const {
@@ -138,7 +148,6 @@ const UserManagement = () => {
     try {
       const response = await updateUserStatus(id, { status: newStatus });
 
-      
       if (response.status === 200) {
         toast.success("Status updated successfully !!");
         setUsers(
@@ -205,6 +214,7 @@ const UserManagement = () => {
                   "Email",
                   "Gender",
                   "Role",
+                  "Verified Email",
                   "Status",
                   "Actions",
                 ].map((header) => (
@@ -220,7 +230,7 @@ const UserManagement = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-20 text-center">
+                  <TableCell colSpan={9} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -251,7 +261,9 @@ const UserManagement = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      {item.phone || "N/A"}
+                      <div className="flex items-center">
+                        {item.countryCode || ""} {item.phone || "N/A"}
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[100px] ">
                       {item.email || "N/A"}
@@ -261,6 +273,19 @@ const UserManagement = () => {
                     </TableCell>
                     <TableCell className=" flex flex-col items-center justify-center">
                       {item.role}
+                    </TableCell>
+                     <TableCell >
+                     <div className="flex items-center justify-center">
+                       {item.isVerifiedEmail === true ? (
+                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                          Verified
+                        </span>
+                      ) : (
+                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                          Not Verified
+                        </span>
+                      )}
+                     </div>
                     </TableCell>
 
                     <TableCell className="text-center">
@@ -280,29 +305,29 @@ const UserManagement = () => {
                           : "Banned"}
                       </span> */}
 
-                   <div className="flex items-center justify-center">
-                       <Select
-                        value={item.status}
-                        onValueChange={(value) =>
-                          handleStatusChange(item.id, value)
-                        }
-                      >
-                        <SelectTrigger className="w-[120px] text-xs cp">
-                          <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem className="!text-xs" value="ACTIVE">
-                            ACTIVE
-                          </SelectItem>
-                          <SelectItem className="!text-xs" value="INACTIVE">
-                            INACTIVE
-                          </SelectItem>
-                          <SelectItem className="!text-xs" value="BANNED">
-                            BANNED
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                   </div>
+                      <div className="flex items-center justify-center">
+                        <Select
+                          value={item.status}
+                          onValueChange={(value) =>
+                            handleStatusChange(item.id, value)
+                          }
+                        >
+                          <SelectTrigger className="w-[120px] text-xs cp">
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem className="!text-xs" value="ACTIVE">
+                              ACTIVE
+                            </SelectItem>
+                            <SelectItem className="!text-xs" value="INACTIVE">
+                              INACTIVE
+                            </SelectItem>
+                            <SelectItem className="!text-xs" value="BANNED">
+                              BANNED
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </TableCell>
 
                     <TableCell className=" flex items-center justify-center gap-2">
@@ -372,7 +397,7 @@ const UserManagement = () => {
                                     Phone:
                                   </span>
                                   <span className="text-xs text-gray-600">
-                                    {item.phone}
+                                    {item.countryCode || ""} {item.phone}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -409,7 +434,7 @@ const UserManagement = () => {
                                       : "N/A"}
                                   </span>
                                 </div>
-                                 <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2">
                                   <span className="w-28 text-xs font-semibold text-gray-700">
                                     Designation:
                                   </span>
@@ -417,7 +442,7 @@ const UserManagement = () => {
                                     {item.designation || "N/A"}
                                   </span>
                                 </div>
-                                 <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2">
                                   <span className="w-28 text-xs font-semibold text-gray-700">
                                     Company Name:
                                   </span>
@@ -557,7 +582,7 @@ const UserManagement = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>

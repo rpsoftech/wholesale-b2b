@@ -12,10 +12,12 @@ import countryData from "country-telephone-data";
 import Select from "react-select";
 import ReactCountryFlag from "react-country-flag";
 import ProfileImageUploader from "./ProfileImageUploader";
+import { useNavigate } from "react-router-dom";
 
 export default function Profile() {
   const allCountries = countryData.allCountries;
 
+  // Create a map to handle duplicate country codes
   const countryOptions = allCountries.map((country) => ({
     label: (
       <div className="flex items-center gap-2">
@@ -31,13 +33,33 @@ export default function Profile() {
     value: `+${country.dialCode}`,
     name: country.name,
     iso2: country.iso2,
+    dialCode: country.dialCode,
+    // Create a unique identifier for each country
+    uniqueValue: `${country.iso2}_+${country.dialCode}`,
   }));
+
+  // Group countries by dial code to handle duplicates
+  const getCountryByCodeAndName = (countryCode, countryName = null) => {
+    if (countryName) {
+      // Try to find exact match by code and name
+      const exactMatch = countryOptions.find(
+        (country) => 
+          country.value === countryCode && 
+          country.name.toLowerCase() === countryName.toLowerCase()
+      );
+      if (exactMatch) return exactMatch;
+    }
+    
+    // Fallback: find by code only
+    return countryOptions.find((country) => country.value === countryCode);
+  };
 
   const initialFormState = {
     firstName: "",
     lastName: "",
     phone: "",
     countryCode: "+91",
+    countryName: "India", // Add country name to track specific country
     alternatePhone: "",
     email: "",
     dob: "",
@@ -76,6 +98,7 @@ export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [errors, setErrors] = useState({});
   const [profileImage, setProfileImage] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -83,6 +106,7 @@ export default function Profile() {
         setIsProfileLoading(true);
         const response = await getUserProfile();
         const customerData = response.data;
+        
 
         const formattedData = {
           firstName: customerData.firstName || "",
@@ -90,7 +114,8 @@ export default function Profile() {
           designation: customerData.designation || "",
           companyName: customerData.companyName || "",
           phone: customerData.phone || "",
-          countryCode: customerData.countryCode || "",
+          countryCode: customerData.countryCode || "+91",
+          countryName: customerData.countryName || "India", // Add country name
           alternatePhone: customerData.alternatePhone || "",
           email: customerData.email || "",
           dob: customerData.dob ? formatDate(customerData.dob) : "",
@@ -101,8 +126,9 @@ export default function Profile() {
         setFormData(formattedData);
         setProfileImage(customerData.profileImage || null);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to fetch profile");
+        console.log(err.response?.data?.message || "Failed to fetch profile");
         toast.error("Failed to load profile data");
+        window.location.href = "/login";
       } finally {
         setIsProfileLoading(false);
       }
@@ -123,6 +149,18 @@ export default function Profile() {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleCountryChange = (selectedOption) => {
+    setFormData({
+      ...formData,
+      countryCode: selectedOption.value,
+      countryName: selectedOption.name, // Store the country name
+    });
+  };
+
+  const getCurrentCountryOption = () => {
+    return getCountryByCodeAndName(formData.countryCode, formData.countryName);
   };
 
   const validateForm = async () => {
@@ -198,7 +236,8 @@ export default function Profile() {
           designation: customerData.designation || "",
           companyName: customerData.companyName || "",
           phone: customerData.phone || "",
-          countryCode: customerData.countryCode || "",
+          countryCode: customerData.countryCode || "+91",
+          countryName: customerData.countryName || "India",
           alternatePhone: customerData.alternatePhone || "",
           email: customerData.email || "",
           dob: customerData.dob ? formatDate(customerData.dob) : "",
@@ -313,15 +352,8 @@ export default function Profile() {
             <div className="min-w-[120px] lg:min-w-[125px] xl:min-w-[125px] ">
               <Select
                 options={countryOptions}
-                value={countryOptions.find(
-                  (opt) => opt.value === formData.countryCode
-                )}
-                onChange={(selected) =>
-                  setFormData({
-                    ...formData,
-                    countryCode: selected.value,
-                  })
-                }
+                value={getCurrentCountryOption()}
+                onChange={handleCountryChange}
                 formatOptionLabel={(option) => option.label}
                 styles={{
                   control: (base) => ({

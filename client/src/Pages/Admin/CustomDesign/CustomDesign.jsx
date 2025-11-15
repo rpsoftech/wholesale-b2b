@@ -300,7 +300,7 @@ const CustomDesign = () => {
                           {design.name || "-"}
                         </span>
                         <span> {design.email || ""}</span>
-                        <span> +{design.phone || ""}</span>
+                        <span> {design.phone || ""}</span>
                       </div>
                     </TableCell>
 
