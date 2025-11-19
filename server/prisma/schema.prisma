@@ -618,6 +618,7 @@ model ProductVariant {
   metalPrice                Float?
   diamondPrice              Float?
   finalPrice                Float?
+  previousPrice             Float?
   grossWeight               Float?
   makingChargePrice         Float?
   productVariantImage       ProductVariantImage[]

@@ -942,6 +942,7 @@ const productVariantService = {
             },
           },
           GlobalDiscount: true,
+          GemstoneDiscount: true,
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,
@@ -1807,6 +1808,7 @@ const productVariantService = {
               discountValue: true,
             },
           },
+          GemstoneDiscount: true,
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,
@@ -2164,6 +2166,7 @@ const productVariantService = {
             },
           },
           GlobalDiscount: true,
+          GemstoneDiscount: true,
           Karigar: true,
           products: {
             include: {
@@ -2620,6 +2623,7 @@ const productVariantService = {
             },
           },
           GlobalDiscount: true,
+          GemstoneDiscount: true,
           Karigar: true,
           products: true,
           productVariantImage: true,

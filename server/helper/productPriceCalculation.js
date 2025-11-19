@@ -4,12 +4,15 @@ export const calculateFinalProductCost = (
   variant,
   metalVariant,
   gemstoneVariant,
-  chargeRange
+  chargeRange,
+  gemstoneDiscount = null
 ) => {
   // console.log("variant=>", variant);
   // --- Step 1: Individual Cost Calculations ---
   const metalWeight = parseFloat(variant.metalWeightInGram) || 0;
-  const gemstoneCarat = parseFloat(variant.gemstoneWeightInCarat || variant?.diamondInWeightCarat || 0) ;
+  const gemstoneCarat = parseFloat(
+    variant.gemstoneWeightInCarat || variant?.diamondInWeightCarat || 0
+  );
   const sideDiamondCarat = parseFloat(variant.sideDiamondWeight) || 0;
 
   const metalRate = metalVariant?.metalPriceInGram || 0;
@@ -17,7 +20,25 @@ export const calculateFinalProductCost = (
   const sideDiamondRate = parseInt(variant.sideDiamondPriceCarat) || 0;
 
   const metalCost = metalWeight * metalRate;
-  const gemstoneCost = gemstoneCarat * gemstoneRate;
+  let gemstoneCost = gemstoneCarat * gemstoneRate;
+
+  let gemstoneDiscountAmount = 0;
+
+  if (gemstoneDiscount) {
+    if (gemstoneDiscount.discountType === "PERCENTAGE") {
+      gemstoneDiscountAmount =
+        (gemstoneCost * gemstoneDiscount.discountValue) / 100;
+      gemstoneCost = gemstoneCost - gemstoneDiscountAmount;
+    } else if (gemstoneDiscount.discountType === "FIXED") {
+      gemstoneDiscountAmount = gemstoneDiscount.discountValue;
+      gemstoneCost = gemstoneCost - gemstoneDiscountAmount;
+    }
+    if (gemstoneCost < 0) {
+      gemstoneDiscountAmount = gemstoneCost; // Adjust discount amount if gemstone cost goes negative
+      gemstoneCost = 0;
+    }
+  }
+
   const sideDiamondCost = sideDiamondCarat * sideDiamondRate;
 
   const base = metalCost + gemstoneCost + sideDiamondCost;
@@ -59,5 +80,7 @@ export const calculateFinalProductCost = (
     gemstoneWeight,
     sideDiamondWeight,
     grossWeight: parseFloat(grossWeight.toFixed(2)),
+    gemstoneDiscountAmount: Math.round(gemstoneDiscountAmount),
+    totalDiscountAmount: Math.round(gemstoneDiscountAmount),
   };
 };

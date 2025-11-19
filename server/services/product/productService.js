@@ -665,6 +665,7 @@ const productService = {
           },
         },
         GlobalDiscount: true,
+        GemstoneDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
         productSize: true,
@@ -709,6 +710,7 @@ const productService = {
           },
         },
         GlobalDiscount: true,
+        GemstoneDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
         productSize: {

@@ -61,6 +61,11 @@ import {
 } from "../../../api/Admin/DiscountApi";
 import { Checkbox } from "../../../components/ui/checkbox";
 import EditableStockCell from "./EditableStockCell";
+import {
+  applyGemstoneDiscount,
+  getGemstoneDiscounts,
+  removeGemstoneDiscount,
+} from "../../../api/Admin/GemstoneDiscountApi";
 
 const AllProducts = () => {
   const {
@@ -75,6 +80,7 @@ const AllProducts = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
   const [globalDiscount, setGlobalDiscounts] = useState([]);
+  const [gemstoneDiscounts, setGemstoneDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -82,6 +88,10 @@ const AllProducts = () => {
   const [selectedVariants, setSelectedVariants] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [discountToApply, setDiscountToApply] = useState("");
+  const [gemsDiscountToApply, setGemsDiscountToApply] = useState("");
+  const [gemsDiscountLoading, setGemsDiscountLoading] = useState(false);
+  const [selectedDiscountType, setSelectedDiscountType] = useState("global");
+
   const [pagination, setPagination] = useState({});
 
   const currentPage = pagination.page;
@@ -205,6 +215,73 @@ const AllProducts = () => {
     }
   };
 
+  const handleGemsDiscountChange = (value) => {
+    setGemsDiscountToApply(value);
+  };
+
+  const applyGemsDiscount = async () => {
+    if (!gemsDiscountToApply || selectedVariants.length === 0) {
+      toast.error("Please select a gemstone discount and at least one variant");
+      return;
+    }
+
+    setGemsDiscountLoading(true);
+    try {
+      const response = await applyGemstoneDiscount(gemsDiscountToApply, {
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Gemstone discount applied successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+        setGemsDiscountToApply("");
+      } else {
+        toast.error(
+          response.data.message || "Failed to apply gemstone discount"
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to apply gemstone discount"
+      );
+    } finally {
+      setGemsDiscountLoading(false);
+    }
+  };
+
+  const removeGemstone = async () => {
+    if (selectedVariants.length === 0) {
+      toast.error("Please select at least one variant");
+      return;
+    }
+
+    setGemsDiscountLoading(true);
+    try {
+      const response = await removeGemstoneDiscount({
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Gemstone discount removed successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(
+          response.data.message || "Failed to remove gemstone discount"
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to remove gemstone discount"
+      );
+    } finally {
+      setGemsDiscountLoading(false);
+    }
+  };
+
   const fetchProductData = async (page = filters.page) => {
     setLoading(true);
     try {
@@ -216,6 +293,9 @@ const AllProducts = () => {
       // console.log("Product Data Response:", response.data);
       const discount = await getGlobalDiscounts();
       setGlobalDiscounts(discount.data.data.discounts);
+
+      const gemsDiscountsResponse = await getGemstoneDiscounts();
+      setGemstoneDiscounts(gemsDiscountsResponse?.data?.data?.discounts);
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
@@ -446,45 +526,127 @@ const AllProducts = () => {
                 </span>
 
                 <Select
-                  value={discountToApply}
-                  onValueChange={setDiscountToApply}
+                  value={selectedDiscountType}
+                  onValueChange={(value) => {
+                    setSelectedDiscountType(value);
+                    if (value !== "global") setDiscountToApply("");
+                    if (value !== "gemstone") setGemsDiscountToApply("");
+                  }}
                 >
-                  <SelectTrigger className="w-[190px] text-xs">
-                    <SelectValue placeholder="Select discount" />
+                  <SelectTrigger className="w-auto text-xs">
+                    <SelectValue placeholder="Discount type" />
                   </SelectTrigger>
                   <SelectContent>
-                    {globalDiscount.map((item) => (
-                      <SelectItem
-                        key={item.id}
-                        value={item.id}
-                        className={"text-xs"}
-                      >
-                        {item.title} ({item.discountType === "FIXED" ? "₹" : ""}
-                        {item.discountValue}
-                        {item.discountType === "PERCENTAGE" ? "%" : ""})
-                      </SelectItem>
-                    ))}
+                    <SelectItem value="global" className="text-xs">
+                      Global Discount
+                    </SelectItem>
+                    <SelectItem value="gemstone" className="text-xs">
+                      Gemstone Discount
+                    </SelectItem>
                   </SelectContent>
                 </Select>
 
-                <Button
-                  variant="edit"
-                  size="sm"
-                  onClick={applyDiscount}
-                  disabled={!discountToApply}
-                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
-                >
-                  Apply
-                </Button>
+                {selectedDiscountType === "global" && (
+                  <Select
+                    value={discountToApply}
+                    onValueChange={setDiscountToApply}
+                  >
+                    <SelectTrigger className="w-[190px] text-xs">
+                      <SelectValue placeholder="Select discount" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {globalDiscount.map((item) => (
+                        <SelectItem
+                          key={item.id}
+                          value={item.id}
+                          className={"text-xs"}
+                        >
+                          {item.title} (
+                          {item.discountType === "FIXED" ? "₹" : ""}
+                          {item.discountValue}
+                          {item.discountType === "PERCENTAGE" ? "%" : ""})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
 
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={removeDiscount}
-                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
-                >
-                  Remove
-                </Button>
+                {selectedDiscountType === "gemstone" && (
+                  <Select
+                    value={gemsDiscountToApply}
+                    onValueChange={handleGemsDiscountChange}
+                  >
+                    <SelectTrigger className="w-auto text-xs">
+                      <SelectValue placeholder="Select gemstone discount" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {gemstoneDiscounts.map((item) => (
+                        <SelectItem
+                          key={item.id}
+                          value={item.id}
+                          className={"text-xs"}
+                        >
+                          {item.title} (
+                          {item.discountType === "FIXED" ? "₹" : ""}
+                          {item.discountValue}
+                          {item.discountType === "PERCENTAGE" ? "%" : ""})
+                          {item.applyOn &&
+                            ` - On ${item.applyOn.toLowerCase()}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                {selectedDiscountType === "global" && discountToApply && (
+                  <Button
+                    variant="edit"
+                    size="sm"
+                    onClick={applyDiscount}
+                    disabled={!discountToApply}
+                    className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                  >
+                    Apply
+                  </Button>
+                )}
+
+                {selectedDiscountType === "gemstone" && gemsDiscountToApply && (
+                  <Button
+                    variant="edit"
+                    size="sm"
+                    disabled={gemsDiscountLoading}
+                    onClick={applyGemsDiscount}
+                    className="whitespace-nowrap text-black rounded-full tex text-xs px-4 py-2 0"
+                  >
+                    {gemsDiscountLoading
+                      ? "Applying..."
+                      : "Apply Gemstone Discount"}
+                  </Button>
+                )}
+
+                <div className="flex gap-1">
+                  {selectedDiscountType === "global" && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={removeDiscount}
+                      className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                    >
+                      Remove
+                    </Button>
+                  )}
+
+                  {selectedDiscountType === "gemstone" && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={removeGemstone}
+                      className="whitespace-nowrap rounded-full text-xs px-3 py-2 bg-red-700 hover:bg-red-800"
+                      title="Remove gemstone discounts from selected variants"
+                    >
+                      Remove Gemstone
+                    </Button>
+                  )}
+                </div>
                 <Button
                   variant="destructive"
                   size="sm"
@@ -878,7 +1040,7 @@ const AllProducts = () => {
                   // "Metal ",
                   // "Gemstone ",
                   "Daily Wear",
-                  "Discount",
+                  "Global/ Gemstone Discount",
                   // "Price",
                   "Created At",
                   "Status",
@@ -975,12 +1137,36 @@ const AllProducts = () => {
                       </Select>
                     </TableCell>
                     <TableCell className="min-w-[140px]">
-                      {item.GlobalDiscount?.title} -
-                      {item.GlobalDiscount?.discountType === "FIXED" ? "₹" : ""}{" "}
-                      {item.GlobalDiscount?.discountValue}{" "}
-                      {item.GlobalDiscount?.discountType === "PERCENTAGE"
-                        ? "%"
-                        : ""}
+                      <div className="flex flex-col gap-0">
+                        {item.GlobalDiscount && (
+                          <>
+                            <span className="text-black font-medium">
+                              {item.GlobalDiscount.title} -
+                              {item.GlobalDiscount.discountType === "FIXED"
+                                ? "₹"
+                                : ""}
+                              {item.GlobalDiscount.discountValue}
+                              {item.GlobalDiscount.discountType === "PERCENTAGE"
+                                ? "%"
+                                : ""}
+                            </span>
+                            <br />
+                          </>
+                        )}
+
+                        {item.GemstoneDiscount && (
+                          <span className="text-green-600 font-medium">
+                            {item.GemstoneDiscount.title} -
+                            {item.GemstoneDiscount.discountType === "FIXED"
+                              ? "₹"
+                              : ""}
+                            {item.GemstoneDiscount.discountValue}
+                            {item.GemstoneDiscount.discountType === "PERCENTAGE"
+                              ? "%"
+                              : ""}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
 
                     {/* <TableCell className="min-w-[120px]">
