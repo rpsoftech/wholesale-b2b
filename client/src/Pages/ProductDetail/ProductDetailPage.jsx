@@ -289,24 +289,31 @@ export default function ProductDetailPage() {
       </div>
     );
   }
+const metalPrice = currentVariant?.metalPrice || 0;
+const gemstonePrice = currentVariant?.diamondPrice || 0;
+const makingChargePrice = currentVariant?.makingChargePrice || 0;
+const discount = currentVariant?.GlobalDiscount || 0;
+console.log("discount", discount);
 
-  const metalPrice = currentVariant?.metalPrice || 0;
-  const gemstonePrice = currentVariant?.diamondPrice || 0;
-  const makingChargePrice = currentVariant?.makingChargePrice || 0;
-  const discount = currentVariant?.GlobalDiscount?.discountValue || 0;
-  const gstPercentage = currentVariant?.gst || 0;
+const gstPercentage = currentVariant?.gst || 0;
 
-  // Calculate base cost before GST (Metal + Gemstone + Making Charges)
-  let baseCost = metalPrice + gemstonePrice + makingChargePrice;
+// Calculate base cost before GST (Metal + Gemstone + Making Charges)
+let baseCost = metalPrice + gemstonePrice + makingChargePrice;
+// console.log("baseCost01", baseCost);
 
-  // Calculate discount on making charges if applicable
-  if (discount > 0) {
-    baseCost -= (makingChargePrice * discount) / 100;
+// Apply discount based on discount type
+if (discount && discount.discountType) {
+  if (discount.discountType === 'FIXED') {
+    baseCost -= discount.discountValue;
+  } else if (discount.discountType === 'PERCENTAGE') {
+    baseCost -= (baseCost * discount.discountValue) / 100;
   }
+  // console.log("baseCost after discount", baseCost);
+}
 
-  // Calculate GST amount
-  const gstAmount = (baseCost * gstPercentage) / 100;
-
+// Calculate GST amount
+const gstAmount = (baseCost * gstPercentage) / 100;
+// console.log("gstAmount", gstAmount);
   // console.log("base cost is", baseCost);
   // console.log("gst percnrage is", gstPercentage);
 
