@@ -175,8 +175,6 @@ const ReturnOrNote = () => {
           formik.resetForm();
           setCurrentEditId(null);
         }
-
-      
       } catch (error) {
         console.log("Save error:", error);
         toast.error(
@@ -292,7 +290,6 @@ const ReturnOrNote = () => {
         response = await deleteNote(id);
       }
 
-
       if (
         (response && response.data.success === false) ||
         response.data.success === "false"
@@ -337,7 +334,9 @@ const ReturnOrNote = () => {
       <div className="mb-4 flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-semibold mb-1">Master Panel</h2>
-          <p className="text-md font-semibold">Return Policy / Note Management</p>
+          <p className="text-md font-semibold">
+            Return Policy / Note Management
+          </p>
         </div>
       </div>
 
@@ -448,7 +447,41 @@ const ReturnOrNote = () => {
                         </TableCell>
 
                         <TableCell className="min-w-[180px] text-left">
-                          {item.policySlug || item.noteSlug || "-"}
+                          <div className="flex items-start justify-start gap-1 truncate">
+                            {item.policySlug || item.noteSlug || "-"}
+                            <button
+                              onClick={() => {
+                                navigator.clipboard.writeText(
+                                  item.policySlug || item.noteSlug || "-"
+                                );
+                                toast("Copied to clipboard !!");
+                              }}
+                              className="p-1 rounded hover:bg-gray-100 cp"
+                              title="Copy to clipboard"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <rect
+                                  x="9"
+                                  y="9"
+                                  width="13"
+                                  height="13"
+                                  rx="2"
+                                  ry="2"
+                                ></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                              </svg>
+                            </button>
+                          </div>
                         </TableCell>
 
                         <TableCell className="min-w-[300px] text-left">
