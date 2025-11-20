@@ -30,6 +30,7 @@ import { MdCurrencyExchange } from "react-icons/md";
 import { LiaBoxesSolid, LiaGiftSolid } from "react-icons/lia";
 import { SiPurescript } from "react-icons/si";
 import AdminNotFound from "../../../components/NotFound/AdminNotFound";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -167,6 +168,12 @@ const menuItems = [
         label: "Occasion",
         link: "/admin/master-panel/occasion",
         permission: "occasion",
+      },
+      {
+        icon: <FaRegNoteSticky />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
       },
       {
         icon: <CiDiscount1 />,

@@ -51,6 +51,8 @@ import announcementBannerRoutes from "./announcementBanner/announcementBannerRou
 import customizationRequestRouter from './customizationRequest/customizationRequestRouter.js';
 import headerImageRoutes from './headerImage/headerImageRoutes.js';
 import gemstoneDiscountRouter from "./gemstoneDiscount/gemstoneDiscountRoutes.js";
+import returnPolicyRoutes from "./returnPolicy/returnPolicyRoutes.js";
+import noteRoutes from "./note/noteRoutes.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -158,5 +160,9 @@ router.use("/global/notification", notification);
 router.use("/gift/voucher", giftVoucher);
 
 router.use("/delhivery", delhiveryRoutes);
+
+router.use("/return-policy", returnPolicyRoutes);
+router.use("/note", noteRoutes);
+
 
 export default router;

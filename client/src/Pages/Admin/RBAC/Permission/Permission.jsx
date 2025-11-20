@@ -72,6 +72,7 @@ import {
   LiaGiftSolid,
   LiaShippingFastSolid,
 } from "react-icons/lia";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -191,6 +192,12 @@ const menuItems = [
         label: "Occasion",
         link: "/admin/master-panel/occasion",
         permission: "occasion",
+      },
+      {
+        icon: <FaRegNoteSticky />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
       },
       {
         icon: <CiDiscount1 />,

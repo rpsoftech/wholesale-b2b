@@ -99,6 +99,7 @@ import DesignYourOwn from "./Pages/DesignYourOwn/DesignYourOwn";
 import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
 import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
 import GemstoneDiscount from "./Pages/Admin/MasterPanel/GemstoneDiscount";
+import ReturnOrNote from "./Pages/Admin/MasterPanel/ReturnOrNote";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -292,6 +293,10 @@ function App() {
                   <Route
                     path="master-panel/gemstone-discount"
                     element={<GemstoneDiscount />}
+                  />
+                  <Route
+                    path="master-panel/return-or-note"
+                    element={<ReturnOrNote />}
                   />
                   <Route
                     path="master-panel/size-management"

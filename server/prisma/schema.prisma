@@ -682,6 +682,12 @@ model Product {
   occasion   Occasion[] @relation("ProductToOccasion")
   occasionId String?
 
+  returnPolicyId String?
+  returnPolicy   ReturnPolicy? @relation(fields: [returnPolicyId], references: [id])
+  
+  noteId         String?
+  note           Note?         @relation(fields: [noteId], references: [id])
+
   @@index([name, collectionId, jewelryTypeId, productSlug])
 }
 
@@ -700,6 +706,30 @@ model ScrewOption {
   updatedAt DateTime @updatedAt
 
   @@unique([productVariantId, screwType])
+}
+
+model ReturnPolicy {
+  id         String  @id @default(uuid())
+  title      String  @unique
+  policySlug String? @unique
+  content    String?
+  isActive   Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Note {
+  id       String  @id @default(uuid())
+  title    String  @unique
+  noteSlug String? @unique
+  content  String?
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
 }
 
 //enum for making charges
@@ -783,7 +813,6 @@ model GemstoneDiscount {
   updatedAt      DateTime         @updatedAt
   ProductVariant ProductVariant[]
 }
-
 
 //schema for coupon
 model Coupon {

@@ -38,6 +38,7 @@ import {
   LiaShippingFastSolid,
 } from "react-icons/lia";
 import { SiPurescript } from "react-icons/si";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -159,11 +160,17 @@ const menuItems = [
         permission: "occasion",
       },
       {
+        icon: <FaRegNoteSticky  />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
+      },
+      {
         icon: <CiDiscount1 />,
         label: "Global Discount",
         link: "/admin/master-panel/global-discount",
         permission: "global-discount",
-      },      
+      },
       {
         icon: <CiDiscount1 />,
         label: "Gemstone Discount",
@@ -369,13 +376,13 @@ const menuItems = [
         permission: "currency",
       },
       {
-        icon: <SiPurescript  className="size-4" />,
+        icon: <SiPurescript className="size-4" />,
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
       },
       {
-        icon: <IoMdImages   className="size-4" />,
+        icon: <IoMdImages className="size-4" />,
         label: "Navbar Images",
         link: "/admin/cms/navbar-image",
         permission: "navbar-image",
@@ -570,7 +577,6 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
   const currentPath = location.pathname;
   const [openDropdown, setOpenDropdown] = useState(null);
   const { isAdmin } = useAuth();
-  
 
   const getUserObject = () => {
     return typeof isAdmin === "object" ? isAdmin : null;
