@@ -291,20 +291,20 @@ export default function ProductDetailPage() {
   }
   const metalPrice = currentVariant?.metalPrice || 0;
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
-  console.log("gemsPrice", gemsPrice);
+  // console.log("gemsPrice", gemsPrice);
   const sideDiamondPrice = currentVariant?.totalPriceSideDiamond || 0;
-  console.log("sideDiamondPrice", sideDiamondPrice);
+  // console.log("sideDiamondPrice", sideDiamondPrice);
 
   // Get main gemstone price (before discount)
   let mainGemstonePrice = gemsPrice || 0;
-  console.log("mainGemstonePrice", mainGemstonePrice);
+  // console.log("mainGemstonePrice", mainGemstonePrice);
 
   const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
-  console.log("gemstoneDiscounts", gemstoneDiscounts);
+  // console.log("gemstoneDiscounts", gemstoneDiscounts);
 
   const makingChargePrice = currentVariant?.makingChargePrice || 0;
   const discount = currentVariant?.GlobalDiscount || 0;
-  console.log("discount", discount);
+  // console.log("discount", discount);
 
   const gstPercentage = currentVariant?.gst || 0;
 
@@ -323,24 +323,24 @@ export default function ProductDetailPage() {
         (mainGemstonePriceAfterDiscount * gemstoneDiscounts.discountValue) /
         100;
     }
-    console.log(
-      "mainGemstonePriceAfterDiscount",
-      mainGemstonePriceAfterDiscount
-    );
+    // console.log(
+    //   "mainGemstonePriceAfterDiscount",
+    //   mainGemstonePriceAfterDiscount
+    // );
   }
 
   // Now combine discounted main gemstone + side diamonds
   const totalGemstonePriceAfterDiscount =
     mainGemstonePriceAfterDiscount + sideDiamondPrice;
-  console.log(
-    "totalGemstonePriceAfterDiscount",
-    totalGemstonePriceAfterDiscount
-  );
+  // console.log(
+  //   "totalGemstonePriceAfterDiscount",
+  //   totalGemstonePriceAfterDiscount
+  // );
 
   // Calculate base cost before GST (Metal + Total Gemstone After Discount + Making Charges)
   let baseCost =
     metalPrice + totalGemstonePriceAfterDiscount + makingChargePrice;
-  console.log("baseCost01", baseCost);
+  // console.log("baseCost01", baseCost);
 
   // Apply global discount based on discount type
   if (discount && discount.discountType) {
@@ -349,7 +349,7 @@ export default function ProductDetailPage() {
     } else if (discount.discountType === "PERCENTAGE") {
       baseCost -= (baseCost * discount.discountValue) / 100;
     }
-    console.log("baseCost after global discount", baseCost);
+    // console.log("baseCost after global discount", baseCost);
   }
 
   // Ensure baseCost doesn't go below 0
@@ -357,11 +357,11 @@ export default function ProductDetailPage() {
 
   // Calculate GST amount
   const gstAmount = (baseCost * gstPercentage) / 100;
-  console.log("gstAmount", gstAmount);
+  // console.log("gstAmount", gstAmount);
 
   // Final price
   const finalPrice = baseCost + gstAmount;
-  console.log("finalPrice", finalPrice);
+  // console.log("finalPrice", finalPrice);
 
   // Calculate gemstone discount amount for display (ONLY on main gemstone)
   let gemstoneDiscountAmount = 0;
@@ -371,10 +371,12 @@ export default function ProductDetailPage() {
     } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
       gemstoneDiscountAmount =
         (mainGemstonePrice * gemstoneDiscounts.discountValue) / 100;
+        console.log("gemstoneDiscountAmount",gemstoneDiscountAmount);
+        
     }
   }
 
-  console.log("gemstoneDiscountAmount", gemstoneDiscountAmount);
+  // console.log("gemstoneDiscountAmount02", gemstoneDiscountAmount);
 
   return (
     <>
@@ -1128,25 +1130,24 @@ export default function ProductDetailPage() {
                               </div>
 
                               {/* NEW: Gemstone Discount Display */}
-                              {/* {gemstoneDiscountAmount > 0 && ( */}
+                              {gemstoneDiscountAmount > 0 && (
                               <div className="grid grid-cols-2 p-2 sm:p-2 ">
                                 <span>
                                   Gemstone Discount{" "}
-                                  {currentVariant.GemstoneDiscount
-                                    .discountType === "FIXED"
+                                  {currentVariant?.GemstoneDiscount?.discountType === "FIXED"
                                     ? `Flat ${getCurrencySymbol(currency)}${
-                                        currentVariant.GemstoneDiscount
-                                          .discountValue
+                                        currentVariant?.GemstoneDiscount
+                                          ?.discountValue
                                       } off`
-                                    : `@ ${currentVariant.GemstoneDiscount.discountValue}%`}
+                                    : `@ ${currentVariant?.GemstoneDiscount?.discountValue}%`}
                                 </span>
                                 <span className="text-right text-green-600">
                                   - {displayPrice(gemstoneDiscountAmount)}
                                 </span>
                               </div>
-                              {/* )} */}
+                               )} 
                               {/* NEW: Final Gemstone Price After Discount */}
-                              {/* {gemstoneDiscountAmount > 0 && ( */}
+                              {gemstoneDiscountAmount > 0 && (
                               <div className="grid grid-cols-2 p-2 sm:p-2  bg-white">
                                 <span className="font-medium">
                                   Final Gemstone Price
@@ -1157,7 +1158,7 @@ export default function ProductDetailPage() {
                                   )}
                                 </span>
                               </div>
-                              {/* )} */}
+                               )} 
                             </div>
                           )}
 

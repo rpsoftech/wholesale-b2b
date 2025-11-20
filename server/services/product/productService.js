@@ -912,6 +912,16 @@ const productService = {
                 ? JSON.parse(variant.productSizeId)
                 : variant.productSizeId || [];
 
+            const existingVariant = variant.productVariantId
+              ? await tx.productVariant.findUnique({
+                  where: { id: variant.productVariantId },
+                  include: { GlobalDiscount: true, GemstoneDiscount: true },
+                })
+              : null;
+
+            const globalDiscountFromVariant = existingVariant?.GlobalDiscount;
+            const gemstoneDiscountFromVariant =  existingVariant?.GemstoneDiscount;
+
             // const screwOptions = (() => {
             //   try {
             //     const parsed = JSON.parse(variant.screwOption);
@@ -959,7 +969,9 @@ const productService = {
               variant,
               metalVariant,
               gemstoneVariant,
-              chargeRange
+              chargeRange,
+              gemstoneDiscountFromVariant,
+              globalDiscountFromVariant
             );
 
             const sku = generateSku(
@@ -983,6 +995,7 @@ const productService = {
                   productSizeId: JSON.stringify(sizeIds),
                   productId: id,
                   globalDiscountId: variant.globalDiscountId,
+                  gemstoneDiscountId: variant.gemstoneDiscountId,
                   karigarId: variant.karigarId,
                   stock: variant.stock,
                   gst: variant.gst,
@@ -1021,6 +1034,7 @@ const productService = {
                   productSize: true,
                   MakingChargeWeightRange: true,
                   GlobalDiscount: true,
+                  GemstoneDiscount: true,
                   Karigar: true,
                   ScrewOption: true,
                 },
@@ -1092,6 +1106,9 @@ const productService = {
                     : undefined,
                   GlobalDiscount: variant.globalDiscountId
                     ? { connect: { id: variant.globalDiscountId } }
+                    : undefined,
+                  GemstoneDiscount: variant.gemstoneDiscountId
+                    ? { connect: { id: variant.gemstoneDiscountId } }
                     : undefined,
                   productSize: {
                     set: [],

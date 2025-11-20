@@ -214,6 +214,7 @@ const gemstoneDiscountService = {
           ProductVariant: {
             include: {
               gemstoneVariant: true,
+              GlobalDiscount: true,
               metalVariant: {
                 include: {
                   metalType: true,
@@ -266,7 +267,8 @@ const gemstoneDiscountService = {
                 variant.metalVariant,
                 variant.gemstoneVariant,
                 variant.MakingChargeWeightRange,
-                updatedDiscount // Pass updated discount to helper
+                updatedDiscount,
+                variant.GlobalDiscount // Pass updated discount and global discount to helper
               );
 
               // Ensure price doesn't go below 0
@@ -346,6 +348,7 @@ const gemstoneDiscountService = {
       },
       include: {
         gemstoneVariant: true,
+        GlobalDiscount: true,
         metalVariant: {
           include: {
             metalType: true,
@@ -388,7 +391,8 @@ const gemstoneDiscountService = {
           variant.metalVariant,
           variant.gemstoneVariant,
           variant.MakingChargeWeightRange,
-          discount // Pass discount to helper
+          discount, // Pass discount to helper
+          variant.GlobalDiscount // No global discount in this context
         );
         console.log("calculatedCost=>", calculatedCost);
 
@@ -442,6 +446,7 @@ const gemstoneDiscountService = {
           },
         },
         MakingChargeWeightRange: true,
+        GlobalDiscount: true,
       },
     });
 
@@ -471,7 +476,8 @@ const gemstoneDiscountService = {
           variant.metalVariant,
           variant.gemstoneVariant,
           variant.MakingChargeWeightRange,
-          null // Pass null to remove discount
+          null,
+          variant.GlobalDiscount
         );
 
         const updated = await prisma.productVariant.update({

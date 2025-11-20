@@ -5,7 +5,8 @@ export const calculateFinalProductCost = (
   metalVariant,
   gemstoneVariant,
   chargeRange,
-  gemstoneDiscount = null
+  gemstoneDiscount = null,
+  globalDiscount = null
 ) => {
   // console.log("variant=>", variant);
   // --- Step 1: Individual Cost Calculations ---
@@ -22,6 +23,7 @@ export const calculateFinalProductCost = (
   const metalCost = metalWeight * metalRate;
   let gemstoneCost = gemstoneCarat * gemstoneRate;
 
+    const originalGemstoneCost = gemstoneCost;
   let gemstoneDiscountAmount = 0;
 
   if (gemstoneDiscount) {
@@ -61,15 +63,35 @@ export const calculateFinalProductCost = (
   // --- Step 4: Final Before GST ---
   let final = base + makingCharge;
 
-  // --- Step 5: GST Calculation ---
+  // --- Step 5: Apply Global Discount (NEW STEP) ---
+  let globalDiscountAmount = 0;
+  let discountedPrice = final;
+
+  if (globalDiscount) {
+    if (globalDiscount.discountType === "PERCENTAGE") {
+      globalDiscountAmount = (final * globalDiscount.discountValue) / 100;
+      discountedPrice = final - globalDiscountAmount;
+    } else if (globalDiscount.discountType === "FIXED") {
+      globalDiscountAmount = globalDiscount.discountValue;
+      discountedPrice = final - globalDiscountAmount;
+    }
+
+    // Ensure price doesn't go negative
+    if (discountedPrice < 0) {
+      globalDiscountAmount = final; // Adjust discount amount if price goes negative
+      discountedPrice = 0;
+    }
+  }
+
+  // --- Step 6: GST Calculation ---
   const gstPercentage = parseInt(variant.gst) || 0;
-  const gstAmount = (final * gstPercentage) / 100;
-  const finalWithGst = final + gstAmount;
+  const gstAmount = (discountedPrice * gstPercentage) / 100;
+  const finalWithGst = discountedPrice + gstAmount;
 
   // --- Return Full Breakdown ---
   return {
     metalCost,
-    gemstoneCost,
+    gemstoneCost:originalGemstoneCost,
     sideDiamondCost,
     base,
     makingCharge,
@@ -82,5 +104,7 @@ export const calculateFinalProductCost = (
     grossWeight: parseFloat(grossWeight.toFixed(2)),
     gemstoneDiscountAmount: Math.round(gemstoneDiscountAmount),
     totalDiscountAmount: Math.round(gemstoneDiscountAmount),
+    globalDiscountAmount: Math.round(globalDiscountAmount + globalDiscountAmount),
+    discountedPrice: Math.round(discountedPrice), // Price after global discount (before GST)
   };
 };

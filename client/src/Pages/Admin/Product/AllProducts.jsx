@@ -378,7 +378,7 @@ const AllProducts = () => {
 
     try {
       const response = await bulkDeleteProductVariants(selectedVariants);
-      console.log("Bulk delete response:", response.data);
+      // console.log("Bulk delete response:", response.data);
 
       if (response.data.success) {
         toast.success(response.data.message);
