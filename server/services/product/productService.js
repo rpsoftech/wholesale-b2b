@@ -20,6 +20,8 @@ const productService = {
         collectionId,
         productStyleId,
         occasionId,
+        returnPolicyId,
+        noteId,
         tags,
         metaTitle,
         metaDescription,
@@ -105,6 +107,8 @@ const productService = {
                       ? occasionId.map((id) => ({ id }))
                       : [{ id: occasionId }],
                   },
+                  returnPolicyId,
+                  noteId,
                   tags,
                   metaTitle,
                   metaDescription,
@@ -492,6 +496,20 @@ const productService = {
               id: true,
               name: true,
               description: true,
+            },
+          },
+          returnPolicy: {
+            select: {
+              id: true,
+              title: true,
+              content: true,
+            },
+          },
+          note: {
+            select: {
+              id: true,
+              title: true,
+              content: true,
             },
           },
           collection: {
@@ -920,7 +938,8 @@ const productService = {
               : null;
 
             const globalDiscountFromVariant = existingVariant?.GlobalDiscount;
-            const gemstoneDiscountFromVariant =  existingVariant?.GemstoneDiscount;
+            const gemstoneDiscountFromVariant =
+              existingVariant?.GemstoneDiscount;
 
             // const screwOptions = (() => {
             //   try {

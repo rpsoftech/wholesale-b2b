@@ -18,6 +18,8 @@ const productController = {
       metaDescription,
       metaKeywords,
       tags,
+      returnPolicyId,
+      noteId,
     } = request.body;
     try {
       // const parsedVariants = JSON.parse(productVariantData);
@@ -62,6 +64,8 @@ const productController = {
         collectionId,
         productStyleId,
         occasionId,
+          returnPolicyId,
+          noteId,
         productVariantData: enrichedVariants,
         metaTitle,
         metaDescription,

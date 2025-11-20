@@ -53,6 +53,10 @@ import AddMetalVariantDialog from "./AddMetalVariantDialog";
 import AddGemstoneVariantDialog from "./AddGemstoneVariantDialog";
 import AddProductSizeDialog from "./AddProductSizeDialog";
 import AddMakingChargeWeightRangeDialog from "./AddMakingChargeWeightRangeDialog";
+import {
+  getNotes,
+  getReturnPolicies,
+} from "../../../api/Admin/ReturnOrNoteApi";
 
 const DRAFT_KEY = "product_drafts";
 const AddProduct = () => {
@@ -83,6 +87,9 @@ const AddProduct = () => {
       description: "",
       occasion: [],
       jewelleryType: "",
+
+      returnPolicyNew: "",
+      noteNew: "",
 
       // Shipping
       length: "",
@@ -212,6 +219,8 @@ const AddProduct = () => {
     gemstoneVariant: [],
     makingCharge: [],
     jewelleryType: [],
+    returnPolicyNew: [],
+    noteNew: [],
     productSize: [],
     globalDiscounts: [],
     occasion: [],
@@ -238,6 +247,8 @@ const AddProduct = () => {
           getJewelleryType().catch(() => ({
             data: { data: { jewelryType: [] } },
           })),
+          getReturnPolicies().catch(() => ({ data: { data: { result: [] } } })),
+          getNotes().catch(() => ({ data: { data: { result: [] } } })),
           getProductSize().catch(() => ({ data: { data: [] } })),
           getGlobalDiscounts().catch(() => ({ data: { data: [] } })),
           getOccassion().catch(() => ({ data: { data: { result: [] } } })),
@@ -255,6 +266,8 @@ const AddProduct = () => {
           gemstoneVariantRes,
           makingChargeRes,
           jewelleryTypeRes,
+          returnPolicyRes,
+          noteRes,
           productSizeRes,
           globalDiscountsRes,
           occasionRes,
@@ -270,6 +283,8 @@ const AddProduct = () => {
           gemstoneVariant: gemstoneVariantRes.data?.data?.gemstoneVariant || [],
           makingCharge: makingChargeRes.data?.data || [],
           jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
+          returnPolicyNew: returnPolicyRes?.data?.data?.result || [],
+          noteNew: noteRes?.data?.data?.result || [],
           productSize: productSizeRes.data?.data?.result || [],
           globalDiscounts: globalDiscountsRes.data?.data || [],
           occasion: occasionRes.data?.data.result || [],
@@ -288,6 +303,8 @@ const AddProduct = () => {
           gemstoneVariant: [],
           makingCharge: [],
           jewelleryType: [],
+          returnPolicyNew: [],
+          noteNew: [],
           productSize: [],
           globalDiscounts: [],
           occasion: [],
@@ -553,6 +570,8 @@ const AddProduct = () => {
     title: Yup.string().required("Title is required"),
     productStyle: Yup.array().nullable(),
     jewelleryType: Yup.string().required("Jewellery Type is required"),
+    returnPolicyNew: Yup.string().required("Return Policy is required"),
+    noteNew: Yup.string().required("Note is required"),
     description: Yup.string().required("Description is required"),
 
     metaTitle: Yup.string().required("Meta Title is required"),
@@ -660,6 +679,8 @@ const AddProduct = () => {
       formDataToSend.append("name", formData.title);
       formDataToSend.append("description", formData.description);
       formDataToSend.append("jewelryTypeId", formData.jewelleryType);
+      formDataToSend.append("returnPolicyId", formData.returnPolicyNew);
+      formDataToSend.append("noteId", formData.noteNew);
       // formDataToSend.append("collectionId", formData.collection);
       // formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
@@ -702,30 +723,7 @@ const AddProduct = () => {
       // Handle product variants - only required fields
 
       formData.productVariantData.forEach((variant, index) => {
-        // formDataToSend.append(
-        //   `productVariantData[${index}][screwOption]`,
-        //   variant.screwOption.length
-        //     ? JSON.stringify(variant.screwOption)
-        //     : null
-        // );
-
-        // if (variant.screwOption && variant.screwOption.length > 0) {
-        //   variant.screwOption.forEach((screw, screwIndex) => {
-        //     formDataToSend.append(
-        //       `productVariantData[${index}][screwOption][${screwIndex}][screwType]`,
-        //       screw.screwType || ""
-        //     );
-        //     formDataToSend.append(
-        //       `productVariantData[${index}][screwOption][${screwIndex}][screwMaterial]`,
-        //       screw.screwMaterial || ""
-        //     );
-        //     formDataToSend.append(
-        //       `productVariantData[${index}][screwOption][${screwIndex}][notes]`,
-        //       screw.notes || ""
-        //     );
-        //   });
-        // }
-
+       
         if (variant.screwOption && variant.screwOption.length > 0) {
           formDataToSend.append(
             `productVariantData[${index}][screwOption]`,
@@ -810,14 +808,7 @@ const AddProduct = () => {
           `productVariantData[${index}][isActive]`,
           variant.isActive ? "true" : "false"
         );
-        // formDataToSend.append(
-        //   `productVariantData[${index}][isNewArrival]`,
-        //   variant.isNewArrival ? "true" : "false"
-        // );
-        // formDataToSend.append(
-        //   `productVariantData[${index}][newArrivalUntil]`,
-        //   variant.newArrivalUntil || ""
-        // );
+       
         formDataToSend.append(
           `productVariantData[${index}][continueSelling]`,
           variant.continueSelling ? "true" : "false"
@@ -1136,7 +1127,7 @@ const AddProduct = () => {
               </div>
 
               {/* Occasion */}
-              <div className="space-y-2">
+              <div className="space-y-2 ">
                 <label className="block text-sm font-medium text-gray-700">
                   Occasion
                 </label>
@@ -1213,6 +1204,64 @@ const AddProduct = () => {
                   </div>
                 )}
               </div>
+
+           <div className="space-y-2 col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+               <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Return Policy
+                </label>
+                <Select
+                  value={formData.returnPolicyNew}
+                  onValueChange={(value) => {
+                    handleSelectChange("returnPolicyNew", value);
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select return policy" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filterOptions.returnPolicyNew.map((type) => (
+                      <SelectItem key={type.id} value={type.id}>
+                        {type.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.returnPolicyNew && (
+                  <p className="text-red-500 text-sm">
+                    {errors.returnPolicyNew}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Note
+                </label>
+                <Select
+                  value={formData.noteNew}
+                  onValueChange={(value) => {
+                    handleSelectChange("noteNew", value);
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select note" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filterOptions.noteNew.map((type) => (
+                      <SelectItem key={type.id} value={type.id}>
+                        {type.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.returnPolicyNew && (
+                  <p className="text-red-500 text-sm">
+                    {errors.returnPolicyNew}
+                  </p>
+                )}
+              </div>
+           </div>
 
               {/* Description */}
               <div className=" space-y-2  md:col-span-2">

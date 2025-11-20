@@ -1033,48 +1033,60 @@ const productVariantService = {
       let whereFilter = { isActive: true };
 
       //product variant searching..............................................
-   if (search && search.trim() !== "") {
-      const cleanSearch = search.trim();
-      
-      // Exact phrase search
-      const exactMatchWhereFilter = {
-        ...whereFilter,
-        OR: [
-          { productVariantTitle: { contains: cleanSearch, mode: "insensitive" } },
-          { productVariantSlug: { contains: cleanSearch, mode: "insensitive" } },
-          { sku: { contains: cleanSearch, mode: "insensitive" } },
-        ],
-      };
+      if (search && search.trim() !== "") {
+        const cleanSearch = search.trim();
 
-      // Pehle exact match check karo
-      const exactMatchCount = await prisma.productVariant.count({
-        where: exactMatchWhereFilter,
-      });
+        // Exact phrase search
+        const exactMatchWhereFilter = {
+          ...whereFilter,
+          OR: [
+            {
+              productVariantTitle: {
+                contains: cleanSearch,
+                mode: "insensitive",
+              },
+            },
+            {
+              productVariantSlug: {
+                contains: cleanSearch,
+                mode: "insensitive",
+              },
+            },
+            { sku: { contains: cleanSearch, mode: "insensitive" } },
+          ],
+        };
 
-      if (exactMatchCount > 0) {
-        // Agar exact match mil gaya, toh wahi use karo
-        whereFilter = exactMatchWhereFilter;
-      } else {
-        // Agar exact match nahi mila, tab individual words se search karo
-        const searchTerms = cleanSearch.split(/\s+/).filter(term => term.length > 0);
-        
-        const searchConditions = [];
-
-        // Har individual word ke liye alag search
-        searchTerms.forEach(term => {
-          searchConditions.push(
-            // { productVariantTitle: { contains: term, mode: "insensitive" } },
-            { productVariantTitle: { contains: term, mode: "insensitive" } },
-            // { sku: { contains: term, mode: "insensitive" } }
-          );
+        // Pehle exact match check karo
+        const exactMatchCount = await prisma.productVariant.count({
+          where: exactMatchWhereFilter,
         });
 
-        whereFilter = {
-          ...whereFilter,
-          AND: searchConditions,
-        };
+        if (exactMatchCount > 0) {
+          // Agar exact match mil gaya, toh wahi use karo
+          whereFilter = exactMatchWhereFilter;
+        } else {
+          // Agar exact match nahi mila, tab individual words se search karo
+          const searchTerms = cleanSearch
+            .split(/\s+/)
+            .filter((term) => term.length > 0);
+
+          const searchConditions = [];
+
+          // Har individual word ke liye alag search
+          searchTerms.forEach((term) => {
+            searchConditions.push(
+              // { productVariantTitle: { contains: term, mode: "insensitive" } },
+              { productVariantTitle: { contains: term, mode: "insensitive" } }
+              // { sku: { contains: term, mode: "insensitive" } }
+            );
+          });
+
+          whereFilter = {
+            ...whereFilter,
+            AND: searchConditions,
+          };
+        }
       }
-    }
 
       //filter by metal variant...............................................
       if (
@@ -2174,6 +2186,20 @@ const productVariantService = {
               occasion: true,
               productStyle: true,
               jewelryType: true,
+              returnPolicy: {
+                select: {
+                  id: true,
+                  title: true,
+                  content: true,
+                },
+              },
+              note: {
+                select: {
+                  id: true,
+                  title: true,
+                  content: true,
+                },
+              },
             },
           },
           productVariantImage: {
