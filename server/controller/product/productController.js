@@ -55,7 +55,7 @@ const productController = {
         })
       );
 
-      console.log("enrichedVariants=", enrichedVariants);
+      // console.log("enrichedVariants=", enrichedVariants);
 
       const result = await productService.createProduct({
         name,

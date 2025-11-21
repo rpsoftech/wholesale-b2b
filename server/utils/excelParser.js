@@ -15,6 +15,33 @@ export const parseExcelToProductPayload = (filePath) => {
 
     if (!productKey) continue;
 
+    let dailyWearEnum = "WORK_WEAR"; // default value
+
+    const dailyWearValue = row["dailyWear"]?.trim().toUpperCase();
+
+    // Direct mapping to enum values
+    if (
+      dailyWearValue === "EVERYDAY WEAR" ||
+      dailyWearValue === "EVERYDAY_WEAR"
+    ) {
+      dailyWearEnum = "EVERYDAY_WEAR";
+    } else if (
+      dailyWearValue === "STATEMENT WEAR" ||
+      dailyWearValue === "STATEMENT_WEAR"
+    ) {
+      dailyWearEnum = "STATEMENT_WEAR";
+    } else if (
+      dailyWearValue === "PARTY WEAR" ||
+      dailyWearValue === "PARTY_WEAR"
+    ) {
+      dailyWearEnum = "PARTY_WEAR";
+    } else if (
+      dailyWearValue === "WORK WEAR" ||
+      dailyWearValue === "WORK_WEAR"
+    ) {
+      dailyWearEnum = "WORK_WEAR";
+    }
+
     if (!grouped[productKey]) {
       grouped[productKey] = {
         name: productKey,
@@ -49,6 +76,8 @@ export const parseExcelToProductPayload = (filePath) => {
         metaTitle: row["metaTitle"]?.trim() || "",
         metaDescription: row["metaDescription"]?.trim() || "",
         metaKeywords: row["metaKeywords"]?.trim() || "",
+        returnPolicySlug: row["returnPolicySlug"]?.trim() || "",
+        noteSlug: row["noteSlug"]?.trim() || "",
         // isFeatured: row["isFeatured"]?.toString().toLowerCase() === "true" || false,
         // isNewArrival: row["isNewArrival"]?.toString().toLowerCase() === "true" || false,
         // newArrivalUntil: newArrivalUntil,
@@ -83,6 +112,8 @@ export const parseExcelToProductPayload = (filePath) => {
       screwOption: row["screwOption"] ? JSON.parse(row["screwOption"]) : null,
       returnPolicyText: row["returnPolicyText"] || null,
       isActive: row["isActive"]?.toString().toLowerCase() === "true" || false,
+      isNewArrival:
+        row["isNewArrival"]?.toString().toLowerCase() === "true" || false,
       isGift: row["isGift"]?.toString().toLowerCase() === "true" || false,
       note: row["note"] || null,
       length: parseFloat(row["length"]) || null,
@@ -92,12 +123,12 @@ export const parseExcelToProductPayload = (filePath) => {
       productSizeSlug: productSizeSlug,
       stock: parseInt(row["stock"], 10) || 0,
       couponSlug: row["couponSlug"]?.trim() || null,
+      dailyWear: dailyWearEnum,
     });
   }
 
   return Object.values(grouped);
 };
-
 
 export const parseExcelToDeliveryServicePayload = (filePath) => {
   const workbook = xlsx.readFile(filePath);
@@ -111,15 +142,18 @@ export const parseExcelToDeliveryServicePayload = (filePath) => {
 
   for (const row of sheetData) {
     const deliveryPincode = row["Delivery Pincode"]?.toString().trim();
-    
+
     if (!deliveryPincode) continue;
 
     deliveryServiceAreas.push({
       deliveryPincode,
       pickupService: row["Pickup Service"]?.toString().toLowerCase() === "yes",
-      deliveryService: row["Delivery Service"]?.toString().toLowerCase() === "yes",
-      codDeliveryService: row["COD Delivery Service"]?.toString().toLowerCase() === "yes",
-      reversePickupService: row["Reverse Pickup Service"]?.toString().toLowerCase() === "yes",
+      deliveryService:
+        row["Delivery Service"]?.toString().toLowerCase() === "yes",
+      codDeliveryService:
+        row["COD Delivery Service"]?.toString().toLowerCase() === "yes",
+      reversePickupService:
+        row["Reverse Pickup Service"]?.toString().toLowerCase() === "yes",
       deliveryCity: row["Delivery City"]?.trim() || "",
       state: row["State"]?.trim() || "",
       region: row["Region"]?.trim() || "",

@@ -227,7 +227,7 @@ export default function ProductDetailsPage() {
       ),
     },
     { label: "Number of Diamonds", value: product.numberOfDiamonds },
-    { label: "Number of Gemstones", value: product.numberOfgemStones },
+    { label: "Number of Gemstones", value: product.numberOfDiamonds },
 
     { label: "Metal Weight (g)", value: product.metalWeightInGram },
     { label: "Gemstone Weight (ct)", value: product.gemstoneWeightInCarat },

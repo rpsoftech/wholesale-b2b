@@ -1636,8 +1636,14 @@ const productService = {
               metaTitle,
               metaDescription,
               metaKeywords,
+              returnPolicySlug,
+              noteSlug,
               productVariants,
             } = product;
+
+            console.log("product", product);
+            console.log("returnPolicySlug", returnPolicySlug);
+            console.log("noteSlug", noteSlug);
 
             if (
               !name ||
@@ -1649,27 +1655,86 @@ const productService = {
               throw new Error("Missing required product fields or variants");
             }
 
-            const [jewelryType, collections, productStyles, occasions] =
-              await Promise.all([
-                tx.jewelryType.findUnique({ where: { jewelryTypeSlug } }),
-                collectionSlug
-                  ? tx.collection.findMany({
-                      where: { collectionSlug: { in: collectionSlug } },
-                    })
-                  : [],
-                Promise.all(
-                  productStyleSlug.map((slug) =>
-                    tx.productStyle.findUnique({
-                      where: { productStyleSlug: slug },
-                    })
-                  )
-                ).then((styles) => styles.filter(Boolean)),
-                occasionSlug
-                  ? tx.occasion.findMany({
-                      where: { occasionSlug: { in: occasionSlug } },
-                    })
-                  : [],
-              ]);
+            // const [
+            //   jewelryType,
+            //   collections,
+            //   productStyles,
+            //   occasions,
+            //   returnPolicy,
+            //   noteData,
+            // ] = await Promise.all([
+            //   tx.jewelryType.findUnique({ where: { jewelryTypeSlug } }),
+            //   collectionSlug
+            //     ? tx.collection.findMany({
+            //         where: { collectionSlug: { in: collectionSlug } },
+            //       })
+            //     : [],
+            //   Promise.all(
+            //     productStyleSlug.map((slug) =>
+            //       tx.productStyle.findUnique({
+            //         where: { productStyleSlug: slug },
+            //       })
+            //     )
+            //   ).then((styles) => styles.filter(Boolean)),
+            //   occasionSlug
+            //     ? tx.occasion.findMany({
+            //         where: { occasionSlug: { in: occasionSlug } },
+            //       })
+            //     : [],
+            //   returnPolicySlug
+            //     ? tx.returnPolicy.findMany({
+            //         where: { returnPolicySlug },
+            //       })
+            //     : null,
+
+            //   noteSlug
+            //     ? tx.note.findMany({
+            //         where: { noteSlug },
+            //       })
+            //     : null,
+            // ]);
+
+            const [
+              jewelryType,
+              collections,
+              productStyles,
+              occasions,
+              returnPolicy,
+              noteData,
+            ] = await Promise.all([
+              tx.jewelryType.findUnique({ where: { jewelryTypeSlug } }),
+              collectionSlug
+                ? tx.collection.findMany({
+                    where: { collectionSlug: { in: collectionSlug } },
+                  })
+                : [],
+              Promise.all(
+                productStyleSlug.map((slug) =>
+                  tx.productStyle.findUnique({
+                    where: { productStyleSlug: slug },
+                  })
+                )
+              ).then((styles) => styles.filter(Boolean)),
+              occasionSlug
+                ? tx.occasion.findMany({
+                    where: { occasionSlug: { in: occasionSlug } },
+                  })
+                : [],
+              returnPolicySlug
+                ? tx.returnPolicy.findFirst({
+                    where: { policySlug: returnPolicySlug },
+                  })
+                : null,
+
+              noteSlug
+                ? tx.note.findFirst({
+                    where: { noteSlug },
+                  })
+                : null,
+            ]);
+
+            console.log("returnPolicy", returnPolicy);
+            console.log("noteData", noteData);
 
             if (!jewelryType || !productStyles.length === 0) {
               throw new Error("Invalid jewelryTypeSlug or productStyleSlug");
@@ -1704,6 +1769,16 @@ const productService = {
                   metaTitle: metaTitle || null,
                   metaDescription: metaDescription || null,
                   metaKeywords: metaKeywords ? metaKeywords.split(",") : [],
+                  returnPolicy: returnPolicy
+                    ? {
+                        connect: { id: returnPolicy.id },
+                      }
+                    : undefined,
+                  note: noteData
+                    ? {
+                        connect: { id: noteData.id },
+                      }
+                    : undefined,
                 },
               });
             } else {
@@ -1729,6 +1804,16 @@ const productService = {
                   metaTitle: metaTitle || null,
                   metaDescription: metaDescription || null,
                   metaKeywords: metaKeywords ? metaKeywords.split(",") : [],
+                  returnPolicy: returnPolicy
+                    ? {
+                        connect: { id: returnPolicy.id },
+                      }
+                    : undefined,
+                  note: noteData
+                    ? {
+                        connect: { id: noteData.id },
+                      }
+                    : undefined,
                 },
               });
             }
@@ -1747,18 +1832,21 @@ const productService = {
                 stock,
                 gst,
                 productSizeSlug,
+                returnPolicySlug,
+                noteSlug,
+                dailyWear,
                 // isFeatured,
                 isActive,
                 isGift,
-                // isNewArrival,
+                isNewArrival,
                 // newArrivalUntil,
-                returnPolicyText,
-                note,
+                // returnPolicyText,
+                // note,
                 screwOption = "[]",
                 images = [],
               } = variant;
 
-              // console.log('Processing variant:', variant);
+              // console.log("Processing variant:", variant);
 
               const metalWeightInGram = parseFloat(rawMetalWeight) || 0;
               const gemstoneWeightInCarat =
@@ -1902,7 +1990,7 @@ const productService = {
               );
 
               let suff = 1;
-              while (await tx.productVariant.findUnique({ where: { sku } })) {
+              while (await tx.productVariant.findFirst({ where: { sku } })) {
                 sku = `${sku}-${suff++}`;
               }
 
@@ -1952,6 +2040,7 @@ const productService = {
                   productSize: {
                     connect: productSizeData.map((size) => ({ id: size.id })),
                   },
+
                   sellingPrice: Math.round(base + makingCharge),
                   finalPrice: Math.round(finalWithGst),
                   stock: parseInt(stock) || 0,
@@ -1959,16 +2048,17 @@ const productService = {
                   height: variant.height ? String(variant.height) : null,
                   width: variant.width ? String(variant.width) : null,
                   length: variant.length ? String(variant.length) : null,
-                  note: variant.note,
+                  // note: variant.note,
                   sku,
                   // isFeatured: isFeatured ?? false,
                   // isActive,
                   isActive: variant.isActive,
                   isGift: variant.isGift,
 
-                  // isNewArrival: isNewArrival ?? false,
+                  isNewArrival: isNewArrival ?? false,
                   // newArrivalUntil: newArrivalUntil || null,
-                  returnPolicyText: returnPolicyText || null,
+                  // returnPolicyText: returnPolicyText || null,
+                  dailyWear: dailyWear || "WORK_WEAR",
                   ScrewOption: {
                     create: (() => {
                       try {
