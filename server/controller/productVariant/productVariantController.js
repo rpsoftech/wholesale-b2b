@@ -253,7 +253,7 @@ const productVariantController = {
         globalDiscountId,
         karigarId,
         stock,
-        gst,
+        gst:Number.parseInt(gst),
         isFeatured,
         isNewArrival,
         newArrivalUntil,
@@ -538,6 +538,7 @@ const productVariantController = {
       });
     }
   },
+
 
   //remove screw..............................................
   async removeScrew(request, response) {

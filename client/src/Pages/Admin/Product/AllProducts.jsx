@@ -1138,33 +1138,41 @@ const AllProducts = () => {
                     </TableCell>
                     <TableCell className="min-w-[140px]">
                       <div className="flex flex-col gap-0">
-                        {item.GlobalDiscount && (
+                        {item.GlobalDiscount || item.GemstoneDiscount ? (
                           <>
-                            <span className="text-black font-medium">
-                              {item.GlobalDiscount.title} -
-                              {item.GlobalDiscount.discountType === "FIXED"
-                                ? "₹"
-                                : ""}
-                              {item.GlobalDiscount.discountValue}
-                              {item.GlobalDiscount.discountType === "PERCENTAGE"
-                                ? "%"
-                                : ""}
-                            </span>
-                            <br />
-                          </>
-                        )}
+                            {item.GlobalDiscount && (
+                              <>
+                                <span className="text-black font-medium">
+                                  {item.GlobalDiscount.title} -
+                                  {item.GlobalDiscount.discountType === "FIXED"
+                                    ? "₹"
+                                    : ""}
+                                  {item.GlobalDiscount.discountValue}
+                                  {item.GlobalDiscount.discountType ===
+                                  "PERCENTAGE"
+                                    ? "%"
+                                    : ""}
+                                </span>
+                                <br />
+                              </>
+                            )}
 
-                        {item.GemstoneDiscount && (
-                          <span className="text-green-600 font-medium">
-                            {item.GemstoneDiscount.title} -
-                            {item.GemstoneDiscount.discountType === "FIXED"
-                              ? "₹"
-                              : ""}
-                            {item.GemstoneDiscount.discountValue}
-                            {item.GemstoneDiscount.discountType === "PERCENTAGE"
-                              ? "%"
-                              : ""}
-                          </span>
+                            {item.GemstoneDiscount && (
+                              <span className="text-green-600 font-medium">
+                                {item.GemstoneDiscount.title} -
+                                {item.GemstoneDiscount.discountType === "FIXED"
+                                  ? "₹"
+                                  : ""}
+                                {item.GemstoneDiscount.discountValue}
+                                {item.GemstoneDiscount.discountType ===
+                                "PERCENTAGE"
+                                  ? "%"
+                                  : ""}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-gray-500">No Discount</span>
                         )}
                       </div>
                     </TableCell>

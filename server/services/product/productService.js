@@ -694,6 +694,22 @@ const productService = {
             occasion: { select: { name: true, description: true } },
             collection: { select: { name: true, description: true } },
             productStyle: { select: { name: true, description: true } },
+            returnPolicy: {
+              where: { isActive: true },
+              select: {
+                id: true,
+                title: true,
+                content: true,
+              },
+            },
+            note: {
+              where: { isActive: true },
+              select: {
+                id: true,
+                title: true,
+                content: true,
+              },
+            },
           },
         },
       },
@@ -917,6 +933,7 @@ const productService = {
           for (let index = 0; index < productVariantData.length; index++) {
             const variant = productVariantData[index];
             console.log("Processing variant:", variant);
+            console.log("variant.images", variant?.images);
 
             if (!variant.metalVariantId) {
               throw {
@@ -940,17 +957,6 @@ const productService = {
             const globalDiscountFromVariant = existingVariant?.GlobalDiscount;
             const gemstoneDiscountFromVariant =
               existingVariant?.GemstoneDiscount;
-
-            // const screwOptions = (() => {
-            //   try {
-            //     const parsed = JSON.parse(variant.screwOption);
-            //     return Array.isArray(parsed) ? parsed : [];
-            //   } catch {
-            //     return [];
-            //   }
-            // })();
-
-            // console.log("Screw options:", screwOptions);
 
             const [metalVariant, gemstoneVariant, metalColor, chargeRange] =
               await Promise.all([
@@ -1023,7 +1029,9 @@ const productService = {
                   // newArrivalUntil: variant.newArrivalUntil,
                   returnPolicyText: variant.returnPolicyText,
                   note: variant.note,
-                  // screwOptions,
+                  screwOptions: variant.screwOption
+                    ? JSON.parse(variant.screwOption)
+                    : [],
                   numberOfDiamonds: variant.numberOfDiamonds,
                   numberOfgemStones: variant.numberOfgemStones,
                   numberOfSideDiamonds: variant.numberOfSideDiamonds,
@@ -1151,20 +1159,30 @@ const productService = {
                   length: variant.length,
                   width: variant.width,
                   height: variant.height,
-                  gst: variant.gst,
-                  isActive: !!variant.isActive,
+                  gst: Number(variant.gst) || 0,
+                  isActive: variant.isActive === "false" ? false : true,
                   // isNewArrival: !!variant.isNewArrival,
                   // newArrivalUntil: variant.newArrivalUntil || null,
                   returnPolicyText: variant.returnPolicyText || null,
                   note: variant.note || null,
-                  // ScrewOption: {
-                  //   deleteMany: {},
-                  //   create: screwOptions.map((s) => ({
-                  //     screwMaterial: s.screwMaterial,
-                  //     screwType: s.screwType,
-                  //     notes: s.notes,
-                  //   })),
-                  // },
+                  ScrewOption: {
+                    deleteMany: {},
+                    create: variant.screwOption
+                      ? JSON.parse(variant.screwOption)
+                          .filter(
+                            (screw) =>
+                              screw.screwType ||
+                              screw.screwMaterial ||
+                              screw.notes
+                          )
+                          .map((screw) => ({
+                            screwType: screw.screwType,
+                            screwMaterial: screw.screwMaterial,
+                            notes: screw.notes,
+                          }))
+                      : [],
+                  },
+
                   updatedAt: new Date(),
                 },
                 include: {

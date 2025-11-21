@@ -21,7 +21,6 @@ export default function ProductDetailsPage() {
         const response = await getProductVariantById(id);
 
         setProduct(response?.data?.data);
-        console.log("fetchProductDetails", response.data.data);
       } catch (error) {
         toast.error("Failed to fetch product details");
         console.log("Error fetching product details:", error);
@@ -263,7 +262,7 @@ export default function ProductDetailsPage() {
             __html:
               product?.products?.returnPolicy?.content ||
               product.returnPolicyText ||
-              "",
+              "N/A",
           }}
           className="jodit-wysiwyg "
         />
@@ -279,7 +278,7 @@ export default function ProductDetailsPage() {
       value: (
         <div
           dangerouslySetInnerHTML={{
-            __html: product?.products?.note?.content || product.note || "",
+            __html: product?.products?.note?.content || product.note || "N/A",
           }}
           className="jodit-wysiwyg "
         />
@@ -745,7 +744,7 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
-              {product?.ScrewOption && (
+              {product?.ScrewOption.length > 0 && (
                 <div className="bg-white rounded-xl shadow p-6">
                   <h2 className="text-xl font-semibold mb-4">Screw Options</h2>
                   <div className="space-y-6">

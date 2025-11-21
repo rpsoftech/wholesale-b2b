@@ -186,6 +186,7 @@ export default function ProductDetailPage() {
 
   // Get the currently selected variant
   const currentVariant = selectedColor?.variant;
+
   const metalVariant = selectedMetalVariant;
   const gemstoneVariant = currentVariant?.gemstoneVariant;
 
@@ -371,8 +372,7 @@ export default function ProductDetailPage() {
     } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
       gemstoneDiscountAmount =
         (mainGemstonePrice * gemstoneDiscounts.discountValue) / 100;
-        console.log("gemstoneDiscountAmount",gemstoneDiscountAmount);
-        
+      console.log("gemstoneDiscountAmount", gemstoneDiscountAmount);
     }
   }
 
@@ -1034,16 +1034,33 @@ export default function ProductDetailPage() {
                               </table>
                             </>
                           )}
+                          {product.note && (
+                            <div className="mt-4">
+                              <p className="text-xs text-darkGray tracking-wide">
+                                <span className="font-semibold">NOTE:</span>
+                                <div
+                                  dangerouslySetInnerHTML={{
+                                    __html: product.note.content,
+                                  }}
+                                  className="jodit-wysiwyg text-xs [&>*]:text-xs [&>*]:poppins mt-1"
+                                />
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Variant Level Note */}
                           {currentVariant?.note && (
-                            <p className="text-xs text-darkGray mt-1 sm:mt-2  tracking-wide">
-                              <span className="font-semibold">NOTE:</span>
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: currentVariant.note,
-                                }}
-                                className="jodit-wysiwyg  text-xs [&>*]:text-xs [&>*]:poppins"
-                              />
-                            </p>
+                            <div className="mt-4">
+                              <p className="text-xs text-darkGray tracking-wide">
+                                <span className="font-semibold">NOTE:</span>
+                                <div
+                                  dangerouslySetInnerHTML={{
+                                    __html: currentVariant.note,
+                                  }}
+                                  className="jodit-wysiwyg text-xs [&>*]:text-xs [&>*]:poppins mt-1"
+                                />
+                              </p>
+                            </div>
                           )}
                         </>
                       )}
@@ -1062,15 +1079,42 @@ export default function ProductDetailPage() {
                         )}
                       </h2>
                       {openSections.shipping && (
-                        // <p className="text-xs text-darkGray mt-1 sm:mt-2 font-medium tracking-wide">
-                        //   {currentVariant?.returnPolicyText}
-                        // </p>
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: currentVariant.returnPolicyText,
-                          }}
-                          className="jodit-wysiwyg mb-1 sm:mb-2 text-xs [&>*]:text-xs [&>*]:poppins"
-                        />
+                        <div className="space-y-4">
+                          {/* Product Level Return Policy */}
+                          {product.returnPolicy && (
+                            <div>
+                              <div
+                                dangerouslySetInnerHTML={{
+                                  __html: product.returnPolicy.content,
+                                }}
+                                className="jodit-wysiwyg text-xs [&>*]:text-xs [&>*]:poppins text-darkGray"
+                              />
+                            </div>
+                          )}
+
+                          {/* Variant Level Return Policy */}
+                          {currentVariant?.returnPolicyText && (
+                            <div>
+                              <h3 className="text-sm font-medium mb-2 text-gray-700">
+                                Return Policy
+                              </h3>
+                              <div
+                                dangerouslySetInnerHTML={{
+                                  __html: currentVariant.returnPolicyText,
+                                }}
+                                className="jodit-wysiwyg text-xs [&>*]:text-xs [&>*]:poppins text-darkGray"
+                              />
+                            </div>
+                          )}
+
+                          {!product.returnPolicy &&
+                            !currentVariant?.returnPolicyText && (
+                              <p className="text-xs text-darkGray font-medium tracking-wide">
+                                Standard return policy applies. Please contact
+                                customer service for details.
+                              </p>
+                            )}
+                        </div>
                       )}
                     </section>
 
@@ -1131,34 +1175,35 @@ export default function ProductDetailPage() {
 
                               {/* NEW: Gemstone Discount Display */}
                               {gemstoneDiscountAmount > 0 && (
-                              <div className="grid grid-cols-2 p-2 sm:p-2 ">
-                                <span>
-                                  Gemstone Discount{" "}
-                                  {currentVariant?.GemstoneDiscount?.discountType === "FIXED"
-                                    ? `Flat ${getCurrencySymbol(currency)}${
-                                        currentVariant?.GemstoneDiscount
-                                          ?.discountValue
-                                      } off`
-                                    : `@ ${currentVariant?.GemstoneDiscount?.discountValue}%`}
-                                </span>
-                                <span className="text-right text-green-600">
-                                  - {displayPrice(gemstoneDiscountAmount)}
-                                </span>
-                              </div>
-                               )} 
+                                <div className="grid grid-cols-2 p-2 sm:p-2 ">
+                                  <span>
+                                    Gemstone Discount{" "}
+                                    {currentVariant?.GemstoneDiscount
+                                      ?.discountType === "FIXED"
+                                      ? `Flat ${getCurrencySymbol(currency)}${
+                                          currentVariant?.GemstoneDiscount
+                                            ?.discountValue
+                                        } off`
+                                      : `@ ${currentVariant?.GemstoneDiscount?.discountValue}%`}
+                                  </span>
+                                  <span className="text-right text-green-600">
+                                    - {displayPrice(gemstoneDiscountAmount)}
+                                  </span>
+                                </div>
+                              )}
                               {/* NEW: Final Gemstone Price After Discount */}
                               {gemstoneDiscountAmount > 0 && (
-                              <div className="grid grid-cols-2 p-2 sm:p-2  bg-white">
-                                <span className="font-medium">
-                                  Final Gemstone Price
-                                </span>
-                                <span className="text-right font-medium">
-                                  {displayPrice(
-                                    totalGemstonePriceAfterDiscount
-                                  )}
-                                </span>
-                              </div>
-                               )} 
+                                <div className="grid grid-cols-2 p-2 sm:p-2  bg-white">
+                                  <span className="font-medium">
+                                    Final Gemstone Price
+                                  </span>
+                                  <span className="text-right font-medium">
+                                    {displayPrice(
+                                      totalGemstonePriceAfterDiscount
+                                    )}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           )}
 

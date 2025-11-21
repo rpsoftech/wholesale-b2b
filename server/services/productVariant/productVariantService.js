@@ -347,7 +347,7 @@ const productVariantService = {
           gemstoneVariantId && gemstoneVariant ? gemstoneVariantId : undefined,
         globalMakingChargesId,
         makingChargeWeightRangeId,
-        karigarId,
+        karigarId: karigarId ? karigarId : undefined,
         globalDiscountId,
         metalWeightInGram: parseFloat(metalWeightInGram),
         gemstoneWeightInCarat: parseFloat(gemstoneWeightInCarat) || 0,
@@ -369,7 +369,7 @@ const productVariantService = {
 
         stock: parseInt(stock) || 0,
         sku: generateSkuCode,
-        gst: variant.gst,
+        gst: Number(variant.gst),
         isFeatured: isFeatured === "false" ? false : Boolean(isFeatured),
         isActive: isActive === "false" ? false : Boolean(isActive),
         isNewArrival: isNewArrival === "false" ? false : Boolean(isNewArrival),
@@ -2187,6 +2187,7 @@ const productVariantService = {
               productStyle: true,
               jewelryType: true,
               returnPolicy: {
+                where: { isActive: true },
                 select: {
                   id: true,
                   title: true,
@@ -2194,6 +2195,7 @@ const productVariantService = {
                 },
               },
               note: {
+                 where: { isActive: true },
                 select: {
                   id: true,
                   title: true,
@@ -2207,7 +2209,11 @@ const productVariantService = {
               displayOrder: "asc",
             },
           },
-          productSize: true,
+          productSize: {
+            orderBy:{
+              label:"asc"
+            }
+          },
           metalColor: {
             select: {
               name: true,
