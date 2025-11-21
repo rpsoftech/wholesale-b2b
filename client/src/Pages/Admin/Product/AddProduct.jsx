@@ -59,14 +59,668 @@ import {
 } from "../../../api/Admin/ReturnOrNoteApi";
 
 const DRAFT_KEY = "product_drafts";
+
+// Common Variant Fields Component
+const CommonVariantFields = ({ formData, setFormData, filterOptions }) => {
+  const handleCommonFieldChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      commonVariantFields: {
+        ...prev.commonVariantFields,
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleArrayFieldChange = (fieldName, index, value) => {
+    setFormData((prev) => {
+      const newArray = [...prev.commonVariantFields[fieldName]];
+      newArray[index] = value;
+      return {
+        ...prev,
+        commonVariantFields: {
+          ...prev.commonVariantFields,
+          [fieldName]: newArray,
+        },
+      };
+    });
+  };
+
+  const addArrayFieldItem = (fieldName) => {
+    setFormData((prev) => ({
+      ...prev,
+      commonVariantFields: {
+        ...prev.commonVariantFields,
+        [fieldName]: [...prev.commonVariantFields[fieldName], ""],
+      },
+    }));
+  };
+
+  const removeArrayFieldItem = (fieldName, index) => {
+    setFormData((prev) => ({
+      ...prev,
+      commonVariantFields: {
+        ...prev.commonVariantFields,
+        [fieldName]: prev.commonVariantFields[fieldName].filter(
+          (_, i) => i !== index
+        ),
+      },
+    }));
+  };
+
+  return (
+    <Card className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        Common Variant Fields
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Gemstone */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between mb-1">
+            <Label className="text-gray-700">Gemstone</Label>
+            <AddGemstoneVariantDialog
+              onSuccess={() => {
+                getGemstoneVariant().then((res) => {
+                  setFilterOptions((prev) => ({
+                    ...prev,
+                    gemstoneVariant: res.data?.data?.gemstoneVariant || [],
+                  }));
+                });
+              }}
+            >
+              <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                Add Gemstone
+              </div>
+            </AddGemstoneVariantDialog>
+          </div>
+          <Select
+            value={formData.commonVariantFields?.gemstone || ""}
+            onValueChange={(value) =>
+              handleCommonFieldChange("gemstone", value)
+            }
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select gemstone" />
+            </SelectTrigger>
+            <SelectContent>
+              {filterOptions.gemstoneVariant.map((gemstone) => (
+                <SelectItem key={gemstone.id} value={gemstone.id}>
+                  {gemstone?.gemstoneType?.name} - {gemstone?.color} -{" "}
+                  {gemstone?.shape}{" "}
+                  {gemstone?.size ? ` - ${gemstone?.size}` : ""} - ₹
+                  {gemstone?.gemstonePrice}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Gemstone Weight */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Gemstone Weight (Carat)</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.gemstoneWeightCarat || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("gemstoneWeightCarat", e.target.value)
+            }
+            placeholder="Gemstone weight"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Number of Diamonds */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Number of Diamonds</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.numberOfDiamonds || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("numberOfDiamonds", e.target.value)
+            }
+            placeholder="Number of diamonds"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Number of Side Diamonds */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Number of Side Diamonds</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.numberOfSideDiamonds || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("numberOfSideDiamonds", e.target.value)
+            }
+            placeholder="Number of side diamonds"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Side Diamond Price */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Side Diamond Price</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.sideDiamondPriceCarat || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("sideDiamondPriceCarat", e.target.value)
+            }
+            placeholder="Price per carat"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Side Diamond Weight */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Side Diamond Weight</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.sideDiamondWeight || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("sideDiamondWeight", e.target.value)
+            }
+            placeholder="Total weight in carat"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Side Diamond Quality */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Side Diamond Quality</Label>
+          <Input
+            type="text"
+            value={formData.commonVariantFields?.sideDiamondQuality || ""}
+            onChange={(e) =>
+              handleCommonFieldChange("sideDiamondQuality", e.target.value)
+            }
+            placeholder="Side Diamond Quality"
+            className="w-full"
+          />
+        </div>
+
+        {/* Stock */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">Stock</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.stock || ""}
+            onChange={(e) => handleCommonFieldChange("stock", e.target.value)}
+            placeholder="Stock quantity"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* GST */}
+        <div className="space-y-2">
+          <Label className="text-gray-700">GST</Label>
+          <Input
+            type="number"
+            value={formData.commonVariantFields?.gst || ""}
+            onChange={(e) => handleCommonFieldChange("gst", e.target.value)}
+            placeholder="GST"
+            className="w-full no-spinners"
+            onWheel={(e) => e.target.blur()}
+          />
+        </div>
+
+        {/* Product Size */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between mb-1">
+            <Label className="text-gray-700">Product Size</Label>
+            <AddProductSizeDialog
+              onSuccess={() => {
+                getProductSize().then((res) => {
+                  setFilterOptions((prev) => ({
+                    ...prev,
+                    productSize: res.data?.data || [],
+                  }));
+                });
+              }}
+            >
+              <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
+                Add Product Size
+              </div>
+            </AddProductSizeDialog>
+          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-full justify-start rounded-md"
+              >
+                {formData.commonVariantFields?.productSize?.length > 0
+                  ? `${formData.commonVariantFields.productSize.length} sizes selected`
+                  : "Select sizes"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+              <Command>
+                <CommandInput placeholder="Search sizes..." />
+                <CommandList>
+                  {filterOptions.productSize.filter(
+                    (size) => size.jewelryTypeId === formData.jewelleryType
+                  ).length > 0 ? (
+                    <CommandGroup>
+                      {filterOptions.productSize
+                        .filter(
+                          (size) =>
+                            size.jewelryTypeId === formData.jewelleryType
+                        )
+                        .map((size) => (
+                          <CommandItem key={size.id}>
+                            <div className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`common-size-${size.id}`}
+                                checked={formData.commonVariantFields?.productSize?.includes(
+                                  size.id
+                                )}
+                                onCheckedChange={(checked) => {
+                                  const currentSizes =
+                                    formData.commonVariantFields?.productSize ||
+                                    [];
+                                  const newSizes = checked
+                                    ? [...currentSizes, size.id]
+                                    : currentSizes.filter((s) => s !== size.id);
+                                  handleCommonFieldChange(
+                                    "productSize",
+                                    newSizes
+                                  );
+                                }}
+                              />
+                              <label
+                                htmlFor={`common-size-${size.id}`}
+                                className="text-sm font-medium leading-none"
+                              >
+                                {size.label || size.labelSize} - {size.unit}{" "}
+                                {size?.circumference && (
+                                  <span>{`(${
+                                    size?.circumference || "-"
+                                  })`}</span>
+                                )}
+                              </label>
+                            </div>
+                          </CommandItem>
+                        ))}
+                    </CommandGroup>
+                  ) : (
+                    <CommandEmpty>
+                      No sizes available for this jewellery type
+                    </CommandEmpty>
+                  )}
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        <Card className="space-y-2 md:col-span-3  mb-6 border-none shadow-none">
+          <h2 className="text-base font-semibold text-gray-800 mb-0">
+            Shipping
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <Label className="text-gray-700">Length</Label>
+              <Input
+                name="length"
+                type="number"
+                value={formData.commonVariantFields?.length || ""}
+                onChange={(e) =>
+                  handleCommonFieldChange("length", e.target.value)
+                }
+                placeholder="Mention Length"
+                className="w-full no-spinners"
+                onWheel={(e) => e.target.blur()}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                  }
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-gray-700">Width</Label>
+              <Input
+                name="width"
+                type="number"
+                value={formData.commonVariantFields?.width || ""}
+                onChange={(e) =>
+                  handleCommonFieldChange("width", e.target.value)
+                }
+                placeholder="Mention Width"
+                className="w-full no-spinners"
+                onWheel={(e) => e.target.blur()}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                  }
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-gray-700">Height</Label>
+              <Input
+                name="height"
+                type="number"
+                value={formData.commonVariantFields?.height || ""}
+                onChange={(e) =>
+                  handleCommonFieldChange("height", e.target.value)
+                }
+                placeholder="Mention Height"
+                className="w-full no-spinners"
+                onWheel={(e) => e.target.blur()}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* Screw Options */}
+        <div className="md:col-span-3 space-y-4">
+          <Label className="text-base font-semibold text-gray-800">
+            Screw Options
+          </Label>
+          {(formData.commonVariantFields?.screwOption?.length > 0
+            ? formData.commonVariantFields.screwOption
+            : [{ screwType: "", screwMaterial: "", notes: "" }]
+          ).map((screw, screwIndex) => (
+            <div
+              key={screwIndex}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6 border p-4 rounded-lg"
+            >
+              <div className="space-y-2">
+                <Label className="text-gray-700">Screw Type</Label>
+                <Input
+                  value={screw.screwType || ""}
+                  onChange={(e) =>
+                    handleArrayFieldChange("screwOption", screwIndex, {
+                      ...screw,
+                      screwType: e.target.value,
+                    })
+                  }
+                  placeholder="Screw Type"
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-gray-700">Screw Material</Label>
+                <Input
+                  value={screw.screwMaterial || ""}
+                  onChange={(e) =>
+                    handleArrayFieldChange("screwOption", screwIndex, {
+                      ...screw,
+                      screwMaterial: e.target.value,
+                    })
+                  }
+                  placeholder="Screw Material"
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-gray-700">Notes</Label>
+                <Input
+                  value={screw.notes || ""}
+                  onChange={(e) =>
+                    handleArrayFieldChange("screwOption", screwIndex, {
+                      ...screw,
+                      notes: e.target.value,
+                    })
+                  }
+                  placeholder="Notes"
+                  className="w-full"
+                />
+              </div>
+
+              <div className="md:col-span-3 flex justify-end gap-2">
+                {screwIndex > 0 && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() =>
+                      removeArrayFieldItem("screwOption", screwIndex)
+                    }
+                  >
+                    <FiTrash2 className="w-4 h-4" /> Remove
+                  </Button>
+                )}
+                {screwIndex ===
+                  (formData.commonVariantFields?.screwOption?.length || 1) -
+                    1 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      addArrayFieldItem("screwOption", {
+                        screwType: "",
+                        screwMaterial: "",
+                        notes: "",
+                      })
+                    }
+                  >
+                    <FiPlus className="w-4 h-4" /> Add Option
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+// Image & Video Upload Grid Component
+const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
+  // In MediaUploadGrid component, update handleMediaUpload:
+  const handleMediaUpload = (metalColorId, files) => {
+    const newPreviews = [];
+    const newFiles = [];
+
+    files.forEach((file) => {
+      const fileType = file.type;
+      const isVideo = fileType.startsWith("video/");
+
+      // Check for duplicates
+      const existingFiles =
+        formData.commonMediaUploads?.[metalColorId]?.files || [];
+      const isDuplicate = existingFiles.some(
+        (existingFile) =>
+          existingFile.name === file.name && existingFile.size === file.size
+      );
+
+      if (!isDuplicate) {
+        if (isVideo) {
+          newPreviews.push({
+            url: URL.createObjectURL(file),
+            type: fileType,
+            metalColorId,
+            name: file.name,
+            size: file.size,
+          });
+          newFiles.push(file);
+        } else {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            newPreviews.push({
+              url: reader.result,
+              type: fileType,
+              metalColorId,
+              name: file.name,
+              size: file.size,
+            });
+            newFiles.push(file);
+
+            if (newPreviews.length === files.length) {
+              updateMediaState(metalColorId, newFiles, newPreviews);
+            }
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    });
+
+    if (files.some((file) => file.type.startsWith("video/"))) {
+      updateMediaState(metalColorId, newFiles, newPreviews);
+    }
+  };
+
+  const updateMediaState = (metalColorId, files, previews) => {
+    setFormData((prev) => {
+      const existingMedia = prev.commonMediaUploads?.[metalColorId] || {
+        files: [],
+        previews: [],
+      };
+
+      return {
+        ...prev,
+        commonMediaUploads: {
+          ...prev.commonMediaUploads,
+          [metalColorId]: {
+            files: [...existingMedia.files, ...files],
+            previews: [...existingMedia.previews, ...previews],
+          },
+        },
+      };
+    });
+  };
+
+  const removeMedia = (metalColorId, mediaIndex) => {
+    setFormData((prev) => {
+      const mediaToRemove =
+        prev.commonMediaUploads?.[metalColorId]?.previews?.[mediaIndex];
+
+      if (mediaToRemove?.type?.startsWith("video/")) {
+        URL.revokeObjectURL(mediaToRemove.url);
+      }
+
+      const updatedMedia = {
+        ...prev.commonMediaUploads,
+        [metalColorId]: {
+          files: prev.commonMediaUploads[metalColorId].files.filter(
+            (_, i) => i !== mediaIndex
+          ),
+          previews: prev.commonMediaUploads[metalColorId].previews.filter(
+            (_, i) => i !== mediaIndex
+          ),
+        },
+      };
+
+      return {
+        ...prev,
+        commonMediaUploads: updatedMedia,
+      };
+    });
+  };
+
+  return (
+    <Card className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        Media Upload by Metal Color
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  gap-4">
+        {filterOptions.metalColor.map((metalColor) => {
+          const mediaForColor = formData.commonMediaUploads?.[
+            metalColor.id
+          ] || { files: [], previews: [] };
+
+          return (
+            <div
+              key={metalColor.id}
+              className="border rounded-lg p-4 bg-gray-50"
+            >
+              <Label className="text-gray-700 font-semibold block mb-3 text-center">
+                {metalColor.name}
+              </Label>
+
+              <div className="space-y-3">
+                {mediaForColor.previews.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {mediaForColor.previews.map((preview, imgIndex) => (
+                      <div
+                        key={imgIndex}
+                        className="relative aspect-square rounded-md overflow-hidden bg-gray-200"
+                      >
+                        {preview.type?.startsWith("video/") ? (
+                          <video
+                            controls
+                            className="h-full w-full object-cover"
+                          >
+                            <source src={preview.url} type={preview.type} />
+                          </video>
+                        ) : (
+                          <img
+                            src={preview.url}
+                            alt={`${metalColor.name} preview ${imgIndex + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="absolute top-1 right-1 p-1 rounded-full shadow-md h-5 w-5"
+                          onClick={() => removeMedia(metalColor.id, imgIndex)}
+                        >
+                          <FiTrash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center text-gray-500 text-sm p-6">
+                    No media uploaded
+                  </div>
+                )}
+
+                <Label
+                  htmlFor={`media-upload-${metalColor.id}`}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer text-sm"
+                >
+                  <UploadCloud className="w-4 h-4" />
+                  Upload Media
+                </Label>
+                <Input
+                  type="file"
+                  accept="image/*,video/*"
+                  onChange={(e) =>
+                    handleMediaUpload(metalColor.id, Array.from(e.target.files))
+                  }
+                  className="hidden"
+                  id={`media-upload-${metalColor.id}`}
+                  multiple
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+};
+
 const AddProduct = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [showKarigarSection, setShowKarigarSection] = useState(false);
   const [draftId, setDraftId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Initialize form data with common variant fields and media uploads
   const [formData, setFormData] = useState(() => {
-    // Check for draft ID in URL (for editing)
     const searchParams = new URLSearchParams(window.location.search);
     const editDraftId = searchParams.get("editDraft");
 
@@ -79,7 +733,6 @@ const AddProduct = () => {
       }
     }
 
-    // Default empty form
     return {
       title: "",
       productStyle: [],
@@ -87,132 +740,58 @@ const AddProduct = () => {
       description: "",
       occasion: [],
       jewelleryType: "",
-
       returnPolicyNew: "",
       noteNew: "",
-
-      // Shipping
       length: "",
       width: "",
       height: "",
-      // Karigar
       karigarName: "",
       karigarEmail: "",
       karigarPhone: "",
       karigarLocation: "",
       karigarExpertise: "",
       karigarBio: "",
-      // SEO
       metaTitle: "",
       metaDescription: "",
-      // Arrays
       metaKeywords: [""],
       tags: [""],
+
+      // Common variant fields
+      commonVariantFields: {
+        productSize: [],
+        gemstone: "",
+        gemstoneWeightCarat: "",
+        numberOfDiamonds: "",
+        numberOfSideDiamonds: "",
+        sideDiamondPriceCarat: "",
+        sideDiamondWeight: "",
+        sideDiamondQuality: "",
+        stock: "",
+        gst: "",
+
+        screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
+      },
+
+      // Common media uploads by metal color
+      commonMediaUploads: {},
+
+      // Metal variants
       productVariantData: [
         {
           metal: "",
-          gemstone: "",
           metalColor: "",
-          gemstoneColor: "",
-          productSize: [],
-          makingChargeCategorySetId: "",
+          metalWeightGram: "",
           makingChargeWeightRangeId: "",
           karigar: "",
-          metalWeightGram: "",
-          gemstoneWeightCarat: "",
-          stock: 0,
-          gst: "",
           isActive: false,
-          // isNewArrival: false,
-          // newArrivalUntil: "",
-          numberOfDiamonds: null,
-          numberOfSideDiamonds: null,
-          sideDiamondPriceCarat: null,
-          sideDiamondWeight: null,
-          sideDiamondQuality: null,
-          returnPolicy: "",
-          note: "",
-          screwOption: [
-            {
-              screwType: "",
-              screwMaterial: "",
-              notes: "",
-            },
-          ],
           continueSelling: false,
+          // These will be populated from common fields during submission
           images: [],
           imagePreviews: [],
         },
       ],
     };
   });
-
-  useEffect(() => {
-    const saveDraft = debounce(() => {
-      try {
-        setIsSaving(true);
-        const drafts = JSON.parse(localStorage.getItem(DRAFT_KEY)) || [];
-
-        const draftData = {
-          id: draftId || Date.now().toString(),
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          data: formData,
-        };
-
-        if (draftId) {
-          // Update existing draft
-          const index = drafts.findIndex((d) => d.id === draftId);
-          if (index !== -1) {
-            drafts[index] = draftData;
-          }
-        } else {
-          // Add new draft
-          drafts.push(draftData);
-          setDraftId(draftData.id);
-        }
-
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
-      } catch (error) {
-        console.log("Failed to save draft:", error);
-      }
-      setIsSaving(false);
-    }, 1000);
-    // Debounce to avoid saving too frequently
-
-    saveDraft();
-
-    return () => saveDraft.cancel();
-  }, [formData, draftId]);
-
-  // Debounce helper function
-  function debounce(func, wait) {
-    let timeout;
-
-    const debounced = function (...args) {
-      const context = this;
-      clearTimeout(timeout);
-      timeout = setTimeout(() => func.apply(context, args), wait);
-    };
-
-    debounced.cancel = function () {
-      clearTimeout(timeout);
-    };
-
-    return debounced;
-  }
-
-  const handleCleanupOldDrafts = () => {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 30); // 30 days old
-
-    const updatedDrafts = drafts.filter(
-      (draft) => new Date(draft.updatedAt) > cutoffDate
-    );
-
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(updatedDrafts));
-    setDrafts(updatedDrafts);
-  };
 
   const [filterOptions, setFilterOptions] = useState({
     metalVariant: [],
@@ -232,6 +811,7 @@ const AddProduct = () => {
     metalColor: [],
   });
 
+  // Fetch all filter options (existing code)
   useEffect(() => {
     const fetchAllFilterOptions = async () => {
       setLoading(true);
@@ -261,60 +841,28 @@ const AddProduct = () => {
           getMetalColor().catch(() => ({ data: { data: [] } })),
         ];
 
-        const [
-          metalVariantRes,
-          gemstoneVariantRes,
-          makingChargeRes,
-          jewelleryTypeRes,
-          returnPolicyRes,
-          noteRes,
-          productSizeRes,
-          globalDiscountsRes,
-          occasionRes,
-          productStyleRes,
-          collectionRes,
-          makingChargeWeightRangesRes,
-          karigarDetailsRes,
-          metalColorRes,
-        ] = await Promise.all(promises);
+        const results = await Promise.all(promises);
 
         setFilterOptions({
-          metalVariant: metalVariantRes.data?.data?.metalVariant || [],
-          gemstoneVariant: gemstoneVariantRes.data?.data?.gemstoneVariant || [],
-          makingCharge: makingChargeRes.data?.data || [],
-          jewelleryType: jewelleryTypeRes.data?.data.jewelryType || [],
-          returnPolicyNew: returnPolicyRes?.data?.data?.result || [],
-          noteNew: noteRes?.data?.data?.result || [],
-          productSize: productSizeRes.data?.data?.result || [],
-          globalDiscounts: globalDiscountsRes.data?.data || [],
-          occasion: occasionRes.data?.data.result || [],
-          productStyle: productStyleRes.data?.data.result || [],
-          collection: collectionRes.data?.data?.collection || [],
+          metalVariant: results[0].data?.data?.metalVariant || [],
+          gemstoneVariant: results[1].data?.data?.gemstoneVariant || [],
+          makingCharge: results[2].data?.data || [],
+          jewelleryType: results[3].data?.data.jewelryType || [],
+          returnPolicyNew: results[4]?.data?.data?.result || [],
+          noteNew: results[5]?.data?.data?.result || [],
+          productSize: results[6].data?.data?.result || [],
+          globalDiscounts: results[7].data?.data || [],
+          occasion: results[8].data?.data.result || [],
+          productStyle: results[9].data?.data.result || [],
+          collection: results[10].data?.data?.collection || [],
           makingChargeWeightRangeOptions:
-            makingChargeWeightRangesRes.data?.data.makingCharges || [],
-          karigarOptions: karigarDetailsRes.data?.data || [],
-          metalColor: metalColorRes.data?.data || [],
+            results[11].data?.data.makingCharges || [],
+          karigarOptions: results[12].data?.data || [],
+          metalColor: results[13].data?.data || [],
         });
       } catch (error) {
-        console.log("Error in Promise.all setup:", error);
-        // Initialize all filter options as empty arrays in case of a major error
-        setFilterOptions({
-          metalVariant: [],
-          gemstoneVariant: [],
-          makingCharge: [],
-          jewelleryType: [],
-          returnPolicyNew: [],
-          noteNew: [],
-          productSize: [],
-          globalDiscounts: [],
-          occasion: [],
-          productStyle: [],
-          collection: [],
-          makingChargeWeightRangeOptions: [],
-          globalMakingChargesOptions: [],
-          karigarOptions: [],
-          metalColor: [],
-        });
+        console.log("Error fetching filter options:", error);
+        setFilterOptions((prev) => ({ ...prev }));
       } finally {
         setLoading(false);
       }
@@ -323,21 +871,67 @@ const AddProduct = () => {
     fetchAllFilterOptions();
   }, []);
 
+  // Auto-save draft (existing code)
+  useEffect(() => {
+    const saveDraft = debounce(() => {
+      try {
+        setIsSaving(true);
+        const drafts = JSON.parse(localStorage.getItem(DRAFT_KEY)) || [];
+        const draftData = {
+          id: draftId || Date.now().toString(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          data: formData,
+        };
+
+        if (draftId) {
+          const index = drafts.findIndex((d) => d.id === draftId);
+          if (index !== -1) {
+            drafts[index] = draftData;
+          }
+        } else {
+          drafts.push(draftData);
+          setDraftId(draftData.id);
+        }
+
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+      } catch (error) {
+        console.log("Failed to save draft:", error);
+      }
+      setIsSaving(false);
+    }, 1000);
+
+    saveDraft();
+    return () => saveDraft.cancel();
+  }, [formData, draftId]);
+
+  function debounce(func, wait) {
+    let timeout;
+    const debounced = function (...args) {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), wait);
+    };
+    debounced.cancel = function () {
+      clearTimeout(timeout);
+    };
+    return debounced;
+  }
+
+  // Handle input changes for top-level form data
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-
-    if (type === "checkbox") {
-      setFormData((prev) => ({ ...prev, [name]: checked }));
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   const handleSelectChange = (name, value) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Array field handlers
+  // Handle array field changes for top-level form data
   const handleArrayFieldChange = (fieldName, index, value) => {
     setFormData((prev) => {
       const newArray = [...prev[fieldName]];
@@ -360,23 +954,44 @@ const AddProduct = () => {
     }));
   };
 
+  // Handle variant changes
   const handleVariantChange = async (index, field, value) => {
     setFormData((prev) => {
       const newVariants = [...prev.productVariantData];
       newVariants[index] = { ...newVariants[index], [field]: value };
+
+      // Auto-select media from common uploads when metal color changes
+      // In handleVariantChange function, update the metal color change handler:
+      if (field === "metalColor" && value) {
+        const selectedMetalColor = filterOptions.metalColor.find(
+          (mc) => mc.id === value
+        );
+        if (selectedMetalColor && prev.commonMediaUploads?.[value]) {
+          // Create new file arrays to avoid reference issues
+          const mediaForColor = prev.commonMediaUploads[value];
+          newVariants[index] = {
+            ...newVariants[index],
+            images: [...mediaForColor.files], // Create new array
+            imagePreviews: [...mediaForColor.previews], // Create new array
+          };
+        } else {
+          // Clear images if no media for selected color
+          newVariants[index] = {
+            ...newVariants[index],
+            images: [],
+            imagePreviews: [],
+          };
+        }
+      }
+
       return { ...prev, productVariantData: newVariants };
     });
 
-    // If the field is metalWeightGram, filter the weight ranges
     if (field === "metalWeightGram" && value) {
       try {
         const weight = parseFloat(value);
         if (!isNaN(weight)) {
-          const response = await fetchAllMakingChargeWeightRanges({
-            weight: weight,
-            // maxWeight: weight,
-          });
-
+          const response = await fetchAllMakingChargeWeightRanges({ weight });
           setFilterOptions((prev) => ({
             ...prev,
             makingChargeWeightRangeOptions:
@@ -389,102 +1004,7 @@ const AddProduct = () => {
     }
   };
 
-  const handleVariantImageChange = (index, e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-
-    const newPreviews = [];
-    const newFiles = [];
-
-    files.forEach((file) => {
-      const fileType = file.type;
-      const isVideo = fileType.startsWith("video/");
-
-      if (isVideo) {
-        newPreviews.push({
-          url: URL.createObjectURL(file),
-          type: fileType,
-        });
-        newFiles.push(file);
-      } else {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          newPreviews.push({
-            url: reader.result,
-            type: fileType,
-          });
-          newFiles.push(file);
-
-          // Update state when all files are processed
-          if (newPreviews.length === files.length) {
-            setFormData((prev) => {
-              const newVariants = [...prev.productVariantData];
-              newVariants[index] = {
-                ...newVariants[index],
-                images: [...newVariants[index].images, ...newFiles],
-                imagePreviews: [
-                  ...newVariants[index].imagePreviews,
-                  ...newPreviews,
-                ],
-              };
-              return { ...prev, productVariantData: newVariants };
-            });
-          }
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    // For videos, we need to update state immediately
-    if (files.some((file) => file.type.startsWith("video/"))) {
-      setFormData((prev) => {
-        const newVariants = [...prev.productVariantData];
-        newVariants[index] = {
-          ...newVariants[index],
-          images: [...newVariants[index].images, ...newFiles],
-          imagePreviews: [...newVariants[index].imagePreviews, ...newPreviews],
-        };
-        return { ...prev, productVariantData: newVariants };
-      });
-    }
-  };
-
-  const removeVariantImage = (variantIndex, imageIndex) => {
-    setFormData((prev) => {
-      const newVariants = [...prev.productVariantData];
-      const previewToRemove =
-        newVariants[variantIndex].imagePreviews[imageIndex];
-
-      // Revoke object URL if it's a video
-      if (previewToRemove.type?.startsWith("video/")) {
-        URL.revokeObjectURL(previewToRemove.url);
-      }
-
-      newVariants[variantIndex] = {
-        ...newVariants[variantIndex],
-        images: newVariants[variantIndex].images.filter(
-          (_, i) => i !== imageIndex
-        ),
-        imagePreviews: newVariants[variantIndex].imagePreviews.filter(
-          (_, i) => i !== imageIndex
-        ),
-      };
-      return { ...prev, productVariantData: newVariants };
-    });
-  };
-
-  const removeVariant = (index) => {
-    setFormData((prev) => {
-      if (prev.productVariantData.length <= 1) return prev; // don't allow removing the last variant
-      const updatedVariants = [...prev.productVariantData];
-      updatedVariants.splice(index, 1);
-      return {
-        ...prev,
-        productVariantData: updatedVariants,
-      };
-    });
-  };
-
+  // Add/remove variants
   const addVariant = () => {
     setFormData((prev) => ({
       ...prev,
@@ -492,80 +1012,29 @@ const AddProduct = () => {
         ...prev.productVariantData,
         {
           metal: "",
-          gemstone: "",
           metalColor: "",
-          gemstoneColor: "",
-          productSize: "",
-          makingChargeCategorySetId: "",
+          metalWeightGram: "",
           makingChargeWeightRangeId: "",
           karigar: "",
-          metalWeightGram: "",
-          gemstoneWeightCarat: "",
-          stock: "",
-          gst: "",
           isActive: false,
-          // isNewArrival: false,
-          numberOfDiamonds: null,
-          numberOfSideDiamonds: null,
-          sideDiamondPriceCarat: null,
-          sideDiamondWeight: null,
-          sideDiamondQuality: null,
-          // newArrivalUntil: "",
-          returnPolicy: "",
-          note: "",
-          screwOption: [{ screwType: "", screwMaterial: "", notes: "" }],
           continueSelling: false,
-          images: [], // Changed to array
-          imagePreviews: [], // Changed to array
+          images: [],
+          imagePreviews: [],
         },
       ],
     }));
   };
 
-  const handleScrewOptionChange = (variantIndex, screwIndex, field, value) => {
+  const removeVariant = (index) => {
     setFormData((prev) => {
-      const newVariants = [...prev.productVariantData];
-      const newscrewOption = [...newVariants[variantIndex].screwOption];
-      newscrewOption[screwIndex] = {
-        ...newscrewOption[screwIndex],
-        [field]: value,
-      };
-      newVariants[variantIndex] = {
-        ...newVariants[variantIndex],
-        screwOption: newscrewOption,
-      };
-      return { ...prev, productVariantData: newVariants };
-    });
-  };
-
-  const addScrewOption = (variantIndex) => {
-    setFormData((prev) => {
+      if (prev.productVariantData.length <= 1) return prev;
       const updatedVariants = [...prev.productVariantData];
-      updatedVariants[variantIndex] = {
-        ...updatedVariants[variantIndex],
-        screwOption: [
-          ...updatedVariants[variantIndex].screwOption,
-          { screwType: "", screwMaterial: "", notes: "" },
-        ],
-      };
-
+      updatedVariants.splice(index, 1);
       return { ...prev, productVariantData: updatedVariants };
     });
   };
 
-  const removeScrewOption = (variantIndex, screwIndex) => {
-    setFormData((prev) => {
-      const newVariants = [...prev.productVariantData];
-      newVariants[variantIndex] = {
-        ...newVariants[variantIndex],
-        screwOption: newVariants[variantIndex].screwOption.filter(
-          (_, i) => i !== screwIndex
-        ),
-      };
-      return { ...prev, productVariantData: newVariants };
-    });
-  };
-
+  // Enhanced validation schema
   const productValidationSchema = Yup.object().shape({
     title: Yup.string().required("Title is required"),
     productStyle: Yup.array().nullable(),
@@ -573,7 +1042,6 @@ const AddProduct = () => {
     returnPolicyNew: Yup.string().required("Return Policy is required"),
     noteNew: Yup.string().required("Note is required"),
     description: Yup.string().required("Description is required"),
-
     metaTitle: Yup.string().required("Meta Title is required"),
     metaDescription: Yup.string().required("Meta Description is required"),
     productVariantData: Yup.array()
@@ -581,7 +1049,6 @@ const AddProduct = () => {
       .of(
         Yup.object().shape({
           metal: Yup.string().required("Metal is required"),
-
           metalWeightGram: Yup.string().test(
             "required-if-metal",
             "Metal weight in gram is required",
@@ -590,40 +1057,22 @@ const AddProduct = () => {
               return !metal || (value && value.trim() !== "");
             }
           ),
-
-          gemstone: Yup.string().nullable(),
-
-          gemstoneWeightCarat: Yup.string().test(
-            "required-if-gemstone",
-            "Gemstone weight in carat is required",
+          metalColor: Yup.string().required("Metal color is required"),
+          stock: Yup.string().nullable(),
+          images: Yup.array().test(
+            "at-least-one-media",
+            "At least one image or video is required for each variant",
             function (value) {
-              const { gemstone } = this.parent;
-              return !gemstone || (value && value.trim() !== "");
+              const { metalColor } = this.parent;
+              if (!metalColor) return true; // Skip validation if no color selected
+
+              const commonMedia = formData.commonMediaUploads?.[metalColor];
+              const hasCommonMedia = commonMedia?.files?.length > 0;
+              const hasVariantMedia = value?.length > 0;
+
+              return hasCommonMedia || hasVariantMedia;
             }
           ),
-          screwOption: Yup.array()
-            .of(
-              Yup.object().shape({
-                screwType: Yup.string().nullable(),
-                screwMaterial: Yup.string().nullable(),
-                notes: Yup.string().nullable(),
-              })
-            )
-            .nullable(),
-          stock: Yup.string().required("Stock is required"),
-          numberOfDiamonds: Yup.number().nullable(),
-          numberOfSideDiamonds: Yup.number().nullable(),
-          sideDiamondPriceCarat: Yup.number().nullable(),
-          sideDiamondWeight: Yup.number().nullable(),
-          sideDiamondQuality: Yup.string().nullable(),
-          returnPolicy: Yup.string().required("Return policy is required"),
-          note: Yup.string().nullable(),
-          length: Yup.number().required("Length is required"),
-          width: Yup.number().required("Width is required"),
-          height: Yup.number().required("Height is required"),
-          images: Yup.array()
-            .min(1, "At least one image is required for each variant")
-            .required("At least one image is required"),
         })
       ),
   });
@@ -637,12 +1086,10 @@ const AddProduct = () => {
       return true;
     } catch (err) {
       const validationErrors = {};
-
       if (err.inner && Array.isArray(err.inner)) {
         err.inner.forEach((error) => {
           validationErrors[error.path] = error.message;
         });
-
         setErrors(validationErrors);
 
         const firstError = err.inner[0];
@@ -654,38 +1101,32 @@ const AddProduct = () => {
           toast.error(firstError.message);
         }
       } else {
-        // fallback error handling
         toast.error(err.message || "Validation failed");
       }
-
       return false;
     }
   };
 
+  // Enhanced submit handler with common fields merging
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const isValid = await validateFields();
-    if (!isValid) {
-      return;
-    }
+    if (!isValid) return;
 
     setLoading(true);
 
     try {
       const formDataToSend = new FormData();
 
-      // Append all the required fields as before
+      // Append all basic product fields
       formDataToSend.append("name", formData.title);
       formDataToSend.append("description", formData.description);
       formDataToSend.append("jewelryTypeId", formData.jewelleryType);
       formDataToSend.append("returnPolicyId", formData.returnPolicyNew);
       formDataToSend.append("noteId", formData.noteNew);
-      // formDataToSend.append("collectionId", formData.collection);
-      // formDataToSend.append("productStyleId", formData.productStyle);
       formDataToSend.append("metaTitle", formData.metaTitle);
       formDataToSend.append("metaDescription", formData.metaDescription);
-      // formDataToSend.append("occasionId", formData.occasion);
 
       formDataToSend.append("karigarName", formData.karigarName);
       formDataToSend.append("karigarEmail", formData.karigarEmail);
@@ -694,40 +1135,134 @@ const AddProduct = () => {
       formDataToSend.append("karigarExpertise", formData.karigarExpertise);
       formDataToSend.append("karigarBio", formData.karigarBio);
 
+      formDataToSend.append(
+        "length",
+        formData.commonVariantFields?.length || ""
+      );
+      formDataToSend.append("width", formData.commonVariantFields?.width || "");
+      formDataToSend.append(
+        "height",
+        formData.commonVariantFields?.height || ""
+      );
+
+      // Append array fields
       formData.productStyle.forEach((styleId) => {
         formDataToSend.append("productStyleId[]", styleId);
       });
-
       formData.occasion.forEach((occasionId) => {
         formDataToSend.append("occasionId[]", occasionId);
       });
-
       formData.collection.forEach((collectionId) => {
         formDataToSend.append("collectionId[]", collectionId);
       });
-
-      // Append metaKeywords array
-      formData.metaKeywords.forEach((keyword, index) => {
-        if (keyword) {
-          formDataToSend.append(`metaKeywords[]`, keyword);
-        }
+      formData.metaKeywords.forEach((keyword) => {
+        if (keyword) formDataToSend.append(`metaKeywords[]`, keyword);
+      });
+      formData.tags.forEach((tag) => {
+        if (tag) formDataToSend.append(`tags[]`, tag);
       });
 
-      // Append tags array
-      formData.tags.forEach((tag, index) => {
-        if (tag) {
-          formDataToSend.append(`tags[]`, tag);
-        }
-      });
-
-      // Handle product variants - only required fields
-
+      // Handle product variants with common fields merged
       formData.productVariantData.forEach((variant, index) => {
-       
-        if (variant.screwOption && variant.screwOption.length > 0) {
+        // Merge common fields with variant-specific fields
+        const mergedVariant = {
+          ...formData.commonVariantFields,
+          ...variant,
+          productSize: formData.commonVariantFields?.productSize || [],
+          // Ensure variant-specific fields override common ones
+          gemstone: variant.gemstone || formData.commonVariantFields?.gemstone,
+          gemstoneWeightCarat:
+            variant.gemstoneWeightCarat ||
+            formData.commonVariantFields?.gemstoneWeightCarat,
+        };
+
+        const variantImages =
+          variant.images && variant.images.length > 0
+            ? variant.images
+            : formData.commonMediaUploads?.[variant.metalColor]?.files || [];
+
+        // Append each image file
+        variantImages.forEach((imageFile, imgIndex) => {
+          if (imageFile instanceof File) {
+            formDataToSend.append(`variant_${index}`, imageFile);
+          }
+        });
+
+        // Append all variant fields
+        formDataToSend.append(
+          `productVariantData[${index}][metalVariantId]`,
+          mergedVariant.metal
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][gemstoneVariantId]`,
+          mergedVariant.gemstone || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][makingChargeWeightRangeId]`,
+          mergedVariant.makingChargeWeightRangeId
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][metalWeightInGram]`,
+          mergedVariant.metalWeightGram
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][metalColorId]`,
+          mergedVariant.metalColor
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][gemstoneWeightInCarat]`,
+          mergedVariant.gemstoneWeightCarat || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][productSizeId]`,
+          JSON.stringify(mergedVariant.productSize || [])
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][stock]`,
+          mergedVariant.stock || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][gst]`,
+          mergedVariant.gst || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][numberOfDiamonds]`,
+          mergedVariant.numberOfDiamonds || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][numberOfSideDiamonds]`,
+          mergedVariant.numberOfSideDiamonds || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][sideDiamondPriceCarat]`,
+          mergedVariant.sideDiamondPriceCarat || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][sideDiamondWeight]`,
+          mergedVariant.sideDiamondWeight || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][sideDiamondQuality]`,
+          mergedVariant.sideDiamondQuality || ""
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][isActive]`,
+          mergedVariant.isActive ? "true" : "false"
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][continueSelling]`,
+          mergedVariant.continueSelling ? "true" : "false"
+        );
+        formDataToSend.append(
+          `productVariantData[${index}][karigarId]`,
+          mergedVariant.karigar || ""
+        );
+
+        // Append screw options
+        if (mergedVariant.screwOption && mergedVariant.screwOption.length > 0) {
           formDataToSend.append(
             `productVariantData[${index}][screwOption]`,
-            JSON.stringify(variant.screwOption)
+            JSON.stringify(mergedVariant.screwOption)
           );
         } else {
           formDataToSend.append(
@@ -737,104 +1272,19 @@ const AddProduct = () => {
         }
 
         formDataToSend.append(
-          `productVariantData[${index}][metalVariantId]`,
-          variant.metal
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][gemstoneVariantId]`,
-          variant.gemstone
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][makingChargeWeightRangeId]`,
-          variant.makingChargeWeightRangeId
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][metalWeightInGram]`,
-          variant.metalWeightGram
-        );
-
-        formDataToSend.append(
-          `productVariantData[${index}][metalColorId]`,
-          variant.metalColor
-        );
-
-        formDataToSend.append(
-          `productVariantData[${index}][gemstoneWeightInCarat]`,
-          variant.gemstoneWeightCarat
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][productSizeId]`,
-          JSON.stringify(variant.productSize || [])
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][occasionId]`,
-          formData.occasion
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][stock]`,
-          variant.stock
-        );
-        formDataToSend.append(`productVariantData[${index}][gst]`, variant.gst);
-        formDataToSend.append(
-          `productVariantData[${index}][numberOfDiamonds]`,
-          variant.numberOfDiamonds || ""
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][numberOfSideDiamonds]`,
-          variant.numberOfSideDiamonds || ""
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][sideDiamondPriceCarat]`,
-          variant.sideDiamondPriceCarat || ""
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][sideDiamondWeight]`,
-          variant.sideDiamondWeight || ""
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][sideDiamondQuality]`,
-          variant.sideDiamondQuality || ""
-        );
-
-        formDataToSend.append(
-          `productVariantData[${index}][returnPolicyText]`,
-          variant.returnPolicy
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][note]`,
-          variant.note
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][isActive]`,
-          variant.isActive ? "true" : "false"
-        );
-       
-        formDataToSend.append(
-          `productVariantData[${index}][continueSelling]`,
-          variant.continueSelling ? "true" : "false"
-        );
-        formDataToSend.append(
-          `productVariantData[${index}][karigarId]`,
-          variant.karigar || ""
-        );
-        formDataToSend.append(
           `productVariantData[${index}][length]`,
-          variant.length || ""
+          mergedVariant.length || ""
         );
         formDataToSend.append(
           `productVariantData[${index}][width]`,
-          variant.width || ""
+          mergedVariant.width || ""
         );
         formDataToSend.append(
           `productVariantData[${index}][height]`,
-          variant.height || ""
+          mergedVariant.height || ""
         );
-
-        // Append all images for this variant with the correct field name
-        variant.images.forEach((image, imgIndex) => {
-          formDataToSend.append(`variant_${index}`, image);
-        });
       });
+
       const response = await createProduct(formDataToSend);
       if (response.status === 201) {
         toast.success("Product created successfully!");
@@ -844,16 +1294,13 @@ const AddProduct = () => {
       }
     } catch (error) {
       console.log("Error creating product:", error);
+      toast.error("Failed to create product");
     } finally {
       setLoading(false);
     }
   };
 
   const editorContent = useRef(null);
-  const editorReturnContent = useRef(null);
-  const editorNoteContent = useRef(null);
-
-  /* The most important point*/
   const config = useMemo(
     () => ({
       uploader: {
@@ -865,186 +1312,174 @@ const AddProduct = () => {
   );
 
   return (
-    <>
-      <div className="w-full  mx-auto ">
-        {/* Header Section */}
-        <div className="mb-3 sm:mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            {" "}
-            Add Product
-          </h2>
-          <div className="flex flex-row items-center justify-between gap-2">
-            <p className="text-md font-medium text-gray-600">Product Listing</p>
-            <Link to={"/admin/product/all-products"} className="group">
-              <button className="addButton text-sm sm:text-md font-medium text-gray-600 flex items-center gap-2 group-hover:gap-4 transition-all duration-300">
-                <FaArrowLeftLong /> Back
-              </button>
-            </Link>
-          </div>
+    <div className="w-full mx-auto">
+      {/* Header Section */}
+      <div className="mb-3 sm:mb-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">Add Product</h2>
+        <div className="flex flex-row items-center justify-between gap-2">
+          <p className="text-md font-medium text-gray-600">Product Listing</p>
+          <Link to={"/admin/product/all-products"} className="group">
+            <button className="addButton text-sm sm:text-md font-medium text-gray-600 flex items-center gap-2 group-hover:gap-4 transition-all duration-300">
+              <FaArrowLeftLong /> Back
+            </button>
+          </Link>
         </div>
+      </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off">
-          {/* Main Product Form Card */}
-          <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Title */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Title
-                </label>
-                <Input
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  placeholder="Product Title"
-                  className="w-full"
-                />
-                {errors.title && (
-                  <p className="text-red-500 text-sm">{errors.title}</p>
+      <form onSubmit={handleSubmit} autoComplete="off">
+        {/* Top Card Section - UNCHANGED */}
+        <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Title */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Title
+              </label>
+              <Input
+                name="title"
+                value={formData.title}
+                onChange={handleInputChange}
+                placeholder="Product Title"
+                className="w-full"
+              />
+              {errors.title && (
+                <p className="text-red-500 text-sm">{errors.title}</p>
+              )}
+            </div>
+
+            {/* Jewellery Type */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Jewellery Type
+              </label>
+              <Select
+                value={formData.jewelleryType}
+                onValueChange={(value) => {
+                  handleSelectChange("jewelleryType", value);
+                  handleSelectChange("productStyle", "");
+                  setFormData((prev) => ({
+                    ...prev,
+                    commonVariantFields: {
+                      ...prev.commonVariantFields,
+                      productSize: [],
+                    },
+                  }));
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select jewellery type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {filterOptions.jewelleryType.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      {type.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.jewelleryType && (
+                <p className="text-red-500 text-sm">{errors.jewelleryType}</p>
+              )}
+            </div>
+
+            {/* Product Style */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Product Style
+              </label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start rounded-md"
+                    onClick={() => {
+                      if (!formData.jewelleryType) {
+                        toast.error("Please select a Jewellery Type first");
+                      }
+                    }}
+                  >
+                    {formData.productStyle?.length > 0
+                      ? `${formData.productStyle.length} styles selected`
+                      : "Select styles"}
+                  </Button>
+                </PopoverTrigger>
+                {formData.jewelleryType && (
+                  <PopoverContent className="w-[120%] sm:w-[160%] p-0">
+                    <Command>
+                      <CommandInput placeholder="Search styles..." />
+                      <CommandList>
+                        {filterOptions.productStyle.filter(
+                          (style) =>
+                            style.jewelryTypeId === formData.jewelleryType
+                        ).length > 0 ? (
+                          <CommandGroup>
+                            {filterOptions.productStyle
+                              .filter(
+                                (style) =>
+                                  style.jewelryTypeId === formData.jewelleryType
+                              )
+                              .map((style) => (
+                                <CommandItem key={style.id}>
+                                  <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`style-${style.id}`}
+                                      checked={formData.productStyle.includes(
+                                        style.id
+                                      )}
+                                      onCheckedChange={(checked) => {
+                                        const currentStyles = [
+                                          ...formData.productStyle,
+                                        ];
+                                        const newStyles = checked
+                                          ? [...currentStyles, style.id]
+                                          : currentStyles.filter(
+                                              (s) => s !== style.id
+                                            );
+                                        handleSelectChange(
+                                          "productStyle",
+                                          newStyles
+                                        );
+                                      }}
+                                    />
+                                    <label
+                                      htmlFor={`style-${style.id}`}
+                                      className="text-sm font-medium leading-none"
+                                    >
+                                      {style.name}
+                                    </label>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                          </CommandGroup>
+                        ) : (
+                          <CommandEmpty>
+                            No styles available for this jewellery type
+                          </CommandEmpty>
+                        )}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
                 )}
-              </div>
-
-              {/* Jewellery Type */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Jewellery Type
-                </label>
-                <Select
-                  value={formData.jewelleryType}
-                  onValueChange={(value) => {
-                    handleSelectChange("jewelleryType", value);
-                    handleSelectChange("productStyle", "");
-                    handleSelectChange("productSize", []);
-
-                    setFormData((prev) => ({
-                      ...prev,
-                      productVariantData: prev.productVariantData.map(
-                        (variant) => ({
-                          ...variant,
-                          productSize: [],
-                        })
-                      ),
-                    }));
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select jewellery type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterOptions.jewelleryType.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.jewelleryType && (
-                  <p className="text-red-500 text-sm">{errors.jewelleryType}</p>
-                )}
-              </div>
-
-              {/* Product Style */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Product Style
-                </label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start rounded-md"
-                      onClick={() => {
-                        if (!formData.jewelleryType) {
-                          toast.error("Please select a Jewellery Type first");
-                        }
-                      }}
-                    >
-                      {formData.productStyle?.length > 0
-                        ? `${formData.productStyle.length} styles selected`
-                        : "Select styles"}
-                    </Button>
-                  </PopoverTrigger>
-                  {formData.jewelleryType && (
-                    <PopoverContent className="w-[120%] sm:w-[160%] p-0">
-                      <Command>
-                        <CommandInput placeholder="Search styles..." />
-                        <CommandList>
-                          {filterOptions.productStyle.filter(
-                            (style) =>
-                              style.jewelryTypeId === formData.jewelleryType
-                          ).length > 0 ? (
-                            <CommandGroup>
-                              {filterOptions.productStyle
-                                .filter(
-                                  (style) =>
-                                    style.jewelryTypeId ===
-                                    formData.jewelleryType
-                                )
-                                .map((style) => (
-                                  <CommandItem key={style.id}>
-                                    <div className="flex items-center space-x-2">
-                                      <Checkbox
-                                        id={`style-${style.id}`}
-                                        checked={formData.productStyle.includes(
-                                          style.id
-                                        )}
-                                        onCheckedChange={(checked) => {
-                                          const currentStyles = [
-                                            ...formData.productStyle,
-                                          ];
-                                          const newStyles = checked
-                                            ? [...currentStyles, style.id]
-                                            : currentStyles.filter(
-                                                (s) => s !== style.id
-                                              );
-                                          handleSelectChange(
-                                            "productStyle",
-                                            newStyles
-                                          );
-                                        }}
-                                      />
-                                      <label
-                                        htmlFor={`style-${style.id}`}
-                                        className="text-sm font-medium leading-none"
-                                      >
-                                        {style.name}
-                                      </label>
-                                    </div>
-                                  </CommandItem>
-                                ))}
-                            </CommandGroup>
-                          ) : (
-                            <CommandEmpty>
-                              No styles available for this jewellery type
-                            </CommandEmpty>
-                          )}
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  )}
-                </Popover>
-                {formData.productStyle?.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {formData.productStyle.map((styleId) => {
-                      const style = filterOptions.productStyle.find(
-                        (s) => s.id === styleId
-                      );
-                      return style ? (
-                        <span
-                          key={styleId}
-                          className="bg-gray-100 px-2 py-1 rounded-md text-xs"
-                        >
-                          {style.name}
-                        </span>
-                      ) : null;
-                    })}
-                  </div>
-                )}
-                {errors.productStyle && (
-                  <p className="text-red-500 text-sm">{errors.productStyle}</p>
-                )}
-              </div>
-
+              </Popover>
+              {formData.productStyle?.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.productStyle.map((styleId) => {
+                    const style = filterOptions.productStyle.find(
+                      (s) => s.id === styleId
+                    );
+                    return style ? (
+                      <span
+                        key={styleId}
+                        className="bg-gray-100 px-2 py-1 rounded-md text-xs"
+                      >
+                        {style.name}
+                      </span>
+                    ) : null;
+                  })}
+                </div>
+              )}
+            </div>
+            <div className="space-y-2 col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Collection */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
@@ -1127,7 +1562,7 @@ const AddProduct = () => {
               </div>
 
               {/* Occasion */}
-              <div className="space-y-2 ">
+              <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
                   Occasion
                 </label>
@@ -1204,9 +1639,10 @@ const AddProduct = () => {
                   </div>
                 )}
               </div>
+            </div>
 
-           <div className="space-y-2 col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-               <div className="space-y-2">
+            <div className="space-y-2 col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
                   Return Policy
                 </label>
@@ -1255,64 +1691,79 @@ const AddProduct = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.returnPolicyNew && (
-                  <p className="text-red-500 text-sm">
-                    {errors.returnPolicyNew}
-                  </p>
-                )}
-              </div>
-           </div>
-
-              {/* Description */}
-              <div className=" space-y-2  md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Description
-                </label>
-
-                <JoditEditor
-                  ref={editorContent}
-                  config={config}
-                  value={formData.description}
-                  onBlur={() => {}}
-                  onChange={(newContent) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      description: newContent,
-                    }))
-                  }
-                />
-                {errors.description && (
-                  <p className="text-red-500 text-sm">{errors.description}</p>
+                {errors.noteNew && (
+                  <p className="text-red-500 text-sm">{errors.noteNew}</p>
                 )}
               </div>
             </div>
-          </Card>
 
-          {/* Variants Section */}
-          {formData.productVariantData.map((variant, index) => (
-            <Card
-              key={index}
-              className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg"
-            >
-              <div className="flex justify-between items-center mb-4">
+            {/* Description */}
+            <div className="space-y-2 md:col-span-3">
+              <label className="block text-sm font-medium text-gray-700">
+                Description
+              </label>
+              <JoditEditor
+                ref={editorContent}
+                config={config}
+                value={formData.description}
+                onBlur={() => {}}
+                onChange={(newContent) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    description: newContent,
+                  }))
+                }
+              />
+              {errors.description && (
+                <p className="text-red-500 text-sm">{errors.description}</p>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        {/* NEW: Common Variant Fields Section */}
+        <CommonVariantFields
+          formData={formData}
+          setFormData={setFormData}
+          filterOptions={filterOptions}
+        />
+
+        {/* Metal Variants Section - SIMPLIFIED */}
+        {formData.productVariantData.map((variant, index) => (
+          <Card
+            key={index}
+            className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg"
+          >
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  checked={variant.isEnabled !== false}
+                  disabled
+                  onCheckedChange={(checked) =>
+                    handleVariantChange(index, "isEnabled", checked !== false)
+                  }
+                />
                 <h2 className="text-lg font-semibold text-gray-800">
-                  Variant {index + 1}
+                  Variant {index + 1}{" "}
+                  {variant.isEnabled === false && "(Disabled)"}
                 </h2>
-                {index > 0 && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => removeVariant(index)}
-                    className="gap-2 rounded-md"
-                  >
-                    <FiTrash2 className="w-4 h-4" /> Remove
-                  </Button>
-                )}
               </div>
+              {index > 0 && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => removeVariant(index)}
+                  className="gap-2 rounded-md"
+                >
+                  <FiTrash2 className="w-4 h-4" /> Remove
+                </Button>
+              )}
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Variant Fields */}
+            {variant.isEnabled !== false && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Metal */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between mb-1">
                     <Label className="text-gray-700">Metal</Label>
@@ -1360,6 +1811,7 @@ const AddProduct = () => {
                   )}
                 </div>
 
+                {/* Metal Weight */}
                 <div className="space-y-2">
                   <Label className="text-gray-700">Metal Weight in Gram</Label>
                   <Input
@@ -1375,11 +1827,6 @@ const AddProduct = () => {
                     placeholder="Metal weight"
                     className="w-full no-spinners"
                     onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
                   />
                   {errors[`productVariantData[${index}].metalWeightGram`] && (
                     <p className="text-red-500 text-sm">
@@ -1420,364 +1867,14 @@ const AddProduct = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between mb-1">
-                    <Label className="text-gray-700">Product Size</Label>
-                    <AddProductSizeDialog
-                      onSuccess={() => {
-                        getProductSize().then((res) => {
-                          setFilterOptions((prev) => ({
-                            ...prev,
-                            productSize: res.data?.data || [],
-                          }));
-                        });
-                      }}
-                    >
-                      <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
-                        Add Product Size
-                      </div>
-                    </AddProductSizeDialog>
-                  </div>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start rounded-md"
-                        onClick={() => {
-                          if (!formData.jewelleryType) {
-                            toast.error("Please select a Jewellery Type first");
-                          }
-                        }}
-                      >
-                        {variant.productSize?.length > 0
-                          ? `${variant.productSize.length} sizes selected`
-                          : "Select sizes"}
-                      </Button>
-                    </PopoverTrigger>
-                    {formData.jewelleryType && (
-                      <PopoverContent className="w-[120%] sm:w-[160%] p-0">
-                        <Command>
-                          <CommandInput placeholder="Search sizes..." />
-                          <CommandList>
-                            {filterOptions.productSize.filter(
-                              (size) =>
-                                size.jewelryTypeId === formData.jewelleryType
-                            ).length > 0 ? (
-                              <CommandGroup>
-                                {filterOptions.productSize
-                                  .filter(
-                                    (size) =>
-                                      size.jewelryTypeId ===
-                                      formData.jewelleryType
-                                  )
-                                  .map((size) => (
-                                    <CommandItem key={size.id}>
-                                      <div className="flex items-center space-x-2">
-                                        <Checkbox
-                                          id={`size-${size.id}`}
-                                          checked={variant.productSize?.includes(
-                                            size.id
-                                          )}
-                                          onCheckedChange={(checked) => {
-                                            const currentSizes =
-                                              variant.productSize || [];
-                                            const newSizes = checked
-                                              ? [...currentSizes, size.id]
-                                              : currentSizes.filter(
-                                                  (s) => s !== size.id
-                                                );
-                                            handleVariantChange(
-                                              index,
-                                              "productSize",
-                                              newSizes
-                                            );
-                                          }}
-                                        />
-                                        <label
-                                          htmlFor={`size-${size.id}`}
-                                          className="text-sm font-medium leading-none"
-                                        >
-                                          {size.label || size.labelSize} -{" "}
-                                          {size.unit}{" "}
-                                          {size?.circumference && (
-                                            <span>{`(${
-                                              size?.circumference || "-"
-                                            })`}</span>
-                                          )}
-                                        </label>
-                                      </div>
-                                    </CommandItem>
-                                  ))}
-                              </CommandGroup>
-                            ) : (
-                              <CommandEmpty>
-                                No sizes available for this jewellery type
-                              </CommandEmpty>
-                            )}
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    )}
-                  </Popover>
-
-                  {variant.productSize?.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {variant.productSize.map((sizeId) => {
-                        const size = filterOptions.productSize.find(
-                          (s) => s.id === sizeId
-                        );
-                        return size ? (
-                          <span
-                            key={sizeId}
-                            className="bg-gray-100 px-2 py-1 rounded-md text-xs"
-                          >
-                            {size.label} - {size.unit}{" "}
-                            {size?.circumference && (
-                              <span>{`(${size?.circumference || "-"})`}</span>
-                            )}
-                          </span>
-                        ) : null;
-                      })}
-                    </div>
+                  {errors[`productVariantData[${index}].metalColor`] && (
+                    <p className="text-red-500 text-sm">
+                      {errors[`productVariantData[${index}].metalColor`]}
+                    </p>
                   )}
                 </div>
-                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <Label className="text-gray-700">Gemstone</Label>
-                      <AddGemstoneVariantDialog
-                        onSuccess={() => {
-                          getGemstoneVariant().then((res) => {
-                            setFilterOptions((prev) => ({
-                              ...prev,
-                              gemstoneVariant:
-                                res.data?.data?.gemstoneVariant || [],
-                            }));
-                          });
-                        }}
-                      >
-                        <div className="text-xs text-gray-500 mb-1 hover:text-gray-700 cursor-pointer">
-                          Add Gemstone
-                        </div>
-                      </AddGemstoneVariantDialog>
-                    </div>
-                    <Select
-                      value={variant.gemstone}
-                      onValueChange={(value) =>
-                        handleVariantChange(index, "gemstone", value)
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select gemstone" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {filterOptions.gemstoneVariant.map((gemstone) => (
-                          <SelectItem key={gemstone.id} value={gemstone.id}>
-                            {gemstone?.gemstoneType?.name} - {gemstone?.color} -{" "}
-                            {gemstone?.shape}{" "}
-                            {gemstone?.size ? ` - ${gemstone?.size}` : ""} - ₹
-                            {gemstone?.gemstonePrice}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {errors[`productVariantData[${index}].gemstone`] && (
-                      <p className="text-red-500 text-sm">
-                        {errors[`productVariantData[${index}].gemstone`]}
-                      </p>
-                    )}
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Gemstone Weight in Carat
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.gemstoneWeightCarat}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "gemstoneWeightCarat",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Gemstone weight"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                    {errors[
-                      `productVariantData[${index}].gemstoneWeightCarat`
-                    ] && (
-                      <p className="text-red-500 text-sm">
-                        {
-                          errors[
-                            `productVariantData[${index}].gemstoneWeightCarat`
-                          ]
-                        }
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Number of Diamonds */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">Number of Diamonds</Label>
-                    <Input
-                      type="number"
-                      value={variant.numberOfDiamonds || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "numberOfDiamonds",
-                          e.target.value ? parseInt(e.target.value) : null
-                        )
-                      }
-                      placeholder="Number of diamonds"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Number of Side Diamonds */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Number of Side Diamonds
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.numberOfSideDiamonds || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "numberOfSideDiamonds",
-                          e.target.value ? parseInt(e.target.value) : null
-                        )
-                      }
-                      placeholder="Number of side diamonds"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-                  {/* Side Diamond Price Per Carat */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Side Diamond Price (per carat)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.sideDiamondPriceCarat || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "sideDiamondPriceCarat",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                      placeholder="Price per carat"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-
-                  {/* Side Diamond Weight */}
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Side Diamond Weight (carat)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={variant.sideDiamondWeight || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "sideDiamondWeight",
-                          e.target.value ? e.target.value : null
-                        )
-                      }
-                      placeholder="Total weight in carat"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">
-                      Side Diamond Quality
-                    </Label>
-                    <Input
-                      type="text"
-                      value={variant.sideDiamondQuality || ""}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "sideDiamondQuality",
-                          e.target.value ? e.target.value : null
-                        )
-                      }
-                      placeholder="Side Diamond Quality"
-                      className="w-full no-spinners"
-                      onWheel={(e) => e.target.blur()}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Karigar</Label>
-                  <Select
-                    value={variant.karigar}
-                    onValueChange={(value) => {
-                      handleVariantChange(index, "karigar", value);
-                      setShowKarigarSection(value === "other");
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select karigar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filterOptions.karigarOptions.map((option) => (
-                        <SelectItem key={option.id} value={option.id}>
-                          {option.name} - {option.expertise}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
+                {/* Making Charge Weight Range */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-gray-700">
@@ -1846,63 +1943,40 @@ const AddProduct = () => {
                   </Select>
                 </div>
 
+                {/* Karigar */}
                 <div className="space-y-2">
-                  <Label className="text-gray-700">Stock</Label>
-                  <Input
-                    type="number"
-                    value={variant.stock}
-                    onChange={(e) =>
-                      handleVariantChange(index, "stock", e.target.value)
-                    }
-                    placeholder="Stock quantity"
-                    className="w-full no-spinners"
-                    onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
+                  <Label className="text-gray-700">Karigar</Label>
+                  <Select
+                    value={variant.karigar}
+                    onValueChange={(value) => {
+                      handleVariantChange(index, "karigar", value);
+                      setShowKarigarSection(value === "other");
                     }}
-                  />
-                  {errors[`productVariantData[${index}].stock`] && (
-                    <p className="text-red-500 text-sm">
-                      {errors[`productVariantData[${index}].stock`]}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-gray-700">GST</Label>
-                  <Input
-                    type="number"
-                    value={variant.gst}
-                    onChange={(e) =>
-                      handleVariantChange(index, "gst", e.target.value)
-                    }
-                    placeholder="GST"
-                    className="w-full no-spinners"
-                    onWheel={(e) => e.target.blur()}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label
-                    htmlFor={`isActive-${index}`}
-                    className="text-gray-700"
                   >
-                    Is Active
-                  </Label>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select karigar" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filterOptions.karigarOptions.map((option) => (
+                        <SelectItem key={option.id} value={option.id}>
+                          {option.name} - {option.expertise}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Status Fields */}
+                <div className="space-y-2">
+                  <Label className="text-gray-700">Is Active</Label>
                   <Select
                     value={variant.isActive ? "true" : "false"}
                     onValueChange={(value) =>
                       handleVariantChange(index, "isActive", value === "true")
                     }
                   >
-                    <SelectTrigger className="">
+                    <SelectTrigger>
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1912,273 +1986,7 @@ const AddProduct = () => {
                   </Select>
                 </div>
 
-                {/* <div className="space-y-2">
-                  <Label
-                    htmlFor={`isNewArrival-${index}`}
-                    className="text-gray-700"
-                  >
-                    Is New Arrival
-                  </Label>
-                  <Select
-                    value={variant.isNewArrival ? "true" : "false"}
-                    onValueChange={(value) =>
-                      handleVariantChange(
-                        index,
-                        "isNewArrival",
-                        value === "true"
-                      )
-                    }
-                  >
-                    <SelectTrigger className="">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div> */}
-
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="text-gray-700">Return Policy</Label>
-                  {/* <Textarea
-                    type="text"
-                    value={variant.returnPolicy}
-                    onChange={(e) =>
-                      handleVariantChange(index, "returnPolicy", e.target.value)
-                    }
-                    placeholder="Return policy"
-                    className="w-full"
-                  /> */}
-                  <JoditEditor
-                    ref={editorReturnContent}
-                    config={config}
-                    value={formData.returnPolicy}
-                    onBlur={() => {}}
-                    onChange={(newContent) => {
-                      handleVariantChange(index, "returnPolicy", newContent);
-                    }}
-                  />
-                  {errors[`productVariantData[${index}].returnPolicy`] && (
-                    <p className="text-red-500 text-sm">
-                      {errors[`productVariantData[${index}].returnPolicy`]}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="text-gray-700">Note</Label>
-                  {/* <Textarea
-                    type="text"
-                    value={variant.note}
-                    onChange={(e) =>
-                      handleVariantChange(index, "note", e.target.value)
-                    }
-                    placeholder="Note"
-                    className="w-full"
-                  /> */}
-                  <JoditEditor
-                    ref={editorNoteContent}
-                    config={config}
-                    value={variant.note}
-                    onBlur={() => {}}
-                    onChange={(newContent) => {
-                      handleVariantChange(index, "note", newContent);
-                    }}
-                  />
-                  {errors[`productVariantData[${index}].note`] && (
-                    <p className="text-red-500 text-sm">
-                      {errors[`productVariantData[${index}].note`]}
-                    </p>
-                  )}
-                </div>
-
-                <Card className="space-y-2 md:col-span-2 p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
-                  <h2 className="text-lg font-semibold text-gray-800 mb-0">
-                    Shipping
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-gray-700">Length</Label>
-                      <Input
-                        name="length"
-                        type="number"
-                        value={variant.length || ""}
-                        onChange={(e) =>
-                          handleVariantChange(index, "length", e.target.value)
-                        }
-                        placeholder="Mention Length"
-                        className="w-full no-spinners"
-                        onWheel={(e) => e.target.blur()}
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                            e.preventDefault();
-                          }
-                        }}
-                      />
-                      {errors.length && (
-                        <p className="text-red-500 text-sm">{errors.length}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-gray-700">Width</Label>
-                      <Input
-                        name="width"
-                        type="number"
-                        value={variant.width || ""}
-                        onChange={(e) =>
-                          handleVariantChange(index, "width", e.target.value)
-                        }
-                        placeholder="Mention Width"
-                        className="w-full no-spinners"
-                        onWheel={(e) => e.target.blur()}
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                            e.preventDefault();
-                          }
-                        }}
-                      />
-                      {errors.width && (
-                        <p className="text-red-500 text-sm">{errors.width}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2 ">
-                      <Label className="text-gray-700">Height</Label>
-                      <Input
-                        name="height"
-                        type="number"
-                        value={variant.height || ""}
-                        onChange={(e) =>
-                          handleVariantChange(index, "height", e.target.value)
-                        }
-                        placeholder="Mention Height"
-                        className="w-full no-spinners"
-                        onWheel={(e) => e.target.blur()}
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                            e.preventDefault();
-                          }
-                        }}
-                      />
-                      {errors.height && (
-                        <p className="text-red-500 text-sm">{errors.height}</p>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-
-                <div className="md:col-span-2 space-y-4">
-                  <Label className="text-gray-700">Screw Options</Label>
-
-                  {(variant.screwOption?.length > 0
-                    ? variant.screwOption
-                    : [{ screwType: "", screwMaterial: "", notes: "" }]
-                  ).map((screw, screwIndex) => (
-                    <div
-                      key={screwIndex}
-                      className="grid grid-cols-1 md:grid-cols-3 gap-6 border p-4 rounded-lg"
-                    >
-                      {/* Screw Type */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700">Screw Type</Label>
-                        <Input
-                          value={screw.screwType || ""}
-                          onChange={(e) =>
-                            handleScrewOptionChange(
-                              index,
-                              screwIndex,
-                              "screwType",
-                              e.target.value
-                            )
-                          }
-                          placeholder="Screw Type"
-                          className="w-full"
-                        />
-                      </div>
-
-                      {/* Screw Material */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700">Screw Material</Label>
-                        <Input
-                          value={screw.screwMaterial || ""}
-                          onChange={(e) =>
-                            handleScrewOptionChange(
-                              index,
-                              screwIndex,
-                              "screwMaterial",
-                              e.target.value
-                            )
-                          }
-                          placeholder="Screw Material"
-                          className="w-full"
-                        />
-                      </div>
-
-                      {/* Notes */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700">Notes</Label>
-                        <Input
-                          value={screw.notes || ""}
-                          onChange={(e) =>
-                            handleScrewOptionChange(
-                              index,
-                              screwIndex,
-                              "notes",
-                              e.target.value
-                            )
-                          }
-                          placeholder="Notes"
-                          className="w-full"
-                        />
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="md:col-span-3 flex justify-end gap-2">
-                        {screwIndex > 0 && (
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => removeScrewOption(index, screwIndex)}
-                          >
-                            <FiTrash2 className="w-4 h-4" /> Remove
-                          </Button>
-                        )}
-                        {screwIndex ===
-                          (variant.screwOption?.length || 1) - 1 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addScrewOption(index)}
-                          >
-                            <FiPlus className="w-4 h-4" /> Add Option
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* {variant.isNewArrival && (
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">New Arrival Until</Label>
-                    <Input
-                      type="date"
-                      value={variant.newArrivalUntil}
-                      onChange={(e) =>
-                        handleVariantChange(
-                          index,
-                          "newArrivalUntil",
-                          e.target.value
-                        )
-                      }
-                      className="w-full"
-                    />
-                  </div>
-                )} */}
-
-                {/* Checkbox */}
+                {/* Continue Selling */}
                 <div className="md:col-span-2 flex items-center gap-3">
                   <Checkbox
                     id={`continueSelling-${index}`}
@@ -2195,311 +2003,273 @@ const AddProduct = () => {
                   </Label>
                 </div>
 
-                {/* Image Upload */}
-                <div className="md:col-span-2 space-y-2">
-                  <Label className="text-gray-700 block mb-2">
-                    Upload Media (Images & Videos)
-                  </Label>
-                  <div className="w-full border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col justify-center items-center relative hover:border-gray-400 transition-colors p-4">
-                    {variant.imagePreviews.length > 0 ? (
-                      <div className="w-full">
+                {/* Media Preview */}
+                {variant.imagePreviews.length > 0 && (
+                  <div className="md:col-span-2 space-y-2">
+                    <Label className="text-gray-700 block mb-2">
+                      Associated Media
+                    </Label>
+                    <div className="flex flex-wrap gap-4">
+                      {variant.imagePreviews.map((preview, imgIndex) => (
                         <div
-                          className={`flex flex-wrap ${
-                            variant.imagePreviews.length > 4
-                              ? "justify-between gap-4"
-                              : "justify-start gap-10"
-                          } items-center  mb-4`}
+                          key={imgIndex}
+                          className="relative h-32 w-32 rounded-md overflow-hidden bg-gray-200 shadow-md"
                         >
-                          {variant.imagePreviews.map((preview, imgIndex) => (
-                            <div
-                              key={imgIndex}
-                              className="relative h-40 w-40 rounded-md overflow-hidden aspect-square bg-gray-200 shadow-md"
+                          {preview.type?.startsWith("video/") ? (
+                            <video
+                              controls
+                              className="h-full w-full object-cover"
                             >
-                              {preview.type?.startsWith("video/") ? (
-                                <video
-                                  controls
-                                  className="h-full w-full object-cover"
-                                >
-                                  <source
-                                    src={preview.url}
-                                    type={preview.type}
-                                  />
-                                  Your browser does not support the video tag.
-                                </video>
-                              ) : (
-                                <img
-                                  src={preview.url}
-                                  alt={`Variant preview ${imgIndex + 1}`}
-                                  className="h-full w-full object-cover"
-                                />
-                              )}
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                className="absolute top-1 right-1 p-1 rounded-full shadow-md h-6 w-6"
-                                onClick={() =>
-                                  removeVariantImage(index, imgIndex)
-                                }
-                              >
-                                <FiTrash2 className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          ))}
+                              <source src={preview.url} type={preview.type} />
+                            </video>
+                          ) : (
+                            <img
+                              src={preview.url}
+                              alt={`Variant preview ${imgIndex + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
                         </div>
-                        <Label
-                          htmlFor={`variant-image-${index}`}
-                          className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer inline-block"
-                        >
-                          Add More Media
-                        </Label>
-                      </div>
-                    ) : (
-                      <>
-                        <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
-                        <p className="text-gray-500 text-sm mb-3">
-                          Drag & drop images/videos or click to browse
-                        </p>
-                        <Label
-                          htmlFor={`variant-image-${index}`}
-                          className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer"
-                        >
-                          Select Files
-                        </Label>
-                        {errors[`productVariantData[${index}].images`] && (
-                          <p className="text-red-500 text-sm">
-                            {errors[`productVariantData[${index}].images`]}
-                          </p>
-                        )}
-                      </>
-                    )}
-                    <Input
-                      type="file"
-                      accept="image/*,video/*"
-                      onChange={(e) => handleVariantImageChange(index, e)}
-                      className="hidden"
-                      id={`variant-image-${index}`}
-                      multiple
-                    />
+                      ))}
+                    </div>
+                    <p className="text-sm text-gray-500">
+                      Media automatically selected from common uploads based on
+                      metal color
+                    </p>
                   </div>
-                </div>
+                )}
               </div>
-            </Card>
-          ))}
+            )}
+          </Card>
+        ))}
 
-          {/* Add Variant Button */}
-          <Button
-            type="button"
-            variant="outline"
-            className="mb-6 gap-2 rounded-md"
-            onClick={addVariant}
-          >
-            <FiPlus className="w-4 h-4" /> Add Variant
-          </Button>
+        {/* Add Variant Button */}
+        <Button
+          type="button"
+          variant="outline"
+          className="mb-6 gap-2 rounded-md"
+          onClick={addVariant}
+        >
+          <FiPlus className="w-4 h-4" /> Add Variant
+        </Button>
 
-          {/* Shipping Section */}
+        {/* Rest of the form remains the same (Karigar Section, SEO Section, Action Buttons) */}
+        {/* ... existing Karigar, SEO, and Action Buttons sections ... */}
 
-          {/* Karigar Section */}
-          {showKarigarSection && (
-            <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Karigar
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Name</Label>
-                  <Input
-                    name="karigarName"
-                    value={formData.karigarName}
-                    onChange={handleInputChange}
-                    placeholder="Your Name"
-                    className="w-full"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Email-ID</Label>
-                  <Input
-                    name="karigarEmail"
-                    value={formData.karigarEmail}
-                    onChange={handleInputChange}
-                    placeholder="Your Email Id"
-                    className="w-full"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Phone No.</Label>
-                  <Input
-                    name="karigarPhone"
-                    value={formData.karigarPhone}
-                    onChange={handleInputChange}
-                    placeholder="Your Mobile No."
-                    className="w-full"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Location</Label>
-                  <Input
-                    name="karigarLocation"
-                    value={formData.karigarLocation}
-                    onChange={handleInputChange}
-                    placeholder="Mention Location"
-                    className="w-full"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-700">Expertise</Label>
-                  <Input
-                    name="karigarExpertise"
-                    value={formData.karigarExpertise}
-                    onChange={handleInputChange}
-                    placeholder="Mention your Expertise"
-                    className="w-full"
-                  />
-                </div>
-                <div className="md:col-span-2 space-y-2">
-                  <Label className="text-gray-700">Bio</Label>
-                  <Textarea
-                    name="karigarBio"
-                    value={formData.karigarBio}
-                    onChange={handleInputChange}
-                    placeholder="Your Bio"
-                    className="min-h-[100px]"
-                  />
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {/* SEO Section */}
+        {/* Karigar Section */}
+        {showKarigarSection && (
           <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">SEO</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              Karigar
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-gray-700">Meta Title</Label>
+                <Label className="text-gray-700">Name</Label>
                 <Input
-                  name="metaTitle"
-                  value={formData.metaTitle}
+                  name="karigarName"
+                  value={formData.karigarName}
                   onChange={handleInputChange}
-                  placeholder="Meta Title"
+                  placeholder="Your Name"
                   className="w-full"
                 />
-                {errors.metaTitle && (
-                  <p className="text-red-500 text-sm">{errors.metaTitle}</p>
-                )}
               </div>
               <div className="space-y-2">
-                <Label className="text-gray-700">Meta Description</Label>
-                <Textarea
-                  name="metaDescription"
-                  value={formData.metaDescription}
+                <Label className="text-gray-700">Email-ID</Label>
+                <Input
+                  name="karigarEmail"
+                  value={formData.karigarEmail}
                   onChange={handleInputChange}
-                  placeholder="Description"
+                  placeholder="Your Email Id"
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-gray-700">Phone No.</Label>
+                <Input
+                  name="karigarPhone"
+                  value={formData.karigarPhone}
+                  onChange={handleInputChange}
+                  placeholder="Your Mobile No."
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-gray-700">Location</Label>
+                <Input
+                  name="karigarLocation"
+                  value={formData.karigarLocation}
+                  onChange={handleInputChange}
+                  placeholder="Mention Location"
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-gray-700">Expertise</Label>
+                <Input
+                  name="karigarExpertise"
+                  value={formData.karigarExpertise}
+                  onChange={handleInputChange}
+                  placeholder="Mention your Expertise"
+                  className="w-full"
+                />
+              </div>
+              <div className="md:col-span-2 space-y-2">
+                <Label className="text-gray-700">Bio</Label>
+                <Textarea
+                  name="karigarBio"
+                  value={formData.karigarBio}
+                  onChange={handleInputChange}
+                  placeholder="Your Bio"
                   className="min-h-[100px]"
                 />
-                {errors.metaDescription && (
-                  <p className="text-red-500 text-sm">
-                    {errors.metaDescription}
-                  </p>
-                )}
-              </div>
-
-              {/* Meta Keywords (array) */}
-              <div className="space-y-2">
-                <Label className="text-gray-700">Meta Keywords</Label>
-                <div className="space-y-2">
-                  {formData.metaKeywords.map((keyword, index) => (
-                    <div key={index} className="flex gap-2 items-center">
-                      <Input
-                        value={keyword}
-                        onChange={(e) =>
-                          handleArrayFieldChange(
-                            "metaKeywords",
-                            index,
-                            e.target.value
-                          )
-                        }
-                        placeholder="Enter keyword"
-                        className="flex-1"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          removeArrayFieldItem("metaKeywords", index)
-                        }
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
-                        disabled={
-                          formData.metaKeywords.length <= 1 && index === 0
-                        }
-                      >
-                        <FiTrash2 className="w-4 h-4" />
-                      </Button>
-                      {index === formData.metaKeywords.length - 1 && (
-                        <Button
-                          type="button"
-                          variant="edit"
-                          size="sm"
-                          onClick={() => addArrayFieldItem("metaKeywords", "")}
-                          className="gap-2 rounded border-2"
-                        >
-                          <FiPlus className="w-4 h-4" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tags (array) */}
-              <div className="space-y-2">
-                <Label className="text-gray-700">Tags</Label>
-                <div className="space-y-2">
-                  {formData.tags.map((tag, index) => (
-                    <div key={index} className="flex gap-2 items-center">
-                      <Input
-                        value={tag}
-                        onChange={(e) =>
-                          handleArrayFieldChange("tags", index, e.target.value)
-                        }
-                        placeholder="Enter tag"
-                        className="flex-1"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeArrayFieldItem("tags", index)}
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
-                        disabled={formData.tags.length <= 1 && index === 0}
-                      >
-                        <FiTrash2 className="w-4 h-4" />
-                      </Button>
-                      {index === formData.tags.length - 1 && (
-                        <Button
-                          type="button"
-                          variant="edit"
-                          size="sm"
-                          onClick={() => addArrayFieldItem("tags", "")}
-                          className="gap-2 rounded border-2"
-                        >
-                          <FiPlus className="w-4 h-4" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </Card>
+        )}
 
-          {/* Action Buttons */}
-          <div className="flex gap-4 justify-start pb-8">
-            <Button
-              type="button"
-              variant="edit"
-              className="border-gray-300 hover:bg-gray-50 rounded-md px-8"
-              onClick={() => {
+        {/* NEW: Media Upload Grid Section */}
+        <MediaUploadGrid
+          formData={formData}
+          setFormData={setFormData}
+          filterOptions={filterOptions}
+        />
+
+        {/* SEO Section */}
+        <Card className="p-4 sm:p-6 bg-white mb-6 shadow-sm rounded-lg">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">SEO</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label className="text-gray-700">Meta Title</Label>
+              <Input
+                name="metaTitle"
+                value={formData.metaTitle}
+                onChange={handleInputChange}
+                placeholder="Meta Title"
+                className="w-full"
+              />
+              {errors.metaTitle && (
+                <p className="text-red-500 text-sm">{errors.metaTitle}</p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label className="text-gray-700">Meta Description</Label>
+              <Textarea
+                name="metaDescription"
+                value={formData.metaDescription}
+                onChange={handleInputChange}
+                placeholder="Description"
+                className="min-h-[100px]"
+              />
+              {errors.metaDescription && (
+                <p className="text-red-500 text-sm">{errors.metaDescription}</p>
+              )}
+            </div>
+
+            {/* Meta Keywords */}
+            <div className="space-y-2">
+              <Label className="text-gray-700">Meta Keywords</Label>
+              <div className="space-y-2">
+                {formData.metaKeywords.map((keyword, index) => (
+                  <div key={index} className="flex gap-2 items-center">
+                    <Input
+                      value={keyword}
+                      onChange={(e) =>
+                        handleArrayFieldChange(
+                          "metaKeywords",
+                          index,
+                          e.target.value
+                        )
+                      }
+                      placeholder="Enter keyword"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        removeArrayFieldItem("metaKeywords", index)
+                      }
+                      className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
+                      disabled={
+                        formData.metaKeywords.length <= 1 && index === 0
+                      }
+                    >
+                      <FiTrash2 className="w-4 h-4" />
+                    </Button>
+                    {index === formData.metaKeywords.length - 1 && (
+                      <Button
+                        type="button"
+                        variant="edit"
+                        size="sm"
+                        onClick={() => addArrayFieldItem("metaKeywords", "")}
+                        className="gap-2 rounded border-2"
+                      >
+                        <FiPlus className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <Label className="text-gray-700">Tags</Label>
+              <div className="space-y-2">
+                {formData.tags.map((tag, index) => (
+                  <div key={index} className="flex gap-2 items-center">
+                    <Input
+                      value={tag}
+                      onChange={(e) =>
+                        handleArrayFieldChange("tags", index, e.target.value)
+                      }
+                      placeholder="Enter tag"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeArrayFieldItem("tags", index)}
+                      className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-md"
+                      disabled={formData.tags.length <= 1 && index === 0}
+                    >
+                      <FiTrash2 className="w-4 h-4" />
+                    </Button>
+                    {index === formData.tags.length - 1 && (
+                      <Button
+                        type="button"
+                        variant="edit"
+                        size="sm"
+                        onClick={() => addArrayFieldItem("tags", "")}
+                        className="gap-2 rounded border-2"
+                      >
+                        <FiPlus className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className="flex gap-4 justify-start pb-8">
+          <Button
+            type="button"
+            variant="edit"
+            className="border-gray-300 hover:bg-gray-50 rounded-md px-8"
+            onClick={() => {
+              // Reset form to initial state
+              const searchParams = new URLSearchParams(window.location.search);
+              const editDraftId = searchParams.get("editDraft");
+
+              if (editDraftId) {
+                // Reload the page to clear the draft
+                window.location.href = window.location.pathname;
+              } else {
                 setFormData({
                   title: "",
                   productStyle: [],
@@ -2507,43 +2277,46 @@ const AddProduct = () => {
                   description: "",
                   occasion: [],
                   jewelleryType: "",
-
+                  returnPolicyNew: "",
+                  noteNew: "",
                   length: "",
                   width: "",
                   height: "",
-
                   karigarName: "",
                   karigarEmail: "",
                   karigarPhone: "",
                   karigarLocation: "",
                   karigarExpertise: "",
                   karigarBio: "",
-
                   metaTitle: "",
                   metaDescription: "",
                   metaKeywords: [""],
                   tags: [""],
+                  commonVariantFields: {
+                    productSize: [],
+                    gemstone: "",
+                    gemstoneWeightCarat: "",
+                    numberOfDiamonds: "",
+                    numberOfSideDiamonds: "",
+                    sideDiamondPriceCarat: "",
+                    sideDiamondWeight: "",
+                    sideDiamondQuality: "",
+                    stock: "",
+                    gst: "",
 
+                    screwOption: [
+                      { screwType: "", screwMaterial: "", notes: "" },
+                    ],
+                  },
+                  commonMediaUploads: {},
                   productVariantData: [
                     {
                       metal: "",
-                      gemstone: "",
                       metalColor: "",
-                      gemstoneColor: "",
-                      productSize: "",
-                      makingChargeCategorySetId: "",
+                      metalWeightGram: "",
                       makingChargeWeightRangeId: "",
                       karigar: "",
-                      metalWeightGram: "",
-                      gemstoneWeightCarat: "",
-                      stock: "",
-                      gst: "",
                       isActive: false,
-                      // isNewArrival: false,
-                      // newArrivalUntil: "",
-                      returnPolicy: "",
-                      note: "",
-                      screwOption: [],
                       continueSelling: false,
                       images: [],
                       imagePreviews: [],
@@ -2553,21 +2326,21 @@ const AddProduct = () => {
                 setShowKarigarSection(false);
                 setErrors({});
                 window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            >
-              Reset
-            </Button>
-            <Button
-              type="submit"
-              className="bg-gray-900 text-white hover:bg-gray-800 rounded-md px-8"
-              disabled={loading}
-            >
-              {loading ? "Creating..." : "Create"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </>
+              }
+            }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="submit"
+            className="bg-gray-900 text-white hover:bg-gray-800 rounded-md px-8"
+            disabled={loading}
+          >
+            {loading ? "Creating..." : "Create"}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 };
 
