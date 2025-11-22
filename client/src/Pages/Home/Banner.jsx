@@ -79,13 +79,14 @@ const Banner = memo(({ banners }) => {
                 {banner.mobileFiles.endsWith(".mp4") ? (
                   <video
                     src={banner.mobileFiles}
-                    loading="lazy"
+                    loading={index === 0 ? "eager" : "lazy"}
                     autoPlay
                     loop
                     muted
                     playsInline
                     className="w-full h-full object-cover"
                     aria-label={banner.title}
+                    preload={index === 0 ? "auto" : "metadata"}
                   />
                 ) : (
                   <img
@@ -93,6 +94,9 @@ const Banner = memo(({ banners }) => {
                     alt={banner.title}
                     loading="lazy"
                     className="w-full h-full object-cover"
+                    fetchpriority={index === 0 ? "high" : "auto"}
+                    width="800"
+                    height="600"
                   />
                 )}
               </div>
@@ -107,13 +111,17 @@ const Banner = memo(({ banners }) => {
                     playsInline
                     className="w-full h-full object-cover"
                     aria-label={banner.title}
+                    preload={index === 0 ? "auto" : "metadata"}
                   />
                 ) : (
                   <img
                     src={banner.imageUrl}
                     alt={banner.title}
-                    loading="lazy"
+                    loading={index === 0 ? "eager" : "lazy"}
                     className="w-full h-full object-cover"
+                    fetchpriority={index === 0 ? "high" : "auto"}
+                    width="1200"
+                    height="600"
                   />
                 )}
               </div>
