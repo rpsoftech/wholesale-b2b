@@ -94,7 +94,7 @@ const Banner = memo(({ banners }) => {
                     alt={banner.title}
                     loading="lazy"
                     className="w-full h-full object-cover"
-                    fetchpriority={index === 0 ? "high" : "auto"}
+                    priority={index === 0 ? "high" : "auto"}
                     width="800"
                     height="600"
                   />
@@ -119,7 +119,7 @@ const Banner = memo(({ banners }) => {
                     alt={banner.title}
                     loading={index === 0 ? "eager" : "lazy"}
                     className="w-full h-full object-cover"
-                    fetchpriority={index === 0 ? "high" : "auto"}
+                    priority={index === 0 ? "high" : "auto"}
                     width="1200"
                     height="600"
                   />
