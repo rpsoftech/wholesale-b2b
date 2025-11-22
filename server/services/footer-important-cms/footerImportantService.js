@@ -37,12 +37,13 @@ const footerImportantService = {
         where: { id },
       });
       if (!page) throw new Error("This page not found!");
+      
+      await RedisService.invalidateModel(MODEL_NAME);
 
       return await prisma.footerImportantLinkCMS.update({
         where: { id },
         data,
       });
-      await RedisService.invalidateModel(MODEL_NAME);
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }

@@ -97,12 +97,12 @@ const currencyService = {
         throw new Error("Currency not found");
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return await prisma.currency.update({
         where: { id },
         data,
       });
-
-      await RedisService.invalidateModel(MODEL_NAME);
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }

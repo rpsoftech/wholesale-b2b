@@ -14,12 +14,11 @@ const blogService = {
     });
     if (existing) throw new Error("Blog with this title already exists");
 
+    await RedisService.invalidateModel(MODEL_NAME);
+
     return await prisma.blogPost.create({
       data: { ...data, publishedAt: new Date() },
     });
-
-        await RedisService.invalidateModel(MODEL_NAME);
-    
   },
 
   async getAllBlogs(query) {
@@ -223,7 +222,7 @@ const blogService = {
           : existing.slug,
       },
     });
-    
+
     await RedisService.invalidateModel(MODEL_NAME);
 
     return updated;
