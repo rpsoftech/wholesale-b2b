@@ -61,8 +61,13 @@ import { Slider } from "../../components/ui/slider";
 const ProductPage = React.memo(() => {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
-  const { addToWishlist, removeFromWishlist, isInWishlist, wishlistItems } =
-    useWishlist();
+  const {
+    addToWishlist,
+    removeFromWishlist,
+    isInWishlist,
+    wishlistItems,
+    isProductLoading,
+  } = useWishlist();
 
   const [sort, setSort] = useState("A-Z");
   const [isOpen, setIsOpen] = useState(true);
@@ -134,7 +139,7 @@ const ProductPage = React.memo(() => {
               (item) => item.productVariantId === productId
             );
             if (wishlistItem) {
-              removeFromWishlist(wishlistItem.id);
+              removeFromWishlist(wishlistItem.id, productId);
             }
           },
         });
@@ -420,11 +425,13 @@ const ProductPage = React.memo(() => {
       return filterValue.length > 0;
     }
 
-     // Handle string values (like dailyWear)
-  if (typeof filterValue === 'string') {
-    return filterValue !== '' && filterValue !== undefined && filterValue !== null;
-  }
-  
+    // Handle string values (like dailyWear)
+    if (typeof filterValue === "string") {
+      return (
+        filterValue !== "" && filterValue !== undefined && filterValue !== null
+      );
+    }
+
     // Special handling for price range
     if (filterTitle === "minPrice" || filterTitle === "maxPrice") {
       const DEFAULT_MIN_PRICE = 0;
@@ -726,15 +733,15 @@ const ProductPage = React.memo(() => {
             count: 0,
           })) || [],
       },
-       {
+      {
         title: "dailyWear",
         displayTitle: "SHOP BY DAILY WEAR",
         options:
-        sideFilterData?.dailyWear?.map((daily) => ({
-          slug: daily?.slug,
-          label: daily?.name.toLowerCase(),
-          count: daily?.count || 0,
-        })) || [],
+          sideFilterData?.dailyWear?.map((daily) => ({
+            slug: daily?.slug,
+            label: daily?.name.toLowerCase(),
+            count: daily?.count || 0,
+          })) || [],
       },
       // {
       //   title: "collectionSlug",
@@ -1268,11 +1275,16 @@ const ProductPage = React.memo(() => {
                         key={`${product.id}-${index}`}
                         className="product-card bg-white   hover:shadow-md group transition duration-200 overflow-hidden relative"
                       >
-                        {product.isNewArrival && (                       
-                        <span className="new-arrival-badge absolute -top-2 sm:-top-3 -left-2 sm:-left-3   z-10">
-                         <img src="/NewArrival.png" loading="lazy" alt="New Arrival icon" className="size-14 sm:size-20"/>
-                        </span>
-                        )}  
+                        {product.isNewArrival && (
+                          <span className="new-arrival-badge absolute -top-2 sm:-top-3 -left-2 sm:-left-3   z-10">
+                            <img
+                              src="/NewArrival.png"
+                              loading="lazy"
+                              alt="New Arrival icon"
+                              className="size-14 sm:size-20"
+                            />
+                          </span>
+                        )}
                         <button
                           ref={(el) => (wishlistRefs.current[product.id] = el)}
                           className="wishlist-btn absolute top-2 md:top-4 z-20 right-2 md:right-4 p-2 bg-white/80 rounded-full cursor-pointer hover:bg-white transition-colors duration-200"
@@ -1282,8 +1294,13 @@ const ProductPage = React.memo(() => {
                               ? "Remove from wishlist"
                               : "Add to wishlist"
                           }
+                          disabled={isProductLoading(product.id)}
                         >
-                          {isProductWishlisted ? (
+                          {isProductLoading(product.id) ? (
+                            <div className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center">
+                              <div className="w-3 h-3 md:w-4 md:h-4 border-[2.5px] border-dashed border-brown border-t-transparent rounded-full animate-spin"></div>
+                            </div>
+                          ) : isProductWishlisted ? (
                             <FaHeart className="text-brown fill-brown w-4 h-4 md:w-5 md:h-5" />
                           ) : (
                             <FaRegHeart className="text-gray-600 w-4 h-4 md:w-5 md:h-5 group-hover:text-[#C68B73] transition-colors duration-200" />

@@ -5,6 +5,7 @@ import { RedisService } from "../../utils/redisService.js";
 
 const MODEL_NAME = "indexPagePublicAPI";
 const MODEL_NAME_TWO = "productStyleByJewelryType";
+const MODEL_NAME_THREE = "sidebarData";
 
 const publicService = {
   async getPublicIndexData(query) {
@@ -238,6 +239,11 @@ const publicService = {
       const jewelryTypeSlug =
         query["jewelryTypeSlug[]"] || query.jewelryTypeSlug;
 
+      const cacheKey = `${MODEL_NAME_THREE}:filterData:${jewelryTypeSlug || "all"}`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
       // Execute all queries in parallel using Promise.all
       const [
         jewelleryType,
@@ -607,7 +613,7 @@ const publicService = {
         count: item._count.id,
       }));
 
-      return {
+      const result = {
         jewelleryType,
         style,
         shape: shapeGroups,
@@ -620,6 +626,9 @@ const publicService = {
         caratWeightRanges: formattedCaratRanges,
         dailyWear: formattedDailyWear,
       };
+      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME_THREE);
+
+      return result;
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);
     }
