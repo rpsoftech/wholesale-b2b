@@ -14,6 +14,7 @@ import "./cronJobs/metalPriceCron.js";
 import apiRoutes from "./routes/modules.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { initializeRedis } from "./utils/redisClient.js";
 
 dotenv.config();
 const { Pool } = pkg;
@@ -41,7 +42,7 @@ app.use(
     resave: false, // Don't save session if unmodified
     saveUninitialized: false, // Don't create session until something is stored
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24  * 7, // 7 day session
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 day session
     },
   })
 );
@@ -86,6 +87,14 @@ io.on("connection", (socket) => {
 
 // Export io instance for use in utils like stock alerts
 export { io };
+
+try {
+  await initializeRedis();
+  console.log("✅ Redis initialized successfully");
+} catch (error) {
+  console.log("⚠️ Redis initialization failed, but continuing without cache");
+  console.log("💡 Make sure Redis is installed and running");
+}
 
 // Start Server
 server.listen(port, () => {
