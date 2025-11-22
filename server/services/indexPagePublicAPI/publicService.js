@@ -1,11 +1,21 @@
 import prisma from "../../config/prismaClient.js";
 import { paginate } from "../../utils/pagination.js";
 import productVariantService from "../../services/productVariant/productVariantService.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "indexPagePublicAPI";
+const MODEL_NAME_TWO = "productStyleByJewelryType";
 
 const publicService = {
   async getPublicIndexData(query) {
     try {
       let whereFilter = {};
+      const cacheKey = `${MODEL_NAME}:indexPageData`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        console.log("✅ Returning cached jewelry types");
+        return cachedResult;
+      }
 
       const [
         banner,
@@ -204,7 +214,7 @@ const publicService = {
         }),
       ]);
 
-      return {
+      const result = {
         banner,
         newArrivals: newArrival,
         collections: collection,
@@ -215,6 +225,9 @@ const publicService = {
         reviewFeedBack,
         occasions,
       };
+      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+
+      return result;
     } catch (error) {
       throw new Error("Error fetching index page data: " + error.message);
     }
@@ -237,7 +250,7 @@ const publicService = {
         occasion,
         color,
         caratWeightRanges,
-        dailyWear
+        dailyWear,
       ] = await Promise.all([
         // Jewelry type query
         prisma.jewelryType.findMany({
@@ -485,16 +498,15 @@ const publicService = {
   ORDER BY ar.sort_order
 `,
 
- prisma.productVariant.groupBy({
-        by: ['dailyWear'],
-        where: {
-          isActive: true
-        },
-        _count: {
-          id: true
-        }
-      })
-
+        prisma.productVariant.groupBy({
+          by: ["dailyWear"],
+          where: {
+            isActive: true,
+          },
+          _count: {
+            id: true,
+          },
+        }),
       ]);
 
       // const formattedCaratRanges = caratWeightRanges.map((range) => ({
@@ -588,12 +600,12 @@ const publicService = {
         };
       });
 
-       // Format daily wear data - NEW
-    const formattedDailyWear = dailyWear.map((item) => ({
-      name: item.dailyWear.replace(/_/g, ' '), // Convert WORK_WEAR to "WORK WEAR"
-      slug: item.dailyWear, 
-      count: item._count.id
-    }));
+      // Format daily wear data - NEW
+      const formattedDailyWear = dailyWear.map((item) => ({
+        name: item.dailyWear.replace(/_/g, " "), // Convert WORK_WEAR to "WORK WEAR"
+        slug: item.dailyWear,
+        count: item._count.id,
+      }));
 
       return {
         jewelleryType,
@@ -603,10 +615,10 @@ const publicService = {
         diamondColor: colorGroups,
         diamondGemstone,
         collection,
-        occasion:occasionsWithTotalVariants,
+        occasion: occasionsWithTotalVariants,
         color,
         caratWeightRanges: formattedCaratRanges,
-         dailyWear: formattedDailyWear,
+        dailyWear: formattedDailyWear,
       };
     } catch (error) {
       throw new Error("Error fetching filter data: " + error.message);
@@ -615,6 +627,11 @@ const publicService = {
 
   async fetchProductStylesByJewelryType(jewelryTypeSlug) {
     try {
+      const cacheKey = `${MODEL_NAME_TWO}:slug:${jewelryTypeSlug}`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
       const productStyles = await prisma.productStyle.findMany({
         where: {
           jewelryType: {
@@ -641,6 +658,12 @@ const publicService = {
         },
       });
 
+      await RedisService.setCache(
+        cacheKey,
+        productStyles,
+        10 * 60,
+        MODEL_NAME_TWO
+      );
       return productStyles;
     } catch (error) {
       throw new Error(
@@ -648,7 +671,6 @@ const publicService = {
       );
     }
   },
-
 
   async bulkCreateDeliveryServiceAreas(serviceAreas) {
     try {
@@ -675,10 +697,12 @@ const publicService = {
 
             // Validate required fields
             if (!deliveryPincode || !deliveryCity || !state || !region) {
-              console.log(`Skipping area with missing required fields: ${deliveryPincode}`);
+              console.log(
+                `Skipping area with missing required fields: ${deliveryPincode}`
+              );
               skippedAreas.push({
                 pincode: deliveryPincode,
-                reason: "Missing required fields"
+                reason: "Missing required fields",
               });
               continue;
             }
@@ -709,7 +733,9 @@ const publicService = {
                     isActive,
                   },
                 });
-                console.log(`Updated delivery service area: ${deliveryPincode}`);
+                console.log(
+                  `Updated delivery service area: ${deliveryPincode}`
+                );
               } else {
                 // Create new area
                 createdArea = await tx.deliveryServiceArea.create({
@@ -728,7 +754,9 @@ const publicService = {
                     isActive,
                   },
                 });
-                console.log(`Created delivery service area: ${deliveryPincode}`);
+                console.log(
+                  `Created delivery service area: ${deliveryPincode}`
+                );
               }
 
               createdAreas.push(createdArea);
@@ -736,7 +764,7 @@ const publicService = {
               console.error(`Error processing area ${deliveryPincode}:`, error);
               skippedAreas.push({
                 pincode: deliveryPincode,
-                reason: error.message
+                reason: error.message,
               });
             }
           }
@@ -758,49 +786,44 @@ const publicService = {
       );
     } catch (error) {
       console.error("Bulk delivery service area creation failed:", error);
-      throw new Error("Bulk delivery service area creation failed: " + error.message);
+      throw new Error(
+        "Bulk delivery service area creation failed: " + error.message
+      );
     }
   },
 
   async getDeliveryServiceAreas(filters = {}) {
-    const {
-      pincode,
-      city,
-      state,
-      region,
-      page = 1,
-      limit = 50,
-    } = filters;
+    const { pincode, city, state, region, page = 1, limit = 50 } = filters;
 
     const skip = (page - 1) * limit;
-    
+
     const where = {};
-    
+
     if (pincode) {
       where.deliveryPincode = {
         contains: pincode,
-        mode: 'insensitive'
+        mode: "insensitive",
       };
     }
-    
+
     if (city) {
       where.deliveryCity = {
         contains: city,
-        mode: 'insensitive'
+        mode: "insensitive",
       };
     }
-    
+
     if (state) {
       where.state = {
         contains: state,
-        mode: 'insensitive'
+        mode: "insensitive",
       };
     }
-    
+
     if (region) {
       where.region = {
         contains: region,
-        mode: 'insensitive'
+        mode: "insensitive",
       };
     }
 
@@ -810,7 +833,7 @@ const publicService = {
         skip,
         take: limit,
         orderBy: {
-          deliveryPincode: 'asc',
+          deliveryPincode: "asc",
         },
       }),
       prisma.deliveryServiceArea.count({ where }),

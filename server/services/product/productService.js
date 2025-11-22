@@ -9,6 +9,9 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
 import productVariantService from "../productVariant/productVariantService.js";
 import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "product";
 
 const productService = {
   async createProduct(data) {
@@ -575,89 +578,14 @@ const productService = {
     }
   },
 
-  //fetch public product by slug name.......................
-  // async getProductBySlug(productSlug) {
-  //   if (!productSlug) {
-  //     throw {
-  //       message: "Product slug is required",
-  //     };
-  //   }
-  //   const product = await prisma.product.findUnique({
-  //     where: { productSlug },
-  //     include: {
-  //       jewelryType: {
-  //         select: {
-  //           name: true,
-  //         },
-  //       },
-  //       occasion: {
-  //         select: {
-  //           name: true,
-  //           description: true,
-  //         },
-  //       },
-  //       collection: {
-  //         select: {
-  //           name: true,
-  //           description: true,
-  //         },
-  //       },
-  //       productStyle: {
-  //         select: {
-  //           name: true,
-  //           description: true,
-  //         },
-  //       },
-  //       productVariant: {
-  //         include: {
-  //           metalColor: {
-  //             select: {
-  //               id: true,
-  //               metalColorSlug: true,
-  //               name: true,
-  //             },
-  //           },
-  //           metalVariant: {
-  //             include: {
-  //               // MetalColorVariant: { include: { metalColor: true } },
-  //               metalType: {
-  //                 select: {
-  //                   id: true,
-  //                   name: true,
-  //                 },
-  //               },
-  //             },
-  //           },
-  //           gemstoneVariant: {
-  //             include: {
-  //               // GemstoneColorVariant: { include: { gemstoneColor: true } },
-  //               gemstoneType: {
-  //                 select: {
-  //                   id: true,
-  //                   name: true,
-  //                 },
-  //               },
-  //             },
-  //           },
-  //           MakingChargeWeightRange: true,
-  //           productVariantImage: true,
-  //           productSize: true,
-  //         },
-  //       },
-  //     },
-  //   });
-
-  //   if (!product) {
-  //     throw {
-  //       message: "Product not found",
-  //     };
-  //   }
-  //   return product;
-  // },
-
   async getProductBySlug(productVariantSlug) {
     if (!productVariantSlug) {
       throw { message: "Product variant slug is required" };
+    }
+    const cacheKey = `${MODEL_NAME}:slug:${productVariantSlug}`;
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
     }
 
     // First find the specific variant to get its details
@@ -827,6 +755,13 @@ const productService = {
       currentVariant,
       ...allVariants.filter((v) => v.id !== currentVariant.id),
     ];
+
+    await RedisService.setCache(
+      cacheKey,
+      product,
+      10 * 60,
+      MODEL_NAME
+    );
 
     return product;
   },

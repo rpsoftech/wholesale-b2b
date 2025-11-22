@@ -18,7 +18,6 @@ const jewelryTypeService = {
       return cachedResult;
     }
 
-    console.log("🔄 Cache miss - fetching from database");
 
     let whereFilter = {};
     //searching................

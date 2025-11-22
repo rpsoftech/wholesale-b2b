@@ -4,6 +4,9 @@ import { generateSlug } from "../../utils/autogenerateSlug.js";
 import calculateCharge from "../../utils/calculatingMakingPrice.js";
 import { generateSku } from "../../utils/generateSKU.js";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "productVariant";
 
 const productVariantService = {
   //  async createProductVariant({
@@ -1030,6 +1033,15 @@ const productVariantService = {
       } = query;
       console.log("query===>", query);
 
+      const cacheKey = `${MODEL_NAME}:${JSON.stringify(query)}`;
+
+      // Step 1: Pehle cache check karein
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        console.log("✅ Returning cached jewelry types");
+        return cachedResult;
+      }
+
       let whereFilter = { isActive: true };
 
       //product variant searching..............................................
@@ -1837,7 +1849,7 @@ const productVariantService = {
       const hasMore = skip + productVariant.length < totalCount;
       const loadedCount = skip + productVariant.length;
 
-      return {
+      const result = {
         productVariant,
         pagination: {
           skip,
@@ -1847,6 +1859,9 @@ const productVariantService = {
           loadedCount,
         },
       };
+      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+
+      return result;
     } catch (error) {
       console.log(error);
       throw error;
@@ -2195,7 +2210,7 @@ const productVariantService = {
                 },
               },
               note: {
-                 where: { isActive: true },
+                where: { isActive: true },
                 select: {
                   id: true,
                   title: true,
@@ -2210,9 +2225,9 @@ const productVariantService = {
             },
           },
           productSize: {
-            orderBy:{
-              label:"asc"
-            }
+            orderBy: {
+              label: "asc",
+            },
           },
           metalColor: {
             select: {

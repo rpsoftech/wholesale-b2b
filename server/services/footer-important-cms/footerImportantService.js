@@ -1,8 +1,20 @@
 import prisma from "../../config/prismaClient.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "footerImportantCMS";
 
 const footerImportantService = {
   async getPageBySlug(slug) {
-    return await prisma.footerImportantLinkCMS.findUnique({ where: { slug } });
+    const cacheKey = `${MODEL_NAME}:slug:${slug}`;
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
+    }
+    const result = await prisma.footerImportantLinkCMS.findUnique({
+      where: { slug },
+    });
+    await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+    return result;
   },
 
   async getAllPages() {
@@ -30,6 +42,7 @@ const footerImportantService = {
         where: { id },
         data,
       });
+      await RedisService.invalidateModel(MODEL_NAME);
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
