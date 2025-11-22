@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 
 import { getAnnouncementPublicBanners } from "../../api/Public/publicApi";
-import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -98,24 +97,12 @@ const Advertisement = () => {
             ) : null}
 
             <div className="relative ">
-              {/* {!data.title || !data.content ? (
-          <Button
-            variant="secondary"
-            size="icon"
-            className="absolute top-6 sm:top-7 right-6 sm:right-7 z-50 bg-white/90 hover:bg-white text-gray-800 rounded-full w-6 sm:w-10 h-6 sm:h-10"
-            onClick={handleClose}
-          >
-            <X className="h-5 w-5" />
-          </Button>
-          ) : null} */}
-
               <Link
                 to={data.redirectUrl || "#"}
                 className={`relative w-full h-full flex items-center justify-center  ${
                   data.redirectUrl ? "cursor-pointer" : ""
                 }`}
               >
-                {/* Desktop Image - Larger on all breakpoints */}
                 <img
                   src={data.imageDesktopUrl}
                   alt="Announcement Banner"
@@ -123,7 +110,6 @@ const Advertisement = () => {
                   className="hidden sm:block w-auto h-auto xl:max-h-[80vh] object-contain rounded-xl shadow-2xl"
                 />
 
-                {/* Mobile Image */}
                 <img
                   src={data.imageMobileUrl || data.imageDesktopUrl}
                   alt="Announcement Banner"
