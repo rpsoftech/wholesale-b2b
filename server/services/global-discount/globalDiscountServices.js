@@ -439,7 +439,6 @@ const globalDiscountService = {
     const variants = await prisma.productVariant.findMany({
       where: {
         id: { in: variantIds },
-        isActive: true,
       },
       include: {
         metalVariant: true,
@@ -448,6 +447,8 @@ const globalDiscountService = {
         GemstoneDiscount: true,
       },
     });
+
+    
 
     const results = [];
 
@@ -536,7 +537,6 @@ const globalDiscountService = {
     const variants = await prisma.productVariant.findMany({
       where: {
         id: { in: variantIds },
-        isActive: true,
       },
       include: {
         metalVariant: true,

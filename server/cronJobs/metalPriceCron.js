@@ -135,43 +135,43 @@ async function updateLatestCombinedMetalPrices() {
 
     console.log("Starting metal variant price updates...");
 
-  
-
     // Better mapping function with fallbacks
     const getPriceForVariant = (variant) => {
       const purity = variant.purityLabel.toUpperCase().trim();
-      
+
       switch (variant.metalType.name) {
-        case 'GOLD':
+        case "GOLD":
           const goldMapping = {
-            '24K': metalPrices.gold['24kt'],
-            '22K': metalPrices.gold['22kt'], 
-            '18K': metalPrices.gold['18kt'],
-            '14K': metalPrices.gold['14kt'],
-            '10K': metalPrices.gold['10kt'],
-            '9K': metalPrices.gold['9kt'],
-            '21K': metalPrices.gold['21kt'],
-            '21.6K': metalPrices.gold['21.6kt'],
+            "24K": metalPrices.gold["24kt"],
+            "22K": metalPrices.gold["22kt"],
+            "18K": metalPrices.gold["18kt"],
+            "14K": metalPrices.gold["14kt"],
+            "10K": metalPrices.gold["10kt"],
+            "9K": metalPrices.gold["9kt"],
+            "21K": metalPrices.gold["21kt"],
+            "21.6K": metalPrices.gold["21.6kt"],
           };
-          
-          return goldMapping[purity] || 
-                 Object.entries(goldMapping).find(([key]) => 
-                   purity.includes(key) || key.includes(purity)
-                 )?.[1];
-                 
-        case 'SILVER':
-          if (purity === '925') {
-            return metalPrices.silver['925Sterling'];
+
+          return (
+            goldMapping[purity] ||
+            Object.entries(goldMapping).find(
+              ([key]) => purity.includes(key) || key.includes(purity)
+            )?.[1]
+          );
+
+        case "SILVER":
+          if (purity === "925") {
+            return metalPrices.silver["925Sterling"];
           }
           break;
-          
-        case 'PLATINUM':
-          if (purity === '100') {
-            return metalPrices.platinum['100Percent'];
+
+        case "PLATINUM":
+          if (purity === "100") {
+            return metalPrices.platinum["100Percent"];
           }
           break;
       }
-      
+
       return null;
     };
 
@@ -179,22 +179,26 @@ async function updateLatestCombinedMetalPrices() {
     for (const variant of metalVariants) {
       try {
         const newPrice = getPriceForVariant(variant);
-        
+
         if (!newPrice) {
-          console.log(`❌ No matching price found for ${variant.metalType.name} ${variant.purityLabel}`);
+          console.log(
+            `❌ No matching price found for ${variant.metalType.name} ${variant.purityLabel}`
+          );
           continue;
         }
 
         // Round to 2 decimal places for consistency
         const roundedNewPrice = Math.round(newPrice * 100) / 100;
         const currentPrice = variant.metalPriceInGram;
-        
+
         // Check if price actually changed (with small threshold to avoid floating point issues)
         const priceChanged = Math.abs(roundedNewPrice - currentPrice) > 0.01;
 
         if (priceChanged) {
-          console.log(`🔄 Updating ${variant.metalType.name} ${variant.purityLabel}: ${currentPrice} → ${roundedNewPrice}`);
-          
+          console.log(
+            `🔄 Updating ${variant.metalType.name} ${variant.purityLabel}: ${currentPrice} → ${roundedNewPrice}`
+          );
+
           // Generate new slug with updated price (same pattern as updateMetalVariant)
           const updatedSlug = generateSlug(
             `${variant.metalType.name}-${variant.purityLabel}-${roundedNewPrice}`
@@ -204,14 +208,14 @@ async function updateLatestCombinedMetalPrices() {
           updateOperations.push(
             prisma.metalVariant.update({
               where: { id: variant.id },
-              data: { 
+              data: {
                 metalPriceInGram: roundedNewPrice,
                 metalVariantSlug: updatedSlug,
-                updatedAt: new Date()
-              }
+                updatedAt: new Date(),
+              },
             })
           );
-          
+
           // Create history record
           updateOperations.push(
             prisma.metalVariantHistory.create({
@@ -221,11 +225,11 @@ async function updateLatestCombinedMetalPrices() {
                 purityLabel: variant.purityLabel,
                 metalPriceInGram: roundedNewPrice,
                 byBackPrice: variant.byBackPrice || 0,
-                updatedAt: new Date()
-              }
+                updatedAt: new Date(),
+              },
             })
           );
-          
+
           // ✅ Price changed → Update all affected product variants (same pattern as updateMetalVariant)
           const relatedVariants = await prisma.productVariant.findMany({
             where: { metalVariantId: variant.id },
@@ -233,20 +237,26 @@ async function updateLatestCombinedMetalPrices() {
               gemstoneVariant: true,
               MakingChargeWeightRange: true,
               GlobalDiscount: true,
+              GemstoneDiscount: true,
             },
           });
 
-          console.log(`Found ${relatedVariants.length} related product variants for ${variant.metalType.name} ${variant.purityLabel}`);
+          console.log(
+            `Found ${relatedVariants.length} related product variants for ${variant.metalType.name} ${variant.purityLabel}`
+          );
 
           // Update each related product variant using the same calculateFinalProductCost function
           for (const productVariant of relatedVariants) {
             const metalVariant = { metalPriceInGram: roundedNewPrice };
-            const { final, finalWithGst, metalCost } = calculateFinalProductCost(
-              productVariant,
-              metalVariant,
-              productVariant.gemstoneVariant,
-              productVariant.MakingChargeWeightRange
-            );
+            const { final, finalWithGst, metalCost } =
+              calculateFinalProductCost(
+                productVariant,
+                metalVariant,
+                productVariant.gemstoneVariant,
+                productVariant.MakingChargeWeightRange,
+                productVariant.GemstoneDiscount,
+                productVariant.GlobalDiscount
+              );
 
             updateOperations.push(
               prisma.productVariant.update({
@@ -255,17 +265,18 @@ async function updateLatestCombinedMetalPrices() {
                   sellingPrice: final,
                   finalPrice: finalWithGst,
                   metalPrice: metalCost,
-                  updatedAt: new Date()
+                  updatedAt: new Date(),
                 },
               })
             );
           }
-          
+
           updatedCount++;
         } else {
-          console.log(`✅ No change for ${variant.metalType.name} ${variant.purityLabel}: ${currentPrice}`);
+          console.log(
+            `✅ No change for ${variant.metalType.name} ${variant.purityLabel}: ${currentPrice}`
+          );
         }
-        
       } catch (error) {
         console.error(`💥 Error processing variant ${variant.id}:`, error);
       }
@@ -274,15 +285,19 @@ async function updateLatestCombinedMetalPrices() {
     // Execute all update operations
     if (updateOperations.length > 0) {
       try {
-        console.log(`📊 Executing ${updateOperations.length} database operations...`);
+        console.log(
+          `📊 Executing ${updateOperations.length} database operations...`
+        );
         await prisma.$transaction(updateOperations);
-        console.log(`✅ Successfully updated ${updatedCount} metal variants and their related product variants`);
+        console.log(
+          `✅ Successfully updated ${updatedCount} metal variants and their related product variants`
+        );
       } catch (error) {
-        console.error('❌ Database transaction failed:', error);
+        console.error("❌ Database transaction failed:", error);
         throw error;
       }
     } else {
-      console.log('ℹ️ No metal variants needed updates');
+      console.log("ℹ️ No metal variants needed updates");
     }
 
     console.log(
@@ -292,12 +307,11 @@ async function updateLatestCombinedMetalPrices() {
     return {
       ...combinedData,
       variantsUpdated: updatedCount,
-      totalVariants: metalVariants.length
+      totalVariants: metalVariants.length,
     };
-    
   } catch (err) {
     console.error(`[${new Date().toISOString()}] [ERROR]`, err.message);
-    
+
     if (err.response) {
       console.error("Response error:", err.response.data);
     } else if (err.request) {
@@ -305,7 +319,7 @@ async function updateLatestCombinedMetalPrices() {
     } else {
       console.error("General error:", err.stack);
     }
-    
+
     throw err;
   }
 }

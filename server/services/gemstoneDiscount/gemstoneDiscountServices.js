@@ -351,7 +351,6 @@ const gemstoneDiscountService = {
     const variants = await prisma.productVariant.findMany({
       where: {
         id: { in: variantIds },
-        isActive: true,
       },
       include: {
         gemstoneVariant: true,
@@ -446,7 +445,7 @@ const gemstoneDiscountService = {
     }
 
     const variants = await prisma.productVariant.findMany({
-      where: { id: { in: variantIds }, isActive: true },
+      where: { id: { in: variantIds } },
       include: {
         gemstoneVariant: true,
         metalVariant: {
