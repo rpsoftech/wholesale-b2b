@@ -110,51 +110,30 @@ const adminController = {
     }
   },
 
-  // async adminLogin(request, response) {
-  //   try {
-  //     const result = await adminService.adminLoginFunction(
-  //       request.body,
-  //       request.session
-  //     );
-
-  //     if (result.statusCode === 206 && result.requiresOtp) {
-  //       return response.status(206).json({
-  //         message: result.message,
-  //         requiresOtp: true,
-  //       });
-  //     }
-
-  //     return response.status(200).json(result);
-  //   } catch (error) {
-  //     console.error("Error in adminLogin:", error);
-  //     // Handle OTP required case from error (for backward compatibility)
-  //     if (error.statusCode === 206 && error.requiresOtp) {
-  //       return response.status(206).json({
-  //         message: error.message,
-  //         requiresOtp: true,
-  //       });
-  //     }
-  //     // const prismaError = handlePrismaError(error);
-  //     return response.status(error.statusCode || 500).json({
-  //       message: error.message,
-  //       code: error.code,
-  //     });
-  //   }
-  // },
-
-  
-
-    async adminLogin(request, response) {
+  async adminLogin(request, response) {
     try {
       const result = await adminService.adminLoginFunction(
         request.body,
         request.session
       );
 
+      if (result.statusCode === 206 && result.requiresOtp) {
+        return response.status(206).json({
+          message: result.message,
+          requiresOtp: true,
+        });
+      }
+
       return response.status(200).json(result);
     } catch (error) {
       console.error("Error in adminLogin:", error);
-
+      // Handle OTP required case from error (for backward compatibility)
+      if (error.statusCode === 206 && error.requiresOtp) {
+        return response.status(206).json({
+          message: error.message,
+          requiresOtp: true,
+        });
+      }
       // const prismaError = handlePrismaError(error);
       return response.status(error.statusCode || 500).json({
         message: error.message,
@@ -162,6 +141,27 @@ const adminController = {
       });
     }
   },
+
+  
+
+  //   async adminLogin(request, response) {
+  //   try {
+  //     const result = await adminService.adminLoginFunction(
+  //       request.body,
+  //       request.session
+  //     );
+
+  //     return response.status(200).json(result);
+  //   } catch (error) {
+  //     console.error("Error in adminLogin:", error);
+
+  //     // const prismaError = handlePrismaError(error);
+  //     return response.status(error.statusCode || 500).json({
+  //       message: error.message,
+  //       code: error.code,
+  //     });
+  //   }
+  // },
 
   
   async checkSession(req, res) {
