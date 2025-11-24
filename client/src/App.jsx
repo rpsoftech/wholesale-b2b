@@ -139,6 +139,79 @@ function App() {
   //   return () => clearInterval(interval);
   // }, []);
 
+  // useEffect(() => {
+  //   // Only load on home page
+  //   if (location.pathname !== "/") {
+  //     // Remove script if exists when not on home page
+  //     const existingScript = document.getElementById("tawk-script");
+  //     if (existingScript) {
+  //       existingScript.remove();
+  //     }
+  //     return;
+  //   }
+
+  //   // Check if script already exists
+  //   if (document.getElementById("tawk-script")) return;
+
+  //   window.Tawk_API = window.Tawk_API || {};
+  //   window.Tawk_LoadStart = new Date();
+
+  //   const script = document.createElement("script");
+  //   script.id = "tawk-script";
+  //   script.async = true;
+  //   script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
+  //   script.charset = "UTF-8";
+  //   script.setAttribute("crossorigin", "*");
+
+  //   document.body.appendChild(script);
+
+  //   // Cleanup function
+  //   return () => {
+  //     const script = document.getElementById("tawk-script");
+  //     if (script) {
+  //       script.remove();
+  //     }
+  //   };
+  // }, [location.pathname]);
+
+   useEffect(() => {
+    if (location.pathname === "/") {
+      if (document.getElementById("tawk-script")) {
+        if (window.Tawk_API && window.Tawk_API.showWidget) {
+          window.Tawk_API.showWidget();
+        }
+        return;
+      }
+
+      window.Tawk_API = window.Tawk_API || {};
+      window.Tawk_LoadStart = new Date();
+
+      const script = document.createElement("script");
+      script.id = "tawk-script";
+      script.async = true;
+    script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
+      script.charset = "UTF-8";
+      script.setAttribute("crossorigin", "*");
+
+      script.onload = () => {
+        if (window.Tawk_API && window.Tawk_API.showWidget) {
+          window.Tawk_API.showWidget();
+        }
+      };
+
+      document.body.appendChild(script);
+    } else {
+      if (window.Tawk_API && window.Tawk_API.hideWidget) {
+        window.Tawk_API.hideWidget();
+      }
+
+      const existingScript = document.getElementById("tawk-script");
+      if (existingScript) {
+        existingScript.remove();
+      }
+    }
+  }, [location.pathname]);
+
   const isAuthPage =
     ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
     location.pathname.startsWith("/user-forgot-password/") ||
@@ -361,7 +434,7 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard && <ScrollToTop />}
+            {/* {!isAuthPage && !isAdminDashboard && <ScrollToTop />} */}
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}
