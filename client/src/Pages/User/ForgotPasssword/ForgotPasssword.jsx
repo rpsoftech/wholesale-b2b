@@ -39,11 +39,15 @@ export default function ForgotPassword() {
     <>
       <div className="relative 2xl:container mx-auto">
         <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
-          <img
-            src="/jupi_logos.webp"
+          <video
+            src="/Animae_logo.webm"
+            autoPlay
+            loop
+            muted
+            playsInline
             loading="lazy"
             alt="Jupi Logo"
-            className="h-8 sm:h-10"
+          className="h-11 sm:h-14"
           />
         </Link>
         <div className="min-h-screen text-xs xl:text-sm flex justify-between">

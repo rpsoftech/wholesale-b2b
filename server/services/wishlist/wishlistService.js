@@ -35,12 +35,12 @@ const wishlistService = {
   },
 
   async getUserWishlist(customerId) {
-    const cacheKey = `${MODEL_NAME}:${customerId}`;
-    // Try to get from cache first
-    const cached = await RedisService.getCache(cacheKey);
-    if (cached) {
-      return cached;
-    }
+    // const cacheKey = `${MODEL_NAME}:${customerId}`;
+    // // Try to get from cache first
+    // const cached = await RedisService.getCache(cacheKey);
+    // if (cached) {
+    //   return cached;
+    // }
     const wishlist = await prisma.wishlist.findMany({
       where: {
         customerId,
@@ -116,7 +116,7 @@ const wishlistService = {
       },
     });
 
-    await RedisService.setCache(cacheKey, wishlist, 1800, MODEL_NAME); // 30 minutes
+    // await RedisService.setCache(cacheKey, wishlist, 1800, MODEL_NAME); // 30 minutes
 
     return wishlist;
   },

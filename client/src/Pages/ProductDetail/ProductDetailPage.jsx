@@ -20,6 +20,9 @@ import { ImDownload2 } from "react-icons/im";
 import ImageCarouselModal from "../../components/ImageCarouselModal/ImageCarouselModal";
 import { formatSizeUnit } from "../../lib/sizeUtils";
 import Hightlight from "../../components/Highlight/Highlight";
+import { usePincodeValidation } from "../../Hooks/usePincodeValidation";
+import { Country } from "country-state-city";
+import Select from "react-select";
 
 export default function ProductDetailPage() {
   const { convertPrice, currency, getCurrencySymbol } =
@@ -27,9 +30,11 @@ export default function ProductDetailPage() {
   const {
     addToWishlist,
     removeFromWishlist,
+    removeFromWishlistForDetail,
     isInWishlist,
     wishlistCount,
     addWishLoading,
+    isProductLoading,
   } = useWishlist();
   const { addToRecentlyViewed } = useContext(AuthContext);
   const [showSharePopup, setShowSharePopup] = useState(false);
@@ -54,6 +59,29 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [isCarouselOpen, setIsCarouselOpen] = useState(false);
   const [carouselStartIndex, setCarouselStartIndex] = useState(0);
+
+  const [selectedCountry, setSelectedCountry] = useState("IN");
+  const [pincode, setPincode] = useState("");
+  const [isCheckingServiceability, setIsCheckingServiceability] =
+    useState(false);
+  const [serviceabilityError, setServiceabilityError] = useState("");
+  const [isServiceable, setIsServiceable] = useState(false);
+
+  const {
+    isCheckingPincode,
+    pincodeError,
+    setPincodeError,
+    validatePincode,
+    handlePostalCodeChange,
+    validatePincodeBeforeSubmit,
+  } = usePincodeValidation();
+
+  // const countryOptions = Country.getAllCountries().map((country) => ({
+  //   label: country.name,
+  //   value: country.isoCode,
+  //   name: country.name,
+  // }));
+
   const [openSections, setOpenSections] = useState({
     description: true,
     shipping: true,
@@ -299,7 +327,7 @@ export default function ProductDetailPage() {
   // console.log("sideDiamondPrice", sideDiamondPrice);
 
   // Get main gemstone price (before discount)
-  let mainGemstonePrice = gemsPrice *gemsWeight || 0;
+  let mainGemstonePrice = gemsPrice * gemsWeight || 0;
   // console.log("mainGemstonePrice", mainGemstonePrice);
 
   const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
@@ -313,7 +341,7 @@ export default function ProductDetailPage() {
 
   // Apply gemstone discount ONLY to main gemstone price
   // console.log("mainGemstonePrice",mainGemstonePrice);
-  
+
   let mainGemstonePriceAfterDiscount = mainGemstonePrice;
 
   if (gemstoneDiscounts && gemstoneDiscounts.discountType) {
@@ -329,7 +357,6 @@ export default function ProductDetailPage() {
         (mainGemstonePriceAfterDiscount * gemstoneDiscounts.discountValue) /
         100;
     }
-    
   }
 
   // console.log(
@@ -646,6 +673,78 @@ export default function ProductDetailPage() {
                     </select>
                   </div>
                 ) : null}
+
+                {/* Pincode Input */}
+                {/* Pincode Input */}
+                <div>
+                  <label className="block mb-1 text-xs font-medium sm:text-sm ">
+                    Pincode
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={pincode}
+                      placeholder="Enter pincode"
+                      maxLength={6}
+                      onChange={async (e) => {
+                        const value = e.target.value.replace(/\D/g, "");
+                        setPincode(value);
+
+                        // Clear serviceability status when pincode changes
+                        if (value.length !== 6) {
+                          setServiceabilityError("");
+                          setIsServiceable(false);
+                          return;
+                        }
+
+                        // Auto-check serviceability when pincode reaches 6 digits
+                        setIsCheckingServiceability(true);
+                        setServiceabilityError("");
+                        setIsServiceable(false);
+
+                        try {
+                          const result = await validatePincode(value);
+                          console.log("result", result);
+
+                          if (result === true) {
+                            setIsServiceable(true);
+                            toast.success(`Delivery available to ${value}`);
+                          } else {
+                            setServiceabilityError(
+                              result.error ||
+                                `Delivery not available to ${value}`
+                            );
+                          }
+                        } catch (error) {
+                          setServiceabilityError(
+                            "Serviceability check failed. Please try again."
+                          );
+                          console.error("Serviceability error:", error);
+                        } finally {
+                          setIsCheckingServiceability(false);
+                        }
+                      }}
+                      className="flex-1 border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                    />
+                  </div>
+
+                  {/* Serviceability Status Messages */}
+                  {isCheckingServiceability && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      Checking serviceability for {pincode}...
+                    </p>
+                  )}
+                  {serviceabilityError && (
+                    <p className="text-xs text-red-600 mt-1">
+                      {serviceabilityError}
+                    </p>
+                  )}
+                  {isServiceable && !isCheckingServiceability && (
+                    <p className="text-xs text-green-600 mt-1 flex items-center">
+                      ✓ Delivery available to {pincode}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-col gap-2 sm:gap-2 mt-1 sm:mt-2">
@@ -713,23 +812,33 @@ export default function ProductDetailPage() {
                     aria-label="Add to Wishlist"
                     onClick={async () => {
                       if (isInWishlist(currentVariant?.id)) {
-                        await removeFromWishlist(currentVariant?.id);
+                        const wishlistItem = currentVariant?.Wishlist.find(
+                          (item) => item.productVariantId === currentVariant?.id
+                        );
+                        if (wishlistItem) {
+                          removeFromWishlist(
+                            wishlistItem.id,
+                            currentVariant?.id
+                          );
+                        }
                       } else {
                         await addToWishlist(currentVariant?.id);
                       }
                     }}
-                    disabled={addWishLoading}
+                    disabled={isProductLoading(currentVariant?.id)}
                     className={`flex-1 cursor-pointer flex items-center justify-center gap-2 sm:gap-2 border-2 ${
                       isInWishlist(currentVariant?.id)
                         ? "border-black bg-black text-white"
-                        : "border-black text-black hover:bg-black hover:text-white"
+                        : "border-black text-black  hover:bg-black hover:text-white"
                     } ${
-                      addWishLoading ? "opacity-70 cursor-not-allowed" : ""
+                      isProductLoading(currentVariant?.id)
+                        ? "opacity-70 cursor-not-allowed"
+                        : ""
                     } px-2 sm:px-2 md:px-3 py-2 sm:py-1 md:py-2 font-medium transition-colors duration-300 ease-in-out`}
                   >
-                    {addWishLoading ? (
-                      <span className="flex items-center justify-center gap-2">
-                        Adding...
+                    {isProductLoading(currentVariant?.id) ? (
+                      <span className="flex items-center font-semibold tracking-wider justify-center gap-2">
+                        ....
                       </span>
                     ) : isInWishlist(currentVariant?.id) ? (
                       <>

@@ -582,11 +582,11 @@ const productService = {
     if (!productVariantSlug) {
       throw { message: "Product variant slug is required" };
     }
-    const cacheKey = `${MODEL_NAME}:slug:${productVariantSlug}`;
-    const cachedResult = await RedisService.getCache(cacheKey);
-    if (cachedResult) {
-      return cachedResult;
-    }
+    // const cacheKey = `${MODEL_NAME}:slug:${productVariantSlug}`;
+    // const cachedResult = await RedisService.getCache(cacheKey);
+    // if (cachedResult) {
+    //   return cachedResult;
+    // }
 
     // First find the specific variant to get its details
     const currentVariant = await prisma.productVariant.findUnique({
@@ -616,6 +616,7 @@ const productService = {
         productVariantImage: true,
         productSize: true,
         ScrewOption: true,
+        Wishlist: true,
         products: {
           include: {
             jewelryType: { select: { name: true } },
@@ -675,6 +676,8 @@ const productService = {
         GemstoneDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
+                Wishlist: true,
+
         productSize: {
           orderBy: {
             label: "asc",
@@ -756,7 +759,7 @@ const productService = {
       ...allVariants.filter((v) => v.id !== currentVariant.id),
     ];
 
-    await RedisService.setCache(cacheKey, product, 10 * 60, MODEL_NAME);
+    // await RedisService.setCache(cacheKey, product, 10 * 60, MODEL_NAME);
 
     return product;
   },

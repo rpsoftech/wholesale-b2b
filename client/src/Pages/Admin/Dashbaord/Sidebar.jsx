@@ -160,7 +160,7 @@ const menuItems = [
         permission: "occasion",
       },
       {
-        icon: <FaRegNoteSticky  />,
+        icon: <FaRegNoteSticky />,
         label: "Return Policy / Note",
         link: "/admin/master-panel/return-or-note",
         permission: "return-or-note",
@@ -652,15 +652,25 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
 
   return (
     <div className="top-0 sticky">
-      <div className="w-64 md:w-56  xl:w-64 min-h-full bg-white px-4 py-6 ">
-        <div className="flex items-center space-x-2 mb-8 md:mb-4 xl:mb-8 ml-5">
-          <img
+      <div className="w-64 md:w-56  xl:w-64 min-h-full bg-white px-4 py-0 ">
+        <div className="flex flex-col items-center mb-2 ">
+          {/* <img
             src="/admin/admin-logo.png"
             alt="Admin Logo"
             loading="lazy"
             className="size-8 md:size-6 xl:size-8 "
+          /> */}
+          <video
+            src="/Animae_logo.webm"
+            autoPlay
+            loop
+            muted
+            playsInline
+            loading="lazy"
+            alt="Jupi Logo"
+            className="size-16  xl:size-20 sm:-mt-4 "
           />
-          <span className="font-semibold text-lg md:text-sm xl:text-lg">
+          <span className="font-semibold text-lg md:text-sm xl:text-lg -mt-4">
             {getPanelName()}
           </span>
         </div>

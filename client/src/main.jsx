@@ -20,27 +20,37 @@ createRoot(document.getElementById("root")).render(
       {/* <ErrorBoundary> */}
       <DashboardProvider>
         <CompareProvider>
-        <WishlistProvider>
-          <CurrencyProvider>
-            <CartProvider>
-              <ToastContainer
-                position="top-right"
-                autoClose={3000}
-                hideProgressBar={true}
-                newestOnTop={false}
-                closeOnClick={false}
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="light"
-                transition={Slide}
-              />
-              <Toaster richColors position="top-right" />
-              <App />
-            </CartProvider>
-          </CurrencyProvider>
-        </WishlistProvider>
+          <WishlistProvider>
+            <CurrencyProvider>
+              <CartProvider>
+                <ToastContainer
+                  position="top-right"
+                  autoClose={3000}
+                  hideProgressBar={true}
+                  newestOnTop={false}
+                  closeOnClick={false}
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="light"
+                  transition={Slide}
+                />
+                <Toaster
+                  closeButton
+                  toastOptions={{
+                    style: {
+                      fontFamily: "Poppins, sans-serif",
+                    },
+                    className: "my-toast",
+                  }}
+                  richColors
+                  position="top-right"
+                />
+                <App />
+              </CartProvider>
+            </CurrencyProvider>
+          </WishlistProvider>
         </CompareProvider>
       </DashboardProvider>
       {/* </ErrorBoundary> */}

@@ -493,10 +493,14 @@ const Navbar = () => {
     <>
       <header className="2xl:container mx-auto">
         <TopBar />
-        <nav className="bg-white px-0 md:px-8 lg:px-4 py-4 flex items-center justify-between gap-5 border-b relative ">
+        <nav className="bg-white px-0 md:px-8 lg:px-4 py-3 flex items-center justify-between gap-5 border-b relative ">
           <Link to="/" className=" items-center hidden sm:flex ">
-            <img
-              src="/jupi_logos.webp"
+            <video
+              src="/Animae_logo.webm"
+              autoPlay
+              loop
+              muted
+              playsInline
               alt="Jupi Logo - Home"
               loading="lazy"
               className="w-full h-12 xl:h-14 "
@@ -610,11 +614,15 @@ const Navbar = () => {
 
             <div className="items-center justify-center flex sm:hidden">
               <Link to="/" className="flex items-center mr-4 ">
-                <img
-                  src="/jupi_logos.webp"
+                <video
+                  src="/Animae_logo.webm"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
                   alt="Jupi Logo - Home"
                   loading="lazy"
-                  className="h-9 sm:h-14 w-auto max-w-[100%] "
+                  className="h-11 sm:h-14 w-auto max-w-[100%] "
                 />
               </Link>
             </div>

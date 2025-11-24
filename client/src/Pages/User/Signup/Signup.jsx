@@ -195,11 +195,15 @@ export default function Signup() {
     <>
       <div className="relative 2xl:container mx-auto">
         <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
-          <img
-            src="/jupi_logos.webp"
+          <video
+            src="/Animae_logo.webm"
+            autoPlay
+            loop
+            muted
+            playsInline
             loading="lazy"
             alt="Jupi Logo"
-            className="h-8 sm:h-10"
+          className="h-11 sm:h-14"
           />
         </Link>
 
@@ -280,7 +284,7 @@ export default function Signup() {
                     <div className="min-w-[120px] sm:min-w-[130px] xl:w-[140px]">
                       <Select
                         options={countryOptions}
-                         value={getCurrentCountryOption()}
+                        value={getCurrentCountryOption()}
                         onChange={handleCountryChange}
                         formatOptionLabel={(option) => option.label}
                         styles={{
