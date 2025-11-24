@@ -294,10 +294,12 @@ export default function ProductDetailPage() {
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
   // console.log("gemsPrice", gemsPrice);
   const sideDiamondPrice = currentVariant?.totalPriceSideDiamond || 0;
+
+  const gemsWeight = currentVariant?.gemstoneWeightInCarat || 0;
   // console.log("sideDiamondPrice", sideDiamondPrice);
 
   // Get main gemstone price (before discount)
-  let mainGemstonePrice = gemsPrice || 0;
+  let mainGemstonePrice = gemsPrice *gemsWeight || 0;
   // console.log("mainGemstonePrice", mainGemstonePrice);
 
   const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
@@ -310,7 +312,10 @@ export default function ProductDetailPage() {
   const gstPercentage = currentVariant?.gst || 0;
 
   // Apply gemstone discount ONLY to main gemstone price
+  // console.log("mainGemstonePrice",mainGemstonePrice);
+  
   let mainGemstonePriceAfterDiscount = mainGemstonePrice;
+
   if (gemstoneDiscounts && gemstoneDiscounts.discountType) {
     if (gemstoneDiscounts.discountType === "FIXED") {
       mainGemstonePriceAfterDiscount -= gemstoneDiscounts.discountValue;
@@ -324,11 +329,13 @@ export default function ProductDetailPage() {
         (mainGemstonePriceAfterDiscount * gemstoneDiscounts.discountValue) /
         100;
     }
-    // console.log(
-    //   "mainGemstonePriceAfterDiscount",
-    //   mainGemstonePriceAfterDiscount
-    // );
+    
   }
+
+  // console.log(
+  //     "mainGemstonePriceAfterDiscount",
+  //     mainGemstonePriceAfterDiscount
+  //   );
 
   // Now combine discounted main gemstone + side diamonds
   const totalGemstonePriceAfterDiscount =
@@ -372,7 +379,7 @@ export default function ProductDetailPage() {
     } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
       gemstoneDiscountAmount =
         (mainGemstonePrice * gemstoneDiscounts.discountValue) / 100;
-      console.log("gemstoneDiscountAmount", gemstoneDiscountAmount);
+      // console.log("gemstoneDiscountAmount", gemstoneDiscountAmount);
     }
   }
 
@@ -1168,13 +1175,33 @@ export default function ProductDetailPage() {
                                   ).toFixed(2)}{" "}
                                   Carat
                                 </span>
-                                <span className="text-right">
-                                  {displayPrice(currentVariant.diamondPrice)}
-                                </span>
+                                <div className="flex items-center justify-end gap-1">
+                                  {gemstoneDiscountAmount > 0 ? (
+                                    <>
+                                      {" "}
+                                      <span className="text-right !line-through">
+                                        {displayPrice(
+                                          currentVariant.diamondPrice
+                                        )}
+                                      </span>
+                                      <span className="text-right font-medium">
+                                        {displayPrice(
+                                          totalGemstonePriceAfterDiscount
+                                        )}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <span className="text-right">
+                                      {displayPrice(
+                                        currentVariant.diamondPrice
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
 
                               {/* NEW: Gemstone Discount Display */}
-                              {gemstoneDiscountAmount > 0 && (
+                              {/* {gemstoneDiscountAmount > 0 && (
                                 <div className="grid grid-cols-2 p-2 sm:p-2 ">
                                   <span>
                                     Gemstone Discount{" "}
@@ -1190,9 +1217,9 @@ export default function ProductDetailPage() {
                                     - {displayPrice(gemstoneDiscountAmount)}
                                   </span>
                                 </div>
-                              )}
+                              )} */}
                               {/* NEW: Final Gemstone Price After Discount */}
-                              {gemstoneDiscountAmount > 0 && (
+                              {/* {gemstoneDiscountAmount > 0 && (
                                 <div className="grid grid-cols-2 p-2 sm:p-2  bg-white">
                                   <span className="font-medium">
                                     Final Gemstone Price
@@ -1203,7 +1230,7 @@ export default function ProductDetailPage() {
                                     )}
                                   </span>
                                 </div>
-                              )}
+                              )} */}
                             </div>
                           )}
 

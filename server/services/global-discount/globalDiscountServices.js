@@ -1,6 +1,9 @@
 import prisma from "../../config/prismaClient.js";
 import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "product";
 
 const globalDiscountService = {
   async createGlobalDiscountService(data) {
@@ -374,6 +377,8 @@ const globalDiscountService = {
         );
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return updatedDiscount;
     } catch (error) {
       console.error("Error in updateGlobalDiscountService:", error);
@@ -518,6 +523,8 @@ const globalDiscountService = {
       }
     }
 
+    await RedisService.invalidateModel(MODEL_NAME);
+
     return results;
   },
   // remove product service........................................
@@ -597,6 +604,8 @@ const globalDiscountService = {
         });
       }
     }
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return results;
   },

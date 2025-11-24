@@ -1,6 +1,9 @@
 import prisma from "../../config/prismaClient.js";
 import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "product";
 
 const gemstoneDiscountService = {
   async createGemstoneDiscountService(data) {
@@ -291,6 +294,8 @@ const gemstoneDiscountService = {
         );
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return updatedDiscount;
     } catch (error) {
       throw error;
@@ -319,6 +324,8 @@ const gemstoneDiscountService = {
         where: { gemstoneDiscountId: id },
         data: { gemstoneDiscountId: null },
       });
+
+      await RedisService.invalidateModel(MODEL_NAME);
 
       return await prisma.gemstoneDiscount.delete({ where: { id } });
     } catch (error) {
@@ -409,6 +416,8 @@ const gemstoneDiscountService = {
         });
 
         console.log("updated=>", updated);
+
+        await RedisService.invalidateModel(MODEL_NAME);
 
         results.push({
           variantId: variant.id,

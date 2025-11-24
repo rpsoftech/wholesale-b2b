@@ -756,12 +756,7 @@ const productService = {
       ...allVariants.filter((v) => v.id !== currentVariant.id),
     ];
 
-    await RedisService.setCache(
-      cacheKey,
-      product,
-      10 * 60,
-      MODEL_NAME
-    );
+    await RedisService.setCache(cacheKey, product, 10 * 60, MODEL_NAME);
 
     return product;
   },
@@ -781,6 +776,8 @@ const productService = {
         message: "Product not found",
       };
     }
+    await RedisService.invalidateModel(MODEL_NAME);
+
     const result = await prisma.product.delete({
       where: { id },
     });
