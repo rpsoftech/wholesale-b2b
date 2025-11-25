@@ -100,6 +100,7 @@ import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
 import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
 import GemstoneDiscount from "./Pages/Admin/MasterPanel/GemstoneDiscount";
 import ReturnOrNote from "./Pages/Admin/MasterPanel/ReturnOrNote";
+import ImageManagement from "./Pages/Admin/HeaderImage/ImageManagement";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -382,7 +383,7 @@ function App() {
                   <Route path="cms/promotional-script" element={<Shipping />} />
                   <Route path="cms/blog-page" element={<BlogPage />} />
                   <Route path="cms/blog-category" element={<BlogCategory />} />
-                  <Route path="cms/navbar-image" element={<HeaderImage />} />
+                  <Route path="cms/image-management" element={<ImageManagement />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}

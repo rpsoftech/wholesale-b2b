@@ -684,9 +684,9 @@ model Product {
 
   returnPolicyId String?
   returnPolicy   ReturnPolicy? @relation(fields: [returnPolicyId], references: [id])
-  
-  noteId         String?
-  note           Note?         @relation(fields: [noteId], references: [id])
+
+  noteId String?
+  note   Note?   @relation(fields: [noteId], references: [id])
 
   @@index([name, collectionId, jewelryTypeId, productSlug])
 }
@@ -1336,6 +1336,20 @@ model HeaderImage {
   image6Url2 String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model DailyWearImage {
+  id         String  @id @default(cuid())
+  name1      String? //Work Wear
+  imageUrl1 String?
+  name2      String? //Everyday Wear
+  imageUrl2 String?
+  name3      String? //The Party Edit
+  imageUrl3 String?
+  name4      String? //Statement Wear
+  imageUrl4 String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model DeliveryServiceArea {

@@ -1,37 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-const collections = [
-  {
-    title: "Work Wear",
-    image: "/home/Work Wear.webp",
-    alt: "Diamond ring with blue stone",
-    link: "/Work-Wear",
-    dailyWear: "WORK_WEAR",
-  },
-  {
-    title: "Everyday Wear",
-    image: "/home/Everyday Wear.webp",
-    alt: "Diamond Everyday Wear",
-    link: "/Everyday-Wear",
-    dailyWear: "EVERYDAY_WEAR",
-  },
-  {
-    title: "The Party Edit",
-    image: "/home/The Party Edit.webp",
-    alt: "Diamond necklace",
-    link: "/The-Party-Edit",
-    dailyWear: "PARTY_WEAR",
-  },
-  {
-    title: "Statement Wear",
-    image: "/home/Statement Wear.webp",
-    alt: "Silver bracelet",
-    link: "/Statement-Wear",
-    dailyWear: "STATEMENT_WEAR",
-  },
-];
-
 const generateShopAllUrl = (dailyWear) => {
   const baseUrl = "/shop-all";
   const queryParams = new URLSearchParams();
@@ -43,11 +12,43 @@ const generateShopAllUrl = (dailyWear) => {
     : baseUrl;
 };
 
-const DailyWear = React.memo(() => {
+const DailyWear = React.memo(({ day }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [startX, setStartX] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const carouselRef = useRef(null);
+  console.log("day", day);
+
+  const collections = [
+    {
+      title: "Work Wear",
+      image: day[0]?.imageUrl1 || "/home/Work Wear.webp",
+      alt: "Diamond ring with blue stone",
+      link: "/Work-Wear",
+      dailyWear: "WORK_WEAR",
+    },
+    {
+      title: "Everyday Wear",
+      image: day[0]?.imageUrl2 || "/home/Everyday Wear.webp",
+      alt: "Diamond Everyday Wear",
+      link: "/Everyday-Wear",
+      dailyWear: "EVERYDAY_WEAR",
+    },
+    {
+      title: "The Party Edit",
+      image: day[0]?.imageUrl3 || "/home/The Party Edit.webp",
+      alt: "Diamond necklace",
+      link: "/The-Party-Edit",
+      dailyWear: "PARTY_WEAR",
+    },
+    {
+      title: "Statement Wear",
+      image: day[0]?.imageUrl4 || "/home/Statement Wear.webp",
+      alt: "Silver bracelet",
+      link: "/Statement-Wear",
+      dailyWear: "STATEMENT_WEAR",
+    },
+  ];
 
   const handleTouchStart = (e) => {
     setStartX(e.touches[0].clientX);

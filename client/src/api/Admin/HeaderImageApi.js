@@ -8,3 +8,11 @@ export const getHeaderImage = () =>{
 export const updateHeaderImage = (data) => {
     return axiosPrivate.patch(`/header-image/update`,data);
 }
+
+
+export const getDailyWearImage = () =>{
+    return axiosPrivate.get(`/daily-wear-image/fetch`);
+}
+export const updateDailyWearImage = (data) => {
+    return axiosPrivate.patch(`/daily-wear-image/update`,data);
+}

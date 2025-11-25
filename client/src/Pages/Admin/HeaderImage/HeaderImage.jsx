@@ -164,7 +164,7 @@ const HeaderImage = () => {
   return (
     <div className="max-w-7xl mx-auto ">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Navbar Images Management</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Navbar Images</h1>
         <p className="mt-2 text-sm text-gray-600">
           Manage the navbar images for different jewelry type
         </p>

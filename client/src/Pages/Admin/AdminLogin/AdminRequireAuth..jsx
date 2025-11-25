@@ -417,9 +417,9 @@ const menuItems = [
       },
       {
         icon: <IoMdImages className="size-4" />,
-        label: "Navbar Images",
-        link: "/admin/cms/navbar-image",
-        permission: "navbar-image",
+        label: "Image Management",
+        link: "/admin/cms/image-management",
+        permission: "image-management",
       },
     ],
   },

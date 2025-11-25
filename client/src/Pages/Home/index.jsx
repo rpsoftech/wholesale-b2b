@@ -24,8 +24,7 @@ const Home = React.memo(() => {
       try {
         const response = await fetchIndexPageData();
         setPageData(response.data.data);
-        // console.log("pageData",response.data.data);
-        
+        console.log("pageData", response.data.data);
 
         setLoading(false);
       } catch (err) {
@@ -85,9 +84,9 @@ const Home = React.memo(() => {
       <Caret />
       <MensCollection collections={pageData?.menCollection} />
       <GiftsByOccasion occasions={pageData?.occasions} />
-      <DailyWear />
+      <DailyWear day={pageData?.dailyWearImages} />
       <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
-      <Advertisement/>
+      <Advertisement />
     </>
   );
 });
