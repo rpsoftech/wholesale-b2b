@@ -17,7 +17,6 @@ const DailyWear = React.memo(({ day }) => {
   const [startX, setStartX] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const carouselRef = useRef(null);
-  console.log("day", day);
 
   const collections = [
     {

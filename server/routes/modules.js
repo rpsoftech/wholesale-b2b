@@ -54,6 +54,7 @@ import gemstoneDiscountRouter from "./gemstoneDiscount/gemstoneDiscountRoutes.js
 import returnPolicyRoutes from "./returnPolicy/returnPolicyRoutes.js";
 import noteRoutes from "./note/noteRoutes.js";
 import dailyWearImageRoutes from "./dailyWearImage/dailyWearImageRoutes.js";
+import caratWeightImageRoutes from "./caratWeightImage/caratWeightImageRoutes.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -121,6 +122,7 @@ router.use("/announcement-banner", announcementBannerRoutes);
 router.use("/customization-requests", customizationRequestRouter);
 router.use("/header-image", headerImageRoutes);
 router.use("/daily-wear-image", dailyWearImageRoutes);
+router.use("/carat-weight-image", caratWeightImageRoutes);
 
 
 //global making charge api

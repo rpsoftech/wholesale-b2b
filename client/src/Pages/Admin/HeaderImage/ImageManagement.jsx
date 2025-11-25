@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/ui/tabs";
 import DailyWearImage from "./DailyWearImage";
 import HeaderImage from "./HeaderImage";
+import CaratWeightImage from "./CaratWeightImage";
 
 const ImageManagement = () => {
   const [activeTab, setActiveTab] = useState("navbar");
@@ -13,9 +14,10 @@ const ImageManagement = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2 mb-4">
+        <TabsList className="grid w-full max-w-xl grid-cols-3 mb-4">
           <TabsTrigger value="navbar">Navbar</TabsTrigger>
           <TabsTrigger value="dailywear">Daily Wear</TabsTrigger>
+          <TabsTrigger value="caratweight">Carat Weight</TabsTrigger>
         </TabsList>
 
         <TabsContent value="navbar">
@@ -24,6 +26,10 @@ const ImageManagement = () => {
 
         <TabsContent value="dailywear">
           <DailyWearImage />
+        </TabsContent>
+
+         <TabsContent value="caratweight">
+          <CaratWeightImage />
         </TabsContent>
       </Tabs>
     </div>

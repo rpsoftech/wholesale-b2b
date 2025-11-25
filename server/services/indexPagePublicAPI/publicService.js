@@ -30,6 +30,7 @@ const publicService = {
         trendingProduct,
         jewelleryType,
         dailyWearImages,
+        caratWeigthImages,
       ] = await Promise.all([
         prisma.banner
           .findMany({
@@ -224,6 +225,9 @@ const publicService = {
         prisma.dailyWearImage.findMany().catch((error) => {
           throw new Error("Error fetching daily wear images: " + error.message);
         }),
+        prisma.caratWeigthImage.findMany().catch((error) => {
+          throw new Error("Error fetching carat weight images: " + error.message);
+        }),
       ]);
 
       const result = {
@@ -238,6 +242,7 @@ const publicService = {
         occasions,
         jewelleryType,
         dailyWearImages,
+        caratWeigthImages,
       };
       // await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
 
