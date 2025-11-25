@@ -689,14 +689,12 @@ export default function ProductDetailPage() {
                         const value = e.target.value.replace(/\D/g, "");
                         setPincode(value);
 
-                        // Clear serviceability status when pincode changes
                         if (value.length !== 6) {
                           setServiceabilityError("");
                           setIsServiceable(false);
                           return;
                         }
 
-                        // Auto-check serviceability when pincode reaches 6 digits
                         setIsCheckingServiceability(true);
                         setServiceabilityError("");
                         setIsServiceable(false);
