@@ -91,7 +91,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
             pauseOnMouseEnter: true,
           }}
           spaceBetween={16}
-          slidesPerView={1}
+          slidesPerView={1.4}
           breakpoints={{
             640: {
               slidesPerView: 1,

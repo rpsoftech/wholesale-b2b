@@ -11,12 +11,12 @@ const publicService = {
   async getPublicIndexData(query) {
     try {
       let whereFilter = {};
-      const cacheKey = `${MODEL_NAME}:indexPageData`;
-      const cachedResult = await RedisService.getCache(cacheKey);
-      if (cachedResult) {
-        console.log("✅ Returning cached jewelry types");
-        return cachedResult;
-      }
+      // const cacheKey = `${MODEL_NAME}:indexPageData`;
+      // const cachedResult = await RedisService.getCache(cacheKey);
+      // if (cachedResult) {
+      //   console.log("✅ Returning cached jewelry types");
+      //   return cachedResult;
+      // }
 
       const [
         banner,
@@ -28,6 +28,7 @@ const publicService = {
         reviewFeedBack,
         occasions,
         trendingProduct,
+        jewelleryType,
       ] = await Promise.all([
         prisma.banner
           .findMany({
@@ -213,6 +214,12 @@ const publicService = {
         productVariantService.getTrendingProducts().catch((error) => {
           throw new Error("Error fetching trending products: " + error.message);
         }),
+
+        prisma.jewelryType
+          .findMany({ where: { isActive: true } })
+          .catch((error) => {
+            throw new Error("Error fetching jewelry types: " + error.message);
+          }),
       ]);
 
       const result = {
@@ -225,8 +232,9 @@ const publicService = {
         menCollection,
         reviewFeedBack,
         occasions,
+        jewelleryType,
       };
-      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+      // await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
 
       return result;
     } catch (error) {

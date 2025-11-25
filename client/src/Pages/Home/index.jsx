@@ -13,6 +13,7 @@ import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { fetchIndexPageData } from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
 import Advertisement from "../../components/Advertisement/Advertisement";
+import JewelleryType from "./JewelleryType";
 
 const Home = React.memo(() => {
   const [pageData, setPageData] = useState(null);
@@ -23,6 +24,8 @@ const Home = React.memo(() => {
       try {
         const response = await fetchIndexPageData();
         setPageData(response.data.data);
+        // console.log("pageData",response.data.data);
+        
 
         setLoading(false);
       } catch (err) {
@@ -75,6 +78,7 @@ const Home = React.memo(() => {
       />
       <Banner banners={pageData?.banner} />
       <FeaturesSection />
+      <JewelleryType jewel={pageData?.jewelleryType} />
       <TrendingCollection products={pageData?.trendingProduct} />
       <DiamondShape shapes={pageData?.shpByDiamondShape} />
       <RingStyle styles={pageData?.shopByRingStyle} />
