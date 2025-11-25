@@ -187,8 +187,14 @@ async function updateLatestCombinedMetalPrices() {
           continue;
         }
 
+        // Add 9% to the price
+        const priceWith9Percent = newPrice * 1.09;
+
         // Round to 2 decimal places for consistency
-        const roundedNewPrice = Math.round(newPrice * 100) / 100;
+        const roundedNewPrice = Math.round(priceWith9Percent * 100) / 100;
+
+        // Round to 2 decimal places for consistency
+        // const roundedNewPrice = Math.round(newPrice * 100) / 100;
         const currentPrice = variant.metalPriceInGram;
 
         // Check if price actually changed (with small threshold to avoid floating point issues)
