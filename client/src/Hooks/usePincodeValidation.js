@@ -53,7 +53,7 @@ export const usePincodeValidation = () => {
     if (postalCode) {
       const isServiceable = await validatePincode(postalCode);
 
-      if (!isServiceable && pincodeError) {
+      if (!isServiceable || pincodeError) {
         toast.error(pincodeError);
         return false;
       }

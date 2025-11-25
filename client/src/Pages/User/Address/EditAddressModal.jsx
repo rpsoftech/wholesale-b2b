@@ -194,12 +194,12 @@ export default function EditAddressModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const isPincodeValid = await validatePincodeBeforeSubmit(
-      formData.postalCode
-    );
-    if (!isPincodeValid) {
-      return;
-    }
+    // const isPincodeValid = await validatePincodeBeforeSubmit(
+    //   formData.postalCode
+    // );
+    // if (!isPincodeValid) {
+    //   return;
+    // }
     setIsLoading(true);
     try {
       const res = await updateUserAddress(addressId, formData);
@@ -219,7 +219,7 @@ export default function EditAddressModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded w-full max-w-2xl">
-        <div className="flex justify-between items-center p-4 sm:p-6 pb-0">
+        <div className="flex justify-between items-center px-4 sm:px-6 pt-4 sm:pt-6 pb-4">
           <h3 className="text-lg font-medium">Edit Address</h3>
           <button
             onClick={onClose}
@@ -229,7 +229,7 @@ export default function EditAddressModal({
           </button>
         </div>
         {isFetching ? (
-          <div className="p-4 sm:p-6 space-y-6">
+          <div className="px-4 sm:px-6 pb-4 sm:pb-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div className="space-y-3">
                 <Skeleton className="h-4 w-[200px]" />
@@ -269,7 +269,7 @@ export default function EditAddressModal({
           <form
             onSubmit={handleSubmit}
             autoComplete="off"
-            className="p-4 sm:p-6"
+            className="px-4 sm:px-6 pb-4 sm:pb-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm">
               <div className="space-y-2 sm:space-y-4">
@@ -577,14 +577,15 @@ export default function EditAddressModal({
                     type="tel"
                     name="postalCode"
                     value={formData.postalCode}
-                    onChange={handlePostalCodeInputChange}
+                    // onChange={handlePostalCodeInputChange}
+                      onChange={handleChange}
                     className={`w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#FF80B5] ${
                       pincodeError ? "border-red-500" : ""
                     }`}
                     required
                     maxLength={6}
                   />
-                  {isCheckingPincode && (
+                  {/* {isCheckingPincode && (
                     <p className="text-xs text-blue-600 mt-1">
                       Checking serviceability...
                     </p>
@@ -598,7 +599,7 @@ export default function EditAddressModal({
                       <p className="text-xs text-green-600 mt-1">
                         ✓ Serviceable area
                       </p>
-                    )}
+                    )} */}
                 </div>
 
                 <div className="hidden sm:block">

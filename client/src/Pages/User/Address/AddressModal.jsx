@@ -149,12 +149,12 @@ export default function AddressModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const isPincodeValid = await validatePincodeBeforeSubmit(
-      formData.postalCode
-    );
-    if (!isPincodeValid) {
-      return;
-    }
+    // const isPincodeValid = await validatePincodeBeforeSubmit(
+    //   formData.postalCode
+    // );
+    // if (!isPincodeValid) {
+    //   return;
+    // }
     setIsLoading(true);
     try {
       // Prepare the data to send with full names
@@ -500,7 +500,8 @@ export default function AddressModal({
                   type="text"
                   name="postalCode"
                   value={formData.postalCode}
-                  onChange={handlePostalCodeInputChange}
+                  onChange={handleChange}
+                  // onChange={handlePostalCodeInputChange}
                   placeholder="Enter your postal code"
                   className={`w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#FF80B5] ${
                     pincodeError ? "border-red-500" : ""
@@ -508,7 +509,7 @@ export default function AddressModal({
                   required
                   maxLength={6}
                 />
-                {isCheckingPincode && (
+                {/* {isCheckingPincode && (
                   <p className="text-xs text-blue-600 mt-1">
                     Checking serviceability...
                   </p>
@@ -522,7 +523,7 @@ export default function AddressModal({
                     <p className="text-xs text-green-600 mt-1">
                       ✓ Serviceable area
                     </p>
-                  )}
+                  )} */}
               </div>
 
               <div className="hidden sm:block">

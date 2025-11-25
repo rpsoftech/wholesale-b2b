@@ -214,12 +214,12 @@ const Checkout = () => {
       addressType: Yup.string().required("Address type is required"),
     }),
     onSubmit: async (values) => {
-      const isPincodeValid = await validatePincodeBeforeSubmit(
-        values.postalCode
-      );
-      if (!isPincodeValid) {
-        return;
-      }
+      // const isPincodeValid = await validatePincodeBeforeSubmit(
+      //   values.postalCode
+      // );
+      // if (!isPincodeValid) {
+      //   return;
+      // }
       setFormLoading(true);
       try {
         const finalValues = showBillingAddressForm
@@ -492,6 +492,14 @@ const Checkout = () => {
       return;
     }
 
+    const isPincodeValid = await validatePincodeBeforeSubmit(
+      selectedAddress?.postalCode
+    );
+    
+    if (!isPincodeValid) {
+      return;
+    }
+
     if (!cartData?.cart?.cartItems || cartData.cart.cartItems.length === 0) {
       setError("Your cart is empty");
       return;
@@ -542,7 +550,6 @@ const Checkout = () => {
           total: item.priceAtAddition * item.quantity,
         })),
       };
-      
       const orderResponse = await createOrder(orderData);
 
       if (paymentMethod === "razorpay") {
@@ -1017,13 +1024,14 @@ const Checkout = () => {
                           pincodeError ? "border-red-500" : "border-gray"
                         }`}
                         value={addressForm.values.postalCode}
-                        onChange={async (e) => {
-                          addressForm.handleChange(e);
-                          await handlePostalCodeChange(
-                            e.target.value,
-                            addressForm.setFieldValue
-                          );
-                        }}
+                        // onChange={async (e) => {
+                        //   addressForm.handleChange(e);
+                        //   await handlePostalCodeChange(
+                        //     e.target.value,
+                        //     addressForm.setFieldValue
+                        //   );
+                        // }}
+                        onChange={addressForm.handleChange}
                         onBlur={addressForm.handleBlur}
                         maxLength={6}
                       />
@@ -1035,7 +1043,7 @@ const Checkout = () => {
                       ) : null}
 
                       {/* Pincode validation status messages */}
-                      {isCheckingPincode && (
+                      {/* {isCheckingPincode && (
                         <p className="text-blue-600 text-[11px] sm:text-xs mt-1">
                           Checking serviceability...
                         </p>
@@ -1051,7 +1059,7 @@ const Checkout = () => {
                           <p className="text-green-600 text-[11px] sm:text-xs mt-1">
                             ✓ Serviceable area
                           </p>
-                        )}
+                        )} */}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
