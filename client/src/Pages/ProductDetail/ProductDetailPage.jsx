@@ -675,7 +675,6 @@ export default function ProductDetailPage() {
                 ) : null}
 
                 {/* Pincode Input */}
-                {/* Pincode Input */}
                 <div>
                   <label className="block mb-1 text-xs font-medium sm:text-sm ">
                     Pincode
@@ -735,9 +734,21 @@ export default function ProductDetailPage() {
                     </p>
                   )}
                   {serviceabilityError && (
-                    <p className="text-xs text-red-600 mt-1">
-                      {serviceabilityError}
-                    </p>
+                    <>
+                      <p className="text-xs text-red-600 mt-1">
+                        {serviceabilityError}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                        If your area is not serviceable, please contact us at{" "}
+                        <a
+                          href="mailto:support@jupidiamonds.com"
+                          className="text-black hover:underline"
+                        >
+                          support@jupidiamonds.com
+                        </a>
+                        . We will try to make arrangements for product delivery.
+                      </p>
+                    </>
                   )}
                   {isServiceable && !isCheckingServiceability && (
                     <p className="text-xs text-green-600 mt-1 flex items-center">
