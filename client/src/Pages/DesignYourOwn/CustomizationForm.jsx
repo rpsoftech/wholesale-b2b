@@ -197,7 +197,7 @@ const CustomizationForm = () => {
     <div className="max-w-5xl mx-auto bg-white sm:px-8 ">
       {/* Header */}
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+        <h2 className="text-xl sm:text-2xl font-semibold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
           Custom Jewelry Design
         </h2>
         <p className="text-gray-600 mt-2 text-sm sm:text-base">
@@ -209,7 +209,7 @@ const CustomizationForm = () => {
         <div className="space-y-8">
           {/* Personal Information Card */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-[#C68B73] mr-2"
                 fill="none"
@@ -240,7 +240,7 @@ const CustomizationForm = () => {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
+                  className={`w-full px-4 py-2 text-sm xl:text-base rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
                     errors.name
                       ? "border-red-500 ring-2 ring-red-200"
                       : "border-gray-300"
@@ -279,7 +279,7 @@ const CustomizationForm = () => {
                   inputProps={{
                     name: "phone",
                     required: true,
-                    className: `w-full px-11 py-2 !rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
+                    className: `w-full px-11 py-2 text-sm xl:text-base !rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
                       errors.phone
                         ? "border-red-500 ring-2 ring-red-200"
                         : "border-gray-300"
@@ -327,7 +327,7 @@ const CustomizationForm = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
+                className={`w-full px-4 py-2 text-sm xl:text-base rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
                   errors.email
                     ? "border-red-500 ring-2 ring-red-200"
                     : "border-gray-300"
@@ -355,7 +355,7 @@ const CustomizationForm = () => {
 
           {/* Jewelry Details Card */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-purple-500 mr-2"
                 fill="none"
@@ -385,7 +385,7 @@ const CustomizationForm = () => {
                 value={formData.customJewelry}
                 onChange={handleChange}
                 rows={4}
-                className={`w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
+                className={`w-full px-4 py-2 text-sm xl:text-base rounded-lg border focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200 ${
                   errors.customJewelry
                     ? "border-red-500 ring-2 ring-red-200"
                     : "border-gray-300"
@@ -423,7 +423,7 @@ const CustomizationForm = () => {
                   name="jewelryType"
                   value={formData.jewelryType}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 >
                   <option value="">Select Jewelry Type</option>
                   <option value="Ring">Ring</option>
@@ -451,7 +451,7 @@ const CustomizationForm = () => {
                   name="specifics"
                   value={formData.specifics}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="e.g., Brooch pin, ear cuffs, etc."
                 />
               </div>
@@ -471,7 +471,7 @@ const CustomizationForm = () => {
                   name="ringSize"
                   value={formData.ringSize}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="Enter your ring size (e.g., US 7, EU 55)"
                 />
               </div>
@@ -480,7 +480,7 @@ const CustomizationForm = () => {
 
           {/* Diamond & Metal Specifications Card */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-yellow-500 mr-2"
                 fill="none"
@@ -510,7 +510,7 @@ const CustomizationForm = () => {
                   name="diamondShape"
                   value={formData.diamondShape}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 >
                   <option value="">Select Diamond Shape</option>
                   <option value="Round Brilliant">Round Brilliant</option>
@@ -543,7 +543,7 @@ const CustomizationForm = () => {
                   name="diamondCaratWeight"
                   value={formData.diamondCaratWeight}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 >
                   <option value="">Select Carat Weight</option>
                   <option value="0.5 ct">0.5 ct</option>
@@ -570,7 +570,7 @@ const CustomizationForm = () => {
               <div>
                 <label
                   htmlFor="metalType"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium  text-gray-700 mb-2"
                 >
                   Metal Type
                 </label>
@@ -580,7 +580,7 @@ const CustomizationForm = () => {
                   name="metalType"
                   value={formData.metalType}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="e.g., 14K Gold, 18K Gold, 925 Silver"
                 />
               </div>
@@ -598,7 +598,7 @@ const CustomizationForm = () => {
                   name="metalColor"
                   value={formData.metalColor}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="e.g., Yellow Gold, White Gold, Rose Gold"
                 />
               </div>
@@ -617,7 +617,7 @@ const CustomizationForm = () => {
                 name="budget"
                 value={formData.budget}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 placeholder="Enter your budget"
                 min="0"
               />
@@ -626,7 +626,7 @@ const CustomizationForm = () => {
 
           {/* Design Specifics Card */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-green-500 mr-2"
                 fill="none"
@@ -656,7 +656,7 @@ const CustomizationForm = () => {
                 value={formData.designSpecifics}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 placeholder="Engravings, initials, or other special requirements..."
               />
             </div>
@@ -664,7 +664,7 @@ const CustomizationForm = () => {
 
           {/* Image Upload Section */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-red-500 mr-2"
                 fill="none"
@@ -685,7 +685,7 @@ const CustomizationForm = () => {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Do you have reference images?
               </label>
-              <div className="flex space-x-6">
+              <div className="flex flex-col sm:flex-row space-x-6 space-y-2 text-sm xl:text-base">
                 <label className="inline-flex items-center">
                   <input
                     type="radio"
@@ -730,7 +730,7 @@ const CustomizationForm = () => {
                     name="nameOfProduct"
                     value={formData.nameOfProduct}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                     placeholder="Enter the product name"
                   />
                 </div>
@@ -748,7 +748,7 @@ const CustomizationForm = () => {
                     value={formData.designChanges}
                     onChange={handleChange}
                     rows={3}
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                     placeholder="Describe what changes you want in this design..."
                   />
                 </div>
@@ -773,7 +773,7 @@ const CustomizationForm = () => {
                   accept="image/*"
                   multiple
                 />
-                <label htmlFor="files" className="cursor-pointer">
+                <label htmlFor="files" className="cursor-pointer text-sm xl:text-base">
                   <svg
                     className="w-12 h-12 text-gray-400 mx-auto mb-4"
                     fill="none"
@@ -806,7 +806,7 @@ const CustomizationForm = () => {
                         <img
                           src={preview.url}
                           alt={`Preview ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                          className="w-full h-32 xl:h-40 object-contain bg-gray-200 rounded-lg border border-gray-200"
                         />
                         <button
                           type="button"
@@ -837,7 +837,7 @@ const CustomizationForm = () => {
 
           {/* Timeline & Expectations Card */}
           <div className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <h3 className="text-xl font-medium text-gray-900 mb-6 flex items-center">
               <svg
                 className="w-5 h-5 text-indigo-500 mr-2"
                 fill="none"
@@ -868,7 +868,7 @@ const CustomizationForm = () => {
                   name="estimatedTime"
                   value={formData.estimatedTime}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="e.g., 2 weeks, 1 month, etc."
                 />
               </div>
@@ -886,7 +886,7 @@ const CustomizationForm = () => {
                   value={formData.expectations}
                   onChange={handleChange}
                   rows={3}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                   placeholder="Your expectations, concerns, or questions..."
                 />
               </div>
@@ -898,7 +898,7 @@ const CustomizationForm = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`px-12 py-2 bg-gradient-to-r from-gray-900 to-black text-white rounded-sm hover:from-gray-800 hover:to-gray-900 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-all duration-200 transform hover:scale-105 focus:scale-105 ${
+              className={`px-12 py-2 text-sm xl:text-base bg-gradient-to-r from-gray-900 to-black text-white rounded-sm hover:from-gray-800 hover:to-gray-900 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-all duration-200 transform hover:scale-105 focus:scale-105 ${
                 isSubmitting ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
