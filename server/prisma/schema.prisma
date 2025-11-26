@@ -1200,6 +1200,7 @@ enum NotificationType {
   ORDER_CANCELLED
   RETURN_REQUEST
   CUSTOM_MESSAGE
+  CUSTOMIZATION_REQUEST
 }
 
 enum NotificationStatus {
@@ -1212,6 +1213,7 @@ enum ReferenceEntityType {
   ORDER
   CUSTOMER
   SYSTEM
+  CUSTOMIZATION_REQUEST
 }
 
 enum OrderStatusEnum {

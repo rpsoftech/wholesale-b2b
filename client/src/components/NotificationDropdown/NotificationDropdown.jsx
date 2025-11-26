@@ -7,27 +7,28 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
-     
   const handleClick = async (e) => {
     e.preventDefault();
-    if (notification.status === "UNREAD") {  
-      await markAsRead(notification.id);         
+    if (notification.status === "UNREAD") {
+      await markAsRead(notification.id);
     }
     closeDropdown();
-     if (!notification.referenceId) {
-    toast.error('No referenceId found in notification');
-    return;
-  } 
-  
-  if(notification?.referenceType ==="ORDER"){
-           navigate(`/admin/orders/order-details/${notification.referenceId}`);
-  }else{
-        navigate(`/admin/product/product-details/${notification.referenceId}`);
-  }
-      
- 
+    if (!notification.referenceId) {
+      toast.error("No referenceId found in notification");
+      return;
+    }
+
+    if (notification?.referenceType === "ORDER") {
+      navigate(`/admin/orders/order-details/${notification.referenceId}`);
+    } else if (notification?.referenceType === "CUSTOMIZATION_REQUEST") {
+      navigate(
+        `/${notification.url}`
+      );
+    } else {
+      navigate(`/admin/product/product-details/${notification.referenceId}`);
+    }
   };
 
   return (
@@ -51,7 +52,7 @@ const NotificationItem = ({ notification, markAsRead, closeDropdown }) => {
         )}
       </div>
       <p className="text-[10px] lg:text-[10px] xl:text-[11px] text-gray-900 font-medium mt-1 sm:mt-2">
-        {format(notification.createdAt,"MMM dd, yyyy 'at' hh:mm a")}
+        {format(notification.createdAt, "MMM dd, yyyy 'at' hh:mm a")}
       </p>
     </div>
   );
@@ -62,8 +63,6 @@ const NotificationDropdown = () => {
     useGlobalAdminNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-
-  
 
   // Update unread count when notifications change
   useEffect(() => {
@@ -106,9 +105,6 @@ const NotificationDropdown = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [handleClickOutside]);
-
-
-  
 
   return (
     <div className="relative">
@@ -162,7 +158,6 @@ const NotificationDropdown = () => {
                   notification={notification}
                   markAsRead={markAsRead}
                   closeDropdown={closeDropdown}
-
                 />
               ))
             ) : (
