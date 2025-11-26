@@ -55,6 +55,7 @@ const cartService = {
               cartItemSlug: true,
               quantity: true,
               priceAtAddition: true,
+              chainStyle: true,
               productSize: {
                 select: {
                   id: true,

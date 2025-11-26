@@ -335,12 +335,57 @@ const OrderDetail = () => {
                                 <Scale className="h-3 w-3" />
                                 <span>Gross Weight: {item.grossWeight}g</span>
                               </div>
-                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
-                                <Hash className="h-3 w-3" />
-                                <span>
-                                  Size: {item.size || item.sizeLabel || "N/A"}
-                                </span>
-                              </div>
+                              {/* Size section - only show if size data exists */}
+                              {(item.size || item.sizeLabel) && (
+                                <div className="flex items-center uppercase gap-2 mt-1 text-muted-foreground">
+                                  <Hash className="h-3 w-3" />
+                                  <span>
+                                    Size: {item.size || item.sizeLabel}
+                                  </span>
+                                </div>
+                              )}
+
+                              {/* Screw Options section - only show if screw options data exists */}
+                              {item?.screwOptionType && (
+                                <div className="flex items-start uppercase gap-2 mt-1 text-muted-foreground">
+                                  <Hash className="h-3 w-3" />
+                                  <div className="flex flex-col">
+                                    <span>Screw Options:</span>
+                                    <div className="ml-4 text-xs text-black normal-case">
+                                      {/* Screw Type - only show if data exists */}
+                                      {item.screwOptionType.screwType && (
+                                        <div>
+                                          Screw Type:{" "}
+                                          {item.screwOptionType.screwType}
+                                        </div>
+                                      )}
+                                      {/* Screw Material - only show if data exists */}
+                                      {item.screwOptionType.screwMaterial && (
+                                        <div>
+                                          Screw Material:{" "}
+                                          {item.screwOptionType.screwMaterial}
+                                        </div>
+                                      )}
+
+                                      {/* Notes - only show if data exists */}
+                                      {item.screwOptionType.notes && (
+                                        <div>
+                                          notes: {item.screwOptionType.notes}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {item.chainStyle && (
+                                <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                  <Hash className="h-3 w-3" />
+                                  <span>
+                                    Chain Style: {item.chainStyle || "N/A"}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </TableCell>
@@ -623,13 +668,13 @@ const OrderDetail = () => {
 
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">
-                      GST Value (incl.)                    </span>
+                      GST Value (incl.){" "}
+                    </span>
                     <span>
                       ₹{orderDetail.gstAmount.toLocaleString("en-IN")}
                     </span>
                   </div>
 
-                
                   {orderDetail.giftOrderCards.length > 0 && (
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">

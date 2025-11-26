@@ -59,7 +59,7 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [isCarouselOpen, setIsCarouselOpen] = useState(false);
   const [carouselStartIndex, setCarouselStartIndex] = useState(0);
-
+  const [selectedChainStyle, setSelectedChainStyle] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("IN");
   const [pincode, setPincode] = useState("");
   const [isCheckingServiceability, setIsCheckingServiceability] =
@@ -318,6 +318,12 @@ export default function ProductDetailPage() {
       </div>
     );
   }
+
+  const hasPendant = product?.productStyle?.some(
+    (style) => style.name === "Pendant"
+  );
+  console.log("Has Pendant:", hasPendant); // true or false
+
   const metalPrice = currentVariant?.metalPrice || 0;
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
   // console.log("gemsPrice", gemsPrice);
@@ -674,6 +680,38 @@ export default function ProductDetailPage() {
                   </div>
                 ) : null}
 
+                {/* Chain Style Selection - Only for Pendants */}
+                {hasPendant && (
+                  <div>
+                    <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
+                      Select Chain Style
+                      <a
+                        href="/home/Chain_Styles.pdf"
+                        download="Chain_Styles.pdf"
+                        className="text-brown"
+                        title="Download Chain Style Design PDF"
+                        aria-label="Download Chain Style Design PDF"
+                      >
+                        Chain Style Design
+                      </a>
+                    </label>
+                    <select
+                      value={selectedChainStyle}
+                      onChange={(e) => setSelectedChainStyle(e.target.value)}
+                      className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                    >
+                      <option value="">Select Chain Style</option>
+                      <option value="Singapore">Singapore</option>
+                      <option value="Box">Box</option>
+                      <option value="Round rolo">Round rolo</option>
+                      <option value="Oval rolo">Oval rolo</option>
+                      <option value="Dia-cut rolo">Dia-cut rolo</option>
+                      <option value="Flat open wheat">Flat open wheat</option>
+                      <option value="Hammer">Hammer</option>
+                    </select>
+                  </div>
+                )}
+
                 {/* Pincode Input */}
                 <div>
                   <label className="block mb-1 text-xs font-medium sm:text-sm ">
@@ -777,6 +815,11 @@ export default function ProductDetailPage() {
                         return;
                       }
 
+                      // if (hasPendant && !selectedChainStyle) {
+                      //   toast.error("Please select a chain style");
+                      //   return;
+                      // }
+
                       const result = await addToCart(
                         currentVariant?.id,
                         currentVariant?.ScrewOption?.length > 0
@@ -785,7 +828,8 @@ export default function ProductDetailPage() {
                         1,
                         currentVariant?.ScrewOption?.length > 0
                           ? "SCREW_OPTION"
-                          : "SIZE"
+                          : "SIZE",
+                        hasPendant ? selectedChainStyle : undefined
                       );
                       if (result.success) {
                         setIsCartOpen(true);
@@ -882,6 +926,11 @@ export default function ProductDetailPage() {
                       return;
                     }
 
+                    // if (hasPendant && !selectedChainStyle) {
+                    //   toast.error("Please select a chain style");
+                    //   return;
+                    // }
+
                     const result = await buyNow(
                       currentVariant?.id,
                       currentVariant?.ScrewOption?.length > 0
@@ -890,7 +939,8 @@ export default function ProductDetailPage() {
                       1,
                       currentVariant?.ScrewOption?.length > 0
                         ? "SCREW_OPTION"
-                        : "SIZE"
+                        : "SIZE",
+                      hasPendant ? selectedChainStyle : undefined
                     );
 
                     // if (result.success) {

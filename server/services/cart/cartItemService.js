@@ -11,7 +11,8 @@ const cartItemService = {
     stock,
     gst,
     GlobalDiscount,
-    optionType // "SIZE" or "SCREW_OPTION"
+    optionType, // "SIZE" or "SCREW_OPTION"
+    chainStyle = null
   ) {
     // Validate option type
     if (optionId && !["SIZE", "SCREW_OPTION"].includes(optionType)) {
@@ -27,6 +28,7 @@ const cartItemService = {
       productVariantId,
       ...(optionType === "SIZE" && { productSizeId: optionId }),
       ...(optionType === "SCREW_OPTION" && { screwOptionId: optionId }),
+      ...(chainStyle && { chainStyle }),
     };
 
     const existing = await prisma.cartItem.findFirst({
@@ -71,6 +73,7 @@ const cartItemService = {
       optionType,
       ...(optionType === "SIZE" && { productSizeId: optionId }),
       ...(optionType === "SCREW_OPTION" && { screwOptionId: optionId }),
+      ...(chainStyle && { chainStyle }),
     };
 
     let result;

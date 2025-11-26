@@ -67,7 +67,8 @@ export const CartProvider = ({ children }) => {
     productVariantId,
     optionId,
     quantity = 1,
-    optionType
+    optionType,
+    chainStyle = null
   ) => {
     setAddLoading(true);
     try {
@@ -77,6 +78,7 @@ export const CartProvider = ({ children }) => {
           quantity: quantity.toString(),
           optionId,
           optionType,
+           chainStyle,
         };
         const response = await addItemToCart(data);
         await fetchCart();
@@ -122,6 +124,7 @@ export const CartProvider = ({ children }) => {
             productVariantId,
             optionId,
             optionType,
+            chainStyle, 
             optionDetails, // Store the full option details
             quantity,
             priceAtAddition: product.finalPrice * quantity,
@@ -456,7 +459,8 @@ export const CartProvider = ({ children }) => {
     productVariantId,
     optionId,
     quantity = 1,
-    optionType
+    optionType,
+     chainStyle = null
   ) => {
     setBuyNowLoading(true);
     try {
@@ -483,6 +487,7 @@ export const CartProvider = ({ children }) => {
           productVariantId,
           optionId,
           optionType,
+          chainStyle,
           optionDetails,
           quantity,
           priceAtAddition: product.finalPrice * quantity,
@@ -529,6 +534,7 @@ export const CartProvider = ({ children }) => {
           quantity: quantity.toString(),
           optionId,
           optionType,
+          chainStyle,
         };
 
         const response = await addItemToCart(data);

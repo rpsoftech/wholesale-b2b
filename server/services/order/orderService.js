@@ -42,6 +42,7 @@ const orderService = {
         const enrichedOrderItems = await Promise.all(
           orderItems.map(async (item) => {
             console.log("item==>", item);
+
             const variant = await tx.productVariant.findUnique({
               where: { id: item.productVariantId },
               include: {
@@ -92,6 +93,50 @@ const orderService = {
               },
             });
 
+            const cartItem = await tx.cartItem.findFirst({
+              where: {
+                productVariantId: item.productVariantId,
+                cart: {
+                  customerId: customerId,
+                },
+              },
+              include: {
+                productSize: true,
+                screwOption: true,
+              },
+            });
+
+            console.log("cartItem=>", cartItem);
+
+            let sizeDisplay = null;
+            if (cartItem?.productSize) {
+              const size = cartItem.productSize;
+              if (size.labelSize) {
+                sizeDisplay = `${size.labelSize}`;
+              } else if (size.label) {
+                sizeDisplay = `${size.label}`;
+              }
+
+              // Add unit if not bangles
+              if (
+                variant?.products?.jewelryType?.name.toLowerCase() !==
+                  "bangles" &&
+                size.unit
+              ) {
+                sizeDisplay += ` ${size.unit.toLowerCase()}`;
+              }
+            }
+
+            let screwOptionDisplay = null;
+            if (cartItem?.screwOption) {
+              const screw = cartItem.screwOption;
+              screwOptionDisplay = {
+                screwType: screw.screwType,
+                screwMaterial: screw.screwMaterial,
+                notes: screw.notes,
+              };
+            }
+
             return {
               productVariantId: variant.id,
               quantity: Number(item.quantity),
@@ -100,6 +145,9 @@ const orderService = {
                 Number(variant?.GlobalDiscount?.discountValue) || 0,
               gst: Number(variant.gst),
               total: Number(variant.finalPrice * item.quantity),
+              chainStyle: item.chainStyle || null,
+              size: sizeDisplay,
+              screwOptionType: screwOptionDisplay,
 
               // Snapshot fields
               jewelryType: variant?.products?.jewelryType?.name,
@@ -131,7 +179,7 @@ const orderService = {
               certification: variant.gemstoneVariant?.certification || null,
 
               imageUrl: variant.productVariantImage[0]?.imageUrl || null,
-              size: variant.productSize[0]?.label?.toString() || null,
+              // size: variant.productSize[0]?.label?.toString() || null,
 
               discountName: variant.GlobalDiscount?.title || null,
               grossWeight: variant.grossWeight || null,
@@ -190,7 +238,10 @@ const orderService = {
       console.log("frontendAmountToMatch", frontendAmountToMatch);
       console.log("totalAmountPrice", totalAmountPrice);
 
-      if (Number(frontendAmountToMatch).toFixed(2) !== Number(totalAmountPrice).toFixed(2)) {
+      if (
+        Number(frontendAmountToMatch).toFixed(2) !==
+        Number(totalAmountPrice).toFixed(2)
+      ) {
         throw new Error("Total amount mismatch. Please verify your cart.");
       }
 
@@ -302,6 +353,9 @@ const orderService = {
               quantity: true,
               gst: true,
               total: true,
+              chainStyle: true,
+               size: true,
+            screwOptionType: true,
             },
           },
           giftOrderCards: true,

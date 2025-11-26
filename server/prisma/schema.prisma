@@ -883,6 +883,7 @@ model CartItem {
   productSizeId    String?
   screwOption      ScrewOption?        @relation(fields: [screwOptionId], references: [id])
   screwOptionId    String?
+  chainStyle       String?
   optionType       OptionType?         @default(SIZE)
   priceAtAddition  Float
 
@@ -1010,6 +1011,8 @@ model OrderItem {
   cancelledReason           String?
   imageUrl                  String?
   size                      String?
+  screwOptionType          Json?
+  chainStyle                String?
   couponName                String?
   couponDiscountValue       Float?
   discountName              String?

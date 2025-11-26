@@ -336,7 +336,7 @@ const Checkout = () => {
     <div
       className={`relative ${
         isCartItem
-          ? "w-16 h-16  md:w-16 md:h-16 aspect-square"
+          ? "w-16 h-16  md:w-[70px] md:h-[70px] aspect-square"
           : "w-full aspect-square"
       }`}
     >
@@ -495,7 +495,7 @@ const Checkout = () => {
     const isPincodeValid = await validatePincodeBeforeSubmit(
       selectedAddress?.postalCode
     );
-    
+
     if (!isPincodeValid) {
       return;
     }
@@ -548,6 +548,7 @@ const Checkout = () => {
           priceAtPurchase: item.priceAtAddition,
           gst: "0",
           total: item.priceAtAddition * item.quantity,
+          chainStyle: item.chainStyle || null,
         })),
       };
 
@@ -1447,6 +1448,11 @@ const Checkout = () => {
                       <p className="text-xs text-balance font-normal">
                         Screw: {item.screwOption.screwType} (
                         {item.screwOption.screwMaterial})
+                      </p>
+                    )}
+                    {item.chainStyle && (
+                      <p className="text-xs text-balance font-normal">
+                        Chain Style: {item.chainStyle}
                       </p>
                     )}
                   </div>

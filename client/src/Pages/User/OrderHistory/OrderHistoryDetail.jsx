@@ -320,9 +320,40 @@ const OrderHistoryDetail = () => {
                       </span>
                     </p> */}
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-500">
+                  {/* <p className="text-xs sm:text-sm text-gray-500">
                     Gross weight - {item.grossWeight}g
-                  </p>
+                  </p> */}
+                  {item?.size && (
+                    <p className="text-xs sm:text-sm text-gray-500 uppercase">
+                      Size - {item.size || "N/A"}
+                    </p>
+                  )}
+
+                  {item?.screwOptionType && (
+                    <div className="mt-1 text-muted-foreground">
+                      <div className=" text-xs sm:text-sm text-gray-500 normal-case space-y-0">
+                        {item.screwOptionType.screwType && (
+                          <div>
+                            Screw Type: {item.screwOptionType.screwType}
+                          </div>
+                        )}
+                        {item.screwOptionType.screwMaterial && (
+                          <div>
+                            Screw Material: {item.screwOptionType.screwMaterial}
+                          </div>
+                        )}
+
+                        {item.screwOptionType.notes && (
+                          <div>Notes: {item.screwOptionType.notes}</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {item.chainStyle && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Chain Style - {item.chainStyle}
+                    </p>
+                  )}
                   <p className="text-xs sm:text-sm text-gray-500">
                     Qty. - {item.quantity}
                   </p>
@@ -480,7 +511,6 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
-
 
   return (
     <main className="p-4 md:p-10 space-y-4">
