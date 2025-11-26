@@ -1087,71 +1087,67 @@ const EditProduct = () => {
   });
 
   // Fetch all filter options (same as Add Product)
-  useEffect(() => {
-    const fetchAllFilterOptions = async () => {
-      setLoading(true);
-      setFetchingProduct(true);
-      try {
-        const promises = [
-          getMetalVariant().catch(() => ({
-            data: { data: { metalVariant: [] } },
-          })),
-          getGemstoneVariant().catch(() => ({
-            data: { data: { gemstoneVariant: [] } },
-          })),
-          fetchGlobalMakingCharges().catch(() => ({ data: { data: [] } })),
-          getJewelleryType().catch(() => ({
-            data: { data: { jewelryType: [] } },
-          })),
-          getReturnPolicies().catch(() => ({ data: { data: { result: [] } } })),
-          getNotes().catch(() => ({ data: { data: { result: [] } } })),
-          getProductSize().catch(() => ({ data: { data: [] } })),
-          getGlobalDiscounts().catch(() => ({ data: { data: [] } })),
-          getOccassion().catch(() => ({ data: { data: { result: [] } } })),
-          getProductStyle().catch(() => ({ data: { data: { result: [] } } })),
-          getCollection().catch(() => ({ data: { data: { collection: [] } } })),
-          fetchAllMakingChargeWeightRanges().catch(() => ({
-            data: { data: { makingCharges: [] } },
-          })),
-          getKarigarDetails().catch(() => ({ data: { data: [] } })),
-          getMetalColor().catch(() => ({ data: { data: [] } })),
-        ];
+  const fetchAllFilterOptions = async () => {
+    setLoading(true);
+    setFetchingProduct(true);
+    try {
+      const promises = [
+        getMetalVariant().catch(() => ({
+          data: { data: { metalVariant: [] } },
+        })),
+        getGemstoneVariant().catch(() => ({
+          data: { data: { gemstoneVariant: [] } },
+        })),
+        fetchGlobalMakingCharges().catch(() => ({ data: { data: [] } })),
+        getJewelleryType().catch(() => ({
+          data: { data: { jewelryType: [] } },
+        })),
+        getReturnPolicies().catch(() => ({ data: { data: { result: [] } } })),
+        getNotes().catch(() => ({ data: { data: { result: [] } } })),
+        getProductSize().catch(() => ({ data: { data: [] } })),
+        getGlobalDiscounts().catch(() => ({ data: { data: [] } })),
+        getOccassion().catch(() => ({ data: { data: { result: [] } } })),
+        getProductStyle().catch(() => ({ data: { data: { result: [] } } })),
+        getCollection().catch(() => ({ data: { data: { collection: [] } } })),
+        fetchAllMakingChargeWeightRanges().catch(() => ({
+          data: { data: { makingCharges: [] } },
+        })),
+        getKarigarDetails().catch(() => ({ data: { data: [] } })),
+        getMetalColor().catch(() => ({ data: { data: [] } })),
+      ];
 
-        const results = await Promise.all(promises);
+      const results = await Promise.all(promises);
 
-        setFilterOptions({
-          metalVariant: results[0].data?.data?.metalVariant || [],
-          gemstoneVariant: results[1].data?.data?.gemstoneVariant || [],
-          makingCharge: results[2].data?.data || [],
-          jewelleryType: results[3].data?.data.jewelryType || [],
-          returnPolicyNew: results[4]?.data?.data?.result || [],
-          noteNew: results[5]?.data?.data?.result || [],
-          productSize: results[6].data?.data?.result || [],
-          globalDiscounts: results[7].data?.data || [],
-          occasion: results[8].data?.data.result || [],
-          productStyle: results[9].data?.data.result || [],
-          collection: results[10].data?.data?.collection || [],
-          makingChargeWeightRangeOptions:
-            results[11].data?.data.makingCharges || [],
-          karigarOptions: results[12].data?.data || [],
-          metalColor: results[13].data?.data || [],
-        });
-      } catch (error) {
-        console.log("Error fetching filter options:", error);
-        setFilterOptions((prev) => ({ ...prev }));
-      } finally {
-        setLoading(false);
-        setFetchingProduct(false);
-      }
-    };
-
-    fetchAllFilterOptions();
-  }, []);
+      setFilterOptions({
+        metalVariant: results[0].data?.data?.metalVariant || [],
+        gemstoneVariant: results[1].data?.data?.gemstoneVariant || [],
+        makingCharge: results[2].data?.data || [],
+        jewelleryType: results[3].data?.data.jewelryType || [],
+        returnPolicyNew: results[4]?.data?.data?.result || [],
+        noteNew: results[5]?.data?.data?.result || [],
+        productSize: results[6].data?.data?.result || [],
+        globalDiscounts: results[7].data?.data || [],
+        occasion: results[8].data?.data.result || [],
+        productStyle: results[9].data?.data.result || [],
+        collection: results[10].data?.data?.collection || [],
+        makingChargeWeightRangeOptions:
+          results[11].data?.data.makingCharges || [],
+        karigarOptions: results[12].data?.data || [],
+        metalColor: results[13].data?.data || [],
+      });
+    } catch (error) {
+      console.log("Error fetching filter options:", error);
+      setFilterOptions((prev) => ({ ...prev }));
+    } finally {
+      setLoading(false);
+      setFetchingProduct(false);
+    }
+  };
 
   // Fetch product data and transform it to match Add Product structure
 
   const fetchProductData = async () => {
-      setFetchingProduct(true);
+    setFetchingProduct(true);
     try {
       const response = await getProductById(id);
       const productData = response.data.data;
@@ -1247,6 +1243,8 @@ const EditProduct = () => {
     }
   };
   useEffect(() => {
+    fetchAllFilterOptions();
+
     if (id) {
       fetchProductData();
     }

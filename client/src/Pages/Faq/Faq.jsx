@@ -78,7 +78,7 @@ const faqData = [
       },
       {
         q: "I Need A Ring Asap, Can You Help?",
-        a: "Yes! I can help you find a ring ASAP. For Urgent Order simply contact our support team via chat or email at support@Jupidiamonds.com.",
+        a: "Yes! I can help you find a ring ASAP. For Urgent Order simply contact our support team via chat or email at support@jupidiamonds.com.",
       },
       {
         q: "How Do I Get My Ring Size?",
@@ -86,7 +86,7 @@ const faqData = [
       },
       {
         q: "Do You Offer Re-Sizing?",
-        a: "If you require resizing for a ring acquired from Jupi Diamonds, we are pleased to offer a complimentary resizing service within 10 days of purchase. Please contact our support team via chat or email at support@Jupidiamonds.com, ensuring you have your order number and desired size on hand to facilitate a swift process. Please be aware that our resizing policy does not extend to Platinum rings, as they are not eligible for resizing.",
+        a: "If you require resizing for a ring acquired from Jupi Diamonds, we are pleased to offer a complimentary resizing service within 10 days of purchase. Please contact our support team via chat or email at support@jupidiamonds.com, ensuring you have your order number and desired size on hand to facilitate a swift process. Please be aware that our resizing policy does not extend to Platinum rings, as they are not eligible for resizing.",
       },
     ],
   },
@@ -111,7 +111,7 @@ const faqData = [
       },
       {
         q: "Do You Offer Natural Diamond?",
-        a: "We primarily offer lab-grown diamonds. However, if you specifically require natural diamonds, you can contact support@Jupidiamonds.com for further assistance.",
+        a: "We primarily offer lab-grown diamonds. However, if you specifically require natural diamonds, you can contact support@jupidiamonds.com for further assistance.",
       },
     ],
   },
@@ -165,11 +165,11 @@ const faqData = [
       },
       {
         q: "What Do I Do If My Order Doesn't Arrive In The Prescribed Time Frame?",
-        a: "For assistance with tracking your package, feel free to reach out to us! You can drop us an email at support@Jupi Diamonds.com, or give our friendly customer service team a call at <strong>+91 9560658306</strong>. We're available Monday to Friday from 9:00 AM to 5:00 PM Eastern Time, and we'll be happy to help you with any questions you may have.",
+        a: "For assistance with tracking your package, feel free to reach out to us! You can drop us an email at support@jupidiamonds.com, or give our friendly customer service team a call at <strong>+91 9560658306</strong>. We're available Monday to Friday from 9:00 AM to 5:00 PM Eastern Time, and we'll be happy to help you with any questions you may have.",
       },
       {
         q: "I'm Not Going To Be Home When My Package Is Supposed To Arrive, What Should I Do?",
-        a: "Oftentimes we can set up a hold for pickup at an approved local FedEx/DHL location. Reach out to a support representative in chat or email support@Jupidiamonds.com for help setting it up.",
+        a: "Oftentimes we can set up a hold for pickup at an approved local FedEx/DHL location. Reach out to a support representative in chat or email support@jupidiamonds.com for help setting it up.",
       },
       {
         q: "What If My Diamond/Jewelry Gets Lost During Shipment?",
@@ -210,7 +210,7 @@ const faqData = [
       },
       {
         q: "How Can I Initiate A Return?",
-        a: "You will have to send us an email on support@Jupidiamonds.com along with order number & the reason for your return.",
+        a: "You will have to send us an email on support@jupidiamonds.com along with order number & the reason for your return.",
       },
       {
         q: "Do I Pay The Return Shipping Costs?",
@@ -226,7 +226,7 @@ const faqData = [
       },
       {
         q: "Why Did I Get Less Money Back Than What I Paid For My Purchase?",
-        a: "International customers may experience a reduced refund amount due to currency conversion fees imposed by their banks. We have successfully processed a full refund, which may include additional charges from currency conversion. If you require a refund receipt, kindly reach out to us at support@Jupidiamonds.com. It is advisable to contact your bank to explore potential ways to minimize these fees, as they have the primary authority and may offer assistance. Please be aware that we are not accountable for any currency conversion charges that may have been applied.",
+        a: "International customers may experience a reduced refund amount due to currency conversion fees imposed by their banks. We have successfully processed a full refund, which may include additional charges from currency conversion. If you require a refund receipt, kindly reach out to us at support@jupidiamonds.com. It is advisable to contact your bank to explore potential ways to minimize these fees, as they have the primary authority and may offer assistance. Please be aware that we are not accountable for any currency conversion charges that may have been applied.",
       },
       {
         q: "How Will I Know That My Refund Has Been Initiated?",
@@ -243,7 +243,7 @@ const faqData = [
     items: [
       {
         q: "How Can I Receive Support For Any Issues With My Order?",
-        a: "It's our pleasure to offer you the highest quality customer care and the finest diamonds. Call our customer service at <strong>+9195606 58306 or email support@Jupidiamonds.com</strong>. You can place your order here or ask us any questions about your previously placed order. We'll be happy to help.",
+        a: "It's our pleasure to offer you the highest quality customer care and the finest diamonds. Call our customer service at <strong>+9195606 58306 or email support@jupidiamonds.com</strong>. You can place your order here or ask us any questions about your previously placed order. We'll be happy to help.",
       },
     ],
   },
