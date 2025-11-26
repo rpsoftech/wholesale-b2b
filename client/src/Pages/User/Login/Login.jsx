@@ -282,6 +282,7 @@ export default function Login() {
             quantity: productData.quantity.toString(),
             optionType: productData.optionType,
             optionId: productData.optionId,
+            chainStyle: productData.chainStyle,
           };
 
           await addItemToCart(payload);
