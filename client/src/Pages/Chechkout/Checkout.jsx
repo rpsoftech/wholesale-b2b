@@ -550,6 +550,7 @@ const Checkout = () => {
           total: item.priceAtAddition * item.quantity,
         })),
       };
+
       const orderResponse = await createOrder(orderData);
 
       if (paymentMethod === "razorpay") {

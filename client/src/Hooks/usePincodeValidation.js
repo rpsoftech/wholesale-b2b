@@ -18,7 +18,10 @@ export const usePincodeValidation = () => {
     try {
       const response = await checkServiceAvailability(pincode);
 
-      if (response?.data?.success === true || response?.data?.success === "true") {
+      if (
+        response?.data?.success === true ||
+        response?.data?.success === "true"
+      ) {
         setPincodeError("");
         toast.success(response?.data?.message || "Pincode is serviceable");
         return true;
@@ -26,10 +29,13 @@ export const usePincodeValidation = () => {
         const errorMsg =
           response.message || "Sorry, we don't deliver to this pincode area";
         setPincodeError(errorMsg);
+        toast.error(errorMsg);
         return false;
       }
     } catch (error) {
-      setPincodeError("Failed to verify pincode. Please try again.");
+      const errorMsg = "Failed to verify pincode. Please try again.";
+      setPincodeError(errorMsg);
+      toast.error(errorMsg);
       return false;
     } finally {
       setIsCheckingPincode(false);
@@ -49,16 +55,34 @@ export const usePincodeValidation = () => {
     }
   };
 
-  const validatePincodeBeforeSubmit = async (postalCode) => {
-    if (postalCode) {
-      const isServiceable = await validatePincode(postalCode);
+  // const validatePincodeBeforeSubmit = async (postalCode) => {
+  //   if (postalCode) {
+  //     const isServiceable = await validatePincode(postalCode);
 
-      if (!isServiceable || pincodeError) {
-        toast.error(pincodeError);
-        return false;
-      }
+  //     console.log("isServiceable",isServiceable);
+
+  //     if (!isServiceable || pincodeError) {
+  //       toast.error(pincodeError);
+  //       return false;
+  //     }
+  //   }
+  //   return true;
+  // };
+
+  const validatePincodeBeforeSubmit = async (postalCode) => {
+    if (!postalCode) {
+      toast.error("Please enter a pincode");
+      return false;
     }
-    return true;
+
+    if (postalCode.length !== 6) {
+      toast.error("Please enter a valid 6-digit pincode");
+      return false;
+    }
+
+    // Directly use the return value without checking pincodeError state
+    const isServiceable = await validatePincode(postalCode);
+    return isServiceable;
   };
 
   return {
