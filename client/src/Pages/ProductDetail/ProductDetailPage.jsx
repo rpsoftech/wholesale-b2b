@@ -66,6 +66,8 @@ export default function ProductDetailPage() {
     useState(false);
   const [serviceabilityError, setServiceabilityError] = useState("");
   const [isServiceable, setIsServiceable] = useState(false);
+  const [nameOnJewelry, setNameOnJewelry] = useState("");
+  const [remark, setRemark] = useState("");
 
   const {
     isCheckingPincode,
@@ -712,10 +714,52 @@ export default function ProductDetailPage() {
                   </div>
                 )}
 
+                <div>
+                  <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
+                     Do you want to engrave any name on the jewelry?
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter name for engraving (Up to 8 characters)"
+                    className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
+                    value={nameOnJewelry}
+                    onChange={(e) => {
+                      if (e.target.value.length <= 8) {
+                        setNameOnJewelry(e.target.value);
+                      }
+                    }}
+                    maxLength={8}
+                  />
+                  {nameOnJewelry.length > 0 && (
+                    <p className="text-xs mt-1 text-gray-600">
+                      {nameOnJewelry.length}/8 characters
+                      {nameOnJewelry.length === 8 && (
+                        <span className="text-red-500 ml-1">
+                          (Maximum limit reached)
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                {/* Remark Field */}
+                <div>
+                  <label className="block font-medium text-sm sm:text-sm md:text-sm">
+                    Any special notes for our artisans?
+                  </label>
+                  <textarea
+                    placeholder="Enter any special instructions or preferences  (Optional)"
+                    className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm resize-none"
+                    rows="3"
+                    value={remark}
+                    onChange={(e) => setRemark(e.target.value)}
+                  />
+                </div>
+
                 {/* Pincode Input */}
                 <div>
                   <label className="block mb-1 text-xs font-medium sm:text-sm ">
-                    Pincode
+                       Check Delivery Availability
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -775,14 +819,14 @@ export default function ProductDetailPage() {
                         {serviceabilityError}
                       </p>
                       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                        If your area is not serviceable, please contact us at{" "}
+                          If delivery is unavailable for your location, please reach out to us at{" "}
                         <a
                           href="mailto:support@jupidiamonds.com"
                           className="text-black hover:underline"
                         >
                           support@jupidiamonds.com
                         </a>
-                        . We will try to make arrangements for product delivery.
+                        . Our team will be happy to assist you with alternative arrangements.
                       </p>
                     </>
                   )}
@@ -815,11 +859,6 @@ export default function ProductDetailPage() {
                         return;
                       }
 
-                      // if (hasPendant && !selectedChainStyle) {
-                      //   toast.error("Please select a chain style");
-                      //   return;
-                      // }
-
                       const result = await addToCart(
                         currentVariant?.id,
                         currentVariant?.ScrewOption?.length > 0
@@ -829,10 +868,14 @@ export default function ProductDetailPage() {
                         currentVariant?.ScrewOption?.length > 0
                           ? "SCREW_OPTION"
                           : "SIZE",
-                        hasPendant ? selectedChainStyle : undefined
+                        hasPendant ? selectedChainStyle : undefined,
+                        nameOnJewelry || null,
+                        remark || null
                       );
                       if (result.success) {
                         setIsCartOpen(true);
+                        setNameOnJewelry("");
+                        setRemark("");
                       }
                     }}
                     disabled={
@@ -926,11 +969,6 @@ export default function ProductDetailPage() {
                       return;
                     }
 
-                    // if (hasPendant && !selectedChainStyle) {
-                    //   toast.error("Please select a chain style");
-                    //   return;
-                    // }
-
                     const result = await buyNow(
                       currentVariant?.id,
                       currentVariant?.ScrewOption?.length > 0
@@ -940,7 +978,9 @@ export default function ProductDetailPage() {
                       currentVariant?.ScrewOption?.length > 0
                         ? "SCREW_OPTION"
                         : "SIZE",
-                      hasPendant ? selectedChainStyle : undefined
+                      hasPendant ? selectedChainStyle : undefined,
+                      nameOnJewelry || null,
+                      remark || null
                     );
 
                     // if (result.success) {

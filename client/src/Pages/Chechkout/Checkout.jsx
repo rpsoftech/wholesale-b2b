@@ -93,9 +93,6 @@ const Checkout = () => {
   const [giftMessage, setGiftMessage] = useState(null);
   const [giftLoading, setGiftLoading] = useState(false);
 
-  const [nameOnJewelry, setNameOnJewelry] = useState("");
-  const [remark, setRemark] = useState("");
-
   useEffect(() => {
     if (selectedCountry) {
       const countryStates = State.getStatesOfCountry(selectedCountry.code); // Changed from getStatesByCountry
@@ -540,8 +537,7 @@ const Checkout = () => {
           appliedGifts.length > 0
             ? appliedGifts.map((gift) => gift.giftId)
             : null,
-        nameonthejewelry: nameOnJewelry || null,
-        remark: remark || null,
+
         orderItems: cartData?.cart?.cartItems.map((item) => ({
           productVariantId: item.productVariant.id,
           quantity: item.quantity,
@@ -549,6 +545,8 @@ const Checkout = () => {
           gst: "0",
           total: item.priceAtAddition * item.quantity,
           chainStyle: item.chainStyle || null,
+          nameOnJewelry: item.nameOnJewelry || null,
+          remark: item.remark || null,
         })),
       };
 
@@ -585,8 +583,6 @@ const Checkout = () => {
                     setTimeout(() => {
                       navigate(`/user/order-history`);
                     }, 6000);
-                    setNameOnJewelry("");
-                    setRemark("");
                   } else {
                     navigate(`/payment/failed`);
                   }
@@ -670,8 +666,6 @@ const Checkout = () => {
                     setTimeout(() => {
                       navigate(`/user/order-history`);
                     }, 6000);
-                    setNameOnJewelry("");
-                    setRemark("");
                   } else {
                     navigate(`/payment/failed`);
                   }
@@ -1320,49 +1314,6 @@ const Checkout = () => {
           </button>
         )}
 
-        <div className="mt-4">
-          <label className="text-xs sm:text-sm font-medium">
-            Do you want to engrave any name on the jewelry? Please mention
-            below. Max 8 Characters. (Optional)
-          </label>
-          <input
-            type="text"
-            placeholder="Enter name to engrave"
-            className="w-full mt-2 border-2 bg-white border-gray px-3 py-2 text-xs sm:text-sm"
-            value={nameOnJewelry}
-            onChange={(e) => {
-              if (e.target.value.length <= 8) {
-                setNameOnJewelry(e.target.value);
-              }
-            }}
-            maxLength={8}
-          />
-          {nameOnJewelry.length > 0 && (
-            <p className="text-xs mt-1 text-gray-600">
-              {nameOnJewelry.length}/8 characters
-              {nameOnJewelry.length === 8 && (
-                <span className="text-red-500 ml-1">
-                  (Maximum limit reached)
-                </span>
-              )}
-            </p>
-          )}
-        </div>
-
-        {/* Remark Field */}
-        <div className="space-y-2">
-          <label className="text-xs sm:text-sm font-medium ">
-            Any remarks? Please mention below (Optional)
-          </label>
-          <textarea
-            placeholder="Enter any special instructions or remarks"
-            className="w-full mt-2 border-2 bg-white border-gray px-3 py-2 text-xs sm:text-sm resize-none"
-            rows="3"
-            value={remark}
-            onChange={(e) => setRemark(e.target.value)}
-          />
-        </div>
-
         {paymentMethod !== "paypal" && (
           <button
             type="button"
@@ -1453,6 +1404,17 @@ const Checkout = () => {
                     {item.chainStyle && (
                       <p className="text-xs text-balance font-normal">
                         Chain Style: {item.chainStyle}
+                      </p>
+                    )}
+
+                    {item?.nameOnJewelry && (
+                      <p className="text-xs text-balance font-normal">
+                        Name on Jewelry: {item?.nameOnJewelry}
+                      </p>
+                    )}
+                    {item?.remark && (
+                      <p className="text-xs text-balance font-normal line-clamp-1">
+                        Remark: {item?.remark}
                       </p>
                     )}
                   </div>

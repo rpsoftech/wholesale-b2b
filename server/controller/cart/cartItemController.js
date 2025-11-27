@@ -6,7 +6,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 const cartItemController = {
   async addItemToCart(req, res) {
     try {
-      const { productVariantId, quantity, optionId, optionType,chainStyle  } = req.body;
+      const { productVariantId, quantity, optionId, optionType,chainStyle, nameOnJewelry, remark } = req.body;
       const user = req?.session?.user;
       const customerId = user?.id;
       const role = user?.role;
@@ -54,7 +54,9 @@ const cartItemController = {
         gst,
         GlobalDiscount,
         optionType,
-        chainStyle 
+        chainStyle ,
+        nameOnJewelry,
+        remark
       );
 
       return res.status(200).json({

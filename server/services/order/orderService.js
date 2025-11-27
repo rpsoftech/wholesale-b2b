@@ -34,8 +34,6 @@ const orderService = {
         discountAmount = 0,
         couponId = null,
         giftCardIds = null,
-        nameonthejewelry,
-        remark,
       } = data;
 
       const orderResult = await prisma.$transaction(async (tx) => {
@@ -146,6 +144,8 @@ const orderService = {
               gst: Number(variant.gst),
               total: Number(variant.finalPrice * item.quantity),
               chainStyle: item.chainStyle || null,
+              nameOnJewelry: item.nameOnJewelry || null,
+              remark: item.remark || null,
               size: sizeDisplay,
               screwOptionType: screwOptionDisplay,
 
@@ -325,8 +325,6 @@ const orderService = {
             "USD"
           ),
           couponId,
-          nameonthejewelry,
-          remark,
           giftCards: giftCardIds
             ? {
                 connect: giftCardIds.map((id) => ({ id })),
@@ -354,8 +352,10 @@ const orderService = {
               gst: true,
               total: true,
               chainStyle: true,
-               size: true,
-            screwOptionType: true,
+              nameOnJewelry: true,
+              remark: true,
+              size: true,
+              screwOptionType: true,
             },
           },
           giftOrderCards: true,

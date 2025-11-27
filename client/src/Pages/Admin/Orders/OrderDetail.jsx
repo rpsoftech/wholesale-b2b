@@ -28,6 +28,7 @@ import {
 import { BiSolidMessageSquareDetail } from "react-icons/bi";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
+import { GiGemChain } from "react-icons/gi";
 import {
   ArrowLeft,
   Package,
@@ -66,6 +67,8 @@ import {
 import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { toast } from "sonner";
+import { MdDriveFileRenameOutline } from "react-icons/md";
+import { IoBookmarkOutline } from "react-icons/io5";
 
 const OrderDetail = () => {
   const { id } = useParams();
@@ -380,9 +383,25 @@ const OrderDetail = () => {
 
                               {item.chainStyle && (
                                 <div className="flex items-center gap-2 mt-1 text-muted-foreground">
-                                  <Hash className="h-3 w-3" />
+                                  <GiGemChain  className="h-3 w-3" />
                                   <span>
                                     Chain Style: {item.chainStyle || "N/A"}
+                                  </span>
+                                </div>
+                              )}
+                              {item.nameOnJewelry && (
+                                <div className="flex items-center gap-2 mt-1 text-black font-semibold">
+                                  <MdDriveFileRenameOutline  className="h-3 w-3" />
+                                  <span>
+                                    Name on Jewelry: {item.nameOnJewelry || "N/A"}
+                                  </span>
+                                </div>
+                              )}
+                              {item.remark && (
+                                <div className="flex items-center gap-2 mt-1 text-black font-semibold">
+                                  <IoBookmarkOutline  className="h-3 w-3" />
+                                  <span>
+                                    Remark: {item.remark || "N/A"}
                                   </span>
                                 </div>
                               )}
@@ -774,36 +793,8 @@ const OrderDetail = () => {
 
             {/* Customer Information */}
             <div
-              className={`grid grid-cols-1 ${
-                orderDetail.nameonthejewelry || orderDetail.remark
-                  ? "md:grid-cols-3"
-                  : "md:grid-cols-2"
-              } gap-6`}
-            >
-              {(orderDetail.nameonthejewelry || orderDetail.remark) && (
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center gap-2">
-                      <BiSolidMessageSquareDetail className="h-5 w-5" />
-                      <CardTitle>Additional Details</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">
-                        Name on the Jewelry
-                      </p>
-                      <p className="font-medium">
-                        {orderDetail.nameonthejewelry}{" "}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Remark</p>
-                      <p className="font-medium">{orderDetail.remark}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              className={`grid grid-cols-1 md:grid-cols-2  gap-6`}
+            >            
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-2">

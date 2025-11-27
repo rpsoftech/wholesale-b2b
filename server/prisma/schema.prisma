@@ -884,6 +884,8 @@ model CartItem {
   screwOption      ScrewOption?        @relation(fields: [screwOptionId], references: [id])
   screwOptionId    String?
   chainStyle       String?
+  nameOnJewelry    String?
+  remark           String?
   optionType       OptionType?         @default(SIZE)
   priceAtAddition  Float
 
@@ -952,8 +954,6 @@ model Order {
   updatedAt          DateTime             @default(now()) @updatedAt
   OrderStatusHistory OrderStatusHistory[]
   returnRequest      ReturnRequest[]
-  nameonthejewelry   String?
-  remark             String?
 
   expectedDeliveryDate DateTime?
 
@@ -1011,17 +1011,21 @@ model OrderItem {
   cancelledReason           String?
   imageUrl                  String?
   size                      String?
-  screwOptionType          Json?
-  chainStyle                String?
-  couponName                String?
-  couponDiscountValue       Float?
-  discountName              String?
-  grossWeight               Float?
-  gstValue                  Float?
-  orderStatusHistory        OrderStatusHistory[]
-  createdAt                 DateTime             @default(now())
-  updatedAt                 DateTime             @default(now()) @updatedAt
-  ProductReview             ProductReview?
+  screwOptionType           Json?
+
+  nameOnJewelry String?
+  remark        String?
+
+  chainStyle          String?
+  couponName          String?
+  couponDiscountValue Float?
+  discountName        String?
+  grossWeight         Float?
+  gstValue            Float?
+  orderStatusHistory  OrderStatusHistory[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @default(now()) @updatedAt
+  ProductReview       ProductReview?
 }
 
 model ReturnRequest {

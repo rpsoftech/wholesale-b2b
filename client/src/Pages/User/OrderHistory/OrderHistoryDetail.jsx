@@ -296,7 +296,7 @@ const OrderHistoryDetail = () => {
                 ) : item.imageUrl.endsWith(".mp4") ? (
                   <video
                     src={item.imageUrl}
-                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                    className="w-20 sm:w-24 h-24 sm:h-28 object-cover rounded-md border"
                     autoPlay
                     loop
                     muted
@@ -306,7 +306,7 @@ const OrderHistoryDetail = () => {
                   <img
                     src={item.imageUrl}
                     alt={item.productName}
-                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                    className="w-24 sm:w-24 h-28 sm:h-28 object-cover rounded-md border"
                   />
                 )}
                 <div className="w-full">
@@ -352,6 +352,16 @@ const OrderHistoryDetail = () => {
                   {item.chainStyle && (
                     <p className="text-xs sm:text-sm text-gray-500">
                       Chain Style - {item.chainStyle}
+                    </p>
+                  )}
+                  {item.nameOnJewelry && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Name on Jewelry - {item.nameOnJewelry}
+                    </p>
+                  )}
+                  {item.remark && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Remark - {item.remark}
                     </p>
                   )}
                   <p className="text-xs sm:text-sm text-gray-500">
