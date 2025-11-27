@@ -651,14 +651,36 @@ const CommonVariantFields = ({ formData, setFormData, filterOptions }) => {
   );
 };
 
-// Image & Video Upload Grid Component (Same as Add Product)
-// Image & Video Upload Grid Component (Same as Add Product)
+// Enhanced Media Upload Grid Component with Variant-wise Preview
 const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
+  const [selectedMetalColor, setSelectedMetalColor] = useState(null);
+  const [variantMediaView, setVariantMediaView] = useState({});
+
+  // Toggle variant media view for a specific metal color
+  const toggleVariantView = (metalColorId) => {
+    setVariantMediaView((prev) => ({
+      ...prev,
+      [metalColorId]: !prev[metalColorId],
+    }));
+  };
+
+  // Get all variants for a specific metal color
+  const getVariantsByMetalColor = (metalColorId) => {
+    return formData.productVariantData.filter(
+      (variant) => variant.metalColor === metalColorId
+    );
+  };
+
+  // Get media for a specific variant
+  const getVariantMedia = (variant) => {
+    return variant.imagePreviews || [];
+  };
+
+  // Handle media upload (same as before but with enhanced tracking)
   const handleMediaUpload = async (metalColorId, files) => {
     const newPreviews = [];
     const newFiles = [];
 
-    // First, upload all files to the server
     const uploadPromises = files.map(async (file) => {
       const fileType = file.type;
       const isVideo = fileType.startsWith("video/");
@@ -673,13 +695,11 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
 
       if (!isDuplicate) {
         try {
-          // For common media, we need to upload to all variants with this metal color
           const variantsWithSameColor = formData.productVariantData.filter(
             (variant) =>
               variant.metalColor === metalColorId && variant.productVariantId
           );
 
-          // Upload to each variant
           const variantUploadPromises = variantsWithSameColor.map(
             async (variant) => {
               const formDataImage = new FormData();
@@ -693,7 +713,7 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
                 if (response.status === 200) {
                   return {
                     variantId: variant.productVariantId,
-                    imageData: response.data?.data, // Assuming the response contains the uploaded image data
+                    imageData: response.data?.data,
                   };
                 }
               } catch (err) {
@@ -708,7 +728,6 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
 
           const uploadResults = await Promise.all(variantUploadPromises);
 
-          // Create preview object
           let previewObj;
           if (isVideo) {
             previewObj = {
@@ -721,6 +740,10 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
               file,
               isCommon: true,
               uploadedVariants: uploadResults.map((result) => result.variantId),
+              uploadedAt: new Date().toISOString(),
+              id: `common-${Date.now()}-${Math.random()
+                .toString(36)
+                .substr(2, 9)}`,
             };
           } else {
             const reader = new FileReader();
@@ -738,6 +761,10 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
                   uploadedVariants: uploadResults.map(
                     (result) => result.variantId
                   ),
+                  uploadedAt: new Date().toISOString(),
+                  id: `common-${Date.now()}-${Math.random()
+                    .toString(36)
+                    .substr(2, 9)}`,
                 };
                 resolve({ file, preview: previewObj });
               };
@@ -798,14 +825,14 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
           const combinedPreviews = [
             ...commonMediaForColor.previews.map((preview) => ({
               ...preview,
-              isCommon: true, // Mark as common media
+              isCommon: true,
             })),
-            ...variant.imagePreviews.filter((img) => !img.isCommon), // Keep variant-specific media
+            ...variant.imagePreviews.filter((img) => !img.isCommon),
           ];
 
           const combinedFiles = [
             ...commonMediaForColor.files,
-            ...variant.images.filter((file) => !file.isCommon), // Keep variant-specific files
+            ...variant.images.filter((file) => !file.isCommon),
           ];
 
           return {
@@ -825,15 +852,32 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
     });
   };
 
-  const removeMedia = async (metalColorId, mediaIndex) => {
+  // Enhanced remove media function with variant tracking
+  const removeMedia = async (
+    metalColorId,
+    mediaIndex,
+    isVariantSpecific = false,
+    variantId = null
+  ) => {
+    if (isVariantSpecific && variantId) {
+      // Remove variant-specific media
+      const variant = formData.productVariantData.find(
+        (v) => v.productVariantId === variantId
+      );
+      const mediaToRemove = variant?.imagePreviews?.[mediaIndex];
+
+      if (mediaToRemove) {
+        await removeVariantMedia(variantId, mediaToRemove, mediaIndex);
+      }
+      return;
+    }
+
+    // Remove common media (original logic)
     const mediaToRemove =
       formData.commonMediaUploads?.[metalColorId]?.previews?.[mediaIndex];
 
-    // Remove from server if it was uploaded
     if (mediaToRemove?.uploadedVariants) {
       try {
-        // You might need to implement a bulk delete API or delete from each variant
-        // For now, we'll just show a message
         toast.info(
           "Common media removal from server needs to be handled separately"
         );
@@ -864,7 +908,6 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
       // Remove from variants with matching metal color
       const updatedVariants = prev.productVariantData.map((variant) => {
         if (variant.metalColor === metalColorId) {
-          // Filter out the removed common media
           const filteredPreviews = variant.imagePreviews.filter(
             (preview, index) =>
               !(
@@ -904,6 +947,70 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
     toast.success("Media removed successfully");
   };
 
+  // Remove variant-specific media
+  const removeVariantMedia = async (variantId, mediaToRemove, mediaIndex) => {
+    if (mediaToRemove?.isNew) {
+      if (
+        mediaToRemove.url &&
+        (mediaToRemove.type?.startsWith("video/") ||
+          mediaToRemove.type?.startsWith("image/"))
+      ) {
+        URL.revokeObjectURL(mediaToRemove.url);
+      }
+    }
+
+    setFormData((prev) => {
+      const newVariants = prev.productVariantData.map((variant) => {
+        if (variant.productVariantId === variantId) {
+          return {
+            ...variant,
+            images: variant.images.filter((_, i) => i !== mediaIndex),
+            imagePreviews: variant.imagePreviews.filter(
+              (_, i) => i !== mediaIndex
+            ),
+          };
+        }
+        return variant;
+      });
+
+      return { ...prev, productVariantData: newVariants };
+    });
+
+    // Remove from server if it's an existing image
+    if (typeof mediaToRemove === "object" && mediaToRemove?.id) {
+      try {
+        const response = await removeProductVariantImage(mediaToRemove.id);
+        if (response.status === 200) {
+          toast.success("Media removed successfully!");
+        } else {
+          toast.error("Failed to delete media");
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        toast.error("Error deleting media");
+      }
+    }
+  };
+
+  // Get metal color name by ID
+  const getMetalColorName = (metalColorId) => {
+    const metalColor = filterOptions.metalColor.find(
+      (mc) => mc.id === metalColorId
+    );
+    return metalColor?.name || `Color-${metalColorId}`;
+  };
+
+  // Get variant display name
+  const getVariantDisplayName = (variant, index) => {
+    const metalVariant = filterOptions.metalVariant.find(
+      (mv) => mv.id === variant.metal
+    );
+    const metalName = metalVariant
+      ? `${metalVariant.metalType?.name} - ${metalVariant.purityLabel}`
+      : "Unknown Metal";
+    return `Variant ${index + 1} (${metalName})`;
+  };
+
   return (
     <Card className="p-4 sm:p-6 bg-white shadow-sm mb-6 rounded-lg">
       <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -915,56 +1022,163 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
           const mediaForColor = formData.commonMediaUploads?.[
             metalColor.id
           ] || { files: [], previews: [] };
+          const variantsForColor = getVariantsByMetalColor(metalColor.id);
+          const showVariants = variantMediaView[metalColor.id];
 
           return (
             <div
               key={metalColor.id}
               className="border rounded-lg p-4 bg-gray-50"
             >
-              <Label className="text-gray-700 font-semibold block mb-3 text-center">
-                {metalColor.name}
-              </Label>
+              <div className="flex items-center justify-between mb-3">
+                <Label className="text-gray-700 font-semibold text-center">
+                  {metalColor.name}
+                </Label>
+                {variantsForColor.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => toggleVariantView(metalColor.id)}
+                    className="text-xs p-1 h-6"
+                  >
+                    {showVariants ? "Hide Variants" : "Show Variants"}
+                  </Button>
+                )}
+              </div>
 
               <div className="space-y-3">
-                {mediaForColor.previews.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    {mediaForColor.previews.map((preview, imgIndex) => (
-                      <div
-                        key={imgIndex}
-                        className="relative aspect-square rounded-md overflow-hidden bg-gray-200"
-                      >
-                        {preview.type?.startsWith("video/") ? (
-                          <video
-                            controls
-                            className="h-full w-full object-cover"
-                          >
-                            <source src={preview.url} type={preview.type} />
-                          </video>
-                        ) : (
-                          <img
-                            src={preview.url}
-                            alt={`${metalColor.name} preview ${imgIndex + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          className="absolute top-1 right-1 p-1 rounded-full shadow-md h-5 w-5"
-                          onClick={() => removeMedia(metalColor.id, imgIndex)}
+                {/* Common Media Preview */}
+                <div className="space-y-2">
+                  <Label className="text-xs text-gray-600 font-medium">
+                    Common Media ({mediaForColor.previews.length})
+                  </Label>
+                  {mediaForColor.previews.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      {mediaForColor.previews.map((preview, imgIndex) => (
+                        <div
+                          key={imgIndex}
+                          className="relative aspect-square rounded-md overflow-hidden bg-gray-200"
                         >
-                          <FiTrash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center text-gray-500 text-sm p-6">
-                    No media uploaded
+                          {preview.type?.startsWith("video/") ? (
+                            <video
+                              controls
+                              className="h-full w-full object-cover"
+                            >
+                              <source src={preview.url} type={preview.type} />
+                            </video>
+                          ) : (
+                            <img
+                              src={preview.url}
+                              alt={`${metalColor.name} preview ${imgIndex + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <div className="absolute top-1 left-1 bg-blue-500 text-white text-xs px-1 py-0.5 rounded">
+                            Common
+                          </div>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            className="absolute top-1 right-1 p-1 rounded-full shadow-md h-5 w-5"
+                            onClick={() => removeMedia(metalColor.id, imgIndex)}
+                          >
+                            <FiTrash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center text-gray-500 text-sm p-4 border border-dashed rounded">
+                      No common media uploaded
+                    </div>
+                  )}
+                </div>
+
+                {/* Variant-wise Media Preview */}
+                {showVariants && variantsForColor.length > 0 && (
+                  <div className="space-y-3 border-t pt-3">
+                    <Label className="text-xs text-gray-600 font-medium block">
+                      Variant-wise Media
+                    </Label>
+                    {variantsForColor.map((variant, variantIndex) => {
+                      const variantMedia = getVariantMedia(variant).filter(
+                        (media) => !media.isCommon
+                      );
+                      const variantName = getVariantDisplayName(
+                        variant,
+                        variantIndex
+                      );
+
+                      return (
+                        <div
+                          key={variant.productVariantId}
+                          className="space-y-2"
+                        >
+                          <Label className="text-xs text-gray-700 font-medium">
+                            {variantName}
+                          </Label>
+                          {variantMedia.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-2">
+                              {variantMedia.map((media, mediaIndex) => (
+                                <div
+                                  key={mediaIndex}
+                                  className="relative aspect-square rounded-md overflow-hidden bg-gray-200"
+                                >
+                                  {media.type?.startsWith("video/") ? (
+                                    <video
+                                      controls
+                                      className="h-full w-full object-cover"
+                                    >
+                                      <source
+                                        src={media.url}
+                                        type={media.type}
+                                      />
+                                    </video>
+                                  ) : (
+                                    <img
+                                      src={media.url}
+                                      alt={`${variantName} media ${
+                                        mediaIndex + 1
+                                      }`}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  )}
+                                  <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-1 py-0.5 rounded">
+                                    Variant
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    className="absolute top-1 right-1 p-1 rounded-full shadow-md h-5 w-5"
+                                    onClick={() =>
+                                      removeMedia(
+                                        metalColor.id,
+                                        mediaIndex,
+                                        true,
+                                        variant.productVariantId
+                                      )
+                                    }
+                                  >
+                                    <FiTrash2 className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="text-center text-gray-500 text-xs p-2 border border-dashed rounded">
+                              No variant-specific media
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
+                {/* Upload Button */}
                 <Label
                   htmlFor={`media-upload-${metalColor.id}`}
                   className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors cursor-pointer text-sm"
@@ -980,7 +1194,6 @@ const MediaUploadGrid = ({ formData, setFormData, filterOptions }) => {
                     if (files.length > 0) {
                       handleMediaUpload(metalColor.id, files);
                     }
-                    // Reset the input
                     e.target.value = "";
                   }}
                   className="hidden"
