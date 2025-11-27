@@ -11,6 +11,7 @@ import {
 import { FiImage, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { Switch } from "../../../components/ui/switch";
 import {
+  bulkDeleteProductVariants,
   bulkUploadProductsFromExcel,
   deleteProductVariant,
   getProductVariant,
@@ -60,6 +61,11 @@ import {
 } from "../../../api/Admin/DiscountApi";
 import { Checkbox } from "../../../components/ui/checkbox";
 import EditableStockCell from "./EditableStockCell";
+import {
+  applyGemstoneDiscount,
+  getGemstoneDiscounts,
+  removeGemstoneDiscount,
+} from "../../../api/Admin/GemstoneDiscountApi";
 
 const AllProducts = () => {
   const {
@@ -74,6 +80,7 @@ const AllProducts = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
   const [globalDiscount, setGlobalDiscounts] = useState([]);
+  const [gemstoneDiscounts, setGemstoneDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -81,6 +88,10 @@ const AllProducts = () => {
   const [selectedVariants, setSelectedVariants] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [discountToApply, setDiscountToApply] = useState("");
+  const [gemsDiscountToApply, setGemsDiscountToApply] = useState("");
+  const [gemsDiscountLoading, setGemsDiscountLoading] = useState(false);
+  const [selectedDiscountType, setSelectedDiscountType] = useState("global");
+
   const [pagination, setPagination] = useState({});
 
   const currentPage = pagination.page;
@@ -204,6 +215,73 @@ const AllProducts = () => {
     }
   };
 
+  const handleGemsDiscountChange = (value) => {
+    setGemsDiscountToApply(value);
+  };
+
+  const applyGemsDiscount = async () => {
+    if (!gemsDiscountToApply || selectedVariants.length === 0) {
+      toast.error("Please select a gemstone discount and at least one variant");
+      return;
+    }
+
+    setGemsDiscountLoading(true);
+    try {
+      const response = await applyGemstoneDiscount(gemsDiscountToApply, {
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Gemstone discount applied successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+        setGemsDiscountToApply("");
+      } else {
+        toast.error(
+          response.data.message || "Failed to apply gemstone discount"
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to apply gemstone discount"
+      );
+    } finally {
+      setGemsDiscountLoading(false);
+    }
+  };
+
+  const removeGemstone = async () => {
+    if (selectedVariants.length === 0) {
+      toast.error("Please select at least one variant");
+      return;
+    }
+
+    setGemsDiscountLoading(true);
+    try {
+      const response = await removeGemstoneDiscount({
+        variantIds: selectedVariants,
+      });
+
+      if (response.data.success) {
+        toast.success("Gemstone discount removed successfully");
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(
+          response.data.message || "Failed to remove gemstone discount"
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to remove gemstone discount"
+      );
+    } finally {
+      setGemsDiscountLoading(false);
+    }
+  };
+
   const fetchProductData = async (page = filters.page) => {
     setLoading(true);
     try {
@@ -215,6 +293,9 @@ const AllProducts = () => {
       // console.log("Product Data Response:", response.data);
       const discount = await getGlobalDiscounts();
       setGlobalDiscounts(discount.data.data.discounts);
+
+      const gemsDiscountsResponse = await getGemstoneDiscounts();
+      setGemstoneDiscounts(gemsDiscountsResponse?.data?.data?.discounts);
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
@@ -256,6 +337,7 @@ const AllProducts = () => {
     filters.productSizeId,
     filters.makingChargeWeightRangeId,
     filters.makingChargeCategorySetId,
+    filters.dailyWear,
   ]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -286,6 +368,29 @@ const AllProducts = () => {
     } catch (error) {
       console.error("Delete error:", error);
       toast.error(error.response?.data?.message || "Failed to delete product");
+    }
+  };
+  const handleBulkDelete = async () => {
+    if (selectedVariants.length === 0) {
+      toast.error("Please select at least one variant to delete");
+      return;
+    }
+
+    try {
+      const response = await bulkDeleteProductVariants(selectedVariants);
+      // console.log("Bulk delete response:", response.data);
+
+      if (response.data.success) {
+        toast.success(response.data.message);
+        fetchProductData();
+        setSelectedVariants([]);
+        setSelectAll(false);
+      } else {
+        toast.error(response.data.message || "Failed to delete variants");
+      }
+    } catch (error) {
+      console.error("Bulk delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete variants");
     }
   };
 
@@ -421,46 +526,135 @@ const AllProducts = () => {
                 </span>
 
                 <Select
-                  value={discountToApply}
-                  onValueChange={setDiscountToApply}
+                  value={selectedDiscountType}
+                  onValueChange={(value) => {
+                    setSelectedDiscountType(value);
+                    if (value !== "global") setDiscountToApply("");
+                    if (value !== "gemstone") setGemsDiscountToApply("");
+                  }}
                 >
-                  <SelectTrigger className="w-[190px] text-xs">
-                    <SelectValue placeholder="Select discount" />
+                  <SelectTrigger className="w-auto text-xs">
+                    <SelectValue placeholder="Discount type" />
                   </SelectTrigger>
                   <SelectContent>
-                    {globalDiscount.map((item) => (
-                      <SelectItem
-                        key={item.id}
-                        value={item.id}
-                        className={"text-xs"}
-                      >
-                        {item.title} ({item.discountType === "FIXED" ? "₹" : ""}
-                        {item.discountValue}
-                        {item.discountType === "PERCENTAGE" ? "%" : ""})
-                      </SelectItem>
-                    ))}
+                    <SelectItem value="global" className="text-xs">
+                      Global Discount
+                    </SelectItem>
+                    <SelectItem value="gemstone" className="text-xs">
+                      Gemstone Discount
+                    </SelectItem>
                   </SelectContent>
                 </Select>
 
-                <Button
-                  variant="edit"
-                  size="sm"
-                  onClick={applyDiscount}
-                  disabled={!discountToApply}
-                  className="whitespace-nowrap rounded-full text-xs px-4 py-2"
-                >
-                  Apply
-                </Button>
+                {selectedDiscountType === "global" && (
+                  <Select
+                    value={discountToApply}
+                    onValueChange={setDiscountToApply}
+                  >
+                    <SelectTrigger className="w-[190px] text-xs">
+                      <SelectValue placeholder="Select discount" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {globalDiscount.map((item) => (
+                        <SelectItem
+                          key={item.id}
+                          value={item.id}
+                          className={"text-xs"}
+                        >
+                          {item.title} (
+                          {item.discountType === "FIXED" ? "₹" : ""}
+                          {item.discountValue}
+                          {item.discountType === "PERCENTAGE" ? "%" : ""})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
 
+                {selectedDiscountType === "gemstone" && (
+                  <Select
+                    value={gemsDiscountToApply}
+                    onValueChange={handleGemsDiscountChange}
+                  >
+                    <SelectTrigger className="w-auto text-xs">
+                      <SelectValue placeholder="Select gemstone discount" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {gemstoneDiscounts.map((item) => (
+                        <SelectItem
+                          key={item.id}
+                          value={item.id}
+                          className={"text-xs"}
+                        >
+                          {item.title} (
+                          {item.discountType === "FIXED" ? "₹" : ""}
+                          {item.discountValue}
+                          {item.discountType === "PERCENTAGE" ? "%" : ""})
+                          {item.applyOn &&
+                            ` - On ${item.applyOn.toLowerCase()}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                {selectedDiscountType === "global" && discountToApply && (
+                  <Button
+                    variant="edit"
+                    size="sm"
+                    onClick={applyDiscount}
+                    disabled={!discountToApply}
+                    className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                  >
+                    Apply
+                  </Button>
+                )}
+
+                {selectedDiscountType === "gemstone" && gemsDiscountToApply && (
+                  <Button
+                    variant="edit"
+                    size="sm"
+                    disabled={gemsDiscountLoading}
+                    onClick={applyGemsDiscount}
+                    className="whitespace-nowrap text-black rounded-full tex text-xs px-4 py-2 0"
+                  >
+                    {gemsDiscountLoading
+                      ? "Applying..."
+                      : "Apply Gemstone Discount"}
+                  </Button>
+                )}
+
+                <div className="flex gap-1">
+                  {selectedDiscountType === "global" && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={removeDiscount}
+                      className="whitespace-nowrap rounded-full text-xs px-4 py-2"
+                    >
+                      Remove
+                    </Button>
+                  )}
+
+                  {selectedDiscountType === "gemstone" && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={removeGemstone}
+                      className="whitespace-nowrap rounded-full text-xs px-3 py-2 bg-red-700 hover:bg-red-800"
+                      title="Remove gemstone discounts from selected variants"
+                    >
+                      Remove Gemstone
+                    </Button>
+                  )}
+                </div>
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={removeDiscount}
+                  onClick={handleBulkDelete}
                   className="whitespace-nowrap rounded-full text-xs px-4 py-2"
                 >
-                  Remove
+                  Delete Products
                 </Button>
-
                 <Button
                   variant="edit"
                   size="sm"
@@ -474,180 +668,185 @@ const AllProducts = () => {
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                {/* Regular Action Buttons */}
-                <Link
-                  to="/admin/product/add-product"
-                  title="Add Product"
-                  aria-label="Add Product"
-                >
-                  <Button variant="edit" className="text-xs rounded-full px-8">
-                    Add Product
-                  </Button>
-                </Link>
-
-                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                  <DialogTrigger asChild>
+              <>
+                {" "}
+                <div className="flex items-center gap-2">
+                  {/* Regular Action Buttons */}
+                  <Link
+                    to="/admin/product/add-product"
+                    title="Add Product"
+                    aria-label="Add Product"
+                  >
                     <Button
                       variant="edit"
-                      className="rounded-full px-6 py-2 bg-Lime text-black font-medium"
+                      className="text-xs rounded-full px-8"
                     >
-                      <BsFillCloudArrowUpFill className="mr-2 h-4 w-4" />
-                      Bulk Upload
+                      Add Product
                     </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
-                    <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
-                      <DialogHeader>
-                        <DialogTitle className="text-xl font-semibold text-gray-900">
-                          Bulk Product Upload
-                        </DialogTitle>
-                        <DialogDescription className="text-gray-500 text-sm">
-                          Upload an Excel file with product data. Use our
-                          template for proper formatting.
-                        </DialogDescription>
-                      </DialogHeader>
+                  </Link>
 
-                      <div className="space-y-4 py-4">
-                        <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-md">
-                          <BsDownload className="h-4 w-4 text-black" />
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">
-                              Template File
-                            </p>
-                            <a
-                              href="/admin/NewDemo_bulk_products.xlsx"
-                              download="BulkProduct_Test_Template.xlsx"
-                              className="text-lime-600 hover:text-lime-800 text-xs underline"
-                            >
-                              Download Bulk_Product_Test_Template.xlsx
-                            </a>
+                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="edit"
+                        className="rounded-full px-6 py-2 bg-Lime text-black font-medium"
+                      >
+                        <BsFillCloudArrowUpFill className="mr-2 h-4 w-4" />
+                        Bulk Upload
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
+                      <DialogContent className="sm:max-w-[500px] p-5 bg-white rounded-lg shadow-lg">
+                        <DialogHeader>
+                          <DialogTitle className="text-xl font-semibold text-gray-900">
+                            Bulk Product Upload
+                          </DialogTitle>
+                          <DialogDescription className="text-gray-500 text-sm">
+                            Upload an Excel file with product data. Use our
+                            template for proper formatting.
+                          </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="space-y-4 py-4">
+                          <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-md">
+                            <BsDownload className="h-4 w-4 text-black" />
+                            <div>
+                              <p className="text-sm font-medium text-gray-900">
+                                Template File
+                              </p>
+                              <a
+                                href="/admin/NewDemo_bulk_products.xlsx"
+                                download="BulkProduct_Test_Template.xlsx"
+                                className="text-lime-600 hover:text-lime-800 text-xs underline"
+                              >
+                                Download Bulk_Product_Test_Template.xlsx
+                              </a>
+                            </div>
+                          </div>
+
+                          <div
+                            onClick={handleFileClick}
+                            className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
+                              selectedFile
+                                ? "border-lime-500 bg-lime-50"
+                                : "border-gray-300 bg-gray-50 hover:bg-gray-100"
+                            } cursor-pointer`}
+                          >
+                            {selectedFile ? (
+                              <div className="text-center p-4">
+                                <BsCheckCircleFill className="h-8 w-8 text-lime-500 mx-auto mb-3" />
+                                <p className="text-sm font-medium text-gray-900">
+                                  {selectedFile.name}
+                                </p>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  {(selectedFile.size / 1024 / 1024).toFixed(2)}{" "}
+                                  MB
+                                </p>
+                                <Button
+                                  variant="ghost"
+                                  className="mt-2 text-xs text-lime-600 hover:text-lime-800"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedFile(null);
+                                    fileInputRef.current.value = null;
+                                  }}
+                                >
+                                  Remove
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="text-center p-4">
+                                <BsFillCloudArrowUpFill className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+                                <p className="text-sm font-medium text-gray-900">
+                                  Click to upload file
+                                </p>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Supports .xls, .xlsx, .csv
+                                </p>
+                              </div>
+                            )}
+                            <input
+                              type="file"
+                              ref={fileInputRef}
+                              className="hidden"
+                              onChange={handleFileChange}
+                              accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            />
+                          </div>
+
+                          <div className="text-xs text-gray-500">
+                            <p className="font-medium">Requirements:</p>
+                            <ul className="list-disc pl-4 mt-1 space-y-0.5">
+                              <li>Match template column structure</li>
+                              <li>Max file size: 5MB</li>
+                              <li>Formats: .xls, .xlsx, .csv</li>
+                            </ul>
                           </div>
                         </div>
 
-                        <div
-                          onClick={handleFileClick}
-                          className={`border-2 border-dashed rounded-md flex flex-col items-center justify-center w-full h-48 transition-all duration-200 ${
-                            selectedFile
-                              ? "border-lime-500 bg-lime-50"
-                              : "border-gray-300 bg-gray-50 hover:bg-gray-100"
-                          } cursor-pointer`}
-                        >
-                          {selectedFile ? (
-                            <div className="text-center p-4">
-                              <BsCheckCircleFill className="h-8 w-8 text-lime-500 mx-auto mb-3" />
-                              <p className="text-sm font-medium text-gray-900">
-                                {selectedFile.name}
-                              </p>
-                              <p className="text-xs text-gray-500 mt-1">
-                                {(selectedFile.size / 1024 / 1024).toFixed(2)}{" "}
-                                MB
-                              </p>
-                              <Button
-                                variant="ghost"
-                                className="mt-2 text-xs text-lime-600 hover:text-lime-800"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedFile(null);
-                                  fileInputRef.current.value = null;
-                                }}
-                              >
-                                Remove
-                              </Button>
-                            </div>
-                          ) : (
-                            <div className="text-center p-4">
-                              <BsFillCloudArrowUpFill className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                              <p className="text-sm font-medium text-gray-900">
-                                Click to upload file
-                              </p>
-                              <p className="text-xs text-gray-500 mt-1">
-                                Supports .xls, .xlsx, .csv
-                              </p>
-                            </div>
-                          )}
-                          <input
-                            type="file"
-                            ref={fileInputRef}
-                            className="hidden"
-                            onChange={handleFileChange}
-                            accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                          />
-                        </div>
-
-                        <div className="text-xs text-gray-500">
-                          <p className="font-medium">Requirements:</p>
-                          <ul className="list-disc pl-4 mt-1 space-y-0.5">
-                            <li>Match template column structure</li>
-                            <li>Max file size: 5MB</li>
-                            <li>Formats: .xls, .xlsx, .csv</li>
-                          </ul>
-                        </div>
-                      </div>
-
-                      <DialogFooter className="flex justify-end gap-3">
-                        <Button
-                          variant="outline"
-                          className="text-xs border-gray-300"
-                          onClick={() => {
-                            setSelectedFile(null);
-                            setIsDialogOpen(false);
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          className="bg-black  text-white text-xs"
-                          onClick={handleBulkUpload}
-                          disabled={!selectedFile || isUploading}
-                        >
-                          {isUploading ? (
-                            <span className="flex items-center gap-2">
-                              Uploading...
-                            </span>
-                          ) : (
-                            <>
-                              <BsUpload className="mr-2 h-4 w-4" />
-                              Upload
-                            </>
-                          )}
-                        </Button>
-                      </DialogFooter>
+                        <DialogFooter className="flex justify-end gap-3">
+                          <Button
+                            variant="outline"
+                            className="text-xs border-gray-300"
+                            onClick={() => {
+                              setSelectedFile(null);
+                              setIsDialogOpen(false);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            className="bg-black  text-white text-xs"
+                            onClick={handleBulkUpload}
+                            disabled={!selectedFile || isUploading}
+                          >
+                            {isUploading ? (
+                              <span className="flex items-center gap-2">
+                                Uploading...
+                              </span>
+                            ) : (
+                              <>
+                                <BsUpload className="mr-2 h-4 w-4" />
+                                Upload
+                              </>
+                            )}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
                     </DialogContent>
-                  </DialogContent>
-                </Dialog>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 w-full max-w-md">
-              <div className="relative flex items-center w-[300px] sm:w-full max-w-md mx-auto">
-                <div className="absolute left-3 text-gray-400">
-                  <FiSearch className="w-5 h-5" />
+                  </Dialog>
                 </div>
-                <input
-                  type="text"
-                  name="search"
-                  value={filters.search}
-                  onChange={handleFilterChangeHook}
-                  placeholder="Search..."
-                  className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
-                />
-                {filters.search && (
-                  <button
-                    onClick={clearFilters}
-                    className="absolute right-3 text-gray-400 hover:text-gray-600"
-                  >
-                    <FiX className="w-5 h-5" />
-                  </button>
-                )}
-              </div>
+                <div className="flex items-center gap-2 w-full max-w-md">
+                  <div className="relative flex items-center w-[300px] sm:w-full max-w-md mx-auto">
+                    <div className="absolute left-3 text-gray-400">
+                      <FiSearch className="w-5 h-5" />
+                    </div>
+                    <input
+                      type="text"
+                      name="search"
+                      value={filters.search}
+                      onChange={handleFilterChangeHook}
+                      placeholder="Search..."
+                      className="w-full py-2 pl-10 text-sm pr-10 text-gray-700 bg-white shadow-md rounded-full focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
+                    />
+                    {filters.search && (
+                      <button
+                        onClick={clearFilters}
+                        className="absolute right-3 text-gray-400 hover:text-gray-600"
+                      >
+                        <FiX className="w-5 h-5" />
+                      </button>
+                    )}
+                  </div>
 
-              <ProductVariantFilters
-                filters={filters}
-                handleFilterChangeHook={handleFilterChangeHook}
-                clearFilters={clearFilters}
-              />
-            </div>
+                  <ProductVariantFilters
+                    filters={filters}
+                    handleFilterChangeHook={handleFilterChangeHook}
+                    clearFilters={clearFilters}
+                  />
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -841,10 +1040,11 @@ const AllProducts = () => {
                   // "Metal ",
                   // "Gemstone ",
                   "Daily Wear",
-                  "Discount",
+                  "Global/ Gemstone Discount",
                   // "Price",
                   "Created At",
                   "Status",
+                  "New Arrival",
                   // "Featured",
                   "Gift",
                   // "On Sale",
@@ -937,12 +1137,44 @@ const AllProducts = () => {
                       </Select>
                     </TableCell>
                     <TableCell className="min-w-[140px]">
-                      {item.GlobalDiscount?.title} -
-                      {item.GlobalDiscount?.discountType === "FIXED" ? "₹" : ""}{" "}
-                      {item.GlobalDiscount?.discountValue}{" "}
-                      {item.GlobalDiscount?.discountType === "PERCENTAGE"
-                        ? "%"
-                        : ""}
+                      <div className="flex flex-col gap-0">
+                        {item.GlobalDiscount || item.GemstoneDiscount ? (
+                          <>
+                            {item.GlobalDiscount && (
+                              <>
+                                <span className="text-black font-medium">
+                                  {item.GlobalDiscount.title} -
+                                  {item.GlobalDiscount.discountType === "FIXED"
+                                    ? "₹"
+                                    : ""}
+                                  {item.GlobalDiscount.discountValue}
+                                  {item.GlobalDiscount.discountType ===
+                                  "PERCENTAGE"
+                                    ? "%"
+                                    : ""}
+                                </span>
+                                <br />
+                              </>
+                            )}
+
+                            {item.GemstoneDiscount && (
+                              <span className="text-green-600 font-medium">
+                                {item.GemstoneDiscount.title} -
+                                {item.GemstoneDiscount.discountType === "FIXED"
+                                  ? "₹"
+                                  : ""}
+                                {item.GemstoneDiscount.discountValue}
+                                {item.GemstoneDiscount.discountType ===
+                                "PERCENTAGE"
+                                  ? "%"
+                                  : ""}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-gray-500">No Discount</span>
+                        )}
+                      </div>
                     </TableCell>
 
                     {/* <TableCell className="min-w-[120px]">
@@ -964,11 +1196,24 @@ const AllProducts = () => {
                         minute: "2-digit",
                       })}
                     </TableCell>
+
                     <TableCell className="min-w-[100px]">
                       <Switch
                         checked={item.isActive}
                         onCheckedChange={() =>
                           handleToggleStatus(item.id, "isActive", item.isActive)
+                        }
+                      />
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      <Switch
+                        checked={item.isNewArrival}
+                        onCheckedChange={() =>
+                          handleToggleStatus(
+                            item.id,
+                            "isNewArrival",
+                            item.isNewArrival
+                          )
                         }
                       />
                     </TableCell>

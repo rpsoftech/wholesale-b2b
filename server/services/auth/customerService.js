@@ -7,6 +7,7 @@ import { handlePrismaError } from "../../utils/handlePrismaError.js";
 import { paginate } from "../../utils/pagination.js";
 import { sendTwilioSMS, SmsTypes } from "../../utils/twilioSendSMS.js";
 import crypto from "crypto";
+import { create } from "domain";
 
 const generateOTP = () => {
   return crypto.randomInt(100000, 999999).toString();
@@ -26,6 +27,7 @@ export const registerCustomer = async (data, session) => {
       password,
       profileImage,
       bio,
+      countryName,
     } = data;
 
     // ✅ Validation
@@ -144,6 +146,8 @@ export const registerCustomer = async (data, session) => {
         bio,
         verifyToken: token,
         verifyTokenExpiry: expiry,
+        countryName,
+        status:"INACTIVE",
       },
     });
 
@@ -213,7 +217,7 @@ export const getCustomer = async (customerId) => {
     }
 
     const customer = await prisma.customer.findFirst({
-      where: { id: customerId },
+      where: { id: customerId , status:"ACTIVE" },
       select: {
         id: true,
         firstName: true,
@@ -227,6 +231,9 @@ export const getCustomer = async (customerId) => {
         dob: true,
         email: true,
         profileImage: true,
+        designation: true,
+        companyName: true,
+        countryName: true,
       },
     });
     if (!customer) {
@@ -292,7 +299,7 @@ export const getAllCustomer = async (query) => {
     }
 
     //sortBy.............................................
-    let orderBy = {};
+    let orderBy = {createdAt: "desc"};
     if (sortBy && sortOrder) {
       orderBy[sortBy] = sortOrder;
     }
@@ -325,6 +332,10 @@ export const getAllCustomer = async (query) => {
         role: true,
         profileImage: true,
         address: true,
+        designation: true,
+        companyName: true,
+        countryCode: true,
+        isVerifiedEmail: true,
       },
     });
     if (!customer) {
@@ -438,6 +449,28 @@ export const loginCustomer = async (data, session) => {
       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
     }
 
+ if (user.status === "INACTIVE") {
+      throw { 
+        status: 403, 
+        message: "Your account is inactive. Please contact support." 
+      };
+    }
+
+    if (user.status === "BANNED") {
+      throw { 
+        status: 403, 
+        message: "Your account has been banned. Please contact support." 
+      };
+    }
+
+    // ✅ Only allow ACTIVE users to proceed
+    if (user.status !== "ACTIVE") {
+      throw { 
+        status: 403, 
+        message: "Account status prevents login. Please contact support." 
+      };
+    }
+
     if (!user.isVerifiedEmail) {
       throw {
         status: 403,
@@ -513,7 +546,7 @@ export const loginCustomer = async (data, session) => {
     };
 
     return {
-      status: 200, // Added explicit success status
+      status: 200, 
       message: "User logged in successfully",
       data: {
         id: user.id,
@@ -538,9 +571,104 @@ export const loginCustomer = async (data, session) => {
   }
 };
 
+//Without otp resend login otp
+// export const loginCustomer = async (data, session) => {
+//   try {
+//     let { email, password } = data;
 
+//     // ✅ Normalize and trim input
+//     email = email?.trim().toLowerCase();
 
+//     if (!email) {
+//       throw { status: 400, message: "Provide either email or phone number" };
+//     }
+//     if (!password) {
+//       throw { status: 400, message: "Password is required" };
+//     }
 
+//     // ✅ Find user by email or phone
+//     const user = await prisma.customer.findFirst({
+//       where: {
+//         OR: [
+//           { email: email.toLowerCase() },
+//           { phone: email },         
+//         ],
+//       },
+//     });
+
+//     if (!user) {
+//       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+//     }
+
+//      if (user.status === "INACTIVE") {
+//       throw { 
+//         status: 403, 
+//         message: "Your account is inactive. Please contact support." 
+//       };
+//     }
+
+//     if (user.status === "BANNED") {
+//       throw { 
+//         status: 403, 
+//         message: "Your account has been banned. Please contact support." 
+//       };
+//     }
+
+//     // ✅ Only allow ACTIVE users to proceed
+//     if (user.status !== "ACTIVE") {
+//       throw { 
+//         status: 403, 
+//         message: "Account status prevents login. Please contact support." 
+//       };
+//     }
+
+//     if (!user.isVerifiedEmail) {
+//       throw {
+//         status: 403,
+//         message: "Please verify your email before logging in",
+//       };
+//     }
+
+//     // ✅ Check password
+//     const isPasswordValid = await bcrypt.compare(password, user.password);
+//     if (!isPasswordValid) {
+//       throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+//     }
+
+//     // ✅ Initialize session
+//     if (!session) {
+//       throw { status: 500, message: "Session not initialized" };
+//     }
+
+//     session.user = {
+//       id: user.id,
+//       email: user.email,
+//       phone: user.phone,
+//       role: user.role,
+//     };
+
+//     return {
+//       status: 200, // Added explicit success status
+//       message: "User logged in successfully",
+//       data: {
+//         id: user.id,
+//         firstName: user.firstName,
+//         lastName: user.lastName,
+//         email: user.email,
+//         phone: user.phone,
+//         role: user.role,
+//         profileImage: user.profileImage,
+//       },
+//     };
+//   } catch (error) {
+//     console.error("Login error:", error);
+//     if (error.code) throw handlePrismaError(error);
+//     throw {
+//       statusCode: error.statusCode || 500,
+//       message: error.message || "Unexpected server error",
+//     };
+//   }
+// };
 
 export const resendLoginOtp = async (email) => {
   try {
@@ -590,6 +718,7 @@ export const checkCustomerSession = async (customerId) => {
     const user = await prisma.customer.findFirst({
       where: {
         id: customerId,
+        status:"ACTIVE",
       },
     });
 
@@ -632,6 +761,9 @@ export const updateCustomer = async (customerId, data) => {
       profileImage,
       bio,
       removeProfileImage,
+      designation,
+      companyName,
+      countryName,
     } = data;
 
     // ✅ Step 1: Check if customer exists
@@ -667,6 +799,9 @@ export const updateCustomer = async (customerId, data) => {
       ...(profileImage && { profileImage: profileImage[0]?.url }),
       ...(bio && { bio: bio.trim() }),
       ...(countryCode && { countryCode: countryCode.trim() }),
+      ...(designation && { designation: designation.trim() }),
+      ...(companyName && { companyName: companyName.trim() }),
+      ...(countryName && { countryName: countryName.trim() }),
     };
 
     if (removeProfileImage === "true" || removeProfileImage === true) {
@@ -722,6 +857,9 @@ export const updateCustomer = async (customerId, data) => {
         role: updatedUser.role,
         status: updatedUser.status,
         updatedAt: updatedUser.updatedAt,
+        designation: updatedUser.designation,
+        companyName: updatedUser.companyName,
+        countryName: updatedUser.countryName,
       },
     };
   } catch (error) {
@@ -759,4 +897,11 @@ export const deleteCustomer = async (customerId) => {
       message: error.message || "Unexpected error during account deletion",
     };
   }
+};
+
+export const updateUserStatusService = async (id, status) => {
+  return await prisma.customer.update({
+    where: { id },
+    data: { status },
+  });
 };

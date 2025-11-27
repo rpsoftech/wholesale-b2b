@@ -47,6 +47,14 @@ import notification from "./notification/notification.js";
 import delhiveryRoutes from "./one-delivery/deliveryRoute.js";
 import giftVoucher from "./gift/giftRoute.js";
 import wishlistRoutes from "./wishlist/wishlistRoute.js";
+import announcementBannerRoutes from "./announcementBanner/announcementBannerRoutes.js";
+import customizationRequestRouter from './customizationRequest/customizationRequestRouter.js';
+import headerImageRoutes from './headerImage/headerImageRoutes.js';
+import gemstoneDiscountRouter from "./gemstoneDiscount/gemstoneDiscountRoutes.js";
+import returnPolicyRoutes from "./returnPolicy/returnPolicyRoutes.js";
+import noteRoutes from "./note/noteRoutes.js";
+import dailyWearImageRoutes from "./dailyWearImage/dailyWearImageRoutes.js";
+import caratWeightImageRoutes from "./caratWeightImage/caratWeightImageRoutes.js";
 
 //authentication API's
 router.use("/auth/customer", customerRouter);
@@ -110,6 +118,12 @@ router.use("/product-variant-image", productVariantImageRouter);
 //productvariant api
 router.use("/product-variant", productVariantRouter);
 router.use("/banner", bannerRoutes);
+router.use("/announcement-banner", announcementBannerRoutes);
+router.use("/customization-requests", customizationRequestRouter);
+router.use("/header-image", headerImageRoutes);
+router.use("/daily-wear-image", dailyWearImageRoutes);
+router.use("/carat-weight-image", caratWeightImageRoutes);
+
 
 //global making charge api
 router.use("/global-making-charge", globalMakingChargesRouter);
@@ -122,6 +136,7 @@ router.use(
 //coupon & discount api
 router.use("/coupon", couponRouter);
 router.use("/global-discount", globalDiscountRouter);
+router.use("/gemstone-discount", gemstoneDiscountRouter);
 
 //cart api
 router.use("/cart", cartRouter);
@@ -149,5 +164,9 @@ router.use("/global/notification", notification);
 router.use("/gift/voucher", giftVoucher);
 
 router.use("/delhivery", delhiveryRoutes);
+
+router.use("/return-policy", returnPolicyRoutes);
+router.use("/note", noteRoutes);
+
 
 export default router;

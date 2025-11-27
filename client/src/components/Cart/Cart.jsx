@@ -276,6 +276,9 @@ const Cart = ({ onClose }) => {
                     ? `Screw: ${selectedScrew.screwType} (${selectedScrew.screwMaterial})`
                     : null;
 
+                  const chainStyle = item.chainStyle;
+                  const nameOnJewelry = item.nameOnJewelry;
+                  const remark = item.remark;
                   return (
                     <div
                       key={item.id}
@@ -314,6 +317,21 @@ const Cart = ({ onClose }) => {
                             {screwLabel && (
                               <p className="text-[11px] sm:text-xs font-medium text-gray-500">
                                 {screwLabel}
+                              </p>
+                            )}
+                            {chainStyle && (
+                              <p className="text-[11px] sm:text-xs font-medium text-gray-500">
+                                Chain Style: {item.chainStyle}
+                              </p>
+                            )}
+                            {nameOnJewelry && (
+                              <p className="text-[11px] sm:text-xs font-medium text-gray-500">
+                                Name on Jewelry: {item?.nameOnJewelry}
+                              </p>
+                            )}
+                            {remark && (
+                              <p className="text-[11px] sm:text-xs font-medium text-gray-500 line-clamp-1">
+                                Remark: {item?.remark}
                               </p>
                             )}
                           </div>

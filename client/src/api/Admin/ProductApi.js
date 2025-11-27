@@ -73,6 +73,7 @@ export const getProductVariant = (filters) => {
     makingChargeWeightRangeId,
     makingChargeCategorySetId,
     search,
+    dailyWear,
   } = filters;
 
   // Create params object and only add properties that have truthy values
@@ -108,6 +109,7 @@ export const getProductVariant = (filters) => {
     params.makingChargeWeightRangeId = makingChargeWeightRangeId;
   if (makingChargeCategorySetId)
     params.makingChargeCategorySetId = makingChargeCategorySetId;
+  if (dailyWear) params.dailyWear = dailyWear;
 
   return axiosPrivate.get(`/product-variant/fetch`, { params });
 };
@@ -123,6 +125,12 @@ export const updateProductVariant = (id, data) => {
 };
 export const deleteProductVariant = (id) => {
   return axiosPrivate.delete(`/product-variant/delete/${id}`);
+};
+
+export const bulkDeleteProductVariants = (variantIds) => {
+  return axiosPrivate.delete(`/product-variant/delete-variants/bulk`, {
+    data: { variantIds }
+  });
 };
 
 export const toggleProductVariantStatus = (id, status) => {

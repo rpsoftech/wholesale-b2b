@@ -67,7 +67,10 @@ export const CartProvider = ({ children }) => {
     productVariantId,
     optionId,
     quantity = 1,
-    optionType
+    optionType,
+    chainStyle = null,
+    nameOnJewelry = null,
+  remark = null
   ) => {
     setAddLoading(true);
     try {
@@ -77,6 +80,9 @@ export const CartProvider = ({ children }) => {
           quantity: quantity.toString(),
           optionId,
           optionType,
+           chainStyle,
+           nameOnJewelry,
+            remark,
         };
         const response = await addItemToCart(data);
         await fetchCart();
@@ -122,10 +128,13 @@ export const CartProvider = ({ children }) => {
             productVariantId,
             optionId,
             optionType,
+            chainStyle, 
             optionDetails, // Store the full option details
             quantity,
             priceAtAddition: product.finalPrice * quantity,
             productVariant: product,
+            nameOnJewelry,
+            remark,
           };
           updatedItems = [...guestCart.items, newItem];
         }
@@ -456,7 +465,10 @@ export const CartProvider = ({ children }) => {
     productVariantId,
     optionId,
     quantity = 1,
-    optionType
+    optionType,
+     chainStyle = null,
+     nameOnJewelry = null,
+     remark = null
   ) => {
     setBuyNowLoading(true);
     try {
@@ -483,11 +495,14 @@ export const CartProvider = ({ children }) => {
           productVariantId,
           optionId,
           optionType,
+          chainStyle,
           optionDetails,
           quantity,
           priceAtAddition: product.finalPrice * quantity,
           productVariant: product,
           isBuyNow: true, // Flag this as a buy now item
+          nameOnJewelry,
+          remark,
         };
 
         // Clear existing cart and set only this item
@@ -510,6 +525,9 @@ export const CartProvider = ({ children }) => {
               optionId,
               quantity,
               optionType,
+              chainStyle,
+              nameOnJewelry,
+              remark,
             },
           },
         });
@@ -529,6 +547,9 @@ export const CartProvider = ({ children }) => {
           quantity: quantity.toString(),
           optionId,
           optionType,
+          chainStyle,
+          nameOnJewelry,
+          remark,
         };
 
         const response = await addItemToCart(data);

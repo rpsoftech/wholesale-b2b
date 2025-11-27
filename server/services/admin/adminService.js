@@ -540,8 +540,10 @@ const adminService = {
       if (search !== null && search !== undefined && search !== "") {
         whereFilter = {
           ...whereFilter,
-          OR: [{ name: { contains: search, mode: "insensitive" } }],
-          OR: [{ email: { contains: search, mode: "insensitive" } }],
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
+          ],
         };
       }
 
@@ -553,7 +555,7 @@ const adminService = {
         totalCount
       );
 
-      const staff = await prisma.admin.findMany({
+      let staff = await prisma.admin.findMany({
         where: whereFilter,
         select: {
           id: true,
@@ -563,6 +565,11 @@ const adminService = {
             select: {
               id: true,
               name: true,
+              permissions: {
+                include: {
+                  permission: true, // Include the actual permission details
+                },
+              },
             },
           },
           extraPermissions: true,
@@ -576,8 +583,29 @@ const adminService = {
         take: limit,
       });
 
+
+      const processedStaff = staff.map((staffMember) => {
+        const rolePermissions =
+          staffMember?.role?.permissions?.map((rp) => rp.permission) || [];
+
+        const extraPermissions = staffMember.extraPermissions || [];
+
+        const allPermissions = [
+          ...rolePermissions,
+          ...extraPermissions.filter(
+            (ep) => !rolePermissions.some((rp) => rp?.id === ep?.id)
+          ),
+        ];
+
+       
+        return {
+          ...staffMember,
+          extraPermissions: allPermissions,
+        };
+      });
+
       return {
-        staff,
+        staff: processedStaff,
         pagination: { page, limit, totalCount, totalPages, currentPage },
       };
     } catch (error) {
@@ -600,10 +628,15 @@ const adminService = {
           id: true,
           name: true,
           email: true,
-          role: {
+           role: {
             select: {
               id: true,
               name: true,
+              permissions: {
+                include: {
+                  permission: true, // Include the actual permission details
+                },
+              },
             },
           },
           extraPermissions: true,
@@ -616,7 +649,25 @@ const adminService = {
         throw { status: 404, message: "Staff not found" };
       }
 
-      return staff;
+        // Process the single staff member (no .map needed)
+    const rolePermissions = staff?.role?.permissions?.map((rp) => rp.permission) || [];
+
+    const extraPermissions = staff.extraPermissions || [];
+
+    const allPermissions = [
+      ...rolePermissions,
+      ...extraPermissions.filter(
+        (ep) => !rolePermissions.some((rp) => rp?.id === ep?.id)
+      ),
+    ];
+
+    const processedStaff = {
+      ...staff,
+      extraPermissions: allPermissions,
+    };
+      
+
+      return { staff: processedStaff };
     } catch (error) {
       console.error("Error in fetchStaffById:", error);
       throw { status: 500, message: "Error fetching staff" };
@@ -813,7 +864,92 @@ const adminService = {
     }
   },
 
+  // async adminLoginFunction(data, session) {
+  //   const { email, password } = data;
 
+  //   if (!email || !password) {
+  //     throw { statusCode: 400, message: "Provide all the required fields" };
+  //   }
+
+  //   try {
+  //     const existingAdmin = await prisma.admin.findFirst({
+  //       where: {
+  //         email,
+  //       },
+  //       include: {
+  //         role: {
+  //           include: {
+  //             permissions: true,
+  //           },
+  //         },
+  //         extraPermissions: true,
+  //       },
+  //     });
+  //     console.log("existingAdmin==", existingAdmin);
+  //     if (!existingAdmin) {
+  //       throw { statusCode: 404, message: "Admin not found" };
+  //     }
+
+  //     if (existingAdmin.isActive === false) {
+  //       throw new Error(
+  //         "Your account is currently inactive. Please contact support for verification."
+  //       );
+  //     }
+
+  //     const isPasswordCorrect = await bcrypt.compare(
+  //       password,
+  //       existingAdmin.password
+  //     );
+
+  //     if (!isPasswordCorrect) {
+  //       throw { statusCode: 401, message: "Invalid credential" };
+  //     }
+
+  //     if (!session) {
+  //       console.log("Session not initialized");
+  //       throw { statusCode: 500, message: "Session not initialized" };
+  //     }
+
+  //     const rolePermissions = existingAdmin?.role?.permissions?.map(
+  //       (rp) => rp.permission
+  //     );
+  //     const extraPermissions = existingAdmin.extraPermissions;
+  //     const permissions = [
+  //       ...(rolePermissions?.filter((p) => p) || []),
+  //       ...(extraPermissions?.filter(
+  //         (ep) =>
+  //           ep && !(rolePermissions || [])?.some((rp) => rp?.id === ep?.id)
+  //       ) || []),
+  //     ];
+
+      
+  //     session.admin = {
+  //       id: existingAdmin.id,
+  //       email: existingAdmin.email,
+  //       phone: existingAdmin.phone,
+  //       name: existingAdmin.name,
+  //       role: existingAdmin?.role?.name,
+  //       status: existingAdmin.isActive,
+  //       permissions,
+  //     };
+
+  //     return {
+  //       message: "Admin login successfully",
+  //       data: {
+  //         id: existingAdmin.id,
+  //         email: existingAdmin.email,
+  //         phone: existingAdmin.phone,
+  //         name: existingAdmin.name,
+  //         role: existingAdmin?.role?.name,
+  //         status: existingAdmin.isActive,
+  //         permissions,
+  //       },
+  //     };
+  //   } catch (error) {
+  //     console.error("Error in adminLoginFunction:", error);
+  //     throw new Error("Something went wrong while login " + error.message);
+  //   }
+  // },
 
   async checkAdminSession(adminId) {
     try {

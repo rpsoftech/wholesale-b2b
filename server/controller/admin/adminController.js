@@ -144,6 +144,26 @@ const adminController = {
 
   
 
+  //   async adminLogin(request, response) {
+  //   try {
+  //     const result = await adminService.adminLoginFunction(
+  //       request.body,
+  //       request.session
+  //     );
+
+  //     return response.status(200).json(result);
+  //   } catch (error) {
+  //     console.error("Error in adminLogin:", error);
+
+  //     // const prismaError = handlePrismaError(error);
+  //     return response.status(error.statusCode || 500).json({
+  //       message: error.message,
+  //       code: error.code,
+  //     });
+  //   }
+  // },
+
+  
   async checkSession(req, res) {
     try {
       console.log("admin=", req.session);

@@ -62,6 +62,7 @@ model Customer {
   lastName          String
   email             String
   countryCode       String?
+  countryName       String?
   phone             String
   alternatePhone    String?
   gender            String?
@@ -70,6 +71,8 @@ model Customer {
   profileImage      String?
   bio               String?
   role              Role?          @default(CUSTOMER)
+  designation       String?
+  companyName       String?
   businessName      String?
   businessAddress   String?
   gstNumber         String?        @unique
@@ -94,10 +97,10 @@ model Customer {
   // Gift cards assigned to this customer
   GiftCards     GiftCard[]      @relation("AssignedGiftCards")
 
-  loginOtp          String?
-  loginOtpExpiry    DateTime?
-  otpAttempts       Int       @default(0)
-  otpLastAttempt    DateTime?
+  loginOtp       String?
+  loginOtpExpiry DateTime?
+  otpAttempts    Int       @default(0)
+  otpLastAttempt DateTime?
 
   // Gift cards redeemed by this customer
   RedeemedGiftCards GiftCard[] @relation("RedeemedGiftCards")
@@ -115,17 +118,32 @@ model GiftCard {
   expiresAt    DateTime?
   assignedToId String
   assignedTo   Customer  @relation("AssignedGiftCards", fields: [assignedToId], references: [id])
-  order        Order?
+  // order        Order?    @relation(fields: [orderId], references: [id])
 
+  orderId      String?
+  order        Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
   redeemedById String?
   redeemedBy   Customer? @relation("RedeemedGiftCards", fields: [redeemedById], references: [id])
   createdById  String? // Admin who issued it
   createdBy    Admin?    @relation(fields: [createdById], references: [id])
 
-  orderId    String? // Order ID if redeemed during checkout
+  // orderId    String? // Order ID if redeemed during checkout
   redeemedAt DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+}
+
+model GiftOrderCard {
+  id         String    @id @default(uuid())
+  code       String    @unique
+  value      Float // Voucher amount
+  currency   String    @default("INR")
+  isRedeemed Boolean   @default(false)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  order      Order?    @relation(fields: [orderId], references: [id])
+  orderId    String?
 }
 
 // enum AddressTypeEnum {
@@ -213,10 +231,10 @@ model Admin {
   gemstoneUpdates     GemstoneHistory[]     @relation("AdminToGemstoneHistories")
   GiftCard            GiftCard[]
 
-  loginOtp            String?
-  loginOtpExpiry      DateTime?
-  otpAttempts         Int       @default(0)
-  otpLastAttempt      DateTime?
+  loginOtp       String?
+  loginOtpExpiry DateTime?
+  otpAttempts    Int       @default(0)
+  otpLastAttempt DateTime?
 }
 
 model Roles {
@@ -325,8 +343,8 @@ model MetalVariantHistory {
   purityLabel      String
   metalPriceInGram Float
   byBackPrice      Float?
-  staffId          String
-  updatedBy        Admin    @relation(fields: [staffId], references: [id])
+  staffId          String?
+  updatedBy        Admin?   @relation(fields: [staffId], references: [id])
   updatedAt        DateTime @default(now())
 
   metalVariant MetalVariant @relation(fields: [metalVariantId], references: [id], onDelete: Cascade)
@@ -406,7 +424,7 @@ model GemstoneVariant {
   imageUrl            String?
   certificateUrl      String?
   gemstoneHistory     GemstoneHistory[]
-  size                String? 
+  size                String?
 
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
@@ -600,11 +618,12 @@ model ProductVariant {
   metalPrice                Float?
   diamondPrice              Float?
   finalPrice                Float?
+  previousPrice             Float?
   grossWeight               Float?
   makingChargePrice         Float?
   productVariantImage       ProductVariantImage[]
   stock                     Int                      @default(0)
-  sku                       String?                  @unique
+  sku                       String?
   length                    String?
   width                     String?
   height                    String?
@@ -628,6 +647,8 @@ model ProductVariant {
   // OrderItem                 OrderItem[]
   GlobalDiscount            GlobalDiscount?          @relation(fields: [globalDiscountId], references: [id], onDelete: Cascade)
   globalDiscountId          String?
+  GemstoneDiscount          GemstoneDiscount?        @relation(fields: [gemstoneDiscountId], references: [id], onDelete: Cascade)
+  gemstoneDiscountId        String?
   ScrewOption               ScrewOption[]
   ProductReview             ProductReview[]
   metalColor                MetalColor?              @relation(fields: [metalColorId], references: [id])
@@ -661,6 +682,12 @@ model Product {
   occasion   Occasion[] @relation("ProductToOccasion")
   occasionId String?
 
+  returnPolicyId String?
+  returnPolicy   ReturnPolicy? @relation(fields: [returnPolicyId], references: [id])
+
+  noteId String?
+  note   Note?   @relation(fields: [noteId], references: [id])
+
   @@index([name, collectionId, jewelryTypeId, productSlug])
 }
 
@@ -679,6 +706,30 @@ model ScrewOption {
   updatedAt DateTime @updatedAt
 
   @@unique([productVariantId, screwType])
+}
+
+model ReturnPolicy {
+  id         String  @id @default(uuid())
+  title      String  @unique
+  policySlug String? @unique
+  content    String?
+  isActive   Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Note {
+  id       String  @id @default(uuid())
+  title    String  @unique
+  noteSlug String? @unique
+  content  String?
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
 }
 
 //enum for making charges
@@ -747,6 +798,17 @@ model GlobalDiscount {
   validFrom      DateTime?
   validTo        DateTime?
   priority       Int              @default(autoincrement())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  ProductVariant ProductVariant[]
+}
+
+model GemstoneDiscount {
+  id             String           @id @default(uuid())
+  title          String           @unique // Name of the discount like "Festive Offer", "Summer Sale"
+  description    String?
+  discountType   DiscountType
+  discountValue  Float
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   ProductVariant ProductVariant[]
@@ -821,6 +883,9 @@ model CartItem {
   productSizeId    String?
   screwOption      ScrewOption?        @relation(fields: [screwOptionId], references: [id])
   screwOptionId    String?
+  chainStyle       String?
+  nameOnJewelry    String?
+  remark           String?
   optionType       OptionType?         @default(SIZE)
   priceAtAddition  Float
 
@@ -862,8 +927,10 @@ model Order {
   paidAt             DateTime?
   gatewayResponse    Json?
   cancelledReason    String? // ✅ Add this line
-  giftCardId         String?              @unique
-  giftCard           GiftCard?            @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+  // giftCardId         String?              @unique
+  // giftCard           GiftCard?            @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
+  giftCards          GiftCard[]
+  giftOrderCards     GiftOrderCard[]
   totalAmount        Float
   gstAmount          Float?               @default(0)
   discountAmount     Float?               @default(0)
@@ -944,15 +1011,21 @@ model OrderItem {
   cancelledReason           String?
   imageUrl                  String?
   size                      String?
-  couponName                String?
-  couponDiscountValue       Float?
-  discountName              String?
-  grossWeight               Float?
-  gstValue                  Float?
-  orderStatusHistory        OrderStatusHistory[]
-  createdAt                 DateTime             @default(now())
-  updatedAt                 DateTime             @default(now()) @updatedAt
-  ProductReview             ProductReview?
+  screwOptionType           Json?
+
+  nameOnJewelry String?
+  remark        String?
+
+  chainStyle          String?
+  couponName          String?
+  couponDiscountValue Float?
+  discountName        String?
+  grossWeight         Float?
+  gstValue            Float?
+  orderStatusHistory  OrderStatusHistory[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @default(now()) @updatedAt
+  ProductReview       ProductReview?
 }
 
 model ReturnRequest {
@@ -1131,6 +1204,7 @@ enum NotificationType {
   ORDER_CANCELLED
   RETURN_REQUEST
   CUSTOM_MESSAGE
+  CUSTOMIZATION_REQUEST
 }
 
 enum NotificationStatus {
@@ -1143,6 +1217,7 @@ enum ReferenceEntityType {
   ORDER
   CUSTOMER
   SYSTEM
+  CUSTOMIZATION_REQUEST
 }
 
 enum OrderStatusEnum {
@@ -1181,4 +1256,143 @@ enum PaymentMethodEnum {
 enum OptionType {
   SIZE
   SCREW_OPTION
+}
+
+model AnnouncementBanner {
+  id              String   @id @default(uuid())
+  title           String?
+  content         String?
+  imageDesktopUrl String?
+  imageMobileUrl  String?
+  redirectUrl     String?
+  isActive        Boolean? @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomizationRequest {
+  id String @id @default(uuid())
+
+  // Personal Info
+  name  String?
+  phone String?
+  email String?
+
+  // Jewelry Details
+  customJewelry String?
+  jewelryType   String?
+  specifics     String?
+  ringSize      String?
+
+  // Diamond Specs
+  diamondShape       String?
+  diamondCaratWeight String?
+
+  // Metal Specs
+  metalType  String?
+  metalColor String?
+
+  // Budget
+  budget Float?
+
+  // Design Specifics
+  designSpecifics String?
+
+  // Product Reference
+  isProductRelated Boolean?
+  nameOfProduct    String?
+  designChanges    String?
+  fileUrls         String[]
+
+  // Timeline & Expectations
+  estimatedTime String?
+  expectations  String?
+
+  // System
+  status    CustomizationStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+enum CustomizationStatus {
+  PENDING
+  REVIEWED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+model HeaderImage {
+  id         String   @id @default(cuid())
+  name1      String? // Rings
+  image1Url1 String?
+  image1Url2 String?
+  name2      String? //Earrings
+  image2Url1 String?
+  image2Url2 String?
+  name3      String? //Necklaces
+  image3Url1 String?
+  image3Url2 String?
+  name4      String? //Bracelets
+  image4Url1 String?
+  image4Url2 String?
+  name5      String? //Men's Collection
+  image5Url1 String?
+  image5Url2 String?
+  name6      String? //Gifts
+  image6Url1 String?
+  image6Url2 String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model DailyWearImage {
+  id        String   @id @default(cuid())
+  name1     String? //Work Wear
+  imageUrl1 String?
+  name2     String? //Everyday Wear
+  imageUrl2 String?
+  name3     String? //The Party Edit
+  imageUrl3 String?
+  name4     String? //Statement Wear
+  imageUrl4 String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model caratWeigthImage {
+  id        String   @id @default(cuid())
+  name1     String? //1 Carat Diamond Rings
+  imageUrl1 String?
+  name2     String? //2 Carat Diamond Rings
+  imageUrl2 String?
+  name3     String? //3 Carat Diamond Rings
+  imageUrl3 String?
+  name4     String? //4 Carat Diamond Rings
+  imageUrl4 String?
+  name5     String? //5 Carat Diamond Rings
+  imageUrl5 String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DeliveryServiceArea {
+  id                   String   @id @default(cuid())
+  deliveryPincode      String?  @unique
+  pickupService        Boolean? @default(false)
+  deliveryService      Boolean? @default(false)
+  codDeliveryService   Boolean? @default(false)
+  reversePickupService Boolean? @default(false)
+  deliveryCity         String?
+  state                String?
+  region               String?
+  bvcDeliveryLoc       String?
+  deliveryAreaName     String?
+  serviceDays          String?
+  isActive             Boolean? @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("delivery_service_areas")
 }

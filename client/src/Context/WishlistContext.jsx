@@ -16,7 +16,7 @@ export const WishlistProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [addWishLoading, setAddWishLoading] = useState(false);
+  const [addWishLoading, setAddWishLoading] = useState({});
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -35,7 +35,7 @@ export const WishlistProvider = ({ children }) => {
     }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     if (user) {
       fetchWishlistItems();
     } else {
@@ -52,21 +52,21 @@ export const WishlistProvider = ({ children }) => {
       return { success: false, message: "User not logged in" };
     }
     try {
-      setAddWishLoading(true);
+      setAddWishLoading((prev) => ({ ...prev, [productVariantId]: true }));
       await addToWish({ productVariantId });
       await fetchWishlistItems();
       toast.success("Item added to wishlist");
     } catch (err) {
       setError(err.message);
     } finally {
-      setAddWishLoading(false);
+      setAddWishLoading((prev) => ({ ...prev, [productVariantId]: false }));
     }
   };
 
   // Remove item from wishlist
-  const removeFromWishlist = async (itemId) => {
+  const removeFromWishlist = async (itemId, productVariantId) => {
     try {
-      setLoading(true);
+      setAddWishLoading((prev) => ({ ...prev, [productVariantId]: true }));
       await removeFromWish(itemId);
       setWishlistItems((prevItems) =>
         prevItems.filter((item) => item.id !== itemId)
@@ -76,8 +76,29 @@ export const WishlistProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setAddWishLoading((prev) => ({ ...prev, [productVariantId]: false }));
     }
+  };
+
+  const removeFromWishlistForDetail = async (itemId) => {
+    try {
+      setAddWishLoading(true);
+      await removeFromWish(itemId);
+      setWishlistItems((prevItems) =>
+        prevItems.filter((item) => item.id !== itemId)
+      );
+      setWishlistCount((prevCount) => prevCount - 1);
+      toast.success("Item removed from wishlist");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAddWishLoading(false);
+    }
+  };
+
+  // Helper function to check if a specific product is loading
+  const isProductLoading = (productVariantId) => {
+    return addWishLoading[productVariantId] || false;
   };
 
   const isInWishlist = (productVariantId) => {
@@ -85,10 +106,6 @@ export const WishlistProvider = ({ children }) => {
       (item) => item.productVariantId === productVariantId
     );
   };
-
- 
-
-
 
   return (
     <WishlistContext.Provider
@@ -101,7 +118,9 @@ export const WishlistProvider = ({ children }) => {
         fetchWishlistItems,
         addToWishlist,
         removeFromWishlist,
+        removeFromWishlistForDetail,
         isInWishlist,
+        isProductLoading,
       }}
     >
       {children}

@@ -416,7 +416,7 @@ const Banners = () => {
   return (
     <div className="w-full">
       <div className="mb-4">
-        <h2 className="text-2xl font-semibold mb-4">CMS</h2>
+        {/* <h2 className="text-2xl font-semibold mb-4">CMS</h2> */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-md font-semibold">Banners</p>
           <div className="flex items-center gap-2">

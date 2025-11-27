@@ -1,10 +1,24 @@
 import prisma from "../../config/prismaClient.js";
 import { generateSlug } from "../../utils/autogenerateSlug.js";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "jewelryType";
 
 const jewelryTypeService = {
   async getJewelryTypeService(query) {
     const { search } = query;
+
+    const cacheKey = `${MODEL_NAME}:${search || "all"}`;
+
+    // Step 1: Pehle cache check karein
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      console.log("✅ Returning cached jewelry types");
+      return cachedResult;
+    }
+
+
     let whereFilter = {};
     //searching................
     if (search !== undefined && search !== "") {
@@ -41,18 +55,28 @@ const jewelryTypeService = {
     if (!jewelryType) {
       throw new Error({ status: 404, message: "JwelryType not found" });
     }
-    return {
+    const result = {
       jewelryType,
       pagination: { page, limit, skip, totalPages, currentPage, totalCount },
     };
+    // Cache set with model name
+    await RedisService.setCache(cacheKey, result, 5 * 60, MODEL_NAME);
+
+    return result;
   },
 
   //Public api service.....................................
   async getJewelryTypePublicService() {
+    const cacheKey = `${MODEL_NAME}:public`;
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
+    }
     const jewelryType = await prisma.jewelryType.findMany();
     if (!jewelryType) {
       throw new Error({ status: 404, message: "Jewelry Type not found" });
     }
+    await RedisService.setCache(cacheKey, jewelryType, 5 * 60, MODEL_NAME);
     return jewelryType;
   },
 
@@ -60,6 +84,12 @@ const jewelryTypeService = {
     if (!id) {
       throw new Error({ status: 404, message: "JwelryType not found" });
     }
+    const cacheKey = `${MODEL_NAME}:id:${id}`;
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
+    }
+
     const jewelryTypeFindById = await prisma.jewelryType.findUnique({
       where: {
         id,
@@ -73,6 +103,12 @@ const jewelryTypeService = {
       };
     }
 
+    await RedisService.setCache(
+      cacheKey,
+      jewelryTypeFindById,
+      10 * 60,
+      MODEL_NAME
+    );
     return jewelryTypeFindById;
   },
 
@@ -98,6 +134,8 @@ const jewelryTypeService = {
         imageUrl: image[0]?.url,
       },
     });
+
+    await RedisService.invalidateModel(MODEL_NAME);
     return create;
   },
 
@@ -133,8 +171,12 @@ const jewelryTypeService = {
       },
     });
 
+    // ✅ **Cache invalidate after update**
+    await RedisService.invalidateModel(MODEL_NAME);
+
     return newJewelryType;
   },
+  
 
   async jewelryTypeDeleteService({ id }) {
     if (!id) {
@@ -157,6 +199,9 @@ const jewelryTypeService = {
     });
     console.log(deletedJewelryType);
 
+    // ✅ **Cache invalidate after delete**
+    await RedisService.invalidateModel(MODEL_NAME);
+
     return deletedJewelryType;
   },
 
@@ -178,6 +223,8 @@ const jewelryTypeService = {
         isActive: !existing.isActive,
       },
     });
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return toggleStatus;
   },

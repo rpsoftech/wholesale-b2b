@@ -2,7 +2,11 @@ import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getOrderById, orderRefunded, orderRequestApproved } from "../../../api/Admin/OrderApi";
+import {
+  getOrderById,
+  orderRefunded,
+  orderRequestApproved,
+} from "../../../api/Admin/OrderApi";
 import {
   Card,
   CardHeader,
@@ -21,8 +25,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { BiSolidMessageSquareDetail } from "react-icons/bi";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
+import { GiGemChain } from "react-icons/gi";
 import {
   ArrowLeft,
   Package,
@@ -50,10 +56,19 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import AdminRefundDialog from "./AdminRefundDialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
 import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { toast } from "sonner";
+import { MdDriveFileRenameOutline } from "react-icons/md";
+import { IoBookmarkOutline } from "react-icons/io5";
 
 const OrderDetail = () => {
   const { id } = useParams();
@@ -68,18 +83,17 @@ const OrderDetail = () => {
   );
   const [refundReason, setRefundReason] = useState("");
 
-
   const handleOpenRefundDialog = (order) => {
     setItemToRefund(order); // Store selected item
     setIsRefundDialogOpen(true);
     setRefundAmount(order.paymentHistory?.amountPaid || 0);
-
   };
 
   const fetchOrderDetails = async () => {
     setLoading(true);
     try {
       const response = await getOrderById(id);
+
       setOrderDetail(response?.data?.data);
     } catch (error) {
       console.log("Error fetching order details:", error);
@@ -89,34 +103,27 @@ const OrderDetail = () => {
     }
   };
 
-
-
-
   const handleRefundConfirm = async () => {
     try {
-      setLoading(true)
-      const result = await orderRefunded(orderDetail.id, { refundAmount, refundReason })
+      setLoading(true);
+      const result = await orderRefunded(orderDetail.id, {
+        refundAmount,
+        refundReason,
+      });
       if (result?.data?.data?.success) {
         toast.success("Refund initiated successfully");
         setIsRefundDialogOpen(false);
-        setLoading(false)
-        fetchOrderDetails()
+        setLoading(false);
+        fetchOrderDetails();
       }
     } catch (error) {
-
-
       toast.error(error?.response?.data?.message || "Refund failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
-
-
-
   useEffect(() => {
-
-
     if (id) {
       fetchOrderDetails();
     }
@@ -174,8 +181,9 @@ const OrderDetail = () => {
   };
 
   const handleRequestApproved = async (id, orderID) => {
-    const result = window.confirm("Do you want to approve this return request?");
-
+    const result = window.confirm(
+      "Do you want to approve this return request?"
+    );
 
     if (result) {
       try {
@@ -184,7 +192,7 @@ const OrderDetail = () => {
 
         toast.success("Request approved successfully!");
         if (response?.data?.data) {
-          fetchOrderDetails()
+          fetchOrderDetails();
         }
       } catch (error) {
         toast.error("Failed to approve request");
@@ -219,7 +227,6 @@ const OrderDetail = () => {
     return <div className="container mx-auto px-4 py-8">Order not found</div>;
   }
 
-
   const orderSteps = [
     { label: "Order received", date: "Sun, 11th Aug", completed: true },
     { label: "Confirmed", date: "Mon, 12th Aug", completed: true },
@@ -227,10 +234,6 @@ const OrderDetail = () => {
     { label: "Delivered", date: "Sun, 18th Aug", completed: true },
     { label: "Returned", date: "Sun, 18th Sep", completed: false },
   ];
-
-
-  
-
 
   return (
     <div className="container mx-auto py-8 text-xs sm:text-sm">
@@ -335,10 +338,73 @@ const OrderDetail = () => {
                                 <Scale className="h-3 w-3" />
                                 <span>Gross Weight: {item.grossWeight}g</span>
                               </div>
-                              <div className="flex items-center gap-2 mt-1 text-muted-foreground">
-                                <Hash className="h-3 w-3" />
-                                <span>Size: {item.size || item.sizeLabel || 'N/A'}</span>
-                              </div>
+                              {/* Size section - only show if size data exists */}
+                              {(item.size || item.sizeLabel) && (
+                                <div className="flex items-center uppercase gap-2 mt-1 text-muted-foreground">
+                                  <Hash className="h-3 w-3" />
+                                  <span>
+                                    Size: {item.size || item.sizeLabel}
+                                  </span>
+                                </div>
+                              )}
+
+                              {/* Screw Options section - only show if screw options data exists */}
+                              {item?.screwOptionType && (
+                                <div className="flex items-start uppercase gap-2 mt-1 text-muted-foreground">
+                                  <Hash className="h-3 w-3" />
+                                  <div className="flex flex-col">
+                                    <span>Screw Options:</span>
+                                    <div className="ml-4 text-xs text-black normal-case">
+                                      {/* Screw Type - only show if data exists */}
+                                      {item.screwOptionType.screwType && (
+                                        <div>
+                                          Screw Type:{" "}
+                                          {item.screwOptionType.screwType}
+                                        </div>
+                                      )}
+                                      {/* Screw Material - only show if data exists */}
+                                      {item.screwOptionType.screwMaterial && (
+                                        <div>
+                                          Screw Material:{" "}
+                                          {item.screwOptionType.screwMaterial}
+                                        </div>
+                                      )}
+
+                                      {/* Notes - only show if data exists */}
+                                      {item.screwOptionType.notes && (
+                                        <div>
+                                          notes: {item.screwOptionType.notes}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {item.chainStyle && (
+                                <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                  <GiGemChain  className="h-3 w-3" />
+                                  <span>
+                                    Chain Style: {item.chainStyle || "N/A"}
+                                  </span>
+                                </div>
+                              )}
+                              {item.nameOnJewelry && (
+                                <div className="flex items-center gap-2 mt-1 text-black font-semibold">
+                                  <MdDriveFileRenameOutline  className="h-3 w-3" />
+                                  <span>
+                                    Name on Jewelry: {item.nameOnJewelry || "N/A"}
+                                  </span>
+                                </div>
+                              )}
+                              {item.remark && (
+                                <div className="flex items-center gap-2 mt-1 text-black font-semibold">
+                                  <IoBookmarkOutline  className="h-3 w-3" />
+                                  <span>
+                                    Remark: {item.remark || "N/A"}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </TableCell>
@@ -346,21 +412,24 @@ const OrderDetail = () => {
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <Award className="h-3 w-3" />
-                              <span>Certification: {item.certification || 'N/A'}</span>
+                              <span>
+                                Certification: {item.certification || "N/A"}
+                              </span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Layers className="h-3 w-3" />
                               <span>
-                                Origin: {item?.origin?.replace("_", " ") || 'N/A'}
+                                Origin:{" "}
+                                {item?.origin?.replace("_", " ") || "N/A"}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Scissors className="h-3 w-3" />
-                              <span>Cut: {item.gemstoneCut || 'N/A'}</span>
+                              <span>Cut: {item.gemstoneCut || "N/A"}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Palette className="h-3 w-3" />
-                              <span>Shape: {item.gemstoneShape || 'N/A'}</span>
+                              <span>Shape: {item.gemstoneShape || "N/A"}</span>
                             </div>
                           </div>
                         </TableCell>
@@ -450,7 +519,6 @@ const OrderDetail = () => {
                             Amount Paid
                           </p>
                           <p className="font-medium ml-6">
-
                             {orderDetail.paymentHistory?.amountPaid.toLocaleString(
                               "en-IN"
                             )}{" "}
@@ -608,9 +676,9 @@ const OrderDetail = () => {
                     <span className="font-medium">
                       {orderDetail.paidAt
                         ? format(
-                          new Date(orderDetail.paidAt),
-                          "dd MMM yyyy, h:mm a"
-                        )
+                            new Date(orderDetail.paidAt),
+                            "dd MMM yyyy, h:mm a"
+                          )
                         : "N/A"}
                     </span>
                   </div>
@@ -619,12 +687,27 @@ const OrderDetail = () => {
 
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">
-                      GST Value
+                      GST Value (incl.){" "}
                     </span>
                     <span>
                       ₹{orderDetail.gstAmount.toLocaleString("en-IN")}
                     </span>
                   </div>
+
+                  {orderDetail.giftOrderCards.length > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-sm text-muted-foreground">
+                        Gift Card Discount
+                      </span>
+                      <span className="text-sm font-semibold text-red-600">
+                        -₹
+                        {orderDetail.giftOrderCards.reduce(
+                          (total, giftCard) => total + giftCard.value,
+                          0
+                        )}
+                      </span>
+                    </div>
+                  )}
 
                   <Separator />
 
@@ -637,7 +720,6 @@ const OrderDetail = () => {
                       )}
                     </span>
                   </div>
-
 
                   <Separator />
                   {orderDetail.couponId && (
@@ -671,6 +753,29 @@ const OrderDetail = () => {
                       )}
                     </div>
                   )}
+
+                  <Separator />
+                  {orderDetail.giftOrderCards.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Gift className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">
+                          Gift Applied
+                        </span>
+                      </div>
+                      {orderDetail.giftOrderCards.map((giftCard) => (
+                        <div
+                          className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3"
+                          key={giftCard.id}
+                        >
+                          <div className="flex justify-between">
+                            <span className="font-medium">{giftCard.code}</span>
+                            <div className=" text-sm">₹{giftCard.value}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
                 <CardFooter className="flex flex-col items-start gap-2">
                   <div className="text-xs text-muted-foreground font-medium">
@@ -684,8 +789,12 @@ const OrderDetail = () => {
               </Card>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
             {/* Customer Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2  gap-6`}
+            >            
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-2">
@@ -728,7 +837,8 @@ const OrderDetail = () => {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">
-                      {orderDetail?.addressSnapshot?.city}, {orderDetail?.addressSnapshot?.state} -{" "}
+                      {orderDetail?.addressSnapshot?.city},{" "}
+                      {orderDetail?.addressSnapshot?.state} -{" "}
                       {orderDetail?.addressSnapshot?.postalCode}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -786,16 +896,18 @@ const OrderDetail = () => {
                               className="text-center flex-1 relative px-2"
                             >
                               <div
-                                className={`w-4 h-4 mx-auto rounded-full z-10 ${isCompleted ? statusColor : "bg-gray-300"
-                                  }`}
+                                className={`w-4 h-4 mx-auto rounded-full z-10 ${
+                                  isCompleted ? statusColor : "bg-gray-300"
+                                }`}
                               ></div>
                               {index <
                                 orderDetail.OrderStatusHistory.length - 1 && (
-                                  <div
-                                    className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${isCompleted ? statusColor : "bg-gray-300"
-                                      }`}
-                                  ></div>
-                                )}
+                                <div
+                                  className={`absolute top-2 left-1/2 w-full h-[2px] z-0 ${
+                                    isCompleted ? statusColor : "bg-gray-300"
+                                  }`}
+                                ></div>
+                              )}
                               <div className="text-xs mt-1 text-gray-500 truncate">
                                 {step.status.replace(/_/g, " ")}
                               </div>
@@ -812,59 +924,70 @@ const OrderDetail = () => {
               </div>
             )}
 
+          {Array.isArray(orderDetail?.returnRequest) &&
+            orderDetail?.returnRequest.length > 0 &&
+            orderDetail.returnRequest.map((val, idx) => (
+              <CardContent>
+                <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
+                  <div
+                    key={idx}
+                    className="mb-2 border-l-2 border-yellow-400 pl-2"
+                  >
+                    <p className="font-semibold text-gray-700 mb-1">
+                      🔁 Return Request
+                    </p>
+                    <p className="text-gray-600 mb-0.5">
+                      <span className="font-medium">Reason:</span> {val?.reason}
+                    </p>
+                    <p className="text-gray-600 mb-1">
+                      <span className="font-medium">Status:</span>{" "}
+                      <span
+                        className={
+                          val?.isApproved
+                            ? "text-green-600 font-semibold"
+                            : "text-red-600 font-semibold"
+                        }
+                      >
+                        {val?.isApproved ? "Approved" : "Pending"}
+                      </span>
+                    </p>
+                    {Array.isArray(val.photos) && val.photos.length > 0 && (
+                      <div className="flex gap-1 mt-1 flex-wrap">
+                        {val.photos.map((photo, i) => (
+                          <a
+                            key={i}
+                            href={photo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Click to view full size"
+                          >
+                            <img
+                              src={photo}
+                              alt={`Return photo ${i + 1}`}
+                              className="w-16 h-16 object-cover rounded border border-gray-300 hover:scale-105 transition"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
 
-
-            {Array.isArray(orderDetail?.returnRequest) && orderDetail?.returnRequest.length > 0 && orderDetail.returnRequest.map((val, idx) => (
-                <CardContent>
-              <div className="bg-gray-50 p-2 rounded-md shadow-sm mt-2 text-sm">
-                <div key={idx} className="mb-2 border-l-2 border-yellow-400 pl-2">
-                  <p className="font-semibold text-gray-700 mb-1">🔁 Return Request</p>
-                  <p className="text-gray-600 mb-0.5">
-                    <span className="font-medium">Reason:</span> {val?.reason}
-                  </p>
-                  <p className="text-gray-600 mb-1">
-                    <span className="font-medium">Status:</span>{" "}
-                    <span className={val?.isApproved ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
-                      {val?.isApproved ? "Approved" : "Pending"}
-                    </span>
-                  </p>
-                  {Array.isArray(val.photos) && val.photos.length > 0 && (
-                    <div className="flex gap-1 mt-1 flex-wrap">
-                      {val.photos.map((photo, i) => (
-                        <a
-                          key={i}
-                          href={photo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Click to view full size"
-                        >
-                          <img
-                            src={photo}
-                            alt={`Return photo ${i + 1}`}
-                            className="w-16 h-16 object-cover rounded border border-gray-300 hover:scale-105 transition"
-                          />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-
-                  {!val?.isApproved && (
-                    <button onClick={() => handleRequestApproved(val.id, orderDetail.id)} className="flex items-center gap-1 mt-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition">
-                      <span className="text-green-600">✔</span> Approve
-                    </button>
-                  )}
-
+                    {!val?.isApproved && (
+                      <button
+                        onClick={() =>
+                          handleRequestApproved(val.id, orderDetail.id)
+                        }
+                        className="flex items-center gap-1 mt-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition"
+                      >
+                        <span className="text-green-600">✔</span> Approve
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-                   </CardContent>
+              </CardContent>
             ))}
-  
-
-
-
         </div>
         <div>
-          {(orderDetail.status === "RETURN_APPROVED") &&
+          {orderDetail.status === "RETURN_APPROVED" && (
             <Button
               variant="outline"
               className="text-xs sm:text-sm text-white bg-red-500 w-fit"
@@ -872,13 +995,9 @@ const OrderDetail = () => {
             >
               {loading ? "Processing....." : "Initiate Refund"}
             </Button>
-          }
-
-
+          )}
         </div>
-
       </div>
-
 
       <Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
         <DialogContent>
@@ -917,13 +1036,10 @@ const OrderDetail = () => {
             >
               Cancel
             </Button>
-            <Button onClick={handleRefundConfirm}>
-              Confirm Refund
-            </Button>
+            <Button onClick={handleRefundConfirm}>Confirm Refund</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 };

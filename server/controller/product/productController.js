@@ -18,6 +18,8 @@ const productController = {
       metaDescription,
       metaKeywords,
       tags,
+      returnPolicyId,
+      noteId,
     } = request.body;
     try {
       // const parsedVariants = JSON.parse(productVariantData);
@@ -53,7 +55,7 @@ const productController = {
         })
       );
 
-      console.log("enrichedVariants=", enrichedVariants);
+      // console.log("enrichedVariants=", enrichedVariants);
 
       const result = await productService.createProduct({
         name,
@@ -62,6 +64,8 @@ const productController = {
         collectionId,
         productStyleId,
         occasionId,
+          returnPolicyId,
+          noteId,
         productVariantData: enrichedVariants,
         metaTitle,
         metaDescription,
@@ -217,6 +221,8 @@ const productController = {
       });
     }
   },
+
+  
 
   async addProductVariant(request, response) {
     const { productId } = request.params;

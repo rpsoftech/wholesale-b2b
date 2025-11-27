@@ -6,6 +6,7 @@ import {
   FiTag,
   FiMessageCircle,
   FiBarChart2,
+  FiGift,
 } from "react-icons/fi";
 import {
   IoColorPaletteOutline,
@@ -20,18 +21,16 @@ import {
   LuUsersRound,
 } from "react-icons/lu";
 import { CiDiscount1 } from "react-icons/ci";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { IoMdImages, IoMdInformationCircleOutline } from "react-icons/io";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
 import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { MdCurrencyExchange } from "react-icons/md";
-import {
-  LiaBoxesSolid,
-  LiaGiftSolid,
-} from "react-icons/lia";
+import { LiaBoxesSolid, LiaGiftSolid } from "react-icons/lia";
 import { SiPurescript } from "react-icons/si";
 import AdminNotFound from "../../../components/NotFound/AdminNotFound";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -171,10 +170,22 @@ const menuItems = [
         permission: "occasion",
       },
       {
+        icon: <FaRegNoteSticky />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
+      },
+      {
         icon: <CiDiscount1 />,
         label: "Global Discount",
         link: "/admin/master-panel/global-discount",
         permission: "global-discount",
+      },
+      {
+        icon: <CiDiscount1 />,
+        label: "Gemstone Discount",
+        link: "/admin/master-panel/gemstone-discount",
+        permission: "gemstone-discount",
       },
     ],
   },
@@ -259,12 +270,12 @@ const menuItems = [
     link: "/admin/orders/order-details/:id",
     permission: "orders",
   },
-  // {
-  //   icon: <FiGift />,
-  //   label: "Custom",
-  //   link: "/admin/custom-orders",
-  //   permission: "custom-orders",
-  // },
+  {
+    icon: <FiGift />,
+    label: "Custom Design",
+    link: "/admin/custom-design",
+    permission: "custom-design",
+  },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -403,6 +414,12 @@ const menuItems = [
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
+      },
+      {
+        icon: <IoMdImages className="size-4" />,
+        label: "Image Management",
+        link: "/admin/cms/image-management",
+        permission: "image-management",
       },
     ],
   },
@@ -656,7 +673,6 @@ const AdminRequireAuth = () => {
     return <AdminNotFound />;
   }
 
- 
   return <Outlet />;
 };
 

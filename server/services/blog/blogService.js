@@ -1,8 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 import slugify from "slugify";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
 
 const prisma = new PrismaClient();
+
+const MODEL_NAME = "blogPost";
 
 const blogService = {
   async createBlogPost(data) {
@@ -10,6 +13,8 @@ const blogService = {
       where: { slug: data.slug },
     });
     if (existing) throw new Error("Blog with this title already exists");
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return await prisma.blogPost.create({
       data: { ...data, publishedAt: new Date() },
@@ -61,6 +66,12 @@ const blogService = {
   async getPublicFetchBlogs(query) {
     try {
       const { search, categorySlug } = query;
+
+      const cacheKey = `${MODEL_NAME}:public:blogs:${search || "all"}`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
       let whereFilter = {
         AND: [{ isActive: true }, { category: { isActive: true } }],
       };
@@ -95,10 +106,12 @@ const blogService = {
       });
 
       if (blogs.length === 0) throw new Error("No blogs found!");
-      return {
+      const result = {
         blogs,
         pagination: { page, limit, skip, totalPages, currentPage, totalCount },
       };
+      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+      return result;
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
@@ -106,6 +119,11 @@ const blogService = {
 
   async getPublicFetchFeaturedBlogs(query) {
     try {
+      const cacheKey = `${MODEL_NAME}:public:featured`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
       let whereFilter = {
         AND: [{ isActive: true }, { isFeatured: true }],
       };
@@ -120,6 +138,12 @@ const blogService = {
       });
 
       if (blogs.length === 0) throw new Error("No featured blogs found!");
+      await RedisService.setCache(
+        cacheKey,
+        { featuredBlogs: blogs },
+        10 * 60,
+        MODEL_NAME
+      );
       return {
         featuredBlogs: blogs,
       };
@@ -129,6 +153,11 @@ const blogService = {
   },
 
   async getBlogBySlug(slug) {
+    const cacheKey = `${MODEL_NAME}:slug:${slug}`;
+    const cachedResult = await RedisService.getCache(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
+    }
     const blog = await prisma.blogPost.findUnique({
       where: { slug },
       include: {
@@ -141,6 +170,7 @@ const blogService = {
       },
     });
     if (!blog) throw new Error("Blog not found");
+    await RedisService.setCache(cacheKey, blog, 10 * 60, MODEL_NAME);
     return blog;
   },
 
@@ -192,6 +222,8 @@ const blogService = {
           : existing.slug,
       },
     });
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return updated;
   },

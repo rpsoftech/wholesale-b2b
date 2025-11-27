@@ -229,7 +229,7 @@ export const giftCardService = {
       throw new Error("Gift card not assigned to this user");
 
     if (giftCard.value > orderValue) {
-      throw new Error("Gift Card value is Invalid");
+      throw new Error("Gift Card value is greater than order value");
     }
 
     return {

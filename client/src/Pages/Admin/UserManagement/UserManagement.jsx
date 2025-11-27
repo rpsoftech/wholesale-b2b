@@ -14,6 +14,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -23,11 +24,22 @@ import useFiltration from "../../../Hooks/useFilteration";
 import PaginationComponent from "../../../components/PaginationComponent/PaginationComponent";
 import DataLoading from "../../../components/Loaders/DataLoading";
 import { toast } from "sonner";
-import { fetchUser } from "../../../api/Admin/UserApi";
-import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import {
+  deleteUser,
+  fetchUser,
+  updateUserStatus,
+} from "../../../api/Admin/UserApi";
+import { FiSearch, FiTrash2, FiUser, FiX } from "react-icons/fi";
 import UserFilters from "../../../components/UserFilters/UserFilters";
 import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
 
 const UserManagement = () => {
   const {
@@ -100,6 +112,58 @@ const UserManagement = () => {
     handlePaginationChange(page, filters.pageSize);
   };
 
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
+  const handleDeleteClick = (id) => {
+    setUserToDelete(id);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (userToDelete) {
+      await handleDeleteUser(userToDelete);
+      setDeleteConfirmOpen(false);
+      setUserToDelete(null);
+    }
+  };
+
+  const handleDeleteUser = async (id) => {
+    try {
+      const response = await deleteUser(id);
+
+      if (response?.data) {
+        toast.success("User deleted successfully");
+        fetchData(currentPage);
+      } else {
+        toast.error(response.data.message || "Failed to delete User");
+      }
+    } catch (error) {
+      console.log("Delete error:", error);
+      toast.error(error.response?.data?.message || "Failed to delete User");
+    }
+  };
+
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      const response = await updateUserStatus(id, { status: newStatus });
+
+      if (response.status === 200) {
+        toast.success("Status updated successfully !!");
+        setUsers(
+          users.map((item) =>
+            item.id === id ? { ...item, status: newStatus } : item
+          )
+        );
+      } else {
+        toast.error(response.data.message || "Failed to update status");
+      }
+    } catch (error) {
+      console.error("Status update error:", error);
+      toast.error(error.response?.data?.message || "Failed to update status");
+    }
+  };
+
   return (
     <div className=" w-full ">
       <div className="mb-4">
@@ -150,6 +214,7 @@ const UserManagement = () => {
                   "Email",
                   "Gender",
                   "Role",
+                  "Verified Email",
                   "Status",
                   "Actions",
                 ].map((header) => (
@@ -165,7 +230,7 @@ const UserManagement = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-20 text-center">
+                  <TableCell colSpan={9} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -196,7 +261,9 @@ const UserManagement = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      {item.phone || "N/A"}
+                      <div className="flex items-center">
+                        {item.countryCode || ""} {item.phone || "N/A"}
+                      </div>
                     </TableCell>
                     <TableCell className="min-w-[100px] ">
                       {item.email || "N/A"}
@@ -207,9 +274,22 @@ const UserManagement = () => {
                     <TableCell className=" flex flex-col items-center justify-center">
                       {item.role}
                     </TableCell>
+                     <TableCell >
+                     <div className="flex items-center justify-center">
+                       {item.isVerifiedEmail === true ? (
+                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                          Verified
+                        </span>
+                      ) : (
+                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                          Not Verified
+                        </span>
+                      )}
+                     </div>
+                    </TableCell>
 
                     <TableCell className="text-center">
-                      <span
+                      {/* <span
                         className={`inline-block px-2 py-1 text-xs font-semibold rounded-full ${
                           item.status === "ACTIVE"
                             ? "bg-green-100 text-green-800"
@@ -223,7 +303,31 @@ const UserManagement = () => {
                           : item.status === "INACTIVE"
                           ? "Inactive"
                           : "Banned"}
-                      </span>
+                      </span> */}
+
+                      <div className="flex items-center justify-center">
+                        <Select
+                          value={item.status}
+                          onValueChange={(value) =>
+                            handleStatusChange(item.id, value)
+                          }
+                        >
+                          <SelectTrigger className="w-[120px] text-xs cp">
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem className="!text-xs" value="ACTIVE">
+                              ACTIVE
+                            </SelectItem>
+                            <SelectItem className="!text-xs" value="INACTIVE">
+                              INACTIVE
+                            </SelectItem>
+                            <SelectItem className="!text-xs" value="BANNED">
+                              BANNED
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </TableCell>
 
                     <TableCell className=" flex items-center justify-center gap-2">
@@ -293,7 +397,7 @@ const UserManagement = () => {
                                     Phone:
                                   </span>
                                   <span className="text-xs text-gray-600">
-                                    {item.phone}
+                                    {item.countryCode || ""} {item.phone}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -328,6 +432,22 @@ const UserManagement = () => {
                                           })
                                           .replace(/ /g, "-")
                                       : "N/A"}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="w-28 text-xs font-semibold text-gray-700">
+                                    Designation:
+                                  </span>
+                                  <span className="text-xs text-gray-600 truncate">
+                                    {item.designation || "N/A"}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="w-28 text-xs font-semibold text-gray-700">
+                                    Company Name:
+                                  </span>
+                                  <span className="text-xs text-gray-600 truncate">
+                                    {item.companyName || "N/A"}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -448,12 +568,21 @@ const UserManagement = () => {
                           </div>
                         </DialogContent>
                       </Dialog>
+
+                      <Button
+                        variant="edit"
+                        size="sm"
+                        className="text-[10px] md:text-sm px-2 rounded-sm hover:shadow-xl"
+                        onClick={() => handleDeleteClick(item.id)}
+                      >
+                        <FiTrash2 />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>
@@ -472,6 +601,29 @@ const UserManagement = () => {
             pageSize={Number(filters.pageSize)}
           />
         </div>
+
+        <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirm Deletion</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete this user ? This action cannot
+                be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setDeleteConfirmOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={confirmDelete}>
+                Delete
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

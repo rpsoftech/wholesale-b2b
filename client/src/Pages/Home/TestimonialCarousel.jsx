@@ -13,6 +13,7 @@ import "swiper/css/pagination";
 export default function TestimonialCarousel({ reviews }) {
   const progressCircle = useRef(null);
   const progressContent = useRef(null);
+  
 
   const onAutoplayTimeLeft = (s, time, progress) => {
     if (progressCircle.current && progressContent.current) {
@@ -105,6 +106,11 @@ export default function TestimonialCarousel({ reviews }) {
                     <p className="font-normal text-md sm:text-lg md:text-sm xl:text-lg capitalize text-black">
                       {testimonial.customer?.firstName}{" "}
                       {testimonial.customer?.lastName}
+                    </p>
+                      <p className="font-normal text-xs  md:text-sm capitalize text-black">
+                      {testimonial.customer?.designation}{" "}
+                      {testimonial.customer?.companyName ? `- ${testimonial.customer?.companyName}` : ""}
+                     
                     </p>
                   </div>
                 </div>

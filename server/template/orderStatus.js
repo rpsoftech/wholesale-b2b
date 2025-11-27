@@ -1,14 +1,14 @@
 // templates/orderStatusTemplate.js
 
 const OrderStatusEnum = {
-  PENDING: 'PENDING',
-  CONFIRMED: 'CONFIRMED',
-  SHIPPED: 'SHIPPED',
-  DELIVERED: 'DELIVERED',
-  CANCELLED: 'CANCELLED',
-  RETURN_REQUESTED: 'RETURN_REQUESTED',
-  RETURN_APPROVED: 'RETURN_APPROVED',
-  REFUNDED: 'REFUNDED'
+  PENDING: "PENDING",
+  CONFIRMED: "CONFIRMED",
+  SHIPPED: "SHIPPED",
+  DELIVERED: "DELIVERED",
+  CANCELLED: "CANCELLED",
+  RETURN_REQUESTED: "RETURN_REQUESTED",
+  RETURN_APPROVED: "RETURN_APPROVED",
+  REFUNDED: "REFUNDED",
 };
 
 export const getOrderStatusTemplate = (data, orderStatus) => {
@@ -22,10 +22,8 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
       discountAmount,
       gstAmount,
       orderDate,
-      orderNumber
+      orderNumber,
     } = data;
-
-
 
     // Check if items are empty or null
     if (!items || items.length === 0) {
@@ -102,6 +100,11 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
             heading: "Order Refunded",
             iconUrl: "https://cdn-icons-png.flaticon.com/512/190/190414.png", // Refunded Icon
           };
+        case "EXPECTED_DELIVERY_UPDATE":
+          return {
+            heading: "Delivery Date Updated",
+            iconUrl: "https://cdn-icons-png.flaticon.com/512/190/190413.png", // Delivery icon
+          };
         default:
           return {
             heading: "Order Status Update",
@@ -113,7 +116,6 @@ export const getOrderStatusTemplate = (data, orderStatus) => {
     const { heading, iconUrl } = getHeadingAndIcon();
 
     console.log(heading, orderStatus);
-
 
     // Return the full HTML email content with dynamic content insertion
     return `

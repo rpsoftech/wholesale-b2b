@@ -292,6 +292,14 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
           >
             <span className="text-sm font-medium text-gray-800">SHOP ALL</span>
           </Link>
+           <Link
+            to="/design-your-own"
+            className="block px-4 py-4 border-b-2 border-gray-300"
+            onClick={() => setIsOpen(false)}
+            aria-label="Design your own jewelry"
+          >
+            <span className="text-sm font-medium text-gray-800">Design Your Own</span>
+          </Link>
 
           <div className="overflow-x-auto scrollbarWidthNone px-2 py-4 border-b-2 border-gray-300 whitespace-nowrap no-scrollbar">
             <div className="flex gap-4 w-max">

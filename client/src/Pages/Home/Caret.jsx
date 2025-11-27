@@ -6,41 +6,9 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-const collections = [
-  {
-    title: "1 Carat Diamond Rings",
-    image: "/home/Carat1.webp",
-    alt: "Diamond ring with blue stone",
-    link: "1",
-  },
-  {
-    title: "2 Carat Diamond Rings",
-    image: "/home/Carat2.webp",
-    alt: "Diamond earrings",
-    link: "2",
-  },
-  {
-    title: "3 Carat Diamond Rings",
-    image: "/home/Carat3.webp",
-    alt: "Diamond necklace",
-    link: "3",
-  },
-  {
-    title: "4 Carat Diamond Earrings",
-    image: "/home/Carat4.webp",
-    alt: "Silver bracelet",
-    link: "4",
-  },
-  {
-    title: "5 Carat Diamond Rings",
-    image: "/home/Carat5.webp",
-    alt: "Diamond ring with blue stone",
-    link: "5",
-  },
-  
-];
 
-const Carat = React.memo(() => {
+
+const Carat = React.memo(({ car }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
   const [isBeginning, setIsBeginning] = useState(true);
@@ -51,6 +19,41 @@ const Carat = React.memo(() => {
     setIsBeginning(swiper.isBeginning);
     setIsEnd(swiper.isEnd);
   };
+
+  
+  const collections = [
+  {
+    title: "1 Carat Diamond Rings",
+    image: car[0]?.imageUrl1 || "/home/Carat1.webp",
+    alt: "1 Carat Diamond Rings",
+    link: "1",
+  },
+  {
+    title: "2 Carat Diamond Rings",
+    image:  car[0]?.imageUrl2 ||"/home/Carat2.webp",
+    alt: "2 Carat Diamond Rings",
+    link: "2",
+  },
+  {
+    title: "3 Carat Diamond Rings",
+    image:  car[0]?.imageUrl3 ||"/home/Carat3.webp",
+    alt: "3 Carat Diamond Rings",
+    link: "3",
+  },
+  {
+    title: "4 Carat Diamond Earrings",
+    image:  car[0]?.imageUrl4 || "/home/Carat4.webp",
+    alt: "4 Carat Diamond Earrings",
+    link: "4",
+  },
+  {
+    title: "5 Carat Diamond Rings",
+    image:  car[0]?.imageUrl5 ||"/home/Carat5.webp",
+    alt: "5 Carat Diamond Rings",
+    link: "5",
+  },
+  
+];
 
   useEffect(() => {
     if (

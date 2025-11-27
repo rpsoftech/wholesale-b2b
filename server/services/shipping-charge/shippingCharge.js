@@ -1,4 +1,7 @@
 import prisma from "../../config/prismaClient.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "shippingCharge";
 
 const shippingChargeService = {
   async createShippingCharge(data) {
@@ -10,6 +13,8 @@ const shippingChargeService = {
         throw new Error("Shipping charge with this name already exists");
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return await prisma.shippingCharge.create({ data });
     } catch (error) {
       throw new Error("Something went wrong: " + error.message);
@@ -18,9 +23,16 @@ const shippingChargeService = {
 
   async getAllShippingCharges() {
     try {
-      return await prisma.shippingCharge.findMany({
+      const cacheKey = `${MODEL_NAME}:all`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
+      const shippingCharges = await prisma.shippingCharge.findMany({
         orderBy: { createdAt: "desc" },
       });
+      await RedisService.setCache(cacheKey, shippingCharges);
+      return shippingCharges;
     } catch (error) {
       throw new Error("Something went wrong: " + error.message);
     }
@@ -56,6 +68,8 @@ const shippingChargeService = {
         }
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return await prisma.shippingCharge.update({
         where: { id },
         data,
@@ -73,6 +87,8 @@ const shippingChargeService = {
       if (!existing) {
         throw new Error("Shipping charge not found");
       }
+
+      await RedisService.invalidateModel(MODEL_NAME);
 
       return await prisma.shippingCharge.delete({
         where: { id },

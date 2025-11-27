@@ -9,6 +9,7 @@ import {
   getAllCustomers,
   resendLoginOtpController,
   updateCustomerController,
+  updateUserStatus,
   verifyLoginOtp,
 } from "../../controller/auth/customerController.js";
 import {
@@ -33,5 +34,8 @@ router.post('/resend-otp', resendLoginOtpController);
 //admin access..............................
 router.get("/fetch/all", getAllCustomers);
 router.delete("/delete/:id", deleteCustomerController);
+
+router.patch("/update/:id/status", updateUserStatus);
+
 
 export default router;

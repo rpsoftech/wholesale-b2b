@@ -94,6 +94,13 @@ import SalesReport from "./Pages/Admin/Analytics/SalesReport";
 import GemstoneMasterHistory from "./Pages/Admin/MasterPanel/GemstoneMasterHistory";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import DiamondSizeGuide from "./Pages/DiamondSizeGuide/DiamondSizeGuide";
+import BannerManagement from "./Pages/Admin/CMS/Banners/BannerManagement";
+import DesignYourOwn from "./Pages/DesignYourOwn/DesignYourOwn";
+import CustomDesign from "./Pages/Admin/CustomDesign/CustomDesign";
+import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
+import GemstoneDiscount from "./Pages/Admin/MasterPanel/GemstoneDiscount";
+import ReturnOrNote from "./Pages/Admin/MasterPanel/ReturnOrNote";
+import ImageManagement from "./Pages/Admin/HeaderImage/ImageManagement";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -109,29 +116,102 @@ function App() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
-  useEffect(() => {
-    // Disable Right Click
-    document.addEventListener("contextmenu", (event) => event.preventDefault());
+  // useEffect(() => {
+  //   // Disable Right Click
+  //   document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-    // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
-    document.onkeydown = function (e) {
-      if (
-        e.keyCode === 123 || // F12
-        (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
-        (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
-        (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
-        (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
-        (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
-        e.keyCode === 116 // F5
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
+  //   // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
+  //   document.onkeydown = function (e) {
+  //     if (
+  //       e.keyCode === 123 || // F12
+  //       (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
+  //       (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
+  //       (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+  //       (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
+  //       (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
+  //       e.keyCode === 116 // F5
+  //     ) {
+  //       e.preventDefault();
+  //       e.stopPropagation();
+  //       return false;
+  //     }
+  //   };
+
+  //   return () => clearInterval(interval);
+  // }, []);
+
+  // useEffect(() => {
+  //   // Only load on home page
+  //   if (location.pathname !== "/") {
+  //     // Remove script if exists when not on home page
+  //     const existingScript = document.getElementById("tawk-script");
+  //     if (existingScript) {
+  //       existingScript.remove();
+  //     }
+  //     return;
+  //   }
+
+  //   // Check if script already exists
+  //   if (document.getElementById("tawk-script")) return;
+
+  //   window.Tawk_API = window.Tawk_API || {};
+  //   window.Tawk_LoadStart = new Date();
+
+  //   const script = document.createElement("script");
+  //   script.id = "tawk-script";
+  //   script.async = true;
+  //   script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
+  //   script.charset = "UTF-8";
+  //   script.setAttribute("crossorigin", "*");
+
+  //   document.body.appendChild(script);
+
+  //   // Cleanup function
+  //   return () => {
+  //     const script = document.getElementById("tawk-script");
+  //     if (script) {
+  //       script.remove();
+  //     }
+  //   };
+  // }, [location.pathname]);
+
+   useEffect(() => {
+    if (location.pathname === "/") {
+      if (document.getElementById("tawk-script")) {
+        if (window.Tawk_API && window.Tawk_API.showWidget) {
+          window.Tawk_API.showWidget();
+        }
+        return;
       }
-    };
 
-    return () => clearInterval(interval);
-  }, []);
+      window.Tawk_API = window.Tawk_API || {};
+      window.Tawk_LoadStart = new Date();
+
+      const script = document.createElement("script");
+      script.id = "tawk-script";
+      script.async = true;
+    script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
+      script.charset = "UTF-8";
+      script.setAttribute("crossorigin", "*");
+
+      script.onload = () => {
+        if (window.Tawk_API && window.Tawk_API.showWidget) {
+          window.Tawk_API.showWidget();
+        }
+      };
+
+      document.body.appendChild(script);
+    } else {
+      if (window.Tawk_API && window.Tawk_API.hideWidget) {
+        window.Tawk_API.hideWidget();
+      }
+
+      const existingScript = document.getElementById("tawk-script");
+      if (existingScript) {
+        existingScript.remove();
+      }
+    }
+  }, [location.pathname]);
 
   const isAuthPage =
     ["/login", "/signup", "/forgot-password"].includes(location.pathname) ||
@@ -216,6 +296,7 @@ function App() {
               <Route path="/payment/failed" element={<Failed />} />
               <Route path="/track-order/:id" element={<Tracking />} />
               <Route path="/compare" element={<CompareProducts />} />
+              <Route path="/design-your-own" element={<DesignYourOwn />} />
 
               <Route element={<UserRequireAuth />}>
                 <Route element={<UserDashboard />}>
@@ -284,16 +365,25 @@ function App() {
                     element={<GlobalDiscount />}
                   />
                   <Route
+                    path="master-panel/gemstone-discount"
+                    element={<GemstoneDiscount />}
+                  />
+                  <Route
+                    path="master-panel/return-or-note"
+                    element={<ReturnOrNote />}
+                  />
+                  <Route
                     path="master-panel/size-management"
                     element={<ProductVariantSize />}
                   />
                   <Route path="master-panel/occasion" element={<Occasion />} />
-                  <Route path="cms/banners" element={<Banners />} />
+                  <Route path="cms/banners" element={<BannerManagement />} />
                   <Route path="cms/important-links" element={<LegalDocs />} />
                   <Route path="cms/currency" element={<Currency />} />
                   <Route path="cms/promotional-script" element={<Shipping />} />
                   <Route path="cms/blog-page" element={<BlogPage />} />
                   <Route path="cms/blog-category" element={<BlogCategory />} />
+                  <Route path="cms/image-management" element={<ImageManagement />} />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}
@@ -329,6 +419,7 @@ function App() {
                   {/* <Route path="custom-orders" element={<CustomOrder />} /> */}
                   <Route path="manage-customer" element={<UserManagement />} />
                   <Route path="coupon" element={<Coupon />} />
+                  <Route path="custom-design" element={<CustomDesign />} />
                   {/* <Route path="promotions" element={<Promotion />} /> */}
                   <Route
                     path="analytics/sales-reports"
@@ -344,7 +435,7 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            {!isAuthPage && !isAdminDashboard && <ScrollToTop />}
+            {/* {!isAuthPage && !isAdminDashboard && <ScrollToTop />} */}
             {!isAuthPage && !isAdminDashboard && <Footer />}
           </>
         )}

@@ -31,10 +31,28 @@ export default function Signup() {
         <span>+{country.dialCode}</span>
       </div>
     ),
-    value: country.dialCode,
+    value: `+${country.dialCode}`,
     name: country.name,
     iso2: country.iso2,
+    dialCode: country.dialCode,
+    uniqueValue: `${country.iso2}_+${country.dialCode}`,
   }));
+
+  // Group countries by dial code to handle duplicates
+  const getCountryByCodeAndName = (countryCode, countryName = null) => {
+    if (countryName) {
+      // Try to find exact match by code and name
+      const exactMatch = countryOptions.find(
+        (country) =>
+          country.value === countryCode &&
+          country.name.toLowerCase() === countryName.toLowerCase()
+      );
+      if (exactMatch) return exactMatch;
+    }
+
+    // Fallback: find by code only
+    return countryOptions.find((country) => country.value === countryCode);
+  };
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -43,7 +61,8 @@ export default function Signup() {
     lastName: "",
     email: "",
     phone: "",
-    countryCode: defaultCountry.dialCode,
+    countryCode: `+${defaultCountry.dialCode}`,
+    countryName: defaultCountry.name,
     password: "",
     confirmPassword: "",
     terms: false,
@@ -52,6 +71,9 @@ export default function Signup() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
+  const getCurrentCountryOption = () => {
+    return getCountryByCodeAndName(formData.countryCode, formData.countryName);
+  };
   const validationSchema = yup.object().shape({
     firstName: yup.string().required("First name is required"),
     lastName: yup.string().required("Last name is required"),
@@ -96,6 +118,14 @@ export default function Signup() {
     });
   };
 
+  const handleCountryChange = (selectedOption) => {
+    setFormData({
+      ...formData,
+      countryCode: selectedOption.value,
+      countryName: selectedOption.name, // Store country name
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -108,7 +138,8 @@ export default function Signup() {
 
       const payload = {
         ...userData,
-        countryCode: `+${userData.countryCode}`,
+        countryCode: userData.countryCode,
+        countryName: userData.countryName,
       };
 
       const response = await userRegister(payload);
@@ -164,11 +195,15 @@ export default function Signup() {
     <>
       <div className="relative 2xl:container mx-auto">
         <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
-          <img
-            src="/jupi_logos.webp"
+          <video
+            src="/Animae_logo.webm"
+            autoPlay
+            loop
+            muted
+            playsInline
             loading="lazy"
             alt="Jupi Logo"
-            className="h-8 sm:h-10"
+          className="h-11 sm:h-14"
           />
         </Link>
 
@@ -249,15 +284,8 @@ export default function Signup() {
                     <div className="min-w-[120px] sm:min-w-[130px] xl:w-[140px]">
                       <Select
                         options={countryOptions}
-                        value={countryOptions.find(
-                          (opt) => opt.value === formData.countryCode
-                        )}
-                        onChange={(selected) =>
-                          setFormData({
-                            ...formData,
-                            countryCode: selected.value,
-                          })
-                        }
+                        value={getCurrentCountryOption()}
+                        onChange={handleCountryChange}
                         formatOptionLabel={(option) => option.label}
                         styles={{
                           control: (base) => ({

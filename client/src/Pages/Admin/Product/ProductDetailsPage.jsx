@@ -20,7 +20,7 @@ export default function ProductDetailsPage() {
       try {
         const response = await getProductVariantById(id);
 
-        setProduct(response.data.data);
+        setProduct(response?.data?.data);
       } catch (error) {
         toast.error("Failed to fetch product details");
         console.log("Error fetching product details:", error);
@@ -227,7 +227,7 @@ export default function ProductDetailsPage() {
       ),
     },
     { label: "Number of Diamonds", value: product.numberOfDiamonds },
-    { label: "Number of Gemstones", value: product.numberOfgemStones },
+    { label: "Number of Gemstones", value: product.numberOfDiamonds },
 
     { label: "Metal Weight (g)", value: product.metalWeightInGram },
     { label: "Gemstone Weight (ct)", value: product.gemstoneWeightInCarat },
@@ -247,27 +247,38 @@ export default function ProductDetailsPage() {
     { label: "Status", value: product.isActive ? "Active" : "Inactive" },
     // { label: "Featured", value: product.isFeatured ? "Yes" : "No" },
     // { label: "New Arrival", value: product.isNewArrival ? "Yes" : "No" },
+    { label: "Length", value: product.length },
+    { label: "Width", value: product.width },
+    { label: "Height", value: product.height },
+    {
+      label: "Return Policy Title",
+      value: product?.products?.returnPolicy?.title || "N/A",
+    },
     {
       label: "Return Policy",
       value: (
         <div
           dangerouslySetInnerHTML={{
-            __html: product.returnPolicyText,
+            __html:
+              product?.products?.returnPolicy?.content ||
+              product.returnPolicyText ||
+              "N/A",
           }}
           className="jodit-wysiwyg "
         />
       ),
     },
 
-    { label: "Length", value: product.length },
-    { label: "Width", value: product.width },
-    { label: "Height", value: product.height },
+    {
+      label: "Note Title",
+      value: product?.products?.note?.title || "N/A",
+    },
     {
       label: "Note",
       value: (
         <div
           dangerouslySetInnerHTML={{
-            __html: product.note,
+            __html: product?.products?.note?.content || product.note || "N/A",
           }}
           className="jodit-wysiwyg "
         />
@@ -733,7 +744,7 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
-              {product?.ScrewOption && (
+              {product?.ScrewOption.length > 0 && (
                 <div className="bg-white rounded-xl shadow p-6">
                   <h2 className="text-xl font-semibold mb-4">Screw Options</h2>
                   <div className="space-y-6">

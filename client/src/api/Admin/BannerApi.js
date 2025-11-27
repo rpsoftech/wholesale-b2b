@@ -19,3 +19,15 @@ export const toggleBanner = (id) => {
 export const deleteBanner = (id) => {
   return axiosPrivate.delete(`/banner/delete/${id}`);
 };
+
+export const getAnnouncementBanner = () => {
+  return axiosPrivate.get(`/announcement-banner/fetch`);
+};
+
+export const updateAnnouncementBanner = (data) => {
+  return axiosPrivate.patch(`/announcement-banner/update`, data);
+};
+
+export const toggleAnnouncementBanner = () => {
+  return axiosPrivate.patch(`/announcement-banner/update/toggle`);
+};

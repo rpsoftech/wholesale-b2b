@@ -12,6 +12,8 @@ import TestimonialCarousel from "./TestimonialCarousel";
 import SEOProvider from "../../components/common/SEOProvider/SEOProvider";
 import { fetchIndexPageData } from "../../api/Public/publicApi";
 import { Skeleton } from "../../components/ui/skeleton";
+import Advertisement from "../../components/Advertisement/Advertisement";
+import JewelleryType from "./JewelleryType";
 
 const Home = React.memo(() => {
   const [pageData, setPageData] = useState(null);
@@ -74,14 +76,16 @@ const Home = React.memo(() => {
       />
       <Banner banners={pageData?.banner} />
       <FeaturesSection />
+      <JewelleryType jewel={pageData?.jewelleryType} />
       <TrendingCollection products={pageData?.trendingProduct} />
       <DiamondShape shapes={pageData?.shpByDiamondShape} />
       <RingStyle styles={pageData?.shopByRingStyle} />
-      <Caret />
+      <Caret car={pageData?.caratWeigthImages} />
       <MensCollection collections={pageData?.menCollection} />
       <GiftsByOccasion occasions={pageData?.occasions} />
-      <DailyWear />
+      <DailyWear day={pageData?.dailyWearImages} />
       <TestimonialCarousel reviews={pageData?.reviewFeedBack} />
+      <Advertisement />
     </>
   );
 });

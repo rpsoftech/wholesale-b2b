@@ -139,7 +139,6 @@ export default function Login() {
     }));
   };
 
-
   // Handle OTP digit input
   const handleOtpChange = (index, value) => {
     // Only allow numbers
@@ -150,8 +149,8 @@ export default function Login() {
     setOtpDigits(newOtpDigits);
 
     // Update the formData.otp with the complete OTP
-    const otpValue = newOtpDigits.join('');
-    setFormData(prev => ({ ...prev, otp: otpValue }));
+    const otpValue = newOtpDigits.join("");
+    setFormData((prev) => ({ ...prev, otp: otpValue }));
 
     // Auto-focus next input if value is entered
     if (value && index < 5) {
@@ -161,7 +160,7 @@ export default function Login() {
 
   // Handle backspace in OTP inputs
   const handleOtpKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
       // Move to previous input on backspace if current is empty
       otpInputRefs.current[index - 1].focus();
     }
@@ -170,8 +169,8 @@ export default function Login() {
   // Handle paste event for OTP
   const handleOtpPaste = (e) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData('text');
-    const pastedDigits = pastedData.slice(0, 6).split('');
+    const pastedData = e.clipboardData.getData("text");
+    const pastedDigits = pastedData.slice(0, 6).split("");
 
     if (/^\d+$/.test(pastedData)) {
       const newOtpDigits = [...otpDigits];
@@ -183,10 +182,10 @@ export default function Login() {
       });
 
       setOtpDigits(newOtpDigits);
-      setFormData(prev => ({ ...prev, otp: newOtpDigits.join('') }));
+      setFormData((prev) => ({ ...prev, otp: newOtpDigits.join("") }));
 
       // Focus the next empty input or the last one
-      const nextEmptyIndex = newOtpDigits.findIndex(digit => digit === '');
+      const nextEmptyIndex = newOtpDigits.findIndex((digit) => digit === "");
       if (nextEmptyIndex !== -1 && nextEmptyIndex < 6) {
         otpInputRefs.current[nextEmptyIndex].focus();
       } else {
@@ -201,7 +200,7 @@ export default function Login() {
       const response = await resendOtp({ email: formData.email });
       setCountdown(60); // 60 seconds countdown
       setOtpDigits(Array(6).fill(""));
-      setFormData(prev => ({ ...prev, otp: "" }));
+      setFormData((prev) => ({ ...prev, otp: "" }));
       otpInputRefs.current[0].focus();
       toast.success("OTP resent successfully");
     } catch (error) {
@@ -209,7 +208,7 @@ export default function Login() {
       if (error.response && error.response.data) {
         toast.error(
           error.response.data.message ||
-          "Failed to resend OTP. Please try again."
+            "Failed to resend OTP. Please try again."
         );
       } else {
         toast.error("Failed to resend OTP. Please try again.");
@@ -283,6 +282,7 @@ export default function Login() {
             quantity: productData.quantity.toString(),
             optionType: productData.optionType,
             optionId: productData.optionId,
+            chainStyle: productData.chainStyle,
           };
 
           await addItemToCart(payload);
@@ -315,7 +315,6 @@ export default function Login() {
         toast.error(response.data.message || "Login failed. Please try again.");
       }
     } catch (err) {
-
       if (
         err.response &&
         err.response.status === 206 &&
@@ -349,11 +348,15 @@ export default function Login() {
   return (
     <div className="relative 2xl:container mx-auto">
       <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
-        <img
-          src="/jupi_logos.webp"
+        <video
+          src="/Animae_logo.webm"
+          autoPlay
+          loop
+          muted
+          playsInline
           loading="lazy"
           alt="Jupi Logo"
-          className="h-8 sm:h-10"
+          className="h-11 sm:h-14"
         />
       </Link>
 
@@ -460,16 +463,17 @@ export default function Login() {
                     {resendLoading
                       ? "Sending..."
                       : countdown > 0
-                        ? `Resend in ${countdown}s`
-                        : "Resend OTP"}
+                      ? `Resend in ${countdown}s`
+                      : "Resend OTP"}
                   </button>
                 </div>
               )}
 
               <button
                 type="submit"
-                className={`${loading ? "cursor-not-allowed" : "cp"
-                  } w-full bg-brown text-white font-medium py-2 rounded shadow transition disabled:opacity-70`}
+                className={`${
+                  loading ? "cursor-not-allowed" : "cp"
+                } w-full bg-brown text-white font-medium py-2 rounded shadow transition disabled:opacity-70`}
                 disabled={loading}
               >
                 {loading ? <ButtonLoading /> : otpSent ? "Verify OTP" : "Login"}

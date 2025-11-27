@@ -1,5 +1,8 @@
 import { PrismaClient } from "@prisma/client";
+import { RedisService } from "../../utils/redisService.js";
 const prisma = new PrismaClient();
+
+const MODEL_NAME = "wishlist";
 
 const wishlistService = {
   async addToWishlist({ customerId, productVariantId }) {
@@ -14,6 +17,8 @@ const wishlistService = {
       if (existingWishlistItem) {
         throw new Error("Product already in wishlist");
       }
+
+      await RedisService.invalidateModel(MODEL_NAME);
 
       return await prisma.wishlist.create({
         data: {
@@ -30,7 +35,13 @@ const wishlistService = {
   },
 
   async getUserWishlist(customerId) {
-    return await prisma.wishlist.findMany({
+    // const cacheKey = `${MODEL_NAME}:${customerId}`;
+    // // Try to get from cache first
+    // const cached = await RedisService.getCache(cacheKey);
+    // if (cached) {
+    //   return cached;
+    // }
+    const wishlist = await prisma.wishlist.findMany({
       where: {
         customerId,
       },
@@ -104,6 +115,10 @@ const wishlistService = {
         createdAt: "desc",
       },
     });
+
+    // await RedisService.setCache(cacheKey, wishlist, 1800, MODEL_NAME); // 30 minutes
+
+    return wishlist;
   },
 
   async removeFromWishlist(id) {
@@ -116,6 +131,7 @@ const wishlistService = {
       });
       if (!existingWishlistItem)
         throw new Error("Product not found in wishlist");
+      await RedisService.invalidateModel(MODEL_NAME);
       return await prisma.wishlist.delete({
         where: {
           id,

@@ -1,5 +1,9 @@
 import prisma from "../../config/prismaClient.js";
+import { calculateFinalProductCost } from "../../helper/productPriceCalculation.js";
 import { paginate } from "../../utils/pagination.js";
+import { RedisService } from "../../utils/redisService.js";
+
+const MODEL_NAME = "product";
 
 const globalDiscountService = {
   async createGlobalDiscountService(data) {
@@ -224,6 +228,7 @@ const globalDiscountService = {
         discountValue,
         validFrom,
         validTo,
+        isActive,
       } = data;
 
       // Validate discount type
@@ -234,13 +239,16 @@ const globalDiscountService = {
       ) {
         throw {
           statusCode: 400,
-          message: "Please discount value enter FIXED/PERCENTAGE",
+          message: "Discount type must be either FIXED or PERCENTAGE",
         };
       }
 
-      // Validate required fields if being updated
+      // Validate required fields if discountType is being updated
       if (discountType && !title) {
-        throw { statusCode: 400, message: "Missing required fields" };
+        throw {
+          statusCode: 400,
+          message: "Title is required when updating discount type",
+        };
       }
 
       // Validate discount value if being updated
@@ -276,6 +284,7 @@ const globalDiscountService = {
               gemstoneVariant: true,
               MakingChargeWeightRange: true,
               metalVariant: true,
+              GemstoneDiscount: true,
             },
           },
         },
@@ -294,12 +303,16 @@ const globalDiscountService = {
           discountValue,
           validFrom: validFrom ? new Date(validFrom) : null,
           validTo: validTo ? new Date(validTo) : null,
+          isActive:
+            isActive !== undefined ? isActive : existingDiscount.isActive,
         },
       });
 
+      // Check if discount parameters changed that would affect pricing
       const discountChanged =
         discountValue !== existingDiscount.discountValue ||
-        discountType !== existingDiscount.discountType;
+        discountType !== existingDiscount.discountType ||
+        isActive !== existingDiscount.isActive;
 
       if (!discountChanged) {
         return updatedDiscount;
@@ -310,41 +323,65 @@ const globalDiscountService = {
       if (affectedVariants.length > 0) {
         await Promise.all(
           affectedVariants.map(async (variant) => {
-            let basePrice = variant.sellingPrice || 0;
-            let discountedPrice = basePrice;
+            try {
+              // If discount is no longer active, remove it and recalculate original price
+              if (!updatedDiscount.isActive) {
+                // Recalculate price without any global discount
+                const costBreakdownWithoutDiscount = calculateFinalProductCost(
+                  variant,
+                  variant.metalVariant,
+                  variant.gemstoneVariant,
+                  variant.MakingChargeWeightRange,
+                  variant.GemstoneDiscount,
+                  null // No global discount
+                );
 
-            if (!updatedDiscount.isActive) {
-              discountedPrice = basePrice;
-            } else {
-              if (updatedDiscount.discountType === "PERCENTAGE") {
-                discountedPrice =
-                  basePrice - (basePrice * updatedDiscount.discountValue) / 100;
-              } else if (updatedDiscount.discountType === "FIXED") {
-                discountedPrice = basePrice - updatedDiscount.discountValue;
+                return await prisma.productVariant.update({
+                  where: { id: variant.id },
+                  data: {
+                    globalDiscountId: null,
+                    sellingPrice: Math.round(
+                      costBreakdownWithoutDiscount.final
+                    ),
+                    finalPrice: Math.round(
+                      costBreakdownWithoutDiscount.finalWithGst
+                    ),
+                  },
+                });
+              } else {
+                // Recalculate with updated discount using your helper function
+                const costBreakdown = calculateFinalProductCost(
+                  variant,
+                  variant.metalVariant,
+                  variant.gemstoneVariant,
+                  variant.MakingChargeWeightRange,
+                  variant.GemstoneDiscount,
+                  updatedDiscount
+                );
+
+                return await prisma.productVariant.update({
+                  where: { id: variant.id },
+                  data: {
+                    globalDiscountId: updatedDiscount.id,
+                    sellingPrice: Math.round(costBreakdown.discountedPrice),
+                    finalPrice: Math.round(costBreakdown.finalWithGst),
+                  },
+                });
               }
+            } catch (error) {
+              console.error(`Error updating variant ${variant.id}:`, error);
+              // Don't throw here to allow other variants to update
+              return null;
             }
-
-            if (discountedPrice < 0) discountedPrice = 0;
-
-            const gst = variant.gst || 0;
-            const finalWithGst =
-              discountedPrice + (discountedPrice * gst) / 100;
-
-            return prisma.productVariant.update({
-              where: { id: variant.id },
-              data: {
-                globalDiscountId: !updatedDiscount.isActive
-                  ? null
-                  : updatedDiscount.id,
-                finalPrice: Math.round(finalWithGst),
-              },
-            });
           })
         );
       }
 
+      await RedisService.invalidateModel(MODEL_NAME);
+
       return updatedDiscount;
     } catch (error) {
+      console.error("Error in updateGlobalDiscountService:", error);
       throw error;
     }
   },
@@ -402,11 +439,19 @@ const globalDiscountService = {
     const variants = await prisma.productVariant.findMany({
       where: {
         id: { in: variantIds },
-        isActive: true,
+      },
+      include: {
+        metalVariant: true,
+        gemstoneVariant: true,
+        MakingChargeWeightRange: true,
+        GemstoneDiscount: true,
       },
     });
 
+    
+
     const results = [];
+
     for (const variant of variants) {
       if (variant.globalDiscountId === discountId) {
         results.push({ variantId: variant.id, status: "already applied" });
@@ -421,42 +466,68 @@ const globalDiscountService = {
         continue;
       }
 
-      let basePrice = variant.sellingPrice || 0;
-      let discounted = basePrice;
+      try {
+        // All calculations now happen in the helper function
+        const costBreakdown = calculateFinalProductCost(
+          variant,
+          variant.metalVariant,
+          variant.gemstoneVariant,
+          variant.MakingChargeWeightRange,
+          variant.GemstoneDiscount,
+          discount // Pass global discount to helper
+        );
 
-      if (discount.discountType === "PERCENTAGE") {
-        discounted = basePrice - (basePrice * discount.discountValue) / 100;
-      } else if (discount.discountType === "FIXED") {
-        discounted = basePrice - discount.discountValue;
+        console.log(
+          "Calculation Breakdown:",
+          "Original Final:",
+          costBreakdown.final,
+          "Global Discount:",
+          costBreakdown.globalDiscountAmount,
+          "Discounted Price:",
+          costBreakdown.discountedPrice,
+          "GST:",
+          costBreakdown.gstAmount,
+          "Final with GST:",
+          costBreakdown.finalWithGst
+        );
+
+        // Update the variant with new prices
+        const updated = await prisma.productVariant.update({
+          where: { id: variant.id },
+          data: {
+            globalDiscountId: discountId,
+            sellingPrice: Math.round(costBreakdown.discountedPrice), // Price after global discount (before GST)
+            finalPrice: Math.round(costBreakdown.finalWithGst), // Final price with GST
+          },
+        });
+
+        console.log("updated==>", updated);
+
+        results.push({
+          variantId: variant.id,
+          status: "discount applied",
+          originalPrice: costBreakdown.final,
+          discountedPrice: Math.round(costBreakdown.discountedPrice),
+          finalPrice: Math.round(costBreakdown.finalWithGst),
+          discountAmount: costBreakdown.globalDiscountAmount,
+        });
+      } catch (error) {
+        console.error(
+          `Error applying discount to variant ${variant.id}:`,
+          error
+        );
+        results.push({
+          variantId: variant.id,
+          status: "error",
+          error: error.message,
+        });
       }
-
-      if (discounted < 0) discounted = 0;
-      const gst = variant.gst || 0;
-      const finalWithGst = discounted + (discounted * gst) / 100;
-      console.log(
-        "basePrice=>",
-        basePrice,
-        "gst=>",
-        gst,
-        "finalWithGst=>",
-        finalWithGst
-      );
-      const updated = await prisma.productVariant.update({
-        where: { id: variant.id },
-        data: {
-          globalDiscountId: discountId,
-          finalPrice: Math.round(finalWithGst),
-        },
-      });
-
-      console.log("updated==>", updated);
-
-      results.push({ variantId: variant.id, status: "discount applied" });
     }
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return results;
   },
-
   // remove product service........................................
   async removeDiscountFromVariants(variantIds = []) {
     if (!variantIds.length) {
@@ -464,7 +535,15 @@ const globalDiscountService = {
     }
 
     const variants = await prisma.productVariant.findMany({
-      where: { id: { in: variantIds }, isActive: true },
+      where: {
+        id: { in: variantIds },
+      },
+      include: {
+        metalVariant: true,
+        gemstoneVariant: true,
+        MakingChargeWeightRange: true,
+        GemstoneDiscount: true,
+      },
     });
 
     const results = [];
@@ -478,20 +557,55 @@ const globalDiscountService = {
         continue;
       }
 
-      const basePrice = variant.sellingPrice || 0;
-      const gst = variant.gst || 0;
-      const newFinalPrice = basePrice + (basePrice * gst) / 100;
+      try {
+        // Calculate original price WITHOUT global discount by passing null
+        const costBreakdown = calculateFinalProductCost(
+          variant,
+          variant.metalVariant,
+          variant.gemstoneVariant,
+          variant.MakingChargeWeightRange,
+          variant.GemstoneDiscount,
+          null // Pass null to remove global discount
+        );
 
-      await prisma.productVariant.update({
-        where: { id: variant.id },
-        data: {
-          globalDiscountId: null,
-          finalPrice: Math.round(newFinalPrice),
-        },
-      });
+        console.log(
+          "Price after discount removal:",
+          "Original Price:",
+          costBreakdown.final,
+          "Final with GST:",
+          costBreakdown.finalWithGst
+        );
 
-      results.push({ variantId: variant.id, status: "discount removed" });
+        // Update variant to remove discount and set original prices
+        await prisma.productVariant.update({
+          where: { id: variant.id },
+          data: {
+            globalDiscountId: null,
+            sellingPrice: Math.round(costBreakdown.final), // Original price before GST
+            finalPrice: Math.round(costBreakdown.finalWithGst), // Original price with GST
+          },
+        });
+
+        results.push({
+          variantId: variant.id,
+          status: "discount removed",
+          originalPrice: Math.round(costBreakdown.final),
+          finalPrice: Math.round(costBreakdown.finalWithGst),
+        });
+      } catch (error) {
+        console.error(
+          `Error removing discount from variant ${variant.id}:`,
+          error
+        );
+        results.push({
+          variantId: variant.id,
+          status: "error",
+          error: error.message,
+        });
+      }
     }
+
+    await RedisService.invalidateModel(MODEL_NAME);
 
     return results;
   },

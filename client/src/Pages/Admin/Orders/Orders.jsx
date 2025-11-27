@@ -81,8 +81,14 @@ const Orders = () => {
       }
 
       const now = new Date();
-      if (selected <= now) {
-        toast.warning("Please select a future date/time.");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Set to start of today
+
+      const selectedDateOnly = new Date(selected);
+      selectedDateOnly.setHours(0, 0, 0, 0); // Set to start of selected day
+
+      if (selectedDateOnly < today) {
+        toast.warning("Please select today's or a future date.");
         return;
       }
 
@@ -388,18 +394,76 @@ const Orders = () => {
                     {/* Expected delivery time */}
                     <TableCell className="text-center min-w-[180px]">
                       {item?.expectedDeliveryDate ? (
-                        // ✅ Always show if already set
-                        format(
-                          new Date(item.expectedDeliveryDate),
-                          "dd MMMM yyyy hh:mm a"
+                        // ✅ Show date with edit option
+                        editingDeliveryId === item.id ? (
+                          <div className="flex flex-col items-center gap-1">
+                            <input
+                              type="date"
+                              className="border rounded px-2 py-1 text-sm"
+                              defaultValue={
+                                item.expectedDeliveryDate.split("T")[0]
+                              } 
+                              onChange={(e) => {
+                                const selected = new Date(e.target.value);
+                                const now = new Date();
+                                if (selected => now) {
+                                  setSelectedDate(e.target.value);
+                                } else {
+                                  toast.error("Please select a future date.");
+                                  setSelectedDate("");
+                                }
+                              }}
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                className="bg-white text-gray-800 px-2 py-1 text-xs rounded shadow-sm cp"
+                                onClick={() => {
+                                  setEditingDeliveryId(null);
+                                  setSelectedDate("");
+                                }}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                className="bg-emerald-500 text-white px-2 py-1 text-xs rounded shadow-sm cp"
+                                disabled={!selectedDate}
+                                onClick={() => updateExpectedDate(item.id)}
+                              >
+                                Update
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-1">
+                            <span>
+                              {format(
+                                new Date(item.expectedDeliveryDate),
+                                "dd MMMM yyyy"
+                              )}
+                            </span>
+                            {["PENDING", "CONFIRMED", "SHIPPED"].includes(
+                              item.status
+                            ) && (
+                              <button
+                                className="text-blue-500 hover:underline cp text-xs"
+                                onClick={() => {
+                                  setEditingDeliveryId(item.id);
+                                  setSelectedDate("");
+                                }}
+                              >
+                                Edit Date
+                              </button>
+                            )}
+                          </div>
                         )
                       ) : ["PENDING", "CONFIRMED", "SHIPPED"].includes(
                           item.status
                         ) ? (
+                        // ✅ Initial setup (no date set yet)
                         editingDeliveryId === item.id ? (
                           <div className="flex flex-col items-center gap-1">
                             <input
-                              type="datetime-local"
+                              type="date"
                               className="border rounded px-2 py-1 text-sm"
                               onChange={(e) => {
                                 const selected = new Date(e.target.value);
@@ -455,7 +519,7 @@ const Orders = () => {
                         orderId={item.id}
                         currentStatus={item.status}
                         onStatusUpdate={fetchData}
-                         expectedDeliveryDate={item.expectedDeliveryDate}
+                        expectedDeliveryDate={item.expectedDeliveryDate}
                       />
                     </TableCell>
                   </TableRow>

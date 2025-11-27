@@ -16,6 +16,7 @@ import { useCart } from "../../Context/CartContext";
 import {
   fetchProductStylesByJewelryType,
   getAllPublicCurrencies,
+  getPublicHeaderImage,
   getSideFilterData,
 } from "../../api/Public/publicApi";
 import { useWishlist } from "../../Context/WishlistContext";
@@ -123,6 +124,7 @@ const Navbar = () => {
     };
   }, []);
 
+  const [headImage, setHeadImage] = useState(null);
   const [navbarData, setNavbarData] = useState({
     jewelleryType: [],
     style: [],
@@ -138,10 +140,13 @@ const Navbar = () => {
   const fetchData = async () => {
     try {
       const response = await getSideFilterData();
-      setNavbarData(response.data.data);
+      setNavbarData(response?.data?.data);
+
+      const head = await getPublicHeaderImage();
+      setHeadImage(head?.data?.data);
 
       const res = await getAllPublicCurrencies();
-      setCurrencyList(res.data.data);
+      setCurrencyList(res?.data?.data);
     } catch (err) {
       console.log(err.message);
     }
@@ -209,14 +214,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/Ring-1.webp",
+            src: headImage?.image1Url1 || "/home/Ring-1.webp",
             alt: "Ring Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "rings",
             }),
           },
           {
-            src: "/home/Ring-2.webp",
+            src: headImage?.image1Url2 || "/home/Ring-2.webp",
             alt: "Ring Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "rings",
@@ -262,14 +267,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/earrings1.webp",
+            src: headImage?.image2Url1 || "/home/earrings1.webp",
             alt: "Earring Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "earrings",
             }),
           },
           {
-            src: "/home/earrings2.webp",
+            src: headImage?.image2Url2 || "/home/earrings2.webp",
             alt: "Earring Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "earrings",
@@ -302,14 +307,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/nacklace-1.webp",
+            src: headImage?.image3Url1 || "/home/nacklace-1.webp",
             alt: "Necklace Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "necklaces",
             }),
           },
           {
-            src: "/home/nacklace-2.webp",
+            src: headImage?.image3Url2 || "/home/nacklace-2.webp",
             alt: "Necklace Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "necklaces",
@@ -355,14 +360,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/Bracelet-1.webp",
-            alt: "Bracelet Image ",
+            src: headImage?.image4Url1 || "/home/Bracelet-1.webp",
+            alt: "Bracelet Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "bracelets",
             }),
           },
           {
-            src: "/home/Bracelet-2.webp",
+            src: headImage?.image4Url2 || "/home/Bracelet-2.webp",
             alt: "Bracelet Image",
             path: generateShopAllUrl({
               jewelryTypeSlug: "bracelets",
@@ -397,14 +402,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/Mens-Collection-1.webp",
+            src: headImage?.image5Url1 || "/home/Mens-Collection-1.webp",
             alt: "Men's Collection",
             path: generateShopAllUrl({
               jewelryTypeSlug: "mens-collection",
             }),
           },
           {
-            src: "/home/Mens-Collection-2.webp",
+            src: headImage?.image5Url2 || "/home/Mens-Collection-2.webp",
             alt: "Men's Jewelry",
             path: generateShopAllUrl({
               jewelryTypeSlug: "mens-collection",
@@ -453,14 +458,14 @@ const Navbar = () => {
         ],
         images: [
           {
-            src: "/home/Gift-1.webp",
+            src: headImage?.image6Url1 || "/home/Gift-1.webp",
             alt: "Gifts",
             path: generateShopAllUrl({
               isGift: "true",
             }),
           },
           {
-            src: "/home/Gift-2.webp",
+            src: headImage?.image6Url2 || "/home/Gift-2.webp",
             alt: "Gifts",
             path: generateShopAllUrl({
               isGift: "true",
@@ -481,23 +486,28 @@ const Navbar = () => {
     { title: "BRACELETS" },
     { title: "MEN'S COLLECTION" },
     { title: "GIFTS" },
+    { title: "Design Your Own", path: "/design-your-own" },
   ];
 
   return (
     <>
       <header className="2xl:container mx-auto">
         <TopBar />
-        <nav className="bg-white px-0 md:px-8 lg:px-4 py-4 flex items-center justify-between gap-5 border-b relative ">
+        <nav className="bg-white px-0 md:px-8 lg:px-4 py-3 flex items-center justify-between gap-5 border-b relative ">
           <Link to="/" className=" items-center hidden sm:flex ">
-            <img
-              src="/jupi_logos.webp"
+            <video
+              src="/Animae_logo.webm"
+              autoPlay
+              loop
+              muted
+              playsInline
               alt="Jupi Logo - Home"
               loading="lazy"
               className="w-full h-12 xl:h-14 "
             />
           </Link>
 
-          <ul className="hidden lg:flex items-center space-x-4 xl:space-x-8 text-xs xl:text-sm font-normal text-black">
+          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs xl:text-sm font-normal text-black">
             {navItems.map((item, index) => {
               const megaMenu = megaMenuData[item.title];
 
@@ -571,7 +581,9 @@ const Navbar = () => {
                               to={image.path}
                               key={imgIndex}
                               className="shine-wrapper"
-                              aria-label={image.alt || `Product category ${imgIndex + 1}`}
+                              aria-label={
+                                image.alt || `Product category ${imgIndex + 1}`
+                              }
                             >
                               <img
                                 src={image.src}
@@ -602,11 +614,15 @@ const Navbar = () => {
 
             <div className="items-center justify-center flex sm:hidden">
               <Link to="/" className="flex items-center mr-4 ">
-                <img
-                  src="/jupi_logos.webp"
+                <video
+                  src="/Animae_logo.webm"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
                   alt="Jupi Logo - Home"
                   loading="lazy"
-                  className="h-9 sm:h-14 w-auto max-w-[100%] "
+                  className="h-11 sm:h-14 w-auto max-w-[100%] "
                 />
               </Link>
             </div>

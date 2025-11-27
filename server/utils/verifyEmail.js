@@ -48,6 +48,7 @@ export async function verifyEmail(req, res) {
           isVerifiedEmail: true,
           verifyToken: null,
           verifyTokenExpiry: null,
+          status: "ACTIVE",
         },
       });
     }

@@ -45,11 +45,11 @@ const MetalVariantHistory = () => {
         search: debouncedSearch,
       });
       if (response.data.success) {
-        setHistoryData(response.data.data.metalVariantHistory);
+        setHistoryData(response?.data?.data?.metalVariantHistory);
         setPagination(response.data.data.pagination);
 
         // Set variant info from the first record (if available)
-        if (response.data.data.metalVariantHistory.length > 0) {
+        if (response?.data?.data?.metalVariantHistory.length > 0) {
           const firstRecord = response.data.data.metalVariantHistory[0];
           setVariantInfo({
             metalType: firstRecord.metalVariant.metalType.name,
@@ -149,7 +149,7 @@ const MetalVariantHistory = () => {
                   <TableCell className='min-w-[100px]'>{idx + 1}.</TableCell>                 
                   <TableCell className='min-w-[160px]'>{item.metalVariant?.metalType?.name} - {item.purityLabel}</TableCell>
                   <TableCell className='min-w-[140px]'>₹{item.metalPriceInGram}</TableCell>
-                  <TableCell className='min-w-[160px]'>{item.updatedBy.name}</TableCell>
+                  <TableCell className='min-w-[160px]'>{item?.updatedBy?.name || "System"}</TableCell>
                    <TableCell className='min-w-[140px]'>
                     {format(new Date(item.updatedAt), "dd MMM yyyy, hh:mm a")}
                   </TableCell>

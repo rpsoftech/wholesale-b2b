@@ -1,5 +1,8 @@
 import { PrismaClient } from "@prisma/client";
+import { RedisService } from "../../utils/redisService.js";
 const prisma = new PrismaClient();
+
+const MODEL_NAME = "currency";
 
 const currencyService = {
   async createCurrency(data) {
@@ -18,13 +21,26 @@ const currencyService = {
 
   async getAllCurrencies() {
     try {
-      const currency = await prisma.currency.findMany({
-        orderBy: { createdAt: "desc" },
+      const currencies = await prisma.currency.findMany({
+        orderBy: { createdAt: "asc" },
       });
-      if (!currency) {
+
+      if (!currencies || currencies.length === 0) {
         throw new Error("Currency not found");
       }
-      return currency;
+
+      const orderPriority = {
+        INR: 1,
+        USD: 2,
+        GBP: 3,
+        EUR: 4,
+      };
+
+      return currencies.sort((a, b) => {
+        const priorityA = orderPriority[a.code] || 999;
+        const priorityB = orderPriority[b.code] || 999;
+        return priorityA - priorityB;
+      });
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
@@ -32,13 +48,31 @@ const currencyService = {
 
   async getAllPublicCurrencies() {
     try {
-      const currency = await prisma.currency.findMany({
-        orderBy: { createdAt: "desc" },
+      const cacheKey = `${MODEL_NAME}:public:currencies`;
+      const cachedResult = await RedisService.getCache(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
+      const currencies = await prisma.currency.findMany({
+        orderBy: { createdAt: "asc" },
       });
-      if (!currency) {
+      if (!currencies) {
         throw new Error("Currency not found");
       }
-      return currency;
+      const orderPriority = {
+        INR: 1,
+        USD: 2,
+        GBP: 3,
+        EUR: 4,
+      };
+
+      const result = currencies.sort((a, b) => {
+        const priorityA = orderPriority[a.code] || 999;
+        const priorityB = orderPriority[b.code] || 999;
+        return priorityA - priorityB;
+      });
+      await RedisService.setCache(cacheKey, result, 10 * 60, MODEL_NAME);
+      return result;
     } catch (error) {
       throw new Error("Something went wrong " + error.message);
     }
@@ -62,6 +96,8 @@ const currencyService = {
       if (!findCurrency) {
         throw new Error("Currency not found");
       }
+
+      await RedisService.invalidateModel(MODEL_NAME);
 
       return await prisma.currency.update({
         where: { id },

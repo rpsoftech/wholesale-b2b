@@ -64,7 +64,7 @@ const RingStyle = React.memo(({ styles }) => {
           onSwiper={(swiper) => (swiperRef.current = swiper)}
           onSlideChange={handleSlideChange}
           spaceBetween={16}
-          slidesPerView={1.2}
+          slidesPerView={1.4}
           breakpoints={{
             640: {
               slidesPerView: 2,
@@ -80,7 +80,12 @@ const RingStyle = React.memo(({ styles }) => {
         >
           {styles.map((item, index) => (
             <SwiperSlide key={index}>
-              <Link to={generateShopAllUrl({ productStyleSlug: item.productStyleSlug, jewelryTypeSlug:"rings" })}>
+              <Link
+                to={generateShopAllUrl({
+                  productStyleSlug: item.productStyleSlug,
+                  jewelryTypeSlug: "rings",
+                })}
+              >
                 <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow group">
                   <div className="relative pt-[100%]">
                     <img

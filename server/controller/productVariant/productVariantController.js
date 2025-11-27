@@ -50,7 +50,7 @@ const productVariantController = {
     }
   },
 
-    async getProductVariantByName(request, response) {
+  async getProductVariantByName(request, response) {
     try {
       const result = await productVariantService.getProductVariantByName(
         request.query
@@ -253,7 +253,7 @@ const productVariantController = {
         globalDiscountId,
         karigarId,
         stock,
-        gst,
+        gst:Number.parseInt(gst),
         isFeatured,
         isNewArrival,
         newArrivalUntil,
@@ -290,6 +290,39 @@ const productVariantController = {
         success: false,
         message: error.message || "Internal Server Error",
         statusCode: error.statusCode || 500,
+      });
+    }
+  },
+
+  async bulkDeleteProductVariants(request, response) {
+    const { variantIds } = request.body;
+
+    try {
+      if (
+        !variantIds ||
+        !Array.isArray(variantIds) ||
+        variantIds.length === 0
+      ) {
+        return response.status(400).json({
+          success: false,
+          message: "Please provide an array of variant IDs to delete",
+        });
+      }
+
+      const result =
+        await productVariantService.bulkDeleteProductVariants(variantIds);
+
+      return response.status(200).json({
+        success: true,
+        message: `Successfully deleted ${result.deletedCount} product variants`,
+        data: result,
+      });
+    } catch (error) {
+      console.error(`Error in bulk deleting product variants: ${error}`);
+      return response.status(500).json({
+        success: false,
+        message: error.message || "Failed to delete product variants",
+        errorDetails: error.stack,
       });
     }
   },
@@ -505,6 +538,7 @@ const productVariantController = {
       });
     }
   },
+
 
   //remove screw..............................................
   async removeScrew(request, response) {

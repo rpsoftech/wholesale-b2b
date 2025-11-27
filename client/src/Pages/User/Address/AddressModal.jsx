@@ -4,6 +4,7 @@ import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import Select from "react-select";
 import countryList from "country-list";
 import { City, State, Country } from "country-state-city";
+import { usePincodeValidation } from "../../../Hooks/usePincodeValidation";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -17,6 +18,15 @@ export default function AddressModal({
   isFirstAddress,
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const {
+    isCheckingPincode,
+    pincodeError,
+    setPincodeError,
+    validatePincode,
+    handlePostalCodeChange,
+    validatePincodeBeforeSubmit,
+  } = usePincodeValidation();
+
   const countryOptions = Country.getAllCountries().map((country) => ({
     label: country.name,
     value: country.isoCode,
@@ -131,8 +141,20 @@ export default function AddressModal({
     }));
   };
 
+  const handlePostalCodeInputChange = async (e) => {
+    const { value } = e.target;
+    await handlePostalCodeChange(value, setFormData);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // const isPincodeValid = await validatePincodeBeforeSubmit(
+    //   formData.postalCode
+    // );
+    // if (!isPincodeValid) {
+    //   return;
+    // }
     setIsLoading(true);
     try {
       // Prepare the data to send with full names
@@ -166,7 +188,6 @@ export default function AddressModal({
           </button>
         </div>
         <form onSubmit={handleSubmit} autoComplete="off" className="p-4 sm:p-6">
-          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm">
             <div className="space-y-2 sm:space-y-4 ">
               <div>
@@ -240,37 +261,37 @@ export default function AddressModal({
                 />
               </div>
 
-             <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
-               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                  Landmark
-                </label>
-                <input
-                  type="text"
-                  name="landMark"
-                  value={formData.landMark}
-                  onChange={handleChange}
-                  placeholder="Enter a landmark"
-                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                  required
-                />
-              </div>
+              <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    Landmark
+                  </label>
+                  <input
+                    type="text"
+                    name="landMark"
+                    value={formData.landMark}
+                    onChange={handleChange}
+                    placeholder="Enter a landmark"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    required
+                  />
+                </div>
 
-              <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                  Street
-                </label>
-                <input
-                  type="text"
-                  name="street"
-                  value={formData.street}
-                  onChange={handleChange}
-                  placeholder="Enter your street"
-                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                  required
-                />
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    Street
+                  </label>
+                  <input
+                    type="text"
+                    name="street"
+                    value={formData.street}
+                    onChange={handleChange}
+                    placeholder="Enter your street"
+                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    required
+                  />
+                </div>
               </div>
-             </div>
 
               <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
                 <div>
@@ -480,10 +501,29 @@ export default function AddressModal({
                   name="postalCode"
                   value={formData.postalCode}
                   onChange={handleChange}
+                  // onChange={handlePostalCodeInputChange}
                   placeholder="Enter your postal code"
-                  className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                  className={`w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#FF80B5] ${
+                    pincodeError ? "border-red-500" : ""
+                  }`}
                   required
+                  maxLength={6}
                 />
+                {/* {isCheckingPincode && (
+                  <p className="text-xs text-blue-600 mt-1">
+                    Checking serviceability...
+                  </p>
+                )}
+                {pincodeError && (
+                  <p className="text-xs text-red-600 mt-1">{pincodeError}</p>
+                )}
+                {!pincodeError &&
+                  formData.postalCode.length === 6 &&
+                  !isCheckingPincode && (
+                    <p className="text-xs text-green-600 mt-1">
+                      ✓ Serviceable area
+                    </p>
+                  )} */}
               </div>
 
               <div className="hidden sm:block">

@@ -788,11 +788,7 @@ body {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-/* Hover effect: subtle scale and glowing border */
-.product-card:hover {
-  transform: translateY(-8px) scale(1.03);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 20px rgba(198, 139, 115, 0.3);
-}
+
 
 .product-card:hover .wishlist-btn,
 .product-card:hover .compare-btn {
@@ -840,7 +836,7 @@ body {
 
 .product-card:hover .product-image,
 .product-card:hover .product-video {
-  transform: scale(1.1) rotate(2deg);
+  transform:  rotate(2deg);
 }
 
 /* Overlay effect on hover */
@@ -932,4 +928,13 @@ body {
   }
 }
 
+.react-tel-input .flag-dropdown {
+  border-radius: 12px 0 0 12px !important;
+}
+.react-tel-input :hover {
+  border-radius: 12px 0 0 12px !important;
+}
 
+.react-tel-input  {
+  border-radius: 12px 0 0 12px !important;
+}

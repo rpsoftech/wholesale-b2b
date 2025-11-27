@@ -67,6 +67,8 @@ const Staff = () => {
       });
       setStaff(response.data.data.staff);
 
+      
+
       const res = await getAllRoles();
       setRoles(res.data);
 
@@ -95,7 +97,7 @@ const Staff = () => {
     setIsEditMode(true);
     try {
       const response = await fetchStaffById(id);
-      const staffData = response.data.data;
+      const staffData = response?.data?.data?.staff;
 
       // Set form values
       formik.setValues({

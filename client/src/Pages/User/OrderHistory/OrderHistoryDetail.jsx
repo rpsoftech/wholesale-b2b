@@ -163,7 +163,7 @@ const OrderHistoryDetail = () => {
     return (
       <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
-          <div className="w-full md:w-1/2 border-r-2">
+          <div className="w-full md:w-1/2 sm:border-r-2">
             <h2 className="text-md sm:text-lg font-semibold mb-2">
               Delivery Address
             </h2>
@@ -182,9 +182,30 @@ const OrderHistoryDetail = () => {
             <p className="text-xs sm:text-sm mt-2 font-semibold">
               Phone number -{" "}
               <span className="font-normal">
-                {orderDetail?.addressSnapshot?.phone || orderDetail?.customer?.phone}
+                {orderDetail?.addressSnapshot?.phone ||
+                  orderDetail?.customer?.phone}
               </span>
             </p>
+            {orderDetail?.nameonthejewelry || orderDetail?.remark ? (
+              <div className="bg-gray-50 px-4 py-2 rounded-md mt-2 border-2 border-gray-100 mr-4">
+                {orderDetail?.nameonthejewelry && (
+                  <p className="text-xs sm:text-sm mt-2 font-semibold">
+                    Name on the Jewelry -{" "}
+                    <span className="font-normal">
+                      {orderDetail?.nameonthejewelry || "N/A"}
+                    </span>
+                  </p>
+                )}
+                {orderDetail?.remark && (
+                  <p className="text-xs sm:text-sm mt-2 font-semibold">
+                    Remark -{" "}
+                    <span className="font-normal">
+                      {orderDetail?.remark || "N/A"}
+                    </span>
+                  </p>
+                )}
+              </div>
+            ) : null}
           </div>
 
           {/* Right Section: Progress Tracker */}
@@ -197,7 +218,9 @@ const OrderHistoryDetail = () => {
             <p className="text-xs sm:text-sm lg:text-xs xl:text-sm text-center mb-4 text-muted-foreground mt-2">
               {orderDetail.status === "REFUNDED"
                 ? "Your refund has been processed."
-                : `Your order is currently ${orderDetail.status.replace(/_/g, " ").toLowerCase()}.`}
+                : `Your order is currently ${orderDetail.status
+                    .replace(/_/g, " ")
+                    .toLowerCase()}.`}
             </p>
 
             {/* Buttons */}
@@ -218,17 +241,6 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
-
-
-
-
-
-
-
-
-
-
-
 
   // const gstPercentage = parseFloat(orderDetail?.gstAmount) || 0; // % value
   // const subtotal = (orderDetail.finalAmount + orderDetail.discountAmount) / (1 + gstPercentage / 100);
@@ -267,7 +279,6 @@ const OrderHistoryDetail = () => {
     (convertedFinalAmount + convertedDiscount) / (1 + gstPercentage / 100);
   const gstAmount = convertedFinalAmount + convertedDiscount - subtotal;
 
-
   const OrderDetailsCard = () => {
     return (
       <div className="p-4 sm:p-6 shadow-md rounded-sm max-w-7xl mx-auto">
@@ -285,7 +296,7 @@ const OrderHistoryDetail = () => {
                 ) : item.imageUrl.endsWith(".mp4") ? (
                   <video
                     src={item.imageUrl}
-                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                    className="w-20 sm:w-24 h-24 sm:h-28 object-cover rounded-md border"
                     autoPlay
                     loop
                     muted
@@ -295,7 +306,7 @@ const OrderHistoryDetail = () => {
                   <img
                     src={item.imageUrl}
                     alt={item.productName}
-                    className="w-20 sm:w-24 h-20 sm:h-24 object-cover rounded-md border"
+                    className="w-24 sm:w-24 h-28 sm:h-28 object-cover rounded-md border"
                   />
                 )}
                 <div className="w-full">
@@ -309,9 +320,50 @@ const OrderHistoryDetail = () => {
                       </span>
                     </p> */}
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-500">
+                  {/* <p className="text-xs sm:text-sm text-gray-500">
                     Gross weight - {item.grossWeight}g
-                  </p>
+                  </p> */}
+                  {item?.size && (
+                    <p className="text-xs sm:text-sm text-gray-500 uppercase">
+                      Size - {item.size || "N/A"}
+                    </p>
+                  )}
+
+                  {item?.screwOptionType && (
+                    <div className="mt-1 text-muted-foreground">
+                      <div className=" text-xs sm:text-sm text-gray-500 normal-case space-y-0">
+                        {item.screwOptionType.screwType && (
+                          <div>
+                            Screw Type: {item.screwOptionType.screwType}
+                          </div>
+                        )}
+                        {item.screwOptionType.screwMaterial && (
+                          <div>
+                            Screw Material: {item.screwOptionType.screwMaterial}
+                          </div>
+                        )}
+
+                        {item.screwOptionType.notes && (
+                          <div>Notes: {item.screwOptionType.notes}</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {item.chainStyle && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Chain Style - {item.chainStyle}
+                    </p>
+                  )}
+                  {item.nameOnJewelry && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Name on Jewelry - {item.nameOnJewelry}
+                    </p>
+                  )}
+                  {item.remark && (
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      Remark - {item.remark}
+                    </p>
+                  )}
                   <p className="text-xs sm:text-sm text-gray-500">
                     Qty. - {item.quantity}
                   </p>
@@ -385,14 +437,14 @@ const OrderHistoryDetail = () => {
 
           {(orderDetail.status === "PENDING" ||
             orderDetail.status === "CONFIRMED") && (
-              <Button
-                className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
-                size="sm"
-                onClick={() => handleCancelClick(orderDetail)}
-              >
-                Cancel Order
-              </Button>
-            )}
+            <Button
+              className="bg-red-200 w-full sm:w-auto rounded text-red-800 hover:bg-red-500 hover:text-white text-xs transition-colors duration-300 ease-in-out"
+              size="sm"
+              onClick={() => handleCancelClick(orderDetail)}
+            >
+              Cancel Order
+            </Button>
+          )}
 
           {/* Right: Order Summary */}
           <div className="w-full md:w-1/3 sm:border-l-2 sm:pl-6">
@@ -415,9 +467,9 @@ const OrderHistoryDetail = () => {
                 <span className="font-medium">
                   {orderDetail?.paymentHistory?.paidAt
                     ? format(
-                      new Date(orderDetail.paymentHistory.paidAt),
-                      "dd MMM yyyy, hh:mm a"
-                    )
+                        new Date(orderDetail.paymentHistory.paidAt),
+                        "dd MMM yyyy, hh:mm a"
+                      )
                     : "N/A"}
                 </span>
               </div>
@@ -429,12 +481,14 @@ const OrderHistoryDetail = () => {
                 <span>GST</span>
                 <span>{displayPrice(orderDetail?.gstAmount || 0)}</span>
               </div>
-              {orderDetail?.giftCard?.value &&
+              {orderDetail?.giftCard?.value && (
                 <div className="flex justify-between">
                   <span>Voucher</span>
-                  <span>-{displayPrice(orderDetail?.giftCard?.value || 0)}</span>
+                  <span>
+                    -{displayPrice(orderDetail?.giftCard?.value || 0)}
+                  </span>
                 </div>
-              }
+              )}
               {/* {convertCouponAmount !== 0 && (
                 <div className="flex justify-between font-semibold">
                   <span>Coupon Discount</span>
@@ -467,9 +521,6 @@ const OrderHistoryDetail = () => {
       </div>
     );
   };
-
-  console.log(orderDetail);
-
 
   return (
     <main className="p-4 md:p-10 space-y-4">

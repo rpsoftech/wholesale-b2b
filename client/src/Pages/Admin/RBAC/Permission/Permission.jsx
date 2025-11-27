@@ -55,7 +55,7 @@ import {
 } from "react-icons/lu";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { HiOutlineShoppingBag, HiOutlineShoppingCart } from "react-icons/hi";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { IoMdImages, IoMdInformationCircleOutline } from "react-icons/io";
 import { CiDiscount1 } from "react-icons/ci";
 import {
   IoColorPaletteOutline,
@@ -67,7 +67,12 @@ import { BsBarChartLine, BsBox } from "react-icons/bs";
 import { TfiLink } from "react-icons/tfi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { MdCurrencyExchange } from "react-icons/md";
-import { LiaBoxesSolid, LiaGiftSolid, LiaShippingFastSolid } from "react-icons/lia";
+import {
+  LiaBoxesSolid,
+  LiaGiftSolid,
+  LiaShippingFastSolid,
+} from "react-icons/lia";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -189,10 +194,22 @@ const menuItems = [
         permission: "occasion",
       },
       {
+        icon: <FaRegNoteSticky />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
+      },
+      {
         icon: <CiDiscount1 />,
         label: "Global Discount",
         link: "/admin/master-panel/global-discount",
         permission: "global-discount",
+      },
+      {
+        icon: <CiDiscount1 />,
+        label: "Gemstone Discount",
+        link: "/admin/master-panel/gemstone-discount",
+        permission: "gemstone-discount",
       },
     ],
   },
@@ -253,12 +270,12 @@ const menuItems = [
     link: "/admin/orders",
     permission: "orders",
   },
-  // {
-  //   icon: <FiGift />,
-  //   label: "Custom",
-  //   link: "/admin/custom-orders",
-  //   permission: "custom-orders",
-  // },
+  {
+    icon: <FiGift />,
+    label: "Custom Design",
+    link: "/admin/custom-design",
+    permission: "custom-design",
+  },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -390,6 +407,12 @@ const menuItems = [
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
+      },
+      {
+        icon: <IoMdImages className="size-4" />,
+        label: "Image Management",
+        link: "/admin/cms/image-management",
+        permission: "image-management",
       },
     ],
   },

@@ -8,6 +8,7 @@ import ButtonLoading from "../../../components/Loaders/ButtonLoading";
 import { Skeleton } from "../../../components/ui/skeleton";
 import Select from "react-select";
 import { Country, State, City } from "country-state-city";
+import { usePincodeValidation } from "../../../Hooks/usePincodeValidation";
 
 const addressTypes = [
   { value: "HOME", label: "Home" },
@@ -24,6 +25,15 @@ export default function EditAddressModal({
   const [isFetching, setIsFetching] = useState(false);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+
+  const {
+    isCheckingPincode,
+    pincodeError,
+    setPincodeError,
+    validatePincode,
+    handlePostalCodeChange,
+    validatePincodeBeforeSubmit,
+  } = usePincodeValidation();
 
   // Get all countries
   const countryOptions = Country.getAllCountries().map((country) => ({
@@ -176,8 +186,20 @@ export default function EditAddressModal({
     }));
   };
 
+  const handlePostalCodeInputChange = async (e) => {
+    const { value } = e.target;
+    await handlePostalCodeChange(value, setFormData);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // const isPincodeValid = await validatePincodeBeforeSubmit(
+    //   formData.postalCode
+    // );
+    // if (!isPincodeValid) {
+    //   return;
+    // }
     setIsLoading(true);
     try {
       const res = await updateUserAddress(addressId, formData);
@@ -197,7 +219,7 @@ export default function EditAddressModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded w-full max-w-2xl">
-        <div className="flex justify-between items-center p-4 sm:p-6 pb-0">
+        <div className="flex justify-between items-center px-4 sm:px-6 pt-4 sm:pt-6 pb-4">
           <h3 className="text-lg font-medium">Edit Address</h3>
           <button
             onClick={onClose}
@@ -207,7 +229,7 @@ export default function EditAddressModal({
           </button>
         </div>
         {isFetching ? (
-          <div className="p-4 sm:p-6 space-y-6">
+          <div className="px-4 sm:px-6 pb-4 sm:pb-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div className="space-y-3">
                 <Skeleton className="h-4 w-[200px]" />
@@ -244,7 +266,11 @@ export default function EditAddressModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} autoComplete="off" className="p-4 sm:p-6">
+          <form
+            onSubmit={handleSubmit}
+            autoComplete="off"
+            className="px-4 sm:px-6 pb-4 sm:pb-6"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm">
               <div className="space-y-2 sm:space-y-4">
                 <div>
@@ -317,35 +343,35 @@ export default function EditAddressModal({
                   />
                 </div>
 
-               <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
-                 <div>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    Landmark
-                  </label>
-                  <input
-                    type="text"
-                    name="landMark"
-                    value={formData.landMark}
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                    required
-                  />
-                </div>
+                <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                      Landmark
+                    </label>
+                    <input
+                      type="text"
+                      name="landMark"
+                      value={formData.landMark}
+                      onChange={handleChange}
+                      className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                      required
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    Street
-                  </label>
-                  <input
-                    type="text"
-                    name="street"
-                    value={formData.street}
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
-                    required
-                  />
+                  <div>
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                      Street
+                    </label>
+                    <input
+                      type="text"
+                      name="street"
+                      value={formData.street}
+                      onChange={handleChange}
+                      className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                      required
+                    />
+                  </div>
                 </div>
-               </div>
 
                 <div className="space-y-2 sm:space-y-4 grid sm:block grid-cols-2 gap-2">
                   <div>
@@ -551,10 +577,29 @@ export default function EditAddressModal({
                     type="tel"
                     name="postalCode"
                     value={formData.postalCode}
-                    onChange={handleChange}
-                    className="w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#c98d73]"
+                    // onChange={handlePostalCodeInputChange}
+                      onChange={handleChange}
+                    className={`w-full px-2 sm:px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-[#FF80B5] ${
+                      pincodeError ? "border-red-500" : ""
+                    }`}
                     required
+                    maxLength={6}
                   />
+                  {/* {isCheckingPincode && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      Checking serviceability...
+                    </p>
+                  )}
+                  {pincodeError && (
+                    <p className="text-xs text-red-600 mt-1">{pincodeError}</p>
+                  )}
+                  {!pincodeError &&
+                    formData.postalCode.length === 6 &&
+                    !isCheckingPincode && (
+                      <p className="text-xs text-green-600 mt-1">
+                        ✓ Serviceable area
+                      </p>
+                    )} */}
                 </div>
 
                 <div className="hidden sm:block">

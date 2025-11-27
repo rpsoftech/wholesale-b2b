@@ -11,7 +11,7 @@ const ScrollToTop = () => {
   useEffect(() => {
     const currentUrl = location.pathname + location.search;
     
-    if (currentUrl.includes('/shop-all?') || currentUrl === '/shop-all') {
+    if (currentUrl.includes('/shop-all?') || currentUrl === '/shop-all' ) {
       setShouldHide(true);
     } else {
       setShouldHide(false);
@@ -57,6 +57,8 @@ const ScrollToTop = () => {
   if (shouldHide) {
     return null;
   }
+
+  
 
   return (
     <div className="fixed bottom-6 sm:bottom-8 right-6 sm:right-8 z-20">

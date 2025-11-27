@@ -4,6 +4,10 @@ export const getPublicBanners = () => {
   return axios.get(`/banner/public/list`);
 };
 
+export const getAnnouncementPublicBanners = () => {
+  return axios.get(`/announcement-banner/public`);
+};
+
 export const submitContactForm = (data) => {
   return axios.post(`/public/contact/create`, data);
 };
@@ -85,8 +89,12 @@ export const getPublicProductVariant = (filters) => {
       ? caratWeight
       : String(caratWeight).split(",");
 
-    const rangeValues = values.filter(v => v.includes("---") || v.includes("plus"));
-    const numberValues = values.filter(v => !v.includes("---") && !v.includes("plus"));
+    const rangeValues = values.filter(
+      (v) => v.includes("---") || v.includes("plus")
+    );
+    const numberValues = values.filter(
+      (v) => !v.includes("---") && !v.includes("plus")
+    );
 
     // Agar range hai to sirf range bhejo
     if (rangeValues.length) {
@@ -97,16 +105,14 @@ export const getPublicProductVariant = (filters) => {
       params.caratWeight = numberValues.join(",");
     }
   }
-  
 
   if (metalColorSlug) params.metalColorSlug = metalColorSlug;
 
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };
 
-
 export const fetchProductName = () => {
-  return axios.get(`/product-variant/fetch/name`, );
+  return axios.get(`/product-variant/fetch/name`);
 };
 
 export const fetchNewArrivalProductVariant = (params) => {
@@ -261,4 +267,20 @@ export const cancelCustomerOrder = (orderId, cancelledReason) => {
 
 export const fetchProductStylesByJewelryType = (jewelryTypeSlug) => {
   return axios.get(`/public/product-styles/${jewelryTypeSlug}`);
+};
+
+export const submitCustomizationRequest = (formData) => {
+  return axios.post(`/customization-requests/create`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+export const getPublicHeaderImage = () => {
+  return axios.get(`/header-image/public`);
+}
+
+export const checkServiceAvailability = (pincode) => {
+  return axios.get(`/public/check-availability/${pincode}`);
 };

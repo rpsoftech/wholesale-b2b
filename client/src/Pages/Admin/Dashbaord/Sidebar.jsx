@@ -26,7 +26,7 @@ import {
   LuUsersRound,
 } from "react-icons/lu";
 import { CiDiscount1 } from "react-icons/ci";
-import { IoMdInformationCircleOutline } from "react-icons/io";
+import { IoMdImages, IoMdInformationCircleOutline } from "react-icons/io";
 import { PiLockKeyOpen, PiShieldChevron } from "react-icons/pi";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { TfiLink } from "react-icons/tfi";
@@ -38,6 +38,7 @@ import {
   LiaShippingFastSolid,
 } from "react-icons/lia";
 import { SiPurescript } from "react-icons/si";
+import { FaRegNoteSticky } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -159,10 +160,22 @@ const menuItems = [
         permission: "occasion",
       },
       {
+        icon: <FaRegNoteSticky />,
+        label: "Return Policy / Note",
+        link: "/admin/master-panel/return-or-note",
+        permission: "return-or-note",
+      },
+      {
         icon: <CiDiscount1 />,
         label: "Global Discount",
         link: "/admin/master-panel/global-discount",
         permission: "global-discount",
+      },
+      {
+        icon: <CiDiscount1 />,
+        label: "Gemstone Discount",
+        link: "/admin/master-panel/gemstone-discount",
+        permission: "gemstone-discount",
       },
     ],
   },
@@ -223,12 +236,12 @@ const menuItems = [
     link: "/admin/orders",
     permission: "orders",
   },
-  // {
-  //   icon: <FiGift />,
-  //   label: "Custom",
-  //   link: "/admin/custom-orders",
-  //   permission: "custom-orders",
-  // },
+  {
+    icon: <FiGift />,
+    label: "Custom Design",
+    link: "/admin/custom-design",
+    permission: "custom-design",
+  },
   {
     icon: <FiUsers />,
     label: "Manage Customer",
@@ -363,10 +376,16 @@ const menuItems = [
         permission: "currency",
       },
       {
-        icon: <SiPurescript  className="size-4" />,
+        icon: <SiPurescript className="size-4" />,
         label: "Promotional Script",
         link: "/admin/cms/promotional-script",
         permission: "promotional-script",
+      },
+      {
+        icon: <IoMdImages className="size-4" />,
+        label: "Image Management",
+        link: "/admin/cms/image-management",
+        permission: "image-management",
       },
     ],
   },
@@ -558,7 +577,6 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
   const currentPath = location.pathname;
   const [openDropdown, setOpenDropdown] = useState(null);
   const { isAdmin } = useAuth();
-  
 
   const getUserObject = () => {
     return typeof isAdmin === "object" ? isAdmin : null;
@@ -634,15 +652,25 @@ const Sidebar = ({ sidebarCollapsed, toggleSidebar }) => {
 
   return (
     <div className="top-0 sticky">
-      <div className="w-64 md:w-56  xl:w-64 min-h-full bg-white px-4 py-6 ">
-        <div className="flex items-center space-x-2 mb-8 md:mb-4 xl:mb-8 ml-5">
-          <img
+      <div className="w-64 md:w-56  xl:w-64 min-h-full bg-white px-4 py-0 ">
+        <div className="flex flex-col items-center mb-2 ">
+          {/* <img
             src="/admin/admin-logo.png"
             alt="Admin Logo"
             loading="lazy"
             className="size-8 md:size-6 xl:size-8 "
+          /> */}
+          <video
+            src="/Animae_logo.webm"
+            autoPlay
+            loop
+            muted
+            playsInline
+            loading="lazy"
+            alt="Jupi Logo"
+            className="size-16  xl:size-20 sm:-mt-4 "
           />
-          <span className="font-semibold text-lg md:text-sm xl:text-lg">
+          <span className="font-semibold text-lg md:text-sm xl:text-lg -mt-4">
             {getPanelName()}
           </span>
         </div>
