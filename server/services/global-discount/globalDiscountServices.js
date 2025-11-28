@@ -284,7 +284,6 @@ const globalDiscountService = {
               gemstoneVariant: true,
               MakingChargeWeightRange: true,
               metalVariant: true,
-              GemstoneDiscount: true,
             },
           },
         },
@@ -332,7 +331,6 @@ const globalDiscountService = {
                   variant.metalVariant,
                   variant.gemstoneVariant,
                   variant.MakingChargeWeightRange,
-                  variant.GemstoneDiscount,
                   null // No global discount
                 );
 
@@ -355,7 +353,6 @@ const globalDiscountService = {
                   variant.metalVariant,
                   variant.gemstoneVariant,
                   variant.MakingChargeWeightRange,
-                  variant.GemstoneDiscount,
                   updatedDiscount
                 );
 
@@ -444,7 +441,6 @@ const globalDiscountService = {
         metalVariant: true,
         gemstoneVariant: true,
         MakingChargeWeightRange: true,
-        GemstoneDiscount: true,
       },
     });
 
@@ -473,7 +469,6 @@ const globalDiscountService = {
           variant.metalVariant,
           variant.gemstoneVariant,
           variant.MakingChargeWeightRange,
-          variant.GemstoneDiscount,
           discount // Pass global discount to helper
         );
 
@@ -542,7 +537,6 @@ const globalDiscountService = {
         metalVariant: true,
         gemstoneVariant: true,
         MakingChargeWeightRange: true,
-        GemstoneDiscount: true,
       },
     });
 
@@ -564,7 +558,6 @@ const globalDiscountService = {
           variant.metalVariant,
           variant.gemstoneVariant,
           variant.MakingChargeWeightRange,
-          variant.GemstoneDiscount,
           null // Pass null to remove global discount
         );
 

@@ -1294,7 +1294,7 @@ model CustomizationRequest {
   metalColor String?
 
   // Budget
-  budget Float?
+  budget String?
 
   // Design Specifics
   designSpecifics String?

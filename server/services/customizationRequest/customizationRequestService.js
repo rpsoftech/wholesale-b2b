@@ -179,7 +179,8 @@ const customizationRequestService = {
         this.getCustomizationRequestTemplate(customizationRequest);
 
       await sendEmail({
-        to: "support@jupidiamonds.com",
+        // to: "support@jupidiamonds.com",
+        to: "sachin.official648@gmail.com",
         subject: `New Customization Request from ${customizationRequest.name}`,
         html: emailHtml,
       });

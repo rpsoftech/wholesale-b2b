@@ -252,7 +252,6 @@ const metalPriceApiController = {
                 gemstoneVariant: true,
                 MakingChargeWeightRange: true,
                 GlobalDiscount: true,
-                GemstoneDiscount: true,
               },
             });
 
@@ -269,7 +268,6 @@ const metalPriceApiController = {
                   metalVariant,
                   productVariant.gemstoneVariant,
                   productVariant.MakingChargeWeightRange,
-                  productVariant.GemstoneDiscount,
                   productVariant.GlobalDiscount
                 );
 

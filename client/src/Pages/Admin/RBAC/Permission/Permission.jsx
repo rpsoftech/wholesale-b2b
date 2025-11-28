@@ -205,12 +205,12 @@ const menuItems = [
         link: "/admin/master-panel/global-discount",
         permission: "global-discount",
       },
-      {
-        icon: <CiDiscount1 />,
-        label: "Gemstone Discount",
-        link: "/admin/master-panel/gemstone-discount",
-        permission: "gemstone-discount",
-      },
+      // {
+      //   icon: <CiDiscount1 />,
+      //   label: "Gemstone Discount",
+      //   link: "/admin/master-panel/gemstone-discount",
+      //   permission: "gemstone-discount",
+      // },
     ],
   },
   {

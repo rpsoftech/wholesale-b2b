@@ -85,7 +85,7 @@ const customizationRequestController = {
         diamondCaratWeight,
         metalType,
         metalColor,
-        budget: budget ? parseFloat(budget) : null,
+        budget: budget ? budget : null,
         designSpecifics,
         isProductRelated: isProductRelated ? isProductRelated === 'true' : null,
         nameOfProduct,
