@@ -125,7 +125,7 @@ const Wishlist = ({ onClose }) => {
                     loop
                     muted
                     playsInline
-                    className="w-full h-full object-fill aspect-square"
+                    className="w-full h-full object-cover aspect-square"
                     aria-label={`${productVariant.productVariantTitle} video ${
                       index + 1
                     }`}
@@ -137,7 +137,7 @@ const Wishlist = ({ onClose }) => {
                   <img
                     src={image.imageUrl}
                     alt={`${productVariant.productVariantTitle} - ${index + 1}`}
-                    className="w-full h-full object-fill aspect-square"
+                    className="w-full h-full object-cover aspect-square"
                     loading="lazy"
                   />
                 )}

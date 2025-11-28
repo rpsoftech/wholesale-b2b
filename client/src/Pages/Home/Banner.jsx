@@ -66,7 +66,7 @@ const Banner = memo(({ banners }) => {
                     {banner.redirectUrl && (
                       <Link
                         to={banner.redirectUrl}
-                        aria-label={banner.redirectUrl}
+                        aria-label={banner.buttonName || "Shop Now"}
                         className="inline-block px-5 py-1.5 md:px-6 md:py-2 bg-white text-black font-medium rounded-full hover:bg-opacity-90 transition duration-300 text-xs md:text-sm"
                       >
                         {banner.buttonName || "Shop Now"}

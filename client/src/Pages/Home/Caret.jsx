@@ -117,7 +117,7 @@ const Carat = React.memo(({ car }) => {
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
-                      className="absolute top-0 left-0 w-full h-full object-fill  transition-transform duration-300"
+                      className="absolute top-0 left-0 w-full h-full object-cover  transition-transform duration-300"
                     />
                   </div>
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-[9px] xl:text-base">

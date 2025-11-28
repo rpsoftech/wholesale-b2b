@@ -191,7 +191,7 @@ const CaratWeightImage = () => {
                       <img
                         src={caratWeightData[`imageUrl${category.key}`]}
                         alt={`${caratWeightData[`name${category.key}`]} - Image`}
-                        className="w-full h-full object-fill"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   )}

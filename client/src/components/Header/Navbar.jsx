@@ -600,7 +600,7 @@ const Navbar = () => {
                                 src={image.src}
                                 alt={image.alt}
                                 loading="lazy"
-                                className="w-auto h-[200px] xl:h-[240px] object-fill"
+                                className="w-auto h-[200px] xl:h-[240px] object-cover"
                               />
                             </Link>
                           ))}
@@ -749,6 +749,7 @@ const Navbar = () => {
                       <>
                         <Link
                           to="/user/profile"
+                          aria-label="My Profile"
                           className="block  px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -756,6 +757,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/address-book"
+                          aria-label="Address Book"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -763,6 +765,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/order-history"
+                          aria-label="My Orders"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -770,6 +773,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/my-gifts"
+                          aria-label="My Gifts"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -777,6 +781,7 @@ const Navbar = () => {
                         </Link>
                         <div className="border-t border-gray-200"></div>
                         <button
+                          aria-label="Sign Out"
                           className="w-full text-left px-4 py-2 text-xs xl:text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
                           onClick={handleLogout}
                         >
@@ -787,6 +792,7 @@ const Navbar = () => {
                       <>
                         <Link
                           to="/login"
+                          aria-label="Login"
                           className="block px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
