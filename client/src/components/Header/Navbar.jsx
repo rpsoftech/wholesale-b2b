@@ -507,7 +507,7 @@ const Navbar = () => {
             />
           </Link>
 
-          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs xl:text-sm font-normal text-black">
+          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs md:text-[11px] xl:text-sm font-normal text-black">
             {navItems.map((item, index) => {
               const megaMenu = megaMenuData[item.title];
 
