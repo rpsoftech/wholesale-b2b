@@ -324,7 +324,7 @@ export default function ProductDetailPage() {
   const hasPendant = product?.productStyle?.some(
     (style) => style.name === "Pendant"
   );
-  console.log("Has Pendant:", hasPendant); // true or false
+  // console.log("Has Pendant:", hasPendant); // true or false
 
   const metalPrice = currentVariant?.metalPrice || 0;
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
@@ -783,7 +783,6 @@ export default function ProductDetailPage() {
 
                         try {
                           const result = await validatePincode(value);
-                          console.log("result", result);
 
                           if (result === true) {
                             setIsServiceable(true);

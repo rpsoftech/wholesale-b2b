@@ -189,7 +189,7 @@ const Wishlist = ({ onClose }) => {
                   src="/wishlistImg.webp"
                   loading="lazy"
                   alt="Wishlist Empty"
-                  className="w-40 h-32 opacity-90"
+                  className="w-40 h-40 opacity-90 object-cover"
                   aria-hidden="true"
                   style={{ aspectRatio: "1/1" }}
                 />

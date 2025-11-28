@@ -494,17 +494,28 @@ const Navbar = () => {
       <header className="2xl:container mx-auto">
         <TopBar />
         <nav className="bg-white px-0 md:px-8 lg:px-4 py-3 flex items-center justify-between gap-5 border-b relative ">
-          <Link to="/" className=" items-center hidden sm:flex ">
+          <Link
+            aria-label="Jupi Home"
+            to="/"
+            className=" items-center hidden sm:flex "
+          >
             <video
               src="/Animae_logo.webm"
+              aria-label="Jupi Logo - Home"
               autoPlay
               loop
               muted
               playsInline
-              alt="Jupi Logo - Home"
-              loading="lazy"
               className="w-full h-12 xl:h-14 "
-            />
+            >
+              <track
+                kind="captions"
+                srclang="en"
+                label="English captions"
+                default
+                src="/captions/jupi-logo.vtt"
+              />
+            </video>
           </Link>
 
           <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs md:text-[11px] xl:text-sm font-normal text-black">
@@ -613,17 +624,28 @@ const Navbar = () => {
             </div>
 
             <div className="items-center justify-center flex sm:hidden">
-              <Link to="/" className="flex items-center mr-4 ">
+              <Link
+                aria-label="Jupi Home"
+                to="/"
+                className=" flex items-center mr-4 "
+              >
                 <video
                   src="/Animae_logo.webm"
+                  aria-label="Jupi Logo - Home"
                   autoPlay
                   loop
                   muted
                   playsInline
-                  alt="Jupi Logo - Home"
-                  loading="lazy"
                   className="h-11 sm:h-14 w-auto max-w-[100%] "
-                />
+                >
+                  <track
+                    kind="captions"
+                    srclang="en"
+                    label="English captions"
+                    default
+                    src="/captions/jupi-logo.vtt"
+                  />
+                </video>
               </Link>
             </div>
 

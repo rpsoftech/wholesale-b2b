@@ -617,7 +617,7 @@ const Footer = () => {
                 <SiWhatsapp className="text-lg" />
               </Link>
             </div>
-            <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
+            <div className="text-xs sm:text-sm  text-[#000000] sm:text-[#ffffff] text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
               <div className="flex flex-col sm:flex-row items-center gap-1">
                 <span className="flex items-center gap-1">
                   <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi
