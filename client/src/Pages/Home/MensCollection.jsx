@@ -87,7 +87,7 @@ const MensCollection = React.memo(({ collections }) => {
                       src={item.thumbnailImage}
                       alt={`${item.name} - ${item.gender}`}
                       loading="lazy"
-                      className="absolute top-0 left-0 w-full h-full object-fill "
+                      className="absolute top-0 left-0 w-full h-full object-cover "
                     />
                   </div>
                   <div className="bg-[#C68B73] capitalize text-white py-2 font-medium text-xs sm:text-base md:text-[10px] xl:text-sm">
