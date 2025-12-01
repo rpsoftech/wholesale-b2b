@@ -477,6 +477,13 @@ const EditDialog = ({
                     ? "0-100"
                     : "Enter amount"
                 }
+                 onWheel={(e) => e.target.blur()}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="no-spinners"
               />
               {formik.touched.discountValue && formik.errors.discountValue && (
                 <div className="text-red-500 text-xs">

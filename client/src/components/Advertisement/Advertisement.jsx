@@ -61,7 +61,7 @@ const Advertisement = () => {
     if (data && data.isActive) {
       const timer = setTimeout(() => {
         setOpen(true);
-      }, 5000);
+      }, 7000); //7seconds delay
 
       return () => clearTimeout(timer);
     }

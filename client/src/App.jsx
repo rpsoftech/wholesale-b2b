@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { useEffect } from "react";
-import Home from "./Pages/Home";
+// import Home from "./Pages/Home";
+const Home = lazy(() => import("./Pages/Home"));
 import { Route, Routes, useLocation } from "react-router-dom";
 import About from "./Pages/About/Index";
 import PrivacyPolicy from "./Pages/LegalDocuments/PrivacyPolicy/PrivacyPolicy";
@@ -106,14 +107,20 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const location = useLocation();
 
+  const firstLoadRef = useRef(true);
+  const loaderTimerRef = useRef(null);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 3000); // 3 seconds loading time
-
-    setIsLoading(true);
-
-    return () => clearTimeout(timer);
+    // Show loader only on first visit to home (or when you really need it)
+    if (location.pathname === "/" && firstLoadRef.current) {
+      firstLoadRef.current = false;
+      setIsLoading(true);
+      loaderTimerRef.current = setTimeout(() => setIsLoading(false), 2600); // shorter 3s
+      return () => clearTimeout(loaderTimerRef.current);
+    }
+    // For route changes, don't show global loader — rely on route transition UI per page.
+    setIsLoading(false);
+    return () => clearTimeout(loaderTimerRef.current);
   }, [location.pathname]);
 
   // useEffect(() => {
@@ -175,7 +182,8 @@ function App() {
   //   };
   // }, [location.pathname]);
 
-   useEffect(() => {
+  useEffect(() => {
+     let timer;
     if (location.pathname === "/") {
       if (document.getElementById("tawk-script")) {
         if (window.Tawk_API && window.Tawk_API.showWidget) {
@@ -184,23 +192,26 @@ function App() {
         return;
       }
 
-      window.Tawk_API = window.Tawk_API || {};
-      window.Tawk_LoadStart = new Date();
+      timer = setTimeout(() => {
+        window.Tawk_API = window.Tawk_API || {};
+        window.Tawk_LoadStart = new Date();
 
-      const script = document.createElement("script");
-      script.id = "tawk-script";
-      script.async = true;
-    script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
-      script.charset = "UTF-8";
-      script.setAttribute("crossorigin", "*");
+        const script = document.createElement("script");
+        script.id = "tawk-script";
+        script.async = true;
+        script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
+        script.charset = "UTF-8";
+        script.setAttribute("crossorigin", "*");
 
-      script.onload = () => {
-        if (window.Tawk_API && window.Tawk_API.showWidget) {
-          window.Tawk_API.showWidget();
-        }
-      };
+        script.onload = () => {
+          if (window.Tawk_API && window.Tawk_API.showWidget) {
+            window.Tawk_API.showWidget();
+          }
+        };
 
-      document.body.appendChild(script);
+        document.body.appendChild(script);
+      }, 10000);
+      
     } else {
       if (window.Tawk_API && window.Tawk_API.hideWidget) {
         window.Tawk_API.hideWidget();
@@ -383,7 +394,10 @@ function App() {
                   <Route path="cms/promotional-script" element={<Shipping />} />
                   <Route path="cms/blog-page" element={<BlogPage />} />
                   <Route path="cms/blog-category" element={<BlogCategory />} />
-                  <Route path="cms/image-management" element={<ImageManagement />} />
+                  <Route
+                    path="cms/image-management"
+                    element={<ImageManagement />}
+                  />
                   <Route
                     path="product/all-products"
                     element={<AllProducts />}

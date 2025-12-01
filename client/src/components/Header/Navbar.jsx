@@ -506,13 +506,16 @@ const Navbar = () => {
               loop
               muted
               playsInline
+               preload="metadata"     
+  width={200}             
+  height={48}
               className="w-full h-12 xl:h-14 "
             >
               <track
                 kind="captions"
-                srclang="en"
+                srcLang="en" 
                 label="English captions"
-                default
+                  default={true} 
                 src="/captions/jupi-logo.vtt"
               />
             </video>
@@ -644,9 +647,9 @@ const Navbar = () => {
                 >
                   <track
                     kind="captions"
-                    srclang="en"
+                    srcLang="en"
                     label="English captions"
-                    default
+                    default={true}
                     src="/captions/jupi-logo.vtt"
                   />
                 </video>
