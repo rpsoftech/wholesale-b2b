@@ -293,6 +293,7 @@ const SearchBar = ({ jewelleryType }) => {
             />
             <button
               type="submit"
+              aria-label="Search"
               className="absolute  right-2 sm:right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-[#ce967e]"
             >
               <MdSearch className="size-6" />

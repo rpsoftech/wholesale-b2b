@@ -125,7 +125,7 @@ const Wishlist = ({ onClose }) => {
                     loop
                     muted
                     playsInline
-                    className="w-full h-full object-fill aspect-square"
+                    className="w-full h-full object-cover aspect-square"
                     aria-label={`${productVariant.productVariantTitle} video ${
                       index + 1
                     }`}
@@ -137,7 +137,7 @@ const Wishlist = ({ onClose }) => {
                   <img
                     src={image.imageUrl}
                     alt={`${productVariant.productVariantTitle} - ${index + 1}`}
-                    className="w-full h-full object-fill aspect-square"
+                    className="w-full h-full object-cover aspect-square"
                     loading="lazy"
                   />
                 )}
@@ -189,7 +189,7 @@ const Wishlist = ({ onClose }) => {
                   src="/wishlistImg.webp"
                   loading="lazy"
                   alt="Wishlist Empty"
-                  className="w-40 h-32 opacity-90"
+                  className="w-40 h-40 opacity-90 object-cover"
                   aria-hidden="true"
                   style={{ aspectRatio: "1/1" }}
                 />

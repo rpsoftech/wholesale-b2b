@@ -6,8 +6,6 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-
-
 const Carat = React.memo(({ car }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
@@ -20,40 +18,38 @@ const Carat = React.memo(({ car }) => {
     setIsEnd(swiper.isEnd);
   };
 
-  
   const collections = [
-  {
-    title: "1 Carat Diamond Rings",
-    image: car[0]?.imageUrl1 || "/home/Carat1.webp",
-    alt: "1 Carat Diamond Rings",
-    link: "1",
-  },
-  {
-    title: "2 Carat Diamond Rings",
-    image:  car[0]?.imageUrl2 ||"/home/Carat2.webp",
-    alt: "2 Carat Diamond Rings",
-    link: "2",
-  },
-  {
-    title: "3 Carat Diamond Rings",
-    image:  car[0]?.imageUrl3 ||"/home/Carat3.webp",
-    alt: "3 Carat Diamond Rings",
-    link: "3",
-  },
-  {
-    title: "4 Carat Diamond Earrings",
-    image:  car[0]?.imageUrl4 || "/home/Carat4.webp",
-    alt: "4 Carat Diamond Earrings",
-    link: "4",
-  },
-  {
-    title: "5 Carat Diamond Rings",
-    image:  car[0]?.imageUrl5 ||"/home/Carat5.webp",
-    alt: "5 Carat Diamond Rings",
-    link: "5",
-  },
-  
-];
+    {
+      title: "1 Carat Diamond Rings",
+      image: car[0]?.imageUrl1 || "/home/Carat1.webp",
+      alt: "Close-up view of a 1 carat diamond rings",
+      link: "1",
+    },
+    {
+      title: "2 Carat Diamond Rings",
+      image: car[0]?.imageUrl2 || "/home/Carat2.webp",
+      alt: "Close-up view of a 2 carat diamond rings",
+      link: "2",
+    },
+    {
+      title: "3 Carat Diamond Rings",
+      image: car[0]?.imageUrl3 || "/home/Carat3.webp",
+      alt: "Close-up view of a 3 carat diamond rings",
+      link: "3",
+    },
+    {
+      title: "4 Carat Diamond Earrings",
+      image: car[0]?.imageUrl4 || "/home/Carat4.webp",
+      alt: "Close-up view of a 4 carat diamond rings",
+      link: "4",
+    },
+    {
+      title: "5 Carat Diamond Rings",
+      image: car[0]?.imageUrl5 || "/home/Carat5.webp",
+      alt: "Close-up view of a 5 carat diamond rings",
+      link: "5",
+    },
+  ];
 
   useEffect(() => {
     if (
@@ -113,6 +109,7 @@ const Carat = React.memo(({ car }) => {
               <Link
                 to={generateShopAllUrl({ caratWeight: item.link })}
                 className="effect aspect-[1]"
+                aria-label={item.title}
               >
                 <div className="bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow shine-wrapper">
                   <div className="relative pt-[100%]">
@@ -120,7 +117,7 @@ const Carat = React.memo(({ car }) => {
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
-                      className="absolute top-0 left-0 w-full h-full object-fill  transition-transform duration-300"
+                      className="absolute top-0 left-0 w-full h-full object-cover  transition-transform duration-300"
                     />
                   </div>
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-[10px] sm:text-base md:text-[9px] xl:text-base">

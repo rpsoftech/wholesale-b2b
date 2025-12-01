@@ -256,7 +256,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                     <img
                       src={user.profileImage}
                       alt="Profile"
-                      className="w-12 h-12 rounded-full object-fill"
+                      className="w-12 h-12 rounded-full object-cover"
                     />
                   ) : (
                     <>

@@ -784,7 +784,6 @@ export default function ProductDetailPage() {
 
                         try {
                           const result = await validatePincode(value);
-                          console.log("result", result);
 
                           if (result === true) {
                             setIsServiceable(true);

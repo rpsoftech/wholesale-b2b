@@ -91,7 +91,7 @@ export default function TestimonialCarousel({ reviews }) {
                         src={testimonial.customer.profileImage}
                         alt="Profile"
                         loading="lazy"
-                        className="w-full h-full rounded-full object-fill bg-gray-200 border-1"
+                        className="w-full h-full rounded-full object-cover bg-gray-200 border-1"
                       />
                     ) : (
                       <div className="w-full h-full rounded-full bg-gray-200 flex items-center justify-center">

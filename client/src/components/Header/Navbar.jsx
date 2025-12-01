@@ -501,17 +501,24 @@ const Navbar = () => {
           >
             <video
               src="/Animae_logo.webm"
+              aria-label="Jupi Logo - Home"
               autoPlay
               loop
               muted
               playsInline
-              alt="Jupi Logo - Home"
-              loading="lazy"
               className="w-full h-12 xl:h-14 "
-            />
+            >
+              <track
+                kind="captions"
+                srclang="en"
+                label="English captions"
+                default
+                src="/captions/jupi-logo.vtt"
+              />
+            </video>
           </Link>
 
-          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs xl:text-sm font-normal text-black">
+          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs md:text-[11px] xl:text-sm font-normal text-black">
             {navItems.map((item, index) => {
               const megaMenu = megaMenuData[item.title];
 
@@ -628,14 +635,21 @@ const Navbar = () => {
               >
                 <video
                   src="/Animae_logo.webm"
+                  aria-label="Jupi Logo - Home"
                   autoPlay
                   loop
                   muted
                   playsInline
-                  alt="Jupi Logo - Home"
-                  loading="lazy"
                   className="h-11 sm:h-14 w-auto max-w-[100%] "
-                />
+                >
+                  <track
+                    kind="captions"
+                    srclang="en"
+                    label="English captions"
+                    default
+                    src="/captions/jupi-logo.vtt"
+                  />
+                </video>
               </Link>
             </div>
 
@@ -739,6 +753,7 @@ const Navbar = () => {
                       <>
                         <Link
                           to="/user/profile"
+                          aria-label="My Profile"
                           className="block  px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -746,6 +761,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/address-book"
+                          aria-label="Address Book"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -753,6 +769,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/order-history"
+                          aria-label="My Orders"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -760,6 +777,7 @@ const Navbar = () => {
                         </Link>
                         <Link
                           to="/user/my-gifts"
+                          aria-label="My Gifts"
                           className="block md:hidden px-4 py-2 text-xs xl:text-sm text-gray-700 hover:bg-gray-100 rounded-sm"
                           onClick={() => setIsLoginDropdownOpen(false)}
                         >
@@ -767,6 +785,7 @@ const Navbar = () => {
                         </Link>
                         <div className="border-t border-gray-200"></div>
                         <button
+                          aria-label="Sign Out"
                           className="w-full text-left px-4 py-2 text-xs xl:text-sm cp text-gray-700 hover:bg-red-100 rounded-sm"
                           onClick={handleLogout}
                         >
