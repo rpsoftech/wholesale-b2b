@@ -483,6 +483,9 @@ const ProductImageCell = ({ item, refreshData }) => {
         )}
 
         <DialogContent className="sm:max-w-[625px] max-h-[73vh] overflow-y-auto">
+          <DialogTitle className="text-lg font-medium mb-4 hidden">
+            Manage Media for {item.products?.name}
+          </DialogTitle>
           <ImageGalleryDialog
             images={item.productVariantImage || []}
             productName={item.products?.name}

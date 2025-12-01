@@ -1,4 +1,3 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
@@ -17,7 +16,7 @@ import { CompareProvider } from "./Context/CompareContext.jsx";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthContextProvider>
-      {/* <ErrorBoundary> */}
+      <ErrorBoundary>
       <DashboardProvider>
         <CompareProvider>
           <WishlistProvider>
@@ -53,7 +52,7 @@ createRoot(document.getElementById("root")).render(
           </WishlistProvider>
         </CompareProvider>
       </DashboardProvider>
-      {/* </ErrorBoundary> */}
+      </ErrorBoundary>
     </AuthContextProvider>
   </BrowserRouter>
 );
