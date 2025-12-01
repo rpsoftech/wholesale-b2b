@@ -324,7 +324,6 @@ export default function ProductDetailPage() {
   const hasPendant = product?.productStyle?.some(
     (style) => style.name === "Pendant"
   );
-  // console.log("Has Pendant:", hasPendant); // true or false
 
   const metalPrice = currentVariant?.metalPrice || 0;
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
@@ -338,7 +337,7 @@ export default function ProductDetailPage() {
   let mainGemstonePrice = gemsPrice * gemsWeight || 0;
   // console.log("mainGemstonePrice", mainGemstonePrice);
 
-  const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
+  // const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
   // console.log("gemstoneDiscounts", gemstoneDiscounts);
 
   const makingChargePrice = currentVariant?.makingChargePrice || 0;
@@ -348,24 +347,24 @@ export default function ProductDetailPage() {
   const gstPercentage = currentVariant?.gst || 0;
 
   // Apply gemstone discount ONLY to main gemstone price
-  // console.log("mainGemstonePrice",mainGemstonePrice);
+  // console.log("mainGemstonePrice", mainGemstonePrice);
 
   let mainGemstonePriceAfterDiscount = mainGemstonePrice;
 
-  if (gemstoneDiscounts && gemstoneDiscounts.discountType) {
-    if (gemstoneDiscounts.discountType === "FIXED") {
-      mainGemstonePriceAfterDiscount -= gemstoneDiscounts.discountValue;
-      // Ensure gemstone price doesn't go below 0
-      mainGemstonePriceAfterDiscount = Math.max(
-        0,
-        mainGemstonePriceAfterDiscount
-      );
-    } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
-      mainGemstonePriceAfterDiscount -=
-        (mainGemstonePriceAfterDiscount * gemstoneDiscounts.discountValue) /
-        100;
-    }
-  }
+  // if (gemstoneDiscounts && gemstoneDiscounts.discountType) {
+  //   if (gemstoneDiscounts.discountType === "FIXED") {
+  //     mainGemstonePriceAfterDiscount -= gemstoneDiscounts.discountValue;
+  //     // Ensure gemstone price doesn't go below 0
+  //     mainGemstonePriceAfterDiscount = Math.max(
+  //       0,
+  //       mainGemstonePriceAfterDiscount
+  //     );
+  //   } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
+  //     mainGemstonePriceAfterDiscount -=
+  //       (mainGemstonePriceAfterDiscount * gemstoneDiscounts.discountValue) /
+  //       100;
+  //   }
+  // }
 
   // console.log(
   //     "mainGemstonePriceAfterDiscount",
@@ -378,6 +377,14 @@ export default function ProductDetailPage() {
   // console.log(
   //   "totalGemstonePriceAfterDiscount",
   //   totalGemstonePriceAfterDiscount
+  // );
+
+  const previousGemstonePriceAfterDiscount =
+    (currentVariant?.gemstoneVariant.originalValue *
+      currentVariant?.gemstoneWeightInCarat || 0) + sideDiamondPrice;
+  // console.log(
+  //   "previousGemstonePriceAfterDiscount",
+  //   previousGemstonePriceAfterDiscount
   // );
 
   // Calculate base cost before GST (Metal + Total Gemstone After Discount + Making Charges)
@@ -405,20 +412,6 @@ export default function ProductDetailPage() {
   // Final price
   const finalPrice = baseCost + gstAmount;
   // console.log("finalPrice", finalPrice);
-
-  // Calculate gemstone discount amount for display (ONLY on main gemstone)
-  let gemstoneDiscountAmount = 0;
-  if (gemstoneDiscounts && gemstoneDiscounts.discountType) {
-    if (gemstoneDiscounts.discountType === "FIXED") {
-      gemstoneDiscountAmount = gemstoneDiscounts.discountValue;
-    } else if (gemstoneDiscounts.discountType === "PERCENTAGE") {
-      gemstoneDiscountAmount =
-        (mainGemstonePrice * gemstoneDiscounts.discountValue) / 100;
-      // console.log("gemstoneDiscountAmount", gemstoneDiscountAmount);
-    }
-  }
-
-  // console.log("gemstoneDiscountAmount02", gemstoneDiscountAmount);
 
   return (
     <>
@@ -469,6 +462,7 @@ export default function ProductDetailPage() {
                         playsInline
                         className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                         alt={product.name}
+                        fetchPriority="high"
                       />
                     ) : (
                       <img
@@ -482,7 +476,8 @@ export default function ProductDetailPage() {
                         }}
                         src={selectedImage}
                         alt={product.name}
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="high"
                         className="cursor-zoom-in object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       />
                     )
@@ -508,7 +503,7 @@ export default function ProductDetailPage() {
                     <div
                       key={idx}
                       onClick={() => setSelectedImage(img.imageUrl)}
-                      className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-20 flex-shrink-0 border cursor-pointer ${
+                      className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-24 aspect-square flex-shrink-0 border cursor-pointer ${
                         selectedImage === img.imageUrl
                           ? "border-brown"
                           : "border-gray-300"
@@ -519,15 +514,16 @@ export default function ProductDetailPage() {
                           src={img.imageUrl}
                           muted
                           playsInline
-                          className="w-full h-full object-fill"
+                          className="w-full h-full object-cover aspect-square"
                           alt={`Thumbnail ${idx + 1}`}
                         />
                       ) : (
                         <img
                           src={img.imageUrl}
                           alt={`Thumbnail ${idx + 1}`}
-                          loading="lazy"
-                          className="w-full h-full object-fill"
+                          loading="eager"
+                          fetchPriority="high"
+                          className="w-full h-full object-cover aspect-square"
                         />
                       )}
                     </div>
@@ -582,6 +578,7 @@ export default function ProductDetailPage() {
                     Jewellery Material
                   </label>
                   <select
+                  aria-label="Jewellery Material  selection"
                     value={selectedMetalVariant?.id}
                     onChange={(e) => {
                       const selected = product.groupedVariants.find(
@@ -609,6 +606,7 @@ export default function ProductDetailPage() {
                     Metal Color
                   </label>
                   <select
+                    aria-label="Metal Color selection"
                     value={selectedColor?.color}
                     onChange={(e) => {
                       const selected = currentGroup?.colors.find(
@@ -632,6 +630,7 @@ export default function ProductDetailPage() {
                       Select Screw Option
                     </label>
                     <select
+                    aria-label="Screw Option selection"
                       value={selectedScrewOptionId}
                       onChange={(e) => setSelectedScrewOptionId(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -661,6 +660,7 @@ export default function ProductDetailPage() {
                       )}
                     </label>
                     <select
+                      aria-label={`${product.jewelryType?.name} Size selection`}
                       value={selectedProductSizeId}
                       onChange={(e) => setSelectedProductSizeId(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -698,6 +698,7 @@ export default function ProductDetailPage() {
                       </a>
                     </label>
                     <select
+                      aria-label="Chain Style selection"
                       value={selectedChainStyle}
                       onChange={(e) => setSelectedChainStyle(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -716,7 +717,7 @@ export default function ProductDetailPage() {
 
                 <div>
                   <label className="block mb-1 sm:mb-1 font-medium text-sm sm:text-sm md:text-sm">
-                     Do you want to engrave any name on the jewelry?
+                    Do you want to engrave any name on the jewelry?
                   </label>
                   <input
                     type="text"
@@ -759,7 +760,7 @@ export default function ProductDetailPage() {
                 {/* Pincode Input */}
                 <div>
                   <label className="block mb-1 text-xs font-medium sm:text-sm ">
-                       Check Delivery Availability
+                    Check Delivery Availability
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -818,14 +819,16 @@ export default function ProductDetailPage() {
                         {serviceabilityError}
                       </p>
                       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                          If delivery is unavailable for your location, please reach out to us at{" "}
+                        If delivery is unavailable for your location, please
+                        reach out to us at{" "}
                         <a
                           href="mailto:support@jupidiamonds.com"
                           className="text-black hover:underline"
                         >
                           support@jupidiamonds.com
                         </a>
-                        . Our team will be happy to assist you with alternative arrangements.
+                        . Our team will be happy to assist you with alternative
+                        arrangements.
                       </p>
                     </>
                   )}
@@ -1383,12 +1386,12 @@ export default function ProductDetailPage() {
                                   Carat
                                 </span>
                                 <div className="flex items-center justify-end gap-1">
-                                  {gemstoneDiscountAmount > 0 ? (
+                                  {currentVariant?.gemstoneVariant.discountValue > 0 ? (
                                     <>
                                       {" "}
-                                      <span className="text-right !line-through">
+                                      <span className="text-right !line-through text-red-500">
                                         {displayPrice(
-                                          currentVariant.diamondPrice
+                                          previousGemstonePriceAfterDiscount
                                         )}
                                       </span>
                                       <span className="text-right font-medium">
@@ -1406,38 +1409,6 @@ export default function ProductDetailPage() {
                                   )}
                                 </div>
                               </div>
-
-                              {/* NEW: Gemstone Discount Display */}
-                              {/* {gemstoneDiscountAmount > 0 && (
-                                <div className="grid grid-cols-2 p-2 sm:p-2 ">
-                                  <span>
-                                    Gemstone Discount{" "}
-                                    {currentVariant?.GemstoneDiscount
-                                      ?.discountType === "FIXED"
-                                      ? `Flat ${getCurrencySymbol(currency)}${
-                                          currentVariant?.GemstoneDiscount
-                                            ?.discountValue
-                                        } off`
-                                      : `@ ${currentVariant?.GemstoneDiscount?.discountValue}%`}
-                                  </span>
-                                  <span className="text-right text-green-600">
-                                    - {displayPrice(gemstoneDiscountAmount)}
-                                  </span>
-                                </div>
-                              )} */}
-                              {/* NEW: Final Gemstone Price After Discount */}
-                              {/* {gemstoneDiscountAmount > 0 && (
-                                <div className="grid grid-cols-2 p-2 sm:p-2  bg-white">
-                                  <span className="font-medium">
-                                    Final Gemstone Price
-                                  </span>
-                                  <span className="text-right font-medium">
-                                    {displayPrice(
-                                      totalGemstonePriceAfterDiscount
-                                    )}
-                                  </span>
-                                </div>
-                              )} */}
                             </div>
                           )}
 
@@ -1497,7 +1468,7 @@ export default function ProductDetailPage() {
                               <span>Discount</span>
                               <span className="text-right">
                                 {currentVariant?.GlobalDiscount
-                                  ?.discountType === "FIXED" && "₹"}
+                                  ?.discountType === "FIXED" && "-₹"}
                                 {currentVariant?.GlobalDiscount?.discountValue}{" "}
                                 {currentVariant?.GlobalDiscount
                                   ?.discountType === "PERCENTAGE" && "%"}

@@ -178,6 +178,9 @@ const gemstoneVariantService = {
     imageUrl,
     certificateUrl,
     staffId,
+    discountType,
+    discountValue,
+    originalValue,
   }) {
     try {
       if (!gemstoneTypeId || !clarity || !cut || !gemstonePrice) {
@@ -195,13 +198,14 @@ const gemstoneVariantService = {
         throw { statusCode: 404, message: "GemstoneVariant not found" };
 
       const priceChanged =
-        Number(gemstonePrice) !== Number(existingVariant.gemstonePrice);
+        Number(gemstonePrice) !== Number(existingVariant.gemstonePrice) ||
+        discountType !== existingVariant.discountType ||
+        Number(discountValue || 0) !==
+          Number(existingVariant.discountValue || 0);
 
-      // const slug = generateSlug(
-      //   `${gemstoneType.name}-${clarity}-${cut}-${color}-${gemstonePrice}`
-      // );
+      const slugPrice = originalValue || gemstonePrice;
       const slug = generateSlug(
-        `${gemstoneType.name}-${shape}-${color}-${size}-${gemstonePrice}`
+        `${gemstoneType.name}-${shape}-${color}-${size}-${slugPrice}`
       );
 
       const updatedGemstoneVariant = await prisma.gemstoneVariant.update({
@@ -221,6 +225,12 @@ const gemstoneVariantService = {
           origin,
           certification,
           certificateNumber,
+          discountType,
+          discountValue:
+            discountValue !== undefined
+              ? Number.parseFloat(discountValue)
+              : null,
+          originalValue: originalValue !== undefined ? Number.parseFloat(originalValue) : null,
           imageUrl: imageUrl || existingVariant.imageUrl, // Use new URL or keep existing
           certificateUrl:
             certificateUrl !== undefined
@@ -236,6 +246,11 @@ const gemstoneVariantService = {
           colorLabel: color, // assuming colorLabel = color
           clarityLabel: clarity, // assuming clarityLabel = clarity
           gemstonePriceInCarat: Number.parseFloat(gemstonePrice),
+          discountValue:
+            discountValue !== undefined
+              ? Number.parseFloat(discountValue)
+              : null,
+          originalValue: originalValue !== undefined ? Number.parseFloat(originalValue) : null,
           byBackPrice: 0, // Replace with actual value if available
           staffId: staffId,
           updatedAt: new Date(),
@@ -260,20 +275,15 @@ const gemstoneVariantService = {
 
       await Promise.all(
         relatedVariants.map((variant) => {
-          // const pricing = calculateProductPricing({
-          //   metalPriceInGram: variant.metalVariant?.metalPriceInGram || 0,
-          //   metalWeightInGram: variant.metalWeightInGram,
-          //   gemstonePrice,
-          //   gemstoneWeightInCarat: variant.gemstoneWeightInCarat,
-          //   chargeRange: variant.MakingChargeWeightRange,
-          //   gst: variant.gst || 0,
-          // });
           const metalVariant = { gemstonePrice };
+          console.log("gemstonePrice->",gemstonePrice);
+          
           const { final, finalWithGst } = calculateFinalProductCost(
             variant,
             variant.metalVariant,
             metalVariant,
-            variant.MakingChargeWeightRange
+            variant.MakingChargeWeightRange,
+            variant.GlobalDiscount
           );
 
           return prisma.productVariant.update({

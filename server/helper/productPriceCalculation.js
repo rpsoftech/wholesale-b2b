@@ -5,7 +5,6 @@ export const calculateFinalProductCost = (
   metalVariant,
   gemstoneVariant,
   chargeRange,
-  gemstoneDiscount = null,
   globalDiscount = null
 ) => {
   // console.log("variant=>", variant);
@@ -21,25 +20,7 @@ export const calculateFinalProductCost = (
   const sideDiamondRate = parseInt(variant.sideDiamondPriceCarat) || 0;
 
   const metalCost = metalWeight * metalRate;
-  let gemstoneCost = gemstoneCarat * gemstoneRate;
-
-    const originalGemstoneCost = gemstoneCost;
-  let gemstoneDiscountAmount = 0;
-
-  if (gemstoneDiscount) {
-    if (gemstoneDiscount.discountType === "PERCENTAGE") {
-      gemstoneDiscountAmount =
-        (gemstoneCost * gemstoneDiscount.discountValue) / 100;
-      gemstoneCost = gemstoneCost - gemstoneDiscountAmount;
-    } else if (gemstoneDiscount.discountType === "FIXED") {
-      gemstoneDiscountAmount = gemstoneDiscount.discountValue;
-      gemstoneCost = gemstoneCost - gemstoneDiscountAmount;
-    }
-    if (gemstoneCost < 0) {
-      gemstoneDiscountAmount = gemstoneCost; // Adjust discount amount if gemstone cost goes negative
-      gemstoneCost = 0;
-    }
-  }
+  const gemstoneCost = gemstoneCarat * gemstoneRate;
 
   const sideDiamondCost = sideDiamondCarat * sideDiamondRate;
 
@@ -91,7 +72,7 @@ export const calculateFinalProductCost = (
   // --- Return Full Breakdown ---
   return {
     metalCost,
-    gemstoneCost:originalGemstoneCost,
+    gemstoneCost,
     sideDiamondCost,
     base,
     makingCharge,
@@ -102,8 +83,6 @@ export const calculateFinalProductCost = (
     gemstoneWeight,
     sideDiamondWeight,
     grossWeight: parseFloat(grossWeight.toFixed(2)),
-    gemstoneDiscountAmount: Math.round(gemstoneDiscountAmount),
-    totalDiscountAmount: Math.round(gemstoneDiscountAmount),
     globalDiscountAmount: Math.round(globalDiscountAmount + globalDiscountAmount),
     discountedPrice: Math.round(discountedPrice), // Price after global discount (before GST)
   };

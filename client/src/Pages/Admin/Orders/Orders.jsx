@@ -66,8 +66,10 @@ const Orders = () => {
     }
   };
 
+  const [expectedLoading, setExpectedLoading] = useState(false);
   const updateExpectedDate = async (orderId) => {
     try {
+      setExpectedLoading(true);
       if (!selectedDate) {
         toast.warning("Please select a valid date.");
         return;
@@ -114,6 +116,8 @@ const Orders = () => {
       }
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setExpectedLoading(false);
     }
   };
 
@@ -402,11 +406,11 @@ const Orders = () => {
                               className="border rounded px-2 py-1 text-sm"
                               defaultValue={
                                 item.expectedDeliveryDate.split("T")[0]
-                              } 
+                              }
                               onChange={(e) => {
                                 const selected = new Date(e.target.value);
                                 const now = new Date();
-                                if (selected => now) {
+                                if ((selected) => now) {
                                   setSelectedDate(e.target.value);
                                 } else {
                                   toast.error("Please select a future date.");
@@ -426,10 +430,10 @@ const Orders = () => {
                               </button>
                               <button
                                 className="bg-emerald-500 text-white px-2 py-1 text-xs rounded shadow-sm cp"
-                                disabled={!selectedDate}
+                                disabled={!selectedDate || expectedLoading}
                                 onClick={() => updateExpectedDate(item.id)}
                               >
-                                Update
+                                {expectedLoading ? "Updating..." : "Update"}
                               </button>
                             </div>
                           </div>

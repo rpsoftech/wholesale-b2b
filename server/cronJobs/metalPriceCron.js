@@ -243,7 +243,6 @@ async function updateLatestCombinedMetalPrices() {
               gemstoneVariant: true,
               MakingChargeWeightRange: true,
               GlobalDiscount: true,
-              GemstoneDiscount: true,
             },
           });
 
@@ -260,7 +259,6 @@ async function updateLatestCombinedMetalPrices() {
                 metalVariant,
                 productVariant.gemstoneVariant,
                 productVariant.MakingChargeWeightRange,
-                productVariant.GemstoneDiscount,
                 productVariant.GlobalDiscount
               );
 

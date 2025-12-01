@@ -426,6 +426,10 @@ model GemstoneVariant {
   gemstoneHistory     GemstoneHistory[]
   size                String?
 
+  discountType  DiscountType? // FIXED => absolute amount, PERCENTAGE => percent of gemstonePrice
+  discountValue Float?
+  originalValue Float?
+
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   MakingChargeWeightRange MakingChargeWeightRange[]
@@ -434,16 +438,19 @@ model GemstoneVariant {
 }
 
 model GemstoneHistory {
-  id                   String   @id @default(uuid()) // Unique identifier for each history record
+  id                   String        @id @default(uuid()) // Unique identifier for each history record
   gemstoneVariantId    String
   gemstoneTypeId       String
   colorLabel           String?
   clarityLabel         String
   gemstonePriceInCarat Float
-  byBackPrice          Float?
-  staffId              String
-  updatedBy            Admin    @relation("AdminToGemstoneHistories", fields: [staffId], references: [id])
-  updatedAt            DateTime @default(now()) // Timestamp when the record was updated
+  discountType         DiscountType?
+  discountValue        Float?
+  originalValue        Float?
+  byBackPrice Float?
+  staffId     String
+  updatedBy   Admin    @relation("AdminToGemstoneHistories", fields: [staffId], references: [id])
+  updatedAt   DateTime @default(now()) // Timestamp when the record was updated
 
   gemstoneVariant GemstoneVariant @relation(fields: [gemstoneVariantId], references: [id], onDelete: Cascade) // Relation to original GemstoneVariant
 
@@ -1294,7 +1301,7 @@ model CustomizationRequest {
   metalColor String?
 
   // Budget
-  budget Float?
+  budget String?
 
   // Design Specifics
   designSpecifics String?

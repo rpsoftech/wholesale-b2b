@@ -495,7 +495,7 @@ const Navbar = () => {
         <TopBar />
         <nav className="bg-white px-0 md:px-8 lg:px-4 py-3 flex items-center justify-between gap-5 border-b relative ">
           <Link
-            aria-label="Jupi Home"
+            aria-label="Home"
             to="/"
             className=" items-center hidden sm:flex "
           >
@@ -559,6 +559,7 @@ const Navbar = () => {
                           <div key={catIndex}>
                             <h3 className="font-medium text-sm xl:text-base mb-2 xl:mb-4 text-black">
                               <Link
+                                aria-label={category?.title}
                                 to={
                                   category?.links[0]?.path?.replace(
                                     /\/[^/]+$/,
@@ -573,6 +574,7 @@ const Navbar = () => {
                               {category?.links.map((link, linkIndex) => (
                                 <li key={linkIndex}>
                                   <Link
+                                    aria-label={link?.name}
                                     to={link?.path}
                                     className="text-gray-600 capitalize hover:text-black hover:font-medium transition font-normal text-xs xl:text-sm"
                                   >
@@ -600,6 +602,8 @@ const Navbar = () => {
                                 src={image.src}
                                 alt={image.alt}
                                 loading="lazy"
+                                width="300"
+                                height="240"
                                 className="w-auto h-[200px] xl:h-[240px] object-cover"
                               />
                             </Link>
@@ -625,9 +629,9 @@ const Navbar = () => {
 
             <div className="items-center justify-center flex sm:hidden">
               <Link
-                aria-label="Jupi Home"
+                aria-label="Home"
                 to="/"
-                className=" flex items-center mr-4 "
+                className="flex items-center mr-4 "
               >
                 <video
                   src="/Animae_logo.webm"

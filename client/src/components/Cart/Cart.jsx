@@ -210,7 +210,7 @@ const Cart = ({ onClose }) => {
                   <img
                     src="/empty_cart.webp"
                     alt="Empty Cart"
-                    className="h-auto max-h-full w-auto max-w-full object-contain"
+                    className="h-auto max-h-full w-auto max-w-full object-cover"
                     loading="lazy"
                   />
                 </div>

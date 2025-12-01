@@ -612,14 +612,13 @@ const CustomizationForm = () => {
                 What's your budget ?
               </label>
               <input
-                type="number"
+                type="text"
                 id="budget"
                 name="budget"
                 value={formData.budget}
                 onChange={handleChange}
                 className="w-full px-4 py-2 text-sm xl:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#C68B73] focus:border-transparent transition-all duration-200"
                 placeholder="Enter your budget"
-                min="0"
               />
             </div>
           </div>

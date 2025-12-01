@@ -61,11 +61,11 @@ import {
 } from "../../../api/Admin/DiscountApi";
 import { Checkbox } from "../../../components/ui/checkbox";
 import EditableStockCell from "./EditableStockCell";
-import {
-  applyGemstoneDiscount,
-  getGemstoneDiscounts,
-  removeGemstoneDiscount,
-} from "../../../api/Admin/GemstoneDiscountApi";
+// import {
+//   applyGemstoneDiscount,
+//   getGemstoneDiscounts,
+//   removeGemstoneDiscount,
+// } from "../../../api/Admin/GemstoneDiscountApi";
 
 const AllProducts = () => {
   const {
@@ -80,7 +80,7 @@ const AllProducts = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [product, setProduct] = useState([]);
   const [globalDiscount, setGlobalDiscounts] = useState([]);
-  const [gemstoneDiscounts, setGemstoneDiscounts] = useState([]);
+  // const [gemstoneDiscounts, setGemstoneDiscounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -215,72 +215,72 @@ const AllProducts = () => {
     }
   };
 
-  const handleGemsDiscountChange = (value) => {
-    setGemsDiscountToApply(value);
-  };
+  // const handleGemsDiscountChange = (value) => {
+  //   setGemsDiscountToApply(value);
+  // };
 
-  const applyGemsDiscount = async () => {
-    if (!gemsDiscountToApply || selectedVariants.length === 0) {
-      toast.error("Please select a gemstone discount and at least one variant");
-      return;
-    }
+  // const applyGemsDiscount = async () => {
+  //   if (!gemsDiscountToApply || selectedVariants.length === 0) {
+  //     toast.error("Please select a gemstone discount and at least one variant");
+  //     return;
+  //   }
 
-    setGemsDiscountLoading(true);
-    try {
-      const response = await applyGemstoneDiscount(gemsDiscountToApply, {
-        variantIds: selectedVariants,
-      });
+  //   setGemsDiscountLoading(true);
+  //   try {
+  //     const response = await applyGemstoneDiscount(gemsDiscountToApply, {
+  //       variantIds: selectedVariants,
+  //     });
 
-      if (response.data.success) {
-        toast.success("Gemstone discount applied successfully");
-        fetchProductData();
-        setSelectedVariants([]);
-        setSelectAll(false);
-        setGemsDiscountToApply("");
-      } else {
-        toast.error(
-          response.data.message || "Failed to apply gemstone discount"
-        );
-      }
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to apply gemstone discount"
-      );
-    } finally {
-      setGemsDiscountLoading(false);
-    }
-  };
+  //     if (response.data.success) {
+  //       toast.success("Gemstone discount applied successfully");
+  //       fetchProductData();
+  //       setSelectedVariants([]);
+  //       setSelectAll(false);
+  //       setGemsDiscountToApply("");
+  //     } else {
+  //       toast.error(
+  //         response.data.message || "Failed to apply gemstone discount"
+  //       );
+  //     }
+  //   } catch (error) {
+  //     toast.error(
+  //       error.response?.data?.message || "Failed to apply gemstone discount"
+  //     );
+  //   } finally {
+  //     setGemsDiscountLoading(false);
+  //   }
+  // };
 
-  const removeGemstone = async () => {
-    if (selectedVariants.length === 0) {
-      toast.error("Please select at least one variant");
-      return;
-    }
+  // const removeGemstone = async () => {
+  //   if (selectedVariants.length === 0) {
+  //     toast.error("Please select at least one variant");
+  //     return;
+  //   }
 
-    setGemsDiscountLoading(true);
-    try {
-      const response = await removeGemstoneDiscount({
-        variantIds: selectedVariants,
-      });
+  //   setGemsDiscountLoading(true);
+  //   try {
+  //     const response = await removeGemstoneDiscount({
+  //       variantIds: selectedVariants,
+  //     });
 
-      if (response.data.success) {
-        toast.success("Gemstone discount removed successfully");
-        fetchProductData();
-        setSelectedVariants([]);
-        setSelectAll(false);
-      } else {
-        toast.error(
-          response.data.message || "Failed to remove gemstone discount"
-        );
-      }
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to remove gemstone discount"
-      );
-    } finally {
-      setGemsDiscountLoading(false);
-    }
-  };
+  //     if (response.data.success) {
+  //       toast.success("Gemstone discount removed successfully");
+  //       fetchProductData();
+  //       setSelectedVariants([]);
+  //       setSelectAll(false);
+  //     } else {
+  //       toast.error(
+  //         response.data.message || "Failed to remove gemstone discount"
+  //       );
+  //     }
+  //   } catch (error) {
+  //     toast.error(
+  //       error.response?.data?.message || "Failed to remove gemstone discount"
+  //     );
+  //   } finally {
+  //     setGemsDiscountLoading(false);
+  //   }
+  // };
 
   const fetchProductData = async (page = filters.page) => {
     setLoading(true);
@@ -292,10 +292,10 @@ const AllProducts = () => {
       });
       // console.log("Product Data Response:", response.data);
       const discount = await getGlobalDiscounts();
-      setGlobalDiscounts(discount.data.data.discounts);
+      setGlobalDiscounts(discount?.data?.data?.discounts);
 
-      const gemsDiscountsResponse = await getGemstoneDiscounts();
-      setGemstoneDiscounts(gemsDiscountsResponse?.data?.data?.discounts);
+      // const gemsDiscountsResponse = await getGemstoneDiscounts();
+      // setGemstoneDiscounts(gemsDiscountsResponse?.data?.data?.discounts);
 
       setProduct(response.data.data.productVariant);
       setPagination(response.data.data.pagination);
@@ -530,7 +530,7 @@ const AllProducts = () => {
                   onValueChange={(value) => {
                     setSelectedDiscountType(value);
                     if (value !== "global") setDiscountToApply("");
-                    if (value !== "gemstone") setGemsDiscountToApply("");
+                    // if (value !== "gemstone") setGemsDiscountToApply("");
                   }}
                 >
                   <SelectTrigger className="w-auto text-xs">
@@ -540,9 +540,9 @@ const AllProducts = () => {
                     <SelectItem value="global" className="text-xs">
                       Global Discount
                     </SelectItem>
-                    <SelectItem value="gemstone" className="text-xs">
+                    {/* <SelectItem value="gemstone" className="text-xs">
                       Gemstone Discount
-                    </SelectItem>
+                    </SelectItem> */}
                   </SelectContent>
                 </Select>
 
@@ -571,7 +571,7 @@ const AllProducts = () => {
                   </Select>
                 )}
 
-                {selectedDiscountType === "gemstone" && (
+                {/* {selectedDiscountType === "gemstone" && (
                   <Select
                     value={gemsDiscountToApply}
                     onValueChange={handleGemsDiscountChange}
@@ -596,7 +596,7 @@ const AllProducts = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                )}
+                )} */}
                 {selectedDiscountType === "global" && discountToApply && (
                   <Button
                     variant="edit"
@@ -609,7 +609,7 @@ const AllProducts = () => {
                   </Button>
                 )}
 
-                {selectedDiscountType === "gemstone" && gemsDiscountToApply && (
+                {/* {selectedDiscountType === "gemstone" && gemsDiscountToApply && (
                   <Button
                     variant="edit"
                     size="sm"
@@ -621,7 +621,7 @@ const AllProducts = () => {
                       ? "Applying..."
                       : "Apply Gemstone Discount"}
                   </Button>
-                )}
+                )} */}
 
                 <div className="flex gap-1">
                   {selectedDiscountType === "global" && (
@@ -635,7 +635,7 @@ const AllProducts = () => {
                     </Button>
                   )}
 
-                  {selectedDiscountType === "gemstone" && (
+                  {/* {selectedDiscountType === "gemstone" && (
                     <Button
                       variant="destructive"
                       size="sm"
@@ -645,7 +645,7 @@ const AllProducts = () => {
                     >
                       Remove Gemstone
                     </Button>
-                  )}
+                  )} */}
                 </div>
                 <Button
                   variant="destructive"
@@ -1040,7 +1040,7 @@ const AllProducts = () => {
                   // "Metal ",
                   // "Gemstone ",
                   "Daily Wear",
-                  "Global/ Gemstone Discount",
+                  "Global Discount",
                   // "Price",
                   "Created At",
                   "Status",
@@ -1138,7 +1138,7 @@ const AllProducts = () => {
                     </TableCell>
                     <TableCell className="min-w-[140px]">
                       <div className="flex flex-col gap-0">
-                        {item.GlobalDiscount || item.GemstoneDiscount ? (
+                        {item.GlobalDiscount  ? (
                           <>
                             {item.GlobalDiscount && (
                               <>
@@ -1157,7 +1157,7 @@ const AllProducts = () => {
                               </>
                             )}
 
-                            {item.GemstoneDiscount && (
+                            {/* {item.GemstoneDiscount && (
                               <span className="text-green-600 font-medium">
                                 {item.GemstoneDiscount.title} -
                                 {item.GemstoneDiscount.discountType === "FIXED"
@@ -1169,7 +1169,7 @@ const AllProducts = () => {
                                   ? "%"
                                   : ""}
                               </span>
-                            )}
+                            )} */}
                           </>
                         ) : (
                           <span className="text-gray-500">No Discount</span>

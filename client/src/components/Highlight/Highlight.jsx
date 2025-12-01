@@ -1,10 +1,3 @@
-import {
-  FaExchangeAlt,
-  FaShippingFast,
-  FaShieldAlt,
-  FaCertificate,
-} from "react-icons/fa";
-import { MdAssignmentReturn } from "react-icons/md";
 
 const Hightlight = () => {
   const promises = [
@@ -13,13 +6,13 @@ const Hightlight = () => {
         <img
           src="/Easy_30_Days_Return.png"
           loading="lazy"
-          alt="Easy 30 Days Return"
+          alt=""
         />
       ),
       text: "Easy 30 Days Return",
     },
     {
-      icon: <img src="/100_Exchange.png" loading="lazy" alt="100% Exchange" />,
+      icon: <img src="/100_Exchange.png" loading="lazy" alt="" />,
       text: "100% Exchange",
     },
     {
@@ -27,14 +20,14 @@ const Hightlight = () => {
         <img
           src="/Life_Time_Buyback.png"
           loading="lazy"
-          alt="80% Life Time Buyback"
+          alt=""
         />
       ),
       text: "80% Life Time Buyback",
     },
     {
       icon: (
-        <img src="/Hallmarked_Gold.png" loading="lazy" alt="Hallmarked Gold" />
+        <img src="/Hallmarked_Gold.png" loading="lazy" alt="" />
       ),
       text: "Hallmarked Gold",
     },
@@ -43,13 +36,13 @@ const Hightlight = () => {
         <img
           src="/Certified_Diamond_Jewelry.png"
           loading="lazy"
-          alt="Certified Diamond Jewelry"
+          alt=""
         />
       ),
       text: "Certified Diamond Jewelry",
     },
     {
-      icon: <img src="/Free_Shipping.png" loading="lazy" alt="Free Shipping" />,
+      icon: <img src="/Free_Shipping.png" loading="lazy" alt="" />,
       text: "Free Shipping",
     },
   ];

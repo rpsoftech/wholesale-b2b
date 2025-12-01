@@ -55,7 +55,7 @@ const RecentlyViewed = React.memo(() => {
               key={idx}
               className="flex-shrink-0 w-[45vw] sm:w-[30vw] md:w-[22vw] lg:w-[15vw] hover:shadow-lg transition-shadow duration-300 ease-in-out"
             >
-              <Link to={`/shop-all/details/${product?.productVariantSlug}`}>
+              <Link aria-label={`View details for ${product.productVariantTitle}`} to={`/shop-all/details/${product?.productVariantSlug}`}>
                 <div className="bg-white flex flex-col">
                   <div className="relative w-full aspect-square overflow-hidden">
                     {product.productVariantImage?.length > 0 ? (
@@ -77,19 +77,21 @@ const RecentlyViewed = React.memo(() => {
                             {media.imageUrl.endsWith(".mp4") ? (
                               <video
                                 src={media.imageUrl}
-                                loading="lazy"
+                                loading="eager"
+                                fetchPriority="high"
                                 autoPlay
                                 loop
                                 muted
                                 playsInline
                                 className="w-full h-full object-cover"
-                                alt={`${product.products?.name} - Video ${index + 1}`}
+                                alt={`${product.productVariantTitle} - Video ${index + 1}`}
                               />
                             ) : (
                               <img
                                 src={media.imageUrl}
-                                loading="lazy"
-                                alt={`${product.products?.name} - ${index + 1}`}
+                                loading="eager"
+                                fetchPriority="high"
+                                alt={`${product.productVariantTitle} - ${index + 1}`}
                                 className="w-full h-full object-cover"
                               />
                             )}

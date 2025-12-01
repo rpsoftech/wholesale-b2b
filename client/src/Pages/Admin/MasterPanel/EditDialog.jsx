@@ -31,15 +31,21 @@ const validationSchema = Yup.object().shape({
   clarity: Yup.string().required("Clarity is required"),
   cut: Yup.string().required("Cut is required"),
   shape: Yup.string().required("Shape is required"),
-  // color: Yup.string().required("Color is required"),
   gemstonePrice: Yup.number()
     .required("Gemstone Price is required")
     .typeError("Must be a number")
     .positive("Must be greater than 0"),
   certificateFile: Yup.mixed().nullable(),
-
-  // certification: Yup.string().required("Certification is required"),
-  // certificateNumber: Yup.string().required("Certificate Number is required"),
+  discountType: Yup.string().nullable(),
+  discountValue: Yup.number()
+    .typeError("Discount value must be a number")
+    .min(0, "Discount cannot be negative")
+    .nullable()
+    .when("discountType", {
+      is: (type) => type === "PERCENTAGE",
+      then: (schema) =>
+        schema.max(100, "Percentage discount cannot exceed 100%"),
+    }),
 });
 
 const EditDialog = ({
@@ -54,6 +60,42 @@ const EditDialog = ({
   const [currentImage, setCurrentImage] = useState(null);
   const [currentCertificate, setCurrentCertificate] = useState(null);
 
+  const calculateDiscountedPrice = (price, discountType, discountValue) => {
+    const numericPrice = parseFloat(price) || 0;
+    const numericDiscountValue = parseFloat(discountValue) || 0;
+
+    if (!discountType || !numericDiscountValue) {
+      return {
+        finalPrice: numericPrice,
+        discountAmount: 0,
+        originalValue: numericPrice
+      };
+    }
+
+    let discountAmount = 0;
+    let finalPrice = numericPrice;
+
+    if (discountType === "PERCENTAGE") {
+      discountAmount = (numericPrice * numericDiscountValue) / 100;
+      finalPrice = numericPrice - discountAmount;
+    } else if (discountType === "FIXED") {
+      discountAmount = numericDiscountValue;
+      finalPrice = numericPrice - discountAmount;
+    }
+
+    // Ensure price doesn't go negative
+    if (finalPrice < 0) {
+      discountAmount = numericPrice;
+      finalPrice = 0;
+    }
+
+    return {
+      finalPrice: Math.round(finalPrice),
+      discountAmount: Math.round(discountAmount),
+      originalValue: numericPrice
+    };
+  };
+
   const formik = useFormik({
     initialValues: {
       gemstoneTypeId: "",
@@ -62,9 +104,11 @@ const EditDialog = ({
       cut: "",
       shape: "",
       color: "",
-      size: "", 
+      size: "",
       gemstonePrice: "",
-
+      discountType: "",
+      discountValue: "",
+      originalValue: "",
       certification: "",
       certificateNumber: "",
       image: null,
@@ -77,6 +121,14 @@ const EditDialog = ({
       try {
         const formData = new FormData();
 
+        // Calculate final price based on discount
+        const { finalPrice, originalValue } = calculateDiscountedPrice(
+          values.gemstonePrice,
+          values.discountType,
+          values.discountValue
+        );
+
+        // Append all form data
         formData.append("gemstoneTypeId", values.gemstoneTypeId);
         formData.append("origin", values.origin);
         formData.append("clarity", values.clarity);
@@ -84,27 +136,22 @@ const EditDialog = ({
         formData.append("shape", values.shape);
         formData.append("color", values.color);
         formData.append("size", values.size);
-        formData.append("gemstonePrice", values.gemstonePrice);
+        formData.append("gemstonePrice", finalPrice.toString()); // Send discounted price
+        formData.append("discountType", values.discountType || "");
+        formData.append("discountValue", values.discountValue || "");
+        formData.append("originalValue", originalValue.toString()); // Send original price
         formData.append("certification", values.certification);
         formData.append("certificateNumber", values.certificateNumber);
 
         if (values.image && typeof values.image !== "string") {
           formData.append("image", values.image);
         }
-        // Handle certificate file
-        if (
-          values.certificateFile &&
-          typeof values.certificateFile !== "string"
-        ) {
+        
+        if (values.certificateFile && typeof values.certificateFile !== "string") {
           formData.append("certificateFile", values.certificateFile);
         } else if (values.certificateFile === null) {
-          // Send flag to remove certificate
           formData.append("removeCertificate", "true");
         }
-
-        // for (let [key, value] of formData.entries()) {
-        //   console.log(key, value);
-        // }
 
         const res = await updateGemstoneVariant(gemstoneId, formData);
         if (res.status === 200) {
@@ -130,6 +177,7 @@ const EditDialog = ({
       setLoading(true);
       const response = await getGemstoneVariantById(gemstoneId);
       const data = response.data.data;
+      
       formik.setValues({
         gemstoneTypeId: data.gemstoneTypeId,
         origin: data.origin,
@@ -137,14 +185,17 @@ const EditDialog = ({
         cut: data.cut,
         shape: data.shape,
         color: data.color,
-        size: data.size || "", 
-        gemstonePrice: data.gemstonePrice,
-
+        size: data.size || "",
+        gemstonePrice: data.originalValue || data.gemstonePrice, // Show original price in form
+        discountType: data.discountType || "",
+        discountValue: data.discountValue || "",
+        originalValue: data.originalValue || data.gemstonePrice,
         certification: data.certification,
         certificateNumber: data.certificateNumber,
         image: data.imageUrl || null,
         certificateFile: data.certificateUrl || null,
       });
+      
       if (data.imageUrl) {
         setCurrentImage(data.imageUrl);
         setImagePreview(data.imageUrl);
@@ -159,6 +210,7 @@ const EditDialog = ({
       setLoading(false);
     }
   };
+
   const handleImageChange = (event) => {
     const file = event.currentTarget.files[0];
     if (file) {
@@ -189,6 +241,13 @@ const EditDialog = ({
     if (fileInput) fileInput.value = "";
   };
 
+  // Calculate current discount details
+  const discountDetails = calculateDiscountedPrice(
+    formik.values.gemstonePrice,
+    formik.values.discountType,
+    formik.values.discountValue
+  );
+
   useEffect(() => {
     if (isOpen && gemstoneId) {
       fetchGemstoneData();
@@ -216,6 +275,7 @@ const EditDialog = ({
           className="grid gap-4 py-4"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Existing fields remain the same */}
             <div className="space-y-2">
               <Label htmlFor="gemstoneTypeId">Gemstone Type</Label>
               <Select
@@ -335,7 +395,7 @@ const EditDialog = ({
               )}
             </div>
 
-             <div className="space-y-2">
+            <div className="space-y-2">
               <Label htmlFor="size">Size</Label>
               <Input
                 id="size"
@@ -346,11 +406,11 @@ const EditDialog = ({
                 onBlur={formik.handleBlur}
                 placeholder="e.g. 1.0 ct, 2.0 ct"
               />
-             
             </div>
 
+            {/* Original Price */}
             <div className="space-y-2">
-              <Label htmlFor="gemstonePrice">Gemstone Price (₹)</Label>
+              <Label htmlFor="gemstonePrice">Original Price (₹)</Label>
               <Input
                 id="gemstonePrice"
                 name="gemstonePrice"
@@ -359,7 +419,7 @@ const EditDialog = ({
                 value={formik.values.gemstonePrice}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder="Enter gemstone price"
+                placeholder="Enter original price"
                 onWheel={(e) => e.target.blur()}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -375,6 +435,98 @@ const EditDialog = ({
               )}
             </div>
 
+            {/* Discount Type */}
+            <div className="space-y-2">
+              <Label htmlFor="discountType">Discount Type</Label>
+              <Select
+                value={formik.values.discountType}
+                onValueChange={(value) => {
+                  formik.setFieldValue("discountType", value);
+                  if (!value) {
+                    formik.setFieldValue("discountValue", "");
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select discount type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FIXED">Fixed Amount</SelectItem>
+                  <SelectItem value="PERCENTAGE">Percentage</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Discount Value */}
+            <div className="space-y-2">
+              <Label htmlFor="discountValue">
+                Discount Value
+                {formik.values.discountType === "PERCENTAGE" ? " (%)" : " (₹)"}
+              </Label>
+              <Input
+                id="discountValue"
+                name="discountValue"
+                type="number"
+                step="0.01"
+                value={formik.values.discountValue}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                disabled={!formik.values.discountType}
+                placeholder={
+                  formik.values.discountType === "PERCENTAGE"
+                    ? "0-100"
+                    : "Enter amount"
+                }
+              />
+              {formik.touched.discountValue && formik.errors.discountValue && (
+                <div className="text-red-500 text-xs">
+                  {formik.errors.discountValue}
+                </div>
+              )}
+            </div>
+
+            {/* Price Summary */}
+            <div className="space-y-2 md:col-span-2">
+              <Label>Price Summary</Label>
+              <div className="p-4 border rounded-md bg-gray-50 space-y-2">
+                <div className="flex justify-between">
+                  <span>Original Price:</span>
+                  <span>₹ {parseFloat(formik.values.gemstonePrice || 0).toFixed(2)}</span>
+                </div>
+                
+                {formik.values.discountType && formik.values.discountValue && (
+                  <>
+                    <div className="flex justify-between">
+                      <span>Discount:</span>
+                      <span className="text-red-500">
+                        - {formik.values.discountValue}
+                        {formik.values.discountType === "PERCENTAGE" ? "%" : "₹"}
+                        {formik.values.discountType === "PERCENTAGE" && 
+                          ` (₹ ${discountDetails.discountAmount.toFixed(2)})`
+                        }
+                      </span>
+                    </div>
+                    <div className="flex justify-between font-semibold border-t pt-2">
+                      <span>Final Selling Price:</span>
+                      <span className="text-green-600">
+                        ₹ {discountDetails.finalPrice.toFixed(2)}
+                      </span>
+                    </div>
+                  </>
+                )}
+                
+                {!formik.values.discountType && (
+                  <div className="flex justify-between font-semibold">
+                    <span>Final Selling Price:</span>
+                    <span className="text-green-600">
+                      ₹ {parseFloat(formik.values.gemstonePrice || 0).toFixed(2)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Rest of the form fields remain the same */}
             <div className="space-y-2">
               <Label htmlFor="certification">Certification</Label>
               <Input
@@ -410,6 +562,7 @@ const EditDialog = ({
                 )}
             </div>
 
+            {/* Image and Certificate upload sections remain the same */}
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="image-edit">Gemstone Image</Label>
               <input

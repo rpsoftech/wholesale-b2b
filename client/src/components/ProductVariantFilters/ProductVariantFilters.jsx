@@ -356,7 +356,7 @@ const dailyWearOption =[
                 </Select>
               </div>
 
-              {/* <div className="space-y-2">
+              <div className="space-y-2">
                 <Label>Gemstone Variant</Label>
                 <Select
                   value={localFilters.gemstoneVariantId || ""}
@@ -370,12 +370,12 @@ const dailyWearOption =[
                   <SelectContent>
                     {filterOptions.gemstoneVariant.map((option, index) => (
                       <SelectItem key={index + 1} value={option.id}>
-                        {option.gemstoneType?.name} - {option.clarity}
+                        {option.gemstoneType?.name} - {option.shape} - {option.color} - {option.clarity}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div> */}
+              </div>
 
               {/* <div className="space-y-2">
                 <Label>Making Charge Category</Label>

@@ -96,7 +96,6 @@ const Advertisement = () => {
               </DialogHeader>
             ) : null}
 
-            <div className="relative ">
               <Link
                 to={data.redirectUrl || "#"}
                 className={`relative w-full h-full flex items-center justify-center  ${
@@ -107,17 +106,16 @@ const Advertisement = () => {
                   src={data.imageDesktopUrl}
                   alt="Announcement Banner"
                   loading="lazy"
-                  className="hidden sm:block w-auto h-auto xl:max-h-[80vh] object-contain rounded-xl shadow-2xl"
+                  className="hidden sm:block w-auto h-auto xl:max-h-[70vh] aspect-video object-cover rounded-xl shadow-2xl"
                 />
 
                 <img
                   src={data.imageMobileUrl || data.imageDesktopUrl}
                   alt="Announcement Banner"
                   loading="lazy"
-                  className="block sm:hidden w-auto h-auto max-h-[85vh] object-contain rounded-sm shadow-2xl"
+                  className="block sm:hidden w-full h-full max-h-[70vh] aspec-[9/16] object-cover rounded-sm shadow-2xl"
                 />
               </Link>
-            </div>
           </DialogContent>
         </DialogPortal>
       </Dialog>

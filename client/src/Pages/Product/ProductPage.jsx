@@ -546,6 +546,7 @@ const ProductPage = React.memo(() => {
                   autoPlay
                   loop
                   muted
+                   fetchPriority="high"
                   playsInline
                   className=" product-video w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${
@@ -557,7 +558,8 @@ const ProductPage = React.memo(() => {
                   src={image.imageUrl}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
                   className="product-image w-full h-full object-cover aspect-square"
-                  loading="lazy"
+                  loading="eager"
+                  fetchPriority="high"
                 />
               )}
             </SwiperSlide>
@@ -908,6 +910,7 @@ const ProductPage = React.memo(() => {
               {filterDisplayData.map((filter, idx) => (
                 <div key={idx} className="border-b pb-4">
                   <button
+                    aria-label={`Toggle ${filter.displayTitle} filter section`}
                     onClick={() => toggleSection(idx)}
                     className="w-full flex items-center gap-3 md:text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
                   >
@@ -976,6 +979,7 @@ const ProductPage = React.memo(() => {
             <div className="w-full px-4 pb-4 hidden md:block">
               <div className="border-b pb-4">
                 <button
+                  aria-label="Toggle price range filter section"
                   onClick={toggleDropdown}
                   className="w-full flex items-center gap-3 text-sm xl:text-md font-medium uppercase mb-2 text-left cursor-pointer"
                 >
@@ -1183,6 +1187,7 @@ const ProductPage = React.memo(() => {
                     />
                     {filters.search && (
                       <button
+                        aria-label="Clear search"
                         onClick={clearFilters}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
@@ -1191,6 +1196,7 @@ const ProductPage = React.memo(() => {
                     )}
                   </div>
                   <button
+                    aria-label="Clear all filters"
                     onClick={clearFilters}
                     className="hidden md:block text-white px-6 py-3 bg-[#ce967e] cp hover:shadow-md transition duration-200 text-xs sm:text-sm md:text-xs xl:text-sm font-medium  "
                   >
@@ -1208,6 +1214,7 @@ const ProductPage = React.memo(() => {
 
                   <div className="gap-3 hidden md:flex">
                     <Select
+                    aria-label="Select number of products to show"
                       value={filters.limit?.toString() || "12"}
                       onValueChange={(value) => {
                         handleFilterChangeHook({
@@ -1241,7 +1248,7 @@ const ProductPage = React.memo(() => {
                       </SelectContent>
                     </Select>
 
-                    <Select value={sort} onValueChange={handleSortChange}>
+                    <Select aria-label="Sort products" value={sort} onValueChange={handleSortChange}>
                       <SelectTrigger className="w-auto bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
                         <SelectValue placeholder="Sort by" />
                       </SelectTrigger>
@@ -1271,6 +1278,7 @@ const ProductPage = React.memo(() => {
                     const isProductWishlisted = isInWishlist(product.id);
                     return (
                       <Link
+                        aria-label={`View details for ${product.name}`}
                         to={`/shop-all/details/${product?.productVariantSlug}`}
                         key={`${product.id}-${index}`}
                         className="product-card bg-white   hover:shadow-md group transition duration-200 overflow-hidden relative"
@@ -1559,14 +1567,16 @@ const ProductPage = React.memo(() => {
                 <DrawerClose asChild>
                   <Button
                     variant="outline"
+                    aria-label="Cancel comparison"
                     className="flex-1 text-xs sm:text-sm lg:text-xs xl:text-sm rounded-sm"
                   >
                     Cancel
                   </Button>
                 </DrawerClose>
                 {compareProducts.length > 1 && (
-                  <Button asChild className="flex-1 bg-brown">
+                  <Button aria-label="Compare selected products" asChild className="flex-1 bg-brown">
                     <Link
+                      aria-label="Compare selected products"
                       to={`/compare?compare=${compareProducts
                         .map((p) => p.productVariantSlug)
                         .join(",")}`}

@@ -86,6 +86,7 @@ const ShareButton = ({
             <div className="flex flex-wrap gap-6 sm:gap-6 lg:gap-10 justify-center">
               <div className="flex flex-col items-center">
                 <WhatsappShareButton
+                  aria-label="Share on WhatsApp"
                   url={url}
                   title={shareText}
                   className="rounded-sm transition-transform hover:scale-110"
@@ -97,6 +98,7 @@ const ShareButton = ({
 
               <div className="flex flex-col items-center">
                 <TwitterShareButton
+                  aria-label="Share on Twitter"
                   url={url}
                   title={shareText}
                   className="rounded-sm transition-transform hover:scale-110"
@@ -107,6 +109,7 @@ const ShareButton = ({
               </div>
               <div className="flex flex-col items-center">
                 <FacebookShareButton
+                  aria-label="Share on Facebook"
                   url={url}
                   quote={shareText}
                   className="rounded-sm transition-transform hover:scale-110"
@@ -118,6 +121,7 @@ const ShareButton = ({
 
               <div className="flex flex-col items-center">
                 <EmailShareButton
+                  aria-label="Share via Email"
                   url={url}
                   subject={`${title} - Jewelry Piece`}
                   body={`${shareText}\n\n`}
@@ -142,6 +146,7 @@ const ShareButton = ({
                     navigator.clipboard.writeText(url);
                     toast.success("Link copied to clipboard!");
                   }}
+                  aria-label="Copy link to clipboard"
                   className="bg-brown text-white px-4 py-2 text-xs sm:text-sm hover:bg-brown-dark transition-colors"
                 >
                   Copy
