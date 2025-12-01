@@ -370,7 +370,7 @@ const dailyWearOption =[
                   <SelectContent>
                     {filterOptions.gemstoneVariant.map((option, index) => (
                       <SelectItem key={index + 1} value={option.id}>
-                        {option.gemstoneType?.name} - {option.shape} - {option.color} - {option.clarity}
+                        {option.gemstoneType?.name} - {option.shape} - {option.color} - {option.gemstonePrice}
                       </SelectItem>
                     ))}
                   </SelectContent>
