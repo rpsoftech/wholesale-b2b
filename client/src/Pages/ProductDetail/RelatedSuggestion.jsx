@@ -12,6 +12,7 @@ const RelatedSuggestions = React.memo(({ product }) => {
   const { convertPrice, currency, getCurrencySymbol } =
     useContext(CurrencyContext);
     
+    
 
   const displayPrice = (price) => {
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
@@ -39,7 +40,7 @@ const RelatedSuggestions = React.memo(({ product }) => {
         key={idx}
         className="flex-shrink-0 w-[45vw] sm:w-[30vw] md:w-[22vw] lg:w-[15vw] hover:shadow-lg transition-shadow duration-300 ease-in-out"
       >
-        <Link to={`/shop-all/details/${product?.productVariantSlug}`}>
+        <Link aria-label={`View details of ${product.productVariantTitle}`} to={`/shop-all/details/${product?.productVariantSlug}`}>
           <div className="bg-white flex flex-col">
             <div className="relative w-full aspect-square  overflow-hidden">
               {product.productVariantImage.length > 0 ? (
@@ -66,12 +67,12 @@ const RelatedSuggestions = React.memo(({ product }) => {
                           muted
                           playsInline
                           className="w-full h-full object-cover"
-                          alt={`${product.products?.name} - Video ${index + 1}`}
+                          alt={`${product.productVariantTitle} - Video ${index + 1}`}
                         />
                       ) : (
                         <img
                           src={media.imageUrl}
-                          alt={`${product.products?.name} - ${index + 1}`}
+                          alt={`${product.productVariantTitle} - ${index + 1}`}
                           loading="lazy"
                           className="w-full h-full object-cover"
                         />

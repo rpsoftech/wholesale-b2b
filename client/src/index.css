@@ -155,10 +155,12 @@ body {
 
 .poppins {
   font-family: "Poppins", sans-serif !important;
+  font-display: swap;
 }
 
 .marcellus {
   font-family: "Marcellus", serif;
+  font-display: swap;
 }
 
 .button-brown {
@@ -525,9 +527,11 @@ body {
 
 .montserrat {
   font-family: "Montserrat", sans-serif !important;
+  font-display: swap;
 }
 .barlow {
   font-family: "Barlow", sans-serif !important;
+  font-display: swap;
 }
 .bg-cream {
   background-color: #fee698 !important;
@@ -626,6 +630,7 @@ body {
 
 .jodit-wysiwyg * {
   font-family: Poppins, sans-serif !important;
+  font-display: swap;
   /* font-size: 12px !important; */
   width: 100% !important;
 }
@@ -693,6 +698,7 @@ body {
 }
 .imperial {
   font-family: "Imperial Script", cursive !important;
+  font-display: swap;
 }
 
 /* Add this to your CSS file Daily wear effect  */
@@ -788,8 +794,6 @@ body {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-
-
 .product-card:hover .wishlist-btn,
 .product-card:hover .compare-btn {
   opacity: 1;
@@ -836,7 +840,7 @@ body {
 
 .product-card:hover .product-image,
 .product-card:hover .product-video {
-  transform:  rotate(2deg);
+  transform: rotate(2deg);
 }
 
 /* Overlay effect on hover */
@@ -935,6 +939,6 @@ body {
   border-radius: 12px 0 0 12px !important;
 }
 
-.react-tel-input  {
+.react-tel-input {
   border-radius: 12px 0 0 12px !important;
 }

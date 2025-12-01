@@ -28,7 +28,7 @@ const AboutBanner = () => {
             src="/home/AbBanner.webp"
             alt="Diamonds"
             loading="lazy"
-            className="mx-auto h-[200px] sm:h-[350px] md:h-[400px]  xl:h-[500px] object-cover w-full max-w-full shadow-md"
+            className="mx-auto h-[200px] sm:h-[350px] md:h-[400px]  xl:h-[500px] object-cover aspect-video w-full max-w-full shadow-md"
           />
         </div>
         <p className="text-sm md:text-base xl:text-lg text-pretty font-medium text-black px-4 md:px-6 leading-relaxed  max-w-7xl mx-auto pb-2 sm:pb-1">

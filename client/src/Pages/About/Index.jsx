@@ -8,7 +8,7 @@ const About = () => {
   }, []);
 
   return (
-    <>
+    <main>
       <SEOProvider
         title="About Jupi Diamonds | Crafting Timeless Elegance"
         description="Discover the story behind Jupi Diamonds Jewelry - our commitment to exquisite craftsmanship, sustainable practices, and creating personalized fine jewelry that tells your unique story."
@@ -48,7 +48,8 @@ const About = () => {
                 src="/home/Rectangle.webp"
                 alt="Diamond Ring"
                 loading="lazy"
-                className="w-full h-full object-contain hover:scale-110 transition-all duration-300 ease-in-out"
+                aria-label="Diamond Ring"
+                className="w-full h-full object-cover aspect-square hover:scale-110 transition-all duration-300 ease-in-out"
               />
             </div>
           </div>
@@ -69,7 +70,8 @@ const About = () => {
                 src="/home/Subtract.webp"
                 alt="Diamond Ring"
                 loading="lazy"
-                className="w-full h-full object-contain hover:scale-110 transition-all duration-300 ease-in-out"
+                aria-label="Diamond Ring"
+                className="w-full h-full object-cover aspect-square hover:scale-110 transition-all duration-300 ease-in-out"
               />
             </div>
           </div>
@@ -80,7 +82,7 @@ const About = () => {
           across generations. Your story deserves brilliance.
         </p>
       </section>
-    </>
+    </main>
   );
 };
 

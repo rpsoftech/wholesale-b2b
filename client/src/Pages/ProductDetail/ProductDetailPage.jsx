@@ -327,27 +327,27 @@ export default function ProductDetailPage() {
 
   const metalPrice = currentVariant?.metalPrice || 0;
   const gemsPrice = currentVariant?.gemstoneVariant.gemstonePrice || {};
-  console.log("gemsPrice", gemsPrice);
+  // console.log("gemsPrice", gemsPrice);
   const sideDiamondPrice = currentVariant?.totalPriceSideDiamond || 0;
 
   const gemsWeight = currentVariant?.gemstoneWeightInCarat || 0;
-  console.log("sideDiamondPrice", sideDiamondPrice);
+  // console.log("sideDiamondPrice", sideDiamondPrice);
 
   // Get main gemstone price (before discount)
   let mainGemstonePrice = gemsPrice * gemsWeight || 0;
-  console.log("mainGemstonePrice", mainGemstonePrice);
+  // console.log("mainGemstonePrice", mainGemstonePrice);
 
   // const gemstoneDiscounts = currentVariant?.GemstoneDiscount || null;
   // console.log("gemstoneDiscounts", gemstoneDiscounts);
 
   const makingChargePrice = currentVariant?.makingChargePrice || 0;
   const discount = currentVariant?.GlobalDiscount || 0;
-  console.log("discount", discount);
+  // console.log("discount", discount);
 
   const gstPercentage = currentVariant?.gst || 0;
 
   // Apply gemstone discount ONLY to main gemstone price
-  console.log("mainGemstonePrice", mainGemstonePrice);
+  // console.log("mainGemstonePrice", mainGemstonePrice);
 
   let mainGemstonePriceAfterDiscount = mainGemstonePrice;
 
@@ -374,23 +374,23 @@ export default function ProductDetailPage() {
   // Now combine discounted main gemstone + side diamonds
   const totalGemstonePriceAfterDiscount =
     mainGemstonePriceAfterDiscount + sideDiamondPrice;
-  console.log(
-    "totalGemstonePriceAfterDiscount",
-    totalGemstonePriceAfterDiscount
-  );
+  // console.log(
+  //   "totalGemstonePriceAfterDiscount",
+  //   totalGemstonePriceAfterDiscount
+  // );
 
   const previousGemstonePriceAfterDiscount =
     (currentVariant?.gemstoneVariant.originalValue *
       currentVariant?.gemstoneWeightInCarat || 0) + sideDiamondPrice;
-  console.log(
-    "previousGemstonePriceAfterDiscount",
-    previousGemstonePriceAfterDiscount
-  );
+  // console.log(
+  //   "previousGemstonePriceAfterDiscount",
+  //   previousGemstonePriceAfterDiscount
+  // );
 
   // Calculate base cost before GST (Metal + Total Gemstone After Discount + Making Charges)
   let baseCost =
     metalPrice + totalGemstonePriceAfterDiscount + makingChargePrice;
-  console.log("baseCost01", baseCost);
+  // console.log("baseCost01", baseCost);
 
   // Apply global discount based on discount type
   if (discount && discount.discountType) {
@@ -399,7 +399,7 @@ export default function ProductDetailPage() {
     } else if (discount.discountType === "PERCENTAGE") {
       baseCost -= (baseCost * discount.discountValue) / 100;
     }
-    console.log("baseCost after global discount", baseCost);
+    // console.log("baseCost after global discount", baseCost);
   }
 
   // Ensure baseCost doesn't go below 0
@@ -407,11 +407,11 @@ export default function ProductDetailPage() {
 
   // Calculate GST amount
   const gstAmount = (baseCost * gstPercentage) / 100;
-  console.log("gstAmount", gstAmount);
+  // console.log("gstAmount", gstAmount);
 
   // Final price
   const finalPrice = baseCost + gstAmount;
-  console.log("finalPrice", finalPrice);
+  // console.log("finalPrice", finalPrice);
 
   return (
     <>
@@ -462,6 +462,7 @@ export default function ProductDetailPage() {
                         playsInline
                         className="object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                         alt={product.name}
+                        fetchPriority="high"
                       />
                     ) : (
                       <img
@@ -475,7 +476,8 @@ export default function ProductDetailPage() {
                         }}
                         src={selectedImage}
                         alt={product.name}
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="high"
                         className="cursor-zoom-in object-fill w-full h-full max-h-[350px] sm:max-h-[450px] md:max-h-[500px] xl:max-h-[600px]"
                       />
                     )
@@ -501,7 +503,7 @@ export default function ProductDetailPage() {
                     <div
                       key={idx}
                       onClick={() => setSelectedImage(img.imageUrl)}
-                      className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-20 flex-shrink-0 border cursor-pointer ${
+                      className={`w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-24 aspect-square flex-shrink-0 border cursor-pointer ${
                         selectedImage === img.imageUrl
                           ? "border-brown"
                           : "border-gray-300"
@@ -512,15 +514,16 @@ export default function ProductDetailPage() {
                           src={img.imageUrl}
                           muted
                           playsInline
-                          className="w-full h-full object-fill"
+                          className="w-full h-full object-cover aspect-square"
                           alt={`Thumbnail ${idx + 1}`}
                         />
                       ) : (
                         <img
                           src={img.imageUrl}
                           alt={`Thumbnail ${idx + 1}`}
-                          loading="lazy"
-                          className="w-full h-full object-fill"
+                          loading="eager"
+                          fetchPriority="high"
+                          className="w-full h-full object-cover aspect-square"
                         />
                       )}
                     </div>
@@ -575,6 +578,7 @@ export default function ProductDetailPage() {
                     Jewellery Material
                   </label>
                   <select
+                  aria-label="Jewellery Material  selection"
                     value={selectedMetalVariant?.id}
                     onChange={(e) => {
                       const selected = product.groupedVariants.find(
@@ -602,6 +606,7 @@ export default function ProductDetailPage() {
                     Metal Color
                   </label>
                   <select
+                    aria-label="Metal Color selection"
                     value={selectedColor?.color}
                     onChange={(e) => {
                       const selected = currentGroup?.colors.find(
@@ -625,6 +630,7 @@ export default function ProductDetailPage() {
                       Select Screw Option
                     </label>
                     <select
+                    aria-label="Screw Option selection"
                       value={selectedScrewOptionId}
                       onChange={(e) => setSelectedScrewOptionId(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -654,6 +660,7 @@ export default function ProductDetailPage() {
                       )}
                     </label>
                     <select
+                      aria-label={`${product.jewelryType?.name} Size selection`}
                       value={selectedProductSizeId}
                       onChange={(e) => setSelectedProductSizeId(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -691,6 +698,7 @@ export default function ProductDetailPage() {
                       </a>
                     </label>
                     <select
+                      aria-label="Chain Style selection"
                       value={selectedChainStyle}
                       onChange={(e) => setSelectedChainStyle(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
