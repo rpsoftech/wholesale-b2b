@@ -141,7 +141,7 @@ const gemstoneVariantController = {
       origin,
       certification,
       certificateNumber,
-      discountType,
+      discountType ,
       discountValue,
       originalValue,
     } = request.body;
@@ -169,7 +169,9 @@ const gemstoneVariantController = {
         certificateUrl = null; // Explicitly set to null to remove
       }
 
-      const staffId = request.session?.admin?.id;
+      const staffId = request?.session?.admin?.id;
+
+      const processedDiscountType = discountType === "" ? null : discountType;
 
       const result = await gemstoneVariantService.updateGemstoneVariant({
         id,
@@ -189,7 +191,7 @@ const gemstoneVariantController = {
         imageUrl: image,
         certificateUrl,
         staffId,
-        discountType,
+        discountType:processedDiscountType,
         discountValue,
         originalValue,
       });

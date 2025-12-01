@@ -1036,7 +1036,7 @@ const AllProducts = () => {
                   "Image",
                   "Product Name",
                   // "Jewellery Type",
-                  "Stock",
+                  // "Stock",
                   // "Metal ",
                   // "Gemstone ",
                   "Daily Wear",
@@ -1097,23 +1097,23 @@ const AllProducts = () => {
                         {item.metalVariant?.purityLabel} -{" "}
                         {item.metalColor?.name}
                       </span>
-                      <span className="font-medium text-xs">
-                        {item.gemstoneVariant?.gemstoneType?.name} -
-                        {item.gemstoneVariant?.clarity}
+                      <span className="font-medium text-xs truncate">
+                        {item.gemstoneVariant?.gemstoneType?.name} - {" "}
+                         {item.gemstoneVariant?.shape} - {item.gemstoneVariant?.color} - {item.gemstoneVariant?.gemstonePrice ? `₹${item.gemstoneVariant?.gemstonePrice}` : "N/A"}
                       </span>
                       <span className="font-medium text-xs">
                         ₹{item.finalPrice}
                       </span>
                     </TableCell>
 
-                    <TableCell className="min-w-[80px]">
+                    {/* <TableCell className="min-w-[80px]">
                       <div className="flex items-center justify-center">
                         <EditableStockCell
                           variant={item}
                           onStockUpdate={handleStockUpdate}
                         />
                       </div>
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="min-w-[120px]">
                       <Select
                         value={item.dailyWear || ""}
@@ -1187,7 +1187,7 @@ const AllProducts = () => {
                         ? "%"
                         : ""}
                     </TableCell> */}
-                    <TableCell className="min-w-[80px] truncate">
+                    <TableCell className="min-w-[130px] ">
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
