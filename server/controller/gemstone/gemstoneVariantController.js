@@ -141,6 +141,9 @@ const gemstoneVariantController = {
       origin,
       certification,
       certificateNumber,
+      discountType,
+      discountValue,
+      originalValue,
     } = request.body;
 
     const removeCertificate = request.body.removeCertificate === "true";
@@ -186,6 +189,9 @@ const gemstoneVariantController = {
         imageUrl: image,
         certificateUrl,
         staffId,
+        discountType,
+        discountValue,
+        originalValue,
       });
 
       return successResponse(

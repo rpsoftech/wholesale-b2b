@@ -47,10 +47,10 @@ const CurrencyToggle = ({ currencyList }) => {
       <button
         onClick={toggleDropdown}
         aria-label={`Toggle currency dropdown`}
-        className="flex items-center text-black gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
+        className="flex items-center text-black sm:text-[#ffffff] gap-1 focus:outline-none hover:opacity-80 transition-opacity cursor-pointer"
       >
         <span className="hidden sm:block">({selectedCurrency})</span>
-        <span className="-mt-0.5 text-[17px] xl:text-md text-black">
+        <span className="-mt-0.5 text-[17px] xl:text-md text-black sm:text-[#ffffff]">
           {currencyIcons[selectedCurrency] || currencyList.find(c => c.code === selectedCurrency)?.symbol}
         </span>
         <IoIosArrowDown

@@ -313,8 +313,23 @@ export default function ProductDetailsPage() {
     { label: "Clarity", value: product.gemstoneVariant?.clarity },
     { label: "Cut", value: product.gemstoneVariant?.cut },
     {
-      label: "Price",
+      label: "Gemstone Price",
       value: formatPrice(product.gemstoneVariant?.gemstonePrice),
+    },
+    {
+      label: "Original Value",
+      value: formatPrice(product.gemstoneVariant?.originalValue),
+    },
+    {
+      label: "Discount Type",
+      value: product.gemstoneVariant?.discountType,
+    },
+    {
+      label: "Discount Value",
+      value:
+        product?.gemstoneVariant?.discountType === "PERCENTAGE"
+          ? `${product?.gemstoneVariant?.discountValue}%`
+          : formatPrice(product?.gemstoneVariant?.discountValue),
     },
     { label: "Shape", value: product.gemstoneVariant?.shape },
     // {

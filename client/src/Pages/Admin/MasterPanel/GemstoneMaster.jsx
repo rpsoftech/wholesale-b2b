@@ -634,6 +634,7 @@ const GemstoneMaster = () => {
                   // "Clarity",
                   "Size",
                   "Price",
+                  "Discount",
                   "Certification",
                   "Certificate No.",
                   "Certificate PDF",
@@ -653,7 +654,7 @@ const GemstoneMaster = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={12} className="h-20 text-center">
+                  <TableCell colSpan={15} className="h-20 text-center">
                     <DataLoading />
                   </TableCell>
                 </TableRow>
@@ -696,7 +697,23 @@ const GemstoneMaster = () => {
                       {item.size || "-"}
                     </TableCell>
                     <TableCell className="min-w-[100px]">
-                      ₹ {item.gemstonePrice || "N/A"}
+                      {item.discountValue ? (
+                        <div className="flex flex-col items-center gap-1">
+                          <span className="line-through text-red-500">
+                            ₹ {item.originalValue || "N/A"}
+                          </span>
+                          <span>₹ {item.gemstonePrice || "N/A"}</span>
+                        </div>
+                      ) : (
+                        <span>₹ {item.gemstonePrice || "N/A"}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
+                      {item?.discountType || item?.discountValue
+                        ? item.discountType === "PERCENTAGE"
+                          ? `${item.discountValue}% OFF`
+                          : `Flat ₹${item.discountValue}`
+                        : "N/A"}
                     </TableCell>
 
                     <TableCell className="min-w-[80px]">
@@ -832,7 +849,7 @@ const GemstoneMaster = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={12} className="h-24 text-center">
+                  <TableCell colSpan={15} className="h-24 text-center">
                     <div className="flex justify-center items-center">
                       <span className="text-gray-500">No Data Available</span>
                     </div>

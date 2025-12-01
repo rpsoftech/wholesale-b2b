@@ -135,6 +135,7 @@ const GemstoneMasterHistory = () => {
                 "Color",
                 "Clarity",
                 "Price",
+                "Discount",
                 "Updated By",
                 "Updated At",
               ].map((field) => (
@@ -150,7 +151,7 @@ const GemstoneMasterHistory = () => {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-20 text-center">
+                <TableCell colSpan={8} className="h-20 text-center">
                   <DataLoading />
                 </TableCell>
               </TableRow>
@@ -163,7 +164,25 @@ const GemstoneMasterHistory = () => {
                   </TableCell>
                   <TableCell>{item.colorLabel}</TableCell>
                   <TableCell>{item.clarityLabel}</TableCell>
-                  <TableCell>₹{item.gemstonePriceInCarat} carat</TableCell>
+                  <TableCell className="min-w-[100px]">
+                    {item.discountValue ? (
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="line-through text-red-500">
+                          ₹ {item.originalValue || "N/A"}
+                        </span>
+                        <span>₹ {item.gemstonePriceInCarat || "N/A"}</span>
+                      </div>
+                    ) : (
+                      <span>₹ {item.gemstonePriceInCarat || "N/A"}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="min-w-[100px]">
+                    {item?.discountType || item?.discountValue
+                      ? item.discountType === "PERCENTAGE"
+                        ? `${item.discountValue}% OFF`
+                        : `Flat ₹${item.discountValue}`
+                      : "N/A"}
+                  </TableCell>
                   <TableCell>{item.updatedBy.name}</TableCell>
                   <TableCell>
                     {format(new Date(item.updatedAt), "dd MMM yyyy, hh:mm a")}
@@ -172,7 +191,7 @@ const GemstoneMasterHistory = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-20 text-center">
+                <TableCell colSpan={8} className="h-20 text-center">
                   <div className="flex justify-center items-center">
                     <span className="text-gray-500">No History Available</span>
                   </div>
