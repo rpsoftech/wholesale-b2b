@@ -576,7 +576,7 @@ const Navbar = () => {
                     />
                   </div>
 
-                  <div className="absolute left-0 top-full w-full bg-white shadow-xl border-t z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-in-out">
+                  <div className="absolute left-0 top-full min-h-[200px] w-full bg-white shadow-xl border-t z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-in-out">
                     <div className="max-w-screen-lg xl:max-w-screen-xl mx-auto px-8 py-8 grid grid-cols-[3fr_2fr] gap-10">
                       <div className="grid grid-cols-3 gap-8">
                         {megaMenu.categories.map((category, catIndex) => (
