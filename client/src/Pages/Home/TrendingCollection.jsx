@@ -88,9 +88,7 @@ const TrendingCollections = React.memo(({ products }) => {
                   muted
                   playsInline
                   className="w-full h-full object-cover aspect-square"
-                  aria-label={`${product.productVariantTitle} video ${index + 1}`}
-                  // Add preload="none" for lazy loading videos
-                  preload="none"
+                  aria-label={`${product.productVariantTitle} video ${index + 1}`}                  
                 />
               ) : (
                 <img

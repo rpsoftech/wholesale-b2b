@@ -546,7 +546,6 @@ const ProductPage = React.memo(() => {
                   autoPlay
                   loop
                   muted
-                  preload="metadata"
                   playsInline
                   className=" product-video w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${
