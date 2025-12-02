@@ -546,7 +546,8 @@ const ProductPage = React.memo(() => {
                   autoPlay
                   loop
                   muted
-                   fetchPriority="high"
+                  fetchPriority="high"
+                  decoding="async"
                   playsInline
                   className=" product-video w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${
@@ -560,6 +561,7 @@ const ProductPage = React.memo(() => {
                   className="product-image w-full h-full object-cover aspect-square"
                   loading="eager"
                   fetchPriority="high"
+                  decoding="async"
                 />
               )}
             </SwiperSlide>
@@ -1214,7 +1216,7 @@ const ProductPage = React.memo(() => {
 
                   <div className="gap-3 hidden md:flex">
                     <Select
-                    aria-label="Select number of products to show"
+                      aria-label="Select number of products to show"
                       value={filters.limit?.toString() || "12"}
                       onValueChange={(value) => {
                         handleFilterChangeHook({
@@ -1248,7 +1250,11 @@ const ProductPage = React.memo(() => {
                       </SelectContent>
                     </Select>
 
-                    <Select aria-label="Sort products" value={sort} onValueChange={handleSortChange}>
+                    <Select
+                      aria-label="Sort products"
+                      value={sort}
+                      onValueChange={handleSortChange}
+                    >
                       <SelectTrigger className="w-auto bg-[#f7f3f3] text-xs sm:text-sm md:text-xs xl:text-sm font-medium text-gray-700 px-4 py-2 border border-gray-200 focus:ring-none border-none rounded-none cp focus:outline-none">
                         <SelectValue placeholder="Sort by" />
                       </SelectTrigger>
@@ -1574,7 +1580,11 @@ const ProductPage = React.memo(() => {
                   </Button>
                 </DrawerClose>
                 {compareProducts.length > 1 && (
-                  <Button aria-label="Compare selected products" asChild className="flex-1 bg-brown">
+                  <Button
+                    aria-label="Compare selected products"
+                    asChild
+                    className="flex-1 bg-brown"
+                  >
                     <Link
                       aria-label="Compare selected products"
                       to={`/compare?compare=${compareProducts

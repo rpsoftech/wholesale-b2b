@@ -92,11 +92,11 @@ const Advertisement = () => {
             <VisuallyHidden asChild>
               <DialogTitle>{data.title || "Announcement"}</DialogTitle>
             </VisuallyHidden>
-              <VisuallyHidden asChild>
+            <VisuallyHidden asChild>
               <DialogDescription>Dialog content</DialogDescription>
             </VisuallyHidden>
             {(data.title || data.content) && (
-              <DialogHeader className={'!text-left'}>
+              <DialogHeader className={"!text-left"}>
                 {data.title && <DialogTitle>{data.title}</DialogTitle>}
 
                 {data.content ? (
@@ -116,21 +116,23 @@ const Advertisement = () => {
               className={`relative w-full h-full flex items-center justify-center  ${
                 data.redirectUrl ? "cursor-pointer" : ""
               }`}
-              aria-label='Announcement Banner Link'
+              aria-label="Announcement Banner Link"
             >
               <img
                 src={data.imageDesktopUrl}
                 alt="Announcement Banner"
                 loading="eager"
                 fetchPriority="high"
+                decoding="async"
                 className="hidden sm:block w-auto h-auto xl:max-h-[70vh] aspect-video object-cover rounded-xl shadow-2xl"
               />
 
               <img
                 src={data.imageMobileUrl || data.imageDesktopUrl}
                 alt="Announcement Banner"
-                  loading="eager"
+                loading="eager"
                 fetchPriority="high"
+                decoding="async"
                 className="block sm:hidden w-full h-full max-h-[70vh] aspec-[9/16] object-cover rounded-sm shadow-2xl"
               />
             </Link>

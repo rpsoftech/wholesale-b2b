@@ -10,27 +10,30 @@ import { FiImage } from "react-icons/fi";
 import { AuthContext } from "../../Context/Auth";
 
 const RecentlyViewed = React.memo(() => {
-  const { convertPrice, currency, getCurrencySymbol } = useContext(CurrencyContext);
+  const { convertPrice, currency, getCurrencySymbol } =
+    useContext(CurrencyContext);
   const { recentlyViewed, addToRecentlyViewed } = useContext(AuthContext);
   const [localRecentlyViewed, setLocalRecentlyViewed] = useState([]);
 
   useEffect(() => {
     // Check localStorage for recently viewed items
-    const storedItems = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+    const storedItems = JSON.parse(
+      localStorage.getItem("recentlyViewed") || "[]"
+    );
     setLocalRecentlyViewed(storedItems);
   }, []);
 
   // Combine server-side and local storage recently viewed items
   const allRecentlyViewed = [...recentlyViewed, ...localRecentlyViewed]
-    .filter((product, index, self) => 
-      index === self.findIndex((p) => p.id === product.id)
+    .filter(
+      (product, index, self) =>
+        index === self.findIndex((p) => p.id === product.id)
     )
     .slice(0, 8); // Limit to 8 items
 
   if (allRecentlyViewed.length === 0) {
     return null;
   }
-  
 
   const displayPrice = (price) => {
     return `${getCurrencySymbol(currency)}${convertPrice(price).toLocaleString(
@@ -55,7 +58,10 @@ const RecentlyViewed = React.memo(() => {
               key={idx}
               className="flex-shrink-0 w-[45vw] sm:w-[30vw] md:w-[22vw] lg:w-[15vw] hover:shadow-lg transition-shadow duration-300 ease-in-out"
             >
-              <Link aria-label={`View details for ${product.productVariantTitle}`} to={`/shop-all/details/${product?.productVariantSlug}`}>
+              <Link
+                aria-label={`View details for ${product.productVariantTitle}`}
+                to={`/shop-all/details/${product?.productVariantSlug}`}
+              >
                 <div className="bg-white flex flex-col">
                   <div className="relative w-full aspect-square overflow-hidden">
                     {product.productVariantImage?.length > 0 ? (
@@ -79,19 +85,25 @@ const RecentlyViewed = React.memo(() => {
                                 src={media.imageUrl}
                                 loading="eager"
                                 fetchPriority="high"
+                                decoding="async"
                                 autoPlay
                                 loop
                                 muted
                                 playsInline
                                 className="w-full h-full object-cover"
-                                alt={`${product.productVariantTitle} - Video ${index + 1}`}
+                                alt={`${product.productVariantTitle} - Video ${
+                                  index + 1
+                                }`}
                               />
                             ) : (
                               <img
                                 src={media.imageUrl}
                                 loading="eager"
                                 fetchPriority="high"
-                                alt={`${product.productVariantTitle} - ${index + 1}`}
+                                decoding="async"
+                                alt={`${product.productVariantTitle} - ${
+                                  index + 1
+                                }`}
                                 className="w-full h-full object-cover"
                               />
                             )}
@@ -105,7 +117,7 @@ const RecentlyViewed = React.memo(() => {
                       </div>
                     )}
                   </div>
-                  
+
                   <h3 className="mt-2 py-1 px-3 line-clamp-2 text-[12px] md:text-sm xl:text-sm font-normal-snug text-gray-700 text-wrap">
                     {product.productVariantTitle?.slice(0, 50) + "..."}
                   </h3>

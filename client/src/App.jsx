@@ -115,7 +115,7 @@ function App() {
     if (location.pathname === "/" && firstLoadRef.current) {
       firstLoadRef.current = false;
       setIsLoading(true);
-      loaderTimerRef.current = setTimeout(() => setIsLoading(false), 2600); // shorter 3s
+      loaderTimerRef.current = setTimeout(() => setIsLoading(false), 2000); // shorter 2s
       return () => clearTimeout(loaderTimerRef.current);
     }
     // For route changes, don't show global loader — rely on route transition UI per page.
@@ -233,7 +233,7 @@ function App() {
 
   return (
     <>
-      <main className="poppins conatiner mx-auto">
+      <main className="poppins conatiner mx-auto h-screen">
         {isLoading && location.pathname === "/" ? (
           <DiamondLoader />
         ) : (
