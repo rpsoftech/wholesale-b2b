@@ -152,7 +152,26 @@ body {
 .border-gray {
   border-color: #868686;
 }
+@font-face {
+  font-family: "Poppins";
+  src: url("/client/public/Poppins/Poppins-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: optional;
+}
 
+@font-face {
+  font-family: "Poppins";
+  src: url("/client/public/Poppins/Poppins-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/client/public/Poppins/Poppins-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-display: optional;
+}
 
 .poppins {
   font-family: "Poppins", sans-serif !important;

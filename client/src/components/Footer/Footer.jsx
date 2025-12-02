@@ -78,7 +78,7 @@ const MobileFooter = () => {
 
   return (
     <div
-      className="block md:hidden text-black space-y-0"
+      className="block md:hidden text-black bg-white space-y-0"
       aria-label="Footer navigation"
     >
       <FooterDropdown title="Support Center" idSuffix="support-center">
@@ -324,7 +324,7 @@ const Footer = () => {
   };
 
   return (
-    <footer >
+    <footer className="min-h-[calc(100vh-7rem)] sm:min-h-[calc(100vh-5rem)] bg-white">
       <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
         {/* Support Center */}
         <div className="hidden md:block" aria-label="Support Center">
