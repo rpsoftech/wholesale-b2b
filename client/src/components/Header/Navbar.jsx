@@ -505,7 +505,7 @@ const Navbar = () => {
       { title: "BRACELETS" },
       { title: "MEN'S COLLECTION" },
       { title: "GIFTS" },
-      { title: "Design Your Own", path: "/design-your-own" },
+      { title: "DESIGN YOUR OWN", path: "/design-your-own" },
     ],
     []
   );
@@ -542,7 +542,7 @@ const Navbar = () => {
             </video>
           </Link>
 
-          <ul className="hidden lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs md:text-[11px] xl:text-sm font-normal text-black">
+          <ul className="hidden tracking-wide lg:flex items-center space-x-3 mr-10 xl:space-x-8 text-xs md:text-[11px] xl:text-sm font-normal text-black">
             {navItems.map((item, index) => {
               const megaMenu = megaMenuData[item.title];
 

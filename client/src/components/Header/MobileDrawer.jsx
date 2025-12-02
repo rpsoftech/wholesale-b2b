@@ -222,7 +222,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
       )}
 
       <div
-        className={`drawer-container fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
+        className={`drawer-container tracking-wide fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Main navigation"
@@ -298,7 +298,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
             onClick={() => setIsOpen(false)}
             aria-label="Design your own jewelry"
           >
-            <span className="text-sm font-medium text-gray-800">Design Your Own</span>
+            <span className="text-sm font-medium text-gray-800">DESIGN YOUR OWN</span>
           </Link>
 
           <div className="overflow-x-auto scrollbarWidthNone px-2 py-4 border-b-2 border-gray-300 whitespace-nowrap no-scrollbar">
