@@ -546,8 +546,7 @@ const ProductPage = React.memo(() => {
                   autoPlay
                   loop
                   muted
-                  fetchPriority="high"
-                  decoding="async"
+                  preload="metadata"
                   playsInline
                   className=" product-video w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${
@@ -562,6 +561,8 @@ const ProductPage = React.memo(() => {
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
+                  width="400"
+                  height="400"
                 />
               )}
             </SwiperSlide>

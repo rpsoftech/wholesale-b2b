@@ -90,8 +90,12 @@ const RingStyle = React.memo(({ styles }) => {
                   <div className="relative pt-[100%]">
                     <img
                       src={item.imageUrl}
-                      alt={`${item.name} Ring Style`}
+                      alt={`${item.name} Ring Style - Discover this elegant style`}
                       loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 768px) 100vw, 400px"
+                      height={400}
+                      width={400}
                       className="absolute top-0 left-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

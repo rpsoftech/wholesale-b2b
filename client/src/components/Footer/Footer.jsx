@@ -324,7 +324,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="min-h-[calc(100vh-7rem)] sm:min-h-[calc(100vh-5rem)] bg-white">
+    <footer className=" bg-white">
       <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
         {/* Support Center */}
         <div className="hidden md:block" aria-label="Support Center">
@@ -650,7 +650,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <BiLogoFacebook className="text-2xl" />
+              <BiLogoFacebook className="text-2xl" title="Facebook" size={18} />
             </a>
 
             <a
@@ -660,7 +660,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <FaLinkedin className="text-lg" />
+              <FaLinkedin className="text-lg" title="LinkedIn" size={18} />
             </a>
 
             <a
@@ -670,7 +670,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <RiYoutubeFill className="text-xl" />
+              <RiYoutubeFill className="text-xl" title="YouTube" size={18} />
             </a>
 
             <a
@@ -680,7 +680,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <FaInstagram className="text-xl" />
+              <FaInstagram className="text-xl"  title="Instagram" size={18} />
             </a>
 
             <a
@@ -690,14 +690,14 @@ const Footer = () => {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <SiWhatsapp className="text-lg" />
+              <SiWhatsapp className="text-lg" title="WhatsApp" size={18} />
             </a>
           </div>
 
           <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
             <div className="flex flex-col sm:flex-row items-center gap-1">
               <span className="flex items-center gap-1">
-                <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds.
+                <MdCopyright className="-mt-0.5 sm:mt-0" title="Copyright" size={18} /> 2025, Jupi Diamonds.
               </span>
               <span>All Rights Reserved.</span>
             </div>

@@ -113,6 +113,10 @@ const DailyWear = React.memo(({ day }) => {
                     src={item.image}
                     alt={item.alt}
                     loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    height={400}
+                    width={400}
                     className="w-full h-68 object-cover"
                   />
                   <div className="carousel-item-title brown text-white py-2 font-medium text-sm sm:text-base">

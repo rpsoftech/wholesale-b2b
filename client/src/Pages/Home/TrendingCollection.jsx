@@ -161,7 +161,6 @@ const TrendingCollections = React.memo(({ products }) => {
                 to={`/shop-all/details/${item?.productVariantSlug}`}
                 key={index}
                 className="min-w-[170px] md:min-w-0 group effect"
-                // Add prefetch hint for better navigation performance
                 rel="prefetch"
               >
                 <div className="bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md shine-wrapper">

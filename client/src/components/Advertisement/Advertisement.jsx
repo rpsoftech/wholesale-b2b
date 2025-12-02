@@ -121,7 +121,6 @@ const Advertisement = () => {
               <img
                 src={data.imageDesktopUrl}
                 alt="Announcement Banner"
-                loading="eager"
                 fetchPriority="high"
                 decoding="async"
                 className="hidden sm:block w-auto h-auto xl:max-h-[70vh] aspect-video object-cover rounded-xl shadow-2xl"
@@ -130,7 +129,6 @@ const Advertisement = () => {
               <img
                 src={data.imageMobileUrl || data.imageDesktopUrl}
                 alt="Announcement Banner"
-                loading="eager"
                 fetchPriority="high"
                 decoding="async"
                 className="block sm:hidden w-full h-full max-h-[70vh] aspec-[9/16] object-cover rounded-sm shadow-2xl"

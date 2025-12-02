@@ -2647,7 +2647,6 @@ const productVariantService = {
   async productComparison(data) {
     try {
       const { productSlugs } = data;
-      console.log("data=>", productSlugs);
 
       const compare = await prisma.productVariant.findMany({
         where: {
@@ -2668,7 +2667,20 @@ const productVariantService = {
           },
           GlobalDiscount: true,
           Karigar: true,
-          products: true,
+          products: {
+            include: {
+              note: {
+                select: {
+                  content: true,
+                },
+              },
+              returnPolicy: {
+                select: {
+                  content: true,
+                },
+              },
+            },
+          },
           productVariantImage: true,
           productSize: true,
           ScrewOption: true,

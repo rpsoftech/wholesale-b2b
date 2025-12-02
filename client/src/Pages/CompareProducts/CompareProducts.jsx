@@ -47,7 +47,7 @@ const CompareProducts = () => {
         if (slugsToCompare.length > 1) {
           const response = await getProductComparison(slugsToCompare);
           setComparisonData(response.data.data);
-
+          
           if (compareProducts.length > 0) {
             navigate(`?compare=${slugsToCompare.join(",")}`, { replace: true });
           }
@@ -363,7 +363,7 @@ const CompareProducts = () => {
       accessor: (product) => (
         <div
           dangerouslySetInnerHTML={{
-            __html: product.returnPolicyText || "",
+            __html: product.products?.returnPolicy?.content || product?.returnPolicyText || "",
           }}
           className="jodit-wysiwyg text-left"
         />
@@ -376,7 +376,7 @@ const CompareProducts = () => {
       accessor: (product) => (
         <div
           dangerouslySetInnerHTML={{
-            __html: product.note || "",
+            __html: product.products?.note?.content  || product?.note || "-",
           }}
           className="jodit-wysiwyg text-left"
         />

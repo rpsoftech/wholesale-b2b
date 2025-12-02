@@ -233,7 +233,7 @@ function App() {
 
   return (
     <>
-      <main className="poppins conatiner mx-auto h-screen">
+      <main className="poppins 2xl:container mx-auto">
         {isLoading && location.pathname === "/" ? (
           <DiamondLoader />
         ) : (

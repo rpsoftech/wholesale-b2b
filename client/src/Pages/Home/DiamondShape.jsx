@@ -103,6 +103,10 @@ const DiamondShape = React.memo(({ shapes }) => {
                       src={group.imageUrl}
                       alt={`${group.shape} ${group.color} diamond`}
                       loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 768px) 100vw, 400px"
+                      height={400}
+                      width={400}
                       className="w-full h-full object-cover aspect-square transition-transform duration-300 "
                     />
                   ) : (

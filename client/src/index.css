@@ -156,7 +156,7 @@ body {
   font-family: "Poppins";
   src: url("/client/public/Poppins/Poppins-Regular.ttf") format("truetype");
   font-weight: 400;
-  font-display: optional;
+  font-display: swap;
 }
 
 @font-face {

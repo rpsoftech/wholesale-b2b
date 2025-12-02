@@ -80,7 +80,6 @@ const Banner = memo(({ banners }) => {
                 {banner.mobileFiles.endsWith(".mp4") ? (
                   <video
                     src={banner.mobileFiles}
-                    loading={index === 0 ? "eager" : "lazy"}
                     autoPlay
                     loop
                     muted
@@ -93,10 +92,9 @@ const Banner = memo(({ banners }) => {
                   <img
                     src={banner.mobileFiles}
                     alt={banner.title}
-                    loading="lazy"
                     className="w-full h-full object-cover"
                     fetchPriority={index === 0 ? "high" : "auto"}
-                     decoding="async"
+                    decoding="async"
                     width="800"
                     height="600"
                   />
