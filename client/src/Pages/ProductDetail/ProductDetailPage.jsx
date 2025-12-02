@@ -1253,7 +1253,7 @@ export default function ProductDetailPage() {
                           )}
                           {product.note && (
                             <div className="mt-4">
-                              <p className="text-xs text-darkGray tracking-wide">
+                              <div className="text-xs text-darkGray tracking-wide">
                                 <span className="font-semibold">NOTE:</span>
                                 <div
                                   dangerouslySetInnerHTML={{
@@ -1261,7 +1261,7 @@ export default function ProductDetailPage() {
                                   }}
                                   className="jodit-wysiwyg text-xs [&>*]:text-xs [&>*]:poppins mt-1"
                                 />
-                              </p>
+                              </div>
                             </div>
                           )}
 

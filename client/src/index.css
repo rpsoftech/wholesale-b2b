@@ -153,14 +153,15 @@ body {
   border-color: #868686;
 }
 
+
 .poppins {
   font-family: "Poppins", sans-serif !important;
-  font-display: swap;
+  font-display: optional;
 }
 
 .marcellus {
   font-family: "Marcellus", serif;
-  font-display: swap;
+  font-display: optional;
 }
 
 .button-brown {
@@ -527,11 +528,11 @@ body {
 
 .montserrat {
   font-family: "Montserrat", sans-serif !important;
-  font-display: swap;
+  font-display: optional;
 }
 .barlow {
   font-family: "Barlow", sans-serif !important;
-  font-display: swap;
+  font-display: optional;
 }
 .bg-cream {
   background-color: #fee698 !important;
@@ -630,7 +631,7 @@ body {
 
 .jodit-wysiwyg * {
   font-family: Poppins, sans-serif !important;
-  font-display: swap;
+  font-display: optional;
   /* font-size: 12px !important; */
   width: 100% !important;
 }
@@ -698,7 +699,7 @@ body {
 }
 .imperial {
   font-family: "Imperial Script", cursive !important;
-  font-display: swap;
+  font-display: optional;
 }
 
 /* Add this to your CSS file Daily wear effect  */
