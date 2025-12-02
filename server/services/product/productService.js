@@ -676,7 +676,7 @@ const productService = {
         GemstoneDiscount: true,
         MakingChargeWeightRange: true,
         productVariantImage: true,
-                Wishlist: true,
+        Wishlist: true,
 
         productSize: {
           orderBy: {
@@ -801,9 +801,13 @@ const productService = {
         metaTitle,
         metaDescription,
         metaKeywords,
+        returnPolicyId,
+        noteId,
         productVariantData = [],
       } = data;
 
+      console.log("data=>",data);
+      
       if (
         !id ||
         !name ||
@@ -860,6 +864,8 @@ const productService = {
               metaTitle,
               metaDescription,
               metaKeywords,
+              returnPolicyId,
+              noteId,
             },
           });
 

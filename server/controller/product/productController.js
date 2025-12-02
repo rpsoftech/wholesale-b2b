@@ -64,14 +64,14 @@ const productController = {
         collectionId,
         productStyleId,
         occasionId,
-          returnPolicyId,
-          noteId,
+        returnPolicyId,
+        noteId,
         productVariantData: enrichedVariants,
         metaTitle,
         metaDescription,
         metaKeywords,
         tags,
-         karigarName: request.body.karigarName,
+        karigarName: request.body.karigarName,
         karigarEmail: request.body.karigarEmail,
         karigarPhone: request.body.karigarPhone,
         karigarLocation: request.body.karigarLocation,
@@ -168,6 +168,8 @@ const productController = {
       metaDescription,
       metaKeywords,
       tags,
+      returnPolicyId,
+      noteId,
     } = request.body;
 
     try {
@@ -185,6 +187,8 @@ const productController = {
         metaDescription,
         metaKeywords,
         tags,
+        returnPolicyId,
+        noteId,
       });
       return response.status(201).json({
         message: "Product updated successfully",
@@ -221,8 +225,6 @@ const productController = {
       });
     }
   },
-
-  
 
   async addProductVariant(request, response) {
     const { productId } = request.params;
@@ -284,7 +286,7 @@ const productController = {
       return res.status(500).json({
         success: false,
         message: error.message || "An error occurred during the upload process",
-        errorDetails: error.stack, 
+        errorDetails: error.stack,
       });
     }
   },

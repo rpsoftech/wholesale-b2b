@@ -3,9 +3,11 @@ import React, { useEffect, useState } from "react";
 import { getAnnouncementPublicBanners } from "../../api/Public/publicApi";
 import { X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import {
   Dialog,
   DialogContent,
+  DialogCustomContent,
   DialogDescription,
   DialogHeader,
   DialogOverlay,
@@ -80,43 +82,59 @@ const Advertisement = () => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogPortal>
           <DialogOverlay className="bg-black/60 backdrop-blur-sm" />
-          <DialogContent
+          <DialogCustomContent
             className={`lg:min-w-[800px] ${
               data.title || data.content
                 ? "p-4 sm:p-6 bg-white border shadow-lg"
                 : "p-0 border-none bg-transparent"
             } xl:min-w-[800px]    md:max-h-[80vh] xl:max-h-[96vh] overflow-y-auto`}
           >
-            {data.title || data.content ? (
-              <DialogHeader>
-                <DialogTitle>{data.title || ""}</DialogTitle>
-                <DialogDescription className={"text-xs sm:text-base"}>
-                  {data.content || ""}
-                </DialogDescription>
+            <VisuallyHidden asChild>
+              <DialogTitle>{data.title || "Announcement"}</DialogTitle>
+            </VisuallyHidden>
+              <VisuallyHidden asChild>
+              <DialogDescription>Dialog content</DialogDescription>
+            </VisuallyHidden>
+            {(data.title || data.content) && (
+              <DialogHeader className={'!text-left'}>
+                {data.title && <DialogTitle>{data.title}</DialogTitle>}
+
+                {data.content ? (
+                  <DialogDescription className="text-xs sm:text-base">
+                    {data.content}
+                  </DialogDescription>
+                ) : (
+                  <DialogDescription className="sr-only">
+                    Dialog content
+                  </DialogDescription>
+                )}
               </DialogHeader>
-            ) : null}
+            )}
 
-              <Link
-                to={data.redirectUrl || "#"}
-                className={`relative w-full h-full flex items-center justify-center  ${
-                  data.redirectUrl ? "cursor-pointer" : ""
-                }`}
-              >
-                <img
-                  src={data.imageDesktopUrl}
-                  alt="Announcement Banner"
-                  loading="lazy"
-                  className="hidden sm:block w-auto h-auto xl:max-h-[70vh] aspect-video object-cover rounded-xl shadow-2xl"
-                />
+            <Link
+              to={data.redirectUrl || "#"}
+              className={`relative w-full h-full flex items-center justify-center  ${
+                data.redirectUrl ? "cursor-pointer" : ""
+              }`}
+              aria-label='Announcement Banner Link'
+            >
+              <img
+                src={data.imageDesktopUrl}
+                alt="Announcement Banner"
+                loading="eager"
+                fetchPriority="high"
+                className="hidden sm:block w-auto h-auto xl:max-h-[70vh] aspect-video object-cover rounded-xl shadow-2xl"
+              />
 
-                <img
-                  src={data.imageMobileUrl || data.imageDesktopUrl}
-                  alt="Announcement Banner"
-                  loading="lazy"
-                  className="block sm:hidden w-full h-full max-h-[70vh] aspec-[9/16] object-cover rounded-sm shadow-2xl"
-                />
-              </Link>
-          </DialogContent>
+              <img
+                src={data.imageMobileUrl || data.imageDesktopUrl}
+                alt="Announcement Banner"
+                  loading="eager"
+                fetchPriority="high"
+                className="block sm:hidden w-full h-full max-h-[70vh] aspec-[9/16] object-cover rounded-sm shadow-2xl"
+              />
+            </Link>
+          </DialogCustomContent>
         </DialogPortal>
       </Dialog>
     </div>

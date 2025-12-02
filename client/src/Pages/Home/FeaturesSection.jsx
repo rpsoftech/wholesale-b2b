@@ -2,14 +2,20 @@ import React from "react";
 
 const FeaturesSection = () => {
   return (
-    <div className="w-full  py-8 bg-white 2xl:container mx-auto">
+    <section
+      className="w-full  py-8 bg-white 2xl:container mx-auto"
+      aria-label="Key Features"
+    >
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
             src="/home/international-delivery.png"
-            alt="Worldwide Shipping"
+            alt="Worldwide Shipping icon - Free international delivery"
+            width="40"
+            height="40"
             className="w-10 h-10"
             loading="lazy"
+            decoding="async"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">Worldwide Free Shipping</h3>
@@ -22,9 +28,12 @@ const FeaturesSection = () => {
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
             src="/home/cashback.png"
-            alt="Money Back Guarantee"
+            alt="Money Back Guarantee icon - 30-day return policy"
+            width="44"
+            height="44"
             className="w-11 h-11"
             loading="lazy"
+            decoding="async"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">Money Back Guarantee</h3>
@@ -38,9 +47,12 @@ const FeaturesSection = () => {
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
             src="/home/necklace.png"
-            alt="Authentic Diamond Jewelry"
+            alt="Authentic Diamond Jewelry icon - IGI/SGL and BIS certified"
+            width="40"
+            height="40"
             className="w-10 h-10"
             loading="lazy"
+            decoding="async"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">
@@ -55,9 +67,12 @@ const FeaturesSection = () => {
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
             src="/home/exchange.png"
-            alt="Lowest Price Promise"
+            alt="Lifetime Returns and Exchange Policy icon - Gold and diamond value guarantee"
+            width="40"
+            height="40"
             className="w-10 h-10"
             loading="lazy"
+            decoding="async"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">
@@ -69,7 +84,7 @@ const FeaturesSection = () => {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

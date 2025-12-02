@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { FaRegHeart } from "react-icons/fa6";
 import TopBar from "./TopBar";
@@ -73,24 +73,42 @@ const Navbar = () => {
     }
   };
 
-  const handleItemHover = (item) => {
-    if (item.title === "RINGS") {
-      setHoveredItem("RINGS");
-      fetchProductStyles("rings");
-    } else if (item.title === "EARRINGS") {
-      setHoveredItem("EARRINGS");
-      fetchProductStyles("earrings");
-    } else if (item.title === "NECKLACES") {
-      setHoveredItem("NECKLACES");
-      fetchProductStyles("necklaces");
-    } else if (item.title === "BRACELETS") {
-      setHoveredItem("BRACELETS");
-      fetchProductStyles("bracelets");
-    } else if (item.title === "MEN'S COLLECTION") {
-      setHoveredItem("MEN'S COLLECTION");
-      fetchProductStyles("mens-collection");
-    }
-  };
+  // const handleItemHover = (item) => {
+  //   if (item.title === "RINGS") {
+  //     setHoveredItem("RINGS");
+  //     fetchProductStyles("rings");
+  //   } else if (item.title === "EARRINGS") {
+  //     setHoveredItem("EARRINGS");
+  //     fetchProductStyles("earrings");
+  //   } else if (item.title === "NECKLACES") {
+  //     setHoveredItem("NECKLACES");
+  //     fetchProductStyles("necklaces");
+  //   } else if (item.title === "BRACELETS") {
+  //     setHoveredItem("BRACELETS");
+  //     fetchProductStyles("bracelets");
+  //   } else if (item.title === "MEN'S COLLECTION") {
+  //     setHoveredItem("MEN'S COLLECTION");
+  //     fetchProductStyles("mens-collection");
+  //   }
+  // };
+
+  const handleItemHover = useCallback(
+    (item) => {
+      const fetchMap = {
+        RINGS: "rings",
+        EARRINGS: "earrings",
+        NECKLACES: "necklaces",
+        BRACELETS: "bracelets",
+        "MEN'S COLLECTION": "mens-collection",
+      };
+
+      if (fetchMap[item.title]) {
+        setHoveredItem(item.title);
+        fetchProductStyles(fetchMap[item.title]);
+      }
+    },
+    [productStyles]
+  );
   const logout = userLogout();
 
   const handleLogout = async () => {
@@ -108,21 +126,21 @@ const Navbar = () => {
     setIsLoginDropdownOpen(!isLoginDropdownOpen);
   };
 
-  const handleClickOutside = (e) => {
+  const handleClickOutside = useCallback((e) => {
     if (
       !e.target.closest(".login-dropdown-trigger") &&
       !e.target.closest(".login-dropdown-content")
     ) {
       setIsLoginDropdownOpen(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [handleClickOutside]);
 
   const [headImage, setHeadImage] = useState(null);
   const [navbarData, setNavbarData] = useState({
@@ -478,16 +496,19 @@ const Navbar = () => {
 
   const megaMenuData = generateMegaMenuData();
 
-  const navItems = [
-    { title: "SHOP ALL", path: "/shop-all" },
-    { title: "RINGS" },
-    { title: "EARRINGS" },
-    { title: "NECKLACES" },
-    { title: "BRACELETS" },
-    { title: "MEN'S COLLECTION" },
-    { title: "GIFTS" },
-    { title: "Design Your Own", path: "/design-your-own" },
-  ];
+  const navItems = useMemo(
+    () => [
+      { title: "SHOP ALL", path: "/shop-all" },
+      { title: "RINGS" },
+      { title: "EARRINGS" },
+      { title: "NECKLACES" },
+      { title: "BRACELETS" },
+      { title: "MEN'S COLLECTION" },
+      { title: "GIFTS" },
+      { title: "Design Your Own", path: "/design-your-own" },
+    ],
+    []
+  );
 
   return (
     <>
@@ -506,16 +527,16 @@ const Navbar = () => {
               loop
               muted
               playsInline
-               preload="metadata"     
-  width={200}             
-  height={48}
+              preload="metadata"
+              width={200}
+              height={48}
               className="w-full h-12 xl:h-14 "
             >
               <track
                 kind="captions"
-                srcLang="en" 
+                srcLang="en"
                 label="English captions"
-                  default={true} 
+                default={true}
                 src="/captions/jupi-logo.vtt"
               />
             </video>
@@ -607,7 +628,7 @@ const Navbar = () => {
                                 loading="lazy"
                                 width="300"
                                 height="240"
-                                className="w-auto h-[200px] xl:h-[240px] object-cover"
+                                className="w-auto h-[200px] xl:h-[240px] object-cover bg-gray-10"
                               />
                             </Link>
                           ))}

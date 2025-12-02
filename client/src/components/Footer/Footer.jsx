@@ -324,410 +324,407 @@ const Footer = () => {
   };
 
   return (
-    <>
-      <footer className="bg-gray-50">
-        <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
-          {/* Support Center */}
-          <div className="hidden md:block" aria-label="Support Center">
-            <h3 className="font-semibold text-lg mb-4">Support Center</h3>
-            <nav aria-label="Support Center Links">
-              <ul className="space-y-4 text-sm" role="list">
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/about-us"
-                  >
-                    About Jupi Diamonds
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/blogs"
-                  >
-                    Blogs
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/contact-us"
-                  >
-                    Contact Us
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/payment-options"
-                  >
-                    Payment Options
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/diamonds-4cs"
-                  >
-                    4C's of Diamond
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/lab-grown-vs-natural-diamonds"
-                  >
-                    Lab Grown Diamond Vs Natural Diamond
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/faqs"
-                  >
-                    FAQs
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/lab-grown-diamond-grading-report"
-                  >
-                    IGI Lab Grown Diamond Grading Report
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/rings-size-chart"
-                  >
-                    Ring Size Chart
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/bracelets-size-chart"
-                  >
-                    Bracelet Size Chart
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/necklaces-size-chart"
-                  >
-                    Necklace Size Chart
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/bangles-size-chart"
-                  >
-                    Bangles Size Chart
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/diamond-size-guide"
-                  >
-                    Diamond Size Guide
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-
-          {/* Important Links */}
-          <div className="hidden md:block" aria-label="Important Links">
-            <h3 className="font-semibold text-lg mb-4">Important Links</h3>
-            <nav aria-label="Policy Links">
-              <ul className="space-y-4 text-sm" role="list">
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/privacy-policy"
-                  >
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/terms-and-conditions"
-                  >
-                    Terms &amp; Conditions
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/exchange-return-and-refund-policy"
-                  >
-                    Exchange, Return &amp; Refund Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/shipping-policy"
-                  >
-                    Shipping Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/lifetime-returns-and-exchange-policy"
-                  >
-                    Lifetime Returns &amp; Exchange Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                    to="/diamond-color-customization-policy"
-                  >
-                    Diamond Color Customization Policy
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-
-          {/* Shopping */}
-          <div className="hidden md:block" aria-label="Shopping">
-            <h3 className="font-semibold text-lg mb-4">Shopping</h3>
-            <nav aria-label="Shopping Links">
-              <ul className="space-y-4 text-sm" role="list">
-                <li>
-                  <Link
-                    to="/shop-all"
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Diamond Jewelry
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Diamond Rings
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Diamond Earrings
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Diamond Necklaces
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({
-                      productStyleSlug: "bracelets,bangles",
-                      jewelryTypeSlug: "bracelets,bangles",
-                    })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Bangles &amp; Bracelets
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({
-                      productStyleSlug:
-                        "solitaire,solitaire-earrings,studs--tops,solitaire-pendant,mens-stud",
-                    })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Solitaire
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({
-                      jewelryTypeSlug: "mens-collection",
-                    })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Men’s Collections
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={generateShopAllUrl({ isGift: "true" })}
-                    className="text-gray-800 hover:text-[#C68B73] hover:underline"
-                  >
-                    Gifts
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-
-          {/* Company Info */}
-          <div className="hidden md:block" aria-label="Company Information">
-            <h3 className="font-semibold text-lg mb-4">Company Information</h3>
-            <p className="font-medium text-lg mb-4">Jupi Diamonds</p>
-
-            <address
-              className="not-italic mb-4 text-sm"
-              aria-label="Registered Office"
-            >
-              <p className="font-medium mb-2">Registered Office:</p>
-              <ul role="list" className="list-disc list-outside ml-4">
-                <li>
-                  I-87, SF, South City-2, Sector-50
-                  <br />
-                  Gurugram, Haryana - 122018, India
-                </li>
-              </ul>
-            </address>
-
-            <address
-              className="not-italic mb-4 text-sm"
-              aria-label="Support Office"
-            >
-              <p className="font-medium mb-2">Support Office:</p>
-              <ul role="list" className="list-disc list-outside ml-4">
-                <li>18432 7 Avenue W, Bothell WA 98012, United States</li>
-              </ul>
-            </address>
-
-            <div className="text-sm">
-              <p>
-                <a
-                  href="tel:+919560658306"
-                  title="Call Jupi Diamonds"
-                  aria-label="Call Jupi Diamonds at +91 95606 58306"
-                  className="font-semibold hover:underline inline-block py-1 px-2"
+    <footer >
+      <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
+        {/* Support Center */}
+        <div className="hidden md:block" aria-label="Support Center">
+          <h3 className="font-semibold text-lg mb-4">Support Center</h3>
+          <nav aria-label="Support Center Links">
+            <ul className="space-y-4 text-sm" role="list">
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/about-us"
                 >
-                  (+91) 95606 58306
-                </a>
-              </p>
-              <p className="mt-2">
-                <a
-                  href="mailto:support@jupidiamonds.com"
-                  title="Email Jupi Diamonds Support"
-                  aria-label="Email Jupi Diamonds Support at support@jupidiamonds.com"
-                  className="font-semibold hover:underline inline-block py-1 px-2"
+                  About Jupi Diamonds
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/blogs"
                 >
-                  support@jupidiamonds.com
-                </a>
-              </p>
-            </div>
-          </div>
-
-          {/* Mobile collapsible columns */}
-          <MobileFooter />
+                  Blogs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/contact-us"
+                >
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/payment-options"
+                >
+                  Payment Options
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/diamonds-4cs"
+                >
+                  4C's of Diamond
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/lab-grown-vs-natural-diamonds"
+                >
+                  Lab Grown Diamond Vs Natural Diamond
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/faqs"
+                >
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/lab-grown-diamond-grading-report"
+                >
+                  IGI Lab Grown Diamond Grading Report
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/rings-size-chart"
+                >
+                  Ring Size Chart
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/bracelets-size-chart"
+                >
+                  Bracelet Size Chart
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/necklaces-size-chart"
+                >
+                  Necklace Size Chart
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/bangles-size-chart"
+                >
+                  Bangles Size Chart
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/diamond-size-guide"
+                >
+                  Diamond Size Guide
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
 
-        {/* Social + credits bar */}
-        <div className="bg-white sm:bg-[#ce967e] py-4">
-          <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl px-6 sm:px-12 mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-            <h2 className="text-center text-black font-medium text-lg block sm:hidden mb-2">
-              Follow Us On
-            </h2>
-
-            <div className="flex space-x-4 mb-2" aria-label="Social links">
-              {/* Use anchor for external links */}
-              <a
-                href="https://www.facebook.com/profile.php?id=61577839056658"
-                aria-label="Visit our Facebook page"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <BiLogoFacebook className="text-2xl" />
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/jupidiamonds/"
-                aria-label="Visit our LinkedIn page"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <FaLinkedin className="text-lg" />
-              </a>
-
-              <a
-                href="https://www.youtube.com/@JupiDiamonds"
-                aria-label="Visit our YouTube channel"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <RiYoutubeFill className="text-xl" />
-              </a>
-
-              <a
-                href="https://www.instagram.com/jupi_diamond/"
-                aria-label="Visit our Instagram profile"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-b from-purple-600 via-pink-600 to-yellow-500 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <FaInstagram className="text-xl" />
-              </a>
-
-              <a
-                href="https://wa.me/9560658306"
-                aria-label="Contact us on WhatsApp"
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-green-700 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <SiWhatsapp className="text-lg" />
-              </a>
-            </div>
-
-            <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
-              <div className="flex flex-col sm:flex-row items-center gap-1">
-                <span className="flex items-center gap-1">
-                  <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi
-                  Diamonds.
-                </span>
-                <span>All Rights Reserved.</span>
-              </div>
-
-              <span>
-                Developed By{" "}
-                <a
-                  href="https://wirewings.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
+        {/* Important Links */}
+        <div className="hidden md:block" aria-label="Important Links">
+          <h3 className="font-semibold text-lg mb-4">Important Links</h3>
+          <nav aria-label="Policy Links">
+            <ul className="space-y-4 text-sm" role="list">
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/privacy-policy"
                 >
-                  Wire Wings Pvt Ltd.
-                </a>
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/terms-and-conditions"
+                >
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/exchange-return-and-refund-policy"
+                >
+                  Exchange, Return &amp; Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/shipping-policy"
+                >
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/lifetime-returns-and-exchange-policy"
+                >
+                  Lifetime Returns &amp; Exchange Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                  to="/diamond-color-customization-policy"
+                >
+                  Diamond Color Customization Policy
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        {/* Shopping */}
+        <div className="hidden md:block" aria-label="Shopping">
+          <h3 className="font-semibold text-lg mb-4">Shopping</h3>
+          <nav aria-label="Shopping Links">
+            <ul className="space-y-4 text-sm" role="list">
+              <li>
+                <Link
+                  to="/shop-all"
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Diamond Jewelry
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Diamond Rings
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Diamond Earrings
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Diamond Necklaces
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({
+                    productStyleSlug: "bracelets,bangles",
+                    jewelryTypeSlug: "bracelets,bangles",
+                  })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Bangles &amp; Bracelets
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({
+                    productStyleSlug:
+                      "solitaire,solitaire-earrings,studs--tops,solitaire-pendant,mens-stud",
+                  })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Solitaire
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({
+                    jewelryTypeSlug: "mens-collection",
+                  })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Men’s Collections
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={generateShopAllUrl({ isGift: "true" })}
+                  className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                >
+                  Gifts
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        {/* Company Info */}
+        <div className="hidden md:block" aria-label="Company Information">
+          <h3 className="font-semibold text-lg mb-4">Company Information</h3>
+          <p className="font-medium text-lg mb-4">Jupi Diamonds</p>
+
+          <address
+            className="not-italic mb-4 text-sm"
+            aria-label="Registered Office"
+          >
+            <p className="font-medium mb-2">Registered Office:</p>
+            <ul role="list" className="list-disc list-outside ml-4">
+              <li>
+                I-87, SF, South City-2, Sector-50
+                <br />
+                Gurugram, Haryana - 122018, India
+              </li>
+            </ul>
+          </address>
+
+          <address
+            className="not-italic mb-4 text-sm"
+            aria-label="Support Office"
+          >
+            <p className="font-medium mb-2">Support Office:</p>
+            <ul role="list" className="list-disc list-outside ml-4">
+              <li>18432 7 Avenue W, Bothell WA 98012, United States</li>
+            </ul>
+          </address>
+
+          <div className="text-sm">
+            <p>
+              <a
+                href="tel:+919560658306"
+                title="Call Jupi Diamonds"
+                aria-label="Call Jupi Diamonds at +91 95606 58306"
+                className="font-semibold hover:underline inline-block py-1 px-2"
+              >
+                (+91) 95606 58306
+              </a>
+            </p>
+            <p className="mt-2">
+              <a
+                href="mailto:support@jupidiamonds.com"
+                title="Email Jupi Diamonds Support"
+                aria-label="Email Jupi Diamonds Support at support@jupidiamonds.com"
+                className="font-semibold hover:underline inline-block py-1 px-2"
+              >
+                support@jupidiamonds.com
+              </a>
+            </p>
+          </div>
+        </div>
+
+        {/* Mobile collapsible columns */}
+        <MobileFooter />
+      </div>
+
+      {/* Social + credits bar */}
+      <div className="bg-white sm:bg-[#ce967e] py-4">
+        <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl px-6 sm:px-12 mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+          <h2 className="text-center text-black font-medium text-lg block sm:hidden mb-2">
+            Follow Us On
+          </h2>
+
+          <div className="flex space-x-4 mb-2" aria-label="Social links">
+            {/* Use anchor for external links */}
+            <a
+              href="https://www.facebook.com/profile.php?id=61577839056658"
+              aria-label="Visit our Facebook page"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <BiLogoFacebook className="text-2xl" />
+            </a>
+
+            <a
+              href="https://www.linkedin.com/in/jupidiamonds/"
+              aria-label="Visit our LinkedIn page"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <FaLinkedin className="text-lg" />
+            </a>
+
+            <a
+              href="https://www.youtube.com/@JupiDiamonds"
+              aria-label="Visit our YouTube channel"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-800 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <RiYoutubeFill className="text-xl" />
+            </a>
+
+            <a
+              href="https://www.instagram.com/jupi_diamond/"
+              aria-label="Visit our Instagram profile"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-b from-purple-600 via-pink-600 to-yellow-500 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <FaInstagram className="text-xl" />
+            </a>
+
+            <a
+              href="https://wa.me/9560658306"
+              aria-label="Contact us on WhatsApp"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-green-700 text-white hover:shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-1"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <SiWhatsapp className="text-lg" />
+            </a>
+          </div>
+
+          <div className="text-xs sm:text-sm text-black sm:text-white text-center lg:text-right flex flex-col sm:flex-row items-center gap-1">
+            <div className="flex flex-col sm:flex-row items-center gap-1">
+              <span className="flex items-center gap-1">
+                <MdCopyright className="-mt-0.5 sm:mt-0" /> 2025, Jupi Diamonds.
               </span>
+              <span>All Rights Reserved.</span>
             </div>
+
+            <span>
+              Developed By{" "}
+              <a
+                href="https://wirewings.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                Wire Wings Pvt Ltd.
+              </a>
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* JSON-LD for Organization */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(orgStructuredData),
-          }}
-        />
-      </footer>
-    </>
+      {/* JSON-LD for Organization */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(orgStructuredData),
+        }}
+      />
+    </footer>
   );
 };
 
