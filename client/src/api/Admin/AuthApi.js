@@ -1,16 +1,12 @@
 import { axiosPrivate } from "../axios";
 
-// export const adminLogin = (allData) => {
-//   return axiosPrivate.post('/admin/login', allData);
-// };
-
 export const adminLogin = async (data) => {
   try {
     const response = await axiosPrivate.post(`/admin/login`, data);
     return response;
   } catch (error) {
     if (error.response?.status === 206) {
-      return error.response; // Return this to handle in the component
+      return error.response; 
     }
     throw error;
   }

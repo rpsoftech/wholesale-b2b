@@ -1,14 +1,9 @@
-import Footer from "@/components/Footer/Footer";
 import React, { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import {  Link } from "react-router-dom";
 import { getBlogs, getFeaturedBlogs } from "../../api/Public/publicApi";
 import { CiCalendar } from "react-icons/ci";
 import useFiltration from "../../Hooks/useFilteration";
-import PaginationPublic from "../../components/PaginationComponent/PaginationPublic";
-import { fetchBlogCategory } from "../../api/Admin/BlogApi";
-import { Skeleton } from "../../components/ui/skeleton";
 import ButtonLoading from "../../components/Loaders/ButtonLoading";
 import BlogLoadingSkeleton from "./BlogLoadingSkeleton";
 

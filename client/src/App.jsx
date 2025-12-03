@@ -26,7 +26,6 @@ import OrderHistory from "./Pages/User/OrderHistory/OrderHistory";
 import ForgotPassword from "./Pages/User/ForgotPasssword/ForgotPasssword";
 import NewPassword from "./Pages/User/NewPassword/NewPassword";
 import EmailVerification from "./Pages/User/EmailVerification/EmailVerification";
-import Footer from "./components/Footer/Footer";
 import ProductPage from "./Pages/Product/ProductPage";
 import ProductDetailPage from "./Pages/ProductDetail/ProductDetailPage";
 import PaymentOptions from "./Pages/PaymentOption/PaymentOptions";
@@ -102,6 +101,7 @@ import HeaderImage from "./Pages/Admin/HeaderImage/HeaderImage";
 import GemstoneDiscount from "./Pages/Admin/MasterPanel/GemstoneDiscount";
 import ReturnOrNote from "./Pages/Admin/MasterPanel/ReturnOrNote";
 import ImageManagement from "./Pages/Admin/HeaderImage/ImageManagement";
+import Footer from "./components/Footer/Footer";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);

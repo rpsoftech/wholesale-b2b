@@ -353,6 +353,7 @@ const MobileDrawer = ({ navItems, megaMenuData }) => {
                             to={link.path}
                             className="block text-xs text-[#818080]  capitalize hover:text-brown"
                             onClick={() => setIsOpen(false)}
+                            aria-label={`Navigate to ${link.name}`}
                           >
                             {link.name}
                           </Link>

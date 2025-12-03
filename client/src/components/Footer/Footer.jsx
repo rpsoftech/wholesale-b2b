@@ -85,47 +85,87 @@ const MobileFooter = () => {
         <nav aria-label="Support Center Links">
           <ul className="space-y-4 text-xs" role="list">
             <li>
-              <Link to="/about-us">About Jupi Diamonds</Link>
+              <Link aria-label="About Jupi Diamonds Page" to="/about-us">
+                About Jupi Diamonds
+              </Link>
             </li>
             <li>
-              <Link to="/blogs">Blogs</Link>
+              <Link aria-label="Blogs Page" to="/blogs">
+                Blogs
+              </Link>
             </li>
             <li>
-              <Link to="/contact-us">Contact Us</Link>
+              <Link aria-label="Contact Us Page" to="/contact-us">
+                Contact Us
+              </Link>
             </li>
             <li>
-              <Link to="/payment-options">Payment Options</Link>
+              <Link aria-label="Payment Options Page" to="/payment-options">
+                Payment Options
+              </Link>
             </li>
             <li>
-              <Link to="/diamonds-4cs">4C's of Diamond</Link>
+              <Link aria-label="4C's of Diamond Page" to="/diamonds-4cs">
+                4C's of Diamond
+              </Link>
             </li>
             <li>
-              <Link to="/lab-grown-vs-natural-diamonds">
+              <Link
+                aria-label="Lab Grown Diamond Vs Natural Diamond Page"
+                to="/lab-grown-vs-natural-diamonds"
+              >
                 Lab Grown Diamond Vs Natural Diamond
               </Link>
             </li>
             <li>
-              <Link to="/faqs">FAQs</Link>
+              <Link aria-label="FAQs Page" to="/faqs">
+                FAQs
+              </Link>
             </li>
             <li>
-              <Link to="/lab-grown-diamond-grading-report">
+              <Link
+                aria-label="IGI Lab Grown Diamond Grading Report Page"
+                to="/lab-grown-diamond-grading-report"
+              >
                 IGI Lab Grown Diamond Grading Report
               </Link>
             </li>
             <li>
-              <Link to="/rings-size-chart">Ring Size Chart</Link>
+              <Link aria-label="Ring Size Chart Page" to="/rings-size-chart">
+                Ring Size Chart
+              </Link>
             </li>
             <li>
-              <Link to="/bracelets-size-chart">Bracelet Size Chart</Link>
+              <Link
+                aria-label="Bracelet Size Chart Page"
+                to="/bracelets-size-chart"
+              >
+                Bracelet Size Chart
+              </Link>
             </li>
             <li>
-              <Link to="/necklaces-size-chart">Necklace Size Chart</Link>
+              <Link
+                aria-label="Necklace Size Chart Page"
+                to="/necklaces-size-chart"
+              >
+                Necklace Size Chart
+              </Link>
             </li>
             <li>
-              <Link to="/bangles-size-chart">Bangles Size Chart</Link>
+              <Link
+                aria-label="Bangles Size Chart Page"
+                to="/bangles-size-chart"
+              >
+                Bangles Size Chart
+              </Link>
             </li>
             <li>
-              <Link to="/diamond-size-guide">Diamond Size Guide</Link>
+              <Link
+                aria-label="Diamond Size Guide Page"
+                to="/diamond-size-guide"
+              >
+                Diamond Size Guide
+              </Link>
             </li>
           </ul>
         </nav>
@@ -135,26 +175,44 @@ const MobileFooter = () => {
         <nav aria-label="Important Policy Links">
           <ul className="space-y-4 text-xs" role="list">
             <li>
-              <Link to="/privacy-policy">Privacy Policy</Link>
+              <Link aria-label="Privacy Policy Page" to="/privacy-policy">
+                Privacy Policy
+              </Link>
             </li>
             <li>
-              <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+              <Link
+                aria-label="Terms and Conditions Page"
+                to="/terms-and-conditions"
+              >
+                Terms &amp; Conditions
+              </Link>
             </li>
             <li>
-              <Link to="/exchange-return-and-refund-policy">
+              <Link
+                aria-label="Exchange, Return & Refund Policy Page"
+                to="/exchange-return-and-refund-policy"
+              >
                 Exchange, Return &amp; Refund Policy
               </Link>
             </li>
             <li>
-              <Link to="/shipping-policy">Shipping Policy</Link>
+              <Link aria-label="Shipping Policy Page" to="/shipping-policy">
+                Shipping Policy
+              </Link>
             </li>
             <li>
-              <Link to="/lifetime-returns-and-exchange-policy">
+              <Link
+                aria-label="Lifetime Returns and Exchange Policy Page"
+                to="/lifetime-returns-and-exchange-policy"
+              >
                 Lifetime Returns &amp; Exchange Policy
               </Link>
             </li>
             <li>
-              <Link to="/diamond-color-customization-policy">
+              <Link
+                aria-label="Diamond Color Customization Policy Page"
+                to="/diamond-color-customization-policy"
+              >
                 Diamond Color Customization Policy
               </Link>
             </li>
@@ -166,25 +224,37 @@ const MobileFooter = () => {
         <nav aria-label="Shopping Links">
           <ul className="space-y-4 text-xs" role="list">
             <li>
-              <Link to="/shop-all">Diamond Jewelry</Link>
+              <Link aria-label="Diamond Jewelry Page" to="/shop-all">
+                Diamond Jewelry
+              </Link>
             </li>
             <li>
-              <Link to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}>
+              <Link
+                aria-label="Diamond Rings Page"
+                to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}
+              >
                 Diamond Rings
               </Link>
             </li>
             <li>
-              <Link to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}>
+              <Link
+                aria-label="Diamond Earrings Page"
+                to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}
+              >
                 Diamond Earrings
               </Link>
             </li>
             <li>
-              <Link to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}>
+              <Link
+                aria-label="Diamond Necklaces Page"
+                to={generateShopAllUrl({ jewelryTypeSlug: "necklaces" })}
+              >
                 Diamond Necklaces
               </Link>
             </li>
             <li>
               <Link
+                aria-label="Bangles and Bracelets Page"
                 to={generateShopAllUrl({
                   productStyleSlug: "bracelets,bangles",
                   jewelryTypeSlug: "bracelets,bangles",
@@ -194,19 +264,28 @@ const MobileFooter = () => {
               </Link>
             </li>
             <li>
-              <Link to={generateShopAllUrl({ productStyleSlug: "solitaire" })}>
+              <Link
+                aria-label="Solitaire Page"
+                to={generateShopAllUrl({ productStyleSlug: "solitaire" })}
+              >
                 Solitaire
               </Link>
             </li>
             <li>
               <Link
+                aria-label="Men’s Collections Page"
                 to={generateShopAllUrl({ jewelryTypeSlug: "mens-collection" })}
               >
                 Men’s Collections
               </Link>
             </li>
             <li>
-              <Link to={generateShopAllUrl({ isGift: "true" })}>Gifts</Link>
+              <Link
+                aria-label="Gifts Page"
+                to={generateShopAllUrl({ isGift: "true" })}
+              >
+                Gifts
+              </Link>
             </li>
           </ul>
         </nav>
@@ -336,6 +415,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/about-us"
+                    aria-label="About Us"
                   >
                     About Jupi Diamonds
                   </Link>
@@ -344,6 +424,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/blogs"
+                    aria-label="Blogs Page"
                   >
                     Blogs
                   </Link>
@@ -352,6 +433,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/contact-us"
+                    aria-label="Contact Us Page"
                   >
                     Contact Us
                   </Link>
@@ -360,6 +442,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/payment-options"
+                    aria-label="Payment Options Page"
                   >
                     Payment Options
                   </Link>
@@ -368,6 +451,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/diamonds-4cs"
+                    aria-label="4C's of Diamond Page"
                   >
                     4C's of Diamond
                   </Link>
@@ -376,6 +460,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/lab-grown-vs-natural-diamonds"
+                    aria-label="Lab Grown Diamond Vs Natural Diamond Page"
                   >
                     Lab Grown Diamond Vs Natural Diamond
                   </Link>
@@ -384,6 +469,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/faqs"
+                    aria-label="Frequently Asked Questions Page"
                   >
                     FAQs
                   </Link>
@@ -392,6 +478,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/lab-grown-diamond-grading-report"
+                    aria-label="IGI Lab Grown Diamond Grading Report Page"
                   >
                     IGI Lab Grown Diamond Grading Report
                   </Link>
@@ -400,6 +487,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/rings-size-chart"
+                    aria-label="Ring Size Chart Page"
                   >
                     Ring Size Chart
                   </Link>
@@ -408,6 +496,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/bracelets-size-chart"
+                    aria-label="Bracelet Size Chart Page"
                   >
                     Bracelet Size Chart
                   </Link>
@@ -416,6 +505,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/necklaces-size-chart"
+                    aria-label="Necklace Size Chart Page"
                   >
                     Necklace Size Chart
                   </Link>
@@ -424,6 +514,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/bangles-size-chart"
+                    aria-label="Bangles Size Chart Page"
                   >
                     Bangles Size Chart
                   </Link>
@@ -432,6 +523,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/diamond-size-guide"
+                    aria-label="Diamond Size Guide Page"
                   >
                     Diamond Size Guide
                   </Link>
@@ -449,6 +541,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/privacy-policy"
+                    aria-label="Privacy Policy Page"
                   >
                     Privacy Policy
                   </Link>
@@ -457,6 +550,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/terms-and-conditions"
+                    aria-label="Terms and Conditions Page"
                   >
                     Terms &amp; Conditions
                   </Link>
@@ -465,6 +559,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/exchange-return-and-refund-policy"
+                    aria-label="Exchange, Return and Refund Policy Page"
                   >
                     Exchange, Return &amp; Refund Policy
                   </Link>
@@ -473,6 +568,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/shipping-policy"
+                    aria-label="Shipping Policy Page"
                   >
                     Shipping Policy
                   </Link>
@@ -481,6 +577,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/lifetime-returns-and-exchange-policy"
+                    aria-label="Lifetime Returns and Exchange Policy Page"
                   >
                     Lifetime Returns &amp; Exchange Policy
                   </Link>
@@ -489,6 +586,7 @@ const Footer = () => {
                   <Link
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                     to="/diamond-color-customization-policy"
+                    aria-label="Diamond Color Customization Policy Page"
                   >
                     Diamond Color Customization Policy
                   </Link>
@@ -506,6 +604,7 @@ const Footer = () => {
                   <Link
                     to="/shop-all"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
+                    aria-label="Diamond Jewelry Page"
                   >
                     Diamond Jewelry
                   </Link>
@@ -513,6 +612,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to={generateShopAllUrl({ jewelryTypeSlug: "rings" })}
+                    aria-label="Diamond Rings Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Diamond Rings
@@ -521,6 +621,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to={generateShopAllUrl({ jewelryTypeSlug: "earrings" })}
+                    aria-label="Diamond Earrings Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Diamond Earrings
@@ -540,6 +641,7 @@ const Footer = () => {
                       productStyleSlug: "bracelets,bangles",
                       jewelryTypeSlug: "bracelets,bangles",
                     })}
+                    aria-label="Bangles and Bracelets Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Bangles &amp; Bracelets
@@ -551,6 +653,7 @@ const Footer = () => {
                       productStyleSlug:
                         "solitaire,solitaire-earrings,studs--tops,solitaire-pendant,mens-stud",
                     })}
+                    aria-label="Solitaire Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Solitaire
@@ -561,6 +664,7 @@ const Footer = () => {
                     to={generateShopAllUrl({
                       jewelryTypeSlug: "mens-collection",
                     })}
+                    aria-label="Men’s Collections Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Men’s Collections
@@ -569,6 +673,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to={generateShopAllUrl({ isGift: "true" })}
+                    aria-label="Gifts Page"
                     className="text-gray-800 hover:text-[#C68B73] hover:underline"
                   >
                     Gifts

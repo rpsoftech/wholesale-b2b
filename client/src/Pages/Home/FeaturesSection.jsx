@@ -18,7 +18,7 @@ const FeaturesSection = () => {
             className="w-10 h-10"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
-            <h3 className="sm:text-md font-normal">Worldwide Free Shipping</h3>
+            <h2 className="sm:text-md font-normal">Worldwide Free Shipping</h2>
             <p className="sm:text-xs text-gray-600">
               For all orders over US $500
             </p>
@@ -36,7 +36,7 @@ const FeaturesSection = () => {
             className="w-11 h-11"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
-            <h3 className="sm:text-md font-normal">Money Back Guarantee</h3>
+            <h2 className="sm:text-md font-normal">Money Back Guarantee</h2>
             <p className="sm:text-xs text-gray-600">
               Experience worry-free commitment with our 30-day return policy,
               ensuring your complete satisfaction.
@@ -55,9 +55,9 @@ const FeaturesSection = () => {
             className="w-10 h-10"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
-            <h3 className="sm:text-md font-normal">
+            <h2 className="sm:text-md font-normal">
               Authentic Diamond Jewelry
-            </h3>
+            </h2>
             <p className="sm:text-xs text-gray-600">
               IGI/SGL Certified Diamonds And BIS Hallmark Certified Gold
             </p>
@@ -75,9 +75,9 @@ const FeaturesSection = () => {
             className="w-10 h-10"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
-            <h3 className="sm:text-md font-normal">
+            <h2 className="sm:text-md font-normal">
               Lifetime Returns and Exchange Policy
-            </h3>
+            </h2>
             <p className="sm:text-xs text-gray-600">
               100% on Gold and 80% on Diamond current market value
             </p>

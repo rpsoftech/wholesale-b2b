@@ -531,14 +531,7 @@ const Navbar = () => {
               width={200}
               height={48}
               className="w-full h-12 xl:h-14 "
-            >
-              <track
-                kind="captions"
-                srcLang="en"
-                label="English captions"
-                default={true}
-                src="/captions/jupi-logo.vtt"
-              />
+            >            
             </video>
           </Link>
 
@@ -554,6 +547,7 @@ const Navbar = () => {
                         item.path ||
                         `/${item.title.toLowerCase().replace(/\s+/g, "-")}`
                       }
+                      aria-label={item.title}
                     >
                       {item.title}
                     </Link>
@@ -666,13 +660,6 @@ const Navbar = () => {
                   playsInline
                   className="h-11 sm:h-14 w-auto max-w-[100%] "
                 >
-                  <track
-                    kind="captions"
-                    srcLang="en"
-                    label="English captions"
-                    default={true}
-                    src="/captions/jupi-logo.vtt"
-                  />
                 </video>
               </Link>
             </div>
