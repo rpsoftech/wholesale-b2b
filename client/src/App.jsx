@@ -104,24 +104,24 @@ import ImageManagement from "./Pages/Admin/HeaderImage/ImageManagement";
 import Footer from "./components/Footer/Footer";
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
 
-  const firstLoadRef = useRef(true);
-  const loaderTimerRef = useRef(null);
+  // const firstLoadRef = useRef(true);
+  // const loaderTimerRef = useRef(null);
 
-  useEffect(() => {
-    // Show loader only on first visit to home (or when you really need it)
-    if (location.pathname === "/" && firstLoadRef.current) {
-      firstLoadRef.current = false;
-      setIsLoading(true);
-      loaderTimerRef.current = setTimeout(() => setIsLoading(false), 2000); // shorter 2s
-      return () => clearTimeout(loaderTimerRef.current);
-    }
-    // For route changes, don't show global loader — rely on route transition UI per page.
-    setIsLoading(false);
-    return () => clearTimeout(loaderTimerRef.current);
-  }, [location.pathname]);
+  // useEffect(() => {
+  //   // Show loader only on first visit to home (or when you really need it)
+  //   if (location.pathname === "/" && firstLoadRef.current) {
+  //     firstLoadRef.current = false;
+  //     setIsLoading(true);
+  //     loaderTimerRef.current = setTimeout(() => setIsLoading(false), 2000); // shorter 2s
+  //     return () => clearTimeout(loaderTimerRef.current);
+  //   }
+  //   // For route changes, don't show global loader — rely on route transition UI per page.
+  //   setIsLoading(false);
+  //   return () => clearTimeout(loaderTimerRef.current);
+  // }, [location.pathname]);
 
   // useEffect(() => {
   //   // Disable Right Click
