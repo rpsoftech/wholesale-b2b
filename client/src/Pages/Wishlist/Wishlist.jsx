@@ -179,30 +179,23 @@ const Wishlist = ({ onClose }) => {
       ) : (
         <div className="lg:hidden border-t-2 overflow-y-auto h-[88vh] scrollbarWidthNone">
           {wishlistItems.length === 0 ? (
-            <>
-              <div
-                className="flex flex-col items-center justify-center h-96 bg-white rounded-lg"
-                aria-live="polite"
-                role="status"
-              >
-                <img
-                  src="/wishlistImg.webp"
-                  loading="lazy"
-                  alt="Wishlist Empty"
-                  className="w-40 h-40 opacity-90 object-cover"
-                  aria-hidden="true"
-                  style={{ aspectRatio: "1/1" }}
-                />
-                <div className="text-center py-4 space-y-1">
-                  <h3 className="text-lg font-medium text-gray-900">
-                    Your wishlist is empty
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    Start saving your favorite items here
-                  </p>
-                </div>
+            <div className="flex flex-col items-center justify-center h-96 bg-white rounded-lg">
+              <img
+                src="/wishlistImg.webp"
+                loading="lazy"
+                alt="Wishlist Empty"
+                className="w-40 h-40 opacity-90 object-cover aspect-square"
+                aria-hidden="true"
+              />
+              <div className="text-center py-4 space-y-1">
+                <h3 className="text-lg font-medium text-gray-900">
+                  Your wishlist is empty
+                </h3>
+                <p className="text-sm text-gray-500">
+                  Start saving your favorite items here
+                </p>
               </div>
-            </>
+            </div>
           ) : (
             wishlistItems.map((item) => (
               <div key={item?.id} className="border-b py-4">

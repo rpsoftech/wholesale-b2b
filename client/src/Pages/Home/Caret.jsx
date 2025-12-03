@@ -116,11 +116,10 @@ const Carat = React.memo(({ car }) => {
                     <img
                       src={item.image}
                       alt={item.alt}
-                      loading="lazy"
-                      decoding="async"
-                      sizes="(max-width: 768px) 100vw, 400px"
                       height={400}
                       width={400}
+                      loading="lazy"
+                      decoding="async"
                       className="absolute top-0 left-0 w-full h-full object-cover  transition-transform duration-300"
                     />
                   </div>

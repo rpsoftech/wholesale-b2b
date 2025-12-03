@@ -86,11 +86,10 @@ const MensCollection = React.memo(({ collections }) => {
                     <img
                       src={item.thumbnailImage}
                       alt={`${item.name} - ${item.gender}`}
-                      loading="lazy"
-                      decoding="async"
-                      sizes="(max-width: 768px) 100vw, 400px"
                       height={400}
                       width={400}
+                      loading="lazy"
+                      decoding="async"
                       className="absolute top-0 left-0 w-full h-full object-cover "
                     />
                   </div>

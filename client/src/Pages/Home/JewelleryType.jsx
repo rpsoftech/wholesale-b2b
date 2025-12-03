@@ -79,13 +79,18 @@ const JewelleryType = React.memo(({ jewel }) => {
                 })}
               >
                 <div className="bg-white shadow-sm overflow-hidden border border-[#ce967e] hover:shadow-md transition-shadow group">
-                  <div className="relative pt-[100%] aspect-square" role="img" aria-label={item.name}>
+                  <div
+                    className="relative pt-[100%] aspect-square"
+                    role="img"
+                    aria-label={item.name}
+                  >
                     <img
                       src={item.imageUrl}
                       alt={`${item.name}  ring - Discover this elegant style`}
+                      width="400"
+                      height="400"
                       loading="lazy"
-                       decoding="async"
-                       sizes="(max-width: 768px) 100vw, 400px"
+                      decoding="async"
                       className="absolute top-0 left-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

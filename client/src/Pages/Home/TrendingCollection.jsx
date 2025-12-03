@@ -87,28 +87,19 @@ const TrendingCollections = React.memo(({ products }) => {
                   loop
                   muted
                   playsInline
-                  className="w-full h-full object-cover aspect-square"
                   aria-label={`${product.productVariantTitle} video ${index + 1}`}                  
+                  className="w-full h-full object-cover aspect-square"
                 />
               ) : (
                 <img
                   src={optimizeImageUrl(image.imageUrl)}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
-                  className="w-full h-full object-cover aspect-square"
-                  // Add lazy loading and decoding
                   loading="lazy"
                   decoding="async"
-                  // Add width and height attributes to prevent layout shift
                   width="400"
                   height="400"
-                  // Add sizes attribute for responsive images
-                  sizes={getImageSizes()}
-                  // Optional: Add srcSet for responsive images
-                  // srcSet={`
-                  //   ${optimizeImageUrl(image.imageUrl, "200x200")} 200w,
-                  //   ${optimizeImageUrl(image.imageUrl, "400x400")} 400w,
-                  //   ${optimizeImageUrl(image.imageUrl, "600x600")} 600w
-                  // `}
+                  sizes={getImageSizes()}                  
+                  className="w-full h-full object-cover aspect-square"
                 />
               )}
             </SwiperSlide>

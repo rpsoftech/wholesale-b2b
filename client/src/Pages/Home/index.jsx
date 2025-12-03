@@ -61,12 +61,12 @@ const Home = React.memo(() => {
     <>
       <SEOProvider
         title="Jupi Diamonds | Exquisite Collections for Every Occasion"
-        description="Discover our premium collection of jewelry including diamond rings, gold necklaces, and more. Handcrafted pieces for weddings, engagements, and daily wear."
+        description="Discover Jupi Diamonds for beautifully crafted, premium diamond jewelery designed for every occasion. Elevate your look with our exquisite collection and timeless elegance."
         keywords={[
           "luxury jewelry",
           "diamond rings",
           "gold necklaces",
-          "wedding jewelry",
+          "wedding jewelery",
           "engagement rings",
           "handcrafted jewelry",
           "premium jewelry collection",

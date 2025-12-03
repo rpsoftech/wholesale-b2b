@@ -47,8 +47,8 @@ const FooterDropdown = ({ title, children, idSuffix }) => {
         id={safeId}
         role="region"
         aria-labelledby={safeId + "-label"}
-        className={`overflow-hidden transition-all duration-200 ${
-          isOpen ? "max-h-[2000px]" : "max-h-0"
+        className={`overflow-hidden transition-all ease-in-out duration-300 ${
+          isOpen ? "max-h-[2000px]" : "max-h-[2px]"
         }`}
       >
         <div className="pb-4">{children}</div>
@@ -78,7 +78,7 @@ const MobileFooter = () => {
 
   return (
     <div
-      className="block md:hidden text-black bg-white space-y-0"
+      className="block md:hidden text-black bg-white"
       aria-label="Footer navigation"
     >
       <FooterDropdown title="Support Center" idSuffix="support-center">
@@ -325,8 +325,9 @@ const Footer = () => {
 
   return (
     <footer className=" bg-white">
-      <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-8">
-        {/* Support Center */}
+      <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10">
+       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7 lg:gap-8">
+         {/* Support Center */}
         <div className="hidden md:block" aria-label="Support Center">
           <h3 className="font-semibold text-lg mb-4">Support Center</h3>
           <nav aria-label="Support Center Links">
@@ -632,6 +633,7 @@ const Footer = () => {
 
         {/* Mobile collapsible columns */}
         <MobileFooter />
+       </div>
       </div>
 
       {/* Social + credits bar */}

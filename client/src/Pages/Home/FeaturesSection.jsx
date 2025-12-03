@@ -13,9 +13,9 @@ const FeaturesSection = () => {
             alt="Worldwide Shipping icon - Free international delivery"
             width="40"
             height="40"
-            className="w-10 h-10"
             loading="lazy"
             decoding="async"
+            className="w-10 h-10"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">Worldwide Free Shipping</h3>
@@ -31,9 +31,9 @@ const FeaturesSection = () => {
             alt="Money Back Guarantee icon - 30-day return policy"
             width="44"
             height="44"
-            className="w-11 h-11"
             loading="lazy"
             decoding="async"
+            className="w-11 h-11"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">Money Back Guarantee</h3>
@@ -50,9 +50,9 @@ const FeaturesSection = () => {
             alt="Authentic Diamond Jewelry icon - IGI/SGL and BIS certified"
             width="40"
             height="40"
-            className="w-10 h-10"
             loading="lazy"
             decoding="async"
+            className="w-10 h-10"
           />
           <div className=" text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">
@@ -70,9 +70,9 @@ const FeaturesSection = () => {
             alt="Lifetime Returns and Exchange Policy icon - Gold and diamond value guarantee"
             width="40"
             height="40"
-            className="w-10 h-10"
             loading="lazy"
             decoding="async"
+            className="w-10 h-10"
           />
           <div className="text-xs sm:text-md text-left space-y-1">
             <h3 className="sm:text-md font-normal">

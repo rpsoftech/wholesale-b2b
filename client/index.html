@@ -1,87 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/jupi-logo.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jupi Diamonds | Premium Diamond Jewelry</title>
-  <meta name="description" content="Discover exquisite diamond jewelry at Jupi Diamonds. Premium quality diamonds for every occasion." />
-  
-  <!-- Preconnect to critical origins -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://www.googletagmanager.com" />
-  <link rel="preconnect" href="https://connect.facebook.net" />
-  
-  <!-- Combined Google Fonts with display=swap -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Marcellus&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Imperial+Script&display=swap" />
-  
-  <!-- Preload critical assets -->
-  <link rel="preload" href="/jupi-logo.png" as="image" type="image/svg+xml" />
-  
-  <!-- Google Analytics with async defer -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-XBXQGSGS0V', { 
-      'transport_type': 'beacon',
-      'anonymize_ip': true
-    });
-  </script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XBXQGSGS0V"></script>
-</head>
-<body>
-  <div id="root"></div>
-  
-  <!-- Lazy load main script -->
-  <script type="module" src="/src/main.jsx" defer></script>
-  
-  <!-- Deferred Facebook Pixel -->
-  <script>
-    // Function to lazy load Facebook Pixel
-    function loadFacebookPixel() {
-      if (window.fbq) return;
-      
-      !function(f,b,e,v,n,t,s){
-        if(f.fbq)return;
-        n=f.fbq=function(){
-          n.callMethod? n.callMethod.apply(n,arguments):n.queue.push(arguments)
-        };
-        if(!f._fbq)f._fbq=n;
-        n.push=n;
-        n.loaded=!0;
-        n.version='2.0';
-        n.queue=[];
-        t=b.createElement(e);
-        t.async=!0;
-        t.src=v;
-        s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s);
-      }(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
-      
-      // Initialize both pixels
-      fbq('init', '1329457442241162');
-      fbq('init', '111087279739208');
-      fbq('track', 'PageView');
-    }
-    
-    // Load Facebook Pixel after page is interactive
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', loadFacebookPixel);
-    } else {
-      setTimeout(loadFacebookPixel, 2000); // Load after 2 seconds
-    }
-  </script>
-  
-  <!-- Fallback noscript for Facebook Pixel -->
-  <noscript>
-    <img height="1" width="1" style="display:none" 
-      src="https://www.facebook.com/tr?id=1329457442241162&ev=PageView&noscript=1" 
-      alt="Facebook Pixel Tracking" />
-    <img height="1" width="1" style="display:none" 
-      src="https://www.facebook.com/tr?id=111087279739208&ev=PageView&noscript=1" 
-      alt="Facebook Pixel Tracking" />
-  </noscript>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/jupi-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jupi Diamonds</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+    <link rel="preconnect" href="https://connect.facebook.net" />
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Marcellus&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Imperial+Script&display=swap"
+    />
+
+    <link rel="preload" href="/jupi-logo.png" as="image" type="image/svg+xml" />
+
+    <!-- Google Analytics with async defer -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-XBXQGSGS0V", {
+        transport_type: "beacon",
+        anonymize_ip: true,
+      });
+    </script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-XBXQGSGS0V"
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx" defer></script>
+
+    <script>
+      function loadFacebookPixel() {
+        if (window.fbq) return;
+
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod
+              ? n.callMethod.apply(n, arguments)
+              : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = "2.0";
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(
+          window,
+          document,
+          "script",
+          "https://connect.facebook.net/en_US/fbevents.js"
+        );
+
+        // Initialize both pixels
+        fbq("init", "1329457442241162");
+        fbq("init", "111087279739208");
+        fbq("track", "PageView");
+      }
+
+      // Load Facebook Pixel after page is interactive
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", loadFacebookPixel);
+      } else {
+        setTimeout(loadFacebookPixel, 2000); // Load after 2 seconds
+      }
+    </script>
+
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display: none"
+        src="https://www.facebook.com/tr?id=1329457442241162&ev=PageView&noscript=1"
+        alt="Facebook Pixel Tracking"
+      />
+      <img
+        height="1"
+        width="1"
+        style="display: none"
+        src="https://www.facebook.com/tr?id=111087279739208&ev=PageView&noscript=1"
+        alt="Facebook Pixel Tracking"
+      />
+    </noscript>
+  </body>
 </html>

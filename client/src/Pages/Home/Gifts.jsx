@@ -116,12 +116,11 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
                   <img
                     src={item.imageUrl}
                     alt={item.name}
-                    className="w-full h-full object-cover transform transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                    sizes="(max-width: 768px) 100vw, 400px"
                     height={400}
                     width={400}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transform transition-transform duration-300 group-hover:scale-105"
                   />
                   <div className="absolute  bottom-0 w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium px-4">
                     {item.name} GIFTS

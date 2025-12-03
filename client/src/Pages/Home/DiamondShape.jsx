@@ -40,7 +40,7 @@ const DiamondShape = React.memo(({ shapes }) => {
   const generateShopAllUrl = (slugs) => {
     const baseUrl = "/shop-all";
     if (!slugs || slugs.length === 0) return baseUrl;
-    return `${baseUrl}?gemstoneVariantSlug=${slugs.join(',')}`;
+    return `${baseUrl}?gemstoneVariantSlug=${slugs.join(",")}`;
   };
 
   // Group variants by shape and color
@@ -51,10 +51,12 @@ const DiamondShape = React.memo(({ shapes }) => {
         shape: shapeGroup.shape,
         color: shapeGroup.color,
         variants: [],
-        imageUrl: shapeGroup.variants[0]?.imageUrl // Take first image as representative
+        imageUrl: shapeGroup.variants[0]?.imageUrl, // Take first image as representative
       };
     }
-    acc[key].variants.push(...shapeGroup.variants.map(v => v.gemstoneVariantSlug));
+    acc[key].variants.push(
+      ...shapeGroup.variants.map((v) => v.gemstoneVariantSlug)
+    );
     return acc;
   }, {});
 
@@ -102,11 +104,10 @@ const DiamondShape = React.memo(({ shapes }) => {
                     <img
                       src={group.imageUrl}
                       alt={`${group.shape} ${group.color} diamond`}
-                      loading="lazy"
-                      decoding="async"
-                      sizes="(max-width: 768px) 100vw, 400px"
                       height={400}
                       width={400}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover aspect-square transition-transform duration-300 "
                     />
                   ) : (
@@ -115,7 +116,7 @@ const DiamondShape = React.memo(({ shapes }) => {
                     </div>
                   )}
                   <div className="bg-[#C68B73] text-white py-2 font-medium text-xs md:text-sm lg:text-[10px] xl:text-base text-center">
-                    {group.shape} 
+                    {group.shape}
                   </div>
                 </div>
               </Link>
