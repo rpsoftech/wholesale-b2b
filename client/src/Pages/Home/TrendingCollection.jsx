@@ -95,7 +95,6 @@ const TrendingCollections = React.memo(({ products }) => {
                   src={optimizeImageUrl(image.imageUrl)}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
                   loading="lazy"
-                  decoding="async"
                   width="400"
                   height="400"
                   sizes={getImageSizes()}                  
@@ -150,7 +149,6 @@ const TrendingCollections = React.memo(({ products }) => {
                 to={`/shop-all/details/${item?.productVariantSlug}`}
                 key={index}
                 className="min-w-[170px] md:min-w-0 group effect"
-                rel="prefetch"
               >
                 <div className="bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md shine-wrapper">
                   <div className="relative overflow-hidden">

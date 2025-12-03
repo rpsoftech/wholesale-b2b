@@ -76,7 +76,7 @@ const Banner = memo(({ banners }) => {
                 )}
               </div>
 
-              <div className="md:hidden w-full h-full">
+              <div className="md:hidden w-full h-[450px] md:h-[500px] lg:h-[600px]">
                 {banner.mobileFiles.endsWith(".mp4") ? (
                   <video
                     src={banner.mobileFiles}
@@ -99,7 +99,7 @@ const Banner = memo(({ banners }) => {
                 )}
               </div>
 
-              <div className="hidden md:block w-full h-full">
+              <div className="hidden md:block w-full h-[450px] md:h-[500px] lg:h-[600px]">
                 {banner.imageUrl.endsWith(".mp4") ? (
                   <video
                     src={banner.imageUrl}
@@ -107,9 +107,9 @@ const Banner = memo(({ banners }) => {
                     loop
                     muted
                     playsInline
-                    className="w-full h-full object-cover"
                     aria-label={banner.title}
                     preload={index === 0 ? "auto" : "metadata"}
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <img

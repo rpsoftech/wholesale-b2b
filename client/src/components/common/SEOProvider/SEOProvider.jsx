@@ -5,8 +5,13 @@ const SEOProvider = ({ title, description, keywords, image, url }) => {
   return (
     <Helmet>
       <title>{title}</title>
+      <link rel="canonical" href="https://jupidiamonds.com/" />
       <meta name="description" content={description} />
-      <meta name="keywords" content={Array.isArray(keywords) ? keywords.join(", ") : ""} />
+      <meta
+        name="keywords"
+        content={Array.isArray(keywords) ? keywords.join(", ") : ""}
+      />
+      <meta property="og:type" content="website" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
