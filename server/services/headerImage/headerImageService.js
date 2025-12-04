@@ -1,4 +1,5 @@
 import prisma from "../../config/prismaClient.js";
+import { RedisService } from "../../utils/redisService.js";
 
 const MODEL_NAME = "headerImage";
 
