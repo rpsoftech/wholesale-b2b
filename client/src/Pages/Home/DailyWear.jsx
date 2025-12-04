@@ -108,7 +108,7 @@ const DailyWear = React.memo(({ day }) => {
           {collections.map((item, index) => (
             <div key={index} className="w-full flex-shrink-0 ">
               <Link to={generateShopAllUrl(item.dailyWear)}>
-                <div className="carousel-item-container">
+                <div className="relative carousel-item-container">
                   <img
                     src={item.image}
                     alt={item.alt}
@@ -116,9 +116,9 @@ const DailyWear = React.memo(({ day }) => {
                     width={400}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-68 object-cover"
+                    className="w-full h-96 object-cover"
                   />
-                  <div className="carousel-item-title brown text-white py-2 font-medium text-sm sm:text-base">
+                  <div className="absolute bottom-0 w-full carousel-item-title brown text-white py-2 font-medium text-sm sm:text-base">
                     {item.title}
                   </div>
                 </div>
@@ -127,15 +127,15 @@ const DailyWear = React.memo(({ day }) => {
           ))}
         </div>
       </div>
-      <div className="hidden sm:grid grid-cols-1 overflow-y-auto sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <div className="hidden sm:grid grid-cols-1 overflow-y-auto sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {collections.map((item, index) => (
           <Link to={generateShopAllUrl(item.dailyWear)} key={index}>
-            <div className="carousel-item-container">
+            <div className="carousel-item-container ">
               <img
                 src={item.image}
                 alt={item.alt}
                 loading="lazy"
-                className="w-full h-68 object-cover"
+                className="w-full h-80 lg:h-68 object-cover aspect-square"
               />
               <div className="carousel-item-title brown text-white py-2 font-medium text-xs sm:text-base">
                 {item.title}

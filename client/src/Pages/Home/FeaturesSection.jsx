@@ -9,7 +9,7 @@ const FeaturesSection = () => {
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/international-delivery.png"
+            src="/home/international-delivery.webp"
             alt="Worldwide Shipping icon - Free international delivery"
             width="40"
             height="40"
@@ -27,7 +27,7 @@ const FeaturesSection = () => {
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/cashback.png"
+            src="/home/cashback.webp"
             alt="Money Back Guarantee icon - 30-day return policy"
             width="44"
             height="44"
@@ -46,7 +46,7 @@ const FeaturesSection = () => {
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/necklace.png"
+            src="/home/necklace.webp"
             alt="Authentic Diamond Jewelry icon - IGI/SGL and BIS certified"
             width="40"
             height="40"
@@ -66,7 +66,7 @@ const FeaturesSection = () => {
 
         <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
           <img
-            src="/home/exchange.png"
+            src="/home/exchange.webp"
             alt="Lifetime Returns and Exchange Policy icon - Gold and diamond value guarantee"
             width="40"
             height="40"

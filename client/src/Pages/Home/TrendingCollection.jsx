@@ -94,7 +94,7 @@ const TrendingCollections = React.memo(({ products }) => {
                 <img
                   src={optimizeImageUrl(image.imageUrl)}
                   alt={`${product.productVariantTitle} - ${index + 1}`}
-                  loading="lazy"
+                  loading="eager"
                   width="400"
                   height="400"
                   sizes={getImageSizes()}                  
