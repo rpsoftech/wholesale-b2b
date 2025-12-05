@@ -57,7 +57,7 @@ const JewelleryType = React.memo(({ jewel }) => {
           onSwiper={(swiper) => (swiperRef.current = swiper)}
           onSlideChange={handleSlideChange}
           spaceBetween={16}
-          slidesPerView={1.4}
+          slidesPerView={2}
           breakpoints={{
             640: {
               slidesPerView: 2,
@@ -94,7 +94,7 @@ const JewelleryType = React.memo(({ jewel }) => {
                       className="absolute top-0 left-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="absolute bottom-0 backdrop-blur-sm w-full  text-white py-1 font-medium text-base sm:text-lg md:text-sm lg:text-lg">
+                  <div className="absolute bottom-0 bg-brown w-full  text-white py-1 font-medium text-sm sm:text-base md:text-sm lg:text-base">
                     {item.name}
                   </div>
                 </div>

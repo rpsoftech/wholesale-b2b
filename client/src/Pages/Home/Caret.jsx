@@ -20,33 +20,33 @@ const Carat = React.memo(({ car }) => {
 
   const collections = [
     {
-      title: "1 Carat Diamond Rings",
+      title: "1 Carat Diamonds ",
       image: car[0]?.imageUrl1 || "/home/Carat1.webp",
-      alt: "Close-up view of a 1 carat diamond rings",
+      alt: "Close-up view of a 1 carat diamonds ",
       link: "1",
     },
     {
-      title: "2 Carat Diamond Rings",
+      title: "2 Carat Diamonds ",
       image: car[0]?.imageUrl2 || "/home/Carat2.webp",
-      alt: "Close-up view of a 2 carat diamond rings",
+      alt: "Close-up view of a 2 carat diamonds ",
       link: "2",
     },
     {
-      title: "3 Carat Diamond Rings",
+      title: "3 Carat Diamonds ",
       image: car[0]?.imageUrl3 || "/home/Carat3.webp",
-      alt: "Close-up view of a 3 carat diamond rings",
+      alt: "Close-up view of a 3 carat diamonds ",
       link: "3",
     },
     {
-      title: "4 Carat Diamond Earrings",
+      title: "4 Carat Diamonds ",
       image: car[0]?.imageUrl4 || "/home/Carat4.webp",
-      alt: "Close-up view of a 4 carat diamond rings",
+      alt: "Close-up view of a 4 carat diamonds ",
       link: "4",
     },
     {
-      title: "5 Carat Diamond Rings",
+      title: "5 Carat Diamonds ",
       image: car[0]?.imageUrl5 || "/home/Carat5.webp",
-      alt: "Close-up view of a 5 carat diamond rings",
+      alt: "Close-up view of a 5 carat diamonds ",
       link: "5",
     },
   ];
