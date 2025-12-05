@@ -122,7 +122,7 @@ const GiftsByOccasion = React.memo(({ occasions }) => {
                     decoding="async"
                     className="w-full h-full object-cover transform transition-transform duration-300 group-hover:scale-105"
                   />
-                  <div className="absolute  bottom-0 w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium px-4">
+                  <div className="absolute text-center tracking-wide bottom-0 w-full bg-black/50 text-white py-2 text-sm sm:text-base font-medium ">
                     {item.name} GIFTS
                   </div>
                 </div>
