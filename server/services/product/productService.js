@@ -492,6 +492,7 @@ const productService = {
             select: {
               id: true,
               name: true,
+              jewelryTypeSlug: true,
             },
           },
           occasion: {
@@ -619,7 +620,7 @@ const productService = {
         Wishlist: true,
         products: {
           include: {
-            jewelryType: { select: { name: true } },
+            jewelryType: { select: { name: true ,jewelryTypeSlug: true } },
             occasion: { select: { name: true, description: true } },
             collection: { select: { name: true, description: true } },
             productStyle: { select: { name: true, description: true } },

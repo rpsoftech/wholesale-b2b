@@ -164,7 +164,7 @@ export default function ProductDetailPage() {
       setLoading(true);
       try {
         const response = await fetchProductBySlug(productVariantSlug);
-        setProduct(response.data.data);
+        setProduct(response?.data?.data);
 
         // Find the variant that matches the productVariantSlug
         let initialVariant = null;
@@ -578,7 +578,7 @@ export default function ProductDetailPage() {
                     Jewellery Material
                   </label>
                   <select
-                  aria-label="Jewellery Material  selection"
+                    aria-label="Jewellery Material  selection"
                     value={selectedMetalVariant?.id}
                     onChange={(e) => {
                       const selected = product.groupedVariants.find(
@@ -630,7 +630,7 @@ export default function ProductDetailPage() {
                       Select Screw Option
                     </label>
                     <select
-                    aria-label="Screw Option selection"
+                      aria-label="Screw Option selection"
                       value={selectedScrewOptionId}
                       onChange={(e) => setSelectedScrewOptionId(e.target.value)}
                       className="w-full border-2 border-brown bg-[#ce967e]/10 px-3 py-2 focus:outline-none text-sm sm:text-sm"
@@ -647,17 +647,17 @@ export default function ProductDetailPage() {
                   <div>
                     <label className="mb-1 sm:mb-1 capitalize font-medium flex justify-between items-center text-xs sm:text-sm md:text-sm">
                       Select {product.jewelryType?.name.toLowerCase()} Size
-                      {product.jewelryType?.name.toLowerCase() !==
-                        "earrings" && (
-                        <Link
-                          to={`/${product.jewelryType?.name
-                            .toLowerCase()
-                            .replace(/\s+/g, "-")}-size-chart`}
-                          className="text-brown text-xs sm:text-sm md:text-sm"
-                        >
-                          {product.jewelryType?.name} Size Chart
-                        </Link>
-                      )}
+                      {product.jewelryType?.name.toLowerCase() !== "earrings" &&
+                        product.jewelryType?.jewelryTypeSlug.toLowerCase() !=="mens-collection" && (
+                          <Link
+                            to={`/${product.jewelryType?.name
+                              .toLowerCase()
+                              .replace(/\s+/g, "-")}-size-chart`}
+                            className="text-brown text-xs sm:text-sm md:text-sm"
+                          >
+                            {product.jewelryType?.name} Size Chart
+                          </Link>
+                        )}
                     </label>
                     <select
                       aria-label={`${product.jewelryType?.name} Size selection`}
@@ -1386,7 +1386,8 @@ export default function ProductDetailPage() {
                                   Carat
                                 </span>
                                 <div className="flex items-center justify-end gap-1">
-                                  {currentVariant?.gemstoneVariant.discountValue > 0 ? (
+                                  {currentVariant?.gemstoneVariant
+                                    .discountValue > 0 ? (
                                     <>
                                       {" "}
                                       <span className="text-right !line-through text-red-500">
