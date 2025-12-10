@@ -583,7 +583,6 @@ const adminService = {
         take: limit,
       });
 
-
       const processedStaff = staff.map((staffMember) => {
         const rolePermissions =
           staffMember?.role?.permissions?.map((rp) => rp.permission) || [];
@@ -597,7 +596,6 @@ const adminService = {
           ),
         ];
 
-       
         return {
           ...staffMember,
           extraPermissions: allPermissions,
@@ -628,7 +626,7 @@ const adminService = {
           id: true,
           name: true,
           email: true,
-           role: {
+          role: {
             select: {
               id: true,
               name: true,
@@ -649,23 +647,23 @@ const adminService = {
         throw { status: 404, message: "Staff not found" };
       }
 
-        // Process the single staff member (no .map needed)
-    const rolePermissions = staff?.role?.permissions?.map((rp) => rp.permission) || [];
+      // Process the single staff member (no .map needed)
+      const rolePermissions =
+        staff?.role?.permissions?.map((rp) => rp.permission) || [];
 
-    const extraPermissions = staff.extraPermissions || [];
+      const extraPermissions = staff.extraPermissions || [];
 
-    const allPermissions = [
-      ...rolePermissions,
-      ...extraPermissions.filter(
-        (ep) => !rolePermissions.some((rp) => rp?.id === ep?.id)
-      ),
-    ];
+      const allPermissions = [
+        ...rolePermissions,
+        ...extraPermissions.filter(
+          (ep) => !rolePermissions.some((rp) => rp?.id === ep?.id)
+        ),
+      ];
 
-    const processedStaff = {
-      ...staff,
-      extraPermissions: allPermissions,
-    };
-      
+      const processedStaff = {
+        ...staff,
+        extraPermissions: allPermissions,
+      };
 
       return { staff: processedStaff };
     } catch (error) {
@@ -786,11 +784,14 @@ const adminService = {
         });
       } else {
         // Password verification flow (only when OTP is not provided)
-       const isPasswordCorrect = await bcrypt.compare(password, existingAdmin.password);
+        const isPasswordCorrect = await bcrypt.compare(
+          password,
+          existingAdmin.password
+        );
 
-      if (!isPasswordCorrect) {
-        throw { statusCode: 401, message: "Invalid credential" };
-      }
+        if (!isPasswordCorrect) {
+          throw { statusCode: 401, message: "Invalid credential" };
+        }
 
         // Generate and send OTP if not provided
         const generatedOtp = generateOTP();
@@ -812,11 +813,11 @@ const adminService = {
           generatedOtp
         );
 
-         return {
-        statusCode: 206,
-        message: "OTP sent to your email",
-        requiresOtp: true,
-      };
+        return {
+          statusCode: 206,
+          message: "OTP sent to your email",
+          requiresOtp: true,
+        };
       }
 
       if (!session) {
@@ -922,7 +923,6 @@ const adminService = {
   //       ) || []),
   //     ];
 
-      
   //     session.admin = {
   //       id: existingAdmin.id,
   //       email: existingAdmin.email,

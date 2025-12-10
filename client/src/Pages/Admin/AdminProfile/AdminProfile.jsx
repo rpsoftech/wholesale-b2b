@@ -29,8 +29,9 @@ const AdminProfile = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await fetchStaffById(isAdmin.id);
-      setAdmin(response.data.data);
+      const response = await fetchStaffById(isAdmin?.id);
+      setAdmin(response?.data?.data?.staff);
+      
     } catch (err) {
       console.log(err.message);
       toast.error("Failed to fetch admin data");
@@ -124,17 +125,17 @@ const AdminProfile = () => {
               className="absolute -top-10 h-20 w-20 border-4 border-white shadow-md"
             >
               <AvatarFallback className="bg-Lime text-lime-800 text-xl font-semibold">
-                {admin.name.charAt(0)}
+                {admin?.name?.charAt(0)}
               </AvatarFallback>
             </Avatar>
             <div className="flex justify-between items-start">
               <div>
                 <CardTitle className="text-2xl font-bold text-gray-900">
-                  {admin.name}
+                  {admin?.name}
                 </CardTitle>
                 <CardDescription className="flex items-center text-gray-600 mt-1">
                   <MailIcon className="h-5 w-5 mr-2" />
-                  {admin.email}
+                  {admin?.email}
                 </CardDescription>
               </div>
             </div>
@@ -147,7 +148,7 @@ const AdminProfile = () => {
                   Role
                 </div>
                 <div className="text-sm font-medium text-gray-900 capitalize">
-                  {admin.role.name}
+                  {admin?.role?.name}
                 </div>
               </div>
               <div className="space-y-2">
@@ -156,7 +157,7 @@ const AdminProfile = () => {
                   Joined On
                 </div>
                 <div className="text-sm font-medium text-gray-900">
-                  {format(new Date(admin.createdAt), "MMMM d, yyyy")}
+                  {format(new Date(admin?.createdAt), "MMMM d, yyyy")}
                 </div>
               </div>
               <div className="space-y-2">
@@ -164,7 +165,7 @@ const AdminProfile = () => {
                   Status
                 </div>
                 <div className="text-sm font-medium">
-                  {admin.isActive ? (
+                  {admin?.isActive ? (
                     <Badge className="bg-green-100 text-green-800 hover:bg-green-200 transition-colors">
                       <CheckCircleIcon className="h-4 w-4 mr-1" />
                       Active
@@ -179,18 +180,18 @@ const AdminProfile = () => {
               </div>
               
             </div>
-            {admin.extraPermissions.length > 0 && (
+            {admin?.extraPermissions?.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center text-sm text-gray-500 font-semibold">
                   Extra Permissions
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {admin.extraPermissions.map((permission) => (
+                  {admin?.extraPermissions?.map((permission) => (
                     <Badge
                       key={permission.id}
                       className="bg-emerald-100 text-emerald-800 hover:bg-indigo-200 transition-colors"
                     >
-                      {permission.label} ({permission.module})
+                      {permission?.label} ({permission?.module})
                     </Badge>
                   ))}
                 </div>
