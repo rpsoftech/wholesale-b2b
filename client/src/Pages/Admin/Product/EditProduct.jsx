@@ -423,16 +423,26 @@ const CommonVariantFields = ({ formData, setFormData, filterOptions }) => {
               <Command>
                 <CommandInput placeholder="Search sizes..." />
                 <CommandList>
-                  {filterOptions.productSize.filter(
-                    (size) => size.jewelryTypeId === formData.jewelleryType
-                  ).length > 0 ? (
-                    <CommandGroup>
-                      {filterOptions.productSize
-                        .filter(
+                  {(() => {
+                    const selectedJewelleryType =
+                      filterOptions.jewelleryType.find(
+                        (type) => type.id === formData.jewelleryType
+                      );
+
+                    const isMensCollection =
+                      selectedJewelleryType?.jewelryTypeSlug ===
+                      "mens-collection";
+
+                    const sizesToDisplay = isMensCollection
+                      ? filterOptions.productSize
+                      : filterOptions.productSize.filter(
                           (size) =>
                             size.jewelryTypeId === formData.jewelleryType
-                        )
-                        .map((size) => (
+                        );
+
+                    return sizesToDisplay.length > 0 ? (
+                      <CommandGroup>
+                        {sizesToDisplay.map((size) => (
                           <CommandItem key={size.id}>
                             <div className="flex items-center space-x-2">
                               <Checkbox
@@ -463,16 +473,23 @@ const CommonVariantFields = ({ formData, setFormData, filterOptions }) => {
                                     size?.circumference || "-"
                                   })`}</span>
                                 )}
+                                {isMensCollection &&
+                                  size?.JewelryType?.name && (
+                                    <span className="text-gray-500 mr-1">
+                                      [{size?.JewelryType.name}]
+                                    </span>
+                                  )}
                               </label>
                             </div>
                           </CommandItem>
                         ))}
-                    </CommandGroup>
-                  ) : (
-                    <CommandEmpty>
-                      No sizes available for this jewellery type
-                    </CommandEmpty>
-                  )}
+                      </CommandGroup>
+                    ) : (
+                      <CommandEmpty>
+                        No sizes available for this jewellery type
+                      </CommandEmpty>
+                    );
+                  })()}
                 </CommandList>
               </Command>
             </PopoverContent>
