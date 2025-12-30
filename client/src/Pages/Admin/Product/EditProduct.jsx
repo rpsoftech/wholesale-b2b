@@ -2262,7 +2262,7 @@ const EditProduct = () => {
     </Dialog>
   );
 
-  if (fetchingProduct) {
+  if (fetchingProduct || filterOptions.jewelleryType.length === 0) {
     return (
       <div className="w-full mx-auto">
         <div className="mb-3 sm:mb-6">
