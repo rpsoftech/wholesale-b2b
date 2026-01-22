@@ -123,64 +123,31 @@ function App() {
     return () => clearTimeout(loaderTimerRef.current);
   }, [location.pathname]);
 
-  // useEffect(() => {
-  //   // Disable Right Click
-  //   document.addEventListener("contextmenu", (event) => event.preventDefault());
+  useEffect(() => {
+    // Disable Right Click
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-  //   // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
-  //   document.onkeydown = function (e) {
-  //     if (
-  //       e.keyCode === 123 || // F12
-  //       (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
-  //       (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
-  //       (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
-  //       (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
-  //       (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
-  //       e.keyCode === 116 // F5
-  //     ) {
-  //       e.preventDefault();
-  //       e.stopPropagation();
-  //       return false;
-  //     }
-  //   };
+    // Disable F12, Ctrl+Shift+I/J, Ctrl+U, Ctrl+S, Ctrl+R, etc.
+    document.onkeydown = function (e) {
+      if (
+        e.keyCode === 123 || // F12
+        (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
+        (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
+        (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+        (e.ctrlKey && e.keyCode === 83) || // Ctrl+S
+        (e.ctrlKey && e.keyCode === 82) || // Ctrl+R
+        e.keyCode === 116 // F5
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    };
 
-  //   return () => clearInterval(interval);
-  // }, []);
+    return () => clearInterval(interval);
+  }, []);
 
-  // useEffect(() => {
-  //   // Only load on home page
-  //   if (location.pathname !== "/") {
-  //     // Remove script if exists when not on home page
-  //     const existingScript = document.getElementById("tawk-script");
-  //     if (existingScript) {
-  //       existingScript.remove();
-  //     }
-  //     return;
-  //   }
-
-  //   // Check if script already exists
-  //   if (document.getElementById("tawk-script")) return;
-
-  //   window.Tawk_API = window.Tawk_API || {};
-  //   window.Tawk_LoadStart = new Date();
-
-  //   const script = document.createElement("script");
-  //   script.id = "tawk-script";
-  //   script.async = true;
-  //   script.src = "https://embed.tawk.to/6923ef4e12586c1960a8d7ff/1jaq5tj2c";
-  //   script.charset = "UTF-8";
-  //   script.setAttribute("crossorigin", "*");
-
-  //   document.body.appendChild(script);
-
-  //   // Cleanup function
-  //   return () => {
-  //     const script = document.getElementById("tawk-script");
-  //     if (script) {
-  //       script.remove();
-  //     }
-  //   };
-  // }, [location.pathname]);
+  
 
   useEffect(() => {
      let timer;
@@ -233,7 +200,7 @@ function App() {
 
   return (
     <>
-      <main className="poppins 2xl:container mx-auto">
+      <main className="poppins  mx-auto">
         {isLoading && location.pathname === "/" ? (
           <DiamondLoader />
         ) : (

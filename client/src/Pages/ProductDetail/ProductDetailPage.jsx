@@ -258,7 +258,7 @@ export default function ProductDetailPage() {
 
   if (loading || !product) {
     return (
-      <div className="2xl:container mx-auto px-4 lg:px-14 py-4">
+      <div className=" mx-auto px-4 lg:px-14 py-4">
         <div className="flex md:sticky top-2 flex-wrap items-center text-xs sm:text-sm md:text-xs mb-4 sm:mb-6">
           <div className="flex items-center flex-wrap">
             <Skeleton className="h-4 w-12 mr-1" />
@@ -415,7 +415,7 @@ export default function ProductDetailPage() {
 
   return (
     <>
-      <div className=" max-w-[1450px] mx-auto px-4 lg:px-14 py-4">
+      <div className="  mx-auto px-4 lg:px-14 py-4">
         <>
           <SEOProvider
             title={product.metaTitle || product.name}
@@ -427,7 +427,7 @@ export default function ProductDetailPage() {
             url={window.location.href}
           />
         </>
-        <div className=" md:max-w-[1450px] md:mx-auto">
+        <div className=" md:max-w-[1450px] 2xl:max-w-full md:mx-auto">
           <h3 className="flex lg:sticky top-2 flex-wrap items-center  text-xs sm:text-sm md:text-xs text-black font-medium mb-4 sm:mb-6">
             <span className="text-brown flex items-center flex-wrap">
               <Link to="/" className="whitespace-nowrap">

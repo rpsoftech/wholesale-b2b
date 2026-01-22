@@ -346,7 +346,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative 2xl:container mx-auto">
+    <div className="relative  mx-auto">
       <Link to="/" className="absolute top-6 md:top-6 left-4 md:left-6 z-10">
         <video
           src="/Animae_logo.webm"

@@ -404,7 +404,7 @@ const Footer = () => {
 
   return (
     <footer className=" bg-white">
-      <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10">
+      <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl 2xl:max-w-[1600px] mx-auto px-6 sm:px-12 pt-10 pb-5 sm:pb-10">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7 lg:gap-8">
           {/* Support Center */}
           <div className="hidden md:block" aria-label="Support Center">
@@ -743,7 +743,7 @@ const Footer = () => {
 
       {/* Social + credits bar */}
       <div className="bg-white sm:bg-[#ce967e] py-4">
-        <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl px-6 sm:px-12 mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div className="max-w-6xl md:max-w-5xl lg:max-w-7xl 2xl:max-w-[1600px] px-6 sm:px-12 mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
           <h2 className="text-center text-black font-medium text-lg block sm:hidden mb-2">
             Follow Us On
           </h2>
