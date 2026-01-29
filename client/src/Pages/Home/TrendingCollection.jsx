@@ -1,28 +1,35 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
-import { Pagination, Navigation, Autoplay } from "swiper/modules";
+import { Pagination, Navigation } from "swiper/modules";
 import { FaRegImage } from "react-icons/fa6";
 
-const TrendingCollections = React.memo(({ products }) => {
-  if (!products || products.length === 0) {
-    return null;
+// Static helper functions moved outside component to avoid recreation on each render
+const optimizeImageUrl = (url) => {
+  if (!url) return url;
+  if (url.includes("?") || url.match(/\.(mp4|webm|mov)$/i)) {
+    return url;
   }
+  return url;
+};
 
+const IMAGE_SIZES = "(max-width: 640px) 170px, (max-width: 768px) 33vw, (max-width: 1024px) 20vw, 16vw";
+
+const TrendingCollections = React.memo(({ products }) => {
   const navigationPrevRef = useRef(null);
   const navigationNextRef = useRef(null);
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
   const swiperRef = useRef(null);
 
-  const handleSlideChange = (swiper) => {
+  const handleSlideChange = useCallback((swiper) => {
     setIsBeginning(swiper.isBeginning);
     setIsEnd(swiper.isEnd);
-  };
+  }, []);
 
   useEffect(() => {
     if (
@@ -37,28 +44,9 @@ const TrendingCollections = React.memo(({ products }) => {
     }
   }, []);
 
-  // Optimize image URLs function
-  const optimizeImageUrl = (url, size = "400x400") => {
-    if (!url) return url;
-    
-    // Check if it's already from an image CDN or has query params
-    if (url.includes("?") || url.match(/\.(mp4|webm|mov)$/i)) {
-      return url;
-    }
-    
-    // If using a CDN like Cloudinary, Imgix, etc., add optimization parameters
-    // Example for Cloudinary:
-    // return url.replace('/upload/', `/upload/w_${size.split('x')[0]},h_${size.split('x')[1]},c_fill,q_auto,f_auto/`);
-    
-    // For generic images, you can implement your own optimization logic
-    // For now, return the original URL - you should implement your image optimization service
-    return url;
-  };
-
-  // Generate responsive image sizes attribute
-  const getImageSizes = () => {
-    return "(max-width: 640px) 170px, (max-width: 768px) 33vw, (max-width: 1024px) 20vw, 16vw";
-  };
+  if (!products || products.length === 0) {
+    return null;
+  }
 
   const renderProductComapreImages = (product) => (
     <div className="relative aspect-square">
@@ -97,7 +85,7 @@ const TrendingCollections = React.memo(({ products }) => {
                   loading="eager"
                   width="400"
                   height="400"
-                  sizes={getImageSizes()}                  
+                  sizes={IMAGE_SIZES}
                   className="w-full h-full object-cover aspect-square"
                 />
               )}

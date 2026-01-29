@@ -1,6 +1,6 @@
-import React from "react";
+import React, { memo } from "react";
 
-const FeaturesSection = () => {
+const FeaturesSection = memo(() => {
   return (
     <section
       className="w-full  py-8 bg-white 2xl:container mx-auto"
@@ -86,6 +86,6 @@ const FeaturesSection = () => {
       </div>
     </section>
   );
-};
+});
 
 export default FeaturesSection;

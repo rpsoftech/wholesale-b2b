@@ -111,8 +111,10 @@ export const getPublicProductVariant = (filters) => {
   return axios.get(`/product-variant/public/fetch/all`, { params });
 };
 
-export const fetchProductName = () => {
-  return axios.get(`/product-variant/fetch/name`);
+export const fetchProductName = (search) => {
+  return axios.get(`/product-variant/fetch/name`, {
+    params: { search },
+  });
 };
 
 export const fetchNewArrivalProductVariant = (params) => {

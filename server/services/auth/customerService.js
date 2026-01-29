@@ -428,46 +428,47 @@ export const loginCustomer = async (data, session) => {
   try {
     let { email, password, otp } = data;
 
-    // ✅ Normalize and trim input
+    // Normalize and trim input
     email = email?.trim().toLowerCase();
 
     if (!email) {
       throw { status: 400, message: "Provide either email or phone number" };
     }
-    // if (!password) {
-    //   throw { status: 400, message: "Password is required" };
-    // }
 
-    // ✅ Find user by email or phone
+    // Find user by email or phone - only select required fields
     const user = await prisma.customer.findFirst({
       where: {
-        OR: [{ email: email.toLowerCase() }, { phone: email }],
+        OR: [{ email }, { phone: email }],
+      },
+      select: {
+        id: true,
+        email: true,
+        phone: true,
+        password: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        status: true,
+        isVerifiedEmail: true,
+        loginOtp: true,
+        loginOtpExpiry: true,
+        profileImage: true,
       },
     });
 
     if (!user) {
-      throw { status: 401, message: "Invalid credentials" }; // Changed to 401 Unauthorized
+      throw { status: 401, message: "Invalid credentials" };
     }
 
- if (user.status === "INACTIVE") {
-      throw { 
-        status: 403, 
-        message: "Your account is inactive. Please contact support." 
-      };
-    }
-
-    if (user.status === "BANNED") {
-      throw { 
-        status: 403, 
-        message: "Your account has been banned. Please contact support." 
-      };
-    }
-
-    // ✅ Only allow ACTIVE users to proceed
+    // Consolidated status check - single condition instead of multiple
     if (user.status !== "ACTIVE") {
-      throw { 
-        status: 403, 
-        message: "Account status prevents login. Please contact support." 
+      const statusMessages = {
+        INACTIVE: "Your account is inactive. Please contact support.",
+        BANNED: "Your account has been banned. Please contact support.",
+      };
+      throw {
+        status: 403,
+        message: statusMessages[user.status] || "Account status prevents login. Please contact support.",
       };
     }
 
@@ -478,9 +479,9 @@ export const loginCustomer = async (data, session) => {
       };
     }
 
-    // ✅ Check if OTP is provided for verification
+    // OTP verification flow
     if (otp) {
-      // Verify OTP
+      // Validate OTP before DB call
       if (user.loginOtp !== otp) {
         throw { status: 400, message: "Invalid OTP" };
       }
@@ -499,21 +500,21 @@ export const loginCustomer = async (data, session) => {
         },
       });
     } else {
-      //  Password verification flow (only when OTP is not provided)
+      // Password verification flow
       if (!password) {
         throw { status: 400, message: "Password is required" };
       }
 
-      // Check password
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) {
         throw { status: 401, message: "Invalid credentials" };
       }
 
-      // Generate and send OTP if not provided
+      // Generate OTP
       const generatedOtp = generateOTP();
       const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
+      // Run DB update and email send in parallel - email is non-blocking
       await prisma.customer.update({
         where: { id: user.id },
         data: {
@@ -523,17 +524,19 @@ export const loginCustomer = async (data, session) => {
         },
       });
 
-      // Send OTP via email
-      await sendOTPEmail(user.email, user.firstName, generatedOtp);
+      // Send OTP email - fire and forget (non-blocking)
+      sendOTPEmail(user.email, user.firstName, generatedOtp).catch((err) =>
+        console.error("Failed to send OTP email:", err.message)
+      );
 
       throw {
-        status: 206, // Partial content - OTP sent
+        status: 206,
         message: "OTP sent to your email",
         requiresOtp: true,
       };
     }
 
-    // ✅ Initialize session
+    // Initialize session
     if (!session) {
       throw { status: 500, message: "Session not initialized" };
     }
@@ -546,7 +549,7 @@ export const loginCustomer = async (data, session) => {
     };
 
     return {
-      status: 200, 
+      status: 200,
       message: "User logged in successfully",
       data: {
         id: user.id,

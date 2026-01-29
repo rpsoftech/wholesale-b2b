@@ -975,19 +975,48 @@ const productVariantService = {
 
   async getProductVariantByName(query) {
     try {
+      const { search } = query;
+
+      // Only fetch if search term is provided and has at least 2 characters
+      if (!search || search.trim().length < 2) {
+        return { productVariant: [] };
+      }
+
+      const searchTerm = search.trim();
+
+      // Use word-boundary matching to avoid "rings" matching "earrings"
+      // Match if: title starts with search term OR search term appears after a space
       const productVariant = await prisma.productVariant.findMany({
-        where: { isActive: true },
+        where: {
+          isActive: true,
+          OR: [
+            {
+              // Title starts with search term (e.g., "Rings Collection")
+              productVariantTitle: {
+                startsWith: searchTerm,
+                mode: "insensitive",
+              },
+            },
+            {
+              // Search term appears after a space (e.g., "Diamond Rings")
+              productVariantTitle: {
+                contains: ` ${searchTerm}`,
+                mode: "insensitive",
+              },
+            },
+          ],
+        },
         select: {
           productVariantTitle: true,
           id: true,
+          productVariantSlug: true,
+        },
+        take: 10,
+        orderBy: {
+          productVariantTitle: "asc",
         },
       });
 
-      if (!productVariant) {
-        throw {
-          message: "ProductVariant not found",
-        };
-      }
       return {
         productVariant,
       };
@@ -1030,14 +1059,12 @@ const productVariantService = {
         dailyWear,
         metalColorSlug,
       } = query;
-      console.log("query===>", query);
 
       const cacheKey = `${MODEL_NAME}:${JSON.stringify(query)}`;
 
-      // Step 1: Pehle cache check karein
+      // Check cache first
       const cachedResult = await RedisService.getCache(cacheKey);
       if (cachedResult) {
-        console.log("✅ Returning cached jewelry types");
         return cachedResult;
       }
 

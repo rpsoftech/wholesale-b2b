@@ -12,6 +12,7 @@ const SuggestionType = {
 const SearchBar = ({ jewelleryType }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
@@ -19,21 +20,37 @@ const SearchBar = ({ jewelleryType }) => {
   const [productData, setProductData] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await fetchProductName();
-      setProductData(response?.data?.data?.productVariant || []);
-    } catch (err) {
-      console.log(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Debounce search query - 300ms delay
   useEffect(() => {
-    fetchData();
-  }, []);
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch product suggestions when debounced query changes
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (debouncedQuery.trim().length < 2) {
+        setProductData([]);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const response = await fetchProductName(debouncedQuery.trim());
+        setProductData(response?.data?.data?.productVariant || []);
+      } catch (err) {
+        console.log(err.message);
+        setProductData([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSuggestions();
+  }, [debouncedQuery]);
 
   const availableSuggestions = [
     { title: "Home", path: "/", type: SuggestionType.PAGE },
@@ -136,6 +153,15 @@ const SearchBar = ({ jewelleryType }) => {
     return acc;
   }, {});
 
+  // Close handler - resets all state immediately
+  const handleClose = () => {
+    setIsOpen(false);
+    setSearchQuery("");
+    setDebouncedQuery("");
+    setSuggestions([]);
+    setProductData([]);
+  };
+
   useEffect(() => {
     if (isOpen && searchInputRef.current) {
       searchInputRef.current.focus();
@@ -145,7 +171,7 @@ const SearchBar = ({ jewelleryType }) => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        handleClose();
       }
     };
 
@@ -272,7 +298,7 @@ const SearchBar = ({ jewelleryType }) => {
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-50 "
-          onClick={() => setIsOpen(false)}
+          onClick={handleClose}
         ></div>
       )}
 
@@ -300,7 +326,7 @@ const SearchBar = ({ jewelleryType }) => {
             </button>
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
+              onClick={handleClose}
               className="absolute right-10 sm:right-16 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
               aria-label="Close search"
             >

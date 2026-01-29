@@ -752,15 +752,16 @@ const adminService = {
           extraPermissions: true,
         },
       });
-      console.log("existingAdmin==", existingAdmin);
+
       if (!existingAdmin) {
         throw { statusCode: 404, message: "Admin not found" };
       }
 
       if (existingAdmin.isActive === false) {
-        throw new Error(
-          "Your account is currently inactive. Please contact support for verification."
-        );
+        throw {
+          statusCode: 403,
+          message: "Your account is currently inactive. Please contact support for verification.",
+        };
       }
 
       if (otp) {
@@ -806,12 +807,12 @@ const adminService = {
           },
         });
 
-        // Send OTP via email
-        await sendAdminOTPEmail(
+        // Send OTP via email - non-blocking
+        sendAdminOTPEmail(
           existingAdmin.email,
           existingAdmin.name,
           generatedOtp
-        );
+        ).catch((err) => console.error("Failed to send admin OTP email:", err.message));
 
         return {
           statusCode: 206,
@@ -821,7 +822,6 @@ const adminService = {
       }
 
       if (!session) {
-        console.log("Session not initialized");
         throw { statusCode: 500, message: "Session not initialized" };
       }
 
@@ -861,7 +861,8 @@ const adminService = {
       };
     } catch (error) {
       console.error("Error in adminLoginFunction:", error);
-      throw new Error("Something went wrong while login " + error.message);
+      if (error.statusCode) throw error;
+      throw { statusCode: 500, message: "Something went wrong while login" };
     }
   },
 

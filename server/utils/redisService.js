@@ -1,14 +1,22 @@
-import redisClient, { initializeRedis } from "./redisClient.js";
+import redisClient, { initializeRedis, isRedisConnected } from "./redisClient.js";
 
 export class RedisService {
   static async ensureConnected() {
     try {
-      if (!redisClient.isOpen) {
-        await initializeRedis();
+      // Check if Redis is already connected
+      if (isRedisConnected()) {
+        return true;
       }
-      return true;
+
+      // Try to initialize if not already connected
+      if (!redisClient.isOpen) {
+        const result = await initializeRedis();
+        return result !== null && isRedisConnected();
+      }
+
+      return false;
     } catch (error) {
-      console.error("❌ Redis connection failed:", error);
+      // Silently fail - Redis is optional
       return false;
     }
   }
@@ -18,7 +26,7 @@ export class RedisService {
     try {
       const isConnected = await this.ensureConnected();
       if (!isConnected) {
-        console.log("⚠️ Redis not available, skipping cache");
+        // Silently skip caching when Redis is not available
         return false;
       }
 
@@ -31,7 +39,7 @@ export class RedisService {
 
       return true;
     } catch (error) {
-      console.error("❌ Redis set error:", error);
+      // Silently fail - Redis is optional
       return false;
     }
   }
@@ -40,19 +48,17 @@ export class RedisService {
     try {
       const isConnected = await this.ensureConnected();
       if (!isConnected) {
-        console.log("⚠️ Redis not available, returning null");
+        // Silently return null when Redis is not available
         return null;
       }
 
       const cachedData = await redisClient.get(key);
       if (cachedData) {
-        console.log(`✅ Cache hit for key: ${key}`);
         return JSON.parse(cachedData);
       }
-      console.log(`❌ Cache miss for key: ${key}`);
       return null;
     } catch (error) {
-      console.error("❌ Redis get error:", error);
+      // Silently fail - Redis is optional
       return null;
     }
   }
@@ -64,10 +70,8 @@ export class RedisService {
       if (!isConnected) return false;
 
       await redisClient.del(key);
-      console.log(`🗑️ Cache deleted for key: ${key}`);
       return true;
     } catch (error) {
-      console.error("❌ Redis delete error:", error);
       return false;
     }
   }
@@ -81,11 +85,9 @@ export class RedisService {
       const keys = await redisClient.keys(pattern);
       if (keys.length > 0) {
         await redisClient.del(keys);
-        console.log(`🗑️ Deleted ${keys.length} keys with pattern: ${pattern}`);
       }
       return true;
     } catch (error) {
-      console.error("❌ Redis delete pattern error:", error);
       return false;
     }
   }
@@ -101,14 +103,10 @@ export class RedisService {
 
       if (keys.length > 0) {
         await redisClient.del(keys);
-        console.log(
-          `🔄 Invalidated ${keys.length} cache keys for model: ${modelName}`
-        );
       }
 
       return true;
     } catch (error) {
-      console.error("❌ Redis invalidateModel error:", error);
       return false;
     }
   }
@@ -119,7 +117,7 @@ export class RedisService {
       await redisClient.sAdd(trackingKey, key);
       await redisClient.expire(trackingKey, Math.max(expireTime, 3600));
     } catch (error) {
-      console.error("❌ Model tracking error:", error);
+      // Silently fail - Redis is optional
     }
   }
 }
