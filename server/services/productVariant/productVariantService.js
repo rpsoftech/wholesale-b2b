@@ -1059,23 +1059,25 @@ const productVariantService = {
         dailyWear,
         metalColorSlug,
       } = query;
+      console.log("query===>", query);
 
       const cacheKey = `${MODEL_NAME}:${JSON.stringify(query)}`;
 
-      // Check cache first
+      // Step 1: Pehle cache check karein
       const cachedResult = await RedisService.getCache(cacheKey);
       if (cachedResult) {
+        console.log("✅ Returning cached jewelry types");
         return cachedResult;
       }
 
       let whereFilter = { isActive: true };
 
-      //product variant searching - optimized without extra count query
+      //product variant searching..............................................
       if (search && search.trim() !== "") {
         const cleanSearch = search.trim();
 
-        // Direct search without extra count query
-        whereFilter = {
+        // Exact phrase search
+        const exactMatchWhereFilter = {
           ...whereFilter,
           OR: [
             {
@@ -1093,6 +1095,37 @@ const productVariantService = {
             { sku: { contains: cleanSearch, mode: "insensitive" } },
           ],
         };
+
+        // Pehle exact match check karo
+        const exactMatchCount = await prisma.productVariant.count({
+          where: exactMatchWhereFilter,
+        });
+
+        if (exactMatchCount > 0) {
+          // Agar exact match mil gaya, toh wahi use karo
+          whereFilter = exactMatchWhereFilter;
+        } else {
+          // Agar exact match nahi mila, tab individual words se search karo
+          const searchTerms = cleanSearch
+            .split(/\s+/)
+            .filter((term) => term.length > 0);
+
+          const searchConditions = [];
+
+          // Har individual word ke liye alag search
+          searchTerms.forEach((term) => {
+            searchConditions.push(
+              // { productVariantTitle: { contains: term, mode: "insensitive" } },
+              { productVariantTitle: { contains: term, mode: "insensitive" } }
+              // { sku: { contains: term, mode: "insensitive" } }
+            );
+          });
+
+          whereFilter = {
+            ...whereFilter,
+            AND: searchConditions,
+          };
+        }
       }
 
       //filter by metal variant...............................................
@@ -1245,6 +1278,8 @@ const productVariantService = {
           // Split the string by commas and trim each part
           caratRanges = caratWeight.split(",").map((item) => item.trim());
         }
+
+        console.log("Processed caratRanges", caratRanges);
 
         const rangeConditions = caratRanges
           .map((range) => {
@@ -1785,44 +1820,58 @@ const productVariantService = {
       const skip = parseInt(query.skip) || 0;
       const limit = Math.max(parseInt(query.limit) || 12, 1);
 
-      // Run count and findMany in parallel for better performance
-      const [totalCount, productVariant] = await Promise.all([
-        prisma.productVariant.count({ where: whereFilter }),
-        prisma.productVariant.findMany({
-          where: whereFilter,
-          skip: skip,
-          take: limit,
-          select: {
-            productVariantSlug: true,
-            productVariantTitle: true,
-            finalPrice: true,
-            isNewArrival: true,
-            productVariantImage: {
-              select: {
-                id: true,
-                imageUrl: true,
-              },
-            },
-            metalVariant: {
-              select: {
-                metalVariantSlug: true,
-                purityLabel: true,
-                metalType: {
-                  select: {
-                    name: true,
-                  },
+      // Get total count for hasMore calculation
+      const totalCount = await prisma.productVariant.count({
+        where: whereFilter,
+      });
+
+      const productVariant = await prisma.productVariant.findMany({
+        where: whereFilter,
+        skip: skip,
+        take: limit,
+        include: {
+          gemstoneVariant: {
+            include: {
+              gemstoneType: {
+                select: {
+                  name: true,
                 },
               },
             },
-            gemstoneVariant: {
-              select: {
-                clarity: true,
+          },
+          metalVariant: {
+            include: {
+              metalType: {
+                select: {
+                  name: true,
+                },
               },
             },
           },
-          orderBy,
-        }),
-      ]);
+
+          MakingChargeWeightRange: true,
+          Karigar: true,
+          products: true,
+          GlobalDiscount: {
+            select: {
+              title: true,
+              description: true,
+              discountType: true,
+              discountValue: true,
+            },
+          },
+          productVariantImage: true,
+          productSize: true,
+          ScrewOption: true,
+        },
+        orderBy,
+      });
+
+      if (!productVariant) {
+        throw {
+          message: "ProductVariant not found",
+        };
+      }
 
       const hasMore = skip + productVariant.length < totalCount;
       const loadedCount = skip + productVariant.length;
