@@ -1,0 +1,68 @@
+import prisma from "../config/prismaClient.js";
+
+/**
+ * Gate admin-only routes.
+ * Expects req.session.user = { id, role: 'ADMIN', adminId }
+ */
+export async function requireAdmin(req, res, next) {
+  try {
+    const sessionUser = req.session?.user;
+    if (!sessionUser || sessionUser.role !== "ADMIN" || !sessionUser.adminId) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Not authenticated" });
+    }
+
+    const admin = await prisma.admin.findUnique({
+      where: { id: sessionUser.adminId },
+      include: {
+        role: { include: { permissions: { include: { permission: true } } } },
+        extraPermissions: true,
+      },
+    });
+
+    if (!admin || !admin.isActive) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Admin not found or inactive" });
+    }
+
+    req.admin = admin;
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Permission check. Use after requireAdmin.
+ *   router.post('/x', requireAdmin, requirePermission('RETAILER_APPROVE'), ctrl)
+ * SUPER_ADMIN role bypasses checks.
+ */
+export function requirePermission(permissionName) {
+  return (req, res, next) => {
+    const admin = req.admin;
+    if (!admin) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Not authenticated" });
+    }
+
+    if (admin.role?.name === "SUPER_ADMIN") {
+      return next();
+    }
+
+    const rolePerms = (admin.role?.permissions || []).map(
+      (rp) => rp.permission?.name
+    );
+    const extraPerms = (admin.extraPermissions || []).map((p) => p.name);
+    const allPerms = new Set([...rolePerms, ...extraPerms]);
+
+    if (!allPerms.has(permissionName)) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Permission denied" });
+    }
+    next();
+  };
+}

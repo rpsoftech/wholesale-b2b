@@ -522,9 +522,367 @@ body {
   }
 }
 
+/* ====== HOME (public guest) — Premium RP Gold theme ======
+ * Pale-blue glassmorphism canvas (matches admin reference) with gold logo + CTA accents.
+ * Tuned for smooth 60fps scroll — backdrop-filter reserved for 2-3 key surfaces only.
+ */
+
+.home-bg {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(900px 600px at 0% 10%, #b9d4f1 0%, transparent 55%),
+    radial-gradient(700px 500px at 100% 90%, #c4dcf3 0%, transparent 60%),
+    radial-gradient(500px 400px at 50% 50%, #d3e3f5 0%, transparent 70%),
+    linear-gradient(135deg, #cfe2f4 0%, #dde9f6 50%, #c7ddf2 100%);
+}
+
+/* Premium frosted glass — used only on hero widget, value-prop bg card, testimonial card, footer CTA. */
+.glass-premium {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 20px 50px -22px rgba(56, 100, 168, 0.28),
+    0 6px 16px -8px rgba(56, 100, 168, 0.12),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+  will-change: transform;
+}
+
+/* Soft glass — solid translucent fill, NO backdrop-filter (perf). Used on most chips/cards. */
+.glass-soft {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 6px 22px -14px rgba(56, 100, 168, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Slight blue-tinted glass variant for inputs / secondary cards */
+.glass-blue {
+  background: rgba(241, 247, 252, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 4px 18px -12px rgba(56, 100, 168, 0.2),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Static gold gradient border — no animation, GPU-friendly */
+.gold-border {
+  position: relative;
+}
+.gold-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    #fde68a 0%,
+    #facc15 40%,
+    #d4a017 65%,
+    #a16207 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Subtle gold gradient border (static) — lighter, for many cards */
+.gold-edge {
+  position: relative;
+}
+.gold-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(253, 230, 138, 0.7) 0%,
+    rgba(245, 158, 11, 0.3) 50%,
+    rgba(253, 230, 138, 0.7) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Floating orbs — GPU-only (translate3d), used sparingly (4-5 total) */
+@keyframes float-orb {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(20px, -28px, 0);
+  }
+}
+.float-orb {
+  animation: float-orb 18s ease-in-out infinite;
+  will-change: transform;
+}
+.float-orb-slow {
+  animation: float-orb 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Soft up-down float for hero widget only */
+@keyframes float-y {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+.float-y {
+  animation: float-y 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Sparkle twinkle — opacity-only (cheap; no layout/paint) */
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.sparkle-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef3c7 0%, #facc15 50%, transparent 70%);
+  box-shadow: 0 0 6px 1px rgba(250, 204, 21, 0.55);
+  animation: sparkle 3.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Shimmer headline — gradient sweep across gold text */
+@keyframes shimmer-text {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+.gold-shimmer {
+  display: inline-block;
+  padding: 0.12em 0.3em 0.22em 0.1em;
+  margin: -0.12em -0.3em -0.22em -0.1em;
+  background: linear-gradient(
+    90deg,
+    #a16207 0%,
+    #d4a017 20%,
+    #fef3c7 40%,
+    #facc15 50%,
+    #fef3c7 60%,
+    #d4a017 80%,
+    #a16207 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text 6s linear infinite;
+  line-height: inherit;
+  overflow: visible;
+}
+
+/* Premium gold-gradient button (with built-in hover shine) */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #f59e0b 0%, #eab308 40%, #d97706 100%);
+  background-size: 200% auto;
+  transition: background-position 0.6s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow:
+    0 10px 28px -8px rgba(217, 119, 6, 0.55),
+    0 2px 0 0 rgba(255, 255, 255, 0.3) inset;
+}
+.btn-gold:hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 36px -8px rgba(217, 119, 6, 0.7),
+    0 2px 0 0 rgba(255, 255, 255, 0.4) inset;
+}
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.8s ease;
+}
+.btn-gold:hover::after {
+  left: 130%;
+}
+
+/* Card lift / 3D hover */
+.tilt-on-hover {
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1.2), box-shadow 0.4s ease;
+}
+.tilt-on-hover:hover {
+  transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-6px);
+}
+
+/* Marquee */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-pause:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Section reveal initial state (used by SectionReveal component as fallback) */
+.reveal-init {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Subtle inner glow for hero stat tiles */
+.glow-tile {
+  position: relative;
+}
+.glow-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(254, 243, 199, 0.6), transparent 60%);
+  pointer-events: none;
+}
+
+/* Soft pulsing ring under WhatsApp & live badges */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Bullet ticker for live rate (subtle blink) */
+@keyframes blink-dot {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.blink-dot {
+  animation: blink-dot 1.4s ease-in-out infinite;
+}
+
+/* Performance: contain offscreen sections so the browser skips paint outside viewport */
+.section-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 700px;
+}
+
+/* Respect user's motion preference — disable big animations */
+@media (prefers-reduced-motion: reduce) {
+  .float-orb,
+  .float-orb-slow,
+  .float-y,
+  .sparkle-dot,
+  .blink-dot,
+  .pulse-ring,
+  .marquee-track,
+  .gold-shimmer {
+    animation: none !important;
+  }
+}
+
 /* Admin Css */
 .bg-lightBlue {
   background-color: #f1f7fa !important;
+}
+
+/* Admin dashboard pale blue gradient — matches reference mock */
+.admin-bg {
+  background:
+    radial-gradient(900px 600px at 0% 10%, #b9d4f1 0%, transparent 55%),
+    radial-gradient(700px 500px at 100% 90%, #c4dcf3 0%, transparent 60%),
+    radial-gradient(500px 400px at 50% 50%, #d3e3f5 0%, transparent 70%),
+    linear-gradient(135deg, #cfe2f4 0%, #dde9f6 50%, #c7ddf2 100%);
+}
+
+/* Frosted glass card — translucent so the blue background shows through */
+.admin-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 32px -12px rgba(56, 100, 168, 0.18),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Slightly more opaque variant for input fields & buttons */
+.admin-glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 4px 18px -10px rgba(56, 100, 168, 0.2),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Active nav item — brighter pop against the blue */
+.admin-active {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 4px 14px -6px rgba(56, 100, 168, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
 }
 
 .bg-Lime {

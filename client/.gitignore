@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+client/public/admin/*.jpg
+client/public/admin/*.png
+client/public/admin/*.webp
+client/public/admin/*.xlsx
+client/public/home/*.jpg
+client/public/home/*.png
+client/public/home/*.webp
+client/public/home/*.pdf

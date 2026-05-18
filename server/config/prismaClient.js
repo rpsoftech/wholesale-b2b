@@ -1,15 +1,13 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const prisma = new PrismaClient({
-  //   log: ["query", "info", "warn", "error"],
-  //   __internal: {
-  //     engine: {
-  //       interactiveTransactions: {
-  //         maxWait: 10000, // max wait before timeout
-  //         timeout: 15000, // max time allowed
-  //       },
-  //     },
-  //   },
-});
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error("DATABASE_URL is not set in environment");
+}
+
+const adapter = new PrismaPg({ connectionString });
+
+const prisma = new PrismaClient({ adapter });
 
 export default prisma;
