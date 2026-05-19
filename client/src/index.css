@@ -1302,3 +1302,10 @@ body {
 .react-tel-input {
   border-radius: 12px 0 0 12px !important;
 }
+
+/* Push the floating WhatsApp button above the product-detail sticky bar on mobile */
+@media (max-width: 1023px) {
+  body[data-pdp-bar="1"] .wa-float {
+    bottom: 5.5rem;
+  }
+}

@@ -4,7 +4,7 @@ import WhatsAppFloat from "./WhatsAppFloat";
 
 export default function HomeLayout({ children }) {
   return (
-    <div className="relative min-h-screen poppins text-slate-800 overflow-x-hidden home-bg">
+    <div className="relative min-h-screen poppins text-slate-800 overflow-x-clip home-bg">
       <HomeNavbar />
       <main>{children}</main>
       <HomeFooter />

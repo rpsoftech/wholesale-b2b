@@ -7,6 +7,11 @@ import Login from "./pages/auth/Login.jsx";
 import Register from "./pages/auth/Register.jsx";
 import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import VerifyEmail from "./pages/auth/VerifyEmail.jsx";
+import CataloguePage from "./pages/catalogue/CataloguePage.jsx";
+import ProductDetailPage from "./pages/catalogue/ProductDetailPage.jsx";
+import CollectionsLandingPage from "./pages/collections/CollectionsPage.jsx";
+import AboutPage from "./pages/about/AboutPage.jsx";
+import ContactPage from "./pages/contact/ContactPage.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import RolesPage from "./pages/admin/RolesPage.jsx";
 import PermissionsPage from "./pages/admin/PermissionsPage.jsx";
@@ -27,6 +32,11 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/catalogue" element={<CataloguePage />} />
+      <Route path="/catalogue/:sku" element={<ProductDetailPage />} />
+      <Route path="/collections" element={<CollectionsLandingPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
 
       {/* Retailer auth */}
       <Route path="/login" element={<Login />} />
