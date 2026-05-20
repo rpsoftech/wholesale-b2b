@@ -267,7 +267,7 @@ export default function ProductsFilters({ value, onChange, onClose }) {
           </button>
           <button
             onClick={onClose}
-            className="flex-1 rounded-xl bg-blue-500 hover:bg-blue-600 py-2.5 text-sm font-medium text-white flex items-center justify-center gap-1.5"
+            className="flex-1 rounded-xl admin-cta py-2.5 text-sm font-medium text-white flex items-center justify-center gap-1.5"
           >
             <Sparkles className="h-4 w-4" />
             Apply{active > 0 ? ` (${active})` : ""}

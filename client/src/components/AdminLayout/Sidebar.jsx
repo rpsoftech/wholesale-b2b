@@ -1,3 +1,4 @@
+import { useState, useEffect, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -18,6 +19,10 @@ import {
   X,
 } from "lucide-react";
 import { useSidebar } from "./AdminLayout.jsx";
+import { adminRetailerApi } from "../../api/adminRetailer";
+
+// Sidebar live-count refresh interval.
+const COUNT_POLL_MS = 60_000;
 
 const NAV = [
   {
@@ -57,7 +62,7 @@ const NAV = [
         to: "/admin/retailers",
         icon: Store,
         label: "Retailers",
-        badge: "3",
+        // badge is injected dynamically — see SidebarContent
       },
     ],
   },
@@ -102,6 +107,26 @@ export default function Sidebar() {
 }
 
 function SidebarContent({ onClose }) {
+  // Live pending-retailer count for the Retailers nav badge.
+  const [pendingRetailers, setPendingRetailers] = useState(0);
+
+  const fetchCounts = useCallback(async () => {
+    try {
+      const res = await adminRetailerApi.list({ status: "PENDING", limit: 1 });
+      setPendingRetailers(res.data.total || 0);
+    } catch {
+      // best-effort — leave the last known count
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCounts();
+    const id = setInterval(fetchCounts, COUNT_POLL_MS);
+    return () => clearInterval(id);
+  }, [fetchCounts]);
+
+  const badges = { "/admin/retailers": pendingRetailers };
+
   return (
     <>
       {/* Logo */}
@@ -182,7 +207,12 @@ function SidebarContent({ onClose }) {
       {/* Nav scrollable area */}
       <div className="flex-1 overflow-y-auto no-scrollbar pt-2 space-y-4">
         {NAV.map((group) => (
-          <NavSection key={group.section} {...group} onClick={onClose} />
+          <NavSection
+            key={group.section}
+            {...group}
+            badges={badges}
+            onClick={onClose}
+          />
         ))}
       </div>
 
@@ -201,7 +231,7 @@ function SidebarContent({ onClose }) {
   );
 }
 
-function NavSection({ section, items, onClick }) {
+function NavSection({ section, items, onClick, badges }) {
   const location = useLocation();
   const hasActive = items.some((it) => location.pathname.startsWith(it.to));
 
@@ -220,7 +250,12 @@ function NavSection({ section, items, onClick }) {
 
       <div className="space-y-0.5">
         {items.map((it) => (
-          <NavItem key={it.to} {...it} onClick={onClick} />
+          <NavItem
+            key={it.to}
+            {...it}
+            badge={badges?.[it.to] ?? it.badge}
+            onClick={onClick}
+          />
         ))}
       </div>
     </div>
@@ -255,17 +290,15 @@ function NavItem({ to, icon: Icon, label, badge, onClick }) {
             />
             <span className="truncate">{label}</span>
           </span>
-          {badge && (
+          {badge ? (
             <span
               className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                isActive
-                  ? "bg-amber-500 text-white"
-                  : "bg-red-500 text-white"
+                isActive ? "bg-amber-500 text-white" : "bg-red-500 text-white"
               }`}
             >
-              {badge}
+              {typeof badge === "number" && badge > 99 ? "99+" : badge}
             </span>
-          )}
+          ) : null}
         </>
       )}
     </NavLink>

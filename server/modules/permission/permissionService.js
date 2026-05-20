@@ -1,6 +1,6 @@
 import prisma from "../../config/prismaClient.js";
 import { AppError } from "../../utils/appError.js";
-import { PERMISSIONS, SUPER_ADMIN_ROLE } from "./permissionConstants.js";
+import { PERMISSIONS, ADMIN_ROLE } from "./permissionConstants.js";
 
 // ----------------------------------------------------------------------------
 // Permissions
@@ -48,14 +48,29 @@ export async function seedPermissions() {
 }
 
 /**
- * Ensure SUPER_ADMIN role exists. Called once on boot.
+ * Ensure the full-access ADMIN role exists. Called once on boot.
+ * Also migrates the legacy "SUPER_ADMIN" role name → "ADMIN" (idempotent).
  */
-export async function ensureSuperAdminRole() {
-  let role = await prisma.role.findUnique({ where: { name: SUPER_ADMIN_ROLE } });
+export async function ensureAdminRole() {
+  // One-time migration of the old role name.
+  const legacy = await prisma.role.findUnique({
+    where: { name: "SUPER_ADMIN" },
+  });
+  if (legacy) {
+    const clash = await prisma.role.findUnique({ where: { name: ADMIN_ROLE } });
+    if (!clash) {
+      await prisma.role.update({
+        where: { id: legacy.id },
+        data: { name: ADMIN_ROLE },
+      });
+    }
+  }
+
+  let role = await prisma.role.findUnique({ where: { name: ADMIN_ROLE } });
   if (!role) {
     role = await prisma.role.create({
       data: {
-        name: SUPER_ADMIN_ROLE,
+        name: ADMIN_ROLE,
         description: "Full access — bypasses permission checks",
       },
     });
@@ -139,8 +154,8 @@ export async function getRole(id) {
 }
 
 export async function createRole({ name, description, permissionIds }) {
-  if (name === SUPER_ADMIN_ROLE) {
-    throw new AppError("Cannot create another SUPER_ADMIN role", 400);
+  if (name === ADMIN_ROLE) {
+    throw new AppError("Cannot create another ADMIN role", 400);
   }
 
   // Validate permission IDs exist
@@ -172,11 +187,11 @@ export async function createRole({ name, description, permissionIds }) {
 export async function updateRole(id, { name, description }) {
   const role = await prisma.role.findUnique({ where: { id } });
   if (!role) throw new AppError("Role not found", 404);
-  if (role.name === SUPER_ADMIN_ROLE) {
-    throw new AppError("Cannot modify SUPER_ADMIN role", 403);
+  if (role.name === ADMIN_ROLE) {
+    throw new AppError("Cannot modify the ADMIN role", 403);
   }
-  if (name === SUPER_ADMIN_ROLE) {
-    throw new AppError("Cannot rename to SUPER_ADMIN", 400);
+  if (name === ADMIN_ROLE) {
+    throw new AppError("Cannot rename a role to ADMIN", 400);
   }
 
   const updated = await prisma.role.update({
@@ -199,8 +214,8 @@ export async function deleteRole(id) {
     include: { _count: { select: { admins: true } } },
   });
   if (!role) throw new AppError("Role not found", 404);
-  if (role.name === SUPER_ADMIN_ROLE) {
-    throw new AppError("Cannot delete SUPER_ADMIN role", 403);
+  if (role.name === ADMIN_ROLE) {
+    throw new AppError("Cannot delete the ADMIN role", 403);
   }
   if (role._count.admins > 0) {
     throw new AppError(
@@ -219,9 +234,9 @@ export async function deleteRole(id) {
 export async function setRolePermissions(roleId, permissionIds) {
   const role = await prisma.role.findUnique({ where: { id: roleId } });
   if (!role) throw new AppError("Role not found", 404);
-  if (role.name === SUPER_ADMIN_ROLE) {
+  if (role.name === ADMIN_ROLE) {
     throw new AppError(
-      "SUPER_ADMIN bypasses permissions — no need to assign explicitly",
+      "The ADMIN role bypasses permissions — no need to assign explicitly",
       400
     );
   }

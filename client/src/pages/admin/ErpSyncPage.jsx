@@ -95,7 +95,7 @@ export default function ErpSyncPage() {
         title="ERP Sync Engine"
         subtitle="Health of the 15/30-minute import pipeline from jewelry software."
         actions={
-          <button className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800">
+          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
             <RefreshCw className="h-4 w-4" /> Run Sync Now
           </button>
         }

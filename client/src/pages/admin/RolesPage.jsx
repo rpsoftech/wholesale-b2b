@@ -58,7 +58,7 @@ export default function RolesPage() {
   };
 
   const onDelete = async (role) => {
-    if (role.name === "SUPER_ADMIN") return;
+    if (role.name === "ADMIN") return;
     if (role.adminCount > 0) {
       toast.error(
         `Cannot delete: ${role.adminCount} admin(s) assigned to this role`
@@ -92,7 +92,7 @@ export default function RolesPage() {
         actions={
           <button
             onClick={openCreate}
-            className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800"
+            className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium"
           >
             <Plus className="h-4 w-4" /> New Role
           </button>
@@ -154,7 +154,7 @@ export default function RolesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {roles.map((r) => {
-            const isSuper = r.name === "SUPER_ADMIN";
+            const isSuper = r.name === "ADMIN";
             return (
               <div key={r.id} className="admin-card rounded-2xl p-5 flex flex-col">
                 <div className="flex items-start justify-between gap-2 mb-3">

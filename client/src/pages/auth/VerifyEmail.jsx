@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   MailCheck,
@@ -9,14 +9,134 @@ import {
   ShieldCheck,
   CheckCircle2,
   ArrowLeft,
+  Loader2,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import AuthLayout from "./AuthLayout";
+import { retailerAuthApi } from "../../api/retailerAuth";
 
 export default function VerifyEmail() {
   const location = useLocation();
   const navigate = useNavigate();
-  const email = location.state?.email || "your registered email";
+  const [params] = useSearchParams();
+  const token = params.get("token");
+
+  // Token present → verification-link mode. Otherwise → "check your inbox" mode.
+  if (token) return <TokenVerify token={token} navigate={navigate} />;
+  return <AwaitInbox location={location} navigate={navigate} />;
+}
+
+/* ─────────────── Mode A — verifying the emailed link ─────────────── */
+function TokenVerify({ token, navigate }) {
+  const [state, setState] = useState("verifying"); // verifying | success | error
+  const [message, setMessage] = useState("");
+  const ran = useRef(false);
+
+  useEffect(() => {
+    if (ran.current) return; // guard React 18 StrictMode double-invoke
+    ran.current = true;
+    retailerAuthApi
+      .verifyEmail(token)
+      .then((res) => {
+        setState("success");
+        setMessage(res.message || "Your email has been verified.");
+      })
+      .catch((err) => {
+        setState("error");
+        setMessage(err.message || "Verification link is invalid or expired.");
+      });
+  }, [token]);
+
+  return (
+    <AuthLayout
+      eyebrow="Email Verification"
+      headline={
+        <>
+          Confirming your
+          <br />
+          <span className="gold-shimmer italic">email address.</span>
+        </>
+      }
+      subhead="Once verified you can sign in and upload your KYC documents for approval."
+    >
+      <div className="flex flex-col items-center text-center py-4">
+        {state === "verifying" && (
+          <>
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-300/60 mb-5">
+              <Loader2 className="h-9 w-9 text-amber-700 animate-spin" />
+            </div>
+            <h2 className="marcellus text-2xl text-slate-800">
+              Verifying your email…
+            </h2>
+            <p className="mt-2 text-[13px] text-slate-600">
+              This only takes a moment.
+            </p>
+          </>
+        )}
+
+        {state === "success" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center"
+          >
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-100 to-emerald-200 ring-1 ring-emerald-300/60 mb-5">
+              <CheckCircle2 className="h-9 w-9 text-emerald-600" />
+            </div>
+            <h2 className="marcellus text-3xl text-slate-800">Email verified</h2>
+            <p className="mt-3 text-[14px] text-slate-600 max-w-sm">
+              {message} Sign in to continue to KYC document upload.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="btn-gold mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-white"
+            >
+              Continue to sign in
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </motion.div>
+        )}
+
+        {state === "error" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center"
+          >
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-rose-100 to-rose-200 ring-1 ring-rose-300/60 mb-5">
+              <XCircle className="h-9 w-9 text-rose-600" />
+            </div>
+            <h2 className="marcellus text-3xl text-slate-800">
+              Verification failed
+            </h2>
+            <p className="mt-3 text-[14px] text-slate-600 max-w-sm">{message}</p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/verify-email"
+                className="inline-flex items-center gap-2 rounded-xl bg-white ring-1 ring-slate-200 px-4 py-2.5 text-[13px] font-semibold text-slate-700 hover:ring-amber-300"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Request a new link
+              </Link>
+              <Link
+                to="/login"
+                className="text-[13px] font-semibold text-amber-700 hover:underline"
+              >
+                Sign in
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </AuthLayout>
+  );
+}
+
+/* ─────────────── Mode B — awaiting the user to open their inbox ─────────────── */
+function AwaitInbox({ location, navigate }) {
+  const email = location.state?.email || "";
   const [resendIn, setResendIn] = useState(60);
   const [loading, setLoading] = useState(false);
 
@@ -27,12 +147,14 @@ export default function VerifyEmail() {
   }, [resendIn]);
 
   const resend = async () => {
-    if (resendIn > 0) return;
+    if (resendIn > 0 || !email) return;
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 700));
+      const res = await retailerAuthApi.resendVerification(email);
       setResendIn(60);
-      toast.success("New verification link sent");
+      toast.success(res.message || "Verification link sent");
+    } catch (err) {
+      toast.error(err.message || "Could not resend the link");
     } finally {
       setLoading(false);
     }
@@ -57,23 +179,19 @@ export default function VerifyEmail() {
           transition={{ duration: 0.4 }}
           className="flex flex-col items-center text-center"
         >
-          <motion.div
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-300/60 mb-5"
-          >
+          <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-300/60 mb-5">
             <span className="absolute inset-0 rounded-3xl bg-amber-300/40 blur-xl" />
             <MailCheck className="relative h-9 w-9 text-amber-700" />
-          </motion.div>
-
+          </div>
           <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
             Verify your email
           </h2>
           <p className="mt-3 text-[14px] text-slate-600 max-w-sm">
             We've sent a verification link to{" "}
-            <span className="font-semibold text-slate-800">{email}</span>. Click
-            it to activate your account and proceed to KYC.
+            <span className="font-semibold text-slate-800">
+              {email || "your registered email"}
+            </span>
+            . Click it to activate your account and proceed to KYC.
           </p>
         </motion.div>
 
@@ -140,19 +258,31 @@ export default function VerifyEmail() {
                 Didn't receive the email?
               </div>
               <p className="mt-0.5 text-[12px] text-slate-600">
-                Check your spam folder, or request a new link.
+                {email
+                  ? "Check your spam folder, or request a new link."
+                  : "Sign in to resend a verification link to your inbox."}
               </p>
-              <button
-                type="button"
-                onClick={resend}
-                disabled={resendIn > 0 || loading}
-                className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-amber-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
-              >
-                {resendIn > 0
-                  ? `Resend available in ${resendIn}s`
-                  : "Resend verification link"}
-                {resendIn === 0 && <ArrowRight className="h-3.5 w-3.5" />}
-              </button>
+              {email ? (
+                <button
+                  type="button"
+                  onClick={resend}
+                  disabled={resendIn > 0 || loading}
+                  className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-amber-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                >
+                  {resendIn > 0
+                    ? `Resend available in ${resendIn}s`
+                    : "Resend verification link"}
+                  {resendIn === 0 && <ArrowRight className="h-3.5 w-3.5" />}
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-amber-700 hover:underline"
+                >
+                  Go to sign in
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           </div>
         </div>

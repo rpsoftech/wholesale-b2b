@@ -95,7 +95,7 @@ export default function MastersPage() {
             <button className="admin-glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80">
               <SlidersHorizontal className="h-4 w-4" /> Import
             </button>
-            <button className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800">
+            <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
               <Plus className="h-4 w-4" /> {ADD_LABEL[tab]}
             </button>
           </>

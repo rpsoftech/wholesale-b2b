@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   LogOut,
   Search,
   Menu,
   Bell,
+  BellOff,
   MessageSquare,
   Settings,
   ChevronDown,
@@ -12,38 +13,16 @@ import {
   HelpCircle,
   TrendingUp,
   Command,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useAuth } from "../../context/AuthContext";
 import { useSidebar } from "./AdminLayout.jsx";
+import { adminNotificationApi } from "../../api/adminNotification";
 
-const NOTIFICATIONS = [
-  {
-    id: 1,
-    type: "case",
-    title: "New enquiry assigned",
-    detail: "Aarya Jewels · Plain Gold Chain · 8 pcs",
-    time: "5m ago",
-    unread: true,
-  },
-  {
-    id: 2,
-    type: "user",
-    title: "Vasavi Jewellers requested access",
-    detail: "KYC submitted · Hyderabad",
-    time: "1h ago",
-    unread: true,
-  },
-  {
-    id: 3,
-    type: "sync",
-    title: "ERP sync completed",
-    detail: "248 SKUs updated",
-    time: "3h ago",
-    unread: false,
-  },
-];
+// How often the bell re-checks for new notifications.
+const NOTIF_POLL_MS = 60_000;
 
 const MESSAGES_PREVIEW = [
   {
@@ -114,6 +93,21 @@ function getPageInfo(pathname) {
   return match ? PAGE_TITLES[match] : { title: "Admin", crumb: "RP Gold" };
 }
 
+function timeAgo(value) {
+  if (!value) return "";
+  const mins = Math.floor((Date.now() - new Date(value).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
 export default function Topbar() {
   const { admin, logout } = useAuth();
   const { setMobileOpen } = useSidebar();
@@ -121,6 +115,47 @@ export default function Topbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const pageInfo = getPageInfo(location.pathname);
+
+  // ── Notifications ──────────────────────────────────────────────
+  const [notif, setNotif] = useState({ unread: 0, items: [], loaded: false });
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const fetchNotif = useCallback(async () => {
+    try {
+      const res = await adminNotificationApi.summary();
+      setNotif({ ...res.data, loaded: true });
+    } catch {
+      setNotif((n) => ({ ...n, loaded: true }));
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotif();
+    const id = setInterval(fetchNotif, NOTIF_POLL_MS);
+    return () => clearInterval(id);
+  }, [fetchNotif]);
+
+  const handleNotifClick = async (n) => {
+    setNotifOpen(false);
+    if (n.status === "UNREAD") {
+      try {
+        await adminNotificationApi.read(n.id);
+      } catch {
+        // non-fatal — still navigate
+      }
+      fetchNotif();
+    }
+    if (n.url) navigate(n.url);
+  };
+
+  const markAllNotif = async () => {
+    try {
+      await adminNotificationApi.readAll();
+      fetchNotif();
+    } catch (err) {
+      toast.error(err.message || "Could not mark all read");
+    }
+  };
 
   const onLogout = async () => {
     setBusy(true);
@@ -131,7 +166,7 @@ export default function Topbar() {
   };
 
   const initials = getInitials(admin?.name) || "AD";
-  const unreadNotif = NOTIFICATIONS.filter((n) => n.unread).length;
+  const unreadNotif = notif.unread;
   const unreadMsg = MESSAGES_PREVIEW.filter((m) => m.unread).length;
   const roleLabel = formatRole(admin?.role?.name);
   const currentTime = new Date().toLocaleTimeString("en-IN", {
@@ -250,7 +285,7 @@ export default function Topbar() {
       </Popover>
 
       {/* Notifications */}
-      <Popover>
+      <Popover open={notifOpen} onOpenChange={setNotifOpen}>
         <PopoverTrigger asChild>
           <button
             className="admin-glass relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80 transition"
@@ -259,7 +294,7 @@ export default function Topbar() {
             <Bell className="h-[18px] w-[18px]" strokeWidth={1.7} />
             {unreadNotif > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white ring-2 ring-white/80">
-                {unreadNotif}
+                {unreadNotif > 9 ? "9+" : unreadNotif}
               </span>
             )}
           </button>
@@ -269,35 +304,65 @@ export default function Topbar() {
           sideOffset={8}
           className="w-80 p-0 admin-card rounded-2xl border-0"
         >
-          <DropdownHeader title="Notifications" badge={unreadNotif} />
-          <div className="max-h-80 overflow-y-auto">
-            {NOTIFICATIONS.map((n) => (
-              <button
-                key={n.id}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-white/50 transition border-b border-white/40 last:border-b-0"
-              >
-                <span
-                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
-                    n.unread ? "bg-red-500" : "bg-slate-300"
-                  }`}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-800 truncate">
-                      {n.title}
-                    </span>
-                    <span className="text-[11px] text-slate-400 shrink-0">
-                      {n.time}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">
-                    {n.detail}
-                  </p>
+          <DropdownHeader
+            title="Notifications"
+            badge={unreadNotif}
+            onMarkAll={unreadNotif > 0 ? markAllNotif : null}
+          />
+          <div className="max-h-96 overflow-y-auto">
+            {!notif.loaded ? (
+              <div className="flex items-center justify-center gap-2 py-10 text-slate-400">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="text-xs">Loading…</span>
+              </div>
+            ) : notif.items.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/60 text-slate-400">
+                  <BellOff className="h-5 w-5" />
                 </div>
-              </button>
-            ))}
+                <span className="text-xs text-slate-500">
+                  You're all caught up
+                </span>
+              </div>
+            ) : (
+              notif.items.map((n) => (
+                <button
+                  key={n.id}
+                  onClick={() => handleNotifClick(n)}
+                  className={`flex w-full items-start gap-3 px-4 py-3 text-left transition border-b border-white/40 last:border-b-0 ${
+                    n.status === "UNREAD"
+                      ? "bg-amber-50/40 hover:bg-amber-50/70"
+                      : "hover:bg-white/50"
+                  }`}
+                >
+                  <span
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                      n.status === "UNREAD" ? "bg-red-500" : "bg-slate-300"
+                    }`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-sm truncate ${
+                          n.status === "UNREAD"
+                            ? "font-semibold text-slate-800"
+                            : "font-medium text-slate-600"
+                        }`}
+                      >
+                        {n.title}
+                      </span>
+                      <span className="text-[11px] text-slate-400 shrink-0">
+                        {timeAgo(n.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">
+                      {n.message}
+                    </p>
+                  </div>
+                </button>
+              ))
+            )}
           </div>
-          <DropdownFooter label="View all notifications" />
         </PopoverContent>
       </Popover>
 
@@ -402,7 +467,7 @@ export default function Topbar() {
   );
 }
 
-function DropdownHeader({ title, badge }) {
+function DropdownHeader({ title, badge, onMarkAll }) {
   return (
     <div className="flex items-center justify-between px-4 py-3 border-b border-white/40 relative">
       <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
@@ -414,9 +479,14 @@ function DropdownHeader({ title, badge }) {
           </span>
         )}
       </div>
-      <button className="text-xs font-medium text-blue-600 hover:underline">
-        Mark all read
-      </button>
+      {onMarkAll && (
+        <button
+          onClick={onMarkAll}
+          className="text-xs font-medium text-blue-600 hover:underline"
+        >
+          Mark all read
+        </button>
+      )}
     </div>
   );
 }

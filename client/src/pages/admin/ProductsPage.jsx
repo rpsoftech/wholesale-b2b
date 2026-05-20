@@ -140,7 +140,7 @@ export default function ProductsPage() {
             </button>
             <button
               onClick={() => setFormOpen(true)}
-              className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800"
+              className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
               <Plus className="h-4 w-4" /> New Product
             </button>

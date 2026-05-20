@@ -29,13 +29,14 @@ The real business is **RP GOLD** — a wholesale gold-jewellery house. The repo 
 | `AdminLayout` ambient decorations (blurred radial glows + concentric arcs) | **Gold-led**: subtle amber/yellow at low opacity |
 | Sidebar logo + wordmark + small markers (section dots, active indicator stripe, footer divider) | **Gold-led**: thin gradient accents       |
 | Jewellery-context widgets (live gold rate card, metal-purity selectors, weight badges, the `Au` tile) | **Gold-led**: communicates the metal      |
-| All functional admin UI (primary CTAs, status pills, KPIs, charts, nav-item background, focus states for forms inside admin) | **Blue stays**: per the original system   |
+| **Primary CTA buttons** across all admin pages (New X, Save, Apply, Review, dialog confirm-style actions) | **Gold-led**: the `.admin-cta` gold gradient — same as the admin login "Continue" button |
+| Status pills, KPIs, charts, active tab/nav background, focus states for forms inside admin | **Blue stays**: per the original system   |
 
-Rule of thumb: gold = brand chrome and decorative ambient. Blue = primary action and operational state. Never make a primary button or a status pill gold; never use blue gradients for the wordmark.
+Rule of thumb: gold = brand chrome, decorative ambient, **and the primary CTA button**. Blue = operational state (active tabs, KPIs, charts, focus rings). Never make a status pill gold; never use blue gradients for the wordmark. (Updated 2026-05-20 — the user moved primary CTAs to gold; earlier this rule kept them blue.)
 
 ---
 
-## 1. The four utility classes (defined in `client/src/index.css`)
+## 1. The utility classes (defined in `client/src/index.css`)
 
 Use these for **every** surface inside `/admin/*`. Do not write inline `bg-white/X backdrop-blur-Y` combinations — use the utilities so the look stays uniform.
 
@@ -43,10 +44,11 @@ Use these for **every** surface inside `/admin/*`. Do not write inline `bg-white
 | --------------- | --------------------------------------------------------------------- |
 | `.admin-bg`     | Page background (already on `AdminLayout`; don't reapply on pages).   |
 | `.admin-card`   | Primary card panels: stat cards, list/table containers, chart panels. |
-| `.admin-glass`  | Inputs, buttons, the search bar, icon-buttons in the topbar.          |
-| `.admin-active` | Active nav item, selected row, current tab, primary CTA.              |
+| `.admin-glass`  | Inputs, the search bar, icon-buttons in the topbar, **secondary buttons**. |
+| `.admin-active` | Active nav item, selected row, current tab.                           |
+| `.admin-cta`    | **Primary CTA buttons** (gold gradient). New X / Save / Apply / Review / dialog confirm. White text — don't add `text-slate-*`. |
 
-All four are translucent with `backdrop-filter: blur(...)` so the blue gradient shows through. Solid `bg-white` defeats the look.
+The frosted classes are translucent with `backdrop-filter: blur(...)` so the blue gradient shows through. `.admin-cta` is the solid gold gradient. Solid `bg-white` defeats the look.
 
 ---
 
@@ -77,8 +79,8 @@ All four are translucent with `backdrop-filter: blur(...)` so the blue gradient 
 
 | Purpose      | Class                                                                                            |
 | ------------ | ------------------------------------------------------------------------------------------------ |
-| Primary blue | `text-blue-600` / `bg-blue-500` (links, primary action). Gradient avatars: `from-blue-400 to-blue-600`. |
-| Brand gold   | `text-amber-700` / `bg-amber-500`. Wordmark gradient: `from-amber-500 via-yellow-600 to-amber-700`. Logo gradient (dark): `from-amber-200 via-yellow-500 to-amber-700`. Soft tile: `bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200`. Use only as defined in Section 0. |
+| Primary blue | `text-blue-600` / `bg-blue-500` (links, active tab/segment state, operational accents). Gradient avatars: `from-blue-400 to-blue-600`. |
+| Brand gold   | `text-amber-700` / `bg-amber-500`. **Primary CTA button: the `.admin-cta` class** (gold gradient — see Section 1 & 5). Wordmark gradient: `from-amber-500 via-yellow-600 to-amber-700`. Logo gradient (dark): `from-amber-200 via-yellow-500 to-amber-700`. Soft tile: `bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200`. |
 | Success      | `text-emerald-500` / `text-emerald-600` / `bg-emerald-500`.                                      |
 | Warning      | `text-amber-500` / `bg-amber-400` (functional warning chips — distinct from brand gold).         |
 | Danger       | `text-red-500` / `text-red-600` / `bg-red-500`.                                                  |
@@ -124,8 +126,9 @@ Don't use shadcn `<Input>` default styling inside admin — it's white and break
 
 ### Buttons
 
-- **Primary action:** `admin-active rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800` (or for stronger emphasis, `bg-blue-500 hover:bg-blue-600 text-white rounded-2xl px-4 py-2.5 text-sm font-medium`).
+- **Primary action (CTA):** `admin-cta rounded-2xl px-4 py-2.5 text-sm font-medium` — the gold gradient. `.admin-cta` already sets white text; don't add `text-slate-*` or `bg-blue-*`.
 - **Secondary / utility:** `admin-glass rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80`.
+- **Semantic action buttons** (in dialogs — approve / reject / etc.): keep semantic — `bg-emerald-500` (approve), `bg-red-500` (reject/destructive), `bg-amber-500` (warning/resubmit). Gold `.admin-cta` is for the generic primary CTA, not the semantic decision pair.
 - **Ghost:** `text-sm font-medium text-slate-600 hover:text-blue-600` (used for "Full list →", "See all" in card headers).
 
 ### Status chips
@@ -167,7 +170,7 @@ Use the existing `sonner` toast. No styling overrides needed — the default sit
 - ❌ Don't use shadow utilities like `shadow-md` / `shadow-lg` — the utility classes already include the correct soft blue shadow.
 - ❌ Don't add `rounded-lg` to cards — admin uses `rounded-2xl` for cards / inputs / buttons. Small chips can use `rounded-md`.
 - ❌ Don't reintroduce the icon-rail / two-tier sidebar with avatar + MAIN/MESSAGES icons.
-- ❌ Don't recolour the **primary CTA**, **status pill**, **active KPI number**, or any **chart series** in gold. Brand gold is for chrome/decoration only — primary action and operational state stay blue/emerald/red.
+- ❌ Don't recolour a **status pill**, **active KPI number**, or any **chart series** in gold. (The **primary CTA button** IS gold — use `.admin-cta`. Operational state — tabs, KPIs, charts — stays blue/emerald/red.)
 - ❌ Don't render "RP GOLD" in sans-serif or in solid amber. The wordmark **must** use the Marcellus serif class and the approved gradient.
 - ❌ Don't re-author the RP GOLD logo SVG — reuse the `RPGoldMark` from `AdminLogin.jsx` or the inline copy in `Sidebar.jsx`.
 - ❌ Don't build a custom topbar on individual pages — extend the shared one.
@@ -178,7 +181,7 @@ Use the existing `sonner` toast. No styling overrides needed — the default sit
 
 1. Page mounts inside `AdminLayout` (added as `<Route>` under `/admin`)?
 2. Every card uses `admin-card rounded-2xl`?
-3. Every input/button uses `admin-glass` or `admin-active`?
+3. Primary CTA buttons use `admin-cta` (gold); secondary buttons/inputs use `admin-glass`?
 4. Section headers use the uppercase 0.18em tracking style?
 5. Tables have both a desktop grid version (`hidden md:block`) and a mobile card version (`md:hidden`)?
 6. Padding pattern is `px-4 sm:px-6`?

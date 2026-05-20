@@ -449,7 +449,7 @@ export default function ProductFormDialog({ open, onClose, onSave }) {
               <button
                 type="submit"
                 onClick={(e) => handleSubmit(e, false)}
-                className="rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
+                className="rounded-xl admin-cta px-4 py-2.5 text-sm font-medium text-white"
               >
                 Publish
               </button>

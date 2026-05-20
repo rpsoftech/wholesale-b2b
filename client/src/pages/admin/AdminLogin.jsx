@@ -246,15 +246,15 @@ export default function AdminLogin() {
         </svg>
       </div>
 
-      <div className="relative flex w-full max-w-[1280px]">
+      <div className="relative flex w-full max-w-[1180px]">
       {/* LEFT: RP GOLD brand panel */}
-      <aside className="hidden lg:flex w-[55%] xl:w-[58%] relative flex-col px-10 xl:px-14 py-12">
+      <aside className="hidden lg:flex w-[54%] relative flex-col px-10 xl:px-12 py-14">
         {/* Top: Logo + wordmark */}
-        <div className="relative flex items-center gap-3">
-          <RPGoldMark size={56} />
+        <div className="relative flex items-center gap-4">
+          <RPGoldMark size={64} />
           <div>
-            <GoldWordmark size="text-xl" />
-            <div className="text-[10px] uppercase tracking-[0.3em] text-slate-500 mt-0.5">
+            <GoldWordmark size="text-2xl" />
+            <div className="text-[11px] uppercase tracking-[0.3em] text-slate-500 mt-1">
               Bullion · Jewellery · Wholesale
             </div>
           </div>
@@ -262,12 +262,12 @@ export default function AdminLogin() {
 
         {/* Hero copy */}
         <div className="relative mt-auto mb-auto py-12">
-          <div className="inline-flex items-center gap-2 rounded-full admin-glass px-3 py-1 text-[11px] font-medium text-slate-600 mb-6">
-            <Sparkles className="h-3 w-3 text-amber-500" />
+          <div className="inline-flex items-center gap-2 rounded-full admin-glass px-3.5 py-1.5 text-xs font-medium text-slate-600 mb-7">
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             B2B Commerce Suite · v0.1
           </div>
 
-          <h1 className="marcellus text-4xl xl:text-5xl text-slate-800 leading-[1.1] tracking-tight">
+          <h1 className="marcellus text-5xl text-slate-800 leading-[1.1] tracking-tight">
             Where craftsmanship
             <br />
             <span className="bg-gradient-to-br from-amber-500 via-yellow-500 to-amber-700 bg-clip-text text-transparent italic">
@@ -275,58 +275,58 @@ export default function AdminLogin() {
             </span>
           </h1>
 
-          <p className="mt-5 text-sm text-slate-600 leading-relaxed max-w-md">
+          <p className="mt-6 text-base text-slate-600 leading-relaxed max-w-lg">
             One control panel to run your gold catalogue, daily live rates,
             retailer approvals, enquiries and quotations — built end-to-end for
             wholesale jewellers.
           </p>
 
           {/* Live gold rate widget */}
-          <div className="mt-7 max-w-md admin-card rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden">
+          <div className="mt-9 max-w-lg admin-card rounded-2xl p-5 flex items-center gap-5 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-amber-100/40 via-transparent to-yellow-100/30 pointer-events-none" />
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-600 text-white">
-              <span className="text-base font-bold marcellus">Au</span>
+            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-600 text-white">
+              <span className="text-xl font-bold marcellus">Au</span>
             </div>
             <div className="relative flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                   Live · 22K Gold
                 </span>
-                <span className="flex items-center gap-0.5 rounded-md bg-emerald-100 text-emerald-700 px-1.5 py-0.5 text-[10px] font-semibold">
-                  <TrendingUp className="h-2.5 w-2.5" />
+                <span className="flex items-center gap-0.5 rounded-md bg-emerald-100 text-emerald-700 px-2 py-0.5 text-[11px] font-semibold">
+                  <TrendingUp className="h-3 w-3" />
                   +0.42%
                 </span>
               </div>
-              <div className="mt-0.5 flex items-end gap-1">
-                <span className="marcellus text-2xl text-slate-800">₹7,185</span>
-                <span className="text-xs text-slate-500 pb-1">/g</span>
+              <div className="mt-1 flex items-end gap-1.5">
+                <span className="marcellus text-3xl text-slate-800">₹7,185</span>
+                <span className="text-sm text-slate-500 pb-1">/g</span>
               </div>
             </div>
             <div className="relative text-right">
-              <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400">
                 Updated
               </div>
-              <div className="text-[11px] font-medium text-slate-700">
+              <div className="text-xs font-medium text-slate-700">
                 12 min ago
               </div>
             </div>
           </div>
 
           {/* Stats highlights with gold accents */}
-          <div className="mt-4 grid grid-cols-3 gap-3 max-w-md">
+          <div className="mt-4 grid grid-cols-3 gap-4 max-w-lg">
             {HIGHLIGHTS.map((h) => (
               <div
                 key={h.label}
-                className="admin-card rounded-2xl p-3.5 relative overflow-hidden"
+                className="admin-card rounded-2xl p-5 relative overflow-hidden"
               >
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700">
-                  <h.icon className="h-4 w-4" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700">
+                  <h.icon className="h-5 w-5" />
                 </div>
-                <div className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                   {h.label}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold text-slate-800">
+                <div className="mt-1 text-2xl font-semibold text-slate-800">
                   {h.value}
                 </div>
               </div>
@@ -335,7 +335,7 @@ export default function AdminLogin() {
         </div>
 
         {/* Footer */}
-        <div className="relative flex items-center justify-between text-[11px] text-slate-500">
+        <div className="relative flex items-center justify-between text-xs text-slate-500">
           <span>© 2026 RP Gold Jewellers</span>
           <div className="flex items-center gap-4">
             <a className="hover:text-amber-700 cursor-pointer">Privacy</a>
@@ -346,45 +346,45 @@ export default function AdminLogin() {
       </aside>
 
       {/* RIGHT: form panel */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-8 lg:pl-4 lg:pr-10 xl:pr-14 py-8 relative">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 relative">
         {/* subtle gold halo on form side */}
         <div className="pointer-events-none absolute top-10 right-10 h-72 w-72 rounded-full bg-amber-200/20 blur-3xl lg:hidden" />
 
-        <div className="w-full max-w-md relative">
+        <div className="w-full max-w-[460px] relative">
           {/* Mobile logo */}
-          <div className="flex flex-col items-center gap-2 lg:hidden mb-6">
-            <RPGoldMark size={48} />
-            <GoldWordmark size="text-lg" />
-            <div className="text-[10px] uppercase tracking-[0.3em] text-slate-500">
+          <div className="flex flex-col items-center gap-2 lg:hidden mb-8">
+            <RPGoldMark size={56} />
+            <GoldWordmark size="text-xl" />
+            <div className="text-[11px] uppercase tracking-[0.3em] text-slate-500">
               Bullion · Jewellery · Wholesale
             </div>
           </div>
 
           {/* Form card */}
-          <div className="admin-card rounded-3xl p-7 sm:p-9 relative overflow-hidden">
+          <div className="admin-card rounded-3xl p-8 sm:p-11 relative overflow-hidden">
             {/* Gold top accent line */}
             <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
 
             {step === "creds" ? (
               <form onSubmit={submitCreds}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200">
-                    <ShieldCheck className="h-5 w-5" />
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200">
+                    <ShieldCheck className="h-6 w-6" />
                   </div>
                   <div>
-                    <h2 className="marcellus text-2xl text-slate-800 leading-none">
+                    <h2 className="marcellus text-3xl text-slate-800 leading-none">
                       Welcome back
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-sm text-slate-500 mt-1.5">
                       Sign in to the RP Gold admin panel
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <FieldGroup label="Email">
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
                       <input
                         id="email"
                         type="email"
@@ -394,7 +394,7 @@ export default function AdminLogin() {
                         placeholder="admin@rpgold.com"
                         disabled={loading}
                         required
-                        className="admin-glass w-full rounded-xl py-3 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-200 transition"
+                        className="admin-glass w-full rounded-2xl py-3.5 pl-10 pr-4 text-[15px] text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-200 transition"
                       />
                     </div>
                   </FieldGroup>
@@ -402,13 +402,13 @@ export default function AdminLogin() {
                   <FieldGroup
                     label="Password"
                     aside={
-                      <a className="text-[11px] font-medium text-amber-700 hover:underline cursor-pointer">
+                      <a className="text-xs font-medium text-amber-700 hover:underline cursor-pointer">
                         Forgot password?
                       </a>
                     }
                   >
                     <div className="relative">
-                      <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
                       <input
                         id="password"
                         type={showPwd ? "text" : "password"}
@@ -418,36 +418,36 @@ export default function AdminLogin() {
                         placeholder="••••••••"
                         disabled={loading}
                         required
-                        className="admin-glass w-full rounded-xl py-3 pl-11 pr-12 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-200 transition"
+                        className="admin-glass w-full rounded-2xl py-3.5 pl-10 pr-12 text-[15px] text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-200 transition"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPwd((s) => !s)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-amber-700 hover:bg-white/60"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-amber-700 hover:bg-white/60"
                         aria-label="Toggle password visibility"
                       >
                         {showPwd ? (
-                          <EyeOff className="h-4 w-4" />
+                          <EyeOff className="h-[18px] w-[18px]" />
                         ) : (
-                          <Eye className="h-4 w-4" />
+                          <Eye className="h-[18px] w-[18px]" />
                         )}
                       </button>
                     </div>
                   </FieldGroup>
 
-                  <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none pt-1">
+                  <label className="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer select-none pt-1">
                     <button
                       type="button"
                       onClick={() => setRemember((v) => !v)}
-                      className={`relative h-5 w-9 rounded-full transition ${
+                      className={`relative h-6 w-11 rounded-full transition ${
                         remember
                           ? "bg-gradient-to-r from-amber-400 to-amber-600"
                           : "bg-slate-300"
                       }`}
                     >
                       <span
-                        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${
-                          remember ? "left-[18px]" : "left-0.5"
+                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
+                          remember ? "left-[22px]" : "left-0.5"
                         }`}
                       />
                     </button>
@@ -457,10 +457,10 @@ export default function AdminLogin() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 py-3 text-sm font-medium text-white shadow-lg shadow-amber-500/20 transition disabled:opacity-60"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 py-4 text-[15px] font-semibold text-white shadow-lg shadow-amber-500/20 transition disabled:opacity-60"
                   >
                     {loading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-5 w-5 animate-spin" />
                     ) : (
                       <>
                         Continue
@@ -469,8 +469,8 @@ export default function AdminLogin() {
                     )}
                   </button>
 
-                  <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-500">
-                    <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500" />
+                  <div className="flex items-start gap-2 pt-1 text-xs text-slate-500">
+                    <Lightbulb className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
                     <span>
                       A 6-digit verification code will be sent to your registered
                       email address.
@@ -486,21 +486,21 @@ export default function AdminLogin() {
                     setStep("creds");
                     setOtpDigits(Array(6).fill(""));
                   }}
-                  className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-amber-700 mb-5"
+                  className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-amber-700 mb-6"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-4 w-4" />
                   Back to sign in
                 </button>
 
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200">
-                    <Mail className="h-5 w-5" />
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700 ring-1 ring-amber-200">
+                    <Mail className="h-6 w-6" />
                   </div>
                   <div>
-                    <h2 className="marcellus text-2xl text-slate-800 leading-none">
+                    <h2 className="marcellus text-3xl text-slate-800 leading-none">
                       Verify your identity
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-sm text-slate-500 mt-1.5">
                       Code sent to{" "}
                       <span className="font-medium text-slate-700">{email}</span>
                     </p>
@@ -508,11 +508,11 @@ export default function AdminLogin() {
                 </div>
 
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-3">
+                  <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 mb-3.5">
                     6-digit verification code
                   </div>
                   <div
-                    className="flex justify-between gap-1.5 sm:gap-2"
+                    className="flex justify-between gap-2 sm:gap-2.5"
                     onPaste={handleOtpPaste}
                   >
                     {otpDigits.map((d, i) => (
@@ -526,10 +526,10 @@ export default function AdminLogin() {
                         onChange={(e) => handleOtpChange(i, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(i, e)}
                         disabled={loading}
-                        className={`admin-glass marcellus w-full rounded-xl text-center text-2xl text-slate-800 outline-none transition focus:ring-2 focus:ring-amber-300 ${
+                        className={`admin-glass marcellus w-full rounded-2xl text-center text-3xl text-slate-800 outline-none transition focus:ring-2 focus:ring-amber-300 ${
                           d ? "ring-2 ring-amber-300" : ""
                         }`}
-                        style={{ height: "56px" }}
+                        style={{ height: "64px" }}
                       />
                     ))}
                   </div>
@@ -538,19 +538,19 @@ export default function AdminLogin() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 py-3 text-sm font-medium text-white shadow-lg shadow-amber-500/20 transition disabled:opacity-60"
+                  className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 py-4 text-[15px] font-semibold text-white shadow-lg shadow-amber-500/20 transition disabled:opacity-60"
                 >
                   {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                   ) : (
                     <>
-                      <ShieldCheck className="h-4 w-4" />
+                      <ShieldCheck className="h-[18px] w-[18px]" />
                       Verify & sign in
                     </>
                   )}
                 </button>
 
-                <div className="mt-4 flex items-center justify-between text-xs">
+                <div className="mt-5 flex items-center justify-between text-sm">
                   <span className="text-slate-500">Didn't receive it?</span>
                   <button
                     type="button"
@@ -569,7 +569,7 @@ export default function AdminLogin() {
           </div>
 
           {/* Below-card */}
-          <div className="mt-5 text-center text-[11px] text-slate-500">
+          <div className="mt-6 text-center text-xs text-slate-500">
             New retailer or staff?{" "}
             <a className="font-medium text-amber-700 hover:underline cursor-pointer">
               Contact your admin
@@ -585,8 +585,8 @@ export default function AdminLogin() {
 function FieldGroup({ label, aside, children }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-1.5">
-        <label className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+      <div className="flex items-center justify-between mb-2">
+        <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
           {label}
         </label>
         {aside}

@@ -454,7 +454,7 @@ function ProductGallery({ product, gallery, onOpen, huid }) {
               <span className="mx-1.5 text-amber-300/70">◆</span>
               {product.purity}
               <span className="mx-1.5 text-amber-300/70">◆</span>
-              <span className="text-amber-200">
+              <span className="®text-amber-200">
                 {String(active + 1).padStart(2, "0")} /{" "}
                 {String(gallery.length).padStart(2, "0")}
               </span>

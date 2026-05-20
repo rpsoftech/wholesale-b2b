@@ -261,7 +261,7 @@ export default function RoleDialog({ role, onClose, onSaved }) {
             <button
               type="submit"
               disabled={saving || loading}
-              className="flex items-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl admin-cta px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

@@ -193,7 +193,7 @@ export default function MediaGalleryPage() {
             </button>
             <button
               onClick={() => setUploadOpen(true)}
-              className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800"
+              className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
               <Upload className="h-4 w-4" /> Upload
             </button>
@@ -509,7 +509,7 @@ function FolderSidebar({ folder, setFolder }) {
           <Legend color="bg-amber-500" label="CMS" />
         </div>
 
-        <button className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-2 transition">
+        <button className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-xl admin-cta text-white text-xs font-medium py-2 transition">
           <Zap className="h-3.5 w-3.5" />
           Upgrade plan
         </button>

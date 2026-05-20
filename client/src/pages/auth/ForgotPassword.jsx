@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import AuthLayout from "./AuthLayout";
 import { TextField } from "./_components";
+import { retailerAuthApi } from "../../api/retailerAuth";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -34,11 +35,10 @@ export default function ForgotPassword() {
     setError("");
     setLoading(true);
     try {
-      // TODO: wire up API
-      await new Promise((r) => setTimeout(r, 900));
+      await retailerAuthApi.forgotPassword(email.trim().toLowerCase());
       setSent(true);
       startResendTimer();
-      toast.success("Reset link sent to your email");
+      toast.success("Reset link sent — check your email");
     } catch (err) {
       setError(err.message || "Could not send reset link");
     } finally {
@@ -63,9 +63,11 @@ export default function ForgotPassword() {
     if (resendIn > 0) return;
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 700));
+      await retailerAuthApi.forgotPassword(email.trim().toLowerCase());
       startResendTimer();
       toast.success("New reset link sent");
+    } catch (err) {
+      toast.error(err.message || "Could not resend the link");
     } finally {
       setLoading(false);
     }

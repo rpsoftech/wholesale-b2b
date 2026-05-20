@@ -20,7 +20,7 @@ const router = Router();
 router.use(requireAdmin);
 
 // Permissions
-router.post("/permissions/seed", seed); // SUPER_ADMIN only (enforced by route consumer)
+router.post("/permissions/seed", seed); // ADMIN only (enforced by route consumer)
 router.get(
   "/permissions",
   requirePermission("PERMISSION_VIEW"),

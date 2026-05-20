@@ -27,6 +27,7 @@ import {
   Checkbox,
   PasswordStrength,
 } from "./_components";
+import { retailerAuthApi } from "../../api/retailerAuth";
 
 const STEPS = [
   { id: 1, title: "Business", desc: "About your shop" },
@@ -36,17 +37,24 @@ const STEPS = [
 
 const STATES = [
   { value: "", label: "Select state…" },
-  { value: "GJ", label: "Gujarat" },
-  { value: "MH", label: "Maharashtra" },
-  { value: "RJ", label: "Rajasthan" },
-  { value: "DL", label: "Delhi" },
-  { value: "KA", label: "Karnataka" },
-  { value: "TN", label: "Tamil Nadu" },
-  { value: "WB", label: "West Bengal" },
-  { value: "TG", label: "Telangana" },
-  { value: "MP", label: "Madhya Pradesh" },
-  { value: "UP", label: "Uttar Pradesh" },
+  { value: "Gujarat", label: "Gujarat" },
+  { value: "Maharashtra", label: "Maharashtra" },
+  { value: "Rajasthan", label: "Rajasthan" },
+  { value: "Delhi", label: "Delhi" },
+  { value: "Karnataka", label: "Karnataka" },
+  { value: "Tamil Nadu", label: "Tamil Nadu" },
+  { value: "West Bengal", label: "West Bengal" },
+  { value: "Telangana", label: "Telangana" },
+  { value: "Madhya Pradesh", label: "Madhya Pradesh" },
+  { value: "Uttar Pradesh", label: "Uttar Pradesh" },
 ];
+
+// Maps backend Zod error paths → register form field keys.
+const ERROR_FIELD_MAP = {
+  name: "contactPerson",
+  businessAddress: "address",
+  gstNumber: "gstin",
+};
 
 export default function Register() {
   const navigate = useNavigate();
@@ -57,7 +65,6 @@ export default function Register() {
   const [form, setForm] = useState({
     businessName: "",
     gstin: "",
-    yearsInTrade: "",
     contactPerson: "",
     email: "",
     phone: "",
@@ -127,12 +134,41 @@ export default function Register() {
   const submit = async () => {
     setLoading(true);
     try {
-      // TODO: wire up API
-      await new Promise((r) => setTimeout(r, 1100));
-      toast.success("Account created — check your email");
+      await retailerAuthApi.register({
+        businessName: form.businessName.trim(),
+        name: form.contactPerson.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        businessAddress: form.address.trim(),
+        city: form.city.trim(),
+        state: form.state,
+        pincode: form.pincode.trim(),
+        gstNumber: form.gstin.trim().toUpperCase(),
+        password: form.password,
+      });
+      toast.success("Account created — check your email to verify");
       navigate("/verify-email", { state: { email: form.email } });
     } catch (err) {
-      toast.error(err.message || "Registration failed");
+      // Map backend Zod field errors back onto the form.
+      if (Array.isArray(err.errors) && err.errors.length) {
+        const mapped = {};
+        for (const e of err.errors) {
+          const key = ERROR_FIELD_MAP[e.path] || e.path;
+          mapped[key] = e.message;
+        }
+        setErrors(mapped);
+        // Jump to the earliest step that has an error.
+        if (["businessName", "gstin"].some((k) => mapped[k])) setStep(1);
+        else if (
+          ["contactPerson", "email", "phone", "address", "city", "state", "pincode"].some(
+            (k) => mapped[k]
+          )
+        )
+          setStep(2);
+        toast.error("Please review the highlighted fields");
+      } else {
+        toast.error(err.message || "Registration failed");
+      }
     } finally {
       setLoading(false);
     }
@@ -278,15 +314,6 @@ export default function Register() {
                     hint="15-character GST identification number"
                     disabled={loading}
                     maxLength={15}
-                  />
-                  <TextField
-                    label="Years in trade"
-                    optional
-                    placeholder="e.g. 12"
-                    type="number"
-                    value={form.yearsInTrade}
-                    onChange={set("yearsInTrade")}
-                    disabled={loading}
                   />
                 </>
               )}

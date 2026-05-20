@@ -37,7 +37,7 @@ export async function requireAdmin(req, res, next) {
 /**
  * Permission check. Use after requireAdmin.
  *   router.post('/x', requireAdmin, requirePermission('RETAILER_APPROVE'), ctrl)
- * SUPER_ADMIN role bypasses checks.
+ * The ADMIN role bypasses checks; STAFF roles are permission-gated.
  */
 export function requirePermission(permissionName) {
   return (req, res, next) => {
@@ -48,7 +48,7 @@ export function requirePermission(permissionName) {
         .json({ success: false, message: "Not authenticated" });
     }
 
-    if (admin.role?.name === "SUPER_ADMIN") {
+    if (admin.role?.name === "ADMIN") {
       return next();
     }
 

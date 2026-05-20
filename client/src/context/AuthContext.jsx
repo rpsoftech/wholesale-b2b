@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
   const hasPermission = useCallback(
     (perm) => {
       if (!admin) return false;
-      if (admin.role?.name === "SUPER_ADMIN") return true;
+      if (admin.role?.name === "ADMIN") return true;
       return (admin.permissions || []).includes(perm);
     },
     [admin]

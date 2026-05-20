@@ -124,7 +124,7 @@ export default function AccountingPage() {
         title="Accounting & Commission"
         subtitle="Make-to-Order milestones, agent referral tiers, and high-value order installments."
         actions={
-          <button className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800">
+          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
             <Plus className="h-4 w-4" /> New Entry
           </button>
         }
@@ -401,7 +401,7 @@ function BillingTab() {
                   <Calendar className="h-3.5 w-3.5" />
                   Next due: {b.next}
                 </span>
-                <button className="flex items-center gap-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">
+                <button className="flex items-center gap-1.5 rounded-xl admin-cta px-3 py-1.5 text-xs font-medium text-white">
                   <IndianRupee className="h-3.5 w-3.5" /> Record Payment
                 </button>
               </div>

@@ -1,6 +1,10 @@
 import { Router } from "express";
 import adminAuthRoutes from "./adminAuth/adminAuthRoute.js";
 import permissionRoutes from "./permission/permissionRoute.js";
+import retailerAuthRoutes from "./retailerAuth/retailerAuthRoute.js";
+import retailerKycRoutes from "./retailerKyc/retailerKycRoute.js";
+import retailerRoutes from "./retailer/retailerRoute.js";
+import notificationRoutes from "./notification/notificationRoute.js";
 
 // =============================================================================
 // Master API Router
@@ -32,6 +36,10 @@ router.get("/health", (_req, res) => {
 });
 
 router.use("/auth/admin", adminAuthRoutes);
+router.use("/auth/retailer", retailerAuthRoutes);
+router.use("/retailer/kyc", retailerKycRoutes);
+router.use("/admin/retailers", retailerRoutes);
+router.use("/admin/notifications", notificationRoutes);
 router.use("/admin", permissionRoutes);
 
 export default router;

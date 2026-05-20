@@ -4,9 +4,9 @@ import prisma from "./config/prismaClient.js";
 
 const BOOTSTRAP_EMAIL = process.env.ADMIN_BOOTSTRAP_EMAIL;
 const BOOTSTRAP_PASSWORD = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-const BOOTSTRAP_NAME = process.env.ADMIN_BOOTSTRAP_NAME || "Super Admin";
+const BOOTSTRAP_NAME = process.env.ADMIN_BOOTSTRAP_NAME || "Admin";
 
-async function seedSuperAdmin() {
+async function seedAdmin() {
   if (!BOOTSTRAP_EMAIL || !BOOTSTRAP_PASSWORD) {
     console.error(
       "❌ ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD must be set in .env"
@@ -23,18 +23,20 @@ async function seedSuperAdmin() {
     return;
   }
 
-  // First admin gets SUPER_ADMIN role with all permissions
-  let superAdminRole = await prisma.role.findUnique({
+  // Migrate any legacy SUPER_ADMIN role name → ADMIN, then ensure ADMIN exists.
+  await prisma.role.updateMany({
     where: { name: "SUPER_ADMIN" },
+    data: { name: "ADMIN" },
   });
-  if (!superAdminRole) {
-    superAdminRole = await prisma.role.create({
+  let adminRole = await prisma.role.findUnique({ where: { name: "ADMIN" } });
+  if (!adminRole) {
+    adminRole = await prisma.role.create({
       data: {
-        name: "SUPER_ADMIN",
-        description: "Full access to everything",
+        name: "ADMIN",
+        description: "Full access — bypasses permission checks",
       },
     });
-    console.log(`✅ Role created: SUPER_ADMIN (id=${superAdminRole.id})`);
+    console.log(`✅ Role created: ADMIN (id=${adminRole.id})`);
   }
 
   const passwordHash = await bcrypt.hash(BOOTSTRAP_PASSWORD, 10);
@@ -44,17 +46,17 @@ async function seedSuperAdmin() {
       email: BOOTSTRAP_EMAIL,
       password: passwordHash,
       isActive: true,
-      rolesId: superAdminRole.id,
+      rolesId: adminRole.id,
     },
   });
 
-  console.log(`✅ Super admin created: ${admin.email} (id=${admin.id})`);
+  console.log(`✅ Admin created: ${admin.email} (id=${admin.id})`);
   console.log("   Use this email + the bootstrap password to log in.");
 }
 
 async function main() {
   console.log("🌱 Starting seed...");
-  await seedSuperAdmin();
+  await seedAdmin();
   console.log("🌱 Seed complete.");
 }
 

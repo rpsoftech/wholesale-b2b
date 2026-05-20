@@ -221,7 +221,7 @@ function EnquiryCard({ enquiry: e }) {
             View
           </button>
           {e.status !== "closed" && (
-            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white">
+            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl admin-cta px-4 py-2.5 text-sm font-medium text-white">
               <IndianRupee className="h-3.5 w-3.5" />
               {e.status === "sent" ? "View Quote" : "Quote"}
             </button>

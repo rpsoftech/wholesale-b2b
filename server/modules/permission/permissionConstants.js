@@ -4,13 +4,15 @@
  *
  * Naming: <MODULE>_<ACTION>. Modules are coarse-grained.
  *
- * SUPER_ADMIN role bypasses all checks (see middleware/requireAdmin.js).
+ * The ADMIN role bypasses all checks (see middleware/requireAdmin.js).
+ * Every other role (e.g. STAFF) is permission-gated.
  * For everyone else, the requirePermission(name) middleware enforces these.
  */
 
 export const PERMISSIONS = [
   // Retailer management (admin-side)
   { name: "RETAILER_VIEW", label: "View retailers", module: "Retailer" },
+  { name: "RETAILER_CREATE", label: "Register retailer", module: "Retailer" },
   { name: "RETAILER_APPROVE", label: "Approve retailer", module: "Retailer" },
   { name: "RETAILER_REJECT", label: "Reject retailer", module: "Retailer" },
   { name: "RETAILER_SUSPEND", label: "Suspend retailer", module: "Retailer" },
@@ -63,4 +65,5 @@ export const PERMISSIONS = [
   { name: "NOTIFICATION_SEND_CUSTOM", label: "Send custom notification", module: "Notification" },
 ];
 
-export const SUPER_ADMIN_ROLE = "SUPER_ADMIN";
+// The full-access role — bypasses every permission check.
+export const ADMIN_ROLE = "ADMIN";

@@ -492,7 +492,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                     .filter((f) => f.status === "queued")
                     .forEach((f) => simulateUpload(f.id));
                 }}
-                className="flex items-center gap-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 rounded-xl admin-cta px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Upload className="h-4 w-4" />
                 {uploading

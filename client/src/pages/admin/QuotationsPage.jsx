@@ -92,7 +92,7 @@ export default function QuotationsPage() {
         title="Quotations"
         subtitle="Manual quotes built off current rates for offline negotiation."
         actions={
-          <button className="admin-active flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-800">
+          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
             <Plus className="h-4 w-4" /> New Quotation
           </button>
         }
@@ -240,7 +240,7 @@ function QuoteCard({ quote: q }) {
             <Download className="h-4 w-4" />
           </button>
           {q.status === "draft" ? (
-            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white">
+            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl admin-cta px-4 py-2.5 text-sm font-medium text-white">
               <Send className="h-3.5 w-3.5" />
               Send
             </button>

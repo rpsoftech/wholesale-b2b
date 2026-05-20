@@ -1,12 +1,18 @@
+import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import RequireAdmin from "./components/RequireAdmin.jsx";
+import BrandLoader from "./components/brand/BrandLoader.jsx";
 import AdminLayout from "./components/AdminLayout/AdminLayout.jsx";
 import AdminLogin from "./pages/admin/AdminLogin.jsx";
 import HomePage from "./pages/home/HomePage.jsx";
 import Login from "./pages/auth/Login.jsx";
 import Register from "./pages/auth/Register.jsx";
 import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
+import ResetPassword from "./pages/auth/ResetPassword.jsx";
 import VerifyEmail from "./pages/auth/VerifyEmail.jsx";
+import KycUpload from "./pages/retailer/KycUpload.jsx";
+import KycStatus from "./pages/retailer/KycStatus.jsx";
 import CataloguePage from "./pages/catalogue/CataloguePage.jsx";
 import ProductDetailPage from "./pages/catalogue/ProductDetailPage.jsx";
 import CollectionsLandingPage from "./pages/collections/CollectionsPage.jsx";
@@ -29,9 +35,20 @@ import AccountingPage from "./pages/admin/AccountingPage.jsx";
 import AnalyticsPage from "./pages/admin/AnalyticsPage.jsx";
 
 export default function App() {
+  // Branded splash loader — shown once on every fresh page load.
+  const [booting, setBooting] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setBooting(false), 2200);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
+    <>
+      <AnimatePresence>
+        {booting && <BrandLoader key="brand-loader" />}
+      </AnimatePresence>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
       <Route path="/catalogue" element={<CataloguePage />} />
       <Route path="/catalogue/:sku" element={<ProductDetailPage />} />
       <Route path="/collections" element={<CollectionsLandingPage />} />
@@ -42,7 +59,12 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+
+      {/* Retailer KYC flow */}
+      <Route path="/kyc" element={<KycUpload />} />
+      <Route path="/kyc-status" element={<KycStatus />} />
 
       <Route path="/admin/login" element={<AdminLogin />} />
 
@@ -82,7 +104,8 @@ export default function App() {
         <Route path="analytics" element={<AnalyticsPage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }

@@ -95,12 +95,12 @@ try {
   console.log("💡 Make sure Redis is installed and running");
 }
 
-// Auto-seed canonical permissions + SUPER_ADMIN role (idempotent)
+// Auto-seed canonical permissions + ADMIN role (idempotent)
 try {
-  const { seedPermissions, ensureSuperAdminRole } = await import(
+  const { seedPermissions, ensureAdminRole } = await import(
     "./modules/permission/permissionService.js"
   );
-  await ensureSuperAdminRole();
+  await ensureAdminRole();
   const result = await seedPermissions();
   console.log(
     `✅ Permissions synced (created: ${result.created}, updated: ${result.updated}, unchanged: ${result.unchanged})`
