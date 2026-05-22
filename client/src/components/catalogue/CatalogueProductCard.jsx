@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MessageCircle, Lock, Eye, Scale } from "lucide-react";
+import { MessageCircle, Lock, Scale } from "lucide-react";
 import { categoryLabel, formatWeight } from "./_data";
 
 export default function CatalogueProductCard({ product }) {
@@ -50,25 +50,17 @@ export default function CatalogueProductCard({ product }) {
           </span>
         )}
 
-        {/* Hover action buttons */}
-        <div className="absolute bottom-2.5 right-2.5 flex translate-y-2 flex-col gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <Link
-            to={`/catalogue/${product.sku}`}
-            aria-label={`View ${product.name}`}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-700 shadow-md transition-colors hover:bg-amber-500 hover:text-white"
-          >
-            <Eye className="h-4 w-4" />
-          </Link>
-          <a
-            href={`https://wa.me/919999999999?text=${message}`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Enquire about ${product.name} on WhatsApp`}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md transition-colors hover:bg-emerald-600"
-          >
-            <MessageCircle className="h-4 w-4" />
-          </a>
-        </div>
+        {/* Enquiry — always visible on touch devices, hover-reveal on desktop */}
+        <a
+          href={`https://wa.me/919999999999?text=${message}`}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Enquire about ${product.name} on WhatsApp`}
+          className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-md transition-all duration-300 hover:bg-emerald-600 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+          Enquire
+        </a>
       </div>
 
       {/* Info */}

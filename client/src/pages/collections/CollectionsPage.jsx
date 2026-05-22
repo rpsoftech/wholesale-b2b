@@ -121,7 +121,7 @@ export default function CollectionsPage() {
 
               <ScrollwarkDivider className="my-5" />
 
-              <h1 className="marcellus text-[44px] sm:text-[62px] lg:text-[84px] text-slate-900 leading-[0.98] tracking-tight">
+              <h1 className="marcellus text-[38px] sm:text-[62px] lg:text-[84px] text-slate-900 leading-[0.98] tracking-tight">
                 The
                 <span className="block italic gold-shimmer mt-1">
                   Collections.
@@ -266,7 +266,7 @@ export default function CollectionsPage() {
                   {i > 0 && (
                     <span className="hidden lg:block absolute left-0 top-2 bottom-2 w-px bg-gradient-to-b from-transparent via-amber-300/70 to-transparent" />
                   )}
-                  <div className="marcellus italic text-[44px] sm:text-[56px] text-slate-900 leading-none">
+                  <div className="marcellus italic text-[34px] sm:text-[56px] text-slate-900 leading-none">
                     {s.value}
                   </div>
                   <div className="mt-2 text-[10.5px] uppercase tracking-[0.3em] text-slate-500 font-semibold">
@@ -299,11 +299,12 @@ function ScrollwarkDivider({ className = "", reversed = false }) {
       className={`flex items-center justify-start gap-3 text-amber-500 ${className}`}
     >
       <svg
-        width="120"
-        height="14"
         viewBox="0 0 120 14"
         fill="none"
-        className={reversed ? "scale-x-[-1]" : ""}
+        preserveAspectRatio="none"
+        className={`h-3.5 w-[60px] shrink sm:w-[120px] ${
+          reversed ? "scale-x-[-1]" : ""
+        }`}
       >
         <path
           d="M2 7 H40 M44 7 C48 3, 52 3, 56 7 C60 11, 64 11, 68 7"
@@ -323,11 +324,12 @@ function ScrollwarkDivider({ className = "", reversed = false }) {
         <circle cx="7" cy="7" r="1.5" fill="currentColor" />
       </svg>
       <svg
-        width="120"
-        height="14"
         viewBox="0 0 120 14"
         fill="none"
-        className={reversed ? "scale-x-[-1]" : ""}
+        preserveAspectRatio="none"
+        className={`h-3.5 w-[60px] shrink sm:w-[120px] ${
+          reversed ? "scale-x-[-1]" : ""
+        }`}
       >
         <path
           d="M118 7 H80 M76 7 C72 3, 68 3, 64 7 C60 11, 56 11, 52 7"
@@ -1116,7 +1118,7 @@ function VelvetCTA() {
           </Link>
         </div>
 
-        <div className="mt-10 flex items-center justify-center gap-6 text-[10px] uppercase tracking-[0.28em] text-slate-400">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] uppercase tracking-[0.28em] text-slate-400">
           <span>Est. 1978</span>
           <span className="text-amber-400/60">◆</span>
           <span>Mumbai</span>
@@ -1136,11 +1138,12 @@ function ScrollwarkDividerLight({ className = "", reversed = false }) {
       className={`flex items-center gap-3 text-amber-300 ${className}`}
     >
       <svg
-        width="120"
-        height="14"
         viewBox="0 0 120 14"
         fill="none"
-        className={reversed ? "scale-x-[-1]" : ""}
+        preserveAspectRatio="none"
+        className={`h-3.5 w-[60px] shrink sm:w-[120px] ${
+          reversed ? "scale-x-[-1]" : ""
+        }`}
       >
         <path
           d="M2 7 H40 M44 7 C48 3, 52 3, 56 7 C60 11, 64 11, 68 7"
@@ -1155,11 +1158,12 @@ function ScrollwarkDividerLight({ className = "", reversed = false }) {
         <circle cx="7" cy="7" r="1.5" fill="currentColor" />
       </svg>
       <svg
-        width="120"
-        height="14"
         viewBox="0 0 120 14"
         fill="none"
-        className={reversed ? "scale-x-[-1]" : ""}
+        preserveAspectRatio="none"
+        className={`h-3.5 w-[60px] shrink sm:w-[120px] ${
+          reversed ? "scale-x-[-1]" : ""
+        }`}
       >
         <path
           d="M118 7 H80 M76 7 C72 3, 68 3, 64 7 C60 11, 56 11, 52 7"

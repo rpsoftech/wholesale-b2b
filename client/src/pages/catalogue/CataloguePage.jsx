@@ -194,7 +194,7 @@ export default function CataloguePage() {
       <section className="bg-white pb-16 pt-7 sm:pt-9">
         <div className="mx-auto w-full max-w-[1480px] px-5 sm:px-8">
           {/* Toolbar: FILTERS / CLEAR ALL ........ Sort By */}
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-slate-200 pb-3.5">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -215,14 +215,14 @@ export default function CataloguePage() {
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-[12px] font-bold uppercase tracking-[0.06em] text-rose-700 transition-colors hover:text-rose-800"
+                  className="whitespace-nowrap text-[12px] font-bold uppercase tracking-[0.06em] text-rose-700 transition-colors hover:text-rose-800"
                 >
                   Clear All
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
               {/* View toggle */}
               <div className="hidden items-center rounded-lg border border-slate-200 p-0.5 sm:inline-flex">
                 <button
@@ -263,7 +263,10 @@ export default function CataloguePage() {
                   aria-haspopup="listbox"
                   aria-expanded={sortOpen}
                 >
-                  <span className="text-slate-400">Sort By :</span>
+                  <span className="text-slate-400">
+                    <span className="hidden sm:inline">Sort By</span>
+                    <span className="sm:hidden">Sort</span> :
+                  </span>
                   <span className="font-semibold text-slate-900">
                     {SORT_OPTIONS.find((o) => o.value === sort)?.label}
                   </span>
@@ -391,7 +394,7 @@ export default function CataloguePage() {
               role="dialog"
               aria-modal="true"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
                 <div className="flex items-center gap-2">
                   <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-slate-900">
                     Filters
@@ -412,11 +415,11 @@ export default function CataloguePage() {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 py-4">
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
                 <FilterPanel {...filterPayload} />
               </div>
 
-              <div className="flex items-center gap-2 border-t border-slate-200 px-5 py-3.5">
+              <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 px-5 py-3.5">
                 <button
                   type="button"
                   onClick={resetAll}
@@ -677,7 +680,7 @@ function PaginationBar({
             <span className="hidden sm:inline">Previous</span>
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-center gap-1">
             {pages.map((p) => (
               <button
                 key={p}

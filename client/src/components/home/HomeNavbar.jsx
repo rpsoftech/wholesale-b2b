@@ -115,6 +115,7 @@ export default function HomeNavbar() {
   const [activeMenu, setActiveMenu] = useState(null); // "categories" | "collections" | null
   const [mobileMenu, setMobileMenu] = useState(null); // which drawer accordion is open
   const [searchText, setSearchText] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false); // mobile search row
   const menuRef = useRef(null);
   const closeTimerRef = useRef(null);
   const [retailer, setRetailer] = useState(null); // signed-in retailer, if any
@@ -132,6 +133,7 @@ export default function HomeNavbar() {
     const q = searchText.trim();
     navigate(q ? `/catalogue?search=${encodeURIComponent(q)}` : "/catalogue");
     setOpen(false);
+    setSearchOpen(false);
   };
 
   const handleLogout = async () => {
@@ -225,6 +227,7 @@ export default function HomeNavbar() {
   useEffect(() => {
     setOpen(false);
     setActiveMenu(null);
+    setSearchOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -325,14 +328,23 @@ export default function HomeNavbar() {
                 <MessageCircle className="h-[18px] w-[18px]" />
               </a>
 
-              {/* Search icon — mobile only */}
+              {/* Search toggle — mobile only */}
               <button
                 type="button"
-                onClick={() => navigate("/catalogue")}
-                aria-label="Search catalogue"
-                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition-transform"
+                onClick={() => setSearchOpen((v) => !v)}
+                aria-label={searchOpen ? "Close search" : "Search catalogue"}
+                aria-expanded={searchOpen}
+                className={`md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 transition-colors active:scale-95 ${
+                  searchOpen
+                    ? "bg-amber-50 text-amber-700 ring-amber-200"
+                    : "text-slate-700 ring-slate-200 hover:bg-slate-50"
+                }`}
               >
-                <Search className="h-5 w-5" />
+                {searchOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Search className="h-5 w-5" />
+                )}
               </button>
 
               {retailer ? (
@@ -491,6 +503,42 @@ export default function HomeNavbar() {
             </div>
           </nav>
         </div>
+
+        {/* ─── Mobile search row — expandable ──────────────────────────── */}
+        <AnimatePresence initial={false}>
+          {searchOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden overflow-hidden border-t border-slate-100"
+            >
+              <form
+                onSubmit={submitSearch}
+                className="px-4 py-3 sm:px-6"
+              >
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    autoFocus
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search rings, necklaces, SKU…"
+                    className="w-full rounded-full bg-slate-50 py-2.5 pl-10 pr-[88px] text-sm text-slate-700 placeholder:text-slate-400 ring-1 ring-slate-200 outline-none transition focus:bg-white focus:ring-2 focus:ring-amber-300"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-4 py-1.5 text-[12px] font-semibold text-slate-900 shadow-sm shadow-amber-500/25 transition-all hover:shadow-amber-500/40"
+                  >
+                    Search
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* ─── Category bar — desktop second row ───────────────────────── */}
         <div className="hidden lg:block border-t border-slate-100">
