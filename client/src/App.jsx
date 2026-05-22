@@ -1,9 +1,12 @@
 import { useState, useEffect, lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import RequireAdmin from "./components/RequireAdmin.jsx";
+import RequireRetailer from "./components/RequireRetailer.jsx";
 import BrandLoader from "./components/brand/BrandLoader.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import HomePage from "./pages/home/HomePage.jsx";
+import { CATEGORIES } from "./components/catalogue/_data";
 
 // Code-split every route below the landing page. The public visitor no
 // longer downloads the admin bundle (charts, tables, ERP screens) just to
@@ -17,6 +20,10 @@ const ResetPassword = lazy(() => import("./pages/auth/ResetPassword.jsx"));
 const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail.jsx"));
 const KycUpload = lazy(() => import("./pages/retailer/KycUpload.jsx"));
 const KycStatus = lazy(() => import("./pages/retailer/KycStatus.jsx"));
+const RetailerPortalLayout = lazy(() => import("./pages/retailer/RetailerPortalLayout.jsx"));
+const RetailerDashboard = lazy(() => import("./pages/retailer/RetailerDashboard.jsx"));
+const RetailerEnquiries = lazy(() => import("./pages/retailer/RetailerEnquiries.jsx"));
+const RetailerProfile = lazy(() => import("./pages/retailer/RetailerProfile.jsx"));
 const CataloguePage = lazy(() => import("./pages/catalogue/CataloguePage.jsx"));
 const ProductDetailPage = lazy(() => import("./pages/catalogue/ProductDetailPage.jsx"));
 const CollectionsLandingPage = lazy(() => import("./pages/collections/CollectionsPage.jsx"));
@@ -46,6 +53,18 @@ function RouteFallback() {
   );
 }
 
+/**
+ * Resolves /catalogue/:slug — a slug matching a category id (e.g. "pendants")
+ * renders the filtered catalogue, anything else is treated as a product SKU.
+ * Both /catalogue and /catalogue/:slug render this component, so switching
+ * between the full catalogue and a category view never remounts the page.
+ */
+function CatalogueRoute() {
+  const { slug } = useParams();
+  const isCategory = !slug || CATEGORIES.some((c) => c.id === slug);
+  return isCategory ? <CataloguePage /> : <ProductDetailPage />;
+}
+
 export default function App() {
   // Branded splash loader — shown once on every fresh page load.
   const [booting, setBooting] = useState(true);
@@ -56,14 +75,15 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       <AnimatePresence>
         {booting && <BrandLoader key="brand-loader" />}
       </AnimatePresence>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/catalogue" element={<CataloguePage />} />
-          <Route path="/catalogue/:sku" element={<ProductDetailPage />} />
+          <Route path="/catalogue" element={<CatalogueRoute />} />
+          <Route path="/catalogue/:slug" element={<CatalogueRoute />} />
           <Route path="/collections" element={<CollectionsLandingPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
@@ -75,9 +95,38 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
 
-          {/* Retailer KYC flow */}
-          <Route path="/kyc" element={<KycUpload />} />
-          <Route path="/kyc-status" element={<KycStatus />} />
+          {/* Retailer KYC flow — gated by the retailer session */}
+          <Route
+            path="/kyc"
+            element={
+              <RequireRetailer>
+                <KycUpload />
+              </RequireRetailer>
+            }
+          />
+          <Route
+            path="/kyc-status"
+            element={
+              <RequireRetailer>
+                <KycStatus />
+              </RequireRetailer>
+            }
+          />
+
+          {/* Retailer self-service portal */}
+          <Route
+            path="/portal"
+            element={
+              <RequireRetailer>
+                <RetailerPortalLayout />
+              </RequireRetailer>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<RetailerDashboard />} />
+            <Route path="enquiries" element={<RetailerEnquiries />} />
+            <Route path="profile" element={<RetailerProfile />} />
+          </Route>
 
           <Route path="/admin/login" element={<AdminLogin />} />
 

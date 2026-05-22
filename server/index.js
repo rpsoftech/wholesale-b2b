@@ -30,6 +30,12 @@ const pgPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+// Trust the reverse proxy (Coolify/nginx) so express sees the original HTTPS
+// connection — required for `secure` cookies to be set in production.
+app.set("trust proxy", 1);
+
+const isProd = process.env.NODE_ENV === "production";
+
 // Express Session Middleware
 app.use(
   session({
@@ -42,6 +48,12 @@ app.use(
     saveUninitialized: false, // Don't create session until something is stored
     cookie: {
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 day session
+      httpOnly: true,
+      // Prod: frontend (jupidiamonds.com) and API (api.jupidiamonds.com) are on
+      // different subdomains → cross-site cookie needs SameSite=None + Secure.
+      // Dev: same-origin via the Vite proxy → Lax over http works.
+      sameSite: isProd ? "none" : "lax",
+      secure: isProd,
     },
   })
 );

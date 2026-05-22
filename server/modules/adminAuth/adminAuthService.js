@@ -86,45 +86,30 @@ export async function initiateLogin({ email, password }) {
 
   const otp = generate6DigitOtp();
 
-  // Run mail send + hash + DB write in parallel — SMTP dominates wall time,
-  // so overlapping the bcrypt hash and Prisma update under it is essentially free.
-  // OTP cost factor 6 is plenty for a 10-minute one-time code.
-  const mailPromise = sendOtpEmail(admin.email, otp, admin.name);
-  const persistPromise = bcrypt.hash(otp, 6).then((otpHash) =>
-    prisma.admin.update({
-      where: { id: admin.id },
-      data: {
-        loginOtp: otpHash,
-        loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
-        otpAttempts: 0,
-        otpLastAttempt: new Date(),
-      },
-      select: { id: true },
-    })
-  );
+  // Persist the OTP before responding — this must succeed so the code is
+  // verifiable and "Resend OTP" works. Cost factor 6 is plenty for a 10-min code.
+  const otpHash = await bcrypt.hash(otp, 6);
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: {
+      loginOtp: otpHash,
+      loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
+      otpAttempts: 0,
+      otpLastAttempt: new Date(),
+    },
+    select: { id: true },
+  });
 
-  const [mailResult, persistResult] = await Promise.allSettled([
-    mailPromise,
-    persistPromise,
-  ]);
-
-  if (mailResult.status === "rejected") {
-    const e = mailResult.reason;
+  // Send the email in the background — Gmail's SMTP handshake can take 10s+,
+  // and the user shouldn't wait for it. On failure they can use "Resend OTP".
+  sendOtpEmail(admin.email, otp, admin.name).catch((e) => {
     console.error("[adminAuth] OTP email failed:", {
       code: e?.code,
       command: e?.command,
       responseCode: e?.responseCode,
       message: e?.message,
     });
-    throw new AppError(
-      "Could not send verification email. Please try again or contact support.",
-      502
-    );
-  }
-  if (persistResult.status === "rejected") {
-    console.error("[adminAuth] OTP persist failed:", persistResult.reason);
-    throw persistResult.reason;
-  }
+  });
 
   return { email: admin.email, message: "OTP sent to your email" };
 }
@@ -199,40 +184,25 @@ export async function resendOtp({ email }) {
 
   const otp = generate6DigitOtp();
 
-  const mailPromise = sendOtpEmail(admin.email, otp, admin.name);
-  const persistPromise = bcrypt.hash(otp, 6).then((otpHash) =>
-    prisma.admin.update({
-      where: { id: admin.id },
-      data: {
-        loginOtp: otpHash,
-        loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
-      },
-      select: { id: true },
-    })
-  );
+  const otpHash = await bcrypt.hash(otp, 6);
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: {
+      loginOtp: otpHash,
+      loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
+    },
+    select: { id: true },
+  });
 
-  const [mailResult, persistResult] = await Promise.allSettled([
-    mailPromise,
-    persistPromise,
-  ]);
-
-  if (mailResult.status === "rejected") {
-    const e = mailResult.reason;
+  // Background send — see initiateLogin for the rationale.
+  sendOtpEmail(admin.email, otp, admin.name).catch((e) => {
     console.error("[adminAuth] OTP resend email failed:", {
       code: e?.code,
       command: e?.command,
       responseCode: e?.responseCode,
       message: e?.message,
     });
-    throw new AppError(
-      "Could not resend verification email. Please try again shortly.",
-      502
-    );
-  }
-  if (persistResult.status === "rejected") {
-    console.error("[adminAuth] OTP resend persist failed:", persistResult.reason);
-    throw persistResult.reason;
-  }
+  });
 
   return { message: "OTP resent" };
 }

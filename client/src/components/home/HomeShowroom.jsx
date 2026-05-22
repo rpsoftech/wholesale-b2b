@@ -1,6 +1,5 @@
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapPin, Clock, Phone, ArrowRight, Navigation } from "lucide-react";
+import { MapPin, Clock, Phone, Navigation } from "lucide-react";
 
 const DETAILS = [
   {
@@ -11,7 +10,7 @@ const DETAILS = [
   {
     icon: Clock,
     title: "Trade hours",
-    lines: ["Mon – Sat · 11:00 AM – 8:00 PM", "Sunday — by appointment"],
+    lines: ["Mon – Sat · 11:00 AM – 8:00 PM", "Sunday — closed"],
   },
   {
     icon: Phone,
@@ -21,8 +20,6 @@ const DETAILS = [
 ];
 
 export default function HomeShowroom() {
-  const navigate = useNavigate();
-
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
@@ -42,7 +39,8 @@ export default function HomeShowroom() {
           <div className="mt-4 h-px w-12 bg-amber-500" />
           <p className="mt-5 max-w-md text-[14px] leading-relaxed text-slate-500">
             Prefer to see the craftsmanship in hand? Walk into our Jaipur
-            showroom — bring your requirements and leave with a sourcing plan.
+            showroom during trade hours — bring your requirements and leave with
+            a sourcing plan.
           </p>
 
           {/* Detail rows */}
@@ -70,14 +68,13 @@ export default function HomeShowroom() {
           </div>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => navigate("/contact")}
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
+            <a
+              href="tel:+919999999999"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
             >
-              Book an appointment
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
+              <Phone className="h-4 w-4" />
+              Call trade desk
+            </a>
             <a
               href="https://maps.google.com/?q=Johari+Bazaar+Jaipur"
               target="_blank"

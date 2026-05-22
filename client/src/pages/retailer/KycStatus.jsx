@@ -66,8 +66,8 @@ const STATUS_UI = {
     icon: CheckCircle2,
     label: "Approved",
     title: "Your account is approved",
-    desc: "Your KYC has been verified. You now have full access to the wholesale catalogue and enquiry desk.",
-    cta: { label: "Browse Catalogue", to: "/catalogue" },
+    desc: "Your KYC has been verified. You now have full access to your retailer portal, the wholesale catalogue and the enquiry desk.",
+    cta: { label: "Go to my dashboard", to: "/portal/dashboard" },
   },
   REJECTED: {
     tone: "rose",

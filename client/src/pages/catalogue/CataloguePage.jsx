@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -7,16 +7,12 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  Tag,
-  Crown,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
-  RotateCcw,
-  Grid3x3,
-  Rows3,
+  Check,
+  Crown,
   LayoutGrid,
-  Layers,
+  Rows3,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
 import CatalogueProductCard from "../../components/catalogue/CatalogueProductCard";
@@ -33,25 +29,31 @@ import {
 
 const PER_PAGE_OPTIONS = [12, 24, 48];
 
-export default function CataloguePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+const purityCount = (val) =>
+  val === "all"
+    ? PRODUCTS.length
+    : PRODUCTS.filter((p) => p.purity === val).length;
 
-  // Seed filters from URL so /catalogue?category=rings&subcategory=Solitaire
-  // lands users on the right view (e.g. linked from the collections page).
-  const initialCategory = (() => {
-    const raw = searchParams.get("category");
-    return raw && CATEGORIES.some((c) => c.id === raw) ? raw : "all";
-  })();
+export default function CataloguePage() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Category lives in the path: /catalogue/<category> (e.g. /catalogue/pendants).
+  // /catalogue with no slug = the full catalogue ("all").
+  const slugCategory =
+    slug && CATEGORIES.some((c) => c.id === slug) ? slug : "all";
+
+  // Sub-category stays a query param: /catalogue/pendants?subcategory=Solitaire
   const initialSubcategory = (() => {
     const raw = searchParams.get("subcategory") || "";
-    const cat = CATEGORIES.find((c) => c.id === initialCategory);
+    const cat = CATEGORIES.find((c) => c.id === slugCategory);
     return cat?.subs?.includes(raw) ? raw : "";
   })();
 
-  const [category, setCategory] = useState(initialCategory);
+  const [category, setCategory] = useState(slugCategory);
   const [subcategory, setSubcategory] = useState(initialSubcategory);
   const [purity, setPurity] = useState("all");
-  const [search, setSearch] = useState("");
   const [sort, setSort] = useState("newest");
   const [view, setView] = useState("grid"); // grid | list
   const [perPage, setPerPage] = useState(12);
@@ -62,17 +64,24 @@ export default function CataloguePage() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [category, subcategory, purity, search, sort, perPage]);
+  }, [category, subcategory, purity, sort, perPage]);
 
-  // Keep URL in sync with category / subcategory so filtered views are shareable
+  // Sync category state when the URL path changes (e.g. navbar category links)
   useEffect(() => {
-    const next = new URLSearchParams(searchParams);
-    if (category === "all") next.delete("category");
-    else next.set("category", category);
-    if (subcategory) next.set("subcategory", subcategory);
-    else next.delete("subcategory");
-    if (next.toString() !== searchParams.toString()) {
-      setSearchParams(next, { replace: true });
+    setCategory(slugCategory);
+  }, [slugCategory]);
+
+  // Push category into the path & keep sub-category as a query param, so
+  // every filtered view has a clean, shareable URL like /catalogue/pendants
+  useEffect(() => {
+    const basePath = category === "all" ? "/catalogue" : `/catalogue/${category}`;
+    const params = new URLSearchParams();
+    if (subcategory) params.set("subcategory", subcategory);
+    const qs = params.toString();
+    const target = qs ? `${basePath}?${qs}` : basePath;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== target) {
+      navigate(target, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, subcategory]);
@@ -90,15 +99,6 @@ export default function CataloguePage() {
     if (category !== "all") list = list.filter((p) => p.category === category);
     if (subcategory) list = list.filter((p) => p.subcategory === subcategory);
     if (purity !== "all") list = list.filter((p) => p.purity === purity);
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q) ||
-          p.subcategory.toLowerCase().includes(q)
-      );
-    }
     const sorted = [...list];
     if (sort === "name-asc")
       sorted.sort((a, b) => a.name.localeCompare(b.name));
@@ -110,7 +110,7 @@ export default function CataloguePage() {
       sorted.sort((a, b) => b.weight - a.weight);
     else sorted.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
     return sorted;
-  }, [category, subcategory, purity, search, sort]);
+  }, [category, subcategory, purity, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const visible = filtered.slice((page - 1) * perPage, page * perPage);
@@ -120,40 +120,22 @@ export default function CataloguePage() {
     return cat?.subs || [];
   }, [category]);
 
-  const activeChips = [];
-  if (category !== "all")
-    activeChips.push({
-      key: "cat",
-      label: categoryLabel(category),
-      onClear: () => {
-        setCategory("all");
-        setSubcategory("");
-      },
-    });
-  if (subcategory)
-    activeChips.push({
-      key: "sub",
-      label: subcategory,
-      onClear: () => setSubcategory(""),
-    });
-  if (purity !== "all")
-    activeChips.push({
-      key: "pur",
-      label: purity,
-      onClear: () => setPurity("all"),
-    });
-  if (search.trim())
-    activeChips.push({
-      key: "q",
-      label: `"${search.trim()}"`,
-      onClear: () => setSearch(""),
-    });
+  const subCount = (sub) =>
+    PRODUCTS.filter(
+      (p) =>
+        p.subcategory === sub &&
+        (category === "all" || p.category === category)
+    ).length;
+
+  const heading = category === "all" ? "Catalogue" : categoryLabel(category);
+
+  const activeCount =
+    (category !== "all" ? 1 : 0) + (subcategory ? 1 : 0) + (purity !== "all" ? 1 : 0);
 
   const resetAll = () => {
     setCategory("all");
     setSubcategory("");
     setPurity("all");
-    setSearch("");
     setSort("newest");
   };
 
@@ -162,6 +144,7 @@ export default function CataloguePage() {
     subcategory,
     purity,
     subcatList,
+    subCount,
     setCategory,
     setSubcategory,
     setPurity,
@@ -169,303 +152,192 @@ export default function CataloguePage() {
 
   return (
     <HomeLayout>
-      {/* ─── Header strip ─── */}
-      <section className="relative pt-28 sm:pt-32 lg:pt-36 pb-5 sm:pb-6 lg:pb-8">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-32 -left-32 h-[36rem] w-[36rem] rounded-full bg-sky-300/30 blur-3xl float-orb-slow" />
-          <div className="absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-amber-200/30 blur-3xl" />
-        </div>
-
-        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
-          {/* Breadcrumb */}
+      {/* ─── Centered page header (cream) ─── */}
+      <section className="border-b border-slate-200 bg-[#f4f1ea]">
+        <div className="mx-auto w-full max-w-[1480px] px-5 py-10 text-center sm:px-8 sm:py-12">
+          <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            Public Catalogue
+          </div>
+          <h1 className="marcellus text-[28px] leading-tight text-slate-900 sm:text-[40px]">
+            {category === "all"
+              ? "Gold & Diamond Jewellery"
+              : `Gold ${categoryLabel(category)}`}
+          </h1>
+          <p className="mx-auto mt-3 max-w-2xl text-[13.5px] leading-relaxed text-slate-500 sm:text-[14.5px]">
+            Explore {PRODUCTS.length}+ BIS-hallmarked wholesale designs at RP
+            Gold — traditional &amp; modern styles across {CATEGORIES.length}{" "}
+            categories. Enquire directly on WhatsApp for trade pricing.
+          </p>
+          {/* Breadcrumb — centered */}
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-[11px] sm:text-[12px] text-slate-500 mb-3"
+            className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-slate-500"
           >
-            <Link to="/" className="hover:text-amber-700 transition-colors">
+            <Link to="/" className="transition-colors hover:text-amber-700">
               Home
             </Link>
-            <ChevronRight className="h-3 w-3 text-slate-400" />
-            <span className="text-slate-700 font-medium">Catalogue</span>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <Link
+              to="/catalogue"
+              className="transition-colors hover:text-amber-700"
+            >
+              Shop
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <span className="font-medium text-slate-800">{heading}</span>
           </nav>
-
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: "easeOut" }}
-            >
-              <div className="inline-flex items-center gap-2 rounded-full glass-soft px-3 py-1 text-[11px] font-medium text-amber-700 mb-3">
-                <Tag className="h-3 w-3" />
-                Public Catalogue · Open to all
-              </div>
-              <h1 className="marcellus text-3xl sm:text-4xl lg:text-5xl text-slate-800 leading-[1.15]">
-                Browse our{" "}
-                <span className="gold-shimmer italic">public collection.</span>
-              </h1>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] sm:text-[13px] text-slate-600">
-                <span>
-                  <span className="font-semibold text-slate-800">
-                    {PRODUCTS.length}+
-                  </span>{" "}
-                  designs
-                </span>
-                <span className="text-slate-300">·</span>
-                <span>
-                  <span className="font-semibold text-slate-800">
-                    {CATEGORIES.length}
-                  </span>{" "}
-                  categories
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
-                  <span className="text-emerald-700 font-medium">
-                    Live · updated daily
-                  </span>
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Retailer CTA — compact card */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="hidden lg:flex shrink-0 items-center gap-3 rounded-2xl glass-premium gold-edge px-4 py-3"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-500/30">
-                <Crown className="h-5 w-5" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-700">
-                  Unlock 800+ exclusive SKUs
-                </div>
-                <div className="text-[12px] text-slate-600">
-                  Polki · Antique · Bridal — KYC in 24 hrs
-                </div>
-              </div>
-              <Link
-                to="/register"
-                className="btn-gold inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-white whitespace-nowrap"
-              >
-                Register
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </motion.div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ─── Search + sort + view + filter bar (sticky) ─── */}
-      <section className="sticky top-[68px] sm:top-[76px] z-20">
-        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12 py-2 sm:py-3">
-          <div className="flex items-center gap-2 sm:gap-3 rounded-2xl bg-gradient-to-b from-[#eef4fc] to-[#e0ecf8] backdrop-blur-xl ring-1 ring-white shadow-[0_14px_40px_-14px_rgba(56,100,168,0.28)] p-2">
-            {/* Search */}
-            <div className="relative flex-1 min-w-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, SKU, or sub-category…"
-                className="w-full rounded-xl bg-white/60 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white pl-9 pr-9 py-2 sm:py-2.5 text-[14px] text-slate-800 placeholder:text-slate-400 outline-none transition-all"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Result count chip (desktop only, inline) */}
-            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-amber-50 ring-1 ring-amber-200 px-3 py-2 text-[12px] font-semibold text-amber-800 whitespace-nowrap shrink-0">
-              <span className="text-slate-800">{filtered.length}</span>
-              <span className="text-amber-700/80">results</span>
-            </div>
-
-            {/* View toggle */}
-            <div className="hidden sm:inline-flex items-center rounded-xl bg-white/60 ring-1 ring-slate-200 p-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setView("grid")}
-                aria-label="Grid view"
-                aria-pressed={view === "grid"}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                  view === "grid"
-                    ? "bg-white text-amber-700 shadow-sm ring-1 ring-amber-200"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("list")}
-                aria-label="List view"
-                aria-pressed={view === "list"}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                  view === "list"
-                    ? "bg-white text-amber-700 shadow-sm ring-1 ring-amber-200"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <Rows3 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            {/* Sort dropdown */}
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setSortOpen((s) => !s)}
-                onBlur={() => setTimeout(() => setSortOpen(false), 150)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/60 ring-1 ring-slate-200 hover:bg-white px-3 py-2 sm:py-2.5 text-[12.5px] font-medium text-slate-700 whitespace-nowrap"
-                aria-haspopup="listbox"
-                aria-expanded={sortOpen}
-              >
-                <Layers className="h-3.5 w-3.5 text-amber-600" />
-                <span className="hidden sm:inline">
-                  {SORT_OPTIONS.find((o) => o.value === sort)?.label}
-                </span>
-                <span className="sm:hidden">Sort</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${sortOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-              <AnimatePresence>
-                {sortOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="absolute right-0 mt-1 w-56 rounded-xl bg-white ring-1 ring-slate-200 shadow-xl shadow-slate-900/10 z-30 overflow-hidden"
-                  >
-                    {SORT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSort(opt.value);
-                          setSortOpen(false);
-                        }}
-                        className={`block w-full text-left px-3.5 py-2 text-[13px] transition-colors ${
-                          sort === opt.value
-                            ? "bg-amber-50 text-amber-800 font-semibold"
-                            : "text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Mobile filter trigger */}
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="lg:hidden relative inline-flex h-10 items-center gap-1.5 rounded-xl bg-white/60 ring-1 ring-slate-200 hover:bg-white px-3 text-[12.5px] font-medium text-slate-700 shrink-0"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-amber-600" />
-              <span className="hidden sm:inline">Filters</span>
-              {activeChips.length > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                  {activeChips.length}
-                </span>
-              )}
-            </button>
-          </div>
         </div>
       </section>
 
       {/* ─── Body ─── */}
-      <section className="relative pb-16 sm:pb-20">
-        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
-          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
-            {/* Sidebar — desktop, sticky */}
-            <aside className="hidden lg:block lg:col-span-3 xl:col-span-3">
-              <div className="sticky top-[180px] max-h-[calc(100vh-200px)] overflow-y-auto pr-1 -mr-1 space-y-4 no-scrollbar">
+      <section className="bg-white pb-16 pt-7 sm:pt-9">
+        <div className="mx-auto w-full max-w-[1480px] px-5 sm:px-8">
+          {/* Toolbar: FILTERS / CLEAR ALL ........ Sort By */}
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="flex items-center gap-2 lg:pointer-events-none"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-slate-700 lg:hidden" />
+                <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-slate-900">
+                  Filters
+                </span>
+                {activeCount > 0 && (
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10.5px] font-bold text-white">
+                    {activeCount}
+                  </span>
+                )}
+              </button>
+              {activeCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="text-[12px] font-bold uppercase tracking-[0.06em] text-rose-700 transition-colors hover:text-rose-800"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* View toggle */}
+              <div className="hidden items-center rounded-lg border border-slate-200 p-0.5 sm:inline-flex">
+                <button
+                  type="button"
+                  onClick={() => setView("grid")}
+                  aria-label="Grid view"
+                  aria-pressed={view === "grid"}
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                    view === "grid"
+                      ? "bg-amber-500 text-white"
+                      : "text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView("list")}
+                  aria-label="List view"
+                  aria-pressed={view === "list"}
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                    view === "list"
+                      ? "bg-amber-500 text-white"
+                      : "text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  <Rows3 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Sort dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setSortOpen((s) => !s)}
+                  onBlur={() => setTimeout(() => setSortOpen(false), 150)}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-700"
+                  aria-haspopup="listbox"
+                  aria-expanded={sortOpen}
+                >
+                  <span className="text-slate-400">Sort By :</span>
+                  <span className="font-semibold text-slate-900">
+                    {SORT_OPTIONS.find((o) => o.value === sort)?.label}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      sortOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                <AnimatePresence>
+                  {sortOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16 }}
+                      className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
+                    >
+                      {SORT_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setSort(opt.value);
+                            setSortOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[13px] transition-colors ${
+                            sort === opt.value
+                              ? "bg-amber-50 font-semibold text-amber-800"
+                              : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {opt.label}
+                          {sort === opt.value && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar + grid */}
+          <div className="mt-6 grid gap-7 lg:grid-cols-12 lg:gap-9">
+            {/* Sidebar — desktop */}
+            <aside className="hidden lg:col-span-3 lg:block xl:col-span-2">
+              <div className="sticky top-[170px]">
                 <FilterPanel {...filterPayload} />
               </div>
             </aside>
 
             {/* Main */}
-            <main className="lg:col-span-9 xl:col-span-9">
-              {/* Active chips + clear-all (mobile shows result count too) */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <div className="lg:hidden text-[13px] text-slate-600">
-                  Showing{" "}
-                  <span className="font-semibold text-slate-800">
-                    {visible.length}
-                  </span>{" "}
-                  of{" "}
-                  <span className="font-semibold text-slate-800">
-                    {filtered.length}
-                  </span>{" "}
-                  products
-                </div>
-                {activeChips.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={resetAll}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-amber-700 hover:underline ml-auto"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Clear all filters
-                  </button>
-                )}
+            <main className="lg:col-span-9 xl:col-span-10">
+              <div className="mb-4 text-[13px] text-slate-500">
+                Showing{" "}
+                <span className="font-semibold text-slate-900">
+                  {visible.length}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-900">
+                  {filtered.length}
+                </span>{" "}
+                designs
               </div>
 
-              {activeChips.length > 0 && (
-                <motion.div
-                  layout
-                  className="flex flex-wrap items-center gap-2 mb-5"
-                >
-                  <AnimatePresence>
-                    {activeChips.map((chip) => (
-                      <motion.span
-                        key={chip.key}
-                        layout
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.85 }}
-                        transition={{ duration: 0.2 }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 ring-1 ring-amber-200 px-2.5 py-1 text-[11.5px] font-medium text-amber-800"
-                      >
-                        {chip.label}
-                        <button
-                          type="button"
-                          onClick={chip.onClear}
-                          className="flex h-3.5 w-3.5 items-center justify-center rounded-full hover:bg-amber-200 transition-colors"
-                          aria-label={`Remove ${chip.label} filter`}
-                        >
-                          <X className="h-2.5 w-2.5" />
-                        </button>
-                      </motion.span>
-                    ))}
-                  </AnimatePresence>
-                </motion.div>
-              )}
-
-              {/* Grid / List / Empty */}
               {visible.length === 0 ? (
                 <EmptyState onReset={resetAll} />
               ) : view === "grid" ? (
                 <AnimatePresence mode="popLayout">
                   <motion.div
                     layout
-                    className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5"
+                    className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5"
                   >
                     {visible.map((p) => (
                       <CatalogueProductCard key={p.id} product={p} />
@@ -475,7 +347,7 @@ export default function CataloguePage() {
                 </AnimatePresence>
               ) : (
                 <AnimatePresence mode="popLayout">
-                  <motion.div layout className="space-y-3 sm:space-y-3.5">
+                  <motion.div layout className="space-y-3.5">
                     {visible.map((p) => (
                       <CompactListCard key={p.id} product={p} />
                     ))}
@@ -483,7 +355,6 @@ export default function CataloguePage() {
                 </AnimatePresence>
               )}
 
-              {/* Pagination + per-page */}
               {visible.length > 0 && (
                 <PaginationBar
                   page={page}
@@ -498,41 +369,6 @@ export default function CataloguePage() {
         </div>
       </section>
 
-      {/* ─── Final CTA banner ─── */}
-      {/*  <section className="relative pb-16 sm:pb-20">
-        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
-          <div className="relative rounded-3xl glass-premium gold-edge p-6 sm:p-10 overflow-hidden">
-            <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-amber-300/40 blur-3xl" />
-            <div className="absolute -bottom-16 -left-16 h-52 w-52 rounded-full bg-sky-300/30 blur-3xl" />
-            <div className="relative flex flex-col md:flex-row items-start md:items-center gap-6">
-              <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-lg shadow-amber-500/30 shrink-0">
-                <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="marcellus text-2xl sm:text-3xl text-slate-800 leading-snug">
-                  Looking for{" "}
-                  <span className="gold-shimmer italic">
-                    exclusive collections?
-                  </span>
-                </h3>
-                <p className="mt-1.5 text-[13px] sm:text-sm text-slate-600 max-w-xl">
-                  Register as a retailer to unlock 800+ exclusive Polki,
-                  Antique &amp; Bridal designs plus trade pricing &amp; direct
-                  WhatsApp desk.
-                </p>
-              </div>
-              <Link
-                to="/register"
-                className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-white shrink-0 whitespace-nowrap"
-              >
-                Register as Retailer
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>*/}
-
       {/* Mobile filter drawer */}
       <AnimatePresence>
         {drawerOpen && (
@@ -542,61 +378,56 @@ export default function CataloguePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="lg:hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-slate-900/45 lg:hidden"
               onClick={() => setDrawerOpen(false)}
               aria-hidden="true"
             />
             <motion.aside
-              initial={{ x: "100%" }}
+              initial={{ x: "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden fixed inset-y-0 right-0 z-50 w-full max-w-[360px] bg-gradient-to-b from-[#dde9f6] via-[#cfe2f4] to-[#c7ddf2] shadow-[0_0_60px_-10px_rgba(56,100,168,0.4)] flex flex-col overflow-hidden"
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-y-0 left-0 z-50 flex w-full max-w-[330px] flex-col bg-white shadow-2xl lg:hidden"
               role="dialog"
               aria-modal="true"
             >
-              <div className="pointer-events-none absolute -top-24 -right-12 h-48 w-48 rounded-full bg-amber-200/40 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-sky-200/40 blur-3xl" />
-
-              <div className="relative flex items-center justify-between gap-3 px-5 py-4 border-b border-white/60">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-amber-700" />
-                  <span className="marcellus text-lg text-slate-800">
+                  <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-slate-900">
                     Filters
                   </span>
-                  {activeChips.length > 0 && (
-                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">
-                      {activeChips.length}
+                  {activeCount > 0 && (
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10.5px] font-bold text-white">
+                      {activeCount}
                     </span>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 ring-1 ring-white/80 text-slate-700 hover:bg-white"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
                   aria-label="Close filters"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="relative flex-1 overflow-y-auto px-4 py-4">
+              <div className="flex-1 overflow-y-auto px-5 py-4">
                 <FilterPanel {...filterPayload} />
               </div>
 
-              <div className="relative px-5 py-4 border-t border-white/60 bg-white/30 flex items-center gap-2">
+              <div className="flex items-center gap-2 border-t border-slate-200 px-5 py-3.5">
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/80 ring-1 ring-slate-200 px-4 py-2.5 text-[13px] font-medium text-slate-700"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2.5 text-[13px] font-medium text-slate-700"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
+                  Clear All
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex-1 btn-gold inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-medium text-white"
+                  className="inline-flex flex-1 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-amber-600"
                 >
                   Show {filtered.length} results
                 </button>
@@ -609,97 +440,91 @@ export default function CataloguePage() {
   );
 }
 
+/* ─────────────────────────  Filter panel  ───────────────────────── */
+
 function FilterPanel({
   category,
   subcategory,
   purity,
   subcatList,
+  subCount,
   setCategory,
   setSubcategory,
   setPurity,
 }) {
-  return (
-    <div className="space-y-3.5">
-      {/* Categories */}
-      <FilterCard icon={Grid3x3} title="Category">
-        <ul className="space-y-0.5">
-          <li>
-            <CategoryRow
-              active={category === "all"}
-              label="All categories"
-              count={countByCategory("all")}
-              onClick={() => {
-                setCategory("all");
-                setSubcategory("");
-              }}
-            />
-          </li>
-          {CATEGORIES.map((c) => (
-            <li key={c.id}>
-              <CategoryRow
-                active={category === c.id}
-                label={c.label}
-                count={countByCategory(c.id)}
-                onClick={() => {
-                  setCategory(c.id);
-                  setSubcategory("");
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-      </FilterCard>
+  const categoryItems = [
+    {
+      key: "all",
+      label: "All Categories",
+      count: countByCategory("all"),
+      checked: category === "all",
+      onClick: () => {
+        setCategory("all");
+        setSubcategory("");
+      },
+    },
+    ...CATEGORIES.map((c) => ({
+      key: c.id,
+      label: c.label,
+      count: countByCategory(c.id),
+      checked: category === c.id,
+      onClick: () => {
+        setCategory(c.id);
+        setSubcategory("");
+      },
+    })),
+  ];
 
-      {/* Sub-category — only when a category is selected */}
-      {subcatList.length > 0 && (
-        <FilterCard icon={Tag} title="Sub-category" count={subcatList.length}>
-          <div className="flex flex-wrap gap-1.5">
-            <Pill
-              active={!subcategory}
-              onClick={() => setSubcategory("")}
-              label="All"
-            />
-            {subcatList.map((s) => (
-              <Pill
-                key={s}
-                active={subcategory === s}
-                onClick={() => setSubcategory(s)}
-                label={s}
-              />
-            ))}
-          </div>
-        </FilterCard>
+  const subItems = subcatList.map((s) => ({
+    key: s,
+    label: s,
+    count: subCount(s),
+    checked: subcategory === s,
+    onClick: () => setSubcategory(subcategory === s ? "" : s),
+  }));
+
+  const purityItems = PURITY_OPTIONS.filter((p) => p.value !== "all").map(
+    (p) => ({
+      key: p.value,
+      label: p.label,
+      count: purityCount(p.value),
+      checked: purity === p.value,
+      onClick: () => setPurity(purity === p.value ? "all" : p.value),
+    })
+  );
+
+  return (
+    <div>
+      <FilterGroup title="Category">
+        <CheckList items={categoryItems} />
+      </FilterGroup>
+
+      {subItems.length > 0 && (
+        <FilterGroup title="Design Type">
+          <CheckList items={subItems} />
+        </FilterGroup>
       )}
 
-      {/* Purity */}
-      <FilterCard icon={Sparkles} title="Purity">
-        <div className="flex flex-wrap gap-1.5">
-          {PURITY_OPTIONS.map((p) => (
-            <Pill
-              key={p.value}
-              active={purity === p.value}
-              onClick={() => setPurity(p.value)}
-              label={p.label}
-            />
-          ))}
-        </div>
-      </FilterCard>
+      <FilterGroup title="Metal Purity">
+        <CheckList items={purityItems} />
+      </FilterGroup>
 
-      <div className="rounded-2xl bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-50 ring-1 ring-amber-200 p-3.5">
+      {/* Retailer nudge */}
+      <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-white shrink-0">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
             <Crown className="h-4 w-4" />
-          </div>
+          </span>
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-amber-800 leading-tight">
+            <div className="text-[12.5px] font-semibold text-slate-900">
               Want more designs?
             </div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              800+ exclusive SKUs after KYC approval.
-            </div>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
+              Unlock 800+ exclusive SKUs after KYC approval.
+            </p>
             <Link
               to="/register"
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:underline"
+              className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:underline"
             >
               Register as Retailer
               <ArrowRight className="h-3 w-3" />
@@ -711,98 +536,95 @@ function FilterPanel({
   );
 }
 
-function FilterCard({ icon: Icon, title, count, children }) {
+function FilterGroup({ title, children }) {
   return (
-    <div className="rounded-2xl glass-soft p-3.5 sm:p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="inline-flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 ring-1 ring-amber-200 text-amber-700">
-            <Icon className="h-3.5 w-3.5" />
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-700">
-            {title}
-          </span>
-        </div>
-        {count != null && (
-          <span className="text-[10px] font-semibold text-slate-400">
-            {count}
-          </span>
-        )}
-      </div>
+    <div className="border-b border-slate-200 py-4 first:pt-0">
+      <h3 className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-900">
+        {title}
+      </h3>
       {children}
     </div>
   );
 }
 
-function CategoryRow({ active, label, count, onClick }) {
+function CheckList({ items }) {
+  const [expanded, setExpanded] = useState(false);
+  const LIMIT = 5;
+  const shown = expanded ? items : items.slice(0, LIMIT);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`group w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
-        active
-          ? "bg-white ring-1 ring-amber-300 text-amber-800 shadow-sm"
-          : "text-slate-700 hover:bg-white/70"
-      }`}
-    >
-      <span className="truncate">{label}</span>
-      <span className="flex items-center gap-1.5 shrink-0">
-        <span
-          className={`text-[10px] font-semibold rounded px-1.5 py-0.5 transition-colors ${
-            active
-              ? "bg-amber-100 text-amber-700"
-              : "bg-slate-100 text-slate-500 group-hover:bg-amber-50 group-hover:text-amber-700"
-          }`}
+    <div>
+      <ul>
+        {shown.map((it) => (
+          <li key={it.key}>
+            <CheckRow {...it} />
+          </li>
+        ))}
+      </ul>
+      {items.length > LIMIT && (
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:text-amber-800"
         >
-          {count}
-        </span>
-        <ChevronRight
-          className={`h-3.5 w-3.5 transition-colors ${
-            active
-              ? "text-amber-500"
-              : "text-slate-300 group-hover:text-slate-400"
-          }`}
-        />
-      </span>
-    </button>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${
+              expanded ? "rotate-180" : ""
+            }`}
+          />
+          {expanded ? "Show Less" : "Show More"}
+        </button>
+      )}
+    </div>
   );
 }
 
-function Pill({ active, onClick, label }) {
+function CheckRow({ checked, label, count, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-        active
-          ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
-          : "bg-white/80 ring-1 ring-slate-200 text-slate-700 hover:bg-white hover:ring-amber-300"
-      }`}
+      className="group flex w-full items-center gap-2.5 py-1.5 text-left"
     >
-      {label}
+      <span
+        className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
+          checked
+            ? "border-amber-500 bg-amber-500"
+            : "border-slate-300 group-hover:border-amber-400"
+        }`}
+      >
+        {checked && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
+      </span>
+      <span
+        className={`flex-1 truncate text-[13px] transition-colors ${
+          checked
+            ? "font-semibold text-slate-900"
+            : "text-slate-600 group-hover:text-slate-900"
+        }`}
+      >
+        {label}
+      </span>
+      <span className="shrink-0 text-[12px] text-amber-700/70">({count})</span>
     </button>
   );
 }
 
 function EmptyState({ onReset }) {
   return (
-    <div className="rounded-2xl glass-soft p-10 sm:p-14 text-center">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 ring-1 ring-amber-200 text-amber-700 mb-4">
+    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center sm:p-14">
+      <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
         <Search className="h-6 w-6" />
       </div>
-      <h3 className="marcellus text-xl sm:text-2xl text-slate-800">
+      <h3 className="marcellus text-xl text-slate-900 sm:text-2xl">
         No products match your filters
       </h3>
-      <p className="mt-1.5 text-[13px] sm:text-sm text-slate-600 max-w-md mx-auto">
-        Try removing a filter, broadening your search term, or browsing all
-        public collections.
+      <p className="mx-auto mt-1.5 max-w-md text-[13px] text-slate-500 sm:text-sm">
+        Try removing a filter or browsing all public collections.
       </p>
       <button
         type="button"
         onClick={onReset}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-white ring-1 ring-amber-200 hover:bg-amber-50 px-4 py-2 text-[13px] font-semibold text-amber-700"
+        className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-amber-600"
       >
-        <RotateCcw className="h-3.5 w-3.5" />
         Reset all filters
       </button>
     </div>
@@ -820,19 +642,18 @@ function PaginationBar({
   for (let i = 1; i <= totalPages; i++) pages.push(i);
 
   return (
-    <div className="mt-8 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-3">
-      {/* Per page */}
-      <div className="inline-flex items-center gap-2 text-[12px] text-slate-600">
+    <div className="mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:gap-3">
+      <div className="inline-flex items-center gap-2 text-[12px] text-slate-500">
         <span>Show</span>
-        <div className="inline-flex items-center rounded-lg bg-white ring-1 ring-slate-200 p-0.5">
+        <div className="inline-flex items-center rounded-lg border border-slate-200 p-0.5">
           {PER_PAGE_OPTIONS.map((opt) => (
             <button
               key={opt}
               type="button"
               onClick={() => onPerPageChange(opt)}
-              className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
                 perPage === opt
-                  ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
+                  ? "bg-amber-500 text-white"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -843,14 +664,13 @@ function PaginationBar({
         <span>per page</span>
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="inline-flex items-center gap-1 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-amber-50 hover:ring-amber-300 px-3 py-2 text-[12.5px] font-medium text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[12.5px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-700"
             aria-label="Previous page"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -866,8 +686,8 @@ function PaginationBar({
                 aria-current={p === page ? "page" : undefined}
                 className={`h-9 min-w-[36px] rounded-lg text-[12.5px] font-semibold transition-colors ${
                   p === page
-                    ? "bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/30"
-                    : "bg-white ring-1 ring-slate-200 text-slate-700 hover:bg-amber-50 hover:ring-amber-300"
+                    ? "bg-amber-500 text-white"
+                    : "border border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-700"
                 }`}
               >
                 {p}
@@ -879,7 +699,7 @@ function PaginationBar({
             type="button"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="inline-flex items-center gap-1 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-amber-50 hover:ring-amber-300 px-3 py-2 text-[12.5px] font-medium text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[12.5px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-700"
             aria-label="Next page"
           >
             <span className="hidden sm:inline">Next</span>

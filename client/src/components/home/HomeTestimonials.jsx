@@ -146,8 +146,8 @@ export default function HomeTestimonials() {
           </p>
 
           {/* Rating panel */}
-          <div className="mt-7 inline-flex items-center gap-5 rounded-2xl bg-[#faf8f2] p-5 ring-1 ring-slate-200">
-            <div className="text-center">
+          <div className="mt-7 flex items-center gap-4 rounded-2xl bg-[#faf8f2] p-4 ring-1 ring-slate-200 sm:inline-flex sm:gap-5 sm:p-5">
+            <div className="shrink-0 text-center">
               <div className="marcellus text-4xl leading-none text-slate-900">
                 4.9
               </div>
@@ -160,11 +160,11 @@ export default function HomeTestimonials() {
                 ))}
               </div>
             </div>
-            <div className="h-12 w-px bg-slate-200" />
-            <div>
+            <div className="h-12 w-px shrink-0 bg-slate-200" />
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
-                <BadgeCheck className="h-4 w-4 text-emerald-600" />
-                150+ verified retailers
+                <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span className="truncate">150+ verified retailers</span>
               </div>
               <div className="mt-0.5 text-[12px] text-slate-500">
                 Reviewing across 30 cities

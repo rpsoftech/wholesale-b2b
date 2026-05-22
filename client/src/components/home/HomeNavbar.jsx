@@ -18,18 +18,44 @@ import {
   Gem,
   Crown,
   Award,
+  UserRound,
+  LayoutDashboard,
+  FileText,
+  LogOut,
 } from "lucide-react";
+import { toast } from "sonner";
 import { RPGoldMark, GoldWordmark } from "../brand/Brand";
 import {
   CATEGORIES,
   countByCategory,
   previewImageFor,
 } from "../catalogue/_data";
+import { CATEGORY_ICON } from "./jewelIcons";
+import { retailerProfileApi } from "../../api/retailerProfile";
+import { retailerAuthApi } from "../../api/retailerAuth";
+
+// Retailer account-menu links (shown when signed in).
+const PROFILE_LINKS = [
+  { to: "/portal/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/portal/enquiries", label: "My Enquiries", icon: FileText },
+  { to: "/portal/profile", label: "Profile", icon: UserRound },
+];
+
+function initialsOf(name = "") {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("") || "RP"
+  );
+}
 
 const NAV_LINKS = [
   { label: "Home", to: "/", icon: Home },
-  { label: "Catalogue", to: "/catalogue", icon: Layers },
-  { label: "Collections", to: "/collections", icon: Sparkles, hasMenu: true },
+  { label: "Catalogue", to: "/catalogue", icon: Layers, menu: "categories" },
+  { label: "Collections", to: "/collections", icon: Sparkles, menu: "collections" },
   // { label: "About", to: "/about", icon: Info },
   { label: "Contact", to: "/contact", icon: Phone },
 ];
@@ -68,16 +94,38 @@ const COLLECTION_EDITS = [
 const FALLBACK_PREVIEW =
   "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&q=80&auto=format&fit=crop";
 
+// Category-bar item styling (second-row desktop nav)
+const barItemClass = (active) =>
+  `group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 xl:px-3 py-2 text-[12.5px] xl:text-[13.5px] font-medium transition-colors ${
+    active
+      ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+      : "text-slate-600 hover:bg-amber-50/60 hover:text-amber-700"
+  }`;
+
+const barIconClass = (active) =>
+  `h-[18px] w-[18px] shrink-0 transition-transform group-hover:scale-110 ${
+    active ? "text-amber-600" : "text-amber-500/80 group-hover:text-amber-600"
+  }`;
+
 export default function HomeNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [collectionsOpen, setCollectionsOpen] = useState(false);
-  const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState(null); // "categories" | "collections" | null
+  const [mobileMenu, setMobileMenu] = useState(null); // which drawer accordion is open
   const [searchText, setSearchText] = useState("");
-  const collectionsRef = useRef(null);
+  const menuRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const [retailer, setRetailer] = useState(null); // signed-in retailer, if any
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  // Active category from ?category= so the category bar can highlight it
+  const onCatalogue = location.pathname.startsWith("/catalogue");
+  const activeCategory = onCatalogue
+    ? new URLSearchParams(location.search).get("category")
+    : null;
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -86,16 +134,29 @@ export default function HomeNavbar() {
     setOpen(false);
   };
 
-  const openCollections = () => {
+  const handleLogout = async () => {
+    try {
+      await retailerAuthApi.logout();
+    } catch {
+      // clear locally regardless
+    }
+    setRetailer(null);
+    setProfileOpen(false);
+    setOpen(false);
+    toast.success("Signed out");
+    navigate("/");
+  };
+
+  const openMenu = (name) => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setCollectionsOpen(true);
+    setActiveMenu(name);
   };
-  const scheduleCloseCollections = () => {
+  const scheduleCloseMenu = () => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => setCollectionsOpen(false), 180);
+    closeTimerRef.current = setTimeout(() => setActiveMenu(null), 180);
   };
 
   useEffect(() => {
@@ -104,6 +165,30 @@ export default function HomeNavbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Detect a signed-in retailer so the header can show their account menu.
+  useEffect(() => {
+    let active = true;
+    retailerProfileApi
+      .getProfile()
+      .then((data) => active && setRetailer(data))
+      .catch(() => active && setRetailer(null));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Close the profile dropdown on an outside click.
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onClick = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onClick);
+    return () => window.removeEventListener("mousedown", onClick);
+  }, [profileOpen]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -116,7 +201,7 @@ export default function HomeNavbar() {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setOpen(false);
-        setCollectionsOpen(false);
+        setActiveMenu(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -126,20 +211,20 @@ export default function HomeNavbar() {
   useEffect(() => {
     const onClick = (e) => {
       if (
-        collectionsOpen &&
-        collectionsRef.current &&
-        !collectionsRef.current.contains(e.target)
+        activeMenu &&
+        menuRef.current &&
+        !menuRef.current.contains(e.target)
       ) {
-        setCollectionsOpen(false);
+        setActiveMenu(null);
       }
     };
     window.addEventListener("mousedown", onClick);
     return () => window.removeEventListener("mousedown", onClick);
-  }, [collectionsOpen]);
+  }, [activeMenu]);
 
   useEffect(() => {
     setOpen(false);
-    setCollectionsOpen(false);
+    setActiveMenu(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -185,7 +270,7 @@ export default function HomeNavbar() {
             {/* Search bar */}
             <form
               onSubmit={submitSearch}
-              className="hidden md:flex min-w-0 flex-1 max-w-xl"
+              className="hidden md:flex min-w-0 flex-1 max-w-2xl"
             >
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -205,101 +290,7 @@ export default function HomeNavbar() {
               </div>
             </form>
 
-            {/* Desktop nav links */}
-            <ul className="hidden lg:flex items-center gap-0.5 relative">
-              {NAV_LINKS.map((link) => {
-                const isActive =
-                  link.to === "/"
-                    ? location.pathname === "/"
-                    : location.pathname.startsWith(link.to);
-
-                if (link.hasMenu) {
-                  const isOpen = collectionsOpen;
-                  return (
-                    <li
-                      key={link.to}
-                      ref={collectionsRef}
-                      className="relative"
-                      onMouseEnter={openCollections}
-                      onMouseLeave={scheduleCloseCollections}
-                    >
-                      <NavLink
-                        to={link.to}
-                        onClick={() => setCollectionsOpen(false)}
-                        className="relative inline-flex items-center gap-1 px-3 xl:px-3.5 py-2 text-sm font-medium rounded-full transition-colors"
-                        aria-haspopup="true"
-                        aria-expanded={isOpen}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="navPill"
-                            className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-100 to-amber-200 ring-1 ring-amber-300/60"
-                            transition={{
-                              type: "spring",
-                              stiffness: 380,
-                              damping: 30,
-                            }}
-                          />
-                        )}
-                        <span
-                          className={`relative ${
-                            isActive
-                              ? "text-amber-800"
-                              : "text-slate-600 hover:text-amber-700"
-                          }`}
-                        >
-                          {link.label}
-                        </span>
-                        <ChevronDown
-                          className={`relative h-3.5 w-3.5 transition-all duration-300 ${
-                            isActive ? "text-amber-700" : "text-slate-400"
-                          } ${isOpen ? "rotate-180 text-amber-600" : ""}`}
-                        />
-                      </NavLink>
-
-                      <AnimatePresence>
-                        {isOpen && (
-                          <CollectionsMegaMenu
-                            onClose={() => setCollectionsOpen(false)}
-                          />
-                        )}
-                      </AnimatePresence>
-                    </li>
-                  );
-                }
-
-                return (
-                  <li key={link.to}>
-                    <NavLink
-                      to={link.to}
-                      end={link.to === "/"}
-                      className="relative inline-flex items-center px-3 xl:px-3.5 py-2 text-sm font-medium rounded-full transition-colors"
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="navPill"
-                          className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-100 to-amber-200 ring-1 ring-amber-300/60"
-                          transition={{
-                            type: "spring",
-                            stiffness: 380,
-                            damping: 30,
-                          }}
-                        />
-                      )}
-                      <span
-                        className={`relative ${
-                          isActive
-                            ? "text-amber-800"
-                            : "text-slate-600 hover:text-amber-700"
-                        }`}
-                      >
-                        {link.label}
-                      </span>
-                    </NavLink>
-                  </li>
-                );
-              })}
-            </ul>
+            {/* Primary nav moved to the category bar — second row below */}
 
             {/* Right side actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -344,34 +335,149 @@ export default function HomeNavbar() {
                 <Search className="h-5 w-5" />
               </button>
 
-              {/* Sign in (text) — sm+ */}
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-                className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-medium text-slate-700 hover:text-amber-700 transition-colors"
-              >
-                Sign in
-              </button>
-
-              {/* Register — sm+ */}
-              <button
-                type="button"
-                onClick={() => navigate("/register")}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-md shadow-amber-500/25 transition-all hover:shadow-amber-500/45 whitespace-nowrap"
-              >
-                Register
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-
-              {/* Sign in pill — mobile only (<sm) */}
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-                className="sm:hidden inline-flex items-center gap-1 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-3 py-2 text-[13px] font-semibold text-slate-900 shadow-sm shadow-amber-500/25 whitespace-nowrap"
-              >
-                Sign in
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              {retailer ? (
+                /* Signed-in retailer — account dropdown */
+                <div className="relative" ref={profileRef}>
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen((v) => !v)}
+                    aria-haspopup="true"
+                    aria-expanded={profileOpen}
+                    className="inline-flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:pr-2.5"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 text-[12px] font-bold text-slate-900">
+                      {initialsOf(retailer.name)}
+                    </span>
+                    <span className="hidden max-w-[130px] truncate text-[12.5px] font-semibold text-slate-800 lg:block">
+                      {retailer.businessName || retailer.name}
+                    </span>
+                    <ChevronDown
+                      className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform sm:block ${
+                        profileOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {profileOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute right-0 top-[calc(100%+10px)] w-60 overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-slate-200 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.3)]"
+                      >
+                        <div className="px-3 py-2.5">
+                          <div className="truncate text-[13px] font-semibold text-slate-900">
+                            {retailer.name}
+                          </div>
+                          <div className="truncate text-[11.5px] text-slate-500">
+                            {retailer.email}
+                          </div>
+                        </div>
+                        <div className="h-px bg-slate-100" />
+                        <div className="py-1">
+                          {PROFILE_LINKS.map((l) => (
+                            <button
+                              key={l.to}
+                              type="button"
+                              onClick={() => {
+                                setProfileOpen(false);
+                                navigate(l.to);
+                              }}
+                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800"
+                            >
+                              <l.icon className="h-4 w-4 text-amber-600" />
+                              {l.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="h-px bg-slate-100" />
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          Sign out
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                /* Guest — single account menu (Sign in + Register) */
+                <div className="relative" ref={profileRef}>
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen((v) => !v)}
+                    aria-haspopup="true"
+                    aria-expanded={profileOpen}
+                    aria-label="Account"
+                    className="inline-flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:pr-2.5"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 text-slate-900">
+                      <UserRound className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="hidden text-[12.5px] font-semibold text-slate-800 lg:block">
+                      Account
+                    </span>
+                    <ChevronDown
+                      className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform sm:block ${
+                        profileOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {profileOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-slate-200 shadow-[0_24px_48px_-20px_rgba(15,23,42,0.3)]"
+                      >
+                        <div className="px-3 py-2.5">
+                          <div className="text-[13px] font-semibold text-slate-900">
+                            Trade account
+                          </div>
+                          <div className="text-[11.5px] text-slate-500">
+                            Sign in or register your business
+                          </div>
+                        </div>
+                        <div className="h-px bg-slate-100" />
+                        <div className="space-y-1.5 p-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileOpen(false);
+                              navigate("/register");
+                            }}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-4 py-2.5 text-[13px] font-semibold text-slate-900 shadow-sm shadow-amber-500/25 transition-all hover:shadow-amber-500/40"
+                          >
+                            Register as Retailer
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileOpen(false);
+                              navigate("/login");
+                            }}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
+                          >
+                            <LogIn className="h-4 w-4 text-amber-600" />
+                            Sign in
+                          </button>
+                        </div>
+                        <div className="h-px bg-slate-100" />
+                        <div className="px-3 py-2 text-[11px] text-slate-400">
+                          Trade-only · KYC approved within 24 hrs
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -384,6 +490,104 @@ export default function HomeNavbar() {
               </button>
             </div>
           </nav>
+        </div>
+
+        {/* ─── Category bar — desktop second row ───────────────────────── */}
+        <div className="hidden lg:block border-t border-slate-100">
+          <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12">
+            <ul
+              ref={menuRef}
+              className="flex h-[52px] items-center justify-start gap-0.5 overflow-x-auto [scrollbar-width:none] xl:justify-center xl:gap-1 [&::-webkit-scrollbar]:hidden"
+            >
+              {/* All jewellery */}
+              <li>
+                <Link
+                  to="/catalogue"
+                  onClick={() => setActiveMenu(null)}
+                  className={barItemClass(onCatalogue && !activeCategory)}
+                >
+                  <Layers
+                    className={barIconClass(onCatalogue && !activeCategory)}
+                  />
+                  Catalogue
+                </Link>
+              </li>
+
+              {/* Categories */}
+              {CATEGORIES.map((cat) => {
+                const Icon = CATEGORY_ICON[cat.id];
+                const isActive = activeCategory === cat.id;
+                return (
+                  <li key={cat.id}>
+                    <Link
+                      to={`/catalogue/${cat.id}`}
+                      onClick={() => setActiveMenu(null)}
+                      className={barItemClass(isActive)}
+                    >
+                      {Icon && <Icon className={barIconClass(isActive)} />}
+                      {cat.label}
+                    </Link>
+                  </li>
+                );
+              })}
+
+              {/* Collections — keeps the mega-menu dropdown */}
+              <li
+                className="relative"
+                onMouseEnter={() => openMenu("collections")}
+                onMouseLeave={scheduleCloseMenu}
+              >
+                <NavLink
+                  to="/collections"
+                  onClick={() => setActiveMenu(null)}
+                  className={barItemClass(
+                    location.pathname.startsWith("/collections")
+                  )}
+                  aria-haspopup="true"
+                  aria-expanded={activeMenu === "collections"}
+                >
+                  <Sparkles
+                    className={barIconClass(
+                      location.pathname.startsWith("/collections")
+                    )}
+                  />
+                  Collections
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-amber-500/80 transition-transform duration-300 ${
+                      activeMenu === "collections"
+                        ? "rotate-180 text-amber-600"
+                        : ""
+                    }`}
+                  />
+                </NavLink>
+                <AnimatePresence>
+                  {activeMenu === "collections" && (
+                    <CollectionsMegaMenu
+                      onClose={() => setActiveMenu(null)}
+                    />
+                  )}
+                </AnimatePresence>
+              </li>
+
+              {/* Contact */}
+              <li>
+                <NavLink
+                  to="/contact"
+                  onClick={() => setActiveMenu(null)}
+                  className={barItemClass(
+                    location.pathname.startsWith("/contact")
+                  )}
+                >
+                  <Phone
+                    className={barIconClass(
+                      location.pathname.startsWith("/contact")
+                    )}
+                  />
+                  Contact
+                </NavLink>
+              </li>
+            </ul>
+          </div>
         </div>
       </motion.header>
 
@@ -416,7 +620,7 @@ export default function HomeNavbar() {
               <div className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-amber-100/55 blur-3xl" />
 
               {/* Drawer Header */}
-              <div className="relative flex items-center justify-between gap-3 px-5 py-4 border-b border-white/60">
+              <div className="relative flex shrink-0 items-center justify-between gap-3 px-5 py-4 border-b border-white/60">
                 <Link
                   to="/"
                   className="flex items-center gap-2.5"
@@ -441,7 +645,7 @@ export default function HomeNavbar() {
               </div>
 
               {/* Live rate ribbon — B2B value reminder */}
-              <div className="relative px-5 py-4 border-b border-white/60">
+              <div className="relative shrink-0 px-5 py-4 border-b border-white/60">
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/85 ring-1 ring-white/90 px-3.5 py-2.5 shadow-sm">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-500/30 shrink-0">
@@ -471,17 +675,18 @@ export default function HomeNavbar() {
               </div>
 
               {/* Nav links */}
-              <nav className="relative flex-1 overflow-y-auto px-3 py-4">
+              <nav className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4">
                 <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500 px-3 mb-2">
                   Explore
                 </div>
                 <ul className="space-y-0.5">
                   {NAV_LINKS.map((link, i) => {
-                    if (link.hasMenu) {
+                    if (link.menu) {
                       const isActive = location.pathname.startsWith(link.to);
+                      const isExpanded = mobileMenu === link.menu;
                       return (
                         <motion.li
-                          key={link.to}
+                          key={link.label}
                           initial={{ opacity: 0, x: 16 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{
@@ -492,9 +697,11 @@ export default function HomeNavbar() {
                           <button
                             type="button"
                             onClick={() =>
-                              setMobileCollectionsOpen((v) => !v)
+                              setMobileMenu((v) =>
+                                v === link.menu ? null : link.menu
+                              )
                             }
-                            aria-expanded={mobileCollectionsOpen}
+                            aria-expanded={isExpanded}
                             className={`w-full flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-medium transition-colors ${
                               isActive
                                 ? "bg-white ring-1 ring-amber-300 text-amber-800 shadow-sm"
@@ -515,7 +722,7 @@ export default function HomeNavbar() {
                             </span>
                             <ChevronDown
                               className={`h-4 w-4 transition-all duration-300 ${
-                                mobileCollectionsOpen
+                                isExpanded
                                   ? "rotate-180 text-amber-600"
                                   : isActive
                                   ? "text-amber-500"
@@ -525,9 +732,9 @@ export default function HomeNavbar() {
                           </button>
 
                           <AnimatePresence initial={false}>
-                            {mobileCollectionsOpen && (
+                            {isExpanded && (
                               <motion.div
-                                key="mobile-collections-panel"
+                                key={`mobile-${link.menu}-panel`}
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
@@ -537,9 +744,15 @@ export default function HomeNavbar() {
                                 }}
                                 className="overflow-hidden"
                               >
-                                <MobileCollectionsPanel
-                                  onSelect={() => setOpen(false)}
-                                />
+                                {link.menu === "categories" ? (
+                                  <MobileCategoriesPanel
+                                    onSelect={() => setOpen(false)}
+                                  />
+                                ) : (
+                                  <MobileCollectionsPanel
+                                    onSelect={() => setOpen(false)}
+                                  />
+                                )}
                               </motion.div>
                             )}
                           </AnimatePresence>
@@ -636,29 +849,55 @@ export default function HomeNavbar() {
               </nav>
 
               {/* Sticky footer CTAs */}
-              <div className="relative px-5 py-4 border-t border-white/60 bg-white/30 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/register");
-                  }}
-                  className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white"
-                >
-                  Register as Retailer
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/login");
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/85 ring-1 ring-slate-200 hover:bg-white active:bg-white/95 px-4 py-3 text-sm font-medium text-slate-700 transition-colors"
-                >
-                  <LogIn className="h-4 w-4 text-amber-600" />
-                  Sign in
-                </button>
+              <div className="relative shrink-0 px-5 py-4 border-t border-white/60 bg-white/30 space-y-2">
+                {retailer ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate("/portal/dashboard");
+                      }}
+                      className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white"
+                    >
+                      <LayoutDashboard className="h-4 w-4" />
+                      My Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/85 ring-1 ring-slate-200 hover:bg-white active:bg-white/95 px-4 py-3 text-sm font-medium text-slate-700 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4 text-rose-500" />
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate("/register");
+                      }}
+                      className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white"
+                    >
+                      Register as Retailer
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate("/login");
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/85 ring-1 ring-slate-200 hover:bg-white active:bg-white/95 px-4 py-3 text-sm font-medium text-slate-700 transition-colors"
+                    >
+                      <LogIn className="h-4 w-4 text-amber-600" />
+                      Sign in
+                    </button>
+                  </>
+                )}
                 <div className="pt-1 text-center text-[10px] text-slate-500">
                   © 2026 RP Gold Jewellers · BIS Hallmark
                 </div>
@@ -668,6 +907,74 @@ export default function HomeNavbar() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MOBILE CATEGORIES PANEL — inline accordion content for the drawer
+// ═══════════════════════════════════════════════════════════════════════════
+
+function MobileCategoriesPanel({ onSelect }) {
+  return (
+    <div className="relative mt-1.5 mb-1 mx-1 space-y-1.5 rounded-xl bg-gradient-to-br from-white/85 via-white/70 to-amber-50/60 p-2.5 ring-1 ring-amber-200/70 shadow-[0_10px_30px_-15px_rgba(80,60,20,0.25)]">
+      {CATEGORIES.map((cat) => {
+        const image = previewImageFor(cat.id) || FALLBACK_PREVIEW;
+        const count = countByCategory(cat.id);
+        return (
+          <div
+            key={cat.id}
+            className="rounded-lg bg-white/85 p-2 ring-1 ring-amber-200/60"
+          >
+            <Link
+              to={`/catalogue/${cat.id}`}
+              onClick={onSelect}
+              className="group flex items-center gap-2.5"
+            >
+              <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md ring-1 ring-amber-200/60">
+                <img
+                  src={image}
+                  alt={cat.label}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="marcellus text-[13px] leading-tight text-slate-900">
+                  {cat.label}
+                </div>
+                <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+                  {count} pcs
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 group-active:text-amber-600" />
+            </Link>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {cat.subs.map((s) => (
+                <Link
+                  key={s}
+                  to={`/catalogue/${cat.id}?subcategory=${encodeURIComponent(
+                    s
+                  )}`}
+                  onClick={onSelect}
+                  className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800 ring-1 ring-amber-200/70 active:bg-amber-100"
+                >
+                  {s}
+                </Link>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      <Link
+        to="/catalogue"
+        onClick={onSelect}
+        className="flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-900 shadow-[0_8px_20px_-8px_rgba(212,160,23,0.6)] hover:from-amber-300 hover:via-amber-400 hover:to-amber-500"
+      >
+        Browse Full Catalogue
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
   );
 }
 
@@ -686,7 +993,7 @@ function CollectionsMegaMenu({ onClose }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="fixed inset-x-0 top-[68px] z-50 border-b border-slate-200 bg-white shadow-[0_26px_44px_-26px_rgba(15,23,42,0.3)]"
+      className="fixed inset-x-0 top-[120px] z-50 border-b border-slate-200 bg-white shadow-[0_26px_44px_-26px_rgba(15,23,42,0.3)]"
       role="menu"
     >
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12 py-7">
@@ -703,7 +1010,7 @@ function CollectionsMegaMenu({ onClose }) {
                 return (
                   <Link
                     key={cat.id}
-                    to={`/catalogue?category=${cat.id}`}
+                    to={`/catalogue/${cat.id}`}
                     onClick={onClose}
                     className="group flex items-center gap-3 rounded-xl p-2 ring-1 ring-slate-200 transition-colors hover:bg-amber-50/50 hover:ring-amber-300"
                   >
@@ -869,7 +1176,7 @@ function MobileCollectionsPanel({ onSelect }) {
           return (
             <Link
               key={cat.id}
-              to={`/catalogue?category=${cat.id}`}
+              to={`/catalogue/${cat.id}`}
               onClick={onSelect}
               className="group relative flex items-center gap-2 rounded-lg bg-white/85 ring-1 ring-amber-200/60 p-1.5 active:bg-white active:ring-amber-300 transition-all"
             >

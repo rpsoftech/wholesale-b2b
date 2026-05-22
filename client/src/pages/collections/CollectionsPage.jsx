@@ -87,7 +87,7 @@ export default function CollectionsPage() {
   return (
     <HomeLayout>
       {/* ───────────────────────── Marquee trust ribbon ───────────────────────── */}
-      <TrustMarquee />
+      {/* <TrustMarquee /> */}
 
       {/* ────────────────────────── Opulent split hero ────────────────────────── */}
       <section className="relative pt-10 sm:pt-12 lg:pt-16 pb-12 sm:pb-16 lg:pb-24">
@@ -758,7 +758,7 @@ function SpotlightCard() {
 
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link
-                    to="/catalogue?category=necklaces"
+                    to="/catalogue/necklaces"
                     className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 px-5 py-3 text-[12.5px] font-semibold uppercase tracking-[0.2em] text-slate-900 shadow-[0_14px_30px_-10px_rgba(212,160,23,0.55)] transition-all"
                   >
                     Explore Edit
@@ -803,7 +803,7 @@ function CategoryCard({ cat, index }) {
       }}
     >
       <Link
-        to={`/catalogue?category=${cat.id}`}
+        to={`/catalogue/${cat.id}`}
         className="group relative block rounded-[22px] overflow-hidden bg-gradient-to-br from-amber-200/40 via-amber-100/20 to-amber-200/40 p-[3px] ring-1 ring-amber-300/40 shadow-[0_24px_60px_-25px_rgba(80,60,20,0.35)] hover:shadow-[0_30px_70px_-25px_rgba(212,160,23,0.5)] transition-shadow"
       >
         <div className="relative rounded-[19px] overflow-hidden bg-white">

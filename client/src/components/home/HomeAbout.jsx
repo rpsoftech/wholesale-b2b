@@ -65,7 +65,7 @@ export default function HomeAbout() {
           </p>
 
           {/* Facts */}
-          <div className="mt-7 grid grid-cols-4 gap-3">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FACTS.map((f) => (
               <div
                 key={f.label}

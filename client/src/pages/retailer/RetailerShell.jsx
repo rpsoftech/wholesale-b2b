@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { LogOut, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { RPGoldMark, GoldWordmark } from "../../components/brand/Brand";
-import { retailerAuthApi } from "../../api/retailerAuth";
+import { useRetailerAuth } from "../../context/RetailerAuthContext";
 
 /**
  * Focused onboarding layout for retailer KYC screens — branded header,
@@ -10,13 +10,10 @@ import { retailerAuthApi } from "../../api/retailerAuth";
  */
 export default function RetailerShell({ children, retailer }) {
   const navigate = useNavigate();
+  const { logout: clearSession } = useRetailerAuth();
 
   const logout = async () => {
-    try {
-      await retailerAuthApi.logout();
-    } catch {
-      // ignore — clear locally regardless
-    }
+    await clearSession(); // hits the API + clears retailer context state
     toast.success("Signed out");
     navigate("/login", { replace: true });
   };

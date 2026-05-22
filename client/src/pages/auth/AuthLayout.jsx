@@ -11,7 +11,11 @@ import {
   Quote,
 } from "lucide-react";
 import { RPGoldMark, GoldWordmark } from "../../components/brand/Brand";
-import SparkleField from "../../components/home/effects/SparkleField";
+
+// Storefront-style auth shell — solid backgrounds, a full-bleed jewellery
+// showcase on the left, clean white form panel on the right.
+const SHOWCASE_IMG =
+  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1400&h=1800&q=75&auto=format&fit=crop";
 
 const TRUST_CHIPS = [
   { icon: ShieldCheck, label: "KYC-verified retailers only" },
@@ -21,48 +25,54 @@ const TRUST_CHIPS = [
 
 export default function AuthLayout({ children, eyebrow, headline, subhead }) {
   return (
-    <div className="relative min-h-screen home-bg poppins text-slate-800 overflow-hidden">
-      {/* Decorative orbs + sparkles */}
-      <div className="pointer-events-none absolute -top-40 -left-40 h-[44rem] w-[44rem] rounded-full bg-sky-300/30 blur-3xl float-orb-slow" />
-      <div className="pointer-events-none absolute bottom-0 -right-32 h-[36rem] w-[36rem] rounded-full bg-amber-200/30 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 h-[24rem] w-[24rem] rounded-full bg-blue-200/30 blur-3xl" />
-      <SparkleField count={14} />
+    <div className="min-h-screen bg-white poppins text-slate-800">
+      <div className="grid min-h-screen lg:grid-cols-12">
+        {/* LEFT — jewellery showcase (lg+ only) */}
+        <aside className="relative hidden lg:col-span-5 lg:flex xl:col-span-6">
+          <img
+            src={SHOWCASE_IMG}
+            alt="RP Gold jewellery"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          {/* Readability overlays */}
+          <div className="absolute inset-0 bg-slate-950/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/80" />
 
-      <div className="relative grid lg:grid-cols-12 min-h-screen">
-        {/* LEFT — brand showcase (lg+ only) */}
-        <aside className="hidden lg:flex lg:col-span-5 xl:col-span-6 relative flex-col justify-between p-10 xl:p-14">
-          <BrandPanel eyebrow={eyebrow} headline={headline} subhead={subhead} />
+          <div className="relative flex w-full flex-col justify-between p-10 xl:p-14">
+            <BrandPanel
+              eyebrow={eyebrow}
+              headline={headline}
+              subhead={subhead}
+            />
+          </div>
         </aside>
 
         {/* RIGHT — form panel */}
-        <main className="lg:col-span-7 xl:col-span-6 relative flex flex-col min-h-screen bg-white/40 backdrop-blur-sm lg:bg-white/55 lg:border-l border-white/60">
+        <main className="relative flex min-h-screen flex-col lg:col-span-7 xl:col-span-6">
           {/* Top bar */}
-          <div className="flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 lg:py-5 border-b border-white/50">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 sm:gap-2 text-[12.5px] sm:text-[13px] font-medium text-slate-600 hover:text-amber-700 transition-colors shrink-0"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-slate-600 transition-colors hover:text-amber-700 sm:gap-2 sm:text-[13px]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Back to home</span>
               <span className="sm:hidden">Home</span>
             </Link>
 
-            <Link
-              to="/"
-              className="flex items-center gap-2 lg:hidden min-w-0"
-            >
+            <Link to="/" className="flex min-w-0 items-center gap-2 lg:hidden">
               <RPGoldMark size={28} />
               <GoldWordmark size="text-sm sm:text-base" className="truncate" />
             </Link>
 
-            <div className="hidden lg:flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
+            <div className="hidden shrink-0 items-center gap-2 text-[11px] text-slate-500 lg:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
               Secure · 256-bit encrypted
             </div>
           </div>
 
           {/* Form content */}
-          <div className="flex-1 flex items-start sm:items-center justify-center px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-10">
+          <div className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:px-6 sm:py-10 md:px-8 lg:px-10">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -74,12 +84,12 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
           </div>
 
           {/* Footer */}
-          <footer className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-t border-white/50 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-slate-500">
+          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-slate-200 px-4 py-4 text-[11px] text-slate-500 sm:px-6 sm:py-5 lg:px-8">
             <span className="truncate">© 2026 RP Gold Jewellers</span>
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-              <a className="hover:text-amber-700 cursor-pointer">Privacy</a>
-              <a className="hover:text-amber-700 cursor-pointer">Terms</a>
-              <a className="hover:text-amber-700 cursor-pointer hidden sm:inline">
+            <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+              <a className="cursor-pointer hover:text-amber-700">Privacy</a>
+              <a className="cursor-pointer hover:text-amber-700">Terms</a>
+              <a className="hidden cursor-pointer hover:text-amber-700 sm:inline">
                 Support
               </a>
             </div>
@@ -94,29 +104,29 @@ function BrandPanel({ eyebrow, headline, subhead }) {
   return (
     <>
       {/* Top: logo lockup */}
-      <Link to="/" className="relative flex items-center gap-3">
+      <Link to="/" className="flex items-center gap-3">
         <motion.div
           whileHover={{ rotate: -8, scale: 1.05 }}
           transition={{ duration: 0.4 }}
         >
-          <RPGoldMark size={48} />
+          <RPGoldMark size={46} />
         </motion.div>
         <div className="leading-tight">
           <GoldWordmark size="text-xl" />
-          <div className="text-[10px] uppercase tracking-[0.28em] text-slate-500 mt-0.5">
+          <div className="mt-0.5 text-[10px] uppercase tracking-[0.28em] text-white/55">
             Bullion · Jewellery · Wholesale
           </div>
         </div>
       </Link>
 
       {/* Middle: headline + showcase */}
-      <div className="relative my-auto py-10 max-w-md">
+      <div className="my-auto max-w-md py-10">
         {eyebrow && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-flex items-center gap-2 rounded-full glass-soft px-3 py-1 text-[11px] font-medium text-amber-700 mb-5"
+            className="mb-5 inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-medium text-amber-300 ring-1 ring-amber-300/30"
           >
             <Sparkles className="h-3 w-3" />
             {eyebrow}
@@ -127,7 +137,7 @@ function BrandPanel({ eyebrow, headline, subhead }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15 }}
-          className="marcellus text-4xl xl:text-5xl text-slate-800 leading-[1.05] tracking-tight"
+          className="marcellus text-4xl leading-[1.05] tracking-tight text-white xl:text-5xl"
         >
           {headline ? (
             headline
@@ -145,7 +155,7 @@ function BrandPanel({ eyebrow, headline, subhead }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.25 }}
-            className="mt-5 text-[15px] text-slate-600 leading-relaxed"
+            className="mt-5 text-[15px] leading-relaxed text-white/70"
           >
             {subhead}
           </motion.p>
@@ -156,34 +166,33 @@ function BrandPanel({ eyebrow, headline, subhead }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.35 }}
-          className="mt-7 rounded-2xl glass-premium gold-edge p-4 relative overflow-hidden"
+          className="mt-7 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur"
         >
-          <div className="pointer-events-none absolute -top-12 -right-12 h-28 w-28 rounded-full bg-amber-300/40 blur-2xl" />
-          <div className="relative flex items-center gap-4">
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-500/30">
+          <div className="flex items-center gap-4">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-900/40">
               <span className="absolute inset-0 rounded-2xl bg-amber-500/30 blur pulse-ring" />
               <span className="relative marcellus text-sm font-bold">Au</span>
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 blink-dot" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65">
                   Live · 22K Gold
                 </span>
               </div>
               <div className="mt-0.5 flex items-end gap-1.5">
-                <span className="marcellus text-2xl text-slate-800 leading-none">
+                <span className="marcellus text-2xl leading-none text-white">
                   ₹7,185
                 </span>
-                <span className="text-xs text-slate-500 pb-1">/g</span>
+                <span className="pb-1 text-xs text-white/55">/g</span>
               </div>
             </div>
             <div className="text-right">
-              <div className="inline-flex items-center gap-1 rounded-md bg-emerald-100 text-emerald-700 px-1.5 py-0.5 text-[10px] font-semibold">
+              <div className="inline-flex items-center gap-1 rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
                 <TrendingUp className="h-2.5 w-2.5" />
                 +0.42%
               </div>
-              <div className="text-[10px] text-slate-500 mt-1">
+              <div className="mt-1 text-[10px] text-white/50">
                 Updated 12s ago
               </div>
             </div>
@@ -207,9 +216,9 @@ function BrandPanel({ eyebrow, headline, subhead }) {
                 hidden: { opacity: 0, x: -12 },
                 show: { opacity: 1, x: 0 },
               }}
-              className="flex items-center gap-3 text-sm text-slate-700"
+              className="flex items-center gap-3 text-sm text-white/85"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/70 ring-1 ring-amber-200 text-amber-700 shrink-0">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-300 ring-1 ring-white/15">
                 <chip.icon className="h-3.5 w-3.5" />
               </span>
               {chip.label}
@@ -222,10 +231,10 @@ function BrandPanel({ eyebrow, headline, subhead }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7 }}
-          className="mt-7 rounded-2xl bg-white/60 ring-1 ring-white/80 p-4 relative"
+          className="mt-7 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15"
         >
-          <Quote className="h-5 w-5 text-amber-400/70 mb-1.5" />
-          <p className="text-[13px] text-slate-700 italic leading-relaxed">
+          <Quote className="mb-1.5 h-5 w-5 text-amber-400/80" />
+          <p className="text-[13px] italic leading-relaxed text-white/85">
             "Approved in 18 hours. Old-school service, new-school tools."
           </p>
           <div className="mt-3 flex items-center justify-between">
@@ -234,10 +243,10 @@ function BrandPanel({ eyebrow, headline, subhead }) {
                 AI
               </div>
               <div className="leading-tight">
-                <div className="text-[12px] font-semibold text-slate-800">
+                <div className="text-[12px] font-semibold text-white">
                   Anand Iyer
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-white/55">
                   Iyer Jewels, Chennai
                 </div>
               </div>
@@ -255,10 +264,10 @@ function BrandPanel({ eyebrow, headline, subhead }) {
       </div>
 
       {/* Bottom */}
-      <div className="relative flex items-center justify-between text-[11px] text-slate-500">
+      <div className="flex items-center justify-between text-[11px] text-white/50">
         <span>27+ years · 150+ retailers · 30+ cities</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 blink-dot" />
           BIS Hallmark · HM/AHM/0124
         </span>
       </div>

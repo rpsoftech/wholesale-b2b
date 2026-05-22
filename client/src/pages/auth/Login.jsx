@@ -17,16 +17,20 @@ import { toast } from "sonner";
 import AuthLayout from "./AuthLayout";
 import { TextField, Toggle } from "./_components";
 import { retailerAuthApi } from "../../api/retailerAuth";
+import { useRetailerAuth } from "../../context/RetailerAuthContext";
 
 // Where to send the retailer after a successful login.
 function destinationFor(retailer) {
   const stage = retailer?.kycStage;
   if (stage === "KYC_PENDING" || stage === "RESUBMIT_REQUIRED") return "/kyc";
+  // Approved retailers go straight to their self-service portal.
+  if (stage === "APPROVED") return "/portal/dashboard";
   return "/kyc-status";
 }
 
 export default function Login() {
   const navigate = useNavigate();
+  const { retailer, setRetailer } = useRetailerAuth();
   const [phase, setPhase] = useState("credentials"); // credentials | otp
 
   // credentials
@@ -47,6 +51,11 @@ export default function Login() {
     const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [resendIn]);
+
+  // Already signed in — skip the login screen.
+  useEffect(() => {
+    if (retailer) navigate(destinationFor(retailer), { replace: true });
+  }, [retailer, navigate]);
 
   const submitCredentials = async (e) => {
     e.preventDefault();
@@ -81,6 +90,9 @@ export default function Login() {
         email.trim().toLowerCase(),
         otp
       );
+      // Seed the context so RequireRetailer lets the next route through
+      // (the verify-otp payload is the same shape as /me).
+      setRetailer(res.data);
       toast.success("Signed in successfully");
       navigate(destinationFor(res.data), { replace: true });
     } catch (err) {
@@ -270,7 +282,7 @@ export default function Login() {
                       setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     disabled={loading}
-                    className="w-full rounded-xl bg-white/85 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white py-3 pl-10 pr-3.5 text-center text-[20px] font-semibold tracking-[0.5em] text-slate-800 placeholder:tracking-[0.4em] placeholder:text-slate-300 outline-none transition-all"
+                    className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white py-3 pl-10 pr-3.5 text-center text-[20px] font-semibold tracking-[0.5em] text-slate-800 placeholder:tracking-[0.4em] placeholder:text-slate-300 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -329,7 +341,7 @@ export default function Login() {
               <div className="flex-1 h-px bg-slate-200" />
             </div>
 
-            <div className="rounded-2xl bg-white/70 ring-1 ring-slate-200 p-4 sm:p-5">
+            <div className="rounded-2xl bg-[#faf8f2] ring-1 ring-slate-200 p-4 sm:p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 ring-1 ring-amber-200 text-amber-700 shrink-0">
                   <ShieldCheck className="h-4 w-4" />

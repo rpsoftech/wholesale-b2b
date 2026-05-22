@@ -169,6 +169,7 @@ export async function resendVerification({ email }) {
 // =============================================================================
 
 export async function initiateLogin({ email, password }) {
+  const t0 = Date.now();
   const retailer = await prisma.retailer.findUnique({
     where: { email },
     select: {
@@ -182,9 +183,11 @@ export async function initiateLogin({ email, password }) {
       otpLastAttempt: true,
     },
   });
+  const t1 = Date.now();
   if (!retailer) throw new AppError("Invalid email or password", 401);
 
   const passwordOk = await bcrypt.compare(password, retailer.password);
+  const t2 = Date.now();
   if (!passwordOk) throw new AppError("Invalid email or password", 401);
 
   if (!retailer.isVerifiedEmail) {
@@ -210,32 +213,34 @@ export async function initiateLogin({ email, password }) {
   }
 
   const otp = generate6DigitOtp();
-  const mailPromise = sendEmail({
-    to: retailer.email,
-    ...loginOtpEmail({ name: retailer.name, otp }),
+
+  // Persist the OTP before responding — this must succeed so the code is
+  // verifiable and "Resend OTP" works.
+  const otpHash = await bcrypt.hash(otp, 6);
+  const t3 = Date.now();
+  await prisma.retailer.update({
+    where: { id: retailer.id },
+    data: {
+      loginOtp: otpHash,
+      loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
+      otpAttempts: 0,
+      otpLastAttempt: new Date(),
+    },
+    select: { id: true },
   });
-  const persistPromise = bcrypt.hash(otp, 6).then((otpHash) =>
-    prisma.retailer.update({
-      where: { id: retailer.id },
-      data: {
-        loginOtp: otpHash,
-        loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
-        otpAttempts: 0,
-        otpLastAttempt: new Date(),
-      },
-      select: { id: true },
-    })
+  const t4 = Date.now();
+  console.log(
+    `[retailerAuth] login timing — findUnique: ${t1 - t0}ms | bcrypt.compare: ${t2 - t1}ms | bcrypt.hash: ${t3 - t2}ms | update: ${t4 - t3}ms | total: ${t4 - t0}ms`
   );
 
-  const [mailResult, persistResult] = await Promise.allSettled([
-    mailPromise,
-    persistPromise,
-  ]);
-  if (mailResult.status === "rejected") {
-    console.error("[retailerAuth] OTP email failed:", mailResult.reason?.message);
-    throw new AppError("Could not send verification code. Please try again.", 502);
-  }
-  if (persistResult.status === "rejected") throw persistResult.reason;
+  // Send the email in the background — Gmail's SMTP handshake can take 10s+,
+  // and the user shouldn't wait for it. On failure they can use "Resend OTP".
+  sendEmail({
+    to: retailer.email,
+    ...loginOtpEmail({ name: retailer.name, otp }),
+  }).catch((err) => {
+    console.error("[retailerAuth] OTP email failed:", err?.message);
+  });
 
   return { email: retailer.email, message: "OTP sent to your email" };
 }
@@ -284,30 +289,24 @@ export async function resendOtp({ email }) {
     throw new AppError("No OTP pending. Please log in again.", 400);
 
   const otp = generate6DigitOtp();
-  const mailPromise = sendEmail({
+
+  const otpHash = await bcrypt.hash(otp, 6);
+  await prisma.retailer.update({
+    where: { id: retailer.id },
+    data: {
+      loginOtp: otpHash,
+      loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
+    },
+    select: { id: true },
+  });
+
+  // Background send — see initiateLogin for the rationale.
+  sendEmail({
     to: retailer.email,
     ...loginOtpEmail({ name: retailer.name, otp }),
+  }).catch((err) => {
+    console.error("[retailerAuth] OTP resend failed:", err?.message);
   });
-  const persistPromise = bcrypt.hash(otp, 6).then((otpHash) =>
-    prisma.retailer.update({
-      where: { id: retailer.id },
-      data: {
-        loginOtp: otpHash,
-        loginOtpExpiry: new Date(Date.now() + OTP_TTL_MS),
-      },
-      select: { id: true },
-    })
-  );
-
-  const [mailResult, persistResult] = await Promise.allSettled([
-    mailPromise,
-    persistPromise,
-  ]);
-  if (mailResult.status === "rejected") {
-    console.error("[retailerAuth] OTP resend failed:", mailResult.reason?.message);
-    throw new AppError("Could not resend verification code. Try again shortly.", 502);
-  }
-  if (persistResult.status === "rejected") throw persistResult.reason;
 
   return { message: "OTP resent" };
 }

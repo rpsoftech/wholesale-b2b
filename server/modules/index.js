@@ -3,6 +3,8 @@ import adminAuthRoutes from "./adminAuth/adminAuthRoute.js";
 import permissionRoutes from "./permission/permissionRoute.js";
 import retailerAuthRoutes from "./retailerAuth/retailerAuthRoute.js";
 import retailerKycRoutes from "./retailerKyc/retailerKycRoute.js";
+import retailerProfileRoutes from "./retailerProfile/retailerProfileRoute.js";
+import enquiryRoutes from "./enquiry/enquiryRoute.js";
 import retailerRoutes from "./retailer/retailerRoute.js";
 import notificationRoutes from "./notification/notificationRoute.js";
 
@@ -38,6 +40,8 @@ router.get("/health", (_req, res) => {
 router.use("/auth/admin", adminAuthRoutes);
 router.use("/auth/retailer", retailerAuthRoutes);
 router.use("/retailer/kyc", retailerKycRoutes);
+router.use("/retailer/enquiries", enquiryRoutes);
+router.use("/retailer", retailerProfileRoutes);
 router.use("/admin/retailers", retailerRoutes);
 router.use("/admin/notifications", notificationRoutes);
 router.use("/admin", permissionRoutes);

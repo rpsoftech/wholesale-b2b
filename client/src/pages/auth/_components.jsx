@@ -46,7 +46,7 @@ export const TextField = forwardRef(function TextField(
         <input
           ref={ref}
           {...props}
-          className={`w-full rounded-xl bg-white/85 ring-1 ${
+          className={`w-full rounded-xl bg-slate-50 ring-1 ${
             error ? "ring-rose-400" : "ring-slate-200"
           } focus:ring-2 ${
             error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
@@ -75,7 +75,7 @@ export function Textarea({ label, optional, error, hint, className = "", rows = 
       <textarea
         rows={rows}
         {...props}
-        className={`w-full rounded-xl bg-white/85 ring-1 ${
+        className={`w-full rounded-xl bg-slate-50 ring-1 ${
           error ? "ring-rose-400" : "ring-slate-200"
         } focus:ring-2 ${
           error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
@@ -98,7 +98,7 @@ export function SelectField({ label, optional, error, hint, options = [], classN
       <div className="relative">
         <select
           {...props}
-          className={`w-full appearance-none rounded-xl bg-white/85 ring-1 ${
+          className={`w-full appearance-none rounded-xl bg-slate-50 ring-1 ${
             error ? "ring-rose-400" : "ring-slate-200"
           } focus:ring-2 ${
             error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
@@ -149,7 +149,7 @@ export function PillRadioGroup({ label, name, value, onChange, options }) {
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
                 checked
                   ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
-                  : "bg-white/80 ring-1 ring-slate-200 text-slate-700 hover:bg-white hover:ring-amber-300"
+                  : "bg-slate-50 ring-1 ring-slate-200 text-slate-700 hover:bg-white hover:ring-amber-300"
               }`}
             >
               {opt.label}

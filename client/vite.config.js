@@ -11,6 +11,16 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    // Proxy /api to the backend so the browser sees a single origin in dev.
+    // Same-origin keeps the session cookie first-party → survives refresh.
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
   preview: {
     port: 4173,
     host: "0.0.0.0",

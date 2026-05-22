@@ -47,8 +47,9 @@ export const SORT_OPTIONS = [
   { value: "weight-desc", label: "Weight · Heavy to Light" },
 ];
 
+// Square crop (w === h) so every product image is a perfect square.
 const img = (id) =>
-  `https://images.unsplash.com/${id}?w=900&q=80&auto=format&fit=crop`;
+  `https://images.unsplash.com/${id}?w=900&h=900&q=80&auto=format&fit=crop&crop=entropy`;
 
 const IMAGES = {
   ringSolitaire: img("photo-1605100804763-247f67b3557e"),

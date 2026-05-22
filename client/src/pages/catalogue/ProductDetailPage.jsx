@@ -64,7 +64,8 @@ function stoneWeight(p) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ProductDetailPage() {
-  const { sku } = useParams();
+  // Route param is :slug; for a product URL it carries the SKU.
+  const { slug: sku } = useParams();
   const navigate = useNavigate();
 
   const product = useMemo(
@@ -149,7 +150,7 @@ function ProductDetailInner({ product }) {
   return (
     <>
       {/* Trust marquee */}
-      <TopTrustRibbon />
+      {/* <TopTrustRibbon /> */}
 
       {/* Breadcrumb + chapter pretext */}
       <section className="relative pt-5 sm:pt-8">
@@ -171,7 +172,7 @@ function ProductDetailInner({ product }) {
             </Link>
             <span className="text-amber-400">◆</span>
             <Link
-              to={`/catalogue?category=${product.category}`}
+              to={`/catalogue/${product.category}`}
               className="hover:text-amber-700 transition-colors"
             >
               {categoryLabel(product.category)}
@@ -187,9 +188,9 @@ function ProductDetailInner({ product }) {
       {/* Hero: gallery + info */}
       <section className="relative pt-4 sm:pt-8 pb-10 sm:pb-20">
         <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-8 lg:px-12 2xl:px-16">
-          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12">
-            {/* Gallery — 7 cols */}
-            <div className="lg:col-span-7">
+          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10">
+            {/* Gallery */}
+            <div className="lg:col-span-6">
               <ProductGallery
                 product={product}
                 gallery={gallery}
@@ -198,8 +199,8 @@ function ProductDetailInner({ product }) {
               />
             </div>
 
-            {/* Info panel — 5 cols */}
-            <div className="lg:col-span-5">
+            {/* Info panel */}
+            <div className="lg:col-span-6">
               <ProductInfoPanel
                 product={product}
                 qty={qty}
@@ -254,7 +255,7 @@ function ProductDetailInner({ product }) {
             title="You may also"
             italic="favour."
             cta={{
-              to: `/catalogue?category=${product.category}`,
+              to: `/catalogue/${product.category}`,
               label: `All ${categoryLabel(product.category)}`,
             }}
           />
@@ -393,7 +394,7 @@ function ProductGallery({ product, gallery, onOpen, huid }) {
   }
 
   return (
-    <div className="relative w-full mx-auto sm:max-w-[460px] lg:max-w-none">
+    <div className="relative w-full mx-auto sm:max-w-[460px] lg:mx-0 lg:max-w-[min(100%,calc(100vh-300px))] lg:sticky lg:top-24">
       {/* Main image */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -605,7 +606,7 @@ function ProductInfoPanel({
   message,
 }) {
   return (
-    <div className="lg:sticky lg:top-28 space-y-5">
+    <div className="space-y-4 lg:space-y-5">
       {/* Header block */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
