@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
   X,
+  Search,
   ChevronRight,
   ChevronDown,
   Home,
@@ -21,7 +22,6 @@ import {
 import { RPGoldMark, GoldWordmark } from "../brand/Brand";
 import {
   CATEGORIES,
-  PRODUCTS,
   countByCategory,
   previewImageFor,
 } from "../catalogue/_data";
@@ -30,7 +30,7 @@ const NAV_LINKS = [
   { label: "Home", to: "/", icon: Home },
   { label: "Catalogue", to: "/catalogue", icon: Layers },
   { label: "Collections", to: "/collections", icon: Sparkles, hasMenu: true },
-  { label: "About", to: "/about", icon: Info },
+  // { label: "About", to: "/about", icon: Info },
   { label: "Contact", to: "/contact", icon: Phone },
 ];
 
@@ -75,8 +75,16 @@ export default function HomeNavbar() {
   const [open, setOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
   const collectionsRef = useRef(null);
   const closeTimerRef = useRef(null);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    navigate(q ? `/catalogue?search=${encodeURIComponent(q)}` : "/catalogue");
+    setOpen(false);
+  };
 
   const openCollections = () => {
     if (closeTimerRef.current) {
@@ -146,18 +154,14 @@ export default function HomeNavbar() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          scrolled ? "py-2" : "py-3 sm:py-4"
+        className={`fixed inset-x-0 top-0 z-40 border-b bg-white transition-shadow duration-300 ${
+          scrolled
+            ? "border-slate-200 shadow-[0_4px_22px_-12px_rgba(15,23,42,0.3)]"
+            : "border-slate-100"
         }`}
       >
-        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
-          <nav
-            className={`flex items-center justify-between gap-2 sm:gap-4 rounded-2xl border border-white/70 px-3 sm:px-4 lg:px-5 py-2 transition-all duration-300 ${
-              scrolled
-                ? "bg-white/95 shadow-[0_14px_40px_-14px_rgba(56,100,168,0.25)] backdrop-blur-xl"
-                : "glass-soft"
-            }`}
-          >
+        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12">
+          <nav className="flex h-16 items-center justify-between gap-2 sm:gap-4 lg:h-[68px]">
             {/* Brand */}
             <Link
               to="/"
@@ -177,6 +181,29 @@ export default function HomeNavbar() {
                 </div>
               </div>
             </Link>
+
+            {/* Search bar */}
+            <form
+              onSubmit={submitSearch}
+              className="hidden md:flex min-w-0 flex-1 max-w-xl"
+            >
+              <div className="relative w-full">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search rings, necklaces, SKU…"
+                  className="w-full rounded-full bg-slate-50 py-2.5 pl-10 pr-20 text-sm text-slate-700 placeholder:text-slate-400 ring-1 ring-slate-200 outline-none transition focus:bg-white focus:ring-2 focus:ring-amber-300"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-3.5 py-1.5 text-[12px] font-semibold text-slate-900 shadow-sm shadow-amber-500/25 transition-all hover:shadow-amber-500/40"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
 
             {/* Desktop nav links */}
             <ul className="hidden lg:flex items-center gap-0.5 relative">
@@ -276,30 +303,71 @@ export default function HomeNavbar() {
 
             {/* Right side actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Sign in (text link) — sm+ */}
+              {/* Trade desk — lg+ */}
+              <a
+                href="tel:+919999999999"
+                className="hidden xl:flex items-center gap-2 pr-1"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+                  <Phone className="h-4 w-4" />
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    Trade Desk
+                  </span>
+                  <span className="block text-[12.5px] font-semibold text-slate-800">
+                    +91 99999 99999
+                  </span>
+                </span>
+              </a>
+
+              <span className="hidden xl:block h-7 w-px bg-slate-200" />
+
+              {/* WhatsApp — sm+ */}
+              <a
+                href="https://wa.me/919999999999"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Chat on WhatsApp"
+                className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full text-emerald-600 ring-1 ring-slate-200 transition-colors hover:bg-emerald-50 hover:ring-emerald-200"
+              >
+                <MessageCircle className="h-[18px] w-[18px]" />
+              </a>
+
+              {/* Search icon — mobile only */}
+              <button
+                type="button"
+                onClick={() => navigate("/catalogue")}
+                aria-label="Search catalogue"
+                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition-transform"
+              >
+                <Search className="h-5 w-5" />
+              </button>
+
+              {/* Sign in (text) — sm+ */}
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="hidden sm:inline-flex items-center px-3 lg:px-4 py-2 text-sm font-medium text-slate-700 hover:text-amber-700 transition-colors"
+                className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-medium text-slate-700 hover:text-amber-700 transition-colors"
               >
                 Sign in
               </button>
 
-              {/* Register (gold pill) — sm+ only */}
+              {/* Register — sm+ */}
               <button
                 type="button"
                 onClick={() => navigate("/register")}
-                className="hidden sm:inline-flex btn-gold items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-white whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-md shadow-amber-500/25 transition-all hover:shadow-amber-500/45 whitespace-nowrap"
               >
                 Register
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
 
-              {/* Sign in (gold pill) — mobile only (<sm) replaces Register */}
+              {/* Sign in pill — mobile only (<sm) */}
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="sm:hidden btn-gold inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[13px] font-medium text-white whitespace-nowrap"
+                className="sm:hidden inline-flex items-center gap-1 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-3 py-2 text-[13px] font-semibold text-slate-900 shadow-sm shadow-amber-500/25 whitespace-nowrap"
               >
                 Sign in
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -308,7 +376,7 @@ export default function HomeNavbar() {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl glass-soft text-slate-700 hover:bg-white active:scale-95 transition-transform shrink-0"
+                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition-transform shrink-0"
                 aria-label="Open menu"
                 aria-expanded={open}
               >
@@ -338,14 +406,14 @@ export default function HomeNavbar() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden fixed inset-y-0 right-0 z-50 w-full max-w-[360px] bg-gradient-to-b from-[#dde9f6] via-[#cfe2f4] to-[#c7ddf2] shadow-[0_0_60px_-10px_rgba(56,100,168,0.4)] flex flex-col overflow-hidden"
+              className="lg:hidden fixed inset-y-0 right-0 z-50 w-full max-w-[360px] bg-[#faf8f2] shadow-[0_0_60px_-10px_rgba(15,23,42,0.35)] flex flex-col overflow-hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Navigation menu"
             >
               {/* Decorative orbs */}
-              <div className="pointer-events-none absolute -top-24 -right-12 h-48 w-48 rounded-full bg-amber-200/40 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-sky-200/40 blur-3xl" />
+              <div className="pointer-events-none absolute -top-24 -right-12 h-48 w-48 rounded-full bg-amber-200/45 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-amber-100/55 blur-3xl" />
 
               {/* Drawer Header */}
               <div className="relative flex items-center justify-between gap-3 px-5 py-4 border-b border-white/60">
@@ -556,7 +624,7 @@ export default function HomeNavbar() {
                       className="flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-medium text-slate-700 hover:bg-white/70 active:bg-white/85 transition-colors"
                     >
                       <span className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 ring-1 ring-sky-200 text-sky-700">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 ring-1 ring-amber-200 text-amber-700">
                           <Phone className="h-4 w-4" />
                         </span>
                         Call · +91 99999 99999
@@ -609,285 +677,130 @@ export default function HomeNavbar() {
 
 const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
-function MenuCornerFlourish({ position }) {
-  const rotation = {
-    tl: "",
-    tr: "scale-x-[-1]",
-    bl: "scale-y-[-1]",
-    br: "scale-x-[-1] scale-y-[-1]",
-  }[position];
-  const placement = {
-    tl: "top-1.5 left-1.5",
-    tr: "top-1.5 right-1.5",
-    bl: "bottom-1.5 left-1.5",
-    br: "bottom-1.5 right-1.5",
-  }[position];
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 22 22"
-      fill="none"
-      aria-hidden
-      className={`absolute ${placement} ${rotation} text-amber-400/70 pointer-events-none`}
-    >
-      <path
-        d="M2 10 V2 H10 M3 3 L3 9 M5 4 C5 7, 8 7, 9 4"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-      <circle cx="3" cy="3" r="1.1" fill="currentColor" />
-    </svg>
-  );
-}
-
 function CollectionsMegaMenu({ onClose }) {
   const featuredImage = previewImageFor("necklaces") || FALLBACK_PREVIEW;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 6, scale: 0.98 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2"
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="fixed inset-x-0 top-[68px] z-50 border-b border-slate-200 bg-white shadow-[0_26px_44px_-26px_rgba(15,23,42,0.3)]"
       role="menu"
     >
-      {/* Invisible bridge so hover doesn't break between trigger and panel */}
-      <span aria-hidden className="absolute -top-3 left-0 right-0 h-3" />
-
-      {/* Top arrow */}
-      <span
-        aria-hidden
-        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white/95 ring-1 ring-amber-200/70 border-l border-t border-white/80"
-      />
-
-      {/* Outer gold double-frame */}
-      <div className="relative w-[min(94vw,940px)] rounded-2xl bg-gradient-to-br from-amber-200/40 via-amber-100/15 to-amber-200/40 p-[2px] ring-1 ring-amber-300/50 shadow-[0_40px_100px_-25px_rgba(80,60,20,0.35)]">
-        <div className="relative rounded-[14px] bg-gradient-to-br from-white/98 via-white/96 to-[#f4f8fd]/95 backdrop-blur-xl overflow-hidden">
-          {/* Decorative orbs */}
-          <div className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-amber-200/30 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-sky-200/30 blur-3xl" />
-
-          {/* Corner flourishes */}
-          <MenuCornerFlourish position="tl" />
-          <MenuCornerFlourish position="tr" />
-          <MenuCornerFlourish position="bl" />
-          <MenuCornerFlourish position="br" />
-
-          {/* Header strip */}
-          <div className="relative flex items-center justify-between gap-3 px-6 pt-4 pb-3 border-b border-amber-200/40">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 text-[9.5px] uppercase tracking-[0.3em] text-amber-700 font-semibold">
-                <span className="marcellus italic text-amber-600 text-sm leading-none">
-                  §
-                </span>
-                The Collections · Vol. I—III
-              </div>
-              <div className="mt-1 marcellus text-[18px] text-slate-900 leading-tight">
-                Six houses,{" "}
-                <span className="italic gold-shimmer">one lineage.</span>
-              </div>
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12 py-7">
+        <div className="grid grid-cols-12 gap-7">
+          {/* Shop by House */}
+          <div className="col-span-6">
+            <div className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
+              Shop by House
             </div>
-            <Link
-              to="/collections"
-              onClick={onClose}
-              className="group shrink-0 inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.24em] font-semibold text-slate-600 hover:text-amber-700 transition-colors"
-            >
-              View All
-              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          {/* Main grid */}
-          <div className="relative grid grid-cols-12 gap-5 p-5">
-            {/* Houses column */}
-            <div className="col-span-7">
-              <div className="flex items-center gap-2 mb-3 px-0.5">
-                <span className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-slate-500">
-                  By House
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-amber-300/60 to-transparent" />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                {CATEGORIES.map((cat, idx) => {
-                  const image = previewImageFor(cat.id) || FALLBACK_PREVIEW;
-                  const count = countByCategory(cat.id);
-                  const numeral = ROMAN_NUMERALS[idx] || `${idx + 1}`;
-                  return (
-                    <Link
-                      key={cat.id}
-                      to={`/catalogue?category=${cat.id}`}
-                      onClick={onClose}
-                      className="group relative block rounded-xl overflow-hidden ring-1 ring-amber-200/60 bg-white shadow-[0_10px_24px_-14px_rgba(80,60,20,0.3)] hover:shadow-[0_20px_40px_-16px_rgba(212,160,23,0.5)] hover:ring-amber-300 hover:-translate-y-0.5 transition-all duration-300"
-                    >
-                      <div className="relative aspect-[5/4] overflow-hidden">
-                        <img
-                          src={image}
-                          alt={cat.label}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.1]"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                        {/* Inner gold frame */}
-                        <div className="pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-amber-200/30" />
-
-                        {/* Top: Roman numeral */}
-                        <div className="absolute top-1.5 left-2 flex items-center gap-1.5">
-                          <span className="marcellus italic text-white/95 text-[15px] drop-shadow leading-none">
-                            {numeral}
-                          </span>
-                          <span className="h-px w-3 bg-white/70" />
-                        </div>
-
-                        {/* Top right: count chip */}
-                        <span className="absolute top-1.5 right-1.5 inline-flex items-center rounded bg-black/30 backdrop-blur-sm px-1.5 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.16em] text-amber-200 ring-1 ring-white/15">
-                          {count}
-                        </span>
-
-                        {/* Bottom caption */}
-                        <div className="absolute bottom-1.5 left-2 right-2">
-                          <div className="marcellus text-[13.5px] text-white leading-tight drop-shadow truncate">
-                            {cat.label}
-                          </div>
-                          <div className="mt-0.5 text-[8.5px] uppercase tracking-[0.18em] text-amber-200/90 truncate">
-                            {cat.subs?.[0]} · {cat.subs?.[1]}
-                          </div>
-                        </div>
-
-                        {/* Shine sweep */}
-                        <span className="pointer-events-none absolute -inset-x-1/2 -top-1/2 h-[200%] w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-[1100ms] ease-out" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Editorials row */}
-              <div className="flex items-center gap-2 mt-4 mb-2 px-0.5">
-                <span className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-slate-500">
-                  Curated Editorials
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-amber-300/60 to-transparent" />
-              </div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {COLLECTION_EDITS.map((ed) => (
+            <div className="grid grid-cols-3 gap-2.5">
+              {CATEGORIES.map((cat) => {
+                const image = previewImageFor(cat.id) || FALLBACK_PREVIEW;
+                const count = countByCategory(cat.id);
+                return (
                   <Link
-                    key={ed.slug}
-                    to={ed.to}
+                    key={cat.id}
+                    to={`/catalogue?category=${cat.id}`}
                     onClick={onClose}
-                    className="group flex flex-col items-start gap-1.5 rounded-lg px-2 py-2 bg-white/60 ring-1 ring-amber-100 hover:ring-amber-300 hover:bg-white hover:-translate-y-0.5 transition-all"
+                    className="group flex items-center gap-3 rounded-xl p-2 ring-1 ring-slate-200 transition-colors hover:bg-amber-50/50 hover:ring-amber-300"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-300/50 text-amber-700 group-hover:from-amber-300 group-hover:to-amber-500 group-hover:text-white group-hover:shadow-md group-hover:shadow-amber-400/40 transition-all">
-                      <ed.icon className="h-3.5 w-3.5" />
-                    </span>
-                    <div className="min-w-0 w-full">
-                      <div className="marcellus text-[12.5px] text-slate-900 truncate group-hover:text-amber-800 transition-colors leading-tight">
-                        {ed.label}
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                      <img
+                        src={image}
+                        alt={cat.label}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-semibold text-slate-900 transition-colors group-hover:text-amber-800">
+                        {cat.label}
                       </div>
-                      <div className="text-[9.5px] text-slate-500 truncate mt-0.5">
-                        {ed.blurb}
+                      <div className="text-[11px] text-slate-500">
+                        {count} designs
                       </div>
                     </div>
                   </Link>
-                ))}
-              </div>
+                );
+              })}
             </div>
+          </div>
 
-            {/* Featured column */}
-            <div className="col-span-5">
-              <Link
-                to="/collections"
-                onClick={onClose}
-                className="group relative block rounded-xl overflow-hidden ring-1 ring-amber-300/60 shadow-[0_24px_60px_-22px_rgba(80,60,20,0.45)] h-full min-h-[300px]"
-              >
-                <img
-                  src={featuredImage}
-                  alt="Bridal Heritage edit"
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.06]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
-                <div className="pointer-events-none absolute inset-2 ring-1 ring-amber-200/40 rounded-lg" />
-
-                {/* Spinning medallion */}
-                <div className="absolute top-3 right-3">
-                  <div className="relative h-11 w-11 flex items-center justify-center">
-                    <svg
-                      className="absolute inset-0 text-amber-300 animate-[spin_30s_linear_infinite]"
-                      viewBox="0 0 44 44"
-                      fill="none"
-                    >
-                      <circle
-                        cx="22"
-                        cy="22"
-                        r="21"
-                        stroke="currentColor"
-                        strokeWidth="0.6"
-                        strokeDasharray="2 3"
-                      />
-                    </svg>
-                    <div className="absolute inset-1 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 ring-1 ring-amber-200/60 shadow-md shadow-amber-500/40" />
-                    <div className="relative text-center text-white leading-none">
-                      <div className="marcellus italic text-[8px]">RP</div>
-                      <div className="marcellus italic text-[8px]">Gold</div>
-                      <div className="text-[5.5px] tracking-[0.2em] mt-0.5">
-                        1978
-                      </div>
+          {/* Curated Editorials */}
+          <div className="col-span-3">
+            <div className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
+              Curated Editorials
+            </div>
+            <div className="space-y-1">
+              {COLLECTION_EDITS.map((ed) => (
+                <Link
+                  key={ed.slug}
+                  to={ed.to}
+                  onClick={onClose}
+                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-amber-50/50"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-100 transition-colors group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500">
+                    <ed.icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-[13px] font-semibold text-slate-900 transition-colors group-hover:text-amber-800">
+                      {ed.label}
+                    </div>
+                    <div className="truncate text-[11px] text-slate-500">
+                      {ed.blurb}
                     </div>
                   </div>
-                </div>
-
-                {/* Top kicker */}
-                <div className="absolute top-3 left-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-amber-200 ring-1 ring-white/20">
-                    <Sparkles className="h-2.5 w-2.5" />
-                    Featured Vol. I
-                  </span>
-                </div>
-
-                {/* Bottom caption */}
-                <div className="absolute bottom-3 left-4 right-4">
-                  <div className="h-px w-10 bg-amber-300/90 mb-2.5" />
-                  <div className="marcellus italic text-[22px] text-white leading-tight drop-shadow">
-                    Bridal Heritage
-                  </div>
-                  <div className="mt-1 text-[10px] uppercase tracking-[0.24em] text-amber-200/95">
-                    Spring · 2026 · {PRODUCTS.length}+ pcs
-                  </div>
-                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-amber-400 to-amber-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-900 shadow-md shadow-amber-500/40 group-hover:from-amber-300 group-hover:to-amber-500 transition-colors">
-                    Explore Edit
-                    <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-
-                {/* Shine sweep */}
-                <span className="pointer-events-none absolute -inset-x-1/2 -top-1/2 h-[200%] w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-[1200ms] ease-out" />
-              </Link>
+                </Link>
+              ))}
             </div>
           </div>
 
-          {/* Footer ribbon */}
-          <div className="relative flex items-center justify-between gap-3 px-6 py-3 border-t border-amber-200/40 bg-gradient-to-r from-amber-50/40 via-white/0 to-sky-50/40">
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-slate-500 font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
-              Est. 1978 · BIS Hallmarked · HUID Tagged
-            </div>
+          {/* Featured collection */}
+          <div className="col-span-3">
             <Link
-              to="/register"
+              to="/collections"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-slate-900 shadow-[0_8px_20px_-8px_rgba(212,160,23,0.6)] transition-all"
+              className="group relative block h-full min-h-[210px] overflow-hidden rounded-xl ring-1 ring-slate-200"
             >
-              Trade Access
-              <ChevronRight className="h-3 w-3" />
+              <img
+                src={featuredImage}
+                alt="Bridal Heritage collection"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-slate-950/45" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">
+                  Featured Collection
+                </div>
+                <div className="mt-1 marcellus text-xl text-white">
+                  Bridal Heritage
+                </div>
+                <span className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-white">
+                  Explore collection
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </span>
+              </div>
             </Link>
           </div>
+        </div>
+
+        {/* Bottom row */}
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            Est. 1998 · BIS Hallmarked · HUID Tagged
+          </div>
+          <Link
+            to="/collections"
+            onClick={onClose}
+            className="group inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-900 transition-colors hover:text-amber-700"
+          >
+            View all collections
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     </motion.div>
@@ -904,8 +817,8 @@ function MobileCollectionsPanel({ onSelect }) {
   return (
     <div className="relative mt-1.5 mb-1 mx-1 rounded-xl bg-gradient-to-br from-white/85 via-white/70 to-amber-50/60 ring-1 ring-amber-200/70 p-2.5 shadow-[0_10px_30px_-15px_rgba(80,60,20,0.25)] overflow-hidden">
       {/* Decorative orbs */}
-      <div className="pointer-events-none absolute -top-12 -right-8 h-28 w-28 rounded-full bg-amber-200/30 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-sky-200/30 blur-2xl" />
+      <div className="pointer-events-none absolute -top-12 -right-8 h-28 w-28 rounded-full bg-amber-200/35 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-amber-100/45 blur-2xl" />
 
       {/* Featured banner */}
       <Link
