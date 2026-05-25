@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 export default function WhatsAppFloat({
-  phone = "919999999999",
   defaultMessage = "Hello RP Gold, I'd like to know more about your wholesale catalogue.",
 }) {
+  const { waLink } = useSiteSettings();
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -16,8 +17,7 @@ export default function WhatsAppFloat({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const message = encodeURIComponent(defaultMessage);
-  const href = `https://wa.me/${phone}?text=${message}`;
+  const href = waLink(defaultMessage);
 
   return (
     <AnimatePresence>

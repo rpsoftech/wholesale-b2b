@@ -11,6 +11,7 @@ import http from "http";
 import { Server as SocketIOServer } from "socket.io";
 
 import apiRoutes from "./modules/index.js";
+import productOgRoute from "./modules/publicCatalogue/productOgRoute.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { initializeRedis } from "./utils/redisClient.js";
@@ -71,6 +72,10 @@ app.use(cookieParser());
 
 // Routes
 app.use("/api/v1", apiRoutes);
+
+// Public product share links — /p/:slug returns OG-tagged HTML so WhatsApp,
+// iMessage, Slack etc. render a rich image preview in the chat.
+app.use("/p", productOgRoute);
 
 // Test Route
 app.get("/", (req, res) => {

@@ -5,8 +5,16 @@ import retailerAuthRoutes from "./retailerAuth/retailerAuthRoute.js";
 import retailerKycRoutes from "./retailerKyc/retailerKycRoute.js";
 import retailerProfileRoutes from "./retailerProfile/retailerProfileRoute.js";
 import enquiryRoutes from "./enquiry/enquiryRoute.js";
+import enquiryBasketRoutes from "./enquiryBasket/enquiryBasketRoute.js";
+import adminEnquiryRoutes from "./adminEnquiry/adminEnquiryRoute.js";
+import adminProductRoutes from "./adminProduct/adminProductRoute.js";
 import retailerRoutes from "./retailer/retailerRoute.js";
 import notificationRoutes from "./notification/notificationRoute.js";
+import {
+  siteSettingsPublicRouter,
+  siteSettingsAdminRouter,
+} from "./siteSettings/siteSettingsRoute.js";
+import publicCatalogueRoutes from "./publicCatalogue/publicCatalogueRoute.js";
 
 // =============================================================================
 // Master API Router
@@ -40,10 +48,16 @@ router.get("/health", (_req, res) => {
 router.use("/auth/admin", adminAuthRoutes);
 router.use("/auth/retailer", retailerAuthRoutes);
 router.use("/retailer/kyc", retailerKycRoutes);
+router.use("/retailer/basket", enquiryBasketRoutes);
 router.use("/retailer/enquiries", enquiryRoutes);
 router.use("/retailer", retailerProfileRoutes);
 router.use("/admin/retailers", retailerRoutes);
+router.use("/admin/enquiries", adminEnquiryRoutes);
+router.use("/admin/products", adminProductRoutes);
 router.use("/admin/notifications", notificationRoutes);
+router.use("/admin/settings", siteSettingsAdminRouter);
 router.use("/admin", permissionRoutes);
+router.use("/public/settings", siteSettingsPublicRouter);
+router.use("/public/products", publicCatalogueRoutes);
 
 export default router;

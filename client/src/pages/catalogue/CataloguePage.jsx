@@ -1,90 +1,84 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams, useParams, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Search,
-  SlidersHorizontal,
-  X,
+  ArrowRight,
+  Check,
   ChevronDown,
   ChevronRight,
-  ArrowRight,
-  ArrowLeft,
-  Check,
   Crown,
   LayoutGrid,
+  Loader2,
   Rows3,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
 import CatalogueProductCard from "../../components/catalogue/CatalogueProductCard";
 import CompactListCard from "../../components/catalogue/CompactListCard";
 import ExclusiveTeaserCard from "../../components/catalogue/ExclusiveTeaserCard";
-import {
-  CATEGORIES,
-  PURITY_OPTIONS,
-  SORT_OPTIONS,
-  PRODUCTS,
-  categoryLabel,
-  countByCategory,
-} from "../../components/catalogue/_data";
+import { publicCatalogueApi } from "../../api/publicCatalogue";
+import { useRetailerAuth } from "../../context/RetailerAuthContext";
+import { useBasket } from "../../context/BasketContext";
 
-const PER_PAGE_OPTIONS = [12, 24, 48];
+// Batch size for infinite scroll. Bigger batches → fewer round-trips, slower
+// initial paint. 12 is a balance that fits roughly one viewport on desktop.
+const BATCH_SIZE = 12;
+// Trigger the next batch a viewport-and-a-bit before the user actually
+// reaches the bottom so the cards are already there.
+const SENTINEL_MARGIN = "240px";
 
-const purityCount = (val) =>
-  val === "all"
-    ? PRODUCTS.length
-    : PRODUCTS.filter((p) => p.purity === val).length;
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "featured", label: "Featured" },
+];
 
 export default function CataloguePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { retailer } = useRetailerAuth();
+  const { count: basketCount } = useBasket();
 
-  // Category lives in the path: /catalogue/<category> (e.g. /catalogue/pendants).
-  // /catalogue with no slug = the full catalogue ("all").
-  const slugCategory =
-    slug && CATEGORIES.some((c) => c.id === slug) ? slug : "all";
+  // Categories loaded from real API (with fallback to empty until they arrive).
+  const [categories, setCategories] = useState([]);
+  const [facetsLoaded, setFacetsLoaded] = useState(false);
 
-  // Sub-category stays a query param: /catalogue/pendants?subcategory=Solitaire
-  const initialSubcategory = (() => {
-    const raw = searchParams.get("subcategory") || "";
-    const cat = CATEGORIES.find((c) => c.id === slugCategory);
-    return cat?.subs?.includes(raw) ? raw : "";
-  })();
-
-  const [category, setCategory] = useState(slugCategory);
-  const [subcategory, setSubcategory] = useState(initialSubcategory);
-  const [purity, setPurity] = useState("all");
+  // Resolve category from URL — only honored once facets load.
+  const initialQ = searchParams.get("q") || "";
+  const [q, setQ] = useState(initialQ);
+  const [category, setCategory] = useState(slug || "all");
   const [sort, setSort] = useState("newest");
-  const [view, setView] = useState("grid"); // grid | list
-  const [perPage, setPerPage] = useState(12);
-  const [page, setPage] = useState(1);
+  const [view, setView] = useState("grid");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
 
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [category, subcategory, purity, sort, perPage]);
+  // ── Infinite scroll state ────────────────────────────────────────────
+  const [rows, setRows] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0); // 0 = nothing loaded yet
+  const [loadingInitial, setLoadingInitial] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
-  // Sync category state when the URL path changes (e.g. navbar category links)
-  useEffect(() => {
-    setCategory(slugCategory);
-  }, [slugCategory]);
+  // Monotonically-increasing request id — every fetch tags itself and a
+  // late response from a stale filter combo gets discarded. This is what
+  // prevents "I typed 'ri' then 'rin' but the 'ri' response landed last".
+  const requestIdRef = useRef(0);
+  // Bottom sentinel — observed by IntersectionObserver to trigger next page.
+  const sentinelRef = useRef(null);
+  // Active fetched-id set, used to dedupe across appends (a product can
+  // legitimately appear twice if it was created/deleted mid-pagination).
+  const seenIdsRef = useRef(new Set());
 
-  // Push category into the path & keep sub-category as a query param, so
-  // every filtered view has a clean, shareable URL like /catalogue/pendants
+  const hasMore = rows.length < total;
+
+  // Sync category state with URL slug
   useEffect(() => {
-    const basePath = category === "all" ? "/catalogue" : `/catalogue/${category}`;
-    const params = new URLSearchParams();
-    if (subcategory) params.set("subcategory", subcategory);
-    const qs = params.toString();
-    const target = qs ? `${basePath}?${qs}` : basePath;
-    const current = `${window.location.pathname}${window.location.search}`;
-    if (current !== target) {
-      navigate(target, { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, subcategory]);
+    setCategory(slug || "all");
+  }, [slug]);
 
   // Lock body when drawer open
   useEffect(() => {
@@ -94,82 +88,223 @@ export default function CataloguePage() {
     };
   }, [drawerOpen]);
 
-  const filtered = useMemo(() => {
-    let list = PRODUCTS;
-    if (category !== "all") list = list.filter((p) => p.category === category);
-    if (subcategory) list = list.filter((p) => p.subcategory === subcategory);
-    if (purity !== "all") list = list.filter((p) => p.purity === purity);
-    const sorted = [...list];
-    if (sort === "name-asc")
-      sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else if (sort === "name-desc")
-      sorted.sort((a, b) => b.name.localeCompare(a.name));
-    else if (sort === "weight-asc")
-      sorted.sort((a, b) => a.weight - b.weight);
-    else if (sort === "weight-desc")
-      sorted.sort((a, b) => b.weight - a.weight);
-    else sorted.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
-    return sorted;
-  }, [category, subcategory, purity, sort]);
+  // Load facets once
+  useEffect(() => {
+    publicCatalogueApi
+      .facets()
+      .then((d) => setCategories(d.categories || []))
+      .catch(() => {})
+      .finally(() => setFacetsLoaded(true));
+  }, []);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-  const visible = filtered.slice((page - 1) * perPage, page * perPage);
-
-  const subcatList = useMemo(() => {
-    const cat = CATEGORIES.find((c) => c.id === category);
-    return cat?.subs || [];
+  // Push category into URL (e.g. /catalogue/pendants)
+  useEffect(() => {
+    const target = category === "all" ? "/catalogue" : `/catalogue/${category}`;
+    if (window.location.pathname !== target) {
+      navigate(target, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
 
-  const subCount = (sub) =>
-    PRODUCTS.filter(
-      (p) =>
-        p.subcategory === sub &&
-        (category === "all" || p.category === category)
-    ).length;
+  // The actual loader. `mode === "reset"` clears existing rows and starts at
+  // page 1; `"append"` adds the next page to whatever's already there.
+  const fetchData = useCallback(
+    async (pageNum, mode) => {
+      const reqId = ++requestIdRef.current;
+      if (mode === "reset") {
+        setLoadingInitial(true);
+      } else {
+        setLoadingMore(true);
+      }
+      setLoadError(null);
+      try {
+        const params = { page: pageNum, limit: BATCH_SIZE };
+        if (category && category !== "all") params.category = category;
+        if (q.trim()) params.q = q.trim();
+        if (sort === "featured") params.isFeatured = true;
+        const data = await publicCatalogueApi.list(params);
 
-  const heading = category === "all" ? "Catalogue" : categoryLabel(category);
+        // Stale-response guard: a newer fetch has already started, drop this.
+        if (reqId !== requestIdRef.current) return;
 
-  const activeCount =
-    (category !== "all" ? 1 : 0) + (subcategory ? 1 : 0) + (purity !== "all" ? 1 : 0);
+        const fetched = data.data || [];
+        setTotal(data.total || 0);
+        setPage(pageNum);
+
+        if (mode === "reset") {
+          seenIdsRef.current = new Set(fetched.map((p) => p.id));
+          setRows(fetched);
+        } else {
+          // Append, but de-dupe — a concurrent admin edit could have shifted
+          // pages, and we'd rather drop a duplicate than show it twice.
+          const fresh = [];
+          for (const item of fetched) {
+            if (!seenIdsRef.current.has(item.id)) {
+              seenIdsRef.current.add(item.id);
+              fresh.push(item);
+            }
+          }
+          if (fresh.length > 0) {
+            setRows((prev) => [...prev, ...fresh]);
+          }
+        }
+      } catch (err) {
+        if (reqId !== requestIdRef.current) return;
+        setLoadError(err?.message || "Could not load products");
+        if (mode === "reset") {
+          seenIdsRef.current = new Set();
+          setRows([]);
+          setTotal(0);
+        }
+      } finally {
+        if (reqId === requestIdRef.current) {
+          setLoadingInitial(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [category, q, sort]
+  );
+
+  // Filter-change effect → reset to page 1. Debounce only the search input
+  // so typing doesn't fire one request per keystroke.
+  useEffect(() => {
+    const delay = q ? 250 : 0;
+    const t = setTimeout(() => {
+      fetchData(1, "reset");
+    }, delay);
+    return () => clearTimeout(t);
+  }, [category, sort, q, fetchData]);
+
+  // Infinite scroll — observe a sentinel div near the bottom of the grid.
+  // Recreate the observer whenever the conditions change so it always works
+  // with the latest fetchData/page values.
+  useEffect(() => {
+    if (loadingInitial || loadingMore || !hasMore || loadError) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          fetchData(page + 1, "append");
+        }
+      },
+      { rootMargin: SENTINEL_MARGIN }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadingInitial, loadingMore, hasMore, loadError, page, fetchData]);
+
+  const retryLoadMore = () => {
+    setLoadError(null);
+    fetchData(rows.length === 0 ? 1 : page + 1, rows.length === 0 ? "reset" : "append");
+  };
+
+  const heading = useMemo(() => {
+    if (category === "all") return "Catalogue";
+    return categories.find((c) => c.slug === category)?.name || "Catalogue";
+  }, [category, categories]);
+
+  const activeCount = (category !== "all" ? 1 : 0) + (q.trim() ? 1 : 0);
 
   const resetAll = () => {
     setCategory("all");
-    setSubcategory("");
-    setPurity("all");
+    setQ("");
     setSort("newest");
   };
 
   const filterPayload = {
     category,
-    subcategory,
-    purity,
-    subcatList,
-    subCount,
     setCategory,
-    setSubcategory,
-    setPurity,
+    categories,
   };
 
   return (
     <HomeLayout>
+      {/* Floating basket FAB — sits above the WhatsApp float so the two don't collide */}
+      <AnimatePresence>
+        {retailer?.status === "APPROVED" && basketCount > 0 && (
+          <motion.div
+            key="basket-fab"
+            initial={{ opacity: 0, y: 30, scale: 0.6 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.6 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+            className="fixed bottom-24 right-5 z-40"
+          >
+            {/* Pulsing rings (continuous attention loop) */}
+            <span className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/55 pulse-ring" />
+            <span
+              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/45 pulse-ring"
+              style={{ animationDelay: "0.9s" }}
+            />
+
+            <Link
+              to="/portal/basket"
+              aria-label={`${basketCount} items in basket`}
+              className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-2xl shadow-amber-500/40 transition-all hover:scale-110 hover:shadow-amber-500/60"
+            >
+              {/* Sheen sweep (clipped to the circle) */}
+              <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                  animate={{ x: ["-30%", "420%"] }}
+                  transition={{
+                    duration: 2.4,
+                    ease: "easeInOut",
+                    repeat: Infinity,
+                    repeatDelay: 1.6,
+                  }}
+                />
+              </span>
+
+              {/* Bag icon — gentle bob */}
+              <motion.span
+                className="relative inline-flex"
+                animate={{ y: [0, -2, 0] }}
+                transition={{
+                  duration: 1.6,
+                  ease: "easeInOut",
+                  repeat: Infinity,
+                }}
+              >
+                <ShoppingBag className="h-6 w-6" />
+              </motion.span>
+
+              {/* Count badge — sits outside the circle, notification-style */}
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={basketCount}
+                  initial={{ scale: 0.4, opacity: 0, y: -6 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.4, opacity: 0, y: 6 }}
+                  transition={{ type: "spring", stiffness: 480, damping: 22 }}
+                  className="absolute -top-1.5 -right-1.5 z-10 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[12px] font-bold leading-none tabular-nums text-white ring-2 ring-white shadow-lg shadow-rose-600/40"
+                >
+                  {basketCount > 99 ? "99+" : basketCount}
+                </motion.span>
+              </AnimatePresence>
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ─── Centered page header (cream) ─── */}
       <section className="border-b border-slate-200 bg-[#f4f1ea]">
         <div className="mx-auto w-full max-w-[1480px] px-5 py-10 text-center sm:px-8 sm:py-12">
           <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-            Public Catalogue
+            {retailer ? "Trade Catalogue" : "Public Catalogue"}
           </div>
           <h1 className="marcellus text-[28px] leading-tight text-slate-900 sm:text-[40px]">
-            {category === "all"
-              ? "Gold & Diamond Jewellery"
-              : `Gold ${categoryLabel(category)}`}
+            {category === "all" ? "Gold & Diamond Jewellery" : `Gold ${heading}`}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-[13.5px] leading-relaxed text-slate-500 sm:text-[14.5px]">
-            Explore {PRODUCTS.length}+ BIS-hallmarked wholesale designs at RP
-            Gold — traditional &amp; modern styles across {CATEGORIES.length}{" "}
-            categories. Enquire directly on WhatsApp for trade pricing.
+            {retailer?.status === "APPROVED"
+              ? "Add designs to your basket and raise a single bulk enquiry — we'll quote trade pricing offline."
+              : `Explore ${total || ""} BIS-hallmarked wholesale designs at RP Gold. Sign in as a retailer to raise bulk enquiries.`}
           </p>
-          {/* Breadcrumb — centered */}
           <nav
             aria-label="Breadcrumb"
             className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-slate-500"
@@ -193,8 +328,8 @@ export default function CataloguePage() {
       {/* ─── Body ─── */}
       <section className="bg-white pb-16 pt-7 sm:pt-9">
         <div className="mx-auto w-full max-w-[1480px] px-5 sm:px-8">
-          {/* Toolbar: FILTERS / CLEAR ALL ........ Sort By */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-slate-200 pb-3.5">
+          {/* Toolbar */}
+          <div className="flex flex-col gap-3.5 border-b border-slate-200 pb-3.5 lg:flex-row lg:items-center">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -222,6 +357,17 @@ export default function CataloguePage() {
               )}
             </div>
 
+            {/* Search */}
+            <div className="relative flex-1 lg:max-w-md">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search by name or SKU…"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-11 pr-4 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-100"
+              />
+            </div>
+
             <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
               {/* View toggle */}
               <div className="hidden items-center rounded-lg border border-slate-200 p-0.5 sm:inline-flex">
@@ -229,7 +375,6 @@ export default function CataloguePage() {
                   type="button"
                   onClick={() => setView("grid")}
                   aria-label="Grid view"
-                  aria-pressed={view === "grid"}
                   className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                     view === "grid"
                       ? "bg-amber-500 text-white"
@@ -242,7 +387,6 @@ export default function CataloguePage() {
                   type="button"
                   onClick={() => setView("list")}
                   aria-label="List view"
-                  aria-pressed={view === "list"}
                   className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                     view === "list"
                       ? "bg-amber-500 text-white"
@@ -260,12 +404,10 @@ export default function CataloguePage() {
                   onClick={() => setSortOpen((s) => !s)}
                   onBlur={() => setTimeout(() => setSortOpen(false), 150)}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-700"
-                  aria-haspopup="listbox"
-                  aria-expanded={sortOpen}
                 >
                   <span className="text-slate-400">
                     <span className="hidden sm:inline">Sort By</span>
-                    <span className="sm:hidden">Sort</span> :
+                    <span className="sm:hidden">Sort</span>:
                   </span>
                   <span className="font-semibold text-slate-900">
                     {SORT_OPTIONS.find((o) => o.value === sort)?.label}
@@ -313,59 +455,91 @@ export default function CataloguePage() {
 
           {/* Sidebar + grid */}
           <div className="mt-6 grid gap-7 lg:grid-cols-12 lg:gap-9">
-            {/* Sidebar — desktop */}
             <aside className="hidden lg:col-span-3 lg:block xl:col-span-2">
               <div className="sticky top-[170px]">
-                <FilterPanel {...filterPayload} />
+                <FilterPanel {...filterPayload} loaded={facetsLoaded} retailer={retailer} />
               </div>
             </aside>
 
-            {/* Main */}
             <main className="lg:col-span-9 xl:col-span-10">
               <div className="mb-4 text-[13px] text-slate-500">
-                Showing{" "}
-                <span className="font-semibold text-slate-900">
-                  {visible.length}
-                </span>{" "}
-                of{" "}
-                <span className="font-semibold text-slate-900">
-                  {filtered.length}
-                </span>{" "}
-                designs
+                {total > 0 ? (
+                  <>
+                    Showing{" "}
+                    <span className="font-semibold text-slate-900">{rows.length}</span>{" "}
+                    of{" "}
+                    <span className="font-semibold text-slate-900">{total}</span>{" "}
+                    designs
+                  </>
+                ) : (
+                  <span className="opacity-0">·</span>
+                )}
               </div>
 
-              {visible.length === 0 ? (
-                <EmptyState onReset={resetAll} />
+              {loadingInitial ? (
+                <LoadingGrid />
+              ) : rows.length === 0 ? (
+                loadError ? (
+                  <ErrorBlock message={loadError} onRetry={retryLoadMore} />
+                ) : (
+                  <EmptyState onReset={resetAll} />
+                )
               ) : view === "grid" ? (
-                <AnimatePresence mode="popLayout">
-                  <motion.div
-                    layout
-                    className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5"
-                  >
-                    {visible.map((p) => (
-                      <CatalogueProductCard key={p.id} product={p} />
-                    ))}
-                    {page === 1 && <ExclusiveTeaserCard />}
-                  </motion.div>
-                </AnimatePresence>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+                  {rows.map((p, i) => (
+                    <Fragment key={p.id}>
+                      <CatalogueProductCard product={p} />
+                      {/* Drop the teaser card once after the first batch so it
+                          stays at a fixed position even as more rows append.
+                          Hidden for approved retailers — they already have access. */}
+                      {retailer?.status !== "APPROVED" &&
+                        i === Math.min(BATCH_SIZE - 1, rows.length - 1) &&
+                        rows.length >= 4 && <ExclusiveTeaserCard />}
+                    </Fragment>
+                  ))}
+                </div>
               ) : (
-                <AnimatePresence mode="popLayout">
-                  <motion.div layout className="space-y-3.5">
-                    {visible.map((p) => (
-                      <CompactListCard key={p.id} product={p} />
-                    ))}
-                  </motion.div>
-                </AnimatePresence>
+                <div className="space-y-3.5">
+                  {rows.map((p) => (
+                    <CompactListCard key={p.id} product={p} />
+                  ))}
+                </div>
               )}
 
-              {visible.length > 0 && (
-                <PaginationBar
-                  page={page}
-                  totalPages={totalPages}
-                  perPage={perPage}
-                  onPageChange={setPage}
-                  onPerPageChange={setPerPage}
-                />
+              {/* Infinite-scroll footer: sentinel + loader + end / error states */}
+              {rows.length > 0 && (
+                <div className="mt-10">
+                  {loadingMore && (
+                    <div className="flex items-center justify-center gap-2 py-6 text-[13px] text-slate-500">
+                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                      Loading more designs…
+                    </div>
+                  )}
+                  {!loadingMore && loadError && (
+                    <div className="flex flex-col items-center gap-2 py-6 text-[13px] text-rose-600">
+                      <span>{loadError}</span>
+                      <button
+                        type="button"
+                        onClick={retryLoadMore}
+                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-[12.5px] font-semibold text-rose-700 hover:bg-rose-50"
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  )}
+                  {!loadingMore && !loadError && !hasMore && (
+                    <div className="border-t border-slate-200 pt-6 text-center text-[12.5px] text-slate-400">
+                      End of catalogue · {total}{" "}
+                      {total === 1 ? "design" : "designs"} shown
+                    </div>
+                  )}
+                  {/* Sentinel — IntersectionObserver target. Always rendered so
+                      the observer has something to watch, but with zero height
+                      so it doesn't add visual padding. */}
+                  {hasMore && !loadError && (
+                    <div ref={sentinelRef} aria-hidden className="h-1" />
+                  )}
+                </div>
               )}
             </main>
           </div>
@@ -416,7 +590,7 @@ export default function CataloguePage() {
               </div>
 
               <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-                <FilterPanel {...filterPayload} />
+                <FilterPanel {...filterPayload} loaded={facetsLoaded} retailer={retailer} />
               </div>
 
               <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 px-5 py-3.5">
@@ -432,7 +606,7 @@ export default function CataloguePage() {
                   onClick={() => setDrawerOpen(false)}
                   className="inline-flex flex-1 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-amber-600"
                 >
-                  Show {filtered.length} results
+                  Show {total} results
                 </button>
               </div>
             </motion.aside>
@@ -443,98 +617,62 @@ export default function CataloguePage() {
   );
 }
 
-/* ─────────────────────────  Filter panel  ───────────────────────── */
-
-function FilterPanel({
-  category,
-  subcategory,
-  purity,
-  subcatList,
-  subCount,
-  setCategory,
-  setSubcategory,
-  setPurity,
-}) {
-  const categoryItems = [
-    {
-      key: "all",
-      label: "All Categories",
-      count: countByCategory("all"),
-      checked: category === "all",
-      onClick: () => {
-        setCategory("all");
-        setSubcategory("");
-      },
-    },
-    ...CATEGORIES.map((c) => ({
-      key: c.id,
-      label: c.label,
-      count: countByCategory(c.id),
-      checked: category === c.id,
-      onClick: () => {
-        setCategory(c.id);
-        setSubcategory("");
-      },
+/* ───────────── Filter panel ───────────── */
+function FilterPanel({ category, setCategory, categories, loaded, retailer }) {
+  const items = [
+    { key: "all", label: "All Categories", onClick: () => setCategory("all") },
+    ...categories.map((c) => ({
+      key: c.slug,
+      label: c.name,
+      onClick: () => setCategory(c.slug),
     })),
   ];
-
-  const subItems = subcatList.map((s) => ({
-    key: s,
-    label: s,
-    count: subCount(s),
-    checked: subcategory === s,
-    onClick: () => setSubcategory(subcategory === s ? "" : s),
-  }));
-
-  const purityItems = PURITY_OPTIONS.filter((p) => p.value !== "all").map(
-    (p) => ({
-      key: p.value,
-      label: p.label,
-      count: purityCount(p.value),
-      checked: purity === p.value,
-      onClick: () => setPurity(purity === p.value ? "all" : p.value),
-    })
-  );
 
   return (
     <div>
       <FilterGroup title="Category">
-        <CheckList items={categoryItems} />
+        {!loaded ? (
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-7 animate-pulse rounded bg-slate-100" />
+            ))}
+          </div>
+        ) : (
+          <ul>
+            {items.map((it) => (
+              <li key={it.key}>
+                <CheckRow {...it} checked={category === it.key} />
+              </li>
+            ))}
+          </ul>
+        )}
       </FilterGroup>
 
-      {subItems.length > 0 && (
-        <FilterGroup title="Design Type">
-          <CheckList items={subItems} />
-        </FilterGroup>
-      )}
-
-      <FilterGroup title="Metal Purity">
-        <CheckList items={purityItems} />
-      </FilterGroup>
-
-      {/* Retailer nudge */}
-      <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <div className="flex items-start gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
-            <Crown className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[12.5px] font-semibold text-slate-900">
-              Want more designs?
+      {!retailer && (
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+              <Crown className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[12.5px] font-semibold text-slate-900">
+                Want to enquire in bulk?
+              </div>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
+                Sign in as a retailer to add designs to a basket and raise one
+                consolidated enquiry.
+              </p>
+              <Link
+                to="/register"
+                className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:underline"
+              >
+                Register as Retailer
+                <ArrowRight className="h-3 w-3" />
+              </Link>
             </div>
-            <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
-              Unlock 800+ exclusive SKUs after KYC approval.
-            </p>
-            <Link
-              to="/register"
-              className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:underline"
-            >
-              Register as Retailer
-              <ArrowRight className="h-3 w-3" />
-            </Link>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -550,38 +688,7 @@ function FilterGroup({ title, children }) {
   );
 }
 
-function CheckList({ items }) {
-  const [expanded, setExpanded] = useState(false);
-  const LIMIT = 5;
-  const shown = expanded ? items : items.slice(0, LIMIT);
-  return (
-    <div>
-      <ul>
-        {shown.map((it) => (
-          <li key={it.key}>
-            <CheckRow {...it} />
-          </li>
-        ))}
-      </ul>
-      {items.length > LIMIT && (
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:text-amber-800"
-        >
-          <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
-          {expanded ? "Show Less" : "Show More"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function CheckRow({ checked, label, count, onClick }) {
+function CheckRow({ checked, label, onClick }) {
   return (
     <button
       type="button"
@@ -606,8 +713,24 @@ function CheckRow({ checked, label, count, onClick }) {
       >
         {label}
       </span>
-      <span className="shrink-0 text-[12px] text-amber-700/70">({count})</span>
     </button>
+  );
+}
+
+function LoadingGrid() {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i}>
+          <div className="aspect-square animate-pulse rounded-2xl bg-slate-100" />
+          <div className="mt-2.5 space-y-2">
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-100" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+            <div className="h-8 w-full animate-pulse rounded bg-slate-100" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -618,10 +741,10 @@ function EmptyState({ onReset }) {
         <Search className="h-6 w-6" />
       </div>
       <h3 className="marcellus text-xl text-slate-900 sm:text-2xl">
-        No products match your filters
+        No products found
       </h3>
       <p className="mx-auto mt-1.5 max-w-md text-[13px] text-slate-500 sm:text-sm">
-        Try removing a filter or browsing all public collections.
+        Try removing a filter or searching with a different term.
       </p>
       <button
         type="button"
@@ -634,82 +757,22 @@ function EmptyState({ onReset }) {
   );
 }
 
-function PaginationBar({
-  page,
-  totalPages,
-  perPage,
-  onPageChange,
-  onPerPageChange,
-}) {
-  const pages = [];
-  for (let i = 1; i <= totalPages; i++) pages.push(i);
-
+function ErrorBlock({ message, onRetry }) {
   return (
-    <div className="mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:gap-3">
-      <div className="inline-flex items-center gap-2 text-[12px] text-slate-500">
-        <span>Show</span>
-        <div className="inline-flex items-center rounded-lg border border-slate-200 p-0.5">
-          {PER_PAGE_OPTIONS.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => onPerPageChange(opt)}
-              className={`rounded-md px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
-                perPage === opt
-                  ? "bg-amber-500 text-white"
-                  : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-        <span>per page</span>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.max(1, page - 1))}
-            disabled={page === 1}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[12.5px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-700"
-            aria-label="Previous page"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Previous</span>
-          </button>
-
-          <div className="flex flex-wrap items-center justify-center gap-1">
-            {pages.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => onPageChange(p)}
-                aria-current={p === page ? "page" : undefined}
-                className={`h-9 min-w-[36px] rounded-lg text-[12.5px] font-semibold transition-colors ${
-                  p === page
-                    ? "bg-amber-500 text-white"
-                    : "border border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-700"
-                }`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.min(totalPages, page + 1))}
-            disabled={page === totalPages}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[12.5px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-700"
-            aria-label="Next page"
-          >
-            <span className="hidden sm:inline">Next</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+    <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-8 text-center sm:p-12">
+      <h3 className="text-base font-semibold text-rose-700">
+        Could not load catalogue
+      </h3>
+      <p className="mx-auto mt-1.5 max-w-md text-[13px] text-slate-600">
+        {message}
+      </p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-4 py-2 text-[13px] font-semibold text-white hover:bg-rose-600"
+      >
+        Try again
+      </button>
     </div>
   );
 }

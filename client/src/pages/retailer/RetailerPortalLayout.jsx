@@ -1,14 +1,24 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, FileText, UserRound, LogOut } from "lucide-react";
+import {
+  LayoutDashboard,
+  FileText,
+  UserRound,
+  LogOut,
+  Package,
+  ShoppingBag,
+} from "lucide-react";
 import { toast } from "sonner";
 import { RPGoldMark, GoldWordmark } from "../../components/brand/Brand";
 import { retailerProfileApi } from "../../api/retailerProfile";
 import { useRetailerAuth } from "../../context/RetailerAuthContext";
+import { useBasket } from "../../context/BasketContext";
 import { RetailerLoader } from "./RetailerShell";
 
 const NAV = [
   { to: "/portal/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/catalogue", label: "Browse", icon: Package },
+  { to: "/portal/basket", label: "Basket", icon: ShoppingBag, showCount: true },
   { to: "/portal/enquiries", label: "My Enquiries", icon: FileText },
   { to: "/portal/profile", label: "Profile", icon: UserRound },
 ];
@@ -31,6 +41,7 @@ function initialsOf(name = "") {
 export default function RetailerPortalLayout() {
   const navigate = useNavigate();
   const { logout: clearSession } = useRetailerAuth();
+  const { count: basketCount } = useBasket();
   const [retailer, setRetailer] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -101,6 +112,11 @@ export default function RetailerPortalLayout() {
                 <NavLink key={n.to} to={n.to} className={linkClass}>
                   <n.icon className="h-4 w-4" />
                   {n.label}
+                  {n.showCount && basketCount > 0 && (
+                    <span className="ml-1 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">
+                      {basketCount}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>

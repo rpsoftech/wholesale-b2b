@@ -16,10 +16,12 @@ import {
   FileText,
   Wallet,
   BarChart3,
+  Settings,
   X,
 } from "lucide-react";
 import { useSidebar } from "./AdminLayout.jsx";
 import { adminRetailerApi } from "../../api/adminRetailer";
+import { adminEnquiryApi } from "../../api/adminEnquiry";
 
 // Sidebar live-count refresh interval.
 const COUNT_POLL_MS = 60_000;
@@ -55,7 +57,7 @@ const NAV = [
         to: "/admin/enquiries",
         icon: MessageSquareText,
         label: "Enquiries",
-        badge: "7",
+        // badge is injected dynamically — see SidebarContent
       },
       { to: "/admin/quotations", icon: FileText, label: "Quotations" },
       {
@@ -80,6 +82,10 @@ const NAV = [
   {
     section: "Insights",
     items: [{ to: "/admin/analytics", icon: BarChart3, label: "Analytics" }],
+  },
+  {
+    section: "Configuration",
+    items: [{ to: "/admin/settings", icon: Settings, label: "Settings" }],
   },
 ];
 
@@ -107,13 +113,18 @@ export default function Sidebar() {
 }
 
 function SidebarContent({ onClose }) {
-  // Live pending-retailer count for the Retailers nav badge.
+  // Live counts for sidebar badges.
   const [pendingRetailers, setPendingRetailers] = useState(0);
+  const [pendingEnquiries, setPendingEnquiries] = useState(0);
 
   const fetchCounts = useCallback(async () => {
     try {
-      const res = await adminRetailerApi.list({ status: "PENDING", limit: 1 });
-      setPendingRetailers(res.data.total || 0);
+      const [retailers, stats] = await Promise.all([
+        adminRetailerApi.list({ status: "PENDING", limit: 1 }),
+        adminEnquiryApi.stats().catch(() => null),
+      ]);
+      setPendingRetailers(retailers.data?.total || retailers.total || 0);
+      if (stats) setPendingEnquiries(stats.awaitingPricing || 0);
     } catch {
       // best-effort — leave the last known count
     }
@@ -125,7 +136,10 @@ function SidebarContent({ onClose }) {
     return () => clearInterval(id);
   }, [fetchCounts]);
 
-  const badges = { "/admin/retailers": pendingRetailers };
+  const badges = {
+    "/admin/retailers": pendingRetailers,
+    "/admin/enquiries": pendingEnquiries,
+  };
 
   return (
     <>

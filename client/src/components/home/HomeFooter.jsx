@@ -12,6 +12,7 @@ import {
   Store,
 } from "lucide-react";
 import { RPGoldMark, GoldWordmark } from "../brand/Brand";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 const TRUST = [
   { icon: Award, label: "BIS Hallmarked" },
@@ -52,6 +53,8 @@ const COLUMNS = [
 ];
 
 export default function HomeFooter() {
+  const { telHref, supportPhone, supportEmail, businessName, whatsappNumber } = useSiteSettings();
+  const displayPhone = supportPhone || `+${whatsappNumber}`;
   return (
     <footer className="bg-[#faf8f2] text-slate-600">
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12">
@@ -143,11 +146,11 @@ export default function HomeFooter() {
               </li>
               <li>
                 <a
-                  href="tel:+919999999999"
+                  href={telHref}
                   className="flex items-center gap-2.5 text-[13px] text-slate-500 transition-colors hover:text-amber-700"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-amber-600" />
-                  +91 99999 99999
+                  {displayPhone}
                 </a>
               </li>
               <li>
@@ -171,6 +174,14 @@ export default function HomeFooter() {
             <span className="hidden h-3 w-px bg-slate-300 sm:inline-block" />
             <span>BIS Licence · HM/AHM/0124</span>
           </div>
+        </div>
+
+        {/* Developer credit */}
+        <div className="border-t border-slate-200 py-3.5 text-center text-[11px] text-slate-400">
+          Developed By{" "}
+          <span className="font-medium text-slate-500">
+            Wire Wings Pvt Ltd.
+          </span>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 import {
   Menu,
   X,
@@ -110,6 +111,7 @@ const barIconClass = (active) =>
 export default function HomeNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { waLink, telHref } = useSiteSettings();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null); // "categories" | "collections" | null
@@ -299,7 +301,7 @@ export default function HomeNavbar() {
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Trade desk — lg+ */}
               <a
-                href="tel:+919999999999"
+                href={telHref}
                 className="hidden xl:flex items-center gap-2 pr-1"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
@@ -319,7 +321,7 @@ export default function HomeNavbar() {
 
               {/* WhatsApp — sm+ */}
               <a
-                href="https://wa.me/919999999999"
+                href={waLink()}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Chat on WhatsApp"
@@ -863,7 +865,7 @@ export default function HomeNavbar() {
                 <ul className="space-y-0.5">
                   <li>
                     <a
-                      href="https://wa.me/919999999999"
+                      href={waLink()}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => setOpen(false)}
@@ -880,7 +882,7 @@ export default function HomeNavbar() {
                   </li>
                   <li>
                     <a
-                      href="tel:+919999999999"
+                      href={telHref}
                       onClick={() => setOpen(false)}
                       className="flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-medium text-slate-700 hover:bg-white/70 active:bg-white/85 transition-colors"
                     >

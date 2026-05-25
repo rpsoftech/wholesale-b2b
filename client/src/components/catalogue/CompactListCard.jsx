@@ -1,10 +1,30 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MessageCircle, Lock, ArrowRight, ShieldCheck } from "lucide-react";
-import { categoryLabel, formatWeight } from "./_data";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import AddToEnquiryButton from "./AddToEnquiryButton";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
+
+function badgeOf(product) {
+  if (product.isNewArrival) return "New Arrival";
+  if (product.isBestSeller) return "Bestseller";
+  if (product.isFeatured) return "Featured";
+  return null;
+}
+
+function fmtWeight(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n === 0) return null;
+  return `${n.toFixed(2)}g`;
+}
 
 export default function CompactListCard({ product }) {
-  const message = encodeURIComponent(
+  const { waLink } = useSiteSettings();
+  const badge = badgeOf(product);
+  const fv = product.firstVariant;
+  const weight = fmtWeight(fv?.grossWeight);
+  const purity = fv?.purityName;
+  const detailHref = `/catalogue/${product.slug || product.sku}`;
+  const fallbackWa = waLink(
     `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}).`
   );
 
@@ -20,42 +40,41 @@ export default function CompactListCard({ product }) {
       <div className="flex items-stretch gap-3 p-3 sm:gap-5 sm:p-4">
         {/* Image */}
         <Link
-          to={`/catalogue/${product.sku}`}
+          to={detailHref}
           aria-label={`View ${product.name} details`}
           className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:w-40 lg:w-44"
         >
           {product.image && (
             <img
               src={product.image}
-              alt={product.alt || product.name}
+              alt={product.altText || product.name}
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
             />
           )}
-          {product.badge && (
+          {badge && (
             <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-amber-700 shadow-sm backdrop-blur">
-              {product.badge}
+              {badge}
             </span>
           )}
-          {product.locked && (
-            <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-slate-900/90 px-1.5 py-0.5 text-[9px] font-semibold text-amber-200 backdrop-blur">
-              <Lock className="h-2.5 w-2.5" />
-              <span className="hidden sm:inline">Exclusive</span>
+          {product.visibility === "RETAILERS_ONLY" && (
+            <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-slate-900/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-amber-200 backdrop-blur">
+              Trade
             </span>
           )}
         </Link>
 
         {/* Content + actions */}
         <div className="flex min-w-0 flex-1 flex-col gap-2 py-0.5 sm:flex-row sm:items-stretch sm:gap-4">
-          {/* Info */}
           <div className="flex min-w-0 flex-1 flex-col justify-center">
             <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">
-              {product.purity} · {categoryLabel(product.category)}
+              {purity ? `${purity} · ` : ""}
+              {product.category?.name || "—"}
             </div>
 
-            <Link to={`/catalogue/${product.sku}`} className="mt-1 block">
-              <h3 className="marcellus text-[17px] leading-tight text-slate-900 line-clamp-1 transition-colors group-hover:text-amber-800 sm:text-xl">
+            <Link to={detailHref} className="mt-1 block">
+              <h3 className="marcellus line-clamp-1 text-[17px] leading-tight text-slate-900 transition-colors group-hover:text-amber-800 sm:text-xl">
                 {product.name}
               </h3>
             </Link>
@@ -69,17 +88,17 @@ export default function CompactListCard({ product }) {
               </span>
             </div>
 
-            {/* Stat chips */}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800">
-                {formatWeight(product.weight)}
-              </span>
-              <span className="hidden rounded-md border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600 sm:inline-block">
-                {product.subcategory}
-              </span>
-              <span className="hidden rounded-md border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600 lg:inline-block">
-                Made-to-order
-              </span>
+              {weight && (
+                <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800">
+                  {weight}
+                </span>
+              )}
+              {product.variantCount > 1 && (
+                <span className="hidden rounded-md border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600 sm:inline-block">
+                  {product.variantCount} variants
+                </span>
+              )}
             </div>
           </div>
 
@@ -94,20 +113,18 @@ export default function CompactListCard({ product }) {
               </div>
             </div>
 
-            <a
-              href={`https://wa.me/919999999999?text=${message}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Enquire about ${product.name} on WhatsApp`}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-emerald-600 sm:flex-none sm:w-full"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span className="whitespace-nowrap">Enquire</span>
-            </a>
+            <div className="flex-1 sm:flex-none">
+              <AddToEnquiryButton
+                slug={product.slug || product.sku}
+                fallbackWhatsappLink={fallbackWa}
+                variant="primary"
+                className="!w-full"
+              />
+            </div>
 
             <Link
-              to={`/catalogue/${product.sku}`}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 sm:flex-none sm:w-full"
+              to={detailHref}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:text-amber-700 sm:flex-none sm:w-full"
             >
               <span className="whitespace-nowrap">View details</span>
               <ArrowRight className="hidden h-3 w-3 sm:inline" />

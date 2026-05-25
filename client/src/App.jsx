@@ -24,6 +24,7 @@ const RetailerPortalLayout = lazy(() => import("./pages/retailer/RetailerPortalL
 const RetailerDashboard = lazy(() => import("./pages/retailer/RetailerDashboard.jsx"));
 const RetailerEnquiries = lazy(() => import("./pages/retailer/RetailerEnquiries.jsx"));
 const RetailerProfile = lazy(() => import("./pages/retailer/RetailerProfile.jsx"));
+const RetailerBasket = lazy(() => import("./pages/retailer/RetailerBasket.jsx"));
 const CataloguePage = lazy(() => import("./pages/catalogue/CataloguePage.jsx"));
 const ProductDetailPage = lazy(() => import("./pages/catalogue/ProductDetailPage.jsx"));
 const CollectionsLandingPage = lazy(() => import("./pages/collections/CollectionsPage.jsx"));
@@ -44,6 +45,7 @@ const ErpSyncPage = lazy(() => import("./pages/admin/ErpSyncPage.jsx"));
 const QuotationsPage = lazy(() => import("./pages/admin/QuotationsPage.jsx"));
 const AccountingPage = lazy(() => import("./pages/admin/AccountingPage.jsx"));
 const AnalyticsPage = lazy(() => import("./pages/admin/AnalyticsPage.jsx"));
+const SettingsPage = lazy(() => import("./pages/admin/SettingsPage.jsx"));
 
 function RouteFallback() {
   return (
@@ -124,8 +126,11 @@ export default function App() {
           >
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<RetailerDashboard />} />
+            <Route path="basket" element={<RetailerBasket />} />
             <Route path="enquiries" element={<RetailerEnquiries />} />
             <Route path="profile" element={<RetailerProfile />} />
+            {/* Legacy redirect — browse is now the public catalogue */}
+            <Route path="browse" element={<Navigate to="/catalogue" replace />} />
           </Route>
 
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -164,6 +169,9 @@ export default function App() {
             {/* Finance & Insights */}
             <Route path="accounting" element={<AccountingPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
+
+            {/* Settings */}
+            <Route path="settings" element={<SettingsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -63,6 +63,10 @@ export const PERMISSIONS = [
   // Notification (admin-side)
   { name: "NOTIFICATION_VIEW", label: "View notifications", module: "Notification" },
   { name: "NOTIFICATION_SEND_CUSTOM", label: "Send custom notification", module: "Notification" },
+
+  // Site settings (WhatsApp number, branding, etc.)
+  { name: "SETTINGS_VIEW", label: "View site settings", module: "Settings" },
+  { name: "SETTINGS_UPDATE", label: "Update site settings", module: "Settings" },
 ];
 
 // The full-access role — bypasses every permission check.

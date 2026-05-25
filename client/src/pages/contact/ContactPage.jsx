@@ -17,8 +17,10 @@ import {
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
 import SectionHead from "../../components/home/SectionHead";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 export default function ContactPage() {
+  const { waLink } = useSiteSettings();
   return (
     <HomeLayout>
       <Hero />
@@ -100,7 +102,7 @@ function Hero() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href="https://wa.me/919999999999?text=Hi%20RP%20Gold%2C%20I'd%20like%20to%20enquire%20about%20trade%20pricing."
+                href={waLink("Hi RP Gold, I'd like to enquire about trade pricing.")}
                 target="_blank"
                 rel="noreferrer"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
@@ -185,38 +187,45 @@ function InfoRow({ icon: Icon, label, value }) {
 }
 
 /* ── Channels ───────────────────────────────────────────────────── */
-const CHANNELS = [
-  {
-    icon: MessageCircle,
-    title: "WhatsApp",
-    desc: "Median reply in 4 minutes during desk hours.",
-    action: "+91 99999 99999",
-    href: "https://wa.me/919999999999",
-  },
-  {
-    icon: Phone,
-    title: "Phone",
-    desc: "Speak to the karta or duty officer directly.",
-    action: "+91 11 4567 8900",
-    href: "tel:+911145678900",
-  },
-  {
-    icon: Mail,
-    title: "Email",
-    desc: "Best for memos, documents and KYC paperwork.",
-    action: "trade@rpgold.in",
-    href: "mailto:trade@rpgold.in",
-  },
-  {
-    icon: Train,
-    title: "Visit us",
-    desc: "Karol Bagh Metro · 4-min walk · free retailer parking.",
-    action: "Open in Maps",
-    href: "https://maps.google.com/?q=Karol+Bagh+New+Delhi",
-  },
-];
+function useChannels() {
+  const { whatsappNumber, waLink, telHref, supportPhone, supportEmail } =
+    useSiteSettings();
+  const phoneDisplay = supportPhone || `+${whatsappNumber}`;
+  const emailAddress = supportEmail || "trade@rpgold.in";
+  return [
+    {
+      icon: MessageCircle,
+      title: "WhatsApp",
+      desc: "Median reply in 4 minutes during desk hours.",
+      action: phoneDisplay,
+      href: waLink(),
+    },
+    {
+      icon: Phone,
+      title: "Phone",
+      desc: "Speak to the karta or duty officer directly.",
+      action: phoneDisplay,
+      href: telHref,
+    },
+    {
+      icon: Mail,
+      title: "Email",
+      desc: "Best for memos, documents and KYC paperwork.",
+      action: emailAddress,
+      href: `mailto:${emailAddress}`,
+    },
+    {
+      icon: Train,
+      title: "Visit us",
+      desc: "Karol Bagh Metro · 4-min walk · free retailer parking.",
+      action: "Open in Maps",
+      href: "https://maps.google.com/?q=Karol+Bagh+New+Delhi",
+    },
+  ];
+}
 
 function Channels() {
+  const CHANNELS = useChannels();
   return (
     <section className="bg-[#faf8f2] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">

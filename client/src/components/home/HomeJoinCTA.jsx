@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle, UserPlus, BadgeCheck, Gem } from "lucide-react";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 const STEPS = [
   {
@@ -24,6 +25,7 @@ const STEPS = [
 ];
 
 export default function HomeJoinCTA() {
+  const { waLink } = useSiteSettings();
   const navigate = useNavigate();
 
   return (
@@ -95,7 +97,7 @@ export default function HomeJoinCTA() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <a
-              href="https://wa.me/919999999999"
+              href={waLink()}
               target="_blank"
               rel="noreferrer"
               className="inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/10 sm:w-auto"

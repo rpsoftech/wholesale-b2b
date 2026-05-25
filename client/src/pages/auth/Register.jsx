@@ -187,16 +187,16 @@ export default function Register() {
       subhead="Free to register · KYC reviewed within 24 hours · Instant exclusive access once approved."
     >
       <div>
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="marcellus text-2xl sm:text-[1.75rem] text-slate-800 leading-tight">
+        <div className="mb-5 sm:mb-6">
+          <div className="flex items-start justify-between gap-3 mb-1.5">
+            <h2 className="marcellus text-[1.4rem] sm:text-[1.75rem] text-slate-800 leading-tight">
               Create your retailer account
             </h2>
-            <span className="text-[11px] font-semibold text-slate-500">
-              {String(step).padStart(2, "0")} / 03
+            <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-800 ring-1 ring-amber-200">
+              Step {step}/3
             </span>
           </div>
-          <p className="text-[13px] text-slate-600">
+          <p className="text-[12.5px] sm:text-[13px] text-slate-600">
             Already have an account?{" "}
             <Link
               to="/login"
@@ -208,9 +208,9 @@ export default function Register() {
         </div>
 
         {/* Stepper */}
-        <ol className="relative flex items-start justify-between mb-7">
+        <ol className="relative flex items-start justify-between mb-6 sm:mb-7">
           {/* Connecting line bounded between first and last badge centers (16.66% & 83.33%) */}
-          <div className="absolute left-[16.66%] right-[16.66%] top-[18px] h-px -translate-y-1/2">
+          <div className="absolute left-[16.66%] right-[16.66%] top-4 sm:top-[18px] h-px -translate-y-1/2">
             <div className="absolute inset-0 bg-slate-200" />
             <motion.div
               initial={false}
@@ -229,7 +229,7 @@ export default function Register() {
                 className="relative flex flex-col items-center gap-1.5 z-10 flex-1 min-w-0"
               >
                 <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all ${
+                  className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[11px] sm:text-xs font-semibold transition-all ${
                     done
                       ? "bg-emerald-500 text-white ring-2 ring-emerald-200"
                       : active
@@ -240,7 +240,7 @@ export default function Register() {
                   {done ? (
                     <Check className="h-4 w-4" strokeWidth={3} />
                   ) : (
-                    String(s.id).padStart(2, "0")
+                    s.id
                   )}
                 </div>
                 <div className="text-center max-w-full px-1">
@@ -462,12 +462,12 @@ export default function Register() {
           </AnimatePresence>
 
           {/* Navigation */}
-          <div className="flex items-center justify-between gap-3 pt-3">
+          <div className="flex flex-col-reverse gap-2.5 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-3">
             <button
               type="button"
               onClick={goBack}
               disabled={step === 1 || loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-amber-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:text-amber-700 hover:ring-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors sm:py-2.5 sm:ring-0 sm:hover:ring-0"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
@@ -476,7 +476,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto sm:py-3"
             >
               {loading ? (
                 <>

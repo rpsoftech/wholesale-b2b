@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { MapPin, Clock, Phone, Navigation } from "lucide-react";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 const DETAILS = [
   {
@@ -20,6 +21,7 @@ const DETAILS = [
 ];
 
 export default function HomeShowroom() {
+  const { telHref } = useSiteSettings();
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
@@ -69,7 +71,7 @@ export default function HomeShowroom() {
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href="tel:+919999999999"
+              href={telHref}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
             >
               <Phone className="h-4 w-4" />

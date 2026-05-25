@@ -26,6 +26,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 export default function AboutPage() {
   return (
@@ -974,6 +975,7 @@ function TrustHallmarks() {
    SHOWROOM CTA — visit / contact band
    ────────────────────────────────────────────────────────────────── */
 function ShowroomCTA() {
+  const { waLink } = useSiteSettings();
   return (
     <section className="relative pb-14 sm:pb-20 lg:pb-24">
       <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
@@ -1034,7 +1036,7 @@ function ShowroomCTA() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
-                  href="https://wa.me/919999999999"
+                  href={waLink()}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 sm:px-5 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all"

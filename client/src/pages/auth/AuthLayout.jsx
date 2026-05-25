@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import { RPGoldMark, GoldWordmark } from "../../components/brand/Brand";
 
+const MOBILE_TRUST = [
+  { icon: ShieldCheck, label: "KYC-verified" },
+  { icon: Award, label: "BIS hallmarked" },
+  { icon: Gem, label: "Live rates" },
+];
+
 // Storefront-style auth shell — solid backgrounds, a full-bleed jewellery
 // showcase on the left, clean white form panel on the right.
 const SHOWCASE_IMG =
@@ -49,8 +55,8 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
 
         {/* RIGHT — form panel */}
         <main className="relative flex min-h-screen flex-col lg:col-span-7 xl:col-span-6">
-          {/* Top bar */}
-          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
+          {/* Top bar — desktop & tablet */}
+          <div className="hidden items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:flex sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
             <Link
               to="/"
               className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-slate-600 transition-colors hover:text-amber-700 sm:gap-2 sm:text-[13px]"
@@ -70,6 +76,9 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
               Secure · 256-bit encrypted
             </div>
           </div>
+
+          {/* Mobile-only hero banner — gold gradient, brand identity, trust chips */}
+          <MobileHero eyebrow={eyebrow} headline={headline} subhead={subhead} />
 
           {/* Form content */}
           <div className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:px-6 sm:py-10 md:px-8 lg:px-10">
@@ -96,6 +105,128 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
           </footer>
         </main>
       </div>
+    </div>
+  );
+}
+
+function MobileHero({ eyebrow, headline, subhead }) {
+  return (
+    <div className="relative overflow-hidden sm:hidden">
+      {/* Gold gradient backdrop */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800" />
+      <div
+        className="absolute inset-0 opacity-[0.35]"
+        style={{
+          background:
+            "radial-gradient(circle at 20% 0%, rgba(251, 191, 36, 0.35), transparent 55%), radial-gradient(circle at 90% 100%, rgba(245, 158, 11, 0.25), transparent 50%)",
+        }}
+      />
+      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl" />
+
+      <div className="relative px-5 pt-5 pb-6">
+        {/* Top row: back link + brand */}
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-medium text-white/90 ring-1 ring-white/15 backdrop-blur transition-colors active:bg-white/15"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Home
+          </Link>
+          <Link to="/" className="flex items-center gap-2">
+            <RPGoldMark size={30} />
+            <GoldWordmark size="text-base" />
+          </Link>
+        </div>
+
+        {/* Eyebrow */}
+        {eyebrow && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[10.5px] font-medium text-amber-300 ring-1 ring-amber-300/30"
+          >
+            <Sparkles className="h-3 w-3" />
+            {eyebrow}
+          </motion.div>
+        )}
+
+        {/* Headline */}
+        {headline && (
+          <motion.h1
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12 }}
+            className="marcellus mt-2.5 text-[1.7rem] leading-[1.1] tracking-tight text-white"
+          >
+            {headline}
+          </motion.h1>
+        )}
+
+        {subhead && (
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.18 }}
+            className="mt-2 text-[12.5px] leading-relaxed text-white/70"
+          >
+            {subhead}
+          </motion.p>
+        )}
+
+        {/* Compact live rate + trust strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.25 }}
+          className="mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3 ring-1 ring-white/15 backdrop-blur"
+        >
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-900/40">
+            <span className="absolute inset-0 rounded-xl bg-amber-500/30 blur pulse-ring" />
+            <span className="relative marcellus text-xs font-bold">Au</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 blink-dot" />
+              <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/65">
+                Live · 22K
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-end gap-1">
+              <span className="marcellus text-lg leading-none text-white">
+                ₹7,185
+              </span>
+              <span className="pb-0.5 text-[10px] text-white/55">/g</span>
+            </div>
+          </div>
+          <div className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
+            <TrendingUp className="h-2.5 w-2.5" />
+            +0.42%
+          </div>
+        </motion.div>
+
+        {/* Trust chips row */}
+        <motion.ul
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.32 }}
+          className="mt-3 flex items-center justify-between gap-1.5"
+        >
+          {MOBILE_TRUST.map((chip) => (
+            <li
+              key={chip.label}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1.5 text-[10.5px] font-medium text-white/80 ring-1 ring-white/10"
+            >
+              <chip.icon className="h-3 w-3 shrink-0 text-amber-300" />
+              <span className="truncate">{chip.label}</span>
+            </li>
+          ))}
+        </motion.ul>
+      </div>
+
+      {/* Subtle bottom edge fade into form */}
+      <div className="h-2 bg-gradient-to-b from-slate-800/80 to-transparent" />
     </div>
   );
 }

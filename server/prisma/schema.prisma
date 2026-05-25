@@ -289,15 +289,20 @@ model StoneType {
 // PRODUCT CATALOGUE (ERP-synced)
 // =============================================================================
 
+enum ProductVisibility {
+  PUBLIC          // visible to anyone, including guests
+  RETAILERS_ONLY  // only authenticated retailers see / can enquire
+}
+
 model Product {
-  id               String   @id @default(uuid(7))
-  erpId            String?  @unique
-  sku              String   @unique
-  slug             String   @unique
+  id               String  @id @default(uuid(7))
+  erpId            String? @unique
+  sku              String  @unique
+  slug             String  @unique
   name             String
   description      String?
   shortDescription String?
-  productType      String?  // Gold / Silver / Diamond / Platinum
+  productType      String? // Gold / Silver / Diamond / Platinum
   gender           Gender?
 
   categoryId String?
@@ -307,10 +312,11 @@ model Product {
   occasions   Occasion[]   @relation("ProductOccasions")
 
   tags         String[]
-  isActive     Boolean      @default(true)
-  isFeatured   Boolean      @default(false)
-  isNewArrival Boolean      @default(false)
-  isBestSeller Boolean      @default(false)
+  isActive     Boolean           @default(true)
+  isFeatured   Boolean           @default(false)
+  isNewArrival Boolean           @default(false)
+  isBestSeller Boolean           @default(false)
+  visibility   ProductVisibility @default(PUBLIC)
 
   metaTitle       String?
   metaDescription String?
@@ -333,8 +339,9 @@ model Product {
   @@index([isActive, isBestSeller])
   @@index([productType, isActive])
   @@index([gender, isActive])
+  @@index([visibility, isActive]) // storefront-visible queries
   @@index([createdAt])
-  @@index([tags], type: Gin)         // fast multi-tag filtering
+  @@index([tags], type: Gin) // fast multi-tag filtering
   @@index([metaKeywords], type: Gin) // SEO keyword search
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin) // fuzzy/partial name search
 }
@@ -387,8 +394,8 @@ model ProductVariant {
   isActive Boolean               @default(true)
 
   lastSyncedAt DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   enquiryBasketItems EnquiryBasketItem[]
   enquiryItems       EnquiryItem[]
@@ -397,7 +404,7 @@ model ProductVariant {
   // ---- Indexes ---------------------------------------------------------------
   @@index([productId, isActive])
   @@index([metalColorId, purityId, stoneTypeId])
-  @@index([grossWeight])              // weight-range filter
+  @@index([grossWeight]) // weight-range filter
   @@index([isActive])
 }
 
@@ -477,10 +484,10 @@ enum EnquiryStatus {
 }
 
 model Enquiry {
-  id            String        @id @default(uuid(7))
-  enquiryNumber String        @unique
+  id            String   @id @default(uuid(7))
+  enquiryNumber String   @unique
   retailerId    String
-  retailer      Retailer      @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  retailer      Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
 
   status       EnquiryStatus @default(PENDING)
   retailerNote String?
@@ -578,10 +585,10 @@ model Quotation {
   version         Int             @default(1)
   currency        String          @default("INR")
 
-  subtotal           Decimal? @db.Decimal(14, 2)
-  taxAmount          Decimal? @db.Decimal(14, 2)
-  discountAmount     Decimal? @db.Decimal(14, 2)
-  totalAmount        Decimal? @db.Decimal(14, 2)
+  subtotal           Decimal?  @db.Decimal(14, 2)
+  taxAmount          Decimal?  @db.Decimal(14, 2)
+  discountAmount     Decimal?  @db.Decimal(14, 2)
+  totalAmount        Decimal?  @db.Decimal(14, 2)
   notes              String?
   termsAndConditions String?
   validUntil         DateTime?
@@ -723,4 +730,29 @@ model Notification {
   @@index([audience, status, createdAt])
   @@index([retailerId, status, createdAt])
   @@index([referenceType, referenceId])
+}
+
+// =============================================================================
+// SITE SETTINGS (singleton)
+// =============================================================================
+// One row only — enforced by always upserting on a fixed key.
+// Used for cross-cutting business config (WhatsApp number, brand info, etc.)
+model SiteSetting {
+  id String @id @default("default")
+
+  // WhatsApp number where bulk enquiries are routed (E.164 without leading '+').
+  // Example: "919876543210"
+  whatsappAdminNumber String?
+
+  // Optional public branding for outbound messages / templates.
+  businessName String?
+  supportEmail String?
+  supportPhone String?
+
+  // Base URL used when building admin deep-links inside outgoing messages
+  // (e.g. "https://admin.rpgold.com"). Falls back to empty if unset.
+  adminBaseUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

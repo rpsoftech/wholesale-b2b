@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import { publicCatalogueApi } from "../../api/publicCatalogue";
+import AddToEnquiryButton from "../../components/catalogue/AddToEnquiryButton";
+import { useRetailerAuth } from "../../context/RetailerAuthContext";
+import { useBasket } from "../../context/BasketContext";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -36,12 +42,49 @@ import {
   ZoomIn,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
+import SectionHead from "../../components/home/SectionHead";
 import {
   CATEGORIES,
   PRODUCTS,
   categoryLabel,
   formatWeight,
 } from "../../components/catalogue/_data";
+
+/**
+ * Adapter — maps the publicCatalogueApi product shape onto the legacy mock
+ * shape used throughout this 1800-line page. Keeps the entire UI untouched.
+ */
+function adaptApiProduct(p) {
+  if (!p) return null;
+  const v = p.variants?.[0];
+  const badge = p.isNewArrival
+    ? "New Arrival"
+    : p.isBestSeller
+      ? "Bestseller"
+      : p.isFeatured
+        ? "Featured"
+        : null;
+  return {
+    id: p.id,
+    sku: p.sku,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    shortDescription: p.shortDescription,
+    category: p.category?.slug || "other",
+    subcategory: p.productType || "Standard",
+    purity: v?.purity?.name || "—",
+    weight: Number(v?.grossWeight) || 0,
+    badge,
+    image: p.images?.[0]?.imageUrl || null,
+    addedAt: p.createdAt,
+    visibility: p.visibility,
+    // Extras carried for the bulk-enquiry CTA + gallery construction
+    _variants: p.variants || [],
+    _allImages: p.images || [],
+    _apiProduct: p,
+  };
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Spec helpers
@@ -64,19 +107,41 @@ function stoneWeight(p) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ProductDetailPage() {
-  // Route param is :slug; for a product URL it carries the SKU.
+  // Route param is :slug; can be a product slug ("religious-om-pendant")
+  // or SKU ("KS-PND-001") — the API resolves both.
   const { slug: sku } = useParams();
   const navigate = useNavigate();
 
-  const product = useMemo(
-    () => PRODUCTS.find((p) => p.sku === sku) || null,
-    [sku]
-  );
+  const [apiProduct, setApiProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    publicCatalogueApi
+      .detail(sku)
+      .then((d) => active && setApiProduct(d))
+      .catch(() => active && setApiProduct(null))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [sku]);
+
+  const product = useMemo(() => adaptApiProduct(apiProduct), [apiProduct]);
 
   // Reset scroll on product change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [sku]);
+
+  if (loading) {
+    return (
+      <HomeLayout>
+        <ProductDetailSkeleton />
+      </HomeLayout>
+    );
+  }
 
   if (!product) {
     return (
@@ -94,6 +159,7 @@ export default function ProductDetailPage() {
 }
 
 function ProductDetailInner({ product }) {
+  const { waLink, telHref } = useSiteSettings();
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
   const [wished, setWished] = useState(false);
@@ -125,9 +191,7 @@ function ProductDetailInner({ product }) {
     [product]
   );
 
-  const message = encodeURIComponent(
-    `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}). Quantity: ${qty}.`
-  );
+  const message = `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}). Quantity: ${qty}.`;
 
   function handleShare() {
     const url = window.location.href;
@@ -246,34 +310,41 @@ function ProductDetailInner({ product }) {
         </div>
       </section>
 
-      {/* Related products */}
-      <section className="relative pb-10 sm:pb-20">
-        <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-8 lg:px-12 2xl:px-16">
-          <SectionHeading
-            volume="Vol. II"
-            kicker={`From the ${categoryLabel(product.category)} house`}
+      {/* You may also favour */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="relative mx-auto w-full max-w-[1480px] px-4 sm:px-8 lg:px-12">
+          <SectionHead
+            eyebrow="From the same house"
             title="You may also"
-            italic="favour."
-            cta={{
-              to: `/catalogue/${product.category}`,
-              label: `All ${categoryLabel(product.category)}`,
-            }}
+            accent="favour"
+            desc={`More designs from our ${categoryLabel(product.category)} collection.`}
           />
-          <RelatedCarousel items={related} />
+          <div className="mt-9 sm:mt-12">
+            <RelatedCarousel items={related} />
+          </div>
+          <div className="mt-7 flex justify-center">
+            <Link
+              to={`/catalogue/${product.category}`}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-white px-5 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.18em] text-amber-700 transition-colors hover:bg-amber-50"
+            >
+              All {categoryLabel(product.category)}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* Recently viewed */}
       {recentlyViewed.length > 0 && (
-        <section className="relative pb-10 sm:pb-20">
-          <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-8 lg:px-12 2xl:px-16">
-            <SectionHeading
-              volume="Vol. III"
-              kicker="Browsed Editions"
+        <section className="bg-[#faf8f2] py-14 sm:py-20">
+          <div className="relative mx-auto w-full max-w-[1480px] px-4 sm:px-8 lg:px-12">
+            <SectionHead
+              eyebrow="Continue browsing"
               title="Recently"
-              italic="viewed."
+              accent="viewed"
+              desc="Pick up where you left off."
             />
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div className="mt-9 grid grid-cols-2 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
               {recentlyViewed.map((p, i) => (
                 <MiniProductCard key={p.id} product={p} index={i} />
               ))}
@@ -312,15 +383,26 @@ function ProductDetailInner({ product }) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function buildGallery(product) {
-  const sameCat = PRODUCTS.filter((p) => p.category === product.category);
-  const others = PRODUCTS.filter((p) => p.category !== product.category);
-  const pick = (arr, n) => arr.slice(0, n).map((p) => p.image).filter(Boolean);
+  const list = [];
 
-  const list = [
-    product.image,
-    ...pick(sameCat.filter((p) => p.id !== product.id), 2),
-    ...pick(others, 2),
-  ].filter(Boolean);
+  // 1. Real product images from the API
+  if (product._allImages?.length) {
+    for (const img of product._allImages) {
+      if (img.imageUrl) list.push(img.imageUrl);
+    }
+  }
+  // 2. Variant images (gives nice colour/finish variation in the thumbs)
+  if (product._variants?.length) {
+    for (const v of product._variants) {
+      if (v.images?.length) {
+        for (const img of v.images) {
+          if (img.imageUrl) list.push(img.imageUrl);
+        }
+      }
+    }
+  }
+  // 3. Primary fallback
+  if (product.image) list.unshift(product.image);
 
   // de-dup & cap at 5
   return Array.from(new Set(list)).slice(0, 5);
@@ -779,28 +861,21 @@ function ProductInfoPanel({
           </div>
         </div>
 
-        {/* Primary CTAs */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {/* Primary CTA */}
+        <div className="mt-4">
           <a
-            href={`https://wa.me/919999999999?text=${message}`}
+            href={waLink(message)}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] px-4 py-3 text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-white shadow-[0_14px_28px_-12px_rgba(16,185,129,0.55)] transition-all"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] px-4 py-3 text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-white shadow-[0_14px_28px_-12px_rgba(16,185,129,0.55)] transition-all"
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
             <span className="truncate">Enquire on WhatsApp</span>
           </a>
-          <button
-            type="button"
-            onClick={() =>
-              (window.location.href = `mailto:trade@rpgold.in?subject=Quote%20Request%20-%20${product.sku}`)
-            }
-            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 active:scale-[0.99] px-4 py-3 text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-slate-900 shadow-[0_14px_28px_-10px_rgba(212,160,23,0.55)] transition-all"
-          >
-            <ClipboardCheck className="h-4 w-4 shrink-0" />
-            <span className="truncate">Request Quote</span>
-          </button>
         </div>
+
+        {/* Retailer-only: add to bulk enquiry basket */}
+        <RetailerBasketRow product={product} />
 
         {/* Secondary actions */}
         <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -840,7 +915,7 @@ function ProductInfoPanel({
             )}
           </button>
           <a
-            href="tel:+919999999999"
+            href={telHref}
             aria-label="Call sales desk"
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-amber-50 hover:ring-amber-200 px-2 py-2 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-slate-600 transition"
           >
@@ -1500,66 +1575,71 @@ function RelatedCarousel({ items }) {
 }
 
 function MiniProductCard({ product, index }) {
-  const message = encodeURIComponent(
-    `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}).`
-  );
+  const { waLink } = useSiteSettings();
+  const message = `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}).`;
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{
-        duration: 0.5,
+        duration: 0.45,
         delay: (index || 0) * 0.04,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-white ring-1 ring-amber-200/60 shadow-[0_10px_28px_-16px_rgba(80,60,20,0.25)] sm:shadow-[0_14px_36px_-20px_rgba(80,60,20,0.25)] hover:shadow-[0_22px_56px_-20px_rgba(212,160,23,0.4)] hover:ring-amber-300 transition-all"
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-1 hover:ring-amber-300 hover:shadow-[0_22px_44px_-22px_rgba(15,23,42,0.28)]"
     >
-      <Link to={`/catalogue/${product.sku}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-amber-50/40">
+      <Link
+        to={`/catalogue/${product.sku}`}
+        aria-label={`View ${product.name}`}
+        className="block"
+      >
+        <div className="relative aspect-square overflow-hidden bg-slate-100">
           {product.image && (
             <img
               src={product.image}
               alt={product.name}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           )}
           {product.badge && (
-            <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 inline-flex items-center rounded-md bg-white/95 px-1.5 py-0.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-amber-700 ring-1 ring-amber-200">
+            <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] text-amber-700 shadow-sm backdrop-blur">
               {product.badge}
             </span>
           )}
-          <span className="pointer-events-none absolute -inset-x-1/2 -top-1/2 h-[200%] w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-[1100ms] ease-out" />
-        </div>
-        <div className="p-2 sm:p-3">
-          <div className="text-[8.5px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-amber-700 font-semibold truncate">
-            {product.purity} · {product.subcategory}
-          </div>
-          <h4 className="mt-0.5 marcellus text-[13px] sm:text-[14px] text-slate-900 line-clamp-1 leading-tight group-hover:text-amber-800 transition-colors">
-            {product.name}
-          </h4>
-          <div className="mt-1 flex items-center justify-between gap-1 text-[9px] sm:text-[9.5px] text-slate-500">
-            <span className="truncate">{product.sku}</span>
-            <span className="shrink-0 font-semibold text-slate-700">
-              {formatWeight(product.weight)}
-            </span>
-          </div>
         </div>
       </Link>
-      <a
-        href={`https://wa.me/919999999999?text=${message}`}
-        target="_blank"
-        rel="noreferrer"
-        className="block px-2 pb-2 sm:px-2.5 sm:pb-2.5"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-slate-900 hover:bg-slate-800 px-2 py-1.5 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-amber-200 transition-colors">
-          <MessageCircle className="h-3 w-3" />
-          Enquire
-        </span>
-      </a>
+
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+        <Link to={`/catalogue/${product.sku}`} className="block">
+          <h4 className="marcellus line-clamp-1 text-[15px] leading-snug text-slate-900 transition-colors group-hover:text-amber-800">
+            {product.name}
+          </h4>
+        </Link>
+        <div className="mt-0.5 truncate text-[11.5px] text-slate-400">
+          {product.sku}
+          <span className="mx-1 text-slate-300">·</span>
+          {product.purity}
+        </div>
+
+        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span className="font-semibold text-slate-700">
+            {formatWeight(product.weight)}
+          </span>
+          <a
+            href={waLink(message)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-amber-700 hover:text-amber-800"
+          >
+            <MessageCircle className="h-3 w-3" />
+            Enquire
+          </a>
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -1569,6 +1649,7 @@ function MiniProductCard({ product, index }) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function VelvetTradeCTA() {
+  const { waLink } = useSiteSettings();
   return (
     <div className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden ring-1 ring-amber-500/25 shadow-[0_24px_80px_-30px_rgba(0,0,0,0.45)] sm:shadow-[0_40px_120px_-40px_rgba(0,0,0,0.55)]">
       <div className="absolute inset-0 bg-gradient-to-br from-[#0a1224] via-[#101a36] to-[#0a1424]" />
@@ -1599,7 +1680,7 @@ function VelvetTradeCTA() {
             <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
           <a
-            href="https://wa.me/919999999999"
+            href={waLink()}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-2 sm:gap-3 rounded-xl bg-white/5 ring-1 ring-white/15 hover:bg-white/10 px-5 sm:px-6 py-3 sm:py-3.5 text-[12px] sm:text-[12.5px] font-medium uppercase tracking-[0.18em] sm:tracking-[0.22em] text-slate-100 transition-colors"
@@ -1618,6 +1699,7 @@ function VelvetTradeCTA() {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function MobileStickyBar({ product, message }) {
+  const { waLink } = useSiteSettings();
   return (
     <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pointer-events-none">
       <motion.div
@@ -1635,7 +1717,7 @@ function MobileStickyBar({ product, message }) {
           </div>
         </div>
         <a
-          href={`https://wa.me/919999999999?text=${message}`}
+          href={waLink(message)}
           target="_blank"
           rel="noreferrer"
           aria-label="Enquire on WhatsApp"
@@ -1644,17 +1726,6 @@ function MobileStickyBar({ product, message }) {
           <MessageCircle className="h-3.5 w-3.5 shrink-0" />
           <span>Enquire</span>
         </a>
-        <button
-          type="button"
-          onClick={() =>
-            (window.location.href = `mailto:trade@rpgold.in?subject=Quote%20Request%20-%20${product.sku}`)
-          }
-          aria-label="Request quote"
-          className="shrink-0 inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 active:scale-95 px-3 sm:px-3.5 py-2 sm:py-2.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-slate-900 shadow-md transition-all"
-        >
-          <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
-          <span>Quote</span>
-        </button>
       </motion.div>
     </div>
   );
@@ -1831,5 +1902,134 @@ function NotFoundBlock({ onBack }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Retailer-only bulk enquiry row — invisible for guests, gives signed-in
+// retailers a one-click way to add this design (any variant) to their basket.
+// ═══════════════════════════════════════════════════════════════════════════
+
+function RetailerBasketRow({ product }) {
+  const { retailer } = useRetailerAuth();
+  const { count } = useBasket();
+
+  if (!retailer) return null;
+
+  const isApproved = retailer.status === "APPROVED";
+  const trade = product.visibility === "RETAILERS_ONLY";
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-[10px] font-bold text-white">
+        RP
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[12px] font-semibold text-slate-800">
+          {isApproved
+            ? "Add to your bulk enquiry basket"
+            : "KYC approval required to raise enquiries"}
+          {trade && (
+            <span className="ml-2 rounded-md bg-slate-900 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-amber-200">
+              Trade only
+            </span>
+          )}
+        </div>
+        <div className="mt-0.5 text-[11px] text-slate-500">
+          {count > 0
+            ? `${count} item${count === 1 ? "" : "s"} already in your basket`
+            : "Build a multi-item enquiry, submit in one go."}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {count > 0 && (
+          <Link
+            to="/portal/basket"
+            className="text-[11.5px] font-semibold text-amber-700 hover:underline"
+          >
+            View basket →
+          </Link>
+        )}
+        <AddToEnquiryButton
+          slug={product.slug || product.sku}
+          product={product._apiProduct}
+          variant="compact"
+        />
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Skeleton — mirrors the real PDP layout so there's no layout shift on load
+// ═══════════════════════════════════════════════════════════════════════════
+
+function ProductDetailSkeleton() {
+  return (
+    <>
+      {/* Breadcrumb-ish bar */}
+      <section className="border-b border-slate-200 bg-[#faf8f2]">
+        <div className="mx-auto w-full max-w-[1500px] px-4 py-4 sm:px-8 lg:px-12">
+          <div className="h-3 w-56 animate-pulse rounded bg-slate-200/80" />
+        </div>
+      </section>
+
+      <section className="bg-white pb-16 pt-6 sm:pt-10">
+        <div className="mx-auto w-full max-w-[1500px] px-4 sm:px-8 lg:px-12">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Gallery */}
+            <div className="lg:col-span-6">
+              <div className="aspect-square animate-pulse rounded-2xl bg-slate-100" />
+              <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="aspect-square animate-pulse rounded-lg bg-slate-100"
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Info side */}
+            <div className="lg:col-span-6">
+              <div className="h-3 w-24 animate-pulse rounded bg-amber-100" />
+              <div className="mt-3 h-9 w-3/4 animate-pulse rounded bg-slate-200/80" />
+              <div className="mt-2 h-9 w-1/2 animate-pulse rounded bg-slate-200/80" />
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <div className="h-5 w-28 animate-pulse rounded bg-slate-100" />
+                <div className="h-5 w-32 animate-pulse rounded bg-slate-100" />
+                <div className="h-5 w-24 animate-pulse rounded bg-slate-100" />
+              </div>
+
+              <div className="mt-6 space-y-2">
+                <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
+                <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100" />
+                <div className="h-3 w-4/6 animate-pulse rounded bg-slate-100" />
+              </div>
+
+              {/* Variants block */}
+              <div className="mt-7">
+                <div className="mb-3 h-3 w-24 animate-pulse rounded bg-slate-200/80" />
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-16 animate-pulse rounded-xl bg-slate-100"
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* CTAs */}
+              <div className="mt-7 space-y-2">
+                <div className="h-12 w-full animate-pulse rounded-xl bg-amber-100" />
+                <div className="h-12 w-full animate-pulse rounded-xl bg-slate-100" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

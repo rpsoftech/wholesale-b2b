@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 import {
   CATEGORIES,
   PRODUCTS,
@@ -884,9 +885,8 @@ function CategoryCard({ cat, index }) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function BestSellerCard({ product, index }) {
-  const message = encodeURIComponent(
-    `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}).`
-  );
+  const { waLink } = useSiteSettings();
+  const message = `Hello RP Gold, I'd like to enquire about ${product.name} (${product.sku}).`;
 
   return (
     <motion.div
@@ -932,7 +932,7 @@ function BestSellerCard({ product, index }) {
           </span>
         </div>
         <a
-          href={`https://wa.me/919999999999?text=${message}`}
+          href={waLink(message)}
           target="_blank"
           rel="noreferrer"
           className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-lg bg-slate-900 hover:bg-slate-800 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200 transition-colors"

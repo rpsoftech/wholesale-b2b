@@ -3,6 +3,10 @@ import crypto from "crypto";
 import prisma from "../../config/prismaClient.js";
 import { sendEmail } from "../../helper/sendEmail.js";
 import { AppError } from "../../utils/appError.js";
+import {
+  adminLoginOtpEmail,
+  adminPasswordResetEmail,
+} from "../../template/adminEmails.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 min
 const OTP_MAX_ATTEMPTS = 5;
@@ -14,31 +18,14 @@ function generate6DigitOtp() {
 }
 
 async function sendOtpEmail(email, otp, adminName) {
-  await sendEmail({
-    to: email,
-    subject: "Your admin login code",
-    html: `
-      <p>Hi ${adminName || ""},</p>
-      <p>Your login verification code is:</p>
-      <h2 style="letter-spacing:4px">${otp}</h2>
-      <p>This code expires in 10 minutes.</p>
-      <p>If you did not request this, please ignore this email.</p>
-    `,
-  });
+  const { subject, html } = adminLoginOtpEmail({ name: adminName, otp });
+  await sendEmail({ to: email, subject, html });
 }
 
 async function sendResetEmail(email, token, adminName) {
-  const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/admin/reset-password?token=${token}`;
-  await sendEmail({
-    to: email,
-    subject: "Reset your admin password",
-    html: `
-      <p>Hi ${adminName || ""},</p>
-      <p>Click the link below to reset your password (valid for 30 minutes):</p>
-      <p><a href="${resetUrl}">${resetUrl}</a></p>
-      <p>If you did not request this, please ignore.</p>
-    `,
-  });
+  const url = `${process.env.FRONTEND_URL || "http://localhost:5173"}/admin/reset-password?token=${token}`;
+  const { subject, html } = adminPasswordResetEmail({ name: adminName, url });
+  await sendEmail({ to: email, subject, html });
 }
 
 /**

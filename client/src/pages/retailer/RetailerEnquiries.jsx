@@ -110,13 +110,31 @@ function EnquiryModal({ id, onClose }) {
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {loading || !data ? (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="h-20 animate-pulse rounded-xl bg-slate-100"
-                />
-              ))}
+            <div className="space-y-5">
+              {/* Status pills row */}
+              <div className="flex items-center gap-3">
+                <div className="h-6 w-24 animate-pulse rounded-full bg-slate-100" />
+                <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
+              </div>
+              {/* Item rows */}
+              <div className="space-y-3">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="flex gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200"
+                  >
+                    <div className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-slate-100" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-2/3 animate-pulse rounded bg-slate-200/80" />
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
+                    </div>
+                    <div className="space-y-2 text-right">
+                      <div className="ml-auto h-3 w-10 animate-pulse rounded bg-slate-100" />
+                      <div className="ml-auto h-3 w-12 animate-pulse rounded bg-slate-100" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
@@ -370,8 +388,19 @@ export default function RetailerEnquiries() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-[88px] animate-pulse rounded-2xl bg-slate-200/70"
-            />
+              className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-slate-100" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="h-3 w-2/5 animate-pulse rounded bg-slate-200/80" />
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
+                  </div>
+                </div>
+                <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
+              </div>
+            </div>
           ))}
         </div>
       ) : list.length === 0 ? (
