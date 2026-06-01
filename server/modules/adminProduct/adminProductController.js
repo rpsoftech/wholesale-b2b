@@ -1,6 +1,7 @@
 import { successResponse } from "../../utils/responseHandler.js";
 import {
   listProducts,
+  listProductImages,
   stats,
   updateProduct,
   bulkUpdateVisibility,
@@ -16,6 +17,16 @@ export async function list(req, res, next) {
   try {
     const query = listQuerySchema.parse(req.query);
     const data = await listProducts(query);
+    return successResponse(res, 200, "OK", data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function images(req, res, next) {
+  try {
+    const { id } = idParamSchema.parse(req.params);
+    const data = await listProductImages(id);
     return successResponse(res, 200, "OK", data);
   } catch (err) {
     next(err);

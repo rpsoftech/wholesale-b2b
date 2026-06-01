@@ -79,6 +79,35 @@ export async function listProducts(filters) {
   };
 }
 
+export async function listProductImages(id) {
+  const product = await prisma.product.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      sku: true,
+      images: {
+        orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
+        select: {
+          id: true,
+          imageUrl: true,
+          altText: true,
+          isPrimary: true,
+          displayOrder: true,
+        },
+      },
+    },
+  });
+  if (!product) throw new AppError("Product not found", 404);
+
+  return {
+    id: product.id,
+    name: product.name,
+    sku: product.sku,
+    images: product.images,
+  };
+}
+
 export async function stats() {
   const [total, active, hidden, publicCount, retailerOnly] = await Promise.all([
     prisma.product.count(),

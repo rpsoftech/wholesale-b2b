@@ -6,6 +6,7 @@ import {
   assignEnquiry,
   setInternalNote,
   getStats,
+  sendRetailerWhatsapp,
 } from "./adminEnquiryService.js";
 import {
   listQuerySchema,
@@ -13,6 +14,7 @@ import {
   updateStatusSchema,
   assignSchema,
   internalNoteSchema,
+  sendWhatsappSchema,
 } from "./adminEnquiryValidator.js";
 
 export async function list(req, res, next) {
@@ -72,6 +74,17 @@ export async function note(req, res, next) {
     const body = internalNoteSchema.parse(req.body);
     const data = await setInternalNote(id, body);
     return successResponse(res, 200, "Note saved", data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function whatsapp(req, res, next) {
+  try {
+    const { id } = idParamSchema.parse(req.params);
+    const body = sendWhatsappSchema.parse(req.body);
+    const data = await sendRetailerWhatsapp(id, body);
+    return successResponse(res, 200, "WhatsApp message sent", data);
   } catch (err) {
     next(err);
   }

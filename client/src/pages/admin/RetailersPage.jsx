@@ -33,9 +33,9 @@ import { Skeleton } from "../../components/ui/skeleton";
 import { adminRetailerApi } from "../../api/adminRetailer";
 
 const TABS = [
+  { key: "APPROVED", label: "Approved" },
   { key: "PENDING", label: "Pending" },
   { key: "RESUBMIT_REQUIRED", label: "Resubmit" },
-  { key: "APPROVED", label: "Approved" },
   { key: "REJECTED", label: "Rejected" },
   { key: "ALL", label: "All" },
 ];
@@ -89,7 +89,7 @@ function fmtDateTime(value) {
 }
 
 export default function RetailersPage() {
-  const [tab, setTab] = useState("PENDING");
+  const [tab, setTab] = useState("APPROVED");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

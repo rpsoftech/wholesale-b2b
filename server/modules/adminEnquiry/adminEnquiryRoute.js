@@ -10,6 +10,7 @@ import {
   status,
   assign,
   note,
+  whatsapp,
 } from "./adminEnquiryController.js";
 
 const router = Router();
@@ -21,5 +22,6 @@ router.get("/:id", requirePermission("ENQUIRY_VIEW"), detail);
 router.patch("/:id/status", requirePermission("ENQUIRY_STATUS_UPDATE"), status);
 router.patch("/:id/assign", requirePermission("ENQUIRY_ASSIGN"), assign);
 router.patch("/:id/note", requirePermission("ENQUIRY_NOTE"), note);
+router.post("/:id/whatsapp", requirePermission("ENQUIRY_CONTACT"), whatsapp);
 
 export default router;

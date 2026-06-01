@@ -43,13 +43,13 @@ const NAV = [
       { to: "/admin/media", icon: Images, label: "Media Gallery" },
     ],
   },
-  {
-    section: "Pricing & Inventory",
-    items: [
-      { to: "/admin/rates", icon: IndianRupee, label: "Live Rates" },
-      { to: "/admin/erp-sync", icon: Database, label: "ERP Sync" },
-    ],
-  },
+  // {
+  //   section: "Pricing & Inventory",
+  //   items: [
+  //     { to: "/admin/rates", icon: IndianRupee, label: "Live Rates" },
+  //     { to: "/admin/erp-sync", icon: Database, label: "ERP Sync" },
+  //   ],
+  // },
   {
     section: "Sales Pipeline",
     items: [
@@ -59,7 +59,7 @@ const NAV = [
         label: "Enquiries",
         // badge is injected dynamically — see SidebarContent
       },
-      { to: "/admin/quotations", icon: FileText, label: "Quotations" },
+      // { to: "/admin/quotations", icon: FileText, label: "Quotations" },
       {
         to: "/admin/retailers",
         icon: Store,
@@ -75,10 +75,10 @@ const NAV = [
       { to: "/admin/permissions", icon: Key, label: "Permissions" },
     ],
   },
-  {
-    section: "Finance",
-    items: [{ to: "/admin/accounting", icon: Wallet, label: "Accounting" }],
-  },
+  // {
+  //   section: "Finance",
+  //   items: [{ to: "/admin/accounting", icon: Wallet, label: "Accounting" }],
+  // },
   {
     section: "Insights",
     items: [{ to: "/admin/analytics", icon: BarChart3, label: "Analytics" }],

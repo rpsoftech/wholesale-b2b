@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Save,
   UserRound,
+  Send,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -431,6 +432,7 @@ function EnquiryDetailDialog({ id, onClose, onChanged }) {
   const [internalNote, setInternalNote] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
+  const [sendingWa, setSendingWa] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -488,6 +490,20 @@ function EnquiryDetailDialog({ id, onClose, onChanged }) {
     }
   };
 
+  // Send the enquiry-context message to the retailer through the business
+  // WhatsApp gateway (server-side). The deep link below is the manual fallback.
+  const handleSendWhatsapp = async () => {
+    setSendingWa(true);
+    try {
+      await adminEnquiryApi.sendWhatsapp(id);
+      toast.success("WhatsApp sent to retailer from business number");
+    } catch (err) {
+      toast.error(err?.message || "Could not send WhatsApp");
+    } finally {
+      setSendingWa(false);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -537,18 +553,37 @@ function EnquiryDetailDialog({ id, onClose, onChanged }) {
                   )}
                 </div>
               </div>
-              {data.waLink && (
-                <a
-                  href={data.waLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                  <ExternalLink className="h-3 w-3 opacity-80" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {data.apiSendConfigured && (
+                  <button
+                    type="button"
+                    onClick={handleSendWhatsapp}
+                    disabled={sendingWa}
+                    title="Send the enquiry message to the retailer from the business WhatsApp"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
+                  >
+                    {sendingWa ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
+                    Send WhatsApp
+                  </button>
+                )}
+                {data.waLink && (
+                  <a
+                    href={data.waLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open a WhatsApp chat with the retailer"
+                    className="admin-glass inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-white/80"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Open chat
+                    <ExternalLink className="h-3 w-3 opacity-80" />
+                  </a>
+                )}
+              </div>
             </div>
 
             {/* Items */}

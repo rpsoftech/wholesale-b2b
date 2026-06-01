@@ -13,6 +13,7 @@ import { Server as SocketIOServer } from "socket.io";
 import apiRoutes from "./modules/index.js";
 import productOgRoute from "./modules/publicCatalogue/productOgRoute.js";
 import { allowedOrigins } from "./config/allowedOrigin.js";
+import { setIO } from "./config/socket.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { initializeRedis } from "./utils/redisClient.js";
 import mailTransporter from "./utils/nodeMailer.js";
@@ -100,6 +101,10 @@ io.on("connection", (socket) => {
     console.log("Admin disconnected:", socket.id);
   });
 });
+
+// Register the instance so modules can emit via getIO() without importing this
+// file (avoids a circular import).
+setIO(io);
 
 // Export io instance for use in utils like stock alerts
 export { io };

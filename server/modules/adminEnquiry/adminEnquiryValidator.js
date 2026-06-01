@@ -34,3 +34,11 @@ export const internalNoteSchema = z
     internalNote: z.string().trim().max(4000).nullable(),
   })
   .strict();
+
+export const sendWhatsappSchema = z
+  .object({
+    // Optional override — when omitted, the server builds the default
+    // enquiry-context message addressed to the retailer.
+    message: z.string().trim().min(1).max(4000).optional(),
+  })
+  .strict();

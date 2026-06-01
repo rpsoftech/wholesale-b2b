@@ -8,6 +8,8 @@ export const adminProductApi = {
 
   stats: () => api.get(`${base}/stats`).then((r) => r.data.data),
 
+  images: (id) => api.get(`${base}/${id}/images`).then((r) => r.data.data),
+
   update: (id, patch) =>
     api.patch(`${base}/${id}`, patch).then((r) => r.data.data),
 

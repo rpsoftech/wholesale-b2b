@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   { name: "ENQUIRY_ASSIGN", label: "Assign enquiry", module: "Enquiry" },
   { name: "ENQUIRY_STATUS_UPDATE", label: "Update enquiry status", module: "Enquiry" },
   { name: "ENQUIRY_NOTE", label: "Add internal note", module: "Enquiry" },
+  { name: "ENQUIRY_CONTACT", label: "Contact retailer on WhatsApp", module: "Enquiry" },
 
   // Quotation
   { name: "QUOTATION_VIEW", label: "View quotations", module: "Quotation" },

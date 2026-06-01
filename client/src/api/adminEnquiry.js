@@ -24,4 +24,11 @@ export const adminEnquiryApi = {
     api
       .patch(`${base}/${id}/note`, { internalNote: internalNote ?? null })
       .then((r) => r.data.data),
+
+  // Send a WhatsApp message to the retailer via the business gateway.
+  // Omit `message` to use the server's default enquiry-context body.
+  sendWhatsapp: (id, message) =>
+    api
+      .post(`${base}/${id}/whatsapp`, message ? { message } : {})
+      .then((r) => r.data.data),
 };

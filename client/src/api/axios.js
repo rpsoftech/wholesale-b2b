@@ -67,7 +67,9 @@ api.interceptors.response.use(
     // probes that are EXPECTED to 401 when signed out — never redirect on
     // those, or one role's background probe would eject the other role's user.
     const reqUrl = err.config?.url || "";
-    if (status === 401 && !reqUrl.endsWith("/me")) handleAuthFailure();
+    const skipAuthRedirect = err.config?.skipAuthRedirect;
+    if (status === 401 && !reqUrl.endsWith("/me") && !skipAuthRedirect)
+      handleAuthFailure();
 
     return Promise.reject({
       status,

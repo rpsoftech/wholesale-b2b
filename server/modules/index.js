@@ -8,6 +8,7 @@ import enquiryRoutes from "./enquiry/enquiryRoute.js";
 import enquiryBasketRoutes from "./enquiryBasket/enquiryBasketRoute.js";
 import adminEnquiryRoutes from "./adminEnquiry/adminEnquiryRoute.js";
 import adminProductRoutes from "./adminProduct/adminProductRoute.js";
+import mediaRoutes from "./media/mediaRoute.js";
 import retailerRoutes from "./retailer/retailerRoute.js";
 import notificationRoutes from "./notification/notificationRoute.js";
 import {
@@ -54,6 +55,7 @@ router.use("/retailer", retailerProfileRoutes);
 router.use("/admin/retailers", retailerRoutes);
 router.use("/admin/enquiries", adminEnquiryRoutes);
 router.use("/admin/products", adminProductRoutes);
+router.use("/admin/media", mediaRoutes);
 router.use("/admin/notifications", notificationRoutes);
 router.use("/admin/settings", siteSettingsAdminRouter);
 router.use("/admin", permissionRoutes);

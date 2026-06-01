@@ -2,7 +2,15 @@ import prisma from "../../config/prismaClient.js";
 import { AppError } from "../../utils/appError.js";
 import { notifyRetailer } from "../../utils/notify.js";
 import { getSettingsRaw } from "../siteSettings/siteSettingsService.js";
-import { buildEnquiryWhatsappLink } from "../../utils/whatsappLink.js";
+import {
+  buildRetailerContactWhatsappLink,
+  buildRetailerContactMessage,
+  toWaRecipient,
+} from "../../utils/whatsappLink.js";
+import {
+  sendWhatsappMessage,
+  isWhatsappApiConfigured,
+} from "../../utils/whatsappSender.js";
 
 /* -------------------------------------------------------------------------- */
 /*  Listing                                                                   */
@@ -148,11 +156,13 @@ export async function getEnquiry(id) {
   });
   if (!e) throw new AppError("Enquiry not found", 404);
 
-  // Build a fresh WhatsApp link so the admin can ping the retailer's number too.
+  // Build a wa.me deep link that opens a chat with the RETAILER (admin contacts
+  // them from the business WhatsApp). waConfigured tells the UI whether the
+  // retailer has a usable phone; apiSendConfigured whether the gateway can fire.
   let waLink = null;
   try {
     const settings = await getSettingsRaw();
-    waLink = buildEnquiryWhatsappLink({
+    waLink = buildRetailerContactWhatsappLink({
       settings,
       enquiry: { id: e.id, enquiryNumber: e.enquiryNumber, retailerNote: e.retailerNote },
       retailer: {
@@ -167,7 +177,60 @@ export async function getEnquiry(id) {
     console.error("[adminEnquiry] WhatsApp link build failed:", err?.message);
   }
 
-  return { ...e, waLink };
+  return {
+    ...e,
+    waLink,
+    apiSendConfigured: isWhatsappApiConfigured() && Boolean(toWaRecipient(e.retailer?.phone)),
+  };
+}
+
+/**
+ * Send a WhatsApp message to the retailer THROUGH the business gateway
+ * (the rpso.in API authenticated as the business account). The recipient is
+ * the retailer's own number; the sender is the business WhatsApp.
+ *
+ * Pass a custom `message` to override the default enquiry-context body.
+ */
+export async function sendRetailerWhatsapp(id, { message } = {}) {
+  if (!isWhatsappApiConfigured()) {
+    throw new AppError("WhatsApp gateway is not configured", 503);
+  }
+
+  const e = await prisma.enquiry.findUnique({
+    where: { id },
+    include: {
+      retailer: {
+        select: { name: true, businessName: true, phone: true, email: true },
+      },
+      items: true,
+    },
+  });
+  if (!e) throw new AppError("Enquiry not found", 404);
+
+  const to = toWaRecipient(e.retailer?.phone);
+  if (!to) throw new AppError("Retailer has no valid phone number", 422);
+
+  const settings = await getSettingsRaw();
+  const body =
+    (message && message.trim()) ||
+    buildRetailerContactMessage({
+      settings,
+      enquiry: { id: e.id, enquiryNumber: e.enquiryNumber, retailerNote: e.retailerNote },
+      retailer: e.retailer,
+      items: e.items,
+    });
+
+  const result = await sendWhatsappMessage({ to, msg: body });
+  if (!result.success) {
+    throw new AppError(
+      result.reason === "not_configured"
+        ? "WhatsApp gateway is not configured"
+        : "WhatsApp message could not be sent",
+      502
+    );
+  }
+
+  return { sent: true, to, enquiryNumber: e.enquiryNumber };
 }
 
 /* -------------------------------------------------------------------------- */
