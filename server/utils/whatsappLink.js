@@ -30,17 +30,16 @@ function itemLine(idx, item) {
 }
 
 /**
+ * Plain-text body shared by the wa.me click-link and the WhatsApp API sender.
+ * Kept identical so the admin sees the same message regardless of channel.
+ *
  * @param {object}   params
- * @param {object}   params.settings          — { whatsappAdminNumber, adminBaseUrl, businessName }
- * @param {object}   params.enquiry           — { id, enquiryNumber, retailerNote }
- * @param {object}   params.retailer          — { name, businessName, phone, email }
- * @param {object[]} params.items             — EnquiryItem snapshots
- * @returns {string|null} wa.me URL or null when no admin number is configured
+ * @param {object}   params.settings  — { businessName, adminBaseUrl }
+ * @param {object}   params.enquiry   — { id, enquiryNumber, retailerNote }
+ * @param {object}   params.retailer  — { name, businessName, phone, email }
+ * @param {object[]} params.items     — EnquiryItem snapshots
  */
-export function buildEnquiryWhatsappLink({ settings, enquiry, retailer, items }) {
-  const number = settings?.whatsappAdminNumber;
-  if (!number) return null;
-
+export function buildEnquiryWhatsappMessage({ settings, enquiry, retailer, items }) {
   const brand = settings?.businessName || "RP Gold";
   const totalQty = items.reduce((s, i) => s + (i.quantity || 0), 0);
   const visible = items.slice(0, MAX_LINES);
@@ -65,6 +64,21 @@ export function buildEnquiryWhatsappLink({ settings, enquiry, retailer, items })
     adminLink ? `\nView in admin: ${adminLink}` : null,
   ].filter(Boolean);
 
-  const text = encodeURIComponent(lines.join("\n"));
-  return `https://wa.me/${number}?text=${text}`;
+  return lines.join("\n");
+}
+
+/**
+ * @param {object}   params
+ * @param {object}   params.settings          — { whatsappAdminNumber, adminBaseUrl, businessName }
+ * @param {object}   params.enquiry           — { id, enquiryNumber, retailerNote }
+ * @param {object}   params.retailer          — { name, businessName, phone, email }
+ * @param {object[]} params.items             — EnquiryItem snapshots
+ * @returns {string|null} wa.me URL or null when no admin number is configured
+ */
+export function buildEnquiryWhatsappLink({ settings, enquiry, retailer, items }) {
+  const number = settings?.whatsappAdminNumber;
+  if (!number) return null;
+
+  const body = buildEnquiryWhatsappMessage({ settings, enquiry, retailer, items });
+  return `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
 }

@@ -162,7 +162,7 @@ export default function Topbar() {
     await logout();
     setBusy(false);
     toast.success("Logged out");
-    navigate("/admin/login", { replace: true });
+    navigate("/rpgold/admin/login", { replace: true });
   };
 
   const initials = getInitials(admin?.name) || "AD";

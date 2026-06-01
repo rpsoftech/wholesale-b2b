@@ -14,7 +14,7 @@ export default function RequireAdmin({ children }) {
   }
 
   if (!admin) {
-    return <Navigate to="/admin/login" state={{ from: location }} replace />;
+    return <Navigate to="/rpgold/admin/login" state={{ from: location }} replace />;
   }
 
   return children;

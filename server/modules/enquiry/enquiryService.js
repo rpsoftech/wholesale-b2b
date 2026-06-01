@@ -2,7 +2,11 @@ import prisma from "../../config/prismaClient.js";
 import { AppError } from "../../utils/appError.js";
 import { notifyAdmins } from "../../utils/notify.js";
 import { getSettingsRaw } from "../siteSettings/siteSettingsService.js";
-import { buildEnquiryWhatsappLink } from "../../utils/whatsappLink.js";
+import {
+  buildEnquiryWhatsappLink,
+  buildEnquiryWhatsappMessage,
+} from "../../utils/whatsappLink.js";
+import { sendWhatsappMessage } from "../../utils/whatsappSender.js";
 
 /**
  * Paginated enquiry history for one retailer.
@@ -264,23 +268,46 @@ export async function createEnquiryFromBasket(retailer, payload = {}) {
     return enquiry;
   });
 
-  // 4. Build WhatsApp link (non-fatal — null if not configured).
+  // 4. Build wa.me click-link + fire a real WhatsApp via the rpso.in API
+  //    (both non-fatal — the enquiry is already committed).
   let waLink = null;
   try {
     const settings = await getSettingsRaw();
+    const enquiryShape = {
+      id: created.id,
+      enquiryNumber: created.enquiryNumber,
+      retailerNote: created.retailerNote,
+    };
+    const retailerShape = {
+      name: retailer.name,
+      businessName: retailer.businessName,
+      phone: retailer.phone,
+      email: retailer.email,
+    };
+
     waLink = buildEnquiryWhatsappLink({
       settings,
-      enquiry: { id: created.id, enquiryNumber: created.enquiryNumber, retailerNote: created.retailerNote },
-      retailer: {
-        name: retailer.name,
-        businessName: retailer.businessName,
-        phone: retailer.phone,
-        email: retailer.email,
-      },
+      enquiry: enquiryShape,
+      retailer: retailerShape,
       items: itemsData,
     });
+
+    // Push the same message to the admin WhatsApp number via the gateway.
+    // Fire-and-forget — failure is logged inside sendWhatsappMessage.
+    if (settings?.whatsappAdminNumber) {
+      const msg = buildEnquiryWhatsappMessage({
+        settings,
+        enquiry: enquiryShape,
+        retailer: retailerShape,
+        items: itemsData,
+      });
+      sendWhatsappMessage({ to: settings.whatsappAdminNumber, msg }).catch(
+        (err) =>
+          console.error("[enquiry] WhatsApp API send failed:", err?.message)
+      );
+    }
   } catch (err) {
-    console.error("[enquiry] WhatsApp link build failed:", err?.message);
+    console.error("[enquiry] WhatsApp build/send failed:", err?.message);
   }
 
   // 5. Notify admins (non-fatal).

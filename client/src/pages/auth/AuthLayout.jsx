@@ -5,7 +5,6 @@ import {
   ShieldCheck,
   Award,
   Gem,
-  TrendingUp,
   Sparkles,
   Star,
   Quote,
@@ -175,37 +174,6 @@ function MobileHero({ eyebrow, headline, subhead }) {
           </motion.p>
         )}
 
-        {/* Compact live rate + trust strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.25 }}
-          className="mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3 ring-1 ring-white/15 backdrop-blur"
-        >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-900/40">
-            <span className="absolute inset-0 rounded-xl bg-amber-500/30 blur pulse-ring" />
-            <span className="relative marcellus text-xs font-bold">Au</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 blink-dot" />
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/65">
-                Live · 22K
-              </span>
-            </div>
-            <div className="mt-0.5 flex items-end gap-1">
-              <span className="marcellus text-lg leading-none text-white">
-                ₹7,185
-              </span>
-              <span className="pb-0.5 text-[10px] text-white/55">/g</span>
-            </div>
-          </div>
-          <div className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
-            <TrendingUp className="h-2.5 w-2.5" />
-            +0.42%
-          </div>
-        </motion.div>
-
         {/* Trust chips row */}
         <motion.ul
           initial={{ opacity: 0, y: 8 }}
@@ -291,44 +259,6 @@ function BrandPanel({ eyebrow, headline, subhead }) {
             {subhead}
           </motion.p>
         )}
-
-        {/* Live rate widget */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35 }}
-          className="mt-7 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur"
-        >
-          <div className="flex items-center gap-4">
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-white shadow-md shadow-amber-900/40">
-              <span className="absolute inset-0 rounded-2xl bg-amber-500/30 blur pulse-ring" />
-              <span className="relative marcellus text-sm font-bold">Au</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 blink-dot" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65">
-                  Live · 22K Gold
-                </span>
-              </div>
-              <div className="mt-0.5 flex items-end gap-1.5">
-                <span className="marcellus text-2xl leading-none text-white">
-                  ₹7,185
-                </span>
-                <span className="pb-1 text-xs text-white/55">/g</span>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="inline-flex items-center gap-1 rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
-                <TrendingUp className="h-2.5 w-2.5" />
-                +0.42%
-              </div>
-              <div className="mt-1 text-[10px] text-white/50">
-                Updated 12s ago
-              </div>
-            </div>
-          </div>
-        </motion.div>
 
         {/* Trust chips */}
         <motion.ul

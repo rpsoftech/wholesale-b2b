@@ -133,7 +133,8 @@ export default function App() {
             <Route path="browse" element={<Navigate to="/catalogue" replace />} />
           </Route>
 
-          <Route path="/admin/login" element={<AdminLogin />} />
+          {/* Branded admin login */}
+          <Route path="/rpgold/admin/login" element={<AdminLogin />} />
 
           <Route
             path="/admin"

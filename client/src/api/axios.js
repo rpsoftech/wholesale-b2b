@@ -35,9 +35,9 @@ function handleAuthFailure() {
   if (redirecting || typeof window === "undefined") return;
   const path = window.location.pathname;
 
-  if (path.startsWith("/admin") && path !== "/admin/login") {
+  if (path.startsWith("/admin")) {
     redirecting = true;
-    window.location.replace("/admin/login");
+    window.location.replace("/rpgold/admin/login");
   } else if (path.startsWith("/portal") || path.startsWith("/kyc")) {
     redirecting = true;
     window.location.replace("/login");
