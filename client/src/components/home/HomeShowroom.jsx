@@ -2,26 +2,25 @@ import { motion } from "framer-motion";
 import { MapPin, Clock, Phone, Navigation } from "lucide-react";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
-const DETAILS = [
-  {
-    icon: MapPin,
-    title: "RP Gold House",
-    lines: ["Johari Bazaar, Jaipur", "Rajasthan 302003"],
-  },
-  {
-    icon: Clock,
-    title: "Trade hours",
-    lines: ["Mon – Sat · 11:00 AM – 8:00 PM", "Sunday — closed"],
-  },
-  {
-    icon: Phone,
-    title: "Trade desk",
-    lines: ["+91 99999 99999", "Retailers & wholesale buyers only"],
-  },
-];
-
 export default function HomeShowroom() {
-  const { telHref } = useSiteSettings();
+  const { telHref, phoneDisplay } = useSiteSettings();
+  const DETAILS = [
+    {
+      icon: MapPin,
+      title: "RP Gold House",
+      lines: ["Johari Bazaar, Jaipur", "Rajasthan 302003"],
+    },
+    {
+      icon: Clock,
+      title: "Trade hours",
+      lines: ["Mon – Sat · 11:00 AM – 8:00 PM", "Sunday — closed"],
+    },
+    {
+      icon: Phone,
+      title: "Trade desk",
+      lines: [phoneDisplay, "Retailers & wholesale buyers only"],
+    },
+  ];
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">

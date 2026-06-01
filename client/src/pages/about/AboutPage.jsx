@@ -975,7 +975,7 @@ function TrustHallmarks() {
    SHOWROOM CTA — visit / contact band
    ────────────────────────────────────────────────────────────────── */
 function ShowroomCTA() {
-  const { waLink } = useSiteSettings();
+  const { waLink, phoneDisplay } = useSiteSettings();
   return (
     <section className="relative pb-14 sm:pb-20 lg:pb-24">
       <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 lg:px-8 2xl:px-12">
@@ -1020,7 +1020,7 @@ function ShowroomCTA() {
                     Trade desk
                   </div>
                   <div className="mt-1 text-[12px] sm:text-[13px] text-white leading-snug">
-                    +91 99999 99999
+                    {phoneDisplay}
                     <br />
                     trade@rpgold.in
                   </div>

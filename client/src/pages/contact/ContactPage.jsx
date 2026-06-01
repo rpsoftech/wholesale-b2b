@@ -188,9 +188,7 @@ function InfoRow({ icon: Icon, label, value }) {
 
 /* ── Channels ───────────────────────────────────────────────────── */
 function useChannels() {
-  const { whatsappNumber, waLink, telHref, supportPhone, supportEmail } =
-    useSiteSettings();
-  const phoneDisplay = supportPhone || `+${whatsappNumber}`;
+  const { waLink, telHref, supportEmail, phoneDisplay } = useSiteSettings();
   const emailAddress = supportEmail || "trade@rpgold.in";
   return [
     {

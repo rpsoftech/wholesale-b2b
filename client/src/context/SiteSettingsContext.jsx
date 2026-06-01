@@ -7,6 +7,16 @@ const SiteSettingsContext = createContext(null);
 // settings call fails. Admin should set the real number in /admin/settings.
 const FALLBACK_NUMBER = "919999999999";
 
+// Pretty-print an E.164 (no '+') number for display. Indian 91+10-digit
+// numbers get grouped (+91 70168 79936); anything else just gets a leading '+'.
+function formatPhone(num) {
+  if (/^91\d{10}$/.test(num)) {
+    const n = num.slice(2);
+    return `+91 ${n.slice(0, 5)} ${n.slice(5)}`;
+  }
+  return `+${num}`;
+}
+
 /**
  * Loads public site settings (WhatsApp number, brand name, support contacts)
  * once at app start and makes them available to every component below it.
@@ -45,6 +55,8 @@ export function SiteSettingsProvider({ children }) {
       whatsappNumber: number,
       whatsappConfigured: Boolean(settings.whatsappAdminNumber),
       telHref: `tel:+${number}`,
+      // Human-friendly number for display (prefers an explicit support phone).
+      phoneDisplay: settings.supportPhone || formatPhone(number),
       // Build a wa.me URL with an optional pre-filled message
       waLink: (message) =>
         `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`,

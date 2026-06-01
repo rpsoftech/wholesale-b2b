@@ -111,7 +111,7 @@ const barIconClass = (active) =>
 export default function HomeNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { waLink, telHref } = useSiteSettings();
+  const { waLink, telHref, phoneDisplay } = useSiteSettings();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null); // "categories" | "collections" | null
@@ -312,7 +312,7 @@ export default function HomeNavbar() {
                     Trade Desk
                   </span>
                   <span className="block text-[12.5px] font-semibold text-slate-800">
-                    +91 99999 99999
+                    {phoneDisplay}
                   </span>
                 </span>
               </a>
@@ -890,7 +890,7 @@ export default function HomeNavbar() {
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 ring-1 ring-amber-200 text-amber-700">
                           <Phone className="h-4 w-4" />
                         </span>
-                        Call · +91 99999 99999
+                        Call · {phoneDisplay}
                       </span>
                       <ChevronRight className="h-4 w-4 text-slate-400" />
                     </a>

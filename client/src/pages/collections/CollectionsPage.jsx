@@ -768,10 +768,10 @@ function SpotlightCard() {
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
-                    to="/register"
+                    to="/login"
                     className="text-[11.5px] uppercase tracking-[0.26em] font-semibold text-slate-700 hover:text-amber-700 transition-colors border-b border-amber-400/60 hover:border-amber-700 pb-1"
                   >
-                    Trade Access →
+                    Retailer Login →
                   </Link>
                 </div>
 
@@ -1103,10 +1103,10 @@ function VelvetCTA() {
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <Link
-            to="/register"
+            to="/login"
             className="group inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-slate-900 shadow-[0_20px_50px_-12px_rgba(212,160,23,0.6)] transition-all"
           >
-            Request Trade Access
+            Retailer Login
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <Link

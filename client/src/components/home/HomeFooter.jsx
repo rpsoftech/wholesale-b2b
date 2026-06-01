@@ -53,8 +53,8 @@ const COLUMNS = [
 ];
 
 export default function HomeFooter() {
-  const { telHref, supportPhone, supportEmail, businessName, whatsappNumber } = useSiteSettings();
-  const displayPhone = supportPhone || `+${whatsappNumber}`;
+  const { telHref, supportEmail, businessName, phoneDisplay } = useSiteSettings();
+  const displayPhone = phoneDisplay;
   return (
     <footer className="bg-[#faf8f2] text-slate-600">
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:px-12">
