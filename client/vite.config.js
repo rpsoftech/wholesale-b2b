@@ -24,6 +24,8 @@ export default defineConfig({
   preview: {
     port: 4173,
     host: "0.0.0.0",
-    allowedHosts: ["rpgold.wirewings.com"],
+    // App runs behind Coolify's trusted reverse proxy, so the host check adds
+    // no security — allow all hosts to avoid per-domain whitelist breakage.
+    allowedHosts: true,
   },
 });
