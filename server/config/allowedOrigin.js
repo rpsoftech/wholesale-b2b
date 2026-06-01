@@ -11,4 +11,6 @@ export const allowedOrigins = [
   "https://www.jupidiamonds.com/",
   "https://api.jupidiamonds.com/api/v1",
   "https://api.jupidiamonds.com/api/v1/",
+  "https://rpgold.wirewings.com",
+  "https://rpgold.wirewings.com/",
 ];
