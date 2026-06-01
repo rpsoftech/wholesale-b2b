@@ -687,6 +687,7 @@ function ProductInfoPanel({
   copied,
   message,
 }) {
+  const { waLink, telHref } = useSiteSettings();
   return (
     <div className="space-y-4 lg:space-y-5">
       {/* Header block */}
