@@ -20,7 +20,6 @@ import SectionHead from "../../components/home/SectionHead";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 export default function ContactPage() {
-  const { waLink } = useSiteSettings();
   return (
     <HomeLayout>
       <Hero />
@@ -61,6 +60,7 @@ function useDeskStatus() {
 /* ── Hero ───────────────────────────────────────────────────────── */
 function Hero() {
   const status = useDeskStatus();
+  const { waLink } = useSiteSettings();
 
   return (
     <section className="bg-white py-14 sm:py-16 lg:py-20">

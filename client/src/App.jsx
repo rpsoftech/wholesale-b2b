@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
-import { Routes, Route, Navigate, useParams } from "react-router-dom";
+import { Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import RequireAdmin from "./components/RequireAdmin.jsx";
 import RequireRetailer from "./components/RequireRetailer.jsx";
 import BrandLoader from "./components/brand/BrandLoader.jsx";
@@ -68,6 +69,7 @@ function CatalogueRoute() {
 }
 
 export default function App() {
+  const location = useLocation();
   // Branded splash loader — shown once on every fresh page load.
   const [booting, setBooting] = useState(true);
   useEffect(() => {
@@ -81,8 +83,12 @@ export default function App() {
       <AnimatePresence>
         {booting && <BrandLoader key="brand-loader" />}
       </AnimatePresence>
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
+      {/* Keyed to the pathname: if a page throws while rendering, only that
+          view shows the fallback, and navigating elsewhere remounts the
+          boundary so the rest of the site keeps working. */}
+      <ErrorBoundary key={location.pathname}>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/catalogue" element={<CatalogueRoute />} />
           <Route path="/catalogue/:slug" element={<CatalogueRoute />} />
@@ -175,9 +181,10 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </>
   );
 }
