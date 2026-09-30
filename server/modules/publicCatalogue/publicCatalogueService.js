@@ -88,6 +88,42 @@ function shapeListItem(p) {
   };
 }
 
+// Escape a user term so it is treated as literal text inside a Postgres regex.
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Return product ids matching a free-text query, word-aware. Every term must
+ * match (AND) against the product name, its category name (both at a word
+ * start), the SKU (contains), or a tag (exact). Uses Postgres `~*` which rides
+ * the trigram GIN index on Product.name.
+ */
+async function searchProductIds(q) {
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (!terms.length) return [];
+
+  const params = [];
+  const clauses = terms.map((t) => {
+    const wordStart = `\\m${escapeRegex(t)}`; // match at the beginning of a word
+    const like = `%${t}%`;
+    const iName = params.push(wordStart);
+    const iCat = params.push(wordStart);
+    const iSku = params.push(like);
+    const iTag = params.push(t);
+    return `(p.name ~* $${iName} OR c.name ~* $${iCat} OR p.sku ILIKE $${iSku} OR $${iTag} = ANY(p.tags))`;
+  });
+
+  const sql = `
+    SELECT p.id
+    FROM "Product" p
+    LEFT JOIN "Category" c ON c.id = p."categoryId"
+    WHERE ${clauses.join(" AND ")}
+  `;
+  const rows = await prisma.$queryRawUnsafe(sql, ...params);
+  return rows.map((r) => r.id);
+}
+
 export async function listProducts(filters, { canSeePrivate = false } = {}) {
   const {
     page,
@@ -124,15 +160,14 @@ export async function listProducts(filters, { canSeePrivate = false } = {}) {
     }
     and.push({ variants: { some: v } });
   }
-  if (q) {
-    and.push({
-      OR: [
-        { name: { contains: q, mode: "insensitive" } },
-        { sku: { contains: q, mode: "insensitive" } },
-        { category: { name: { contains: q, mode: "insensitive" } } },
-        { tags: { has: q.toLowerCase() } },
-      ],
-    });
+  if (q && q.trim()) {
+    // Word-aware search. Plain `contains` is a naive substring match, so
+    // "rings" also matched "ea-RINGS". We match each term at a WORD START
+    // (Postgres `\m`) instead: "ring"/"rings" find rings, never earrings,
+    // while a prefix like "brace" still finds bracelets. SKUs stay a loose
+    // contains (partial codes like "AB00"), tags an exact match.
+    const ids = await searchProductIds(q);
+    and.push({ id: { in: ids } });
   }
   const where = { AND: and };
 

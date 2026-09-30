@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Plus, MessageCircle } from "lucide-react";
+import { Plus, MessageCircle, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useRetailerAuth } from "../../context/RetailerAuthContext";
+import { useBasket } from "../../context/BasketContext";
 import VariantPickerDialog from "./VariantPickerDialog";
 
 /**
  * Smart enquiry CTA. Three branches:
- *  - Logged-in APPROVED retailer  → opens VariantPickerDialog → adds to basket
+ *  - Logged-in APPROVED retailer  → single-variant product: added straight to
+ *    the basket (qty 1, no popup). Several variants: VariantPickerDialog, since
+ *    the retailer has to say which size / purity they want.
  *  - Logged-in NOT-approved       → toast + nudge to KYC
  *  - Guest / not logged in        → falls back to WhatsApp deep link
  *
@@ -17,6 +21,8 @@ import VariantPickerDialog from "./VariantPickerDialog";
 export default function AddToEnquiryButton({
   slug,
   product, // optional pre-loaded detail with variants
+  quickVariantId, // list cards: id of the product's only variant (firstVariant.id)
+  variantCount, // list cards: how many variants the product has
   fallbackWhatsappLink,
   variant = "primary", // primary | compact | icon
   className = "",
@@ -24,6 +30,21 @@ export default function AddToEnquiryButton({
   const navigate = useNavigate();
   const { retailer, loading: authLoading } = useRetailerAuth();
   const [open, setOpen] = useState(false);
+  const { addItem } = useBasket();
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  // The one variant to add directly, or null when the retailer must choose.
+  const directVariantId =
+    product?.variants?.length === 1
+      ? product.variants[0].id
+      : !product?.variants && quickVariantId && (variantCount ?? 1) <= 1
+        ? quickVariantId
+        : null;
+
+  // Stable so the dialog's load effect doesn't re-run on every render.
+  const close = useCallback(() => setOpen(false), []);
+  const stop = useCallback((e) => e.stopPropagation(), []);
 
   const handleClick = (e) => {
     e.preventDefault();
@@ -47,6 +68,19 @@ export default function AddToEnquiryButton({
       return;
     }
 
+    if (directVariantId) {
+      if (adding) return;
+      setAdding(true);
+      addItem({ variantId: directVariantId, quantity: 1 })
+        .then(() => {
+          setAdded(true);
+          setTimeout(() => setAdded(false), 1800);
+        })
+        .catch(() => {}) // basket context already showed the error toast
+        .finally(() => setAdding(false));
+      return;
+    }
+
     setOpen(true);
   };
 
@@ -59,30 +93,35 @@ export default function AddToEnquiryButton({
       "inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-gold-bright shadow-sm transition-colors hover:bg-gold hover:text-white",
   };
 
-  const Icon = retailer ? Plus : MessageCircle;
-  const label = retailer ? "Add to enquiry" : "Enquire";
+  const Icon = adding ? Loader2 : added ? Check : retailer ? Plus : MessageCircle;
+  const label = added ? "Added" : retailer ? "Add to enquiry" : "Enquire";
 
   return (
     <>
       <button
         type="button"
         onClick={handleClick}
-        className={`${styles[variant] || styles.primary} ${className}`}
+        disabled={adding}
+        className={`${styles[variant] || styles.primary} ${added ? "!bg-emerald-600" : ""} disabled:opacity-80 ${className}`}
         aria-label={label}
       >
-        <Icon className={variant === "icon" ? "h-4 w-4" : "h-3.5 w-3.5"} />
+        <Icon className={`${variant === "icon" ? "h-4 w-4" : "h-3.5 w-3.5"} ${adding ? "animate-spin" : ""}`} />
         {variant !== "icon" && <span>{label}</span>}
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <VariantPickerDialog
-            slug={slug}
-            product={product}
-            onClose={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {/* Portal to <body>: this button often sits inside a transformed,
+          hover-faded, overflow-hidden card, which would otherwise trap the
+          "fixed" dialog inside the card and hide it when the pointer leaves.
+          The wrapper also keeps dialog clicks from reaching the card's links
+          (React events bubble through portals along the component tree). */}
+      {createPortal(
+        <div onClick={stop} onKeyDown={stop}>
+          <AnimatePresence>
+            {open && <VariantPickerDialog slug={slug} product={product} onClose={close} />}
+          </AnimatePresence>
+        </div>,
+        document.body
+      )}
     </>
   );
 }

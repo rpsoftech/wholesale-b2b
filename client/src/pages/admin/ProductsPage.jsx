@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   Loader2,
@@ -115,6 +115,26 @@ export default function ProductsPage() {
     }
   };
   const debounceRef = useRef(null);
+
+  // Opened from the topbar search: show that product (filters cleared, list
+  // narrowed to its SKU) and open its edit dialog. Keyed on location.key so
+  // picking a result while already on this page works too.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const hit = location.state?.adminSearch;
+    if (!hit) return;
+    setQ(hit.q || "");
+    setVisibility("");
+    setCategory("");
+    setSource("");
+    setImages("");
+    setStatus("");
+    setPage(1);
+    if (hit.product) setEditing(hit.product);
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const refreshStats = useCallback(async () => {
     try {

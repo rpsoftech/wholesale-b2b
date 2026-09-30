@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   LogOut,
-  Search,
   Menu,
   Bell,
   BellOff,
@@ -11,7 +10,6 @@ import {
   ChevronDown,
   User,
   HelpCircle,
-  Command,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +19,7 @@ import { useSidebar } from "./AdminLayout.jsx";
 import { adminNotificationApi } from "../../api/adminNotification";
 import { adminEnquiryApi } from "../../api/adminEnquiry";
 import { ProfileDialog, HelpDialog } from "./AccountDialogs.jsx";
+import GlobalSearch from "./GlobalSearch.jsx";
 import { fmtWhen } from "../../utils/fmtWhen";
 
 // How often the bell re-checks for new notifications.
@@ -256,17 +255,7 @@ export default function Topbar() {
       <span className="hidden lg:block h-8 w-px bg-gradient-to-b from-transparent via-gold-bright/40 to-transparent mx-1" />
 
       {/* Search — fills the middle */}
-      <div className="relative flex-1 min-w-0">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
-        <input
-          type="text"
-          placeholder="Search retailers, SKUs, enquiries…"
-          className="admin-glass w-full rounded-xl h-10 pl-10 pr-12 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20 transition"
-        />
-        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex items-center gap-0.5 rounded-md bg-ivory px-1.5 py-0.5 text-[10px] font-semibold text-muted-ink ring-1 ring-line">
-          <Command className="h-2.5 w-2.5" />K
-        </span>
-      </div>
+      <GlobalSearch />
 
       {/* Live Rates module is switched off — rate chip hidden. Restore it with
           the /admin/rates route in App.jsx.

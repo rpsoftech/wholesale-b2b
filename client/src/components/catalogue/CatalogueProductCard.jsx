@@ -104,6 +104,8 @@ export default function CatalogueProductCard({ product }) {
         <div className="absolute inset-x-3 bottom-3 hidden translate-y-3 opacity-0 transition-all duration-300 ease-out pointer-fine:block group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
           <AddToEnquiryButton
             slug={product.slug || product.sku}
+            quickVariantId={product.firstVariant?.id}
+            variantCount={product.variantCount}
             fallbackWhatsappLink={fallbackWa}
             variant="primary"
             className="shadow-lg shadow-ink/25"
@@ -147,6 +149,8 @@ export default function CatalogueProductCard({ product }) {
         <div className="mt-3 pointer-fine:hidden">
           <AddToEnquiryButton
             slug={product.slug || product.sku}
+            quickVariantId={product.firstVariant?.id}
+            variantCount={product.variantCount}
             fallbackWhatsappLink={fallbackWa}
             variant="primary"
           />

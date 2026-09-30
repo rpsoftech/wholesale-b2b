@@ -121,6 +121,8 @@ export default function CompactListCard({ product }) {
             <div className="flex-1 sm:flex-none">
               <AddToEnquiryButton
                 slug={product.slug || product.sku}
+                quickVariantId={product.firstVariant?.id}
+                variantCount={product.variantCount}
                 fallbackWhatsappLink={fallbackWa}
                 variant="primary"
                 className="!w-full"

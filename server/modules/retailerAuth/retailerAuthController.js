@@ -1,4 +1,5 @@
 import { successResponse } from "../../utils/responseHandler.js";
+import { endSession, RETAILER_COOKIE } from "../../config/sessions.js";
 import {
   registerRetailer,
   verifyEmail,
@@ -102,11 +103,9 @@ export async function resend(req, res, next) {
 
 export async function logout(req, res, next) {
   try {
-    req.session.destroy((err) => {
-      if (err) return next(err);
-      res.clearCookie("connect.sid");
-      return successResponse(res, 200, "Logged out", {});
-    });
+    // Only this portal's session — the other login (if any) stays signed in.
+    await endSession(req, res, RETAILER_COOKIE);
+    return successResponse(res, 200, "Logged out", {});
   } catch (err) {
     next(err);
   }

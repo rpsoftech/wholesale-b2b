@@ -122,20 +122,19 @@ export default function RetailersPage() {
 
   // Deep-link from a notification: /admin/retailers?review=<id> opens that
   // retailer's review dialog, then clears the param.
+  // Keyed on the param so it also works when already on this page (topbar search).
+  const reviewParam = searchParams.get("review");
   useEffect(() => {
-    const review = searchParams.get("review");
-    if (review) {
-      setActiveId(review);
-      setSearchParams(
-        (p) => {
-          p.delete("review");
-          return p;
-        },
-        { replace: true }
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!reviewParam) return;
+    setActiveId(reviewParam);
+    setSearchParams(
+      (p) => {
+        p.delete("review");
+        return p;
+      },
+      { replace: true }
+    );
+  }, [reviewParam, setSearchParams]);
 
   // Debounce the search box.
   useEffect(() => {

@@ -2,8 +2,6 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import session from "express-session";
-import pgSession from "connect-pg-simple";
 import pkg from "pg";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
@@ -17,6 +15,7 @@ import { setIO } from "./config/socket.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { initializeRedis } from "./utils/redisClient.js";
 import mailTransporter from "./utils/nodeMailer.js";
+import { createSessionMiddleware } from "./config/sessions.js";
 
 const { Pool } = pkg;
 const port = process.env.PORT || 8000;
@@ -38,31 +37,9 @@ app.set("trust proxy", 1);
 
 const isProd = process.env.NODE_ENV === "production";
 
-// Express Session Middleware
-app.use(
-  session({
-    store: new (pgSession(session))({
-      pool: pgPool, // Connection pool for session storage
-      tableName: "Session", // Session table name
-      // express-session touches the row on every request (an extra UPDATE
-      // round trip before each response). The cookie isn't rolling, so the
-      // browser session still ends 7 days after login either way.
-      disableTouch: true,
-    }),
-    secret: process.env.SESSION_SECRET_KEY || "your-secret-key", // Use env variable for secret
-    resave: false, // Don't save session if unmodified
-    saveUninitialized: false, // Don't create session until something is stored
-    cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 day session
-      httpOnly: true,
-      // Prod: frontend (jupidiamonds.com) and API (api.jupidiamonds.com) are on
-      // different subdomains → cross-site cookie needs SameSite=None + Secure.
-      // Dev: same-origin via the Vite proxy → Lax over http works.
-      sameSite: isProd ? "none" : "lax",
-      secure: isProd,
-    },
-  })
-);
+// Session middleware — separate cookies for admin and retailer logins so
+// both can be signed in on the same browser (see config/sessions.js).
+app.use(createSessionMiddleware(pgPool));
 
 // Middleware
 app.use(morgan("dev"));

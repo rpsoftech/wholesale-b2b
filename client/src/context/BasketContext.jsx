@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { basketApi } from "../api/basket";
 import { useRetailerAuth } from "./RetailerAuthContext";
 
@@ -28,6 +29,7 @@ const EMPTY_BASKET = {
  */
 export function BasketProvider({ children }) {
   const { retailer, loading: authLoading } = useRetailerAuth();
+  const navigate = useNavigate();
   const [basket, setBasket] = useState(EMPTY_BASKET);
   const [loading, setLoading] = useState(false);
 
@@ -60,7 +62,8 @@ export function BasketProvider({ children }) {
   }, [authLoading, refresh, retailer?.id, retailer?.status]);
 
   const addItem = useCallback(
-    async ({ variantId, quantity = 1, remark = null }) => {
+    // remark left undefined → the server keeps any remark already on that item.
+    async ({ variantId, quantity = 1, remark }) => {
       if (!retailer) {
         toast.error("Please sign in to add items");
         throw new Error("not_authenticated");
@@ -74,14 +77,16 @@ export function BasketProvider({ children }) {
         // Re-fetch to keep the count + totals exact (cheaper than reconciling
         // optimistically because the server applies upsert-increment logic).
         await refresh();
-        toast.success("Added to basket");
+        toast.success("Added to enquiry basket", {
+          action: { label: "View basket", onClick: () => navigate("/portal/basket") },
+        });
         return item;
       } catch (err) {
         toast.error(err?.message || "Could not add to basket");
         throw err;
       }
     },
-    [retailer, refresh]
+    [retailer, refresh, navigate]
   );
 
   const updateItem = useCallback(

@@ -73,7 +73,7 @@ export default function VariantPickerDialog({ slug, product: passedProduct, onCl
       await addItem({
         variantId: selected.id,
         quantity: qty,
-        remark: remark.trim() || null,
+        remark: remark.trim() || undefined, // blank → keep any remark already saved
       });
       onClose();
     } catch {
