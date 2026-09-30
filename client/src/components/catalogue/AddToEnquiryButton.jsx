@@ -52,11 +52,11 @@ export default function AddToEnquiryButton({
 
   const styles = {
     primary:
-      "inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-600 px-3 py-2 text-[12px] font-semibold text-white shadow-sm hover:from-amber-500 hover:to-amber-700",
+      "inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-ink px-3 py-2.5 text-[12px] font-medium text-white transition-colors hover:bg-gold [&>svg]:text-gold-bright hover:[&>svg]:text-white",
     compact:
-      "inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:bg-amber-600",
+      "inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-gold",
     icon:
-      "inline-flex h-9 w-9 items-center justify-center rounded-full bg-amber-500 text-white shadow-sm hover:bg-amber-600",
+      "inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-gold-bright shadow-sm transition-colors hover:bg-gold hover:text-white",
   };
 
   const Icon = retailer ? Plus : MessageCircle;

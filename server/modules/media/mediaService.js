@@ -143,10 +143,43 @@ export async function listProductsWithoutImages({ q, limit }) {
       { name: { contains: q, mode: "insensitive" } },
     ];
   }
-  return prisma.product.findMany({
+  const rows = await prisma.product.findMany({
     where,
-    select: { id: true, sku: true, name: true },
-    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      sku: true,
+      name: true,
+      erpId: true,
+      createdAt: true,
+      category: { select: { name: true } },
+      _count: { select: { variants: true } },
+      // First variant — enough to tell look-alike names ("S P Set") apart.
+      variants: {
+        take: 1,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: {
+          grossWeight: true,
+          size: true,
+          purity: { select: { name: true } },
+          metalColor: { select: { name: true } },
+        },
+      },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit,
+  });
+
+  return rows.map(({ variants, _count, category, erpId, ...p }) => {
+    const v = variants[0];
+    return {
+      ...p,
+      category: category?.name || null,
+      isErp: Boolean(erpId),
+      variantCount: _count.variants,
+      grossWeight: v?.grossWeight != null ? Number(v.grossWeight) : null,
+      purity: v?.purity?.name || null,
+      metalColor: v?.metalColor?.name || null,
+      size: v?.size || null,
+    };
   });
 }

@@ -1,3 +1,4 @@
+import prisma from "../../config/prismaClient.js";
 import { successResponse } from "../../utils/responseHandler.js";
 import {
   listProducts,
@@ -18,6 +19,13 @@ function canSeePrivate(req) {
   return Boolean(u?.retailerId);
 }
 
+async function isApprovedRetailer(req) {
+  const retailerId = req.session?.user?.retailerId;
+  if (!retailerId) return false;
+  const r = await prisma.retailer.findUnique({ where: { id: retailerId }, select: { status: true } });
+  return r?.status === "APPROVED";
+}
+
 export async function list(req, res, next) {
   try {
     const query = listQuerySchema.parse(req.query);
@@ -31,16 +39,19 @@ export async function list(req, res, next) {
 export async function detail(req, res, next) {
   try {
     const { slug } = slugParamSchema.parse(req.params);
-    const data = await getProductBySlug(slug, { canSeePrivate: canSeePrivate(req) });
+    const data = await getProductBySlug(slug, {
+      canSeePrivate: canSeePrivate(req),
+      canSeeTradeTerms: await isApprovedRetailer(req),
+    });
     return successResponse(res, 200, "OK", data);
   } catch (err) {
     next(err);
   }
 }
 
-export async function facets(_req, res, next) {
+export async function facets(req, res, next) {
   try {
-    const data = await listFacets();
+    const data = await listFacets({ canSeePrivate: canSeePrivate(req) });
     return successResponse(res, 200, "OK", data);
   } catch (err) {
     next(err);

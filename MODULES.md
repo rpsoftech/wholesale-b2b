@@ -351,6 +351,24 @@ Backend uses the GIN/trigram/full-text indexes already in DB.
 - Always create `SyncLog` row first with status RUNNING; update at end.
 - On failure: status FAILED, save errorMessage + errorDetails, alert admins via Notification.
 
+### As built (2026-09-30)
+
+- **ERP:** `ERP_BASE_URL` (default `https://jwelly.rpgold.in/v1`, no auth). Endpoints used: `/api/products/all?limit&offset`
+  (page until a short page — the response `total` is only the page size), `/api/categories`, `/api/purities`,
+  `/api/stone-types`, `/api/metal-colors`, `/api/occasions`.
+- **Endpoints:** `GET /admin/sync/status`, `POST /admin/sync/run {scope: all|products|masters}` (202, runs in background,
+  409 if a run is RUNNING in any process), `GET /admin/sync/logs`, `GET /admin/sync/logs/:id`.
+- **Schedule:** products every 30 min, masters daily 02:30 IST. Env: `ERP_SYNC_ENABLED=false` to switch off,
+  `ERP_SYNC_PRODUCTS_CRON`, `ERP_SYNC_MASTERS_CRON`.
+- **Mapping:** ERP category → `Collection` (by `erpId`); storefront `Category` derived from the ERP item name
+  (`erpCategoryMap.js`: VITTY→rings, BUTTY/LATKAN/KANSER→earrings, PENDAL→pendants, LUCKY→bracelets…) only on create —
+  admin re-files are never overwritten. Purity from variant `vSellTunch` → `"<tunch>M"` (e.g. 92 → 92M).
+  Variant stores `tunch` / `wastage` (shown only to KYC-approved retailers).
+- **Ownership:** ERP owns name, sku, productType, weights, purity, tunch, wastage, `erpActive`. Admin owns images,
+  description, category, flags, visibility, `isActive`. Storefront shows a product only when `isActive` and
+  `erpActive !== false`. Products dropped by the ERP get `erpActive=false` — never deleted.
+- **Diff-based:** unchanged rows are skipped (~5 s for 1,002 products); first import ~60 s.
+
 ---
 
 ## Module 10 — notification
@@ -421,7 +439,7 @@ A module is "done" when:
 | 4 | adminProfile (self mgmt) | 🔲 Pending | |
 | 5 | masters CRUD | 🔲 Pending | |
 | 6 | catalogue admin CRUD | 🔲 Pending | |
-| 7 | sync (ERP triggers + logs) | 🔲 Pending | |
+| 7 | sync (ERP triggers + logs) | ✅ Done (2026-09-30) | `server/modules/erpSync` — ERP `jwelly.rpgold.in/v1`, cron 30 min |
 | 8 | retailerManagement (admin approval) | 🔲 Pending | |
 | 9 | enquiry admin side | 🔲 Pending | |
 | 10 | quotation admin side | 🔲 Pending | |

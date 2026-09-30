@@ -8,6 +8,8 @@ import {
   forgot,
   reset,
   me,
+  updateMe,
+  changePassword,
 } from "./adminAuthController.js";
 
 const router = Router();
@@ -24,5 +26,7 @@ router.post("/reset-password", reset);
 // Authenticated
 router.post("/logout", requireAdmin, logout);
 router.get("/me", requireAdmin, me);
+router.patch("/me", requireAdmin, updateMe);
+router.post("/change-password", requireAdmin, changePassword);
 
 export default router;

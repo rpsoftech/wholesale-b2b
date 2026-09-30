@@ -16,6 +16,12 @@ import {
   siteSettingsAdminRouter,
 } from "./siteSettings/siteSettingsRoute.js";
 import publicCatalogueRoutes from "./publicCatalogue/publicCatalogueRoute.js";
+import erpSyncRoutes from "./erpSync/erpSyncRoute.js";
+import adminCatalogueRoutes from "./adminCatalogue/adminCatalogueRoute.js";
+import {
+  pageContentPublicRouter,
+  pageContentAdminRouter,
+} from "./pageContent/pageContentRoute.js";
 
 // =============================================================================
 // Master API Router
@@ -56,10 +62,14 @@ router.use("/admin/retailers", retailerRoutes);
 router.use("/admin/enquiries", adminEnquiryRoutes);
 router.use("/admin/products", adminProductRoutes);
 router.use("/admin/media", mediaRoutes);
+router.use("/admin/sync", erpSyncRoutes);
+router.use("/admin/catalogue", adminCatalogueRoutes);
 router.use("/admin/notifications", notificationRoutes);
 router.use("/admin/settings", siteSettingsAdminRouter);
+router.use("/admin/pages", pageContentAdminRouter);
 router.use("/admin", permissionRoutes);
 router.use("/public/settings", siteSettingsPublicRouter);
 router.use("/public/products", publicCatalogueRoutes);
+router.use("/public/pages", pageContentPublicRouter);
 
 export default router;

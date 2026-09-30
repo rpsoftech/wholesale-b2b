@@ -41,7 +41,11 @@ router.get("/:slug", async (req, res) => {
   try {
     const product = await prisma.product.findFirst({
       where: {
-        OR: [{ slug }, { sku: slug }],
+        AND: [
+          { OR: [{ slug }, { sku: slug }] },
+          // Manual products have erpActive = null; `not: false` would drop them.
+          { OR: [{ erpActive: null }, { erpActive: true }] },
+        ],
         isActive: true,
         // Private products still get a preview — share links for retailers
         // include trade-only items. The SPA still gates access.

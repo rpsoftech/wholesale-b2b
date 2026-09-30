@@ -8,7 +8,11 @@ import {
   requestResubmit,
   suspendRetailer,
   reinstateRetailer,
+  markEmailVerified,
+  getRetailerKycDocument,
+  retailerStats,
 } from "./retailerService.js";
+import { sendKycFile } from "../../utils/kycFiles.js";
 import {
   listQuerySchema,
   idParamSchema,
@@ -16,6 +20,14 @@ import {
   optionalReasonSchema,
   adminCreateRetailerSchema,
 } from "./retailerValidator.js";
+
+export async function stats(_req, res, next) {
+  try {
+    return successResponse(res, 200, "OK", await retailerStats());
+  } catch (err) {
+    next(err);
+  }
+}
 
 export async function list(req, res, next) {
   try {
@@ -95,6 +107,26 @@ export async function reinstate(req, res, next) {
     const { id } = idParamSchema.parse(req.params);
     const result = await reinstateRetailer(id, req.admin.id);
     return successResponse(res, 200, "Retailer reinstated", result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyEmail(req, res, next) {
+  try {
+    const { id } = idParamSchema.parse(req.params);
+    const result = await markEmailVerified(id);
+    return successResponse(res, 200, "Email marked as verified", result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Stream a retailer's KYC document to an admin with RETAILER_VIEW. */
+export async function kycFile(req, res, next) {
+  try {
+    const doc = await getRetailerKycDocument(req.params.id, req.params.type);
+    return await sendKycFile(res, doc);
   } catch (err) {
     next(err);
   }

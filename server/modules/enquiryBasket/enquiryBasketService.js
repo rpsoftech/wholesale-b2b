@@ -28,6 +28,7 @@ const ITEM_INCLUDE = {
           sku: true,
           slug: true,
           isActive: true,
+          erpActive: true,
           images: {
             where: { isPrimary: true },
             select: { imageUrl: true },
@@ -66,7 +67,8 @@ function shapeItem(item) {
     purityName: v?.purity?.name || null,
     stoneTypeName: v?.stoneType?.name || null,
     imageUrl,
-    isAvailable: Boolean(v?.isActive && v?.product?.isActive),
+    // ERP pieces also need the ERP to still list them (erpActive null = manual).
+    isAvailable: Boolean(v?.isActive && v?.product?.isActive && v?.product?.erpActive !== false),
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };
@@ -138,10 +140,10 @@ export async function addItem(retailerId, { variantId, quantity, remark }) {
   // Verify variant exists + is active before mutating basket.
   const variant = await prisma.productVariant.findUnique({
     where: { id: variantId },
-    select: { id: true, isActive: true, product: { select: { isActive: true } } },
+    select: { id: true, isActive: true, product: { select: { isActive: true, erpActive: true } } },
   });
   if (!variant) throw new AppError("Product variant not found", 404);
-  if (!variant.isActive || !variant.product?.isActive) {
+  if (!variant.isActive || !variant.product?.isActive || variant.product?.erpActive === false) {
     throw new AppError("This product is not currently available", 400);
   }
 

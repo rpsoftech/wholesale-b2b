@@ -6,6 +6,9 @@ export const adminRetailerApi = {
   // params: { page, limit, status, search }
   list: (params) => api.get(base, { params }).then((r) => r.data),
 
+  // { PENDING, APPROVED, REJECTED, RESUBMIT_REQUIRED, SUSPENDED, ALL, awaitingReview }
+  stats: () => api.get(`${base}/stats`).then((r) => r.data.data),
+
   create: (payload) => api.post(base, payload).then((r) => r.data),
 
   detail: (id) => api.get(`${base}/${id}`).then((r) => r.data),
@@ -23,4 +26,7 @@ export const adminRetailerApi = {
 
   reinstate: (id) =>
     api.post(`${base}/${id}/reinstate`).then((r) => r.data),
+
+  verifyEmail: (id) =>
+    api.post(`${base}/${id}/verify-email`).then((r) => r.data),
 };

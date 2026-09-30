@@ -60,7 +60,7 @@ export default function PermissionsPage() {
         subtitle={
           <>
             {total} canonical permissions, seeded from{" "}
-            <code className="rounded-md bg-white/60 px-1.5 py-0.5 text-[11px] font-mono text-slate-600 ring-1 ring-white">
+            <code className="rounded-md bg-ivory px-1.5 py-0.5 text-[11px] font-mono text-muted-ink ring-1 ring-white">
               permissionConstants.js
             </code>{" "}
             · Read-only
@@ -68,31 +68,31 @@ export default function PermissionsPage() {
         }
       />
 
-      <div className="admin-card rounded-2xl p-3 mb-5">
+      <div className="admin-card rounded-xl p-3 mb-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search permissions, modules, or codes…"
-            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100"
+            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="admin-card rounded-2xl flex h-44 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+        <div className="admin-card rounded-xl flex h-44 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-ink/70" />
         </div>
       ) : Object.keys(filtered).length === 0 ? (
-        <div className="admin-card rounded-2xl py-12 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+        <div className="admin-card rounded-xl py-12 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-champagne text-gold">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <div className="mt-3 text-sm font-semibold text-slate-800">
+          <div className="mt-3 text-sm font-semibold text-ink">
             No permissions match
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-muted-ink">
             Try a different search term.
           </div>
         </div>
@@ -101,47 +101,47 @@ export default function PermissionsPage() {
           {Object.entries(filtered).map(([module, perms]) => {
             const open = openModules[module] !== false;
             return (
-              <div key={module} className="admin-card rounded-2xl overflow-hidden">
+              <div key={module} className="admin-card rounded-xl overflow-hidden">
                 <button
                   onClick={() => toggle(module)}
-                  className="flex w-full items-center justify-between px-4 sm:px-6 py-4 hover:bg-white/40 transition"
+                  className="flex w-full items-center justify-between px-4 sm:px-6 py-4 hover:bg-ivory transition"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-champagne text-gold">
                       <Key className="h-4 w-4" />
                     </div>
                     <div className="text-left">
-                      <div className="text-sm font-semibold text-slate-800">
+                      <div className="text-sm font-semibold text-ink">
                         {module}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-muted-ink">
                         {perms.length} permission{perms.length === 1 ? "" : "s"}
                       </div>
                     </div>
                   </div>
                   <ChevronDown
-                    className={`h-4 w-4 text-slate-400 transition-transform ${
+                    className={`h-4 w-4 text-muted-ink/70 transition-transform ${
                       open ? "" : "-rotate-90"
                     }`}
                   />
                 </button>
 
                 {open && (
-                  <div className="border-t border-white/60">
+                  <div className="border-t border-line">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                       {perms.map((p) => (
                         <div
                           key={p.id}
-                          className="flex items-start gap-2.5 px-4 sm:px-6 py-3 border-b border-white/40 last:border-b-0 md:[&:nth-last-child(-n+3)]:border-b-0 md:[&:nth-child(odd)]:border-r lg:[&:nth-child(odd)]:border-r-0 lg:[&:not(:nth-child(3n))]:border-r md:border-white/40 hover:bg-white/40 transition"
+                          className="flex items-start gap-2.5 px-4 sm:px-6 py-3 border-b border-line last:border-b-0 md:[&:nth-last-child(-n+3)]:border-b-0 md:[&:nth-child(odd)]:border-r lg:[&:nth-child(odd)]:border-r-0 lg:[&:not(:nth-child(3n))]:border-r md:border-line hover:bg-ivory transition"
                         >
-                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/60 text-blue-500 ring-1 ring-white">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ivory text-gold ring-1 ring-white">
                             <Key className="h-3 w-3" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm text-slate-800 font-medium">
+                            <div className="text-sm text-ink font-medium">
                               {p.label}
                             </div>
-                            <code className="text-[10px] text-slate-500 font-mono break-all">
+                            <code className="text-[10px] text-muted-ink font-mono break-all">
                               {p.name}
                             </code>
                           </div>

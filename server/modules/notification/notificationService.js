@@ -28,7 +28,7 @@ export async function listNotifications(scope, { page, limit, status }) {
   if (scope.audience === "RETAILER") where.retailerId = scope.retailerId;
   if (status) where.status = status;
 
-  const [total, rows, unread] = await prisma.$transaction([
+  const [total, rows, unread] = await Promise.all([
     prisma.notification.count({ where }),
     prisma.notification.findMany({
       where,
@@ -54,7 +54,7 @@ export async function getSummary(scope) {
   const where = { audience: scope.audience };
   if (scope.audience === "RETAILER") where.retailerId = scope.retailerId;
 
-  const [unread, recent] = await prisma.$transaction([
+  const [unread, recent] = await Promise.all([
     prisma.notification.count({ where: { ...where, status: "UNREAD" } }),
     prisma.notification.findMany({
       where,

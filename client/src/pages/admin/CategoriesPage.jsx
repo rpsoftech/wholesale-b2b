@@ -1,70 +1,36 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import {
   Plus,
   Search,
   Edit2,
   Trash2,
   FolderTree,
-  ChevronRight,
-  Tag,
   Package,
-  SlidersHorizontal,
-  GripVertical,
-  ArrowRight,
-  Layers,
   CheckCircle2,
   Folders,
   Eye,
+  ImageOff,
+  ExternalLink,
+  ArrowRight,
+  Loader2,
 } from "lucide-react";
 import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
-
-const CATEGORIES = [
-  {
-    id: 1,
-    name: "Rings",
-    slug: "rings",
-    products: 142,
-    children: ["Engagement", "Wedding Bands", "Cocktail", "Bridal Set"],
-    active: true,
-    updated: "2h ago",
-  },
-  {
-    id: 2,
-    name: "Necklaces",
-    slug: "necklaces",
-    products: 98,
-    children: ["Choker", "Mangalsutra", "Long Chain", "Pendant Set"],
-    active: true,
-    updated: "1d ago",
-  },
-  {
-    id: 3,
-    name: "Earrings",
-    slug: "earrings",
-    products: 76,
-    children: ["Studs", "Jhumkas", "Drops", "Hoops"],
-    active: true,
-    updated: "3d ago",
-  },
-  {
-    id: 4,
-    name: "Bangles",
-    slug: "bangles",
-    products: 64,
-    children: ["Kada", "Bracelet", "Kangan"],
-    active: true,
-    updated: "5d ago",
-  },
-  {
-    id: 5,
-    name: "Pendants",
-    slug: "pendants",
-    products: 41,
-    children: ["Religious", "Initials", "Solitaire"],
-    active: false,
-    updated: "2w ago",
-  },
-];
+import ImageUpload from "../../components/AdminLayout/ImageUpload.jsx";
+import { adminCatalogueApi } from "../../api/adminCatalogue";
+import {
+  Kpi,
+  Tabs,
+  StatusChip,
+  Toggle,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+  Thumb,
+  FormDialog,
+} from "./catalogueUi.jsx";
+import { errMsg, fmtNum, fmtRel, INPUT_CLS, LABEL_CLS, parseSort, optUrl, isValidUrl } from "./catalogueFormat.js";
 
 const TABS = [
   { key: "all", label: "All" },
@@ -72,353 +38,414 @@ const TABS = [
   { key: "inactive", label: "Inactive" },
 ];
 
+const SORTS = [
+  { key: "order", label: "Sort order" },
+  { key: "name", label: "Name A–Z" },
+  { key: "products", label: "Most products" },
+];
+
 export default function CategoriesPage() {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [tab, setTab] = useState("all");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(CATEGORIES[0].id);
+  const [sort, setSort] = useState("order");
+  const [editing, setEditing] = useState(null); // null | "new" | row
+  const [deletingId, setDeletingId] = useState(null);
+
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const data = await adminCatalogueApi.categories();
+      setRows(Array.isArray(data) ? data : []);
+    } catch (e) {
+      setError(errMsg(e, "Failed to load categories"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const counts = useMemo(
+    () => ({
+      all: rows.length,
+      active: rows.filter((c) => c.isActive).length,
+      inactive: rows.filter((c) => !c.isActive).length,
+    }),
+    [rows],
+  );
+
+  const totals = useMemo(
+    () =>
+      rows.reduce(
+        (a, c) => ({
+          products: a.products + (c.productCount || 0),
+          live: a.live + (c.liveCount || 0),
+          noImg: a.noImg + (c.withoutImages || 0),
+        }),
+        { products: 0, live: 0, noImg: 0 },
+      ),
+    [rows],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CATEGORIES.filter((c) => {
-      if (tab === "active" && !c.active) return false;
-      if (tab === "inactive" && c.active) return false;
-      if (q && !`${c.name} ${c.slug}`.toLowerCase().includes(q)) return false;
+    const list = rows.filter((c) => {
+      if (tab === "active" && !c.isActive) return false;
+      if (tab === "inactive" && c.isActive) return false;
+      if (q && !`${c.name} ${c.slug} ${c.description || ""}`.toLowerCase().includes(q))
+        return false;
       return true;
     });
-  }, [tab, query]);
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    if (sort === "name") list.sort(byName);
+    else if (sort === "products")
+      list.sort((a, b) => (b.productCount || 0) - (a.productCount || 0) || byName(a, b));
+    else list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || byName(a, b));
+    return list;
+  }, [rows, tab, query, sort]);
 
-  const tabCounts = {
-    all: CATEGORIES.length,
-    active: CATEGORIES.filter((c) => c.active).length,
-    inactive: CATEGORIES.filter((c) => !c.active).length,
+  const onDelete = async (c) => {
+    if (
+      !window.confirm(
+        `Delete category "${c.name}"? Its storefront page /catalogue/${c.slug} will stop working.`,
+      )
+    )
+      return;
+    setDeletingId(c.id);
+    try {
+      await adminCatalogueApi.deleteCategory(c.id);
+      toast.success(`Category "${c.name}" deleted`);
+      setRows((prev) => prev.filter((x) => x.id !== c.id));
+    } catch (e) {
+      toast.error(errMsg(e, "Delete failed"));
+    } finally {
+      setDeletingId(null);
+    }
   };
-
-  const selected =
-    filtered.find((c) => c.id === selectedId) ||
-    filtered[0] ||
-    CATEGORIES.find((c) => c.id === selectedId) ||
-    CATEGORIES[0];
-
-  const totalProducts = CATEGORIES.reduce((s, c) => s + c.products, 0);
-  const totalSubs = CATEGORIES.reduce((s, c) => s + c.children.length, 0);
 
   return (
     <div>
       <PageHeader
         title="Categories"
-        subtitle="Top-level product taxonomy. Drives the PLP filter sidebar and storefront navigation."
+        subtitle="Storefront product taxonomy. Drives the catalogue filters and each /catalogue/<slug> page."
         actions={
-          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
+          <button
+            type="button"
+            onClick={() => setEditing("new")}
+            className="admin-cta flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium"
+          >
             <Plus className="h-4 w-4" /> New Category
           </button>
         }
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <Kpi label="Total categories" value={CATEGORIES.length} icon={Folders} tone="slate" />
-        <Kpi label="Active" value={tabCounts.active} icon={CheckCircle2} tone="emerald" />
-        <Kpi label="Subcategories" value={totalSubs} icon={Layers} tone="blue" />
-        <Kpi label="Products linked" value={totalProducts} icon={Package} tone="amber" />
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+        <Kpi label="Categories" value={loading ? "—" : fmtNum(rows.length)} icon={Folders} tone="ink" />
+        <Kpi label="Active" value={loading ? "—" : fmtNum(counts.active)} icon={CheckCircle2} tone="emerald" />
+        <Kpi label="Products" value={loading ? "—" : fmtNum(totals.products)} icon={Package} />
+        <Kpi label="Live" value={loading ? "—" : fmtNum(totals.live)} icon={Eye} sub="products on storefront" />
+        <Kpi label="No images" value={loading ? "—" : fmtNum(totals.noImg)} icon={ImageOff} tone={totals.noImg ? "red" : "emerald"} sub="products to photograph" />
       </div>
 
-      {/* Tabs + search */}
+      {/* Tabs + search + sort */}
       <div className="flex flex-col gap-3 mb-5 lg:flex-row lg:items-center">
-        <div className="admin-card rounded-2xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 sm:px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
-                tab === t.key
-                  ? "admin-active text-slate-800"
-                  : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              {t.label}
-              <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                  tab === t.key
-                    ? "bg-blue-500 text-white"
-                    : "bg-white/60 text-slate-500"
-                }`}
-              >
-                {tabCounts[t.key]}
-              </span>
-            </button>
-          ))}
-        </div>
-
+        <Tabs tabs={TABS} value={tab} onChange={setTab} counts={counts} />
         <div className="flex items-center gap-2">
           <div className="relative flex-1 lg:w-64 lg:flex-initial">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search categories…"
-              className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100"
+              className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
             />
           </div>
-          <button
-            className="admin-glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80"
-            title="Filters"
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort"
+            className="admin-glass rounded-xl px-3 py-2.5 text-sm text-ink/80 outline-none focus:ring-2 focus:ring-gold/20"
           >
-            <SlidersHorizontal className="h-4 w-4" />
-          </button>
+            {SORTS.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {/* Split: list + detail */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        {/* List rail */}
-        <div className="admin-card rounded-2xl p-2.5 self-start">
-          <div className="px-2 pt-2 pb-2 flex items-center justify-between">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-              {filtered.length}{" "}
-              {filtered.length === 1 ? "category" : "categories"}
-            </div>
-            <button className="text-xs font-medium text-slate-500 hover:text-blue-600">
-              Sort by name
-            </button>
-          </div>
-
-          <div className="space-y-1">
-            {filtered.map((c) => {
-              const isSelected = selected && selected.id === c.id;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => setSelectedId(c.id)}
-                  className={`w-full flex items-center gap-3 rounded-xl px-3 py-3 text-left transition ${
-                    isSelected ? "admin-active" : "hover:bg-white/60"
-                  }`}
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                    <FolderTree className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-800 truncate">
-                        {c.name}
-                      </span>
-                      {!c.active && (
-                        <span className="rounded-md border border-slate-300 text-slate-500 bg-white px-1.5 text-[10px] font-medium">
-                          Inactive
-                        </span>
-                      )}
+      {loading ? (
+        <LoadingState label="Loading categories…" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => { setLoading(true); load(); }} />
+      ) : (
+        <div className="admin-card rounded-xl overflow-hidden">
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={FolderTree}
+              title={rows.length ? "No categories match" : "No categories yet"}
+              hint={rows.length ? "Try a different tab or clear the search." : "Create the first category to organise products."}
+            />
+          ) : (
+            <>
+              {/* Desktop */}
+              <div className="hidden md:block">
+                <div className="grid grid-cols-[minmax(0,2.4fr)_0.8fr_0.8fr_0.9fr_0.6fr_0.8fr_minmax(0,2fr)] gap-4 px-5 py-3 text-xs font-medium text-muted-ink/70 border-b border-line">
+                  <span>Category</span>
+                  <span className="text-right">Products</span>
+                  <span className="text-right">Live</span>
+                  <span className="text-right">No image</span>
+                  <span className="text-right">Order</span>
+                  <span>Status</span>
+                  <span className="text-right">Actions</span>
+                </div>
+                {filtered.map((c) => (
+                  <div
+                    key={c.id}
+                    className="grid grid-cols-[minmax(0,2.4fr)_0.8fr_0.8fr_0.9fr_0.6fr_0.8fr_minmax(0,2fr)] items-center gap-4 px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-ivory transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Thumb src={c.imageUrl} name={c.name} icon={FolderTree} />
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-ink truncate">{c.name}</div>
+                        <div className="text-[11px] text-muted-ink truncate">
+                          <span className="font-mono">/{c.slug}</span>
+                          {c.description ? ` · ${c.description}` : ""}
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                      <span className="font-mono">/{c.slug}</span>
-                      <span className="text-slate-300">·</span>
-                      <span>{c.products} products</span>
-                      <span className="text-slate-300">·</span>
-                      <span>{c.children.length} subs</span>
-                    </div>
-                  </div>
-                  <ChevronRight
-                    className={`h-4 w-4 shrink-0 transition ${
-                      isSelected ? "text-blue-600" : "text-slate-300"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-
-            {filtered.length === 0 && (
-              <div className="px-3 py-12 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-                  <FolderTree className="h-6 w-6" />
-                </div>
-                <div className="mt-3 text-sm font-semibold text-slate-800">
-                  No categories found
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  Try a different tab or clear the search.
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Detail pane */}
-        {selected && (
-          <div className="admin-card rounded-2xl flex flex-col">
-            {/* Header */}
-            <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-white/50 flex items-start justify-between gap-3 flex-wrap">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-                  <FolderTree className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-semibold text-slate-800 truncate">
-                      {selected.name}
-                    </h2>
-                    <span
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-medium ${
-                        selected.active
-                          ? "border-emerald-400 text-emerald-600 bg-white"
-                          : "border-slate-300 text-slate-500 bg-white"
-                      }`}
-                    >
-                      {selected.active ? "Active" : "Inactive"}
+                    <span className="text-right text-sm font-medium text-ink/80">{fmtNum(c.productCount)}</span>
+                    <span className="text-right text-sm text-ink/80">{fmtNum(c.liveCount)}</span>
+                    <span className={`text-right text-sm ${c.withoutImages ? "text-red-600" : "text-muted-ink"}`}>
+                      {fmtNum(c.withoutImages)}
                     </span>
+                    <span className="text-right text-sm text-muted-ink">{c.sortOrder ?? 0}</span>
+                    <span title={`Updated ${fmtRel(c.updatedAt)}`}>
+                      <StatusChip active={c.isActive} />
+                    </span>
+                    <RowActions c={c} onEdit={() => setEditing(c)} onDelete={() => onDelete(c)} deleting={deletingId === c.id} />
                   </div>
-                  <div className="mt-1 font-mono text-xs text-slate-500">
-                    /category/{selected.slug}
-                  </div>
-                </div>
+                ))}
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  title="Preview"
-                  className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80"
-                >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
-                  title="Edit"
-                  className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </button>
-                <button
-                  title="Delete"
-                  className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-red-600 hover:bg-white/80"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Stats strip */}
-            <div className="grid grid-cols-3 divide-x divide-white/50 border-b border-white/50">
-              <Stat label="Products" value={selected.products} />
-              <Stat label="Subcategories" value={selected.children.length} />
-              <Stat label="Updated" value={selected.updated} />
-            </div>
-
-            {/* Subcategories */}
-            <div className="px-5 sm:px-6 py-5">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                  Subcategories
-                </div>
-                <button className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline">
-                  <Plus className="h-3.5 w-3.5" /> Add subcategory
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {selected.children.map((ch, i) => {
-                  const fakeCount = Math.max(
-                    4,
-                    Math.round(selected.products / selected.children.length) -
-                      i * 3,
-                  );
-                  return (
-                    <div
-                      key={ch}
-                      className="admin-glass rounded-xl flex items-center gap-3 px-3 py-2.5 group"
-                    >
-                      <GripVertical className="h-4 w-4 text-slate-300 shrink-0 cursor-grab" />
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/60 text-slate-500 shrink-0">
-                        <Tag className="h-3.5 w-3.5" />
-                      </div>
+              {/* Mobile */}
+              <div className="md:hidden">
+                {filtered.map((c) => (
+                  <div key={c.id} className="px-4 py-3.5 border-b border-line last:border-b-0">
+                    <div className="flex items-start gap-3">
+                      <Thumb src={c.imageUrl} name={c.name} icon={FolderTree} />
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-slate-800 truncate">
-                          {ch}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-ink truncate">{c.name}</span>
+                          <StatusChip active={c.isActive} />
                         </div>
-                        <div className="text-[11px] text-slate-500">
-                          {fakeCount} products
+                        <div className="text-[11px] font-mono text-muted-ink truncate">/{c.slug}</div>
+                        <div className="mt-1 text-[11px] text-muted-ink flex flex-wrap gap-x-2">
+                          <span>{fmtNum(c.productCount)} products</span>
+                          <span>· {fmtNum(c.liveCount)} live</span>
+                          <span className={c.withoutImages ? "text-red-600" : ""}>· {fmtNum(c.withoutImages)} no image</span>
+                          <span>· order {c.sortOrder ?? 0}</span>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                        <button
-                          title="Edit"
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white/80"
-                        >
-                          <Edit2 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          title="Delete"
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-red-600 hover:bg-white/80"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
                       </div>
                     </div>
-                  );
-                })}
-
-                {selected.children.length === 0 && (
-                  <div className="py-10 text-center text-sm text-slate-500">
-                    No subcategories yet. Add one to organise products further.
+                    <div className="mt-2.5">
+                      <RowActions c={c} onEdit={() => setEditing(c)} onDelete={() => onDelete(c)} deleting={deletingId === c.id} mobile />
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
+            </>
+          )}
+        </div>
+      )}
 
-              <div className="mt-5 pt-4 border-t border-white/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="text-xs text-slate-500">
-                  Showing{" "}
-                  <span className="font-medium text-slate-700">
-                    {selected.children.length}
-                  </span>{" "}
-                  subcategories under{" "}
-                  <span className="font-medium text-slate-700">
-                    {selected.name}
-                  </span>
-                  .
-                </div>
-                <button className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
-                  View linked products
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+      {editing && (
+        <CategoryDialog
+          category={editing === "new" ? null : editing}
+          nextSort={rows.reduce((m, c) => Math.max(m, c.sortOrder ?? 0), 0) + 1}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function RowActions({ c, onEdit, onDelete, deleting, mobile }) {
+  return (
+    <div className={`flex items-center gap-1 ${mobile ? "justify-between" : "justify-end"}`}>
+      <div className="flex items-center gap-3 mr-1">
+        <Link
+          to={`/admin/products?category=${encodeURIComponent(c.slug)}`}
+          className="flex items-center gap-1 text-xs font-medium text-gold hover:underline whitespace-nowrap"
+        >
+          View products <ArrowRight className="h-3 w-3" />
+        </Link>
+        <a
+          href={`/catalogue/${encodeURIComponent(c.slug)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 text-xs font-medium text-muted-ink hover:text-gold whitespace-nowrap"
+        >
+          View on site <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          title="Edit"
+          aria-label={`Edit ${c.name}`}
+          onClick={onEdit}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-ink hover:bg-white hover:text-ink transition"
+        >
+          <Edit2 className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Delete"
+          aria-label={`Delete ${c.name}`}
+          onClick={onDelete}
+          disabled={deleting}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-red-600 hover:bg-white transition disabled:opacity-50"
+        >
+          {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+        </button>
       </div>
     </div>
   );
 }
 
-function Kpi({ label, value, tone, icon: Icon }) {
-  const toneMap = {
-    blue: "bg-blue-100 text-blue-600",
-    emerald: "bg-emerald-100 text-emerald-600",
-    amber: "bg-amber-100 text-amber-700",
-    slate: "bg-white/60 text-slate-700",
+function CategoryDialog({ category, nextSort, onClose, onSaved }) {
+  const isEdit = Boolean(category);
+  const [name, setName] = useState(category?.name || "");
+  const [description, setDescription] = useState(category?.description || "");
+  const [imageUrl, setImageUrl] = useState(category?.imageUrl || "");
+  const [sortOrder, setSortOrder] = useState(String(category?.sortOrder ?? nextSort));
+  const [isActive, setIsActive] = useState(category ? Boolean(category.isActive) : true);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    const n = name.trim();
+    if (n.length < 2) return toast.error("Name must be at least 2 characters");
+    const so = parseSort(sortOrder);
+    if (Number.isNaN(so)) return toast.error("Sort order must be a whole number 0–9999");
+    const img = optUrl(imageUrl);
+    if (!isValidUrl(img)) return toast.error("Image URL must be a full http(s) link");
+
+    const body = {
+      name: n,
+      description: description.trim() || null,
+      imageUrl: img,
+      isActive,
+      ...(so !== undefined ? { sortOrder: so } : {}),
+    };
+    setSaving(true);
+    try {
+      if (isEdit) {
+        // Send only what changed.
+        const patch = {};
+        if (body.name !== category.name) patch.name = body.name;
+        if (body.description !== (category.description ?? null)) patch.description = body.description;
+        if (body.imageUrl !== (category.imageUrl ?? null)) patch.imageUrl = body.imageUrl;
+        if (body.isActive !== category.isActive) patch.isActive = body.isActive;
+        if (so !== undefined && so !== category.sortOrder) patch.sortOrder = so;
+        if (!Object.keys(patch).length) {
+          onClose();
+          return;
+        }
+        await adminCatalogueApi.updateCategory(category.id, patch);
+        toast.success("Category updated");
+      } else {
+        await adminCatalogueApi.createCategory(body);
+        toast.success(`Category "${n}" created`);
+      }
+      onSaved();
+    } catch (e) {
+      toast.error(errMsg(e, "Save failed"));
+    } finally {
+      setSaving(false);
+    }
   };
-  return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
-      <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${toneMap[tone]}`}
-      >
-        {Icon && <Icon className="h-5 w-5" />}
-      </div>
-      <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-          {label}
-        </div>
-        <div className="mt-1 text-2xl sm:text-3xl font-semibold text-slate-800">
-          {value}
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function Stat({ label, value }) {
   return (
-    <div className="px-5 py-4">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-        {label}
+    <FormDialog
+      open
+      onClose={onClose}
+      icon={FolderTree}
+      title={isEdit ? `Edit category: ${category.name}` : "New category"}
+      description={
+        isEdit
+          ? `Public URL /catalogue/${category.slug} stays the same even if you rename it.`
+          : "The storefront URL (slug) is generated from the name and never changes."
+      }
+      onSubmit={submit}
+      saving={saving}
+      submitLabel={isEdit ? "Save changes" : "Create category"}
+    >
+      <div>
+        <label className={LABEL_CLS} htmlFor="cat-name">Name</label>
+        <input
+          id="cat-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Nose Pins"
+          maxLength={60}
+          disabled={saving}
+          autoFocus
+          className={INPUT_CLS}
+        />
       </div>
-      <div className="mt-1 text-base sm:text-lg font-semibold text-slate-800">
-        {value}
+      <div>
+        <label className={LABEL_CLS} htmlFor="cat-desc">Description</label>
+        <textarea
+          id="cat-desc"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Optional — shown on the category page"
+          maxLength={500}
+          rows={3}
+          disabled={saving}
+          className={`${INPUT_CLS} resize-none`}
+        />
       </div>
-    </div>
+      <ImageUpload
+        label="Category image"
+        hint="Square works best · used on the home rail"
+        value={imageUrl}
+        onChange={setImageUrl}
+        namePrefix={`category-${category?.slug || name || "new"}`}
+        aspect="aspect-[3/2]"
+        disabled={saving}
+      />
+      <div className="grid grid-cols-2 gap-4 items-end">
+        <div>
+          <label className={LABEL_CLS} htmlFor="cat-sort">Sort order</label>
+          <input
+            id="cat-sort"
+            type="number"
+            min={0}
+            max={9999}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            disabled={saving}
+            className={INPUT_CLS}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 admin-glass rounded-xl px-4 py-2.5">
+          <span className="text-sm text-ink/80">{isActive ? "Active" : "Inactive"}</span>
+          <Toggle checked={isActive} onChange={setIsActive} disabled={saving} label="Active" />
+        </div>
+      </div>
+    </FormDialog>
   );
 }

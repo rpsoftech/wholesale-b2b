@@ -2,13 +2,13 @@ import { useState, useEffect, Suspense } from "react";
 import { Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
-import lazyWithReload from "./utils/lazyWithReload.js";
+import lazyWithReload, { prefetchRoutes } from "./utils/lazyWithReload.js";
 import RequireAdmin from "./components/RequireAdmin.jsx";
 import RequireRetailer from "./components/RequireRetailer.jsx";
 import BrandLoader from "./components/brand/BrandLoader.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import HomePage from "./pages/home/HomePage.jsx";
-import { CATEGORIES } from "./components/catalogue/_data";
+import { useCatalogueFacets } from "./lib/useCatalogueFacets";
 
 // Code-split every route below the landing page. The public visitor no
 // longer downloads the admin bundle (charts, tables, ERP screens) just to
@@ -42,30 +42,54 @@ const MastersPage = lazyWithReload(() => import("./pages/admin/MastersPage.jsx")
 const ProductsPage = lazyWithReload(() => import("./pages/admin/ProductsPage.jsx"));
 const EnquiriesPage = lazyWithReload(() => import("./pages/admin/EnquiriesPage.jsx"));
 const MediaGalleryPage = lazyWithReload(() => import("./pages/admin/MediaGalleryPage.jsx"));
-const LiveRatesPage = lazyWithReload(() => import("./pages/admin/LiveRatesPage.jsx"));
+// Live Rates module is switched off until a rate feed exists.
+// const LiveRatesPage = lazyWithReload(() => import("./pages/admin/LiveRatesPage.jsx"));
 const ErpSyncPage = lazyWithReload(() => import("./pages/admin/ErpSyncPage.jsx"));
 const QuotationsPage = lazyWithReload(() => import("./pages/admin/QuotationsPage.jsx"));
 const AccountingPage = lazyWithReload(() => import("./pages/admin/AccountingPage.jsx"));
 const AnalyticsPage = lazyWithReload(() => import("./pages/admin/AnalyticsPage.jsx"));
 const SettingsPage = lazyWithReload(() => import("./pages/admin/SettingsPage.jsx"));
+const HomeCmsPage = lazyWithReload(() => import("./pages/admin/HomeCmsPage.jsx"));
+const AboutCmsPage = lazyWithReload(() => import("./pages/admin/AboutCmsPage.jsx"));
+const ContactCmsPage = lazyWithReload(() => import("./pages/admin/ContactCmsPage.jsx"));
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-white">
-      <div className="h-9 w-9 animate-spin rounded-full border-2 border-amber-200 border-t-amber-600" />
+    <div className="flex min-h-screen items-center justify-center bg-ivory">
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-line border-t-gold" />
     </div>
   );
 }
 
+// Lazy pages grouped by area for idle-time prefetching.
+const PUBLIC_ROUTES = [
+  HomePage, CataloguePage, ProductDetailPage, CollectionsLandingPage, AboutPage, ContactPage,
+  Login, Register, ForgotPassword, KycUpload, KycStatus,
+  RetailerPortalLayout, RetailerDashboard, RetailerEnquiries, RetailerProfile, RetailerBasket,
+];
+const ADMIN_ROUTES = [
+  AdminLayout, AdminDashboard, ProductsPage, CategoriesPage, CollectionsPage, MastersPage,
+  MediaGalleryPage, ErpSyncPage, HomeCmsPage, AboutCmsPage, ContactCmsPage, EnquiriesPage,
+  RetailersPage, RolesPage, PermissionsPage, AnalyticsPage, SettingsPage,
+];
+
 /**
- * Resolves /catalogue/:slug — a slug matching a category id (e.g. "pendants")
- * renders the filtered catalogue, anything else is treated as a product SKU.
- * Both /catalogue and /catalogue/:slug render this component, so switching
- * between the full catalogue and a category view never remounts the page.
+ * Resolves /catalogue/:slug — a slug matching a live category (from the
+ * catalogue facets, so admin-added categories work too) renders the filtered
+ * catalogue; anything else is a product slug or SKU (e.g. "mangal-sutra-ms0105"
+ * or "MS0105"). Both /catalogue and /catalogue/:slug render this component, so
+ * switching between the full catalogue and a category view never remounts.
  */
 function CatalogueRoute() {
   const { slug } = useParams();
-  const isCategory = !slug || CATEGORIES.some((c) => c.id === slug);
+  const { facets, loading } = useCatalogueFacets();
+  if (!slug) return <CataloguePage />;
+  // Facets are cached for the session, so this only waits on a cold deep link.
+  if (!facets && loading) return <RouteFallback />;
+  const isCategory = facets
+    ? facets.categories.some((c) => c.slug === slug)
+    : // Facets unavailable — ERP product slugs / SKUs always carry digits.
+      !/\d/.test(slug);
   return isCategory ? <CataloguePage /> : <ProductDetailPage />;
 }
 
@@ -78,16 +102,23 @@ export default function App() {
     return () => clearTimeout(t);
   }, []);
 
+  // Once the first page is up, download the other pages' code in idle time
+  // so the first click on any link opens instantly (no loading flash).
+  const inAdmin = location.pathname.startsWith("/admin");
+  useEffect(() => {
+    if (booting) return;
+    prefetchRoutes(inAdmin ? ADMIN_ROUTES : PUBLIC_ROUTES);
+  }, [booting, inAdmin]);
+
   return (
     <>
       <ScrollToTop />
       <AnimatePresence>
         {booting && <BrandLoader key="brand-loader" />}
       </AnimatePresence>
-      {/* Keyed to the pathname: if a page throws while rendering, only that
-          view shows the fallback, and navigating elsewhere remounts the
-          boundary so the rest of the site keeps working. */}
-      <ErrorBoundary key={location.pathname}>
+      {/* If a page throws, only that view shows the fallback; navigating to
+          another page clears it (resetKey) without remounting the app. */}
+      <ErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
           <Route path="/" element={<HomePage />} />
@@ -162,7 +193,7 @@ export default function App() {
             <Route path="media" element={<MediaGalleryPage />} />
 
             {/* Pricing & Inventory */}
-            <Route path="rates" element={<LiveRatesPage />} />
+            {/* <Route path="rates" element={<LiveRatesPage />} /> — Live Rates switched off */}
             <Route path="erp-sync" element={<ErpSyncPage />} />
 
             {/* Sales Pipeline */}
@@ -180,6 +211,9 @@ export default function App() {
 
             {/* Settings */}
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="home-cms" element={<HomeCmsPage />} />
+            <Route path="about-cms" element={<AboutCmsPage />} />
+            <Route path="contact-cms" element={<ContactCmsPage />} />
           </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

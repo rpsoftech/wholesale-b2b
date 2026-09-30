@@ -63,7 +63,7 @@ export default function ResetPassword() {
         <>
           Set a new
           <br />
-          <span className="gold-shimmer italic">password.</span>
+          <span className="text-gold-bright italic">password.</span>
         </>
       }
       subhead="Choose a strong password — at least 8 characters with a mix of letters, numbers and symbols."
@@ -77,14 +77,14 @@ export default function ResetPassword() {
           <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-100 to-emerald-200 ring-1 ring-emerald-300/60 mb-5">
             <CheckCircle2 className="h-9 w-9 text-emerald-600" />
           </div>
-          <h2 className="marcellus text-3xl text-slate-800">Password updated</h2>
-          <p className="mt-3 text-[14px] text-slate-600 max-w-sm">
+          <h2 className="marcellus text-3xl text-ink">Password updated</h2>
+          <p className="mt-3 text-[14px] text-muted-ink max-w-sm">
             Your password has been changed. Sign in with your new credentials.
           </p>
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="btn-gold mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-white"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-3 text-sm rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
           >
             Continue to sign in
             <ArrowRight className="h-4 w-4" />
@@ -93,10 +93,10 @@ export default function ResetPassword() {
       ) : (
         <div>
           <div className="mb-7">
-            <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
+            <h2 className="marcellus text-3xl sm:text-[2rem] text-ink leading-tight">
               Reset your password
             </h2>
-            <p className="mt-2 text-[14px] text-slate-600">
+            <p className="mt-2 text-[14px] text-muted-ink">
               Enter and confirm a new password for your retailer account.
             </p>
           </div>
@@ -127,7 +127,7 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowPwd((s) => !s)}
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-amber-700 hover:bg-slate-100"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-muted-ink/70 hover:text-gold hover:bg-champagne"
                   aria-label="Toggle password visibility"
                   tabIndex={-1}
                 >
@@ -154,7 +154,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 sm:py-3.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
             >
               {loading ? (
                 <>
@@ -172,13 +172,13 @@ export default function ResetPassword() {
 
           <Link
             to="/login"
-            className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-amber-700 transition-colors"
+            className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-muted-ink hover:text-gold transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to sign in
           </Link>
 
-          <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-muted-ink">
             <ShieldCheck className="h-3 w-3 text-emerald-600" />
             Reset links expire 30 minutes after they are sent
           </div>

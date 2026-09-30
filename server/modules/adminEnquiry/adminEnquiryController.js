@@ -7,6 +7,7 @@ import {
   setInternalNote,
   getStats,
   sendRetailerWhatsapp,
+  listRetailerMessages,
 } from "./adminEnquiryService.js";
 import {
   listQuerySchema,
@@ -83,8 +84,17 @@ export async function whatsapp(req, res, next) {
   try {
     const { id } = idParamSchema.parse(req.params);
     const body = sendWhatsappSchema.parse(req.body);
-    const data = await sendRetailerWhatsapp(id, body);
+    const data = await sendRetailerWhatsapp(id, req.admin?.id, body);
     return successResponse(res, 200, "WhatsApp message sent", data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function messages(req, res, next) {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 30);
+    return successResponse(res, 200, "OK", await listRetailerMessages({ limit }));
   } catch (err) {
     next(err);
   }

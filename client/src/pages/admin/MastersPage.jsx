@@ -1,526 +1,407 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   Plus,
   Edit2,
-  Trash2,
   Palette,
   Gem,
-  Scale,
   Sparkles,
+  CalendarHeart,
   Search,
   Layers,
-  Package,
   CheckCircle2,
-  Calendar,
-  SlidersHorizontal,
-  Star,
+  Database,
+  Package,
+  Lock,
 } from "lucide-react";
 import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
+import ImageUpload from "../../components/AdminLayout/ImageUpload.jsx";
+import { adminCatalogueApi, MASTER_TYPES } from "../../api/adminCatalogue";
+import {
+  Kpi,
+  Tabs,
+  StatusChip,
+  ErpChip,
+  Toggle,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+  FormDialog,
+} from "./catalogueUi.jsx";
+import { errMsg, fmtNum, fmtRel, INPUT_CLS, LABEL_CLS, parseSort } from "./catalogueFormat.js";
 
+// key = property in GET /masters; type = URL segment for POST/PATCH
 const TABS = [
-  { key: "metal-colors", label: "Metal Colors", icon: Palette },
-  { key: "purities", label: "Purities", icon: Gem },
-  { key: "weight-units", label: "Weight Units", icon: Scale },
-  { key: "stone-types", label: "Stone Types", icon: Sparkles },
+  { key: "purities", type: MASTER_TYPES.purities, label: "Purities", singular: "Purity", icon: Gem, usage: "variants" },
+  { key: "metalColors", type: MASTER_TYPES.metalColors, label: "Metal colours", singular: "Metal colour", icon: Palette, usage: "variants" },
+  { key: "stoneTypes", type: MASTER_TYPES.stoneTypes, label: "Stone types", singular: "Stone type", icon: Sparkles, usage: "variants" },
+  { key: "occasions", type: MASTER_TYPES.occasions, label: "Occasions", singular: "Occasion", icon: CalendarHeart, usage: "products" },
 ];
-
-const METAL_COLORS = [
-  { id: 1, name: "Yellow Gold", code: "YG", swatch: "bg-amber-300", used: 184, active: true },
-  { id: 2, name: "Rose Gold", code: "RG", swatch: "bg-amber-200", used: 142, active: true },
-  { id: 3, name: "White Gold", code: "WG", swatch: "bg-slate-200", used: 96, active: true },
-  { id: 4, name: "Two-Tone", code: "2T", swatch: "two-tone", used: 38, active: true },
-];
-
-const PURITIES = [
-  { id: 1, name: "22K", value: "22 Karat", fineness: 916, used: 220, active: true },
-  { id: 2, name: "18K", value: "18 Karat", fineness: 750, used: 168, active: true },
-  { id: 3, name: "14K", value: "14 Karat", fineness: 585, used: 52, active: true },
-  { id: 4, name: "925 Silver", value: "Sterling", fineness: 925, used: 74, active: false },
-];
-
-const WEIGHT_UNITS = [
-  { id: 1, name: "Gram", code: "g", base: true, ratio: "1.0000" },
-  { id: 2, name: "Carat", code: "ct", base: false, ratio: "0.2000" },
-  { id: 3, name: "Tola", code: "tola", base: false, ratio: "11.6638" },
-];
-
-const STONE_TYPES = [
-  { id: 1, name: "Diamond", code: "DIA", swatch: "bg-blue-100", used: 96, active: true },
-  { id: 2, name: "Polki", code: "POL", swatch: "bg-amber-100", used: 64, active: true },
-  { id: 3, name: "Ruby", code: "RUB", swatch: "bg-red-100", used: 42, active: true },
-  { id: 4, name: "Emerald", code: "EMR", swatch: "bg-emerald-100", used: 38, active: true },
-  { id: 5, name: "Pearl", code: "PRL", swatch: "bg-slate-100", used: 24, active: true },
-];
-
-const TAB_COUNTS = {
-  "metal-colors": METAL_COLORS.length,
-  purities: PURITIES.length,
-  "weight-units": WEIGHT_UNITS.length,
-  "stone-types": STONE_TYPES.length,
-};
-
-const ADD_LABEL = {
-  "metal-colors": "Add Metal Color",
-  purities: "Add Purity",
-  "weight-units": "Add Unit",
-  "stone-types": "Add Stone Type",
-};
+const TAB_BY_KEY = Object.fromEntries(TABS.map((t) => [t.key, t]));
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 export default function MastersPage() {
-  const [tab, setTab] = useState("metal-colors");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState("purities");
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState(null); // null | "new" | row
 
-  const totalEntries =
-    METAL_COLORS.length +
-    PURITIES.length +
-    WEIGHT_UNITS.length +
-    STONE_TYPES.length;
-  const totalLinked =
-    METAL_COLORS.reduce((s, x) => s + x.used, 0) +
-    PURITIES.reduce((s, x) => s + x.used, 0) +
-    STONE_TYPES.reduce((s, x) => s + x.used, 0);
-  const activeCount =
-    METAL_COLORS.filter((x) => x.active).length +
-    PURITIES.filter((x) => x.active).length +
-    STONE_TYPES.filter((x) => x.active).length +
-    WEIGHT_UNITS.length;
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const d = await adminCatalogueApi.masters();
+      setData(d || {});
+    } catch (e) {
+      setError(errMsg(e, "Failed to load masters"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const all = useMemo(() => TABS.flatMap((t) => data?.[t.key] || []), [data]);
+  const counts = useMemo(
+    () => Object.fromEntries(TABS.map((t) => [t.key, (data?.[t.key] || []).length])),
+    [data],
+  );
+  const current = TAB_BY_KEY[tab];
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...(data?.[tab] || [])]
+      .filter((r) => !q || `${r.name} ${r.slug} ${r.hexCode || ""}`.toLowerCase().includes(q))
+      .sort(
+        (a, b) =>
+          (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.name.localeCompare(b.name),
+      );
+  }, [data, tab, query]);
+
+  const dash = (v) => (loading ? "—" : fmtNum(v));
 
   return (
     <div>
       <PageHeader
         title="Masters"
-        subtitle="Reusable lookups consumed by PLP filters and PDP variant selectors."
+        subtitle="Lookups used by product variants and storefront filters. ERP-synced entries keep their ERP name."
         actions={
-          <>
-            <button className="admin-glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80">
-              <SlidersHorizontal className="h-4 w-4" /> Import
-            </button>
-            <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
-              <Plus className="h-4 w-4" /> {ADD_LABEL[tab]}
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => setEditing("new")}
+            disabled={loading || Boolean(error)}
+            className="admin-cta flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+          >
+            <Plus className="h-4 w-4" /> Add {current.singular}
+          </button>
         }
       />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <Kpi label="Total entries" value={totalEntries} icon={Layers} tone="slate" />
-        <Kpi label="Active lookups" value={activeCount} icon={CheckCircle2} tone="emerald" />
-        <Kpi label="Products tagged" value={totalLinked} icon={Package} tone="blue" />
-        <Kpi label="Last updated" value="Today" icon={Calendar} tone="amber" />
+        <Kpi label="Total entries" value={dash(all.length)} icon={Layers} tone="ink" />
+        <Kpi label="Active" value={dash(all.filter((r) => r.isActive).length)} icon={CheckCircle2} tone="emerald" />
+        <Kpi label="From ERP" value={dash(all.filter((r) => r.isErp).length)} icon={Database} />
+        <Kpi label="In use" value={dash(all.filter((r) => r.usageCount > 0).length)} icon={Package} sub="entries linked to products" />
       </div>
 
       {/* Tabs + search */}
       <div className="flex flex-col gap-3 mb-5 lg:flex-row lg:items-center">
-        <div className="admin-card rounded-2xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => {
-                setTab(t.key);
-                setQuery("");
-              }}
-              className={`flex items-center gap-2 rounded-xl px-3.5 sm:px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
-                tab === t.key
-                  ? "admin-active text-slate-800"
-                  : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              <t.icon className="h-4 w-4" />
-              {t.label}
-              <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                  tab === t.key
-                    ? "bg-blue-500 text-white"
-                    : "bg-white/60 text-slate-500"
-                }`}
-              >
-                {TAB_COUNTS[t.key]}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="relative flex-1 lg:w-72 lg:flex-initial">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Tabs
+          tabs={TABS}
+          value={tab}
+          onChange={(k) => {
+            setTab(k);
+            setQuery("");
+          }}
+          counts={counts}
+        />
+        <div className="relative lg:w-64">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${TABS.find((t) => t.key === tab)?.label.toLowerCase()}…`}
-            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100"
+            placeholder={`Search ${current.label.toLowerCase()}…`}
+            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
           />
         </div>
       </div>
 
-      {tab === "metal-colors" && <MetalColorsTab query={query} />}
-      {tab === "purities" && <PuritiesTab query={query} />}
-      {tab === "weight-units" && <WeightUnitsTab query={query} />}
-      {tab === "stone-types" && <StoneTypesTab query={query} />}
-    </div>
-  );
-}
-
-function MetalColorsTab({ query }) {
-  const rows = useFilter(METAL_COLORS, query, (m) => `${m.name} ${m.code}`);
-  const maxUsed = Math.max(...METAL_COLORS.map((m) => m.used), 1);
-
-  if (rows.length === 0) return <EmptyState icon={Palette} label="metal colors" />;
-
-  return (
-    <div className="admin-card rounded-2xl">
-      <SectionHeader
-        title="Metal Colors"
-        meta={`${rows.length} of ${METAL_COLORS.length}`}
-      />
-      <div className="hidden md:block">
-        <div className="grid grid-cols-[80px_1.4fr_1fr_1.4fr_100px_100px] gap-4 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 border-b border-white/60">
-          <span>Swatch</span>
-          <span>Name</span>
-          <span>Code</span>
-          <span>Usage</span>
-          <span>Status</span>
-          <span className="text-right">Actions</span>
-        </div>
-        {rows.map((m) => (
-          <div
-            key={m.id}
-            className="grid grid-cols-[80px_1.4fr_1fr_1.4fr_100px_100px] items-center gap-4 px-6 py-3.5 border-b border-white/60 last:border-b-0 hover:bg-white/40 transition"
-          >
-            <Swatch swatch={m.swatch} className="h-8 w-12" />
-            <span className="text-sm font-semibold text-slate-800">{m.name}</span>
-            <span className="text-sm text-slate-600 font-mono">{m.code}</span>
-            <UsageBar value={m.used} max={maxUsed} />
-            <StatusPill active={m.active} />
-            <div className="flex justify-end">
-              <RowActions />
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="md:hidden">
-        {rows.map((m) => (
-          <div
-            key={m.id}
-            className="flex items-center gap-3 px-4 py-3 border-b border-white/60 last:border-b-0"
-          >
-            <Swatch swatch={m.swatch} className="h-10 w-12 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-slate-800 truncate">
-                  {m.name}
-                </span>
-                <StatusPill active={m.active} small />
-              </div>
-              <div className="text-xs text-slate-500 mt-0.5">
-                <span className="font-mono">{m.code}</span> · {m.used} products
-              </div>
-            </div>
-            <RowActions />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PuritiesTab({ query }) {
-  const rows = useFilter(PURITIES, query, (p) => `${p.name} ${p.value} ${p.fineness}`);
-  const maxUsed = Math.max(...PURITIES.map((p) => p.used), 1);
-
-  if (rows.length === 0) return <EmptyState icon={Gem} label="purities" />;
-
-  return (
-    <div className="admin-card rounded-2xl">
-      <SectionHeader
-        title="Purities"
-        meta={`${rows.length} of ${PURITIES.length}`}
-      />
-      <div className="hidden md:block">
-        <div className="grid grid-cols-[80px_1fr_1fr_1.4fr_100px_100px] gap-4 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 border-b border-white/60">
-          <span>Karat</span>
-          <span>Description</span>
-          <span>Fineness</span>
-          <span>Usage</span>
-          <span>Status</span>
-          <span className="text-right">Actions</span>
-        </div>
-        {rows.map((p) => (
-          <div
-            key={p.id}
-            className="grid grid-cols-[80px_1fr_1fr_1.4fr_100px_100px] items-center gap-4 px-6 py-3.5 border-b border-white/60 last:border-b-0 hover:bg-white/40 transition"
-          >
-            <div className="flex h-10 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-200 text-amber-700 text-xs font-semibold">
-              {p.name}
-            </div>
-            <span className="text-sm text-slate-700">{p.value}</span>
-            <span className="text-sm text-slate-600 font-mono">{p.fineness}</span>
-            <UsageBar value={p.used} max={maxUsed} />
-            <StatusPill active={p.active} />
-            <div className="flex justify-end">
-              <RowActions />
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="md:hidden">
-        {rows.map((p) => (
-          <div
-            key={p.id}
-            className="flex items-center gap-3 px-4 py-3 border-b border-white/60 last:border-b-0"
-          >
-            <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-200 text-amber-700 text-xs font-semibold">
-              {p.name}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-slate-800 truncate">
-                  {p.value}
-                </span>
-                <StatusPill active={p.active} small />
-              </div>
-              <div className="text-xs text-slate-500 mt-0.5">
-                Fineness <span className="font-mono">{p.fineness}</span> ·{" "}
-                {p.used} products
-              </div>
-            </div>
-            <RowActions />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function WeightUnitsTab({ query }) {
-  const rows = useFilter(WEIGHT_UNITS, query, (w) => `${w.name} ${w.code}`);
-
-  if (rows.length === 0) return <EmptyState icon={Scale} label="weight units" />;
-
-  return (
-    <div className="admin-card rounded-2xl">
-      <SectionHeader
-        title="Weight Units"
-        meta={`${rows.length} of ${WEIGHT_UNITS.length}`}
-      />
-      <div className="px-4 sm:px-6 pb-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {rows.map((w) => (
-            <div
-              key={w.id}
-              className="admin-glass rounded-2xl p-4 flex items-center gap-3"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-                <Scale className="h-5 w-5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-800 truncate">
-                    {w.name}
-                  </span>
-                  <span className="font-mono text-xs text-slate-500">
-                    ({w.code})
-                  </span>
+      {loading ? (
+        <LoadingState label="Loading masters…" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => { setLoading(true); load(); }} />
+      ) : (
+        <div className="admin-card rounded-xl overflow-hidden">
+          {rows.length === 0 ? (
+            <EmptyState
+              icon={current.icon}
+              title={counts[tab] ? `No ${current.label.toLowerCase()} match` : `No ${current.label.toLowerCase()} yet`}
+              hint={counts[tab] ? "Clear the search to see all entries." : `Add the first ${current.singular.toLowerCase()}.`}
+            />
+          ) : (
+            <>
+              {/* Desktop */}
+              <div className="hidden md:block">
+                <div className="grid grid-cols-[minmax(0,2.2fr)_1fr_0.6fr_0.8fr_0.8fr_0.5fr] gap-4 px-5 py-3 text-xs font-medium text-muted-ink/70 border-b border-line">
+                  <span>Name</span>
+                  <span className="text-right">Used by</span>
+                  <span className="text-right">Order</span>
+                  <span>Status</span>
+                  <span>Updated</span>
+                  <span className="text-right">Edit</span>
                 </div>
-                <div className="mt-1 flex items-center gap-2">
-                  {w.base ? (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-blue-400 bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-600">
-                      <Star className="h-2.5 w-2.5 fill-blue-500 text-blue-500" />
-                      Base unit
+                {rows.map((r) => (
+                  <div
+                    key={r.id}
+                    className="grid grid-cols-[minmax(0,2.2fr)_1fr_0.6fr_0.8fr_0.8fr_0.5fr] items-center gap-4 px-5 py-3 border-b border-line last:border-b-0 hover:bg-ivory transition"
+                  >
+                    <NameCell r={r} tabKey={tab} icon={current.icon} />
+                    <span className="text-right text-sm text-ink/80">
+                      {fmtNum(r.usageCount)}{" "}
+                      <span className="text-[11px] text-muted-ink">{current.usage}</span>
                     </span>
-                  ) : (
-                    <span className="text-[11px] text-slate-500">
-                      1{w.code} ={" "}
-                      <span className="font-mono text-slate-700">{w.ratio}</span> g
+                    <span className="text-right text-sm text-muted-ink">{r.sortOrder ?? 0}</span>
+                    <span><StatusChip active={r.isActive} /></span>
+                    <span className="text-xs text-muted-ink">{fmtRel(r.updatedAt)}</span>
+                    <span className="flex justify-end">
+                      <EditBtn onClick={() => setEditing(r)} name={r.name} />
                     </span>
-                  )}
-                </div>
+                  </div>
+                ))}
               </div>
-              <RowActions />
-            </div>
-          ))}
+
+              {/* Mobile */}
+              <div className="md:hidden">
+                {rows.map((r) => (
+                  <div key={r.id} className="flex items-center gap-3 px-4 py-3 border-b border-line last:border-b-0">
+                    <div className="min-w-0 flex-1">
+                      <NameCell r={r} tabKey={tab} icon={current.icon} />
+                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-ink">
+                        <StatusChip active={r.isActive} />
+                        <span>{fmtNum(r.usageCount)} {current.usage}</span>
+                        <span>· order {r.sortOrder ?? 0}</span>
+                      </div>
+                    </div>
+                    <EditBtn onClick={() => setEditing(r)} name={r.name} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </div>
-    </div>
-  );
-}
+      )}
 
-function StoneTypesTab({ query }) {
-  const rows = useFilter(STONE_TYPES, query, (s) => `${s.name} ${s.code}`);
-
-  if (rows.length === 0) return <EmptyState icon={Sparkles} label="stone types" />;
-
-  return (
-    <div className="admin-card rounded-2xl">
-      <SectionHeader
-        title="Stone Types"
-        meta={`${rows.length} of ${STONE_TYPES.length}`}
-      />
-      <div className="px-4 sm:px-6 pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-        {rows.map((s) => (
-          <div
-            key={s.id}
-            className="admin-glass rounded-2xl p-4 flex items-center gap-3 group"
-          >
-            <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${s.swatch} ring-1 ring-white/70`}
-            >
-              <Sparkles className="h-5 w-5 text-slate-700/70" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold text-slate-800 truncate">
-                {s.name}
-              </div>
-              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
-                <span className="font-mono">{s.code}</span>
-                <span className="text-slate-300">·</span>
-                <span>{s.used} products</span>
-              </div>
-            </div>
-            <div className="opacity-0 group-hover:opacity-100 transition">
-              <RowActions />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------- shared bits ---------------- */
-
-function useFilter(list, query, accessor) {
-  return useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter((x) => accessor(x).toLowerCase().includes(q));
-  }, [list, query, accessor]);
-}
-
-function SectionHeader({ title, meta }) {
-  return (
-    <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-        {title}
-      </h3>
-      {meta && (
-        <span className="text-[11px] font-medium text-slate-400">{meta}</span>
+      {editing && (
+        <MasterDialog
+          tab={current}
+          row={editing === "new" ? null : editing}
+          nextSort={(data?.[tab] || []).reduce((m, r) => Math.max(m, r.sortOrder ?? 0), 0) + 1}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
       )}
     </div>
   );
 }
 
-function RowActions() {
+function NameCell({ r, tabKey, icon: Icon }) {
   return (
-    <div className="flex items-center gap-1">
-      <button
-        title="Edit"
-        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white/70 transition"
-      >
-        <Edit2 className="h-3.5 w-3.5" />
-      </button>
-      <button
-        title="Delete"
-        className="flex h-7 w-7 items-center justify-center rounded-lg text-red-600 hover:bg-white/70 transition"
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </button>
+    <div className="flex items-center gap-3 min-w-0">
+      {tabKey === "metalColors" ? (
+        <span
+          className="h-9 w-9 shrink-0 rounded-xl border border-line"
+          style={{ background: HEX_RE.test(r.hexCode || "") ? r.hexCode : "#faf6ef" }}
+          title={r.hexCode || "No colour set"}
+        />
+      ) : r.imageUrl ? (
+        <img src={r.imageUrl} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-xl border border-line object-cover" />
+      ) : (
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
+          <Icon className="h-4 w-4" />
+        </div>
+      )}
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-ink truncate">{r.name}</span>
+          {r.isErp && <ErpChip />}
+        </div>
+        <div className="text-[11px] text-muted-ink truncate">
+          <span className="font-mono">{r.slug}</span>
+          {tabKey === "metalColors" && r.hexCode ? ` · ${r.hexCode.toUpperCase()}` : ""}
+        </div>
+      </div>
     </div>
   );
 }
 
-function StatusPill({ active, small }) {
-  const size = small
-    ? "text-[10px] px-1.5 py-0"
-    : "text-[10px] px-2 py-0.5";
-  if (active) {
-    return (
-      <span
-        className={`inline-flex items-center rounded-md border border-emerald-400 bg-white font-medium text-emerald-600 ${size}`}
-      >
-        Active
-      </span>
-    );
-  }
+function EditBtn({ onClick, name }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-md border border-slate-300 bg-white font-medium text-slate-500 ${size}`}
+    <button
+      type="button"
+      title="Edit"
+      aria-label={`Edit ${name}`}
+      onClick={onClick}
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-ink hover:bg-white hover:text-ink transition"
     >
-      Inactive
-    </span>
+      <Edit2 className="h-3.5 w-3.5" />
+    </button>
   );
 }
 
-function UsageBar({ value, max }) {
-  const pct = Math.max(4, Math.round((value / max) * 100));
+function MasterDialog({ tab, row, nextSort, onClose, onSaved }) {
+  const isEdit = Boolean(row);
+  const isErp = Boolean(row?.isErp);
+  const isColor = tab.key === "metalColors";
+  // Only stone types and occasions have an image column.
+  const hasImage = tab.key === "stoneTypes" || tab.key === "occasions";
+  const [name, setName] = useState(row?.name || "");
+  const [hexCode, setHexCode] = useState(row?.hexCode || "");
+  const [imageUrl, setImageUrl] = useState(row?.imageUrl || "");
+  const [sortOrder, setSortOrder] = useState(String(row?.sortOrder ?? nextSort));
+  const [isActive, setIsActive] = useState(row ? Boolean(row.isActive) : true);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    const n = name.trim();
+    if (!isErp && !n) return toast.error("Name is required");
+    const so = parseSort(sortOrder);
+    if (Number.isNaN(so)) return toast.error("Sort order must be a whole number 0–9999");
+    const hex = hexCode.trim() ? hexCode.trim() : null;
+    if (isColor && hex && !HEX_RE.test(hex)) return toast.error("Colour must be a hex code like #E6BE45");
+
+    setSaving(true);
+    try {
+      if (isEdit) {
+        const patch = {};
+        if (!isErp && n !== row.name) patch.name = n;
+        if (isColor && hex !== (row.hexCode ?? null)) patch.hexCode = hex;
+        const img = imageUrl.trim() || null;
+        if (hasImage && img !== (row.imageUrl ?? null)) patch.imageUrl = img;
+        if (so !== undefined && so !== row.sortOrder) patch.sortOrder = so;
+        if (isActive !== row.isActive) patch.isActive = isActive;
+        if (!Object.keys(patch).length) {
+          onClose();
+          return;
+        }
+        await adminCatalogueApi.updateMaster(tab.type, row.id, patch);
+        toast.success(`${tab.singular} updated`);
+      } else {
+        await adminCatalogueApi.createMaster(tab.type, {
+          name: n,
+          isActive,
+          ...(isColor && hex ? { hexCode: hex } : {}),
+          ...(hasImage && imageUrl.trim() ? { imageUrl: imageUrl.trim() } : {}),
+          ...(so !== undefined ? { sortOrder: so } : {}),
+        });
+        toast.success(`${tab.singular} "${n}" added`);
+      }
+      onSaved();
+    } catch (e) {
+      toast.error(errMsg(e, "Save failed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 rounded-full bg-white/60 overflow-hidden">
-        <div
-          className="h-full rounded-full bg-blue-500"
-          style={{ width: `${pct}%` }}
+    <FormDialog
+      open
+      onClose={onClose}
+      icon={tab.icon}
+      title={isEdit ? `Edit ${tab.singular.toLowerCase()}: ${row.name}` : `Add ${tab.singular.toLowerCase()}`}
+      description={
+        isErp
+          ? "Synced from the ERP — the name is managed there."
+          : isEdit
+            ? `Used by ${fmtNum(row.usageCount)} ${tab.usage}. Deactivate instead of deleting if it is no longer offered.`
+            : "Appears in product forms and storefront filters once active."
+      }
+      onSubmit={submit}
+      saving={saving}
+      submitLabel={isEdit ? "Save changes" : `Add ${tab.singular.toLowerCase()}`}
+    >
+      <div>
+        <div className="flex items-center justify-between">
+          <label className={LABEL_CLS} htmlFor="mst-name">Name</label>
+          {isErp && (
+            <span className="flex items-center gap-1 text-[11px] text-muted-ink">
+              <Lock className="h-3 w-3" /> Managed by ERP
+            </span>
+          )}
+        </div>
+        <input
+          id="mst-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={40}
+          readOnly={isErp}
+          disabled={saving}
+          autoFocus={!isErp}
+          placeholder={isColor ? "e.g. Two-Tone" : tab.key === "purities" ? "e.g. 20K" : "e.g. Festive"}
+          className={`${INPUT_CLS} ${isErp ? "cursor-not-allowed bg-ivory text-muted-ink" : ""}`}
         />
       </div>
-      <span className="text-xs text-slate-600 font-medium tabular-nums w-12 text-right">
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function Swatch({ swatch, className = "" }) {
-  if (swatch === "two-tone") {
-    return (
-      <div
-        className={`relative rounded-lg overflow-hidden ring-1 ring-white/80 ${className}`}
-      >
-        <div className="absolute inset-0 bg-amber-300" />
-        <div className="absolute inset-y-0 right-0 w-1/2 bg-slate-200" />
-      </div>
-    );
-  }
-  return (
-    <div className={`rounded-lg ring-1 ring-white/80 ${swatch} ${className}`} />
-  );
-}
-
-function EmptyState({ icon: Icon, label }) {
-  return (
-    <div className="admin-card rounded-2xl py-16 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-        <Icon className="h-6 w-6" />
-      </div>
-      <div className="mt-4 text-sm font-semibold text-slate-800">
-        No {label} found
-      </div>
-      <div className="mt-1 text-xs text-slate-500">
-        Try a different search or add a new entry.
-      </div>
-    </div>
-  );
-}
-
-function Kpi({ label, value, tone, icon: Icon }) {
-  const toneMap = {
-    blue: "bg-blue-100 text-blue-600",
-    emerald: "bg-emerald-100 text-emerald-600",
-    amber: "bg-amber-100 text-amber-700",
-    slate: "bg-white/60 text-slate-700",
-  };
-  return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
-      <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${toneMap[tone]}`}
-      >
-        {Icon && <Icon className="h-5 w-5" />}
-      </div>
-      <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-          {label}
+      {isColor && (
+        <div>
+          <label className={LABEL_CLS} htmlFor="mst-hex">Colour (hex)</label>
+          <div className="flex items-center gap-3">
+            <input
+              type="color"
+              aria-label="Pick colour"
+              value={HEX_RE.test(hexCode) ? hexCode : "#e6be45"}
+              onChange={(e) => setHexCode(e.target.value.toUpperCase())}
+              disabled={saving}
+              className="mt-1.5 h-10 w-12 shrink-0 cursor-pointer rounded-xl border border-line bg-white p-1"
+            />
+            <input
+              id="mst-hex"
+              value={hexCode}
+              onChange={(e) => setHexCode(e.target.value)}
+              placeholder="#E6BE45"
+              maxLength={7}
+              disabled={saving}
+              className={`${INPUT_CLS} font-mono`}
+            />
+          </div>
         </div>
-        <div className="mt-1 text-2xl sm:text-3xl font-semibold text-slate-800">
-          {value}
+      )}
+      {hasImage && (
+        <ImageUpload
+          label="Image"
+          hint="Square · optional"
+          value={imageUrl}
+          onChange={setImageUrl}
+          namePrefix={`${tab.type}-${row?.slug || name || "new"}`}
+          aspect="aspect-[3/2]"
+          disabled={saving}
+        />
+      )}
+      <div className="grid grid-cols-2 gap-4 items-end">
+        <div>
+          <label className={LABEL_CLS} htmlFor="mst-sort">Sort order</label>
+          <input
+            id="mst-sort"
+            type="number"
+            min={0}
+            max={9999}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            disabled={saving}
+            className={INPUT_CLS}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 admin-glass rounded-xl px-4 py-2.5">
+          <span className="text-sm text-ink/80">{isActive ? "Active" : "Inactive"}</span>
+          <Toggle checked={isActive} onChange={setIsActive} disabled={saving} label="Active" />
         </div>
       </div>
-    </div>
+    </FormDialog>
   );
 }

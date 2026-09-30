@@ -7,8 +7,8 @@ export const ENQUIRY_STATUS = {
   QUOTED: { label: "Quoted", chip: "bg-violet-50 text-violet-700 ring-violet-200", dot: "bg-violet-500" },
   NEGOTIATING: { label: "Negotiating", chip: "bg-purple-50 text-purple-700 ring-purple-200", dot: "bg-purple-500" },
   CONFIRMED: { label: "Confirmed", chip: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500" },
-  CLOSED: { label: "Closed", chip: "bg-slate-100 text-slate-600 ring-slate-200", dot: "bg-slate-400" },
-  CANCELLED: { label: "Cancelled", chip: "bg-slate-100 text-slate-600 ring-slate-200", dot: "bg-slate-400" },
+  CLOSED: { label: "Closed", chip: "bg-champagne text-muted-ink ring-line", dot: "bg-muted-ink/60" },
+  CANCELLED: { label: "Cancelled", chip: "bg-champagne text-muted-ink ring-line", dot: "bg-muted-ink/60" },
   REJECTED: { label: "Rejected", chip: "bg-rose-50 text-rose-700 ring-rose-200", dot: "bg-rose-500" },
 };
 

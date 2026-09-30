@@ -2,6 +2,9 @@ import axios from "axios";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
+/** Absolute URL for an API path (e.g. a protected file endpoint opened in a new tab). */
+export const apiUrl = (path) => `${(BASE_URL || "").replace(/\/$/, "")}${path}`;
+
 const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true, // send session cookie

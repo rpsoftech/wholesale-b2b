@@ -29,7 +29,7 @@ function isChunkLoadError(err) {
 }
 
 export default function lazyWithReload(factory) {
-  return lazy(async () => {
+  const Component = lazy(async () => {
     try {
       const mod = await factory();
       // Loaded fine — clear any prior guard so future stale chunks can reload.
@@ -40,7 +40,10 @@ export default function lazyWithReload(factory) {
       }
       return mod;
     } catch (err) {
-      if (isChunkLoadError(err)) {
+      // Production only: after a deploy, old chunk names 404 and one reload
+      // fetches the new build. In dev the Vite server handles re-bundling
+      // itself — reloading here too just causes surprise hard refreshes.
+      if (import.meta.env.PROD && isChunkLoadError(err)) {
         let last = 0;
         try {
           last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
@@ -62,4 +65,20 @@ export default function lazyWithReload(factory) {
       throw err;
     }
   });
+  // Warm the chunk ahead of time (see prefetchRoutes). Errors are ignored —
+  // the real render will retry and handle them.
+  Component.preload = () => factory().catch(() => {});
+  return Component;
+}
+
+/** Download route chunks one by one while the browser is idle. */
+export function prefetchRoutes(components) {
+  const queue = components.filter((c) => c?.preload);
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 200));
+  const next = () => {
+    const c = queue.shift();
+    if (!c) return;
+    c.preload().finally(() => idle(next));
+  };
+  idle(next);
 }

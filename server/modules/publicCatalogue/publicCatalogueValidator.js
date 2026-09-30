@@ -11,6 +11,10 @@ export const listQuerySchema = z.object({
   isFeatured: z.coerce.boolean().optional(),
   isNewArrival: z.coerce.boolean().optional(),
   isBestSeller: z.coerce.boolean().optional(),
+  purity: z.string().trim().min(1).max(40).optional(),
+  minWeight: z.coerce.number().min(0).max(100000).optional(),
+  maxWeight: z.coerce.number().min(0).max(100000).optional(),
+  sort: z.enum(["featured", "newest", "name-asc", "name-desc", "sku-asc"]).default("featured"),
 });
 
 export const slugParamSchema = z.object({

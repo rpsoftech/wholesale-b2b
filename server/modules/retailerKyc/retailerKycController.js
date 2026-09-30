@@ -4,7 +4,9 @@ import {
   uploadKycDocuments,
   submitKyc,
   getKycStatus,
+  getOwnKycDocument,
 } from "./retailerKycService.js";
+import { sendKycFile } from "../../utils/kycFiles.js";
 import { KYC_ALLOWED_MIME } from "./retailerKycValidator.js";
 import { KYC_DOC_TYPES } from "../../utils/retailerPublic.js";
 
@@ -49,6 +51,16 @@ export async function status(req, res, next) {
   try {
     const result = await getKycStatus(req.retailer.id);
     return successResponse(res, 200, "OK", result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Stream one of the signed-in retailer's own KYC documents. */
+export async function viewFile(req, res, next) {
+  try {
+    const doc = await getOwnKycDocument(req.retailer.id, req.params.type);
+    return await sendKycFile(res, doc);
   } catch (err) {
     next(err);
   }

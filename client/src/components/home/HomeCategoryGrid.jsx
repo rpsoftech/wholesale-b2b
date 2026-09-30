@@ -2,74 +2,87 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import SectionHead from "./SectionHead";
-import {
-  CATEGORIES,
-  countByCategory,
-  previewImageFor,
-} from "../catalogue/_data";
+import { categoryImage, useHomeCategories } from "./homeData";
+import { useCarousel, CarouselArrows, CarouselTrack } from "./HomeCarousel";
+import { useHomeContent } from "../../content/HomeContentContext";
+
+function CategorySkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="aspect-[3/4] rounded-t-full bg-champagne" />
+      <div className="mx-auto mt-4 h-4 w-20 rounded bg-champagne" />
+    </div>
+  );
+}
+
+const ITEM = "w-[calc((100%-16px)/2.2)] shrink-0 snap-start sm:w-[calc((100%-40px)/3)] lg:w-[calc((100%-100px)/6)]";
 
 export default function HomeCategoryGrid() {
+  const { loading, categories } = useHomeCategories();
+  const c = useHomeContent().categories;
+  const { trackRef, edges, scroll } = useCarousel();
+
+  // Facets unavailable and nothing to show — skip the section entirely.
+  if (!loading && categories.length === 0) return null;
+
   return (
-    <section className="bg-white py-14 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8">
-        <SectionHead
-          eyebrow="Browse"
-          title="Shop by"
-          accent="category"
-          desc="Six houses of craft — from everyday chains to heavy bridal sets, every piece BIS hallmarked."
-        />
+    <section className="bg-white py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto w-full px-5 sm:px-10 lg:px-15">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHead
+            align="left"
+            eyebrow={c.eyebrow}
+            title={c.title}
+            accent={c.accent}
+            desc={c.desc}
+          />
+          <CarouselArrows edges={edges} scroll={scroll} className="self-end sm:self-auto" />
+        </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-11 sm:gap-5 lg:grid-cols-3">
-          {CATEGORIES.map((cat, i) => {
-            const image = previewImageFor(cat.id);
-            const count = countByCategory(cat.id);
-            return (
-              <motion.div
-                key={cat.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.45, delay: (i % 3) * 0.07 }}
-              >
-                <Link
-                  to={`/catalogue/${cat.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-all duration-300 hover:-translate-y-1 hover:ring-amber-300 hover:shadow-[0_22px_44px_-22px_rgba(15,23,42,0.28)]"
-                >
-                  {/* Image */}
-                  <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                    {image && (
-                      <img
-                        src={image}
-                        alt={cat.label}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                      />
-                    )}
-                    {/* Count badge */}
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-700 ring-1 ring-black/5 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.12em]">
-                      {count} {count === 1 ? "design" : "designs"}
-                    </span>
+        <div className="mt-10">
+          <CarouselTrack trackRef={trackRef} gapClass="gap-4 sm:gap-5">
+            {loading
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className={ITEM}>
+                    <CategorySkeleton />
                   </div>
-
-                  {/* Info bar */}
-                  <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-5 sm:py-4">
-                    <div className="min-w-0">
-                      <h3 className="marcellus truncate text-[15px] leading-tight text-slate-900 sm:text-xl">
-                        {cat.label}
-                      </h3>
-                      <div className="mt-0.5 truncate text-[11px] font-medium text-amber-700 sm:mt-1 sm:text-[12px]">
-                        View collection
+                ))
+              : categories.map((cat, i) => (
+                  <motion.div
+                    key={cat.slug}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 0.5, delay: Math.min(i, 5) * 0.06 }}
+                    className={ITEM}
+                  >
+                    <Link to={`/catalogue/${cat.slug}`} className="group block text-center">
+                      <div className="relative rounded-t-full p-1.5 ring-1 ring-line transition-colors duration-300 group-hover:ring-gold/60">
+                        <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne">
+                          <img
+                            src={c.images?.[cat.slug] || categoryImage(cat)}
+                            alt={cat.name}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                        </div>
                       </div>
-                    </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200 transition-colors duration-300 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500 sm:h-9 sm:w-9">
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            );
-          })}
+                      <h3 className="mt-4 marcellus text-[19px] text-ink transition-colors group-hover:text-gold">
+                        {cat.name}
+                      </h3>
+                      <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium uppercase tracking-[0.16em] text-muted-ink transition-colors group-hover:text-gold">
+                        {cat.productCount > 0
+                          ? `${cat.productCount} ${cat.productCount === 1 ? "design" : "designs"}`
+                          : "Explore"}
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </motion.div>
+                ))}
+          </CarouselTrack>
         </div>
       </div>
     </section>

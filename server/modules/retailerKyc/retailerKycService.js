@@ -1,12 +1,7 @@
 import prisma from "../../config/prismaClient.js";
 import { AppError } from "../../utils/appError.js";
 import { sendEmail } from "../../helper/sendEmail.js";
-import {
-  buildKycKey,
-  uploadPrivateObject,
-  getSignedReadUrl,
-  deletePrivateObject,
-} from "../../utils/s3Service.js";
+import { uploadKycFile, kycViewPath } from "../../utils/kycFiles.js";
 import {
   KYC_DOC_TYPES,
   KYC_DOC_LABELS,
@@ -28,7 +23,7 @@ async function loadRetailer(retailerId) {
 
 /**
  * Upload one or more KYC documents (keyed by doc type).
- * Re-uploading a type replaces the previous file (old S3 object is deleted).
+ * Files go to the rpgold CDN; re-uploading a type replaces the stored URL.
  */
 export async function uploadKycDocuments(retailerId, filesByType) {
   const retailer = await loadRetailer(retailerId);
@@ -50,43 +45,25 @@ export async function uploadKycDocuments(retailerId, filesByType) {
     throw new AppError("No documents were uploaded", 400);
   }
 
-  // Existing docs for the types being replaced — so we can clean up S3.
-  const existing = await prisma.kycDocument.findMany({
-    where: { retailerId, type: { in: entries.map(([t]) => t) } },
-    select: { type: true, s3Key: true },
-  });
-  const oldKeyByType = Object.fromEntries(
-    existing.map((d) => [d.type, d.s3Key])
-  );
-
   for (const [type, file] of entries) {
-    const key = buildKycKey(retailerId, type, file.originalname);
-    await uploadPrivateObject({
-      buffer: file.buffer,
-      key,
-      contentType: file.mimetype,
-    });
+    const fileUrl = await uploadKycFile(retailerId, type, file);
     await prisma.kycDocument.upsert({
       where: { retailerId_type: { retailerId, type } },
       create: {
         retailerId,
         type,
-        s3Key: key,
+        fileUrl,
         fileName: file.originalname,
         fileSize: file.size,
         mimeType: file.mimetype,
       },
       update: {
-        s3Key: key,
+        fileUrl,
         fileName: file.originalname,
         fileSize: file.size,
         mimeType: file.mimetype,
       },
     });
-    // Best-effort cleanup of the replaced object.
-    if (oldKeyByType[type] && oldKeyByType[type] !== key) {
-      await deletePrivateObject(oldKeyByType[type]);
-    }
   }
 
   return getKycStatus(retailerId);
@@ -163,7 +140,7 @@ export async function submitKyc(retailerId) {
 }
 
 /**
- * Current KYC status + each document slot (signed, short-lived view URLs).
+ * Current KYC status + each document slot with its view URL.
  */
 export async function getKycStatus(retailerId) {
   const retailer = await loadRetailer(retailerId);
@@ -184,7 +161,7 @@ export async function getKycStatus(retailerId) {
         fileSize: d?.fileSize || null,
         mimeType: d?.mimeType || null,
         uploadedAt: d?.createdAt || null,
-        url: d ? await getSignedReadUrl(d.s3Key) : null,
+        url: kycViewPath(d),
       };
     })
   );
@@ -197,4 +174,10 @@ export async function getKycStatus(retailerId) {
       UPLOADABLE_STAGES.has(deriveKycStage(retailer)) &&
       documents.every((d) => d.uploaded),
   };
+}
+
+/** The signed-in retailer's own document of one type (never another retailer's). */
+export async function getOwnKycDocument(retailerId, type) {
+  if (!KYC_DOC_TYPES.includes(type)) throw new AppError("Document not found", 404);
+  return prisma.kycDocument.findUnique({ where: { retailerId_type: { retailerId, type } } });
 }

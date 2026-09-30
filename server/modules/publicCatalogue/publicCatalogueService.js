@@ -8,6 +8,19 @@ function visibilityWhere(canSeePrivate) {
   return canSeePrivate ? {} : { visibility: "PUBLIC" };
 }
 
+// A product is on the storefront only while both the admin (`isActive`) and,
+// for ERP-synced pieces, the ERP (`erpActive`) have it switched on. Manual
+// products have erpActive = null.
+const LIVE = { isActive: true, OR: [{ erpActive: null }, { erpActive: true }] };
+
+const SORTS = {
+  featured: [{ isFeatured: "desc" }, { createdAt: "desc" }, { sku: "asc" }],
+  newest: [{ createdAt: "desc" }, { sku: "asc" }],
+  "name-asc": [{ name: "asc" }, { sku: "asc" }],
+  "name-desc": [{ name: "desc" }, { sku: "asc" }],
+  "sku-asc": [{ sku: "asc" }],
+};
+
 // What every product listing returns — keep it lean; detail endpoint pulls more.
 const LIST_SELECT = {
   id: true,
@@ -84,32 +97,50 @@ export async function listProducts(filters, { canSeePrivate = false } = {}) {
     collection,
     productType,
     gender,
+    purity,
+    minWeight,
+    maxWeight,
     isFeatured,
     isNewArrival,
     isBestSeller,
+    sort,
   } = filters;
 
-  const where = { isActive: true, ...visibilityWhere(canSeePrivate) };
-  if (productType) where.productType = productType;
-  if (gender) where.gender = gender;
-  if (isFeatured) where.isFeatured = true;
-  if (isNewArrival) where.isNewArrival = true;
-  if (isBestSeller) where.isBestSeller = true;
-  if (category) where.category = { slug: category };
-  if (collection) where.collections = { some: { slug: collection } };
-  if (q) {
-    where.OR = [
-      { name: { contains: q, mode: "insensitive" } },
-      { sku: { contains: q, mode: "insensitive" } },
-      { tags: { has: q.toLowerCase() } },
-    ];
+  const and = [LIVE, visibilityWhere(canSeePrivate)];
+  if (productType) and.push({ productType: { equals: productType, mode: "insensitive" } });
+  if (gender) and.push({ gender });
+  if (isFeatured) and.push({ isFeatured: true });
+  if (isNewArrival) and.push({ isNewArrival: true });
+  if (isBestSeller) and.push({ isBestSeller: true });
+  if (category) and.push({ category: { slug: category } });
+  if (collection) and.push({ collections: { some: { slug: collection } } });
+  if (purity || minWeight != null || maxWeight != null) {
+    const v = { isActive: true };
+    if (purity) v.purity = { slug: purity };
+    if (minWeight != null || maxWeight != null) {
+      v.grossWeight = {};
+      if (minWeight != null) v.grossWeight.gte = minWeight;
+      if (maxWeight != null) v.grossWeight.lte = maxWeight;
+    }
+    and.push({ variants: { some: v } });
   }
+  if (q) {
+    and.push({
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { sku: { contains: q, mode: "insensitive" } },
+        { category: { name: { contains: q, mode: "insensitive" } } },
+        { tags: { has: q.toLowerCase() } },
+      ],
+    });
+  }
+  const where = { AND: and };
 
   const [total, rows] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({
       where,
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      orderBy: SORTS[sort] || SORTS.featured,
       skip: (page - 1) * limit,
       take: limit,
       select: LIST_SELECT,
@@ -125,12 +156,10 @@ export async function listProducts(filters, { canSeePrivate = false } = {}) {
   };
 }
 
-export async function getProductBySlug(slug, { canSeePrivate = false } = {}) {
+export async function getProductBySlug(slug, { canSeePrivate = false, canSeeTradeTerms = false } = {}) {
   const p = await prisma.product.findFirst({
     where: {
-      OR: [{ slug }, { sku: slug }],
-      isActive: true,
-      ...visibilityWhere(canSeePrivate),
+      AND: [{ OR: [{ slug }, { sku: slug }] }, LIVE, visibilityWhere(canSeePrivate)],
     },
     select: {
       id: true,
@@ -143,6 +172,9 @@ export async function getProductBySlug(slug, { canSeePrivate = false } = {}) {
       gender: true,
       tags: true,
       visibility: true,
+      createdAt: true,
+      syncSource: true,
+      lastSyncedAt: true,
       category: { select: { id: true, slug: true, name: true } },
       collections: { select: { id: true, slug: true, name: true } },
       occasions: { select: { id: true, slug: true, name: true } },
@@ -167,6 +199,8 @@ export async function getProductBySlug(slug, { canSeePrivate = false } = {}) {
           length: true,
           width: true,
           height: true,
+          tunch: true,
+          wastage: true,
           metalColor: { select: { id: true, name: true } },
           purity: { select: { id: true, name: true } },
           stoneType: { select: { id: true, name: true } },
@@ -179,21 +213,68 @@ export async function getProductBySlug(slug, { canSeePrivate = false } = {}) {
     },
   });
   if (!p) throw new AppError("Product not found", 404);
-  return p;
+
+  // ERP trade terms (tunch / wastage) are pricing information — only KYC
+  // approved retailers get them.
+  const { variants, ...rest } = p;
+  return {
+    ...rest,
+    variants: variants.map(({ tunch, wastage, ...v }) =>
+      canSeeTradeTerms ? { ...v, tradeTerms: { tunch, wastage } } : v
+    ),
+  };
 }
 
-export async function listFacets() {
-  const [categories, collections] = await Promise.all([
+/**
+ * Filter options for the storefront, each with the number of live products
+ * behind it. Categories / purities with nothing to show are left out, so the
+ * navigation never leads to an empty page.
+ */
+export async function listFacets({ canSeePrivate = false } = {}) {
+  const live = { AND: [LIVE, visibilityWhere(canSeePrivate)] };
+  const [categories, collections, purities] = await Promise.all([
     prisma.category.findMany({
       where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, slug: true, name: true, imageUrl: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        imageUrl: true,
+        _count: { select: { products: { where: live } } },
+      },
     }),
     prisma.collection.findMany({
       where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, slug: true, name: true, imageUrl: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        imageUrl: true,
+        _count: { select: { products: { where: live } } },
+      },
+    }),
+    prisma.purity.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        _count: { select: { variants: { where: { isActive: true, product: live } } } },
+      },
     }),
   ]);
-  return { categories, collections };
+
+  const withCount = (rows, key) =>
+    rows
+      .map(({ _count, ...r }) => ({ ...r, productCount: _count[key] }))
+      .filter((r) => r.productCount > 0);
+
+  return {
+    categories: withCount(categories, "products"),
+    collections: withCount(collections, "products"),
+    purities: withCount(purities, "variants"),
+  };
 }

@@ -181,7 +181,7 @@ export default function Register() {
         <>
           Join 150+ retailers
           <br />
-          <span className="gold-shimmer italic">sourcing from us.</span>
+          <span className="text-gold-bright italic">sourcing from us.</span>
         </>
       }
       subhead="Free to register · KYC reviewed within 24 hours · Instant exclusive access once approved."
@@ -189,18 +189,18 @@ export default function Register() {
       <div>
         <div className="mb-5 sm:mb-6">
           <div className="flex items-start justify-between gap-3 mb-1.5">
-            <h2 className="marcellus text-[1.4rem] sm:text-[1.75rem] text-slate-800 leading-tight">
+            <h2 className="marcellus text-[1.4rem] sm:text-[1.75rem] text-ink leading-tight">
               Create your retailer account
             </h2>
-            <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-800 ring-1 ring-amber-200">
+            <span className="shrink-0 rounded-full bg-gold-pale/40 px-2.5 py-1 text-[10.5px] font-semibold text-gold ring-1 ring-gold-pale">
               Step {step}/3
             </span>
           </div>
-          <p className="text-[12.5px] sm:text-[13px] text-slate-600">
+          <p className="text-[12.5px] sm:text-[13px] text-muted-ink">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="font-semibold text-amber-700 hover:underline"
+              className="font-semibold text-gold hover:underline"
             >
               Sign in
             </Link>
@@ -211,12 +211,12 @@ export default function Register() {
         <ol className="relative flex items-start justify-between mb-6 sm:mb-7">
           {/* Connecting line bounded between first and last badge centers (16.66% & 83.33%) */}
           <div className="absolute left-[16.66%] right-[16.66%] top-4 sm:top-[18px] h-px -translate-y-1/2">
-            <div className="absolute inset-0 bg-slate-200" />
+            <div className="absolute inset-0 bg-line" />
             <motion.div
               initial={false}
               animate={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-400 to-amber-600"
+              className="absolute inset-y-0 left-0 bg-gradient-to-r from-gold-bright to-gold"
             />
           </div>
 
@@ -233,8 +233,8 @@ export default function Register() {
                     done
                       ? "bg-emerald-500 text-white ring-2 ring-emerald-200"
                       : active
-                        ? "bg-gradient-to-br from-amber-400 to-amber-600 text-white ring-2 ring-amber-200 shadow-md shadow-amber-500/30"
-                        : "bg-white text-slate-400 ring-1 ring-slate-200"
+                        ? "bg-gradient-to-b from-gold-bright to-gold text-ink ring-2 ring-gold-pale shadow-md shadow-gold/25"
+                        : "bg-white text-muted-ink/70 ring-1 ring-line"
                   }`}
                 >
                   {done ? (
@@ -247,15 +247,15 @@ export default function Register() {
                   <div
                     className={`text-[10.5px] sm:text-[11px] font-semibold truncate ${
                       active
-                        ? "text-amber-800"
+                        ? "text-gold"
                         : done
                           ? "text-emerald-700"
-                          : "text-slate-500"
+                          : "text-muted-ink"
                     }`}
                   >
                     {s.title}
                   </div>
-                  <div className="hidden sm:block text-[10px] text-slate-400 truncate">
+                  <div className="hidden sm:block text-[10px] text-muted-ink/70 truncate">
                     {s.desc}
                   </div>
                 </div>
@@ -405,7 +405,7 @@ export default function Register() {
                       <button
                         type="button"
                         onClick={() => setShowPwd((s) => !s)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-amber-700 hover:bg-slate-100"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-ink/70 hover:text-gold hover:bg-champagne"
                         aria-label="Toggle password visibility"
                         tabIndex={-1}
                       >
@@ -436,11 +436,11 @@ export default function Register() {
                       onChange={set("agreeTerms")}
                     >
                       I agree to RP Gold's{" "}
-                      <a className="text-amber-700 underline hover:text-amber-800 cursor-pointer">
+                      <a className="text-gold underline hover:text-ink cursor-pointer">
                         Terms of Service
                       </a>{" "}
                       and{" "}
-                      <a className="text-amber-700 underline hover:text-amber-800 cursor-pointer">
+                      <a className="text-gold underline hover:text-ink cursor-pointer">
                         Privacy Policy
                       </a>
                       .
@@ -467,7 +467,7 @@ export default function Register() {
               type="button"
               onClick={goBack}
               disabled={step === 1 || loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:text-amber-700 hover:ring-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors sm:py-2.5 sm:ring-0 sm:hover:ring-0"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-muted-ink ring-1 ring-line hover:text-gold hover:ring-gold disabled:opacity-40 disabled:cursor-not-allowed transition-colors sm:py-2.5 sm:ring-0 sm:hover:ring-0"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
@@ -476,7 +476,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto sm:py-3"
+              className="inline-flex w-full items-center justify-center gap-2 px-5 py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto sm:py-3 rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
             >
               {loading ? (
                 <>
@@ -498,7 +498,7 @@ export default function Register() {
           </div>
         </form>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-muted-ink">
           <ShieldCheck className="h-3 w-3 text-emerald-600" />
           Your details are encrypted and never shared
         </div>

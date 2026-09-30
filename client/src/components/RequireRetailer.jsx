@@ -12,8 +12,8 @@ export default function RequireRetailer({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fdfaf3]">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-amber-200 border-t-amber-600" />
+      <div className="flex min-h-screen items-center justify-center bg-ivory">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-line border-t-gold" />
       </div>
     );
   }

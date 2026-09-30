@@ -41,6 +41,20 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Storefront palette — ivory paper, espresso ink, antique gold.
+   Used as bg-ivory / text-ink / text-gold / border-line etc. */
+@theme {
+  --color-ink: #1b1611;
+  --color-ink-soft: #2a231b;
+  --color-gold: #9a7431;
+  --color-gold-bright: #c9a35a;
+  --color-gold-pale: #e9d9b8;
+  --color-ivory: #faf6ef;
+  --color-champagne: #f3ebdd;
+  --color-line: #e8dfd0;
+  --color-muted-ink: #6f655a;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -708,19 +722,19 @@ body {
 .btn-gold {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(110deg, #f59e0b 0%, #eab308 40%, #d97706 100%);
+  background: linear-gradient(110deg, #c9a35a 0%, #b08d4a 45%, #8a6629 100%);
   background-size: 200% auto;
   transition: background-position 0.6s ease, transform 0.3s ease, box-shadow 0.3s ease;
   box-shadow:
-    0 10px 28px -8px rgba(217, 119, 6, 0.55),
-    0 2px 0 0 rgba(255, 255, 255, 0.3) inset;
+    0 10px 26px -10px rgba(154, 116, 49, 0.6),
+    0 1px 0 0 rgba(255, 255, 255, 0.25) inset;
 }
 .btn-gold:hover {
   background-position: right center;
   transform: translateY(-2px);
   box-shadow:
-    0 16px 36px -8px rgba(217, 119, 6, 0.7),
-    0 2px 0 0 rgba(255, 255, 255, 0.4) inset;
+    0 14px 30px -10px rgba(154, 116, 49, 0.7),
+    0 1px 0 0 rgba(255, 255, 255, 0.3) inset;
 }
 .btn-gold::after {
   content: "";
@@ -840,65 +854,55 @@ body {
   background-color: #f1f7fa !important;
 }
 
-/* Admin dashboard pale blue gradient — matches reference mock */
+/* Admin canvas — ivory, matches the storefront theme */
 .admin-bg {
-  background:
-    radial-gradient(900px 600px at 0% 10%, #b9d4f1 0%, transparent 55%),
-    radial-gradient(700px 500px at 100% 90%, #c4dcf3 0%, transparent 60%),
-    radial-gradient(500px 400px at 50% 50%, #d3e3f5 0%, transparent 70%),
-    linear-gradient(135deg, #cfe2f4 0%, #dde9f6 50%, #c7ddf2 100%);
+  /* Ivory paper, matching the storefront */
+  background: linear-gradient(180deg, #faf6ef 0%, #f7f2e9 100%);
 }
 
-/* Frosted glass card — translucent so the blue background shows through */
+/* Primary card surface — clean white with a warm hairline and soft shadow */
 .admin-card {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.25) 100%
-  );
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: #ffffff;
+  border: 1px solid #e8dfd0;
   box-shadow:
-    0 8px 32px -12px rgba(56, 100, 168, 0.18),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+    0 1px 2px 0 rgba(27, 22, 17, 0.04),
+    0 12px 32px -18px rgba(27, 22, 17, 0.18);
 }
 
-/* Slightly more opaque variant for input fields & buttons */
+/* Inputs, search, secondary buttons */
 .admin-glass {
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    0 4px 18px -10px rgba(56, 100, 168, 0.2),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Active nav item — brighter pop against the blue */
-.admin-active {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow:
-    0 4px 14px -6px rgba(56, 100, 168, 0.22),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
-}
-
-/* Admin primary CTA — gold gradient, matches the admin login "Continue" button.
-   Use for primary action buttons across /admin/* (New X, Save, Apply, Review…). */
-.admin-cta {
-  background-image: linear-gradient(to right, #f59e0b, #f59e0b, #d97706);
-  color: #ffffff;
-  box-shadow: 0 10px 20px -6px rgba(245, 158, 11, 0.45);
+  background: #ffffff;
+  border: 1px solid #e8dfd0;
+  box-shadow: 0 1px 2px 0 rgba(27, 22, 17, 0.04);
   transition:
-    background-image 0.2s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.admin-glass:hover {
+  border-color: #d9c9ad;
+}
+
+/* Active row / tab / selected item */
+.admin-active {
+  background: #f3ebdd;
+  box-shadow: inset 0 0 0 1px #e9d9b8;
+}
+
+/* Admin primary CTA — espresso ink, warms to antique gold on hover
+   (same as the storefront's primary buttons). */
+.admin-cta {
+  background-color: #1b1611;
+  background-image: none;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px rgba(27, 22, 17, 0.55);
+  transition:
+    background-color 0.2s ease,
     transform 0.15s ease,
     box-shadow 0.2s ease;
 }
 .admin-cta:hover {
-  background-image: linear-gradient(to right, #d97706, #d97706, #b45309);
-  box-shadow: 0 14px 26px -6px rgba(245, 158, 11, 0.55);
+  background-color: #9a7431;
+  box-shadow: 0 10px 22px -10px rgba(154, 116, 49, 0.6);
 }
 .admin-cta:active {
   transform: translateY(1px);

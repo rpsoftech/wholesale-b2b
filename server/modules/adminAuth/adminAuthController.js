@@ -5,8 +5,9 @@ import {
   resendOtp,
   forgotPassword,
   resetPassword,
-  getMe,
   shapeAdmin,
+  updateMyProfile,
+  changeMyPassword,
 } from "./adminAuthService.js";
 import {
   loginSchema,
@@ -14,6 +15,8 @@ import {
   resendOtpSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  updateProfileSchema,
+  changePasswordSchema,
 } from "./adminAuthValidator.js";
 
 export async function login(req, res, next) {
@@ -88,8 +91,28 @@ export async function reset(req, res, next) {
 
 export async function me(req, res, next) {
   try {
-    const profile = await getMe(req.admin.id);
+    // requireAdmin already loaded this admin with the same include as getMe.
+    const profile = shapeAdmin(req.admin);
     return successResponse(res, 200, "OK", profile);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateMe(req, res, next) {
+  try {
+    const data = updateProfileSchema.parse(req.body);
+    return successResponse(res, 200, "Profile updated", await updateMyProfile(req.admin.id, data));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function changePassword(req, res, next) {
+  try {
+    const data = changePasswordSchema.parse(req.body);
+    const result = await changeMyPassword(req.admin.id, data);
+    return successResponse(res, 200, result.message, {});
   } catch (err) {
     next(err);
   }

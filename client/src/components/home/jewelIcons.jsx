@@ -72,7 +72,7 @@ export function PendantIcon({ className }) {
   );
 }
 
-/** id → icon, keyed to CATEGORIES ids in catalogue/_data.js */
+/** category slug → icon (optional; unknown slugs simply render without one) */
 export const CATEGORY_ICON = {
   rings: RingIcon,
   necklaces: NecklaceIcon,

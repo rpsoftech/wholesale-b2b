@@ -29,6 +29,7 @@ export default function WhatsAppFloat({
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="wa-float fixed z-30 bottom-5 right-5"
         >
+          {/* Panel is absolutely placed above the button so opening it never moves the icon */}
           <AnimatePresence>
             {open && (
               <motion.div
@@ -36,7 +37,7 @@ export default function WhatsAppFloat({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.25 }}
-                className="mb-3 w-72 rounded-2xl bg-white/95 backdrop-blur-xl ring-1 ring-emerald-200 shadow-2xl shadow-emerald-500/25 p-4 overflow-hidden"
+                className="absolute bottom-full right-0 mb-3 w-72 max-w-[calc(100vw-2.5rem)] origin-bottom-right rounded-xl bg-white/95 backdrop-blur-xl ring-1 ring-emerald-200 shadow-2xl shadow-emerald-500/25 p-4 overflow-hidden"
               >
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-400" />
                 <div className="flex items-start gap-3">
@@ -45,7 +46,7 @@ export default function WhatsAppFloat({
                     <MessageCircle className="relative h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-slate-800">
+                    <div className="text-sm font-semibold text-ink">
                       RP Gold Sales Desk
                     </div>
                     <div className="text-[11px] text-emerald-600 font-medium inline-flex items-center gap-1.5">
@@ -55,13 +56,13 @@ export default function WhatsAppFloat({
                   </div>
                   <button
                     onClick={() => setOpen(false)}
-                    className="text-slate-400 hover:text-slate-700"
+                    className="text-muted-ink/70 hover:text-ink"
                     aria-label="Close"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="mt-3 text-[13px] text-slate-600 leading-relaxed">
+                <p className="mt-3 text-[13px] text-muted-ink leading-relaxed">
                   Hi there! Send us a message on WhatsApp and our team will
                   reply right away.
                 </p>

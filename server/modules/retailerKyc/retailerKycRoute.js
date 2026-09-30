@@ -1,7 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import { requireRetailer } from "../../middleware/requireRetailer.js";
-import { upload as uploadCtrl, submit, status } from "./retailerKycController.js";
+import { upload as uploadCtrl, submit, status, viewFile } from "./retailerKycController.js";
 import {
   KYC_ALLOWED_MIME,
   KYC_MAX_FILE_BYTES,
@@ -10,7 +10,7 @@ import { KYC_DOC_TYPES } from "../../utils/retailerPublic.js";
 
 const router = Router();
 
-// In-memory upload — files are streamed straight to private S3, never to disk.
+// In-memory upload — files are forwarded straight to the rpgold CDN, never to disk.
 const kycUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: KYC_MAX_FILE_BYTES, files: KYC_DOC_TYPES.length },
@@ -43,5 +43,7 @@ router.use(requireRetailer);
 router.get("/", status);
 router.post("/upload", handleUpload, uploadCtrl);
 router.post("/submit", submit);
+// Owner-only view — the retailer id comes from the session, never the URL.
+router.get("/documents/:type/file", viewFile);
 
 export default router;

@@ -21,4 +21,10 @@ export const adminAuthApi = {
   logout: () => api.post("/auth/admin/logout").then((r) => r.data),
 
   me: () => api.get("/auth/admin/me").then((r) => r.data),
+
+  // Own profile: { name?, phone? } → updated admin
+  updateMe: (patch) => api.patch("/auth/admin/me", patch).then((r) => r.data.data),
+
+  changePassword: (currentPassword, newPassword) =>
+    api.post("/auth/admin/change-password", { currentPassword, newPassword }).then((r) => r.data),
 };

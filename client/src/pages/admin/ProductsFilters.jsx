@@ -10,9 +10,9 @@ import { Slider } from "../../components/ui/slider";
 
 export const FILTER_DATA = {
   types: [
-    { key: "gold", label: "Gold", swatch: "bg-amber-300" },
-    { key: "silver", label: "Silver", swatch: "bg-slate-300" },
-    { key: "platinum", label: "Platinum", swatch: "bg-sky-200" },
+    { key: "gold", label: "Gold", swatch: "bg-gold-bright" },
+    { key: "silver", label: "Silver", swatch: "bg-gold-pale" },
+    { key: "platinum", label: "Platinum", swatch: "bg-gold-pale" },
   ],
   categories: [
     { key: "rings", label: "Rings", count: 142 },
@@ -35,10 +35,10 @@ export const FILTER_DATA = {
     { key: "925", label: "925 Silver" },
   ],
   colors: [
-    { key: "yellow", label: "Yellow Gold", swatch: "bg-amber-300" },
+    { key: "yellow", label: "Yellow Gold", swatch: "bg-gold-bright" },
     { key: "rose", label: "Rose Gold", swatch: "bg-rose-300" },
-    { key: "white", label: "White Gold", swatch: "bg-slate-200" },
-    { key: "two-tone", label: "Two-Tone", swatch: "bg-gradient-to-br from-amber-300 to-rose-300" },
+    { key: "white", label: "White Gold", swatch: "bg-line" },
+    { key: "two-tone", label: "Two-Tone", swatch: "bg-gradient-to-br from-gold-bright to-rose-300" },
   ],
   stones: [
     { key: "diamond", label: "Diamond" },
@@ -98,8 +98,8 @@ export default function ProductsFilters({ value, onChange, onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-5 pb-3">
         <div>
-          <h3 className="text-base font-semibold text-slate-800">Filters</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="text-base font-semibold text-ink">Filters</h3>
+          <p className="text-xs text-muted-ink">
             {active > 0 ? `${active} applied` : "Refine your catalogue"}
           </p>
         </div>
@@ -107,7 +107,7 @@ export default function ProductsFilters({ value, onChange, onClose }) {
           {active > 0 && (
             <button
               onClick={reset}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-white/60"
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-ink hover:bg-ivory"
               title="Reset all"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export default function ProductsFilters({ value, onChange, onClose }) {
           {onClose && (
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/60 lg:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-ink hover:bg-ivory lg:hidden"
             >
               <X className="h-5 w-5" />
             </button>
@@ -190,15 +190,15 @@ export default function ProductsFilters({ value, onChange, onClose }) {
                 className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
                   value.colors.includes(c.key)
                     ? "admin-active"
-                    : "hover:bg-white/60"
+                    : "hover:bg-ivory"
                 }`}
               >
                 <div
                   className={`h-5 w-7 shrink-0 rounded-md ring-1 ring-white ${c.swatch}`}
                 />
-                <span className="flex-1 text-sm text-slate-700">{c.label}</span>
+                <span className="flex-1 text-sm text-ink/80">{c.label}</span>
                 {value.colors.includes(c.key) && (
-                  <Check className="h-3.5 w-3.5 text-blue-600" strokeWidth={3} />
+                  <Check className="h-3.5 w-3.5 text-gold" strokeWidth={3} />
                 )}
               </button>
             ))}
@@ -213,14 +213,14 @@ export default function ProductsFilters({ value, onChange, onClose }) {
               step={0.5}
               value={value.weight}
               onValueChange={(v) => update({ weight: v })}
-              className="[&_[data-slot=slider-track]]:bg-white/60 [&_[data-slot=slider-track]]:h-1.5 [&_[data-slot=slider-range]]:bg-blue-500 [&_[data-slot=slider-thumb]]:h-4 [&_[data-slot=slider-thumb]]:w-4 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-blue-500 [&_[data-slot=slider-thumb]]:bg-white [&_[data-slot=slider-thumb]]:shadow"
+              className="[&_[data-slot=slider-track]]:bg-ivory [&_[data-slot=slider-track]]:h-1.5 [&_[data-slot=slider-range]]:bg-ink [&_[data-slot=slider-thumb]]:h-4 [&_[data-slot=slider-thumb]]:w-4 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-gold [&_[data-slot=slider-thumb]]:bg-white [&_[data-slot=slider-thumb]]:shadow"
             />
             <div className="mt-3 flex items-center gap-2">
               <WeightInput
                 value={value.weight[0]}
                 onChange={(v) => update({ weight: [v, value.weight[1]] })}
               />
-              <span className="text-xs text-slate-400">to</span>
+              <span className="text-xs text-muted-ink/70">to</span>
               <WeightInput
                 value={value.weight[1]}
                 onChange={(v) => update({ weight: [value.weight[0], v] })}
@@ -258,10 +258,10 @@ export default function ProductsFilters({ value, onChange, onClose }) {
 
       {/* Footer on mobile */}
       {onClose && (
-        <div className="lg:hidden border-t border-white/60 p-4 flex items-center gap-2">
+        <div className="lg:hidden border-t border-line p-4 flex items-center gap-2">
           <button
             onClick={reset}
-            className="admin-glass flex-1 rounded-xl py-2.5 text-sm font-medium text-slate-700"
+            className="admin-glass flex-1 rounded-xl py-2.5 text-sm font-medium text-ink/80"
           >
             Reset
           </button>
@@ -281,16 +281,16 @@ export default function ProductsFilters({ value, onChange, onClose }) {
 function Section({ title, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-white/60 last:border-b-0 py-3">
+    <div className="border-b border-line last:border-b-0 py-3">
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink">
           {title}
         </span>
         <ChevronDown
-          className={`h-4 w-4 text-slate-400 transition-transform ${
+          className={`h-4 w-4 text-muted-ink/70 transition-transform ${
             open ? "" : "-rotate-90"
           }`}
         />
@@ -305,23 +305,23 @@ function CheckRow({ label, count, active, onClick }) {
     <button
       onClick={onClick}
       className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition ${
-        active ? "admin-active" : "hover:bg-white/60"
+        active ? "admin-active" : "hover:bg-ivory"
       }`}
     >
       <span className="flex items-center gap-2.5">
         <span
           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded transition ${
             active
-              ? "bg-blue-500 text-white"
-              : "bg-white/80 ring-1 ring-slate-300"
+              ? "bg-ink text-white"
+              : "bg-white ring-1 ring-gold-pale"
           }`}
         >
           {active && <Check className="h-3 w-3" strokeWidth={3} />}
         </span>
-        <span className="text-sm text-slate-700">{label}</span>
+        <span className="text-sm text-ink/80">{label}</span>
       </span>
       {count !== undefined && (
-        <span className="text-[11px] text-slate-400">{count}</span>
+        <span className="text-[11px] text-muted-ink/70">{count}</span>
       )}
     </button>
   );
@@ -333,8 +333,8 @@ function Chip({ label, active, onClick }) {
       onClick={onClick}
       className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
         active
-          ? "admin-active text-slate-800"
-          : "bg-white/40 text-slate-600 hover:bg-white/70 ring-1 ring-white/60"
+          ? "admin-active text-ink"
+          : "bg-ivory text-muted-ink hover:bg-ivory ring-1 ring-line"
       }`}
     >
       {label}
@@ -348,8 +348,8 @@ function PillSwatch({ label, swatch, active, onClick }) {
       onClick={onClick}
       className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium transition ${
         active
-          ? "admin-active text-slate-800"
-          : "bg-white/40 text-slate-600 hover:bg-white/70 ring-1 ring-white/60"
+          ? "admin-active text-ink"
+          : "bg-ivory text-muted-ink hover:bg-ivory ring-1 ring-line"
       }`}
     >
       <span className={`h-3.5 w-3.5 rounded-full ${swatch} ring-1 ring-white`} />
@@ -368,9 +368,9 @@ function WeightInput({ value, onChange }) {
         step={0.5}
         value={value}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="admin-glass w-full rounded-lg px-3 py-1.5 pr-7 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-100 no-spinners"
+        className="admin-glass w-full rounded-lg px-3 py-1.5 pr-7 text-sm text-ink/80 outline-none focus:ring-2 focus:ring-gold/20 no-spinners"
       />
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-ink/70">
         g
       </span>
     </div>

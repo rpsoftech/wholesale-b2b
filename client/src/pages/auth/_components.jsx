@@ -3,10 +3,10 @@ import { forwardRef } from "react";
 export function FieldLabel({ children, optional, aside }) {
   return (
     <div className="flex items-center justify-between mb-1.5">
-      <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+      <label className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-ink">
         {children}
         {optional && (
-          <span className="ml-1.5 normal-case tracking-normal text-[10px] text-slate-400 font-normal">
+          <span className="ml-1.5 normal-case tracking-normal text-[10px] text-muted-ink/70 font-normal">
             (optional)
           </span>
         )}
@@ -41,16 +41,16 @@ export const TextField = forwardRef(function TextField(
       )}
       <div className="relative">
         {Icon && (
-          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
         )}
         <input
           ref={ref}
           {...props}
-          className={`w-full rounded-xl bg-slate-50 ring-1 ${
-            error ? "ring-rose-400" : "ring-slate-200"
+          className={`w-full rounded-xl border bg-white ${
+            error ? "border-rose-400" : "border-line"
           } focus:ring-2 ${
-            error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
-          } focus:bg-white py-2.5 sm:py-3 ${pl} ${pr} text-[15px] sm:text-[14px] text-slate-800 placeholder:text-slate-400 outline-none transition-all`}
+            error ? "focus:border-rose-400 focus:ring-rose-400/20" : "focus:border-gold focus:ring-gold/20"
+          } py-2.5 sm:py-3 ${pl} ${pr} text-[15px] sm:text-[14px] text-ink placeholder:text-muted-ink/60 outline-none transition-all`}
         />
         {trailing && (
           <div className="absolute right-2 top-1/2 -translate-y-1/2">
@@ -62,7 +62,7 @@ export const TextField = forwardRef(function TextField(
         <p className="mt-1 text-[11px] font-medium text-rose-600">{error}</p>
       )}
       {!error && hint && (
-        <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+        <p className="mt-1 text-[11px] text-muted-ink">{hint}</p>
       )}
     </div>
   );
@@ -75,17 +75,17 @@ export function Textarea({ label, optional, error, hint, className = "", rows = 
       <textarea
         rows={rows}
         {...props}
-        className={`w-full rounded-xl bg-slate-50 ring-1 ${
-          error ? "ring-rose-400" : "ring-slate-200"
+        className={`w-full rounded-xl border bg-white ${
+          error ? "border-rose-400" : "border-line"
         } focus:ring-2 ${
-          error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
-        } focus:bg-white py-2.5 px-3.5 text-[15px] sm:text-[14px] text-slate-800 placeholder:text-slate-400 outline-none transition-all resize-none`}
+          error ? "focus:border-rose-400 focus:ring-rose-400/20" : "focus:border-gold focus:ring-gold/20"
+        } py-2.5 px-3.5 text-[15px] sm:text-[14px] text-ink placeholder:text-muted-ink/60 outline-none transition-all resize-none`}
       />
       {error && (
         <p className="mt-1 text-[11px] font-medium text-rose-600">{error}</p>
       )}
       {!error && hint && (
-        <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+        <p className="mt-1 text-[11px] text-muted-ink">{hint}</p>
       )}
     </div>
   );
@@ -98,11 +98,11 @@ export function SelectField({ label, optional, error, hint, options = [], classN
       <div className="relative">
         <select
           {...props}
-          className={`w-full appearance-none rounded-xl bg-slate-50 ring-1 ${
-            error ? "ring-rose-400" : "ring-slate-200"
+          className={`w-full appearance-none rounded-xl border bg-white ${
+            error ? "border-rose-400" : "border-line"
           } focus:ring-2 ${
-            error ? "focus:ring-rose-400/70" : "focus:ring-amber-300"
-          } focus:bg-white py-2.5 sm:py-3 pl-3.5 pr-9 text-[14px] text-slate-800 outline-none transition-all`}
+            error ? "focus:border-rose-400 focus:ring-rose-400/20" : "focus:border-gold focus:ring-gold/20"
+          } py-2.5 sm:py-3 pl-3.5 pr-9 text-[14px] text-ink outline-none transition-all`}
         >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -111,7 +111,7 @@ export function SelectField({ label, optional, error, hint, options = [], classN
           ))}
         </select>
         <svg
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink"
           viewBox="0 0 16 16"
           fill="none"
         >
@@ -128,7 +128,7 @@ export function SelectField({ label, optional, error, hint, options = [], classN
         <p className="mt-1 text-[11px] font-medium text-rose-600">{error}</p>
       )}
       {!error && hint && (
-        <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+        <p className="mt-1 text-[11px] text-muted-ink">{hint}</p>
       )}
     </div>
   );
@@ -148,8 +148,8 @@ export function PillRadioGroup({ label, name, value, onChange, options }) {
               onClick={() => onChange(opt.value)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
                 checked
-                  ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
-                  : "bg-slate-50 ring-1 ring-slate-200 text-slate-700 hover:bg-white hover:ring-amber-300"
+                  ? "bg-ink text-white shadow-sm shadow-ink/20"
+                  : "bg-white ring-1 ring-line text-ink/80 hover:ring-gold hover:text-gold"
               }`}
             >
               {opt.label}
@@ -169,8 +169,8 @@ export function Toggle({ checked, onChange, label }) {
         onClick={() => onChange(!checked)}
         className={`relative h-5 w-9 rounded-full transition-colors ${
           checked
-            ? "bg-gradient-to-r from-amber-400 to-amber-600"
-            : "bg-slate-300"
+            ? "bg-gold"
+            : "bg-line"
         }`}
         role="switch"
         aria-checked={checked}
@@ -181,7 +181,7 @@ export function Toggle({ checked, onChange, label }) {
           }`}
         />
       </button>
-      <span className="text-[12.5px] text-slate-600">{label}</span>
+      <span className="text-[12.5px] text-muted-ink">{label}</span>
     </label>
   );
 }
@@ -194,8 +194,8 @@ export function Checkbox({ checked, onChange, label, children }) {
         onClick={() => onChange(!checked)}
         className={`relative shrink-0 mt-0.5 h-4 w-4 rounded ring-1 transition-all ${
           checked
-            ? "bg-gradient-to-br from-amber-400 to-amber-600 ring-amber-500"
-            : "bg-white ring-slate-300 hover:ring-amber-400"
+            ? "bg-gold ring-gold"
+            : "bg-white ring-line hover:ring-gold"
         }`}
         role="checkbox"
         aria-checked={checked}
@@ -216,7 +216,7 @@ export function Checkbox({ checked, onChange, label, children }) {
           </svg>
         )}
       </button>
-      <span className="text-[12.5px] text-slate-600 leading-relaxed">
+      <span className="text-[12.5px] text-muted-ink leading-relaxed">
         {label || children}
       </span>
     </label>
@@ -240,19 +240,19 @@ export function PasswordStrength({ value = "" }) {
           <div
             key={i}
             className={`h-1 flex-1 rounded-full transition-colors ${
-              i < score ? active.color : "bg-slate-200"
+              i < score ? active.color : "bg-line"
             }`}
           />
         ))}
       </div>
       <div className="mt-1 flex items-center justify-between text-[10px]">
-        <span className="text-slate-500">Password strength</span>
+        <span className="text-muted-ink">Password strength</span>
         <span
           className={`font-semibold ${
             score < 2
               ? "text-rose-600"
               : score < 3
-                ? "text-amber-700"
+                ? "text-gold"
                 : "text-emerald-700"
           }`}
         >

@@ -1,4 +1,14 @@
 import prisma from "../config/prismaClient.js";
+import { getCachedAdmin } from "../utils/adminAuthCache.js";
+
+const loadAdmin = (id) =>
+  prisma.admin.findUnique({
+    where: { id },
+    include: {
+      role: { include: { permissions: { include: { permission: true } } } },
+      extraPermissions: true,
+    },
+  });
 
 /**
  * Gate admin-only routes.
@@ -13,13 +23,8 @@ export async function requireAdmin(req, res, next) {
         .json({ success: false, message: "Not authenticated" });
     }
 
-    const admin = await prisma.admin.findUnique({
-      where: { id: sessionUser.adminId },
-      include: {
-        role: { include: { permissions: { include: { permission: true } } } },
-        extraPermissions: true,
-      },
-    });
+    const cached = await getCachedAdmin(sessionUser.adminId, loadAdmin);
+    const admin = cached && structuredClone(cached);
 
     if (!admin || !admin.isActive) {
       return res

@@ -66,8 +66,8 @@ const QUOTES = [
 ];
 
 const STATUS_STYLES = {
-  draft: "border-slate-400 text-slate-600 bg-white",
-  sent: "border-blue-400 text-blue-600 bg-white",
+  draft: "border-muted-ink/60 text-muted-ink bg-white",
+  sent: "border-gold-bright text-gold bg-white",
   accepted: "border-emerald-400 text-emerald-600 bg-white",
   expired: "border-red-400 text-red-600 bg-white",
 };
@@ -92,7 +92,7 @@ export default function QuotationsPage() {
         title="Quotations"
         subtitle="Manual quotes built off current rates for offline negotiation."
         actions={
-          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
+          <button className="admin-cta flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium">
             <Plus className="h-4 w-4" /> New Quotation
           </button>
         }
@@ -108,23 +108,23 @@ export default function QuotationsPage() {
 
       {/* Tabs + search + filter */}
       <div className="flex flex-col gap-3 mb-6 lg:flex-row lg:items-center">
-        <div className="admin-card rounded-2xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
+        <div className="admin-card rounded-xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`flex items-center gap-1.5 rounded-xl px-3.5 sm:px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                 tab === t.key
-                  ? "admin-active text-slate-800"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? "admin-active text-ink"
+                  : "text-muted-ink hover:text-ink/80"
               }`}
             >
               {t.label}
               <span
                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                   tab === t.key
-                    ? "bg-blue-500 text-white"
-                    : "bg-white/60 text-slate-500"
+                    ? "bg-ink text-white"
+                    : "bg-ivory text-muted-ink"
                 }`}
               >
                 {t.count}
@@ -135,14 +135,14 @@ export default function QuotationsPage() {
 
         <div className="flex items-center gap-2">
           <div className="relative flex-1 lg:w-64 lg:flex-initial">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
             <input
               placeholder="Search quote or retailer…"
-              className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100"
+              className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
             />
           </div>
           <button
-            className="admin-glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80"
+            className="admin-glass flex h-10 w-10 items-center justify-center rounded-xl text-ink/80 hover:bg-white"
             title="Filters"
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -157,14 +157,14 @@ export default function QuotationsPage() {
         ))}
 
         {filtered.length === 0 && (
-          <div className="admin-card rounded-2xl py-14 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+          <div className="admin-card rounded-xl py-14 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-champagne text-gold">
               <Package className="h-6 w-6" />
             </div>
-            <div className="mt-3 text-sm font-semibold text-slate-800">
+            <div className="mt-3 text-sm font-semibold text-ink">
               No quotations here
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-muted-ink">
               Try a different tab or clear filters.
             </div>
           </div>
@@ -176,17 +176,17 @@ export default function QuotationsPage() {
 
 function QuoteCard({ quote: q }) {
   return (
-    <div className="admin-card rounded-2xl p-5 sm:p-6 hover:bg-white/55 transition group">
+    <div className="admin-card rounded-xl p-5 sm:p-6 hover:bg-ivory transition group">
       <div className="flex flex-col lg:flex-row lg:items-center gap-5">
         {/* Identity */}
         <div className="flex items-start gap-4 flex-1 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
             <FileText className="h-5 w-5" />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-xs font-semibold text-slate-500">
+              <span className="font-mono text-xs font-semibold text-muted-ink">
                 {q.id}
               </span>
               <span
@@ -196,24 +196,24 @@ function QuoteCard({ quote: q }) {
               </span>
             </div>
 
-            <div className="mt-1 text-base font-semibold text-slate-800 truncate flex items-center gap-1.5">
-              <Building2 className="h-4 w-4 text-slate-400 shrink-0" />
+            <div className="mt-1 text-base font-semibold text-ink truncate flex items-center gap-1.5">
+              <Building2 className="h-4 w-4 text-muted-ink/70 shrink-0" />
               {q.retailer}
             </div>
 
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+            <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-ink">
               <span className="flex items-center gap-1">
                 <Clock className="h-3 w-3" />
                 {q.sent}
               </span>
               {q.validity !== "—" && (
                 <>
-                  <span className="text-slate-300">·</span>
+                  <span className="text-muted-ink/45">·</span>
                   <span
                     className={
                       q.status === "expired"
                         ? "text-red-500 font-medium"
-                        : "text-slate-500"
+                        : "text-muted-ink"
                     }
                   >
                     Valid {q.validity}
@@ -225,7 +225,7 @@ function QuoteCard({ quote: q }) {
         </div>
 
         {/* Summary */}
-        <div className="flex items-center gap-6 sm:gap-8 lg:px-6 lg:border-l lg:border-r lg:border-white/60">
+        <div className="flex items-center gap-6 sm:gap-8 lg:px-6 lg:border-l lg:border-r lg:border-line">
           <Summary label="Items" value={q.items} />
           <Summary label="Amount" value={`₹${inr(q.amount)}`} accent />
           <Summary label="Rate" value={`₹${inr(q.rate)}/g`} />
@@ -235,7 +235,7 @@ function QuoteCard({ quote: q }) {
         <div className="flex items-center gap-2 lg:w-44 lg:justify-end">
           <button
             title="Download"
-            className="admin-glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80"
+            className="admin-glass flex h-10 w-10 items-center justify-center rounded-xl text-ink/80 hover:bg-white"
           >
             <Download className="h-4 w-4" />
           </button>
@@ -245,14 +245,14 @@ function QuoteCard({ quote: q }) {
               Send
             </button>
           ) : (
-            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl admin-glass px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80">
+            <button className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 rounded-xl admin-glass px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white">
               <Eye className="h-4 w-4" />
               View
             </button>
           )}
         </div>
 
-        <ArrowRight className="hidden lg:block h-4 w-4 text-slate-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition shrink-0" />
+        <ArrowRight className="hidden lg:block h-4 w-4 text-muted-ink/45 group-hover:text-gold group-hover:translate-x-0.5 transition shrink-0" />
       </div>
     </div>
   );
@@ -261,12 +261,12 @@ function QuoteCard({ quote: q }) {
 function Summary({ label, value, accent }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wider text-slate-400">
+      <div className="text-[10px] uppercase tracking-wider text-muted-ink/70">
         {label}
       </div>
       <div
         className={`text-base font-semibold mt-0.5 ${
-          accent ? "text-blue-600" : "text-slate-800"
+          accent ? "text-gold" : "text-ink"
         }`}
       >
         {value}
@@ -277,14 +277,14 @@ function Summary({ label, value, accent }) {
 
 function Kpi({ label, value, tone }) {
   const toneMap = {
-    blue: "text-blue-600",
+    blue: "text-gold",
     emerald: "text-emerald-600",
-    amber: "text-amber-600",
-    slate: "text-slate-800",
+    amber: "text-gold",
+    slate: "text-ink",
   };
   return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+    <div className="admin-card rounded-xl p-4 sm:p-5">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
         {label}
       </div>
       <div

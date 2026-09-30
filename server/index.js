@@ -44,6 +44,10 @@ app.use(
     store: new (pgSession(session))({
       pool: pgPool, // Connection pool for session storage
       tableName: "Session", // Session table name
+      // express-session touches the row on every request (an extra UPDATE
+      // round trip before each response). The cookie isn't rolling, so the
+      // browser session still ends 7 days after login either way.
+      disableTouch: true,
     }),
     secret: process.env.SESSION_SECRET_KEY || "your-secret-key", // Use env variable for secret
     resave: false, // Don't save session if unmodified
@@ -129,6 +133,14 @@ try {
   );
 } catch (error) {
   console.error("❌ Permission seed failed:", error.message);
+}
+
+// ERP catalogue sync schedule (see modules/erpSync)
+try {
+  const { startErpSyncCron } = await import("./modules/erpSync/erpSyncCron.js");
+  await startErpSyncCron();
+} catch (error) {
+  console.error("❌ ERP sync schedule failed to start:", error.message);
 }
 
 // Start Server

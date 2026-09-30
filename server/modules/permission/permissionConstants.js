@@ -68,6 +68,10 @@ export const PERMISSIONS = [
   // Site settings (WhatsApp number, branding, etc.)
   { name: "SETTINGS_VIEW", label: "View site settings", module: "Settings" },
   { name: "SETTINGS_UPDATE", label: "Update site settings", module: "Settings" },
+
+  // Storefront CMS (home page content — draft & publish)
+  { name: "CONTENT_VIEW", label: "View page content", module: "Content" },
+  { name: "CONTENT_UPDATE", label: "Edit & publish page content", module: "Content" },
 ];
 
 // The full-access role — bypasses every permission check.

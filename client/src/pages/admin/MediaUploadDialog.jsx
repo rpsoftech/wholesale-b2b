@@ -62,18 +62,18 @@ const DIMENSIONS = [
 ];
 
 const TONE_MAP = {
-  blue: "bg-blue-100 text-blue-600",
+  blue: "bg-champagne text-gold",
   purple: "bg-purple-100 text-purple-600",
-  amber: "bg-amber-100 text-amber-600",
+  amber: "bg-champagne text-gold",
 };
 
 const TONES = [
-  "from-amber-200 to-rose-200",
+  "from-gold-pale to-rose-200",
   "from-rose-200 to-pink-200",
-  "from-sky-200 to-blue-200",
-  "from-amber-200 to-yellow-200",
+  "from-gold-pale to-gold-pale",
+  "from-gold-pale to-gold-pale",
   "from-purple-200 to-pink-200",
-  "from-slate-200 to-slate-100",
+  "from-line to-champagne/70",
 ];
 
 const sampleNames = [
@@ -179,19 +179,19 @@ export default function MediaUploadDialog({ open, onClose }) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-card !bg-transparent !rounded-2xl border-0 !p-0 !max-w-4xl sm:!max-w-4xl !w-[calc(100vw-2rem)] max-h-[92vh] overflow-hidden poppins">
+      <DialogContent className="admin-card !bg-transparent !rounded-xl border-0 !p-0 !max-w-4xl sm:!max-w-4xl !w-[calc(100vw-2rem)] max-h-[92vh] overflow-hidden poppins">
         <div className="flex h-full max-h-[92vh] flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-white/60">
+          <div className="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-line">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
                 <Upload className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <DialogTitle className="!text-base !font-semibold !text-slate-800 !leading-tight">
+                <DialogTitle className="!text-base !font-semibold !text-ink !leading-tight">
                   Upload Media
                 </DialogTitle>
-                <DialogDescription className="!text-xs !text-slate-500 !font-normal mt-0.5">
+                <DialogDescription className="!text-xs !text-muted-ink !font-normal mt-0.5">
                   Drag images here or browse. Files auto-route to CDN.
                 </DialogDescription>
               </div>
@@ -216,7 +216,7 @@ export default function MediaUploadDialog({ open, onClose }) {
           <div className="flex-1 overflow-y-auto no-scrollbar">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px]">
               {/* Main column */}
-              <div className="p-5 sm:p-6 space-y-5 border-b lg:border-b-0 lg:border-r border-white/60">
+              <div className="p-5 sm:p-6 space-y-5 border-b lg:border-b-0 lg:border-r border-line">
                 {/* Drop zone */}
                 <button
                   type="button"
@@ -231,23 +231,23 @@ export default function MediaUploadDialog({ open, onClose }) {
                     setOver(false);
                     addSampleFiles();
                   }}
-                  className={`w-full rounded-2xl border-2 border-dashed py-8 flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
+                  className={`w-full rounded-xl border-2 border-dashed py-8 flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
                     over
-                      ? "border-blue-500 bg-blue-50/60"
-                      : "border-white/80 bg-white/30 hover:bg-white/50 hover:border-blue-300"
+                      ? "border-gold bg-ivory/60"
+                      : "border-line bg-ivory hover:bg-ivory hover:border-gold-pale"
                   }`}
                 >
                   <div
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl transition ${
-                      over ? "bg-blue-500 text-white" : "bg-blue-100 text-blue-600"
+                    className={`flex h-14 w-14 items-center justify-center rounded-xl transition ${
+                      over ? "bg-ink text-white" : "bg-champagne text-gold"
                     }`}
                   >
                     <Upload className="h-6 w-6" />
                   </div>
-                  <div className="text-sm font-semibold text-slate-800">
+                  <div className="text-sm font-semibold text-ink">
                     {over ? "Drop files to upload" : "Drag images here or click to browse"}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-muted-ink">
                     JPG, PNG, WEBP up to 10 MB each
                   </div>
                 </button>
@@ -256,13 +256,13 @@ export default function MediaUploadDialog({ open, onClose }) {
                 {files.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
                         Queue · {files.length}
                       </span>
                       <button
                         type="button"
                         onClick={removeAll}
-                        className="flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-red-600"
+                        className="flex items-center gap-1 text-[11px] font-medium text-muted-ink hover:text-red-600"
                       >
                         <Trash2 className="h-3 w-3" /> Clear all
                       </button>
@@ -283,7 +283,7 @@ export default function MediaUploadDialog({ open, onClose }) {
 
                 {/* Options */}
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-3">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70 mb-3">
                     Upload options
                   </div>
 
@@ -291,14 +291,14 @@ export default function MediaUploadDialog({ open, onClose }) {
                     {/* Folder */}
                     <OptionRow
                       icon={Folder}
-                      iconTone="bg-blue-100 text-blue-600"
+                      iconTone="bg-champagne text-gold"
                       label="Destination folder"
                       help="Routes the uploaded files into a specific bucket. Affects where they show up in the gallery and which fallback folder they get on the CDN."
                       control={
                         <select
                           value={folder}
                           onChange={(e) => setFolder(e.target.value)}
-                          className="admin-glass rounded-lg px-3 py-1.5 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-blue-100 appearance-none cursor-pointer pr-7"
+                          className="admin-glass rounded-lg px-3 py-1.5 text-xs text-ink/80 outline-none focus:ring-2 focus:ring-gold/20 appearance-none cursor-pointer pr-7"
                           style={{
                             backgroundImage:
                               "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>\")",
@@ -329,7 +329,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                     {/* Optimize */}
                     <OptionRow
                       icon={Sparkles}
-                      iconTone="bg-amber-100 text-amber-600"
+                      iconTone="bg-champagne text-gold"
                       label="Optimize on upload"
                       help="Compresses to WEBP, strips EXIF, and generates 3 responsive sizes (320 / 640 / 1200 px). Original is preserved as a fallback."
                       control={
@@ -343,7 +343,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-600">
                           <Tag className="h-3.5 w-3.5" />
                         </div>
-                        <div className="flex-1 text-sm font-medium text-slate-800">
+                        <div className="flex-1 text-sm font-medium text-ink">
                           Default tags
                         </div>
                         <InfoBtn help="Applied to all uploaded files. Useful for collections like 'bridal', 'diwali', or 'primary'. Tags can be edited per-asset later." />
@@ -352,7 +352,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                         {tags.map((t) => (
                           <span
                             key={t}
-                            className="inline-flex items-center gap-1 rounded-md bg-white/70 px-2 py-0.5 text-[11px] text-slate-700 ring-1 ring-white"
+                            className="inline-flex items-center gap-1 rounded-md bg-ivory px-2 py-0.5 text-[11px] text-ink/80 ring-1 ring-white"
                           >
                             {t}
                             <button
@@ -360,7 +360,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                               onClick={() =>
                                 setTags(tags.filter((x) => x !== t))
                               }
-                              className="text-slate-400 hover:text-red-500"
+                              className="text-muted-ink/70 hover:text-red-500"
                             >
                               <X className="h-2.5 w-2.5" />
                             </button>
@@ -377,12 +377,12 @@ export default function MediaUploadDialog({ open, onClose }) {
                               }
                             }}
                             placeholder="Add tag…"
-                            className="bg-white/60 ring-1 ring-white rounded-md px-2 py-1 text-[11px] text-slate-700 placeholder:text-slate-400 outline-none w-20 focus:ring-2 focus:ring-blue-100"
+                            className="bg-ivory ring-1 ring-white rounded-md px-2 py-1 text-[11px] text-ink/80 placeholder:text-muted-ink/70 outline-none w-20 focus:ring-2 focus:ring-gold/20"
                           />
                           <button
                             type="button"
                             onClick={addTag}
-                            className="flex h-5 w-5 items-center justify-center rounded-md text-slate-500 hover:bg-white/60"
+                            className="flex h-5 w-5 items-center justify-center rounded-md text-muted-ink hover:bg-ivory"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
@@ -397,10 +397,10 @@ export default function MediaUploadDialog({ open, onClose }) {
               <aside className="p-5 sm:p-6 space-y-5 bg-white/15">
                 <div>
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-champagne text-gold">
                       <Lightbulb className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink">
                       Dimensions guide
                     </span>
                   </div>
@@ -409,7 +409,7 @@ export default function MediaUploadDialog({ open, onClose }) {
                     {DIMENSIONS.map((d) => (
                       <div
                         key={d.type}
-                        className="rounded-xl bg-white/60 ring-1 ring-white p-3"
+                        className="rounded-xl bg-ivory ring-1 ring-white p-3"
                       >
                         <div className="flex items-center gap-2.5">
                           <div
@@ -418,15 +418,15 @@ export default function MediaUploadDialog({ open, onClose }) {
                             <d.icon className="h-3.5 w-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-semibold text-slate-800">
+                            <div className="text-sm font-semibold text-ink">
                               {d.type}
                             </div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-muted-ink">
                               {d.note}
                             </div>
                           </div>
                         </div>
-                        <div className="mt-2 font-mono text-xs font-semibold text-blue-600">
+                        <div className="mt-2 font-mono text-xs font-semibold text-gold">
                           {d.rec}
                         </div>
                       </div>
@@ -434,14 +434,14 @@ export default function MediaUploadDialog({ open, onClose }) {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-white/60">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 mb-3">
+                <div className="pt-4 border-t border-line">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink mb-3">
                     Best practices
                   </div>
-                  <ul className="space-y-2 text-[11px] text-slate-600">
+                  <ul className="space-y-2 text-[11px] text-muted-ink">
                     <Tip>
                       Name files using the product SKU
-                      (<code className="font-mono text-slate-700">KS-RNG-001.jpg</code>)
+                      (<code className="font-mono text-ink/80">KS-RNG-001.jpg</code>)
                       for auto-linking.
                     </Tip>
                     <Tip>
@@ -458,11 +458,10 @@ export default function MediaUploadDialog({ open, onClose }) {
                   </ul>
                 </div>
 
-                <div className="rounded-xl bg-blue-50/60 ring-1 ring-blue-100 p-3 flex items-start gap-2">
-                  <Lock className="h-3.5 w-3.5 shrink-0 mt-0.5 text-blue-500" />
-                  <div className="text-[11px] text-slate-600">
-                    All uploads go through HTTPS to your private S3 bucket
-                    before publishing to CDN.
+                <div className="rounded-xl bg-ivory/60 ring-1 ring-champagne p-3 flex items-start gap-2">
+                  <Lock className="h-3.5 w-3.5 shrink-0 mt-0.5 text-gold" />
+                  <div className="text-[11px] text-muted-ink">
+                    All uploads go through HTTPS to the RP Gold CDN.
                   </div>
                 </div>
               </aside>
@@ -470,8 +469,8 @@ export default function MediaUploadDialog({ open, onClose }) {
           </div>
 
           {/* Footer */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-t border-white/60">
-            <div className="text-[11px] text-slate-500">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-t border-line">
+            <div className="text-[11px] text-muted-ink">
               {files.length === 0
                 ? "No files queued"
                 : `${files.length} file${files.length === 1 ? "" : "s"} · ${formatSize(totalSize)}`}
@@ -480,7 +479,7 @@ export default function MediaUploadDialog({ open, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80"
+                className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white"
               >
                 {allDone ? "Close" : "Cancel"}
               </button>
@@ -515,7 +514,7 @@ function OptionRow({ icon: Icon, iconTone, label, help, control }) {
       <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${iconTone}`}>
         <Icon className="h-3.5 w-3.5" />
       </div>
-      <div className="flex-1 text-sm font-medium text-slate-800 truncate">
+      <div className="flex-1 text-sm font-medium text-ink truncate">
         {label}
       </div>
       <InfoBtn help={help} />
@@ -531,7 +530,7 @@ function InfoBtn({ help }) {
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:text-blue-600 hover:bg-white/60 transition"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-muted-ink/70 hover:text-gold hover:bg-ivory transition"
           title="More info"
         >
           <Info className="h-3.5 w-3.5" />
@@ -542,7 +541,7 @@ function InfoBtn({ help }) {
         sideOffset={6}
         className="w-64 p-3 admin-card rounded-xl border-0 !bg-transparent"
       >
-        <div className="text-xs text-slate-700 leading-relaxed">{help}</div>
+        <div className="text-xs text-ink/80 leading-relaxed">{help}</div>
       </PopoverContent>
     </Popover>
   );
@@ -554,7 +553,7 @@ function Toggle({ value, onChange }) {
       type="button"
       onClick={() => onChange(!value)}
       className={`relative h-5 w-9 rounded-full transition ${
-        value ? "bg-blue-500" : "bg-slate-300"
+        value ? "bg-ink" : "bg-gold-pale"
       }`}
     >
       <span
@@ -569,7 +568,7 @@ function Toggle({ value, onChange }) {
 function Tip({ children }) {
   return (
     <li className="flex items-start gap-2">
-      <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-blue-400" />
+      <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-gold-bright" />
       <span>{children}</span>
     </li>
   );
@@ -586,7 +585,7 @@ function FileRow({ file: f, onRemove, onRetry }) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-mono font-semibold text-slate-800 truncate">
+          <span className="text-xs font-mono font-semibold text-ink truncate">
             {f.name}
           </span>
           <StatusBadge status={f.status} />
@@ -594,24 +593,24 @@ function FileRow({ file: f, onRemove, onRetry }) {
 
         {f.status === "uploading" ? (
           <div className="mt-1.5 flex items-center gap-2">
-            <div className="flex-1 h-1 rounded-full bg-white/60 overflow-hidden">
+            <div className="flex-1 h-1 rounded-full bg-ivory overflow-hidden">
               <div
-                className="h-full bg-blue-500 transition-all"
+                className="h-full bg-ink transition-all"
                 style={{ width: `${f.progress}%` }}
               />
             </div>
-            <span className="text-[10px] text-slate-500 font-mono shrink-0 w-9 text-right">
+            <span className="text-[10px] text-muted-ink font-mono shrink-0 w-9 text-right">
               {Math.round(f.progress)}%
             </span>
           </div>
         ) : (
-          <div className="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1.5">
+          <div className="mt-0.5 text-[11px] text-muted-ink flex items-center gap-1.5">
             <span>{formatSize(f.size)}</span>
-            <span className="text-slate-300">·</span>
+            <span className="text-muted-ink/45">·</span>
             <span>{f.dim}</span>
             {f.status === "error" && (
               <>
-                <span className="text-slate-300">·</span>
+                <span className="text-muted-ink/45">·</span>
                 <span className="text-red-600">Failed</span>
               </>
             )}
@@ -625,7 +624,7 @@ function FileRow({ file: f, onRemove, onRetry }) {
             type="button"
             onClick={onRetry}
             title="Retry"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-blue-600 hover:bg-blue-50"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-gold hover:bg-ivory"
           >
             <RotateCw className="h-3.5 w-3.5" />
           </button>
@@ -634,7 +633,7 @@ function FileRow({ file: f, onRemove, onRetry }) {
           type="button"
           onClick={onRemove}
           title="Remove"
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-ink hover:text-red-600 hover:bg-red-50"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -662,13 +661,13 @@ function StatusBadge({ status }) {
   }
   if (status === "uploading") {
     return (
-      <span className="text-[10px] font-medium text-blue-600 shrink-0">
+      <span className="text-[10px] font-medium text-gold shrink-0">
         Uploading
       </span>
     );
   }
   return (
-    <span className="text-[10px] font-medium text-slate-400 shrink-0">
+    <span className="text-[10px] font-medium text-muted-ink/70 shrink-0">
       Queued
     </span>
   );

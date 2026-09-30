@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
+  MailCheck,
   Lock,
   Eye,
   EyeOff,
@@ -45,6 +46,9 @@ export default function Login() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Shown when the server says the email isn't verified yet.
+  const [needsVerify, setNeedsVerify] = useState(false);
+  const [resentVerify, setResentVerify] = useState(false);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -64,6 +68,7 @@ export default function Login() {
       return;
     }
     setError("");
+    setNeedsVerify(false);
     setLoading(true);
     try {
       await retailerAuthApi.login(email.trim().toLowerCase(), password);
@@ -71,7 +76,27 @@ export default function Login() {
       setResendIn(45);
       toast.success("Verification code sent to your email");
     } catch (err) {
-      setError(err.message || "Invalid credentials");
+      const msg = err.message || "Invalid credentials";
+      setError(msg);
+      // The account exists but its email is still unverified — offer a resend.
+      if (/verify your email/i.test(msg)) setNeedsVerify(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendVerificationEmail = async () => {
+    if (!email) {
+      setError("Enter your business email first");
+      return;
+    }
+    setLoading(true);
+    try {
+      await retailerAuthApi.resendVerification(email.trim().toLowerCase());
+      setResentVerify(true);
+      toast.success("Verification link sent — check your inbox and spam folder");
+    } catch (err) {
+      toast.error(err.message || "Could not send the verification email");
     } finally {
       setLoading(false);
     }
@@ -123,25 +148,25 @@ export default function Login() {
         <>
           Welcome back to
           <br />
-          <span className="gold-shimmer italic">RP Gold.</span>
+          <span className="text-gold-bright italic">RP Gold.</span>
         </>
       }
       subhead="Sign in to track your KYC status, browse the catalogue and manage enquiries."
     >
       <div>
         <div className="mb-7">
-          <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
+          <h2 className="marcellus text-3xl sm:text-[2rem] text-ink leading-tight">
             {phase === "credentials"
               ? "Sign in to your account"
               : "Enter verification code"}
           </h2>
-          <p className="mt-2 text-[14px] text-slate-600">
+          <p className="mt-2 text-[14px] text-muted-ink">
             {phase === "credentials" ? (
               <>
                 New to RP Gold?{" "}
                 <Link
                   to="/register"
-                  className="font-semibold text-amber-700 hover:underline"
+                  className="font-semibold text-gold hover:underline"
                 >
                   Register as a retailer
                 </Link>
@@ -149,7 +174,7 @@ export default function Login() {
             ) : (
               <>
                 We emailed a 6-digit code to{" "}
-                <span className="font-semibold text-slate-800">{email}</span>
+                <span className="font-semibold text-ink">{email}</span>
               </>
             )}
           </p>
@@ -165,6 +190,40 @@ export default function Login() {
             <span className="text-[12.5px] text-rose-700 font-medium">
               {error}
             </span>
+          </motion.div>
+        )}
+
+        {needsVerify && phase === "credentials" && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 rounded-xl bg-amber-50 ring-1 ring-amber-200 px-3.5 py-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <MailCheck className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-[12.5px] text-amber-800 leading-relaxed">
+                  {resentVerify
+                    ? "We've sent a fresh verification link. Open it from your inbox (check Spam/Promotions too), then sign in again."
+                    : "Your email isn't verified yet. We can send the verification link again."}
+                </p>
+                {!resentVerify && (
+                  <button
+                    type="button"
+                    onClick={resendVerificationEmail}
+                    disabled={loading}
+                    className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-amber-700 hover:underline disabled:opacity-60 disabled:no-underline disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Mail className="h-3.5 w-3.5" />
+                    )}
+                    Resend verification email
+                  </button>
+                )}
+              </div>
+            </div>
           </motion.div>
         )}
 
@@ -203,7 +262,7 @@ export default function Login() {
                 aside={
                   <Link
                     to="/forgot-password"
-                    className="text-[11px] font-semibold text-amber-700 hover:underline"
+                    className="text-[11px] font-semibold text-gold hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -212,7 +271,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPwd((s) => !s)}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-amber-700 hover:bg-slate-100"
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-muted-ink/70 hover:text-gold hover:bg-champagne"
                     aria-label="Toggle password visibility"
                     tabIndex={-1}
                   >
@@ -231,7 +290,7 @@ export default function Login() {
                   onChange={setRemember}
                   label="Keep me signed in"
                 />
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-ink shrink-0">
                   <ShieldCheck className="h-3 w-3 text-emerald-600" />
                   Secure session
                 </span>
@@ -240,7 +299,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 sm:py-3.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
               >
                 {loading ? (
                   <>
@@ -266,11 +325,11 @@ export default function Login() {
               className="space-y-4"
             >
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+                <label className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-ink">
                   6-digit verification code
                 </label>
                 <div className="relative mt-1.5">
-                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
                   <input
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -282,7 +341,7 @@ export default function Login() {
                       setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     disabled={loading}
-                    className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white py-3 pl-10 pr-3.5 text-center text-[20px] font-semibold tracking-[0.5em] text-slate-800 placeholder:tracking-[0.4em] placeholder:text-slate-300 outline-none transition-all"
+                    className="w-full rounded-xl border border-line bg-white focus:border-gold focus:ring-2 focus:ring-gold/20 py-3 pl-10 pr-3.5 text-center text-[20px] font-semibold tracking-[0.5em] text-ink placeholder:tracking-[0.4em] placeholder:text-muted-ink/50 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -290,7 +349,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading || otp.length !== 6}
-                className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 sm:py-3.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
               >
                 {loading ? (
                   <>
@@ -313,7 +372,7 @@ export default function Login() {
                     setOtp("");
                     setError("");
                   }}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-amber-700"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-ink hover:text-gold"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Back
@@ -322,7 +381,7 @@ export default function Login() {
                   type="button"
                   onClick={resendOtp}
                   disabled={resendIn > 0 || loading}
-                  className="text-[13px] font-semibold text-amber-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                  className="text-[13px] font-semibold text-gold hover:underline disabled:text-muted-ink/60 disabled:no-underline disabled:cursor-not-allowed"
                 >
                   {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
                 </button>
@@ -334,23 +393,23 @@ export default function Login() {
         {phase === "credentials" && (
           <>
             <div className="my-6 flex items-center gap-3">
-              <div className="flex-1 h-px bg-slate-200" />
-              <span className="text-[10px] uppercase tracking-[0.18em] text-slate-400 font-semibold">
+              <div className="flex-1 h-px bg-line" />
+              <span className="text-[10px] uppercase tracking-[0.18em] text-muted-ink/70 font-semibold">
                 Or
               </span>
-              <div className="flex-1 h-px bg-slate-200" />
+              <div className="flex-1 h-px bg-line" />
             </div>
 
-            <div className="rounded-2xl bg-[#faf8f2] ring-1 ring-slate-200 p-4 sm:p-5">
+            <div className="rounded-2xl bg-ivory ring-1 ring-line p-4 sm:p-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 ring-1 ring-amber-200 text-amber-700 shrink-0">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-pale/40 ring-1 ring-gold-pale text-gold shrink-0">
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-semibold text-slate-800">
+                  <div className="text-[13px] font-semibold text-ink">
                     KYC pending or rejected?
                   </div>
-                  <p className="mt-0.5 text-[12px] text-slate-600 leading-relaxed">
+                  <p className="mt-0.5 text-[12px] text-muted-ink leading-relaxed">
                     Sign in any time to track your application status or
                     re-upload documents.
                   </p>
@@ -360,11 +419,11 @@ export default function Login() {
           </>
         )}
 
-        <p className="mt-6 text-center text-[11px] text-slate-500">
+        <p className="mt-6 text-center text-[11px] text-muted-ink">
           By signing in, you agree to our{" "}
-          <a className="hover:text-amber-700 underline cursor-pointer">Terms</a>{" "}
+          <a className="hover:text-gold underline cursor-pointer">Terms</a>{" "}
           and{" "}
-          <a className="hover:text-amber-700 underline cursor-pointer">
+          <a className="hover:text-gold underline cursor-pointer">
             Privacy Policy
           </a>
           .

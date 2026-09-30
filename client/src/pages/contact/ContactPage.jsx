@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -7,160 +7,244 @@ import {
   Phone,
   Mail,
   MapPin,
-  ChevronRight,
   ArrowRight,
+  ArrowUpRight,
   Plus,
   Send,
   Clock,
-  Train,
   ShieldCheck,
+  ChevronRight,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
-import SectionHead from "../../components/home/SectionHead";
+import SectionHead, { Ornament } from "../../components/home/SectionHead";
+import { CmsIcon } from "../../components/home/cmsIcons";
+import CtaLink from "../../components/home/CtaLink";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { DESK_HOURS, todayKey, useDeskStatus } from "../../utils/deskHours";
+import { PageContentProvider, usePageContent } from "../../content/PageContentContext";
+import { CONTACT_SECTION_META, DEFAULT_CONTACT_CONTENT } from "../../content/contactContent";
+
+// Copy, imagery and lists come from the CMS (/admin/contact-cms); defaults in
+// content/contactContent.js. Phone / WhatsApp / email come from Site Settings.
+
+const CONTAINER = "mx-auto w-full px-5 sm:px-10 lg:px-15";
+const EASE = [0.22, 1, 0.36, 1];
+
+const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q || "")}`;
+const mapEmbed = (q) => `https://maps.google.com/maps?q=${encodeURIComponent(q || "")}&z=15&output=embed`;
+
+/** Contact details come from admin site settings — never hard-coded. */
+function useContact() {
+  const { waLink, telHref, supportEmail, phoneDisplay } = useSiteSettings();
+  return {
+    waLink,
+    telHref,
+    phoneDisplay,
+    email: supportEmail || "trade@rpgold.in",
+  };
+}
+
+const SECTIONS = {
+  hero: Hero,
+  channels: Channels,
+  enquiry: EnquiryForm,
+  visit: VisitUs,
+  faq: FAQ,
+  cta: CTABand,
+};
+
+function ContactSections() {
+  const { sections } = usePageContent();
+  return sections
+    .filter((s) => s.enabled !== false && SECTIONS[s.id])
+    .map(({ id }) => {
+      const Section = SECTIONS[id];
+      return (
+        <div key={id} data-cms-section={id} className="scroll-mt-16 lg:scroll-mt-[120px]">
+          <Section />
+        </div>
+      );
+    });
+}
 
 export default function ContactPage() {
   return (
-    <HomeLayout>
-      <Hero />
-      <Channels />
-      <EnquiryForm />
-      <FAQ />
-      <CTABand />
-    </HomeLayout>
+    <PageContentProvider slug="contact" defaults={DEFAULT_CONTACT_CONTENT} meta={CONTACT_SECTION_META}>
+      <HomeLayout>
+        <ContactSections />
+      </HomeLayout>
+    </PageContentProvider>
   );
 }
 
-/* ── Live desk status ───────────────────────────────────────────── */
-function useDeskStatus() {
-  const [status, setStatus] = useState({ open: false, label: "Closed" });
-  useEffect(() => {
-    function compute() {
-      const now = new Date();
-      const day = now.getDay();
-      const t = now.getHours() * 60 + now.getMinutes();
-      let open = false;
-      let label = "By appointment";
-      if (day >= 1 && day <= 5) {
-        if (t >= 660 && t < 1170) { open = true; label = "Open now"; }
-        else label = "Opens 11:00 AM";
-      } else if (day === 6) {
-        if (t >= 660 && t < 1080) { open = true; label = "Open now"; }
-        else label = "Saturday · 11 AM – 6 PM";
-      } else label = "Sunday · by appointment";
-      setStatus({ open, label });
-    }
-    compute();
-    const id = setInterval(compute, 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return status;
+/* ── Status pill ────────────────────────────────────────────────── */
+function StatusPill({ status, dark = false }) {
+  if (status.open) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
+          dark
+            ? "bg-emerald-400/15 text-emerald-200 ring-emerald-300/40"
+            : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+        }`}
+      >
+        <span className={`blink-dot h-1.5 w-1.5 rounded-full ${dark ? "bg-emerald-400" : "bg-emerald-500"}`} />
+        {status.label}
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
+        dark ? "bg-white/10 text-white/70 ring-white/15" : "bg-ivory text-muted-ink ring-line"
+      }`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${dark ? "bg-white/50" : "bg-muted-ink/50"}`} />
+      {status.label}
+    </span>
+  );
 }
 
 /* ── Hero ───────────────────────────────────────────────────────── */
 function Hero() {
   const status = useDeskStatus();
-  const { waLink } = useSiteSettings();
+  const { waLink, telHref, phoneDisplay, email } = useContact();
+  const { hero: h, visit } = usePageContent();
+
+  const rows = [
+    { icon: Phone, label: "Trade line", value: phoneDisplay, href: telHref },
+    { icon: Mail, label: "Email", value: email, href: `mailto:${email}` },
+    {
+      icon: MapPin,
+      label: "Showroom",
+      value: [visit.addressLine1, visit.addressLine2].filter(Boolean).join(", "),
+      href: mapsUrl(visit.mapQuery),
+      external: true,
+    },
+  ].filter((r) => r.value);
 
   return (
-    <section className="bg-white py-14 sm:py-16 lg:py-20">
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-7 flex items-center gap-1.5 text-[12px] text-slate-400"
-        >
-          <Link to="/" className="transition-colors hover:text-amber-700">
+    <section className="relative overflow-hidden bg-ink text-white">
+      {h.image && <motion.img
+        key={h.image}
+        src={h.image}
+        alt=""
+        decoding="async"
+        fetchPriority="high"
+        initial={{ scale: 1.08 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 7, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-0 h-full w-full object-cover"
+      />}
+      <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/30" />
+
+      <div className={`relative ${CONTAINER} py-10 lg:py-14`}>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] text-white/50">
+          <Link to="/" className="transition-colors hover:text-gold-bright">
             Home
           </Link>
-          <ChevronRight className="h-3 w-3" />
-          <span className="font-medium text-slate-600">Contact</span>
+          <ChevronRight className="h-3 w-3 text-white/30" />
+          <span className="text-white/80">Contact</span>
         </nav>
 
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Editorial text */}
+        <div className="grid items-center gap-12 py-12 lg:grid-cols-12 lg:gap-16 lg:py-16">
+          {/* Copy */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+            className="min-w-0 lg:col-span-7"
           >
-            <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-amber-400" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-700">
-                Trade Desk · Karol Bagh
-              </span>
-            </div>
-            <h1 className="mt-5 marcellus text-[34px] leading-[1.08] text-slate-900 sm:text-5xl lg:text-[56px]">
-              Talk to the people <br className="hidden sm:block" />
-              behind the <span className="text-amber-700">counter</span>
+            {h.eyebrow && (
+              <div className="flex items-center gap-3">
+                <span className="h-px w-10 bg-gold-bright" />
+                <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-bright sm:text-[12px]">
+                  {h.eyebrow}
+                </span>
+              </div>
+            )}
+            <h1 className="mt-6 marcellus text-[38px] leading-[1.06] sm:text-[52px] lg:text-[62px]">
+              {h.titleLine1}
+              {h.titleLine1 && <br />}
+              {h.title} {h.accent && <span className="italic text-gold-bright">{h.accent}</span>}
             </h1>
-            <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-slate-500 sm:text-[15px]">
-              No call queues, no ticket numbers. Whichever channel you pick,
-              you reach the same trade desk officer who cuts your memo and
-              calls the karigar — every time.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href={waLink("Hi RP Gold, I'd like to enquire about trade pricing.")}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
+            {h.desc && (
+              <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base">{h.desc}</p>
+            )}
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              {h.whatsappLabel && (
+                <a
+                  href={waLink(h.whatsappMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-bright to-gold px-7 py-3.5 text-sm font-semibold text-ink shadow-lg shadow-black/20 transition-shadow hover:shadow-gold/40"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {h.whatsappLabel}
+                </a>
+              )}
+              <CtaLink
+                cta={h.secondaryCta}
+                className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/10"
               >
-                <MessageCircle className="h-4 w-4" />
-                WhatsApp the desk
-              </a>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors hover:bg-slate-50"
-              >
-                Start retailer KYC
+                {h.secondaryCta?.label}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              </CtaLink>
             </div>
           </motion.div>
 
-          {/* Contact summary card */}
+          {/* Desk card */}
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5"
+            transition={{ duration: 0.7, delay: 0.25, ease: EASE }}
+            className="min-w-0 lg:col-span-5"
           >
-            <div className="rounded-2xl bg-[#faf8f2] p-6 ring-1 ring-slate-200 sm:p-7">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-700">
-                  Desk Status
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
-                    status.open
-                      ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                      : "bg-slate-100 text-slate-500 ring-slate-200"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      status.open ? "bg-emerald-500" : "bg-slate-400"
-                    }`}
-                  />
-                  {status.label}
-                </span>
+            <div className="rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)] sm:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[10.5px] font-medium uppercase tracking-[0.28em] text-gold">
+                    {h.cardEyebrow}
+                  </div>
+                  <div className="mt-1 marcellus text-[22px] leading-tight">{h.cardTitle}</div>
+                </div>
+                <StatusPill status={status} />
               </div>
 
-              <div className="mt-5 space-y-3">
-                <InfoRow icon={Phone} label="Trade line" value="+91 11 4567 8900" />
-                <InfoRow icon={Mail} label="Email" value="trade@rpgold.in" />
-                <InfoRow
-                  icon={MapPin}
-                  label="Showroom"
-                  value="32, Gali No. 4, Karol Bagh, New Delhi"
-                />
-                <InfoRow
-                  icon={Clock}
-                  label="Hours"
-                  value="Mon – Sat · 11 AM – 7:30 PM"
-                />
+              <ul className="mt-6 divide-y divide-line border-y border-line">
+                {rows.map((r) => (
+                  <li key={r.label}>
+                    <a
+                      href={r.href}
+                      target={r.external ? "_blank" : undefined}
+                      rel={r.external ? "noreferrer" : undefined}
+                      className="group flex items-center gap-4 py-4"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors group-hover:bg-ink group-hover:text-gold-bright">
+                        <r.icon className="h-4 w-4" strokeWidth={1.7} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-muted-ink">
+                          {r.label}
+                        </div>
+                        <div className="truncate text-[14px] font-medium text-ink transition-colors group-hover:text-gold">
+                          {r.value}
+                        </div>
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-ink/50 transition-colors group-hover:text-gold" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 flex items-start gap-3 rounded-2xl bg-ivory p-4">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <div className="text-[12.5px] leading-relaxed text-muted-ink">
+                  <span className="font-medium text-ink">Mon – Fri</span> 11 AM – 7:30 PM ·{" "}
+                  <span className="font-medium text-ink">Sat</span> 11 AM – 6 PM ·{" "}
+                  <span className="font-medium text-ink">Sun</span> by appointment
+                </div>
               </div>
             </div>
           </motion.div>
@@ -170,97 +254,60 @@ function Hero() {
   );
 }
 
-function InfoRow({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-3 rounded-xl bg-white p-3.5 ring-1 ring-slate-200">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-200">
-        <Icon className="h-4 w-4" />
-      </span>
-      <div className="min-w-0">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-          {label}
-        </div>
-        <div className="text-[13.5px] font-medium text-slate-800">{value}</div>
-      </div>
-    </div>
-  );
-}
-
 /* ── Channels ───────────────────────────────────────────────────── */
-function useChannels() {
-  const { waLink, telHref, supportEmail, phoneDisplay } = useSiteSettings();
-  const emailAddress = supportEmail || "trade@rpgold.in";
-  return [
-    {
-      icon: MessageCircle,
-      title: "WhatsApp",
-      desc: "Median reply in 4 minutes during desk hours.",
-      action: phoneDisplay,
-      href: waLink(),
-    },
-    {
-      icon: Phone,
-      title: "Phone",
-      desc: "Speak to the karta or duty officer directly.",
-      action: phoneDisplay,
-      href: telHref,
-    },
-    {
-      icon: Mail,
-      title: "Email",
-      desc: "Best for memos, documents and KYC paperwork.",
-      action: emailAddress,
-      href: `mailto:${emailAddress}`,
-    },
-    {
-      icon: Train,
-      title: "Visit us",
-      desc: "Karol Bagh Metro · 4-min walk · free retailer parking.",
-      action: "Open in Maps",
-      href: "https://maps.google.com/?q=Karol+Bagh+New+Delhi",
-    },
-  ];
-}
-
 function Channels() {
-  const CHANNELS = useChannels();
-  return (
-    <section className="bg-[#faf8f2] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-        <SectionHead
-          eyebrow="Pick a channel"
-          title="Four ways to reach"
-          accent="one desk"
-          desc="Every channel lands with the same trade desk — choose whatever suits your day."
-        />
+  const { waLink, telHref, phoneDisplay, email } = useContact();
+  const { channels: ch, visit } = usePageContent();
+  // Resolve each card's link + action text from its type (live settings).
+  const resolve = (c) => {
+    switch (c.type) {
+      case "whatsapp":
+        return { href: waLink(), action: c.actionLabel || phoneDisplay };
+      case "phone":
+        return { href: telHref, action: c.actionLabel || phoneDisplay };
+      case "email":
+        return { href: `mailto:${email}`, action: c.actionLabel || email };
+      case "maps":
+        return { href: mapsUrl(visit.mapQuery), action: c.actionLabel || "Open in Maps" };
+      default:
+        return { href: c.link || "#", action: c.actionLabel || c.link || "" };
+    }
+  };
+  const channels = (ch.items || []).map((c) => ({ ...c, ...resolve(c) }));
 
-        <div className="mt-11 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CHANNELS.map((c, i) => {
+  return (
+    <section className="bg-white py-16 sm:py-20 lg:py-24">
+      <div className={CONTAINER}>
+        <SectionHead eyebrow={ch.eyebrow} title={ch.title} accent={ch.accent} desc={ch.desc} />
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {channels.map((c, i) => {
             const external = c.href.startsWith("http");
             return (
               <motion.a
-                key={c.title}
+                key={i}
                 href={c.href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noreferrer" : undefined}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.45, delay: (i % 4) * 0.07 }}
-                className="group rounded-2xl bg-white p-6 ring-1 ring-slate-200 transition-all hover:-translate-y-1 hover:ring-amber-300"
+                transition={{ duration: 0.45, delay: i * 0.07 }}
+                className="group relative flex flex-col rounded-2xl border border-line bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:bg-white hover:shadow-[0_24px_48px_-24px_rgba(27,22,17,0.35)]"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200">
-                  <c.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 marcellus text-lg text-slate-900">
-                  {c.title}
-                </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
-                  {c.desc}
-                </p>
-                <div className="mt-4 flex items-center gap-1.5 text-[13px] font-semibold text-amber-700">
-                  {c.action}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                {c.badge && (
+                  <span className="absolute right-5 top-5 rounded-full bg-ink px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-gold-bright">
+                    {c.badge}
+                  </span>
+                )}
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-gold-bright transition-colors group-hover:bg-gold group-hover:text-white">
+                  <CmsIcon name={c.icon} className="h-5 w-5" strokeWidth={1.7} />
+                </span>
+                <h3 className="mt-6 marcellus text-[22px] text-ink">{c.title}</h3>
+                <p className="mt-2 mb-6 text-[13.5px] leading-relaxed text-muted-ink">{c.desc}</p>
+                <div className="mt-auto flex min-w-0 items-center justify-between gap-2 border-t border-line pt-4 text-[13.5px] font-medium text-ink transition-colors group-hover:text-gold">
+                  <span className="truncate">{c.action}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </motion.a>
             );
@@ -272,206 +319,327 @@ function Channels() {
 }
 
 /* ── Enquiry form ───────────────────────────────────────────────── */
-const NEXT_STEPS = [
-  { n: "01", title: "Form reaches the duty officer", sub: "Acknowledged within minutes" },
-  { n: "02", title: "Trade desk calls you back", sub: "By the next business day" },
-  { n: "03", title: "KYC pack shared", sub: "Approval in under 24 hours" },
-];
+const EMPTY_FORM = { business: "", contact: "", phone: "", city: "", message: "" };
 
 function EnquiryForm() {
-  const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({
-    business: "",
-    contact: "",
-    phone: "",
-    message: "",
-  });
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const { waLink } = useContact();
+  const e = usePageContent().enquiry;
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+  };
 
-  const onSubmit = (e) => {
-    e.preventDefault();
-    if (!form.business.trim() || !form.phone.trim()) {
-      toast.error("Please share your business name and phone number.");
+  // There is no public lead endpoint — the enquiry is handed to the trade
+  // desk's WhatsApp with every field pre-filled, so nothing is silently lost.
+  const onSubmit = (ev) => {
+    ev.preventDefault();
+    const next = {};
+    if (!form.business.trim()) next.business = "Please enter your business name.";
+    const digits = form.phone.replace(/\D/g, "");
+    if (digits.length < 10) next.phone = "Please enter a valid 10-digit phone number.";
+    setErrors(next);
+    if (Object.keys(next).length) {
+      toast.error("Please fill in the highlighted fields.");
       return;
     }
-    setSubmitting(true);
-    setTimeout(() => {
-      toast.success("Enquiry received. Our trade desk will call within 24 hours.");
-      setForm({ business: "", contact: "", phone: "", message: "" });
-      setSubmitting(false);
-    }, 900);
+
+    const details = [
+      `Business: ${form.business.trim()}`,
+      form.contact.trim() && `Contact person: ${form.contact.trim()}`,
+      `Phone: ${form.phone.trim()}`,
+      form.city.trim() && `City: ${form.city.trim()}`,
+    ].filter(Boolean);
+    const text = [
+      e.greeting || "Hello RP Gold trade desk, I'd like to open a trade enquiry.",
+      details.join("\n"),
+      form.message.trim() && `Message: ${form.message.trim()}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    window.open(waLink(text), "_blank", "noreferrer");
+    toast.success("WhatsApp opened with your details — just press send.");
+    setForm(EMPTY_FORM);
   };
 
   return (
-    <section className="bg-white py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-        <SectionHead
-          eyebrow="Send an enquiry"
-          title="Write to the desk,"
-          accent="we write back"
-          desc="Share a few details — the same trade desk officer calls you back within one business day."
-        />
+    <section className="bg-ivory py-16 sm:py-20 lg:py-24">
+      <div className={`${CONTAINER} grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10`}>
+        {/* Form */}
+        <motion.form
+          noValidate
+          onSubmit={onSubmit}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="rounded-[28px] border border-line bg-white p-6 shadow-[0_24px_60px_-30px_rgba(27,22,17,0.25)] sm:p-10 lg:col-span-7"
+        >
+          <SectionHead align="left" eyebrow={e.eyebrow} title={e.title} accent={e.accent} desc={e.desc} />
 
-        <div className="mt-11 grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Form */}
-          <motion.form
-            onSubmit={onSubmit}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
-            className="rounded-2xl bg-[#faf8f2] p-6 ring-1 ring-slate-200 sm:p-8 lg:col-span-7"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Business name *"
-                placeholder="e.g. Lakshmi Jewellers"
-                value={form.business}
-                onChange={set("business")}
-              />
-              <Field
-                label="Contact person"
-                placeholder="e.g. Mr. Sharma"
-                value={form.contact}
-                onChange={set("contact")}
-              />
-            </div>
-            <div className="mt-4">
-              <Field
-                label="Phone *"
-                type="tel"
-                placeholder="+91"
-                value={form.phone}
-                onChange={set("phone")}
-              />
-            </div>
-            <div className="mt-4">
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Your message
-              </label>
-              <textarea
-                value={form.message}
-                onChange={set("message")}
-                rows={4}
-                placeholder="Quantity, purity, design reference — anything that helps us respond accurately."
-                className="w-full resize-none rounded-xl bg-white px-3.5 py-3 text-[14px] text-slate-800 outline-none ring-1 ring-slate-200 transition-all placeholder:text-slate-400 focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-1.5 text-[12px] text-slate-400">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Used only for trade onboarding.
-              </p>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45 disabled:opacity-60"
-              >
-                {submitting ? "Sending…" : "Send enquiry"}
-                {!submitting && (
-                  <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                )}
-              </button>
-            </div>
-          </motion.form>
-
-          {/* What happens next */}
-          <motion.aside
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="rounded-2xl bg-slate-800 p-6 ring-1 ring-slate-200 sm:p-8 lg:col-span-5"
-          >
-            <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-amber-400">
-              What happens next
+          <div className="mt-9 grid gap-5 sm:grid-cols-2">
+            <Field
+              label="Business name"
+              required
+              placeholder="e.g. Lakshmi Jewellers"
+              value={form.business}
+              onChange={set("business")}
+              error={errors.business}
+              autoComplete="organization"
+            />
+            <Field
+              label="Contact person"
+              placeholder="e.g. Mr. Sharma"
+              value={form.contact}
+              onChange={set("contact")}
+              autoComplete="name"
+            />
+            <Field
+              label="Phone"
+              required
+              type="tel"
+              inputMode="tel"
+              placeholder="+91 98765 43210"
+              value={form.phone}
+              onChange={set("phone")}
+              error={errors.phone}
+              autoComplete="tel"
+            />
+            <Field
+              label="City"
+              placeholder="e.g. Jaipur"
+              value={form.city}
+              onChange={set("city")}
+              autoComplete="address-level2"
+            />
+          </div>
+          <label className="mt-5 block">
+            <span className="mb-2 block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-ink">
+              Your message
             </span>
-            <h3 className="mt-3 marcellus text-[22px] leading-tight text-white">
-              Three steps, on the record
+            <textarea
+              value={form.message}
+              onChange={set("message")}
+              rows={4}
+              placeholder="Quantity, purity, design reference — anything that helps us respond accurately."
+              className="w-full resize-none rounded-xl border border-line bg-white px-4 py-3 text-[14px] text-ink outline-none transition-all placeholder:text-muted-ink/60 focus:border-gold focus:ring-2 focus:ring-gold/20"
+            />
+          </label>
+
+          <div className="mt-7 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-muted-ink">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+              <span className="max-w-xs">{e.note}</span>
+            </p>
+            <button
+              type="submit"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+            >
+              {e.submitLabel || "Send enquiry"}
+              <Send className="h-4 w-4 text-gold-bright transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </div>
+        </motion.form>
+
+        {/* What happens next */}
+        <motion.aside
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
+          className="flex flex-col overflow-hidden rounded-[28px] bg-ink text-white lg:col-span-5"
+        >
+          <div className="relative aspect-[16/9] overflow-hidden lg:aspect-auto lg:flex-1">
+            {e.image && (
+              <img src={e.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+          </div>
+          <div className="relative p-7 sm:p-9">
+            <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-bright">
+              {e.stepsEyebrow}
+            </span>
+            <h3 className="mt-3 marcellus text-[26px] leading-tight">
+              {e.stepsTitle} {e.stepsAccent && <span className="italic text-gold-bright">{e.stepsAccent}</span>}
             </h3>
-            <ol className="mt-6 space-y-3">
-              {NEXT_STEPS.map((s) => (
-                <li
-                  key={s.n}
-                  className="flex items-start gap-3 rounded-xl bg-slate-700/45 p-4 ring-1 ring-white/10"
-                >
-                  <span className="marcellus flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/25">
-                    {s.n}
+            <ol className="relative mt-7 space-y-6">
+              <span aria-hidden className="absolute bottom-3 left-[17px] top-3 w-px bg-white/15" />
+              {(e.steps || []).map((s, i) => (
+                <li key={i} className="relative flex items-start gap-4">
+                  <span className="marcellus relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold-bright/40 bg-ink text-[13px] text-gold-bright">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <div>
-                    <div className="text-[13.5px] font-semibold text-white">
-                      {s.title}
-                    </div>
-                    <div className="mt-0.5 text-[12px] text-white/55">
-                      {s.sub}
-                    </div>
+                  <div className="pt-1">
+                    <div className="text-[14.5px] font-medium">{s.title}</div>
+                    <div className="mt-0.5 text-[12.5px] text-white/55">{s.sub}</div>
                   </div>
                 </li>
               ))}
             </ol>
-          </motion.aside>
-        </div>
+          </div>
+        </motion.aside>
       </div>
     </section>
   );
 }
 
-function Field({ label, value, onChange, type = "text", placeholder }) {
+function Field({ label, required, error, value, onChange, type = "text", placeholder, ...rest }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+      <span className="mb-2 block text-[11px] font-medium uppercase tracking-[0.2em] text-muted-ink">
         {label}
+        {required && <span className="text-gold"> *</span>}
       </span>
       <input
         type={type}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        autoComplete="off"
-        className="w-full rounded-xl bg-white px-3.5 py-2.5 text-[14px] text-slate-800 outline-none ring-1 ring-slate-200 transition-all placeholder:text-slate-400 focus:ring-2 focus:ring-amber-400"
+        aria-invalid={Boolean(error)}
+        className={`w-full rounded-xl border bg-white px-4 py-3 text-[14px] text-ink outline-none transition-all placeholder:text-muted-ink/60 focus:ring-2 ${
+          error
+            ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
+            : "border-line focus:border-gold focus:ring-gold/20"
+        }`}
+        {...rest}
       />
+      {error && <span className="mt-1.5 block text-[12px] text-rose-600">{error}</span>}
     </label>
   );
 }
 
-/* ── FAQ ────────────────────────────────────────────────────────── */
-const FAQS = [
-  {
-    q: "Do I need to register before getting trade prices?",
-    a: "Yes. Trade rates are shared only with KYC-verified retailers. KYC turnaround is typically under 24 hours from document upload.",
-  },
-  {
-    q: "Can I buy a single piece or only lots?",
-    a: "Both. Approved retailers can purchase single SKUs from the live catalogue, raise made-to-order memos, or buy lots — pricing tiers link to your account, not order size.",
-  },
-  {
-    q: "How is the gold rate locked?",
-    a: "At memo cut. The desk officer reads out the live IBJA rate at confirmation, you acknowledge, and the rate is locked till dispatch — usually within 48 hours.",
-  },
-  {
-    q: "Where do you ship?",
-    a: "Pan-India, fully insured via bullion-grade trade couriers. ETA is T+1 for metros and T+3 elsewhere.",
-  },
-  {
-    q: "Can I visit the workshop?",
-    a: "Absolutely. Walk in on any working day, or schedule a guided tour of the casting floor via the trade desk.",
-  },
-];
+/* ── Visit us ───────────────────────────────────────────────────── */
+function VisitUs() {
+  const status = useDeskStatus();
+  const today = todayKey();
+  const v = usePageContent().visit;
 
+  return (
+    <section className="bg-white py-16 sm:py-20 lg:py-24">
+      <div className={`${CONTAINER} grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14`}>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="lg:col-span-5"
+        >
+          <SectionHead align="left" eyebrow={v.eyebrow} title={v.title} accent={v.accent} desc={v.desc} />
+
+          <div className="mt-8 flex gap-4 border-t border-line pt-6">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold">
+              <MapPin className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            </span>
+            <div className="min-w-0">
+              <div className="marcellus text-[19px] text-ink">{v.placeName}</div>
+              <div className="mt-1 text-[14px] leading-relaxed text-muted-ink">
+                {v.addressLine1}
+                {v.addressLine2 && <br />}
+                {v.addressLine2}
+              </div>
+              <a
+                href={mapsUrl(v.mapQuery)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-gold underline-offset-4 hover:underline"
+              >
+                Get directions
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-line bg-ivory p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
+                <Clock className="h-3.5 w-3.5" />
+                Opening hours
+              </div>
+              <StatusPill status={status} />
+            </div>
+            <ul className="mt-4 divide-y divide-line">
+              {DESK_HOURS.map((h) => {
+                const isToday = h.key === today;
+                return (
+                  <li
+                    key={h.key}
+                    className={`flex items-center justify-between gap-3 py-2.5 text-[13.5px] ${
+                      isToday ? "font-medium text-ink" : "text-muted-ink"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      {h.day}
+                      {isToday && (
+                        <span className="rounded-full bg-ink px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gold-bright">
+                          Today
+                        </span>
+                      )}
+                    </span>
+                    <span className={h.open == null ? "text-gold" : "marcellus text-ink"}>{h.time}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <ul className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            {(v.perks || []).map((f, i) => (
+              <li key={i} className="flex items-center gap-2.5 text-[13px] text-ink/80">
+                <CmsIcon name={f.icon} className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.7} />
+                {f.label}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+
+        {/* Map */}
+        {v.showMap !== false && <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
+          className="relative min-h-[360px] overflow-hidden rounded-[28px] border border-line bg-champagne lg:col-span-7"
+        >
+          <iframe
+            title="RP Gold showroom on Google Maps"
+            src={mapEmbed(v.mapQuery)}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 h-full w-full border-0 grayscale-[35%] sepia-[15%]"
+          />
+          <a
+            href={mapsUrl(v.mapQuery)}
+            target="_blank"
+            rel="noreferrer"
+            className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-[13px] font-medium text-white shadow-lg transition-colors hover:bg-ink-soft"
+          >
+            <MapPin className="h-4 w-4 text-gold-bright" />
+            Open in Google Maps
+          </a>
+        </motion.div>}
+      </div>
+    </section>
+  );
+}
+
+/* ── FAQ ────────────────────────────────────────────────────────── */
 function FaqItem({ item, open, onToggle }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+    <div className="border-b border-line">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-6 py-5 text-left"
       >
-        <span className="text-[14px] font-semibold text-slate-900">
+        <span className={`text-[15.5px] font-medium transition-colors ${open ? "text-gold" : "text-ink"}`}>
           {item.q}
         </span>
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-            open ? "rotate-45 bg-slate-900 text-white" : "bg-amber-50 text-amber-700"
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+            open ? "rotate-45 border-ink bg-ink text-white" : "border-line text-ink"
           }`}
         >
           <Plus className="h-4 w-4" />
@@ -483,11 +651,10 @@ function FaqItem({ item, open, onToggle }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="overflow-hidden"
           >
-            <p className="px-5 pb-5 text-[13px] leading-relaxed text-slate-500">
-              {item.a}
-            </p>
+            <p className="max-w-2xl pb-6 pr-12 text-[14px] leading-relaxed text-muted-ink">{item.a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -497,19 +664,33 @@ function FaqItem({ item, open, onToggle }) {
 
 function FAQ() {
   const [open, setOpen] = useState(0);
+  const { waLink } = useContact();
+  const f = usePageContent().faq;
+
   return (
-    <section className="bg-[#faf8f2] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[820px] px-5 sm:px-8">
-        <SectionHead
-          eyebrow="Questions"
-          title="Asked &"
-          accent="answered"
-          desc="Common questions from new retailers — anything else, just message the desk."
-        />
-        <div className="mt-11 space-y-3">
-          {FAQS.map((item, i) => (
+    <section className="bg-ivory py-16 sm:py-20 lg:py-24">
+      <div className={`${CONTAINER} grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20`}>
+        <div className="lg:sticky lg:top-40 lg:self-start">
+          <SectionHead align="left" eyebrow={f.eyebrow} title={f.title} accent={f.accent} desc={f.desc} />
+          {f.helpTitle && <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+            <div className="text-[15px] font-medium text-ink">{f.helpTitle}</div>
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-ink">{f.helpText}</p>
+            <a
+              href={waLink("Hello RP Gold, I have a question.")}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-ink-soft"
+            >
+              <MessageCircle className="h-4 w-4 text-gold-bright" />
+              {f.helpButton || "Chat with us"}
+            </a>
+          </div>}
+        </div>
+
+        <div className="border-t border-line">
+          {(f.items || []).map((item, i) => (
             <FaqItem
-              key={item.q}
+              key={i}
               item={item}
               open={open === i}
               onToggle={() => setOpen(open === i ? -1 : i)}
@@ -523,39 +704,33 @@ function FAQ() {
 
 /* ── CTA band ───────────────────────────────────────────────────── */
 function CTABand() {
+  const c = usePageContent().cta;
   return (
-    <section className="bg-white px-3 py-3 sm:px-4 sm:py-4">
-      <div className="relative mx-auto w-full max-w-[1600px] overflow-hidden rounded-2xl bg-slate-800">
-        <div className="pointer-events-none absolute inset-3 rounded-xl ring-1 ring-amber-400/20 sm:inset-4" />
-        <div className="relative px-6 py-16 text-center sm:px-10 sm:py-20">
-          <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-amber-400/60" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-400">
-              Trade Membership
-            </span>
-            <span className="h-px w-8 bg-amber-400/60" />
-          </div>
-          <h2 className="mx-auto mt-4 max-w-2xl marcellus text-[28px] leading-tight text-white sm:text-[40px]">
-            Apply today, trade tomorrow
+    <section className="bg-white px-5 py-16 sm:px-10 sm:py-20 lg:px-15">
+      <div className="relative mx-auto w-full overflow-hidden rounded-[28px] bg-ink">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[640px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/30 blur-3xl" />
+        <div className="pointer-events-none absolute inset-3 rounded-[22px] border border-gold-bright/20 sm:inset-4" />
+        <div className="relative mx-auto max-w-3xl px-6 py-16 text-center sm:py-20 lg:py-24">
+          {c.eyebrow && (
+            <div className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-bright">{c.eyebrow}</div>
+          )}
+          <h2 className="mt-4 marcellus text-[30px] leading-[1.15] text-white sm:text-[44px]">
+            {c.title} {c.accent && <span className="text-gold-bright">{c.accent}</span>}
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-white/65">
-            KYC verified in under 24 hours, first memo cut the same day. No
-            application fee, no onboarding charges.
-          </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45 sm:w-auto"
+          <Ornament dark className="mt-6" />
+          {c.desc && <p className="mx-auto mt-6 max-w-md text-[15px] leading-relaxed text-white/65">{c.desc}</p>}
+          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            <CtaLink
+              cta={c.primaryCta}
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-bright to-gold px-8 py-4 text-sm font-semibold text-ink shadow-lg shadow-gold/25 transition-shadow hover:shadow-gold/45"
             >
-              Start retailer KYC
+              {c.primaryCta?.label}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              to="/catalogue"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/10 sm:w-auto"
-            >
-              Browse catalogue
-            </Link>
+            </CtaLink>
+            <CtaLink
+              cta={c.secondaryCta}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            />
           </div>
         </div>
       </div>

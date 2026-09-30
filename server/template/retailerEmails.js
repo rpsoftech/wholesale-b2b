@@ -53,6 +53,10 @@ function infoBox(text, color = ACCENT) {
       border-radius:8px;font-size:13px;color:#475569;">${text}</div>`;
 }
 
+// Reviewer notes are typed by admins — never inject them as raw HTML.
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 /* ───────────────────────── Email verification ───────────────────────── */
 export function verificationEmail({ name, url }) {
   return {
@@ -214,7 +218,7 @@ export function kycRejectedEmail({ name, reason }) {
          After review, we were unable to approve your KYC submission.
        </p>
        ${infoBox(
-         `<strong>Reason:</strong> ${reason || "Not specified."}`,
+         `<strong>Reason:</strong> ${esc(reason) || "Not specified."}`,
          "#dc2626"
        )}
        <p style="font-size:13px;color:#64748b;">
@@ -236,11 +240,29 @@ export function kycResubmitEmail({ name, reason }) {
          approve your account.
        </p>
        ${infoBox(
-         `<strong>What to fix:</strong> ${reason || "Please re-check your documents and upload clear copies."}`,
+         `<strong>What to fix:</strong> ${esc(reason) || "Please re-check your documents and upload clear copies."}`,
          "#d97706"
        )}
        <p style="font-size:13px;color:#64748b;">
          Log in to your account, upload the corrected documents and submit again.
+       </p>`
+    ),
+  };
+}
+
+/* ───────────────────────── Account suspended ───────────────────────── */
+export function retailerSuspendedEmail({ name, reason }) {
+  return {
+    subject: `${BRAND} — Your account has been suspended`,
+    html: shell(
+      "Your account is on hold",
+      `<p style="font-size:14px;color:#475569;line-height:1.7;">
+         Hi ${esc(name) || "there"},<br/><br/>
+         Your ${BRAND} retailer account has been suspended, so you can't sign in or raise enquiries for now.
+       </p>
+       ${reason ? infoBox(`<strong>Reason:</strong> ${esc(reason)}`, "#dc2626") : ""}
+       <p style="font-size:13px;color:#64748b;">
+         If you think this is a mistake, please contact our trade desk.
        </p>`
     ),
   };

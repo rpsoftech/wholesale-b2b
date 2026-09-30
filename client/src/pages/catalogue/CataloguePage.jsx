@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  ChevronRight,
   Crown,
   LayoutGrid,
   Loader2,
@@ -16,12 +15,20 @@ import {
   X,
 } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
+import PageHero from "../../components/home/PageHero";
 import CatalogueProductCard from "../../components/catalogue/CatalogueProductCard";
 import CompactListCard from "../../components/catalogue/CompactListCard";
 import ExclusiveTeaserCard from "../../components/catalogue/ExclusiveTeaserCard";
 import { publicCatalogueApi } from "../../api/publicCatalogue";
 import { useRetailerAuth } from "../../context/RetailerAuthContext";
 import { useBasket } from "../../context/BasketContext";
+import {
+  DEFAULT_SORT,
+  SORT_OPTIONS,
+  WEIGHT_PRESETS,
+  categoryNameFor,
+  useCatalogueFacets,
+} from "../../lib/useCatalogueFacets";
 
 // Batch size for infinite scroll. Bigger batches → fewer round-trips, slower
 // initial paint. 12 is a balance that fits roughly one viewport on desktop.
@@ -30,10 +37,13 @@ const BATCH_SIZE = 12;
 // reaches the bottom so the cards are already there.
 const SENTINEL_MARGIN = "240px";
 
-const SORT_OPTIONS = [
-  { value: "newest", label: "Newest first" },
-  { value: "featured", label: "Featured" },
-];
+const SORT_VALUES = new Set(SORT_OPTIONS.map((o) => o.value));
+
+// Positive gram value from the query string, or null.
+function gramsParam(v) {
+  const n = Number(v);
+  return v != null && v !== "" && Number.isFinite(n) && n > 0 ? n : null;
+}
 
 export default function CataloguePage() {
   const { slug } = useParams();
@@ -42,18 +52,54 @@ export default function CataloguePage() {
   const { retailer } = useRetailerAuth();
   const { count: basketCount } = useBasket();
 
-  // Categories loaded from real API (with fallback to empty until they arrive).
-  const [categories, setCategories] = useState([]);
-  const [facetsLoaded, setFacetsLoaded] = useState(false);
+  // Live categories + purities (cached across the storefront).
+  const { facets, loading: facetsLoading } = useCatalogueFacets();
+  const categories = facets?.categories || [];
+  const purities = facets?.purities || [];
+  const facetsLoaded = !facetsLoading || !!facets;
 
-  // Resolve category from URL — only honored once facets load.
-  const initialQ = searchParams.get("q") || "";
-  const [q, setQ] = useState(initialQ);
-  const [category, setCategory] = useState(slug || "all");
-  const [sort, setSort] = useState("newest");
+  // ── Filters live in the URL so every view is shareable ─────────────
+  // /catalogue/:category?q=&purity=&minWeight=&maxWeight=&sort=
+  const category = slug || "all";
+  const urlQ = searchParams.get("q") || "";
+  const purity = searchParams.get("purity") || "";
+  const minWeight = gramsParam(searchParams.get("minWeight"));
+  const maxWeight = gramsParam(searchParams.get("maxWeight"));
+  const sortParam = searchParams.get("sort");
+  const sort = SORT_VALUES.has(sortParam) ? sortParam : DEFAULT_SORT;
+
+  // The search box is local so typing stays snappy; it is debounced into ?q=.
+  const [q, setQ] = useState(urlQ);
   const [view, setView] = useState("grid");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+
+  /** Navigate to a new filter combination. `patch` keys set to null/"" are removed. */
+  const applyFilters = useCallback(
+    (patch, { replace = false } = {}) => {
+      const next = new URLSearchParams(window.location.search);
+      let nextCategory = category;
+      for (const [key, value] of Object.entries(patch)) {
+        if (key === "category") {
+          nextCategory = value || "all";
+          continue;
+        }
+        if (value == null || value === "") next.delete(key);
+        else next.set(key, String(value));
+      }
+      if (next.get("sort") === DEFAULT_SORT) next.delete("sort");
+      const path = nextCategory === "all" ? "/catalogue" : `/catalogue/${nextCategory}`;
+      const qs = next.toString();
+      navigate(qs ? `${path}?${qs}` : path, { replace });
+    },
+    [category, navigate]
+  );
+
+  const setCategory = (c) => applyFilters({ category: c });
+  const setPurity = (p) => applyFilters({ purity: p || null });
+  const setWeight = (min, max) =>
+    applyFilters({ minWeight: min ?? null, maxWeight: max ?? null });
+  const setSort = (v) => applyFilters({ sort: v === DEFAULT_SORT ? null : v });
 
   // ── Infinite scroll state ────────────────────────────────────────────
   const [rows, setRows] = useState([]);
@@ -75,10 +121,19 @@ export default function CataloguePage() {
 
   const hasMore = rows.length < total;
 
-  // Sync category state with URL slug
+  // Follow ?q= when it changes from outside (header search, shared links).
   useEffect(() => {
-    setCategory(slug || "all");
-  }, [slug]);
+    // Keep a trailing space the user is still typing.
+    setQ((prev) => (prev.trim() === urlQ.trim() ? prev : urlQ));
+  }, [urlQ]);
+
+  // Debounce the search box into the URL (replace — no history per keystroke).
+  useEffect(() => {
+    const term = q.trim();
+    if (term === urlQ.trim()) return;
+    const t = setTimeout(() => applyFilters({ q: term || null }, { replace: true }), 300);
+    return () => clearTimeout(t);
+  }, [q, urlQ, applyFilters]);
 
   // Lock body when drawer open
   useEffect(() => {
@@ -87,24 +142,6 @@ export default function CataloguePage() {
       document.body.style.overflow = "";
     };
   }, [drawerOpen]);
-
-  // Load facets once
-  useEffect(() => {
-    publicCatalogueApi
-      .facets()
-      .then((d) => setCategories(d.categories || []))
-      .catch(() => {})
-      .finally(() => setFacetsLoaded(true));
-  }, []);
-
-  // Push category into URL (e.g. /catalogue/pendants)
-  useEffect(() => {
-    const target = category === "all" ? "/catalogue" : `/catalogue/${category}`;
-    if (window.location.pathname !== target) {
-      navigate(target, { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category]);
 
   // The actual loader. `mode === "reset"` clears existing rows and starts at
   // page 1; `"append"` adds the next page to whatever's already there.
@@ -120,8 +157,11 @@ export default function CataloguePage() {
       try {
         const params = { page: pageNum, limit: BATCH_SIZE };
         if (category && category !== "all") params.category = category;
-        if (q.trim()) params.q = q.trim();
-        if (sort === "featured") params.isFeatured = true;
+        if (urlQ.trim()) params.q = urlQ.trim();
+        if (purity) params.purity = purity;
+        if (minWeight != null) params.minWeight = minWeight;
+        if (maxWeight != null) params.maxWeight = maxWeight;
+        params.sort = sort;
         const data = await publicCatalogueApi.list(params);
 
         // Stale-response guard: a newer fetch has already started, drop this.
@@ -163,18 +203,14 @@ export default function CataloguePage() {
         }
       }
     },
-    [category, q, sort]
+    [category, urlQ, purity, minWeight, maxWeight, sort]
   );
 
-  // Filter-change effect → reset to page 1. Debounce only the search input
-  // so typing doesn't fire one request per keystroke.
+  // Any filter change (all of them live in the URL) → reset to page 1.
+  // The search box is already debounced before it reaches the URL.
   useEffect(() => {
-    const delay = q ? 250 : 0;
-    const t = setTimeout(() => {
-      fetchData(1, "reset");
-    }, delay);
-    return () => clearTimeout(t);
-  }, [category, sort, q, fetchData]);
+    fetchData(1, "reset");
+  }, [fetchData]);
 
   // Infinite scroll — observe a sentinel div near the bottom of the grid.
   // Recreate the observer whenever the conditions change so it always works
@@ -202,21 +238,64 @@ export default function CataloguePage() {
 
   const heading = useMemo(() => {
     if (category === "all") return "Catalogue";
-    return categories.find((c) => c.slug === category)?.name || "Catalogue";
-  }, [category, categories]);
+    return categoryNameFor(facets, category);
+  }, [category, facets]);
 
-  const activeCount = (category !== "all" ? 1 : 0) + (q.trim() ? 1 : 0);
+  const activeCount =
+    (category !== "all" ? 1 : 0) +
+    (urlQ.trim() ? 1 : 0) +
+    (purity ? 1 : 0) +
+    (minWeight != null || maxWeight != null ? 1 : 0);
+
+  const weightLabel =
+    minWeight != null && maxWeight != null
+      ? `${minWeight} – ${maxWeight} g`
+      : minWeight != null
+        ? `${minWeight} g & above`
+        : maxWeight != null
+          ? `Under ${maxWeight} g`
+          : null;
+  const activeChips = [
+    category !== "all" && {
+      key: "category",
+      label: heading,
+      onRemove: () => setCategory("all"),
+    },
+    purity && {
+      key: "purity",
+      label: `Purity ${purities.find((p) => p.slug === purity)?.name || purity.toUpperCase()}`,
+      onRemove: () => setPurity(null),
+    },
+    weightLabel && {
+      key: "weight",
+      label: weightLabel,
+      onRemove: () => setWeight(null, null),
+    },
+    urlQ.trim() && {
+      key: "q",
+      label: `“${urlQ.trim()}”`,
+      onRemove: () => {
+        setQ("");
+        applyFilters({ q: null });
+      },
+    },
+  ].filter(Boolean);
 
   const resetAll = () => {
-    setCategory("all");
     setQ("");
-    setSort("newest");
+    navigate("/catalogue");
   };
 
   const filterPayload = {
     category,
     setCategory,
     categories,
+    purity,
+    setPurity,
+    purities,
+    minWeight,
+    maxWeight,
+    setWeight,
   };
 
   return (
@@ -233,22 +312,22 @@ export default function CataloguePage() {
             className="fixed bottom-24 right-5 z-40"
           >
             {/* Pulsing rings (continuous attention loop) */}
-            <span className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/55 pulse-ring" />
+            <span className="pointer-events-none absolute inset-0 rounded-full bg-gold/40 pulse-ring" />
             <span
-              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/45 pulse-ring"
+              className="pointer-events-none absolute inset-0 rounded-full bg-gold/40 pulse-ring"
               style={{ animationDelay: "0.9s" }}
             />
 
             <Link
               to="/portal/basket"
               aria-label={`${basketCount} items in basket`}
-              className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-2xl shadow-amber-500/40 transition-all hover:scale-110 hover:shadow-amber-500/60"
+              className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-ink text-gold-bright ring-1 ring-gold-bright/40 shadow-2xl shadow-gold/25 transition-all hover:scale-110 hover:bg-ink-soft hover:shadow-gold/45"
             >
               {/* Sheen sweep (clipped to the circle) */}
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
                 <motion.span
                   aria-hidden
-                  className="absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                  className="absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-gold-bright/30 to-transparent"
                   animate={{ x: ["-30%", "420%"] }}
                   transition={{
                     duration: 2.4,
@@ -291,57 +370,38 @@ export default function CataloguePage() {
       </AnimatePresence>
 
       {/* ─── Centered page header (cream) ─── */}
-      <section className="border-b border-slate-200 bg-[#f4f1ea]">
-        <div className="mx-auto w-full max-w-[1480px] px-5 py-10 text-center sm:px-8 sm:py-12">
-          <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-            {retailer ? "Trade Catalogue" : "Public Catalogue"}
-          </div>
-          <h1 className="marcellus text-[28px] leading-tight text-slate-900 sm:text-[40px]">
-            {category === "all" ? "Gold & Diamond Jewellery" : `Gold ${heading}`}
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[13.5px] leading-relaxed text-slate-500 sm:text-[14.5px]">
-            {retailer?.status === "APPROVED"
-              ? "Add designs to your basket and raise a single bulk enquiry — we'll quote trade pricing offline."
-              : `Explore ${total || ""} BIS-hallmarked wholesale designs at RP Gold. Sign in as a retailer to raise bulk enquiries.`}
-          </p>
-          <nav
-            aria-label="Breadcrumb"
-            className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-slate-500"
-          >
-            <Link to="/" className="transition-colors hover:text-amber-700">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <Link
-              to="/catalogue"
-              className="transition-colors hover:text-amber-700"
-            >
-              Shop
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <span className="font-medium text-slate-800">{heading}</span>
-          </nav>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={retailer ? "Trade Catalogue" : "Public Catalogue"}
+        title={category === "all" ? "Gold Jewellery" : `Gold ${heading}`}
+        desc={
+          retailer?.status === "APPROVED"
+            ? "Add designs to your basket and raise a single bulk enquiry — we'll quote trade pricing offline."
+            : `Explore ${total ? `${total.toLocaleString("en-IN")} ` : ""}wholesale gold designs at RP Gold. Sign in as a retailer to raise bulk enquiries.`
+        }
+        crumbs={[
+          { label: "Home", to: "/" },
+          { label: "Shop", to: "/catalogue" },
+          { label: heading },
+        ]}
+      />
 
       {/* ─── Body ─── */}
       <section className="bg-white pb-16 pt-7 sm:pt-9">
-        <div className="mx-auto w-full max-w-[1480px] px-5 sm:px-8">
+        <div className="mx-auto w-full px-5 sm:px-10 lg:px-15">
           {/* Toolbar */}
-          <div className="flex flex-col gap-3.5 border-b border-slate-200 pb-3.5 lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-3.5 border-b border-line pb-3.5 lg:flex-row lg:items-center">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 className="flex items-center gap-2 lg:pointer-events-none"
               >
-                <SlidersHorizontal className="h-4 w-4 text-slate-700 lg:hidden" />
-                <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-slate-900">
+                <SlidersHorizontal className="h-4 w-4 text-gold lg:hidden" />
+                <span className="text-[12px] font-medium uppercase tracking-[0.24em] text-ink">
                   Filters
                 </span>
                 {activeCount > 0 && (
-                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10.5px] font-bold text-white">
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ink px-1.5 text-[10.5px] font-bold text-gold-bright">
                     {activeCount}
                   </span>
                 )}
@@ -359,26 +419,26 @@ export default function CataloguePage() {
 
             {/* Search */}
             <div className="relative flex-1 lg:max-w-md">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/60" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search by name or SKU…"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-11 pr-4 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-100"
+                className="w-full rounded-full border border-line bg-white py-2.5 pl-11 pr-4 text-[13.5px] text-ink placeholder:text-muted-ink/60 outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
               />
             </div>
 
             <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
               {/* View toggle */}
-              <div className="hidden items-center rounded-lg border border-slate-200 p-0.5 sm:inline-flex">
+              <div className="hidden items-center rounded-full border border-line p-0.5 sm:inline-flex">
                 <button
                   type="button"
                   onClick={() => setView("grid")}
                   aria-label="Grid view"
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                     view === "grid"
-                      ? "bg-amber-500 text-white"
-                      : "text-slate-400 hover:text-slate-600"
+                      ? "bg-ink text-gold-bright"
+                      : "text-muted-ink/70 hover:text-gold"
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -387,10 +447,10 @@ export default function CataloguePage() {
                   type="button"
                   onClick={() => setView("list")}
                   aria-label="List view"
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                     view === "list"
-                      ? "bg-amber-500 text-white"
-                      : "text-slate-400 hover:text-slate-600"
+                      ? "bg-ink text-gold-bright"
+                      : "text-muted-ink/70 hover:text-gold"
                   }`}
                 >
                   <Rows3 className="h-3.5 w-3.5" />
@@ -403,17 +463,17 @@ export default function CataloguePage() {
                   type="button"
                   onClick={() => setSortOpen((s) => !s)}
                   onBlur={() => setTimeout(() => setSortOpen(false), 150)}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-700"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-4 py-2 text-[13px] text-ink/80 transition-colors hover:border-gold"
                 >
-                  <span className="text-slate-400">
+                  <span className="text-muted-ink/70">
                     <span className="hidden sm:inline">Sort By</span>
                     <span className="sm:hidden">Sort</span>:
                   </span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-ink">
                     {SORT_OPTIONS.find((o) => o.value === sort)?.label}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                    className={`h-4 w-4 text-gold transition-transform ${
                       sortOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -425,7 +485,7 @@ export default function CataloguePage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
+                      className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white shadow-[0_18px_38px_-16px_rgba(27,22,17,0.25)]"
                     >
                       {SORT_OPTIONS.map((opt) => (
                         <button
@@ -438,8 +498,8 @@ export default function CataloguePage() {
                           }}
                           className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[13px] transition-colors ${
                             sort === opt.value
-                              ? "bg-amber-50 font-semibold text-amber-800"
-                              : "text-slate-700 hover:bg-slate-50"
+                              ? "bg-gold-pale/40 font-semibold text-gold"
+                              : "text-ink/80 hover:bg-ivory"
                           }`}
                         >
                           {opt.label}
@@ -453,22 +513,40 @@ export default function CataloguePage() {
             </div>
           </div>
 
+          {/* Active filters — removable chips (shareable state lives in the URL) */}
+          {activeChips.length > 0 && (
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              {activeChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.onRemove}
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-ivory px-3 py-1 text-[12px] text-ink transition-colors hover:border-gold hover:text-gold"
+                  aria-label={`Remove filter ${chip.label}`}
+                >
+                  <span className="truncate">{chip.label}</span>
+                  <X className="h-3 w-3 shrink-0" />
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Sidebar + grid */}
           <div className="mt-6 grid gap-7 lg:grid-cols-12 lg:gap-9">
             <aside className="hidden lg:col-span-3 lg:block xl:col-span-2">
-              <div className="sticky top-[170px]">
+              <div className="sticky top-[170px] max-h-[calc(100vh-190px)] overflow-y-auto pr-1 [scrollbar-width:thin]">
                 <FilterPanel {...filterPayload} loaded={facetsLoaded} retailer={retailer} />
               </div>
             </aside>
 
             <main className="lg:col-span-9 xl:col-span-10">
-              <div className="mb-4 text-[13px] text-slate-500">
+              <div className="mb-4 text-[13px] text-muted-ink">
                 {total > 0 ? (
                   <>
                     Showing{" "}
-                    <span className="font-semibold text-slate-900">{rows.length}</span>{" "}
+                    <span className="font-semibold text-ink">{rows.length}</span>{" "}
                     of{" "}
-                    <span className="font-semibold text-slate-900">{total}</span>{" "}
+                    <span className="font-semibold text-ink">{total}</span>{" "}
                     designs
                   </>
                 ) : (
@@ -485,7 +563,7 @@ export default function CataloguePage() {
                   <EmptyState onReset={resetAll} />
                 )
               ) : view === "grid" ? (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
                   {rows.map((p, i) => (
                     <Fragment key={p.id}>
                       <CatalogueProductCard product={p} />
@@ -510,8 +588,8 @@ export default function CataloguePage() {
               {rows.length > 0 && (
                 <div className="mt-10">
                   {loadingMore && (
-                    <div className="flex items-center justify-center gap-2 py-6 text-[13px] text-slate-500">
-                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                    <div className="flex items-center justify-center gap-2 py-6 text-[13px] text-muted-ink">
+                      <Loader2 className="h-4 w-4 animate-spin text-gold" />
                       Loading more designs…
                     </div>
                   )}
@@ -521,14 +599,14 @@ export default function CataloguePage() {
                       <button
                         type="button"
                         onClick={retryLoadMore}
-                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-[12.5px] font-semibold text-rose-700 hover:bg-rose-50"
+                        className="rounded-full border border-rose-200 px-3.5 py-1.5 text-[12.5px] font-semibold text-rose-700 hover:bg-rose-50"
                       >
                         Try again
                       </button>
                     </div>
                   )}
                   {!loadingMore && !loadError && !hasMore && (
-                    <div className="border-t border-slate-200 pt-6 text-center text-[12.5px] text-slate-400">
+                    <div className="border-t border-line pt-6 text-center text-[12.5px] text-muted-ink/70">
                       End of catalogue · {total}{" "}
                       {total === 1 ? "design" : "designs"} shown
                     </div>
@@ -555,7 +633,7 @@ export default function CataloguePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-50 bg-slate-900/45 lg:hidden"
+              className="fixed inset-0 z-50 bg-ink/50 lg:hidden"
               onClick={() => setDrawerOpen(false)}
               aria-hidden="true"
             />
@@ -568,13 +646,13 @@ export default function CataloguePage() {
               role="dialog"
               aria-modal="true"
             >
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-slate-900">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.24em] text-ink">
                     Filters
                   </span>
                   {activeCount > 0 && (
-                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10.5px] font-bold text-white">
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ink px-1.5 text-[10.5px] font-bold text-gold-bright">
                       {activeCount}
                     </span>
                   )}
@@ -582,7 +660,7 @@ export default function CataloguePage() {
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink hover:border-gold hover:text-gold"
                   aria-label="Close filters"
                 >
                   <X className="h-5 w-5" />
@@ -593,18 +671,18 @@ export default function CataloguePage() {
                 <FilterPanel {...filterPayload} loaded={facetsLoaded} retailer={retailer} />
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 px-5 py-3.5">
+              <div className="flex shrink-0 items-center gap-2 border-t border-line px-5 py-3.5">
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2.5 text-[13px] font-medium text-slate-700"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold"
                 >
                   Clear All
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-amber-600"
+                  className="inline-flex flex-1 items-center justify-center rounded-full bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ink-soft"
                 >
                   Show {total} results
                 </button>
@@ -618,15 +696,38 @@ export default function CataloguePage() {
 }
 
 /* ───────────── Filter panel ───────────── */
-function FilterPanel({ category, setCategory, categories, loaded, retailer }) {
+function FilterPanel({
+  category,
+  setCategory,
+  categories,
+  purity,
+  setPurity,
+  purities,
+  minWeight,
+  maxWeight,
+  setWeight,
+  loaded,
+  retailer,
+}) {
+  const allCount = categories.reduce((sum, c) => sum + (Number(c.productCount) || 0), 0);
   const items = [
-    { key: "all", label: "All Categories", onClick: () => setCategory("all") },
+    {
+      key: "all",
+      label: "All Categories",
+      count: allCount || null,
+      onClick: () => setCategory("all"),
+    },
     ...categories.map((c) => ({
       key: c.slug,
       label: c.name,
+      count: c.productCount,
       onClick: () => setCategory(c.slug),
     })),
   ];
+  const weightActive = minWeight != null || maxWeight != null;
+  const presetKey = WEIGHT_PRESETS.find(
+    (w) => (w.min ?? null) === minWeight && (w.max ?? null) === maxWeight
+  )?.key;
 
   return (
     <div>
@@ -634,37 +735,91 @@ function FilterPanel({ category, setCategory, categories, loaded, retailer }) {
         {!loaded ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-7 animate-pulse rounded bg-slate-100" />
+              <div key={i} className="h-7 animate-pulse rounded-full bg-champagne" />
             ))}
           </div>
         ) : (
           <ul>
-            {items.map((it) => (
-              <li key={it.key}>
-                <CheckRow {...it} checked={category === it.key} />
+            {items.map(({ key, ...it }) => (
+              <li key={key}>
+                <CheckRow {...it} checked={category === key} />
               </li>
             ))}
           </ul>
         )}
       </FilterGroup>
 
+      {loaded && purities.length > 0 && (
+        <FilterGroup
+          title="Purity"
+          action={purity ? { label: "Clear", onClick: () => setPurity(null) } : null}
+        >
+          <ul>
+            {purities.map((p) => (
+              <li key={p.slug}>
+                <CheckRow
+                  label={p.name}
+                  count={p.productCount}
+                  checked={purity === p.slug}
+                  onClick={() => setPurity(purity === p.slug ? null : p.slug)}
+                />
+              </li>
+            ))}
+          </ul>
+        </FilterGroup>
+      )}
+
+      <FilterGroup
+        title="Gross weight"
+        action={weightActive ? { label: "Clear", onClick: () => setWeight(null, null) } : null}
+      >
+        <ul>
+          {WEIGHT_PRESETS.map((w) => (
+            <li key={w.key}>
+              <CheckRow
+                label={w.label}
+                checked={presetKey === w.key}
+                onClick={() =>
+                  presetKey === w.key ? setWeight(null, null) : setWeight(w.min, w.max)
+                }
+              />
+            </li>
+          ))}
+          {weightActive && !presetKey && (
+            <li>
+              <CheckRow
+                label={
+                  minWeight != null && maxWeight != null
+                    ? `${minWeight} – ${maxWeight} g`
+                    : minWeight != null
+                      ? `${minWeight} g & above`
+                      : `Under ${maxWeight} g`
+                }
+                checked
+                onClick={() => setWeight(null, null)}
+              />
+            </li>
+          )}
+        </ul>
+      </FilterGroup>
+
       {!retailer && (
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <div className="mt-5 rounded-xl border border-line bg-ivory p-4">
           <div className="flex items-start gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-gold-bright">
               <Crown className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[12.5px] font-semibold text-slate-900">
+              <div className="marcellus text-[14px] text-ink">
                 Want to enquire in bulk?
               </div>
-              <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted-ink">
                 Sign in as a retailer to add designs to a basket and raise one
                 consolidated enquiry.
               </p>
               <Link
                 to="/register"
-                className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-700 hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-gold hover:underline"
               >
                 Register as Retailer
                 <ArrowRight className="h-3 w-3" />
@@ -677,56 +832,73 @@ function FilterPanel({ category, setCategory, categories, loaded, retailer }) {
   );
 }
 
-function FilterGroup({ title, children }) {
+function FilterGroup({ title, action, children }) {
   return (
-    <div className="border-b border-slate-200 py-4 first:pt-0">
-      <h3 className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-900">
-        {title}
-      </h3>
+    <div className="border-b border-line py-4 first:pt-0">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
+          {title}
+        </h3>
+        {action && (
+          <button
+            type="button"
+            onClick={action.onClick}
+            className="text-[11px] font-medium text-muted-ink underline decoration-line underline-offset-4 transition-colors hover:text-gold hover:decoration-gold"
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
       {children}
     </div>
   );
 }
 
-function CheckRow({ checked, label, onClick }) {
+function CheckRow({ checked, label, count, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={checked}
       className="group flex w-full items-center gap-2.5 py-1.5 text-left"
     >
       <span
         className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
           checked
-            ? "border-amber-500 bg-amber-500"
-            : "border-slate-300 group-hover:border-amber-400"
+            ? "border-ink bg-ink"
+            : "border-line bg-white group-hover:border-gold"
         }`}
       >
-        {checked && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
+        {checked && <Check className="h-3 w-3 text-gold-bright" strokeWidth={3} />}
       </span>
       <span
-        className={`flex-1 truncate text-[13px] transition-colors ${
+        className={`min-w-0 flex-1 truncate text-[13px] transition-colors ${
           checked
-            ? "font-semibold text-slate-900"
-            : "text-slate-600 group-hover:text-slate-900"
+            ? "font-semibold text-ink"
+            : "text-muted-ink group-hover:text-gold"
         }`}
       >
         {label}
       </span>
+      {count > 0 && (
+        <span className="shrink-0 text-[11.5px] tabular-nums text-muted-ink/70">
+          {count.toLocaleString("en-IN")}
+        </span>
+      )}
     </button>
   );
 }
 
 function LoadingGrid() {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i}>
-          <div className="aspect-square animate-pulse rounded-2xl bg-slate-100" />
+          <div className="aspect-[4/5] animate-pulse rounded-xl bg-champagne" />
           <div className="mt-2.5 space-y-2">
-            <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-100" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
-            <div className="h-8 w-full animate-pulse rounded bg-slate-100" />
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-champagne" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-champagne" />
+            <div className="h-8 w-full animate-pulse rounded bg-champagne" />
           </div>
         </div>
       ))}
@@ -736,20 +908,20 @@ function LoadingGrid() {
 
 function EmptyState({ onReset }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center sm:p-14">
-      <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+    <div className="rounded-xl border border-line bg-ivory p-10 text-center sm:p-14">
+      <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full border border-line bg-white text-gold">
         <Search className="h-6 w-6" />
       </div>
-      <h3 className="marcellus text-xl text-slate-900 sm:text-2xl">
+      <h3 className="marcellus text-xl text-ink sm:text-2xl">
         No products found
       </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-[13px] text-slate-500 sm:text-sm">
+      <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-ink sm:text-sm">
         Try removing a filter or searching with a different term.
       </p>
       <button
         type="button"
         onClick={onReset}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-amber-600"
+        className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ink-soft"
       >
         Reset all filters
       </button>
@@ -763,13 +935,13 @@ function ErrorBlock({ message, onRetry }) {
       <h3 className="text-base font-semibold text-rose-700">
         Could not load catalogue
       </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-[13px] text-slate-600">
+      <p className="mx-auto mt-1.5 max-w-md text-[13px] text-muted-ink">
         {message}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-4 py-2 text-[13px] font-semibold text-white hover:bg-rose-600"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-[13px] font-semibold text-white hover:bg-rose-600"
       >
         Try again
       </button>

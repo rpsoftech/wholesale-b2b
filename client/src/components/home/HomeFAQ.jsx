@@ -1,49 +1,26 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus, MessageCircle } from "lucide-react";
 import SectionHead from "./SectionHead";
-
-const FAQS = [
-  {
-    q: "Who can register on RP Gold?",
-    a: "RP Gold is a trade-only platform. Registration is open to jewellery retailers, showrooms and wholesalers with a valid GSTIN. We do not sell to individual consumers.",
-  },
-  {
-    q: "How long does KYC approval take?",
-    a: "Once you upload your four documents — GST certificate, PAN, business proof and a shop photograph — our team reviews and approves within 24 working hours.",
-  },
-  {
-    q: "Is there a minimum order quantity?",
-    a: "The minimum order is a single piece. Bulk tiers and trade pricing are shared privately on enquiry, so you order exactly what your counter needs.",
-  },
-  {
-    q: "How is pricing shown?",
-    a: "Public visitors see designs without prices. Approved retailers raise an enquiry and receive a private quotation locked to the day's trade rate.",
-  },
-  {
-    q: "Do you dispatch across India?",
-    a: "Yes. Orders confirmed before 2 PM IST ship the same evening, fully insured in transit, through bullion-grade logistics partners to all thirty cities we serve.",
-  },
-  {
-    q: "What certification do products carry?",
-    a: "Every piece is BIS hallmarked with a unique HUID tag and ships with an authenticity card — full traceability from our atelier to your ledger.",
-  },
-];
+import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useHomeContent } from "../../content/HomeContentContext";
 
 function FaqItem({ item, open, onToggle }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+    <div className="border-b border-line">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-6 py-5 text-left"
       >
-        <span className="text-[14px] font-semibold text-slate-900">
+        <span className={`text-[15.5px] font-medium transition-colors ${open ? "text-gold" : "text-ink"}`}>
           {item.q}
         </span>
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-            open ? "rotate-45 bg-slate-900 text-white" : "bg-amber-50 text-amber-700"
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+            open ? "rotate-45 border-ink bg-ink text-white" : "border-line text-ink"
           }`}
         >
           <Plus className="h-4 w-4" />
@@ -56,10 +33,9 @@ function FaqItem({ item, open, onToggle }) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
           >
-            <p className="px-5 pb-5 text-[13px] leading-relaxed text-slate-500">
-              {item.a}
-            </p>
+            <p className="max-w-2xl pb-6 pr-12 text-[14px] leading-relaxed text-muted-ink">{item.a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -69,21 +45,50 @@ function FaqItem({ item, open, onToggle }) {
 
 export default function HomeFAQ() {
   const [open, setOpen] = useState(0);
+  const { waLink } = useSiteSettings();
+  const f = useHomeContent().faq;
+  const FAQS = f.items || [];
 
   return (
-    <section className="bg-[#faf8f2] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[820px] px-5 sm:px-8">
-        <SectionHead
-          eyebrow="Questions"
-          title="Things retailers"
-          accent="ask us"
-          desc="Everything you need to know before opening a trade account."
-        />
+    <section className="bg-ivory py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto grid w-full gap-12 px-5 sm:px-10 lg:px-15 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div className="lg:sticky lg:top-40 lg:self-start">
+          <SectionHead
+            align="left"
+            eyebrow={f.eyebrow}
+            title={f.title}
+            accent={f.accent}
+            desc={f.desc}
+          />
+          <div className="mt-8 rounded-xl border border-line bg-white p-6">
+            <div className="text-[15px] font-medium text-ink">{f.helpTitle}</div>
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-ink">
+              {f.helpText}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <a
+                href={waLink(f.whatsappMessage)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-ink-soft"
+              >
+                <MessageCircle className="h-4 w-4 text-gold-bright" />
+                Chat with us
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold"
+              >
+                Contact page
+              </Link>
+            </div>
+          </div>
+        </div>
 
-        <div className="mt-11 space-y-3">
+        <div className="border-t border-line">
           {FAQS.map((item, i) => (
             <FaqItem
-              key={item.q}
+              key={i}
               item={item}
               open={open === i}
               onToggle={() => setOpen(open === i ? -1 : i)}

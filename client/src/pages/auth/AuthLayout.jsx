@@ -10,6 +10,7 @@ import {
   Quote,
 } from "lucide-react";
 import { RPGoldMark, GoldWordmark } from "../../components/brand/Brand";
+import { Ornament } from "../../components/home/SectionHead";
 
 const MOBILE_TRUST = [
   { icon: ShieldCheck, label: "KYC-verified" },
@@ -30,7 +31,7 @@ const TRUST_CHIPS = [
 
 export default function AuthLayout({ children, eyebrow, headline, subhead }) {
   return (
-    <div className="min-h-screen bg-white poppins text-slate-800">
+    <div className="min-h-screen bg-white poppins text-ink">
       <div className="grid min-h-screen lg:grid-cols-12">
         {/* LEFT — jewellery showcase (lg+ only) */}
         <aside className="relative hidden lg:col-span-5 lg:flex xl:col-span-6">
@@ -40,8 +41,8 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
             className="absolute inset-0 h-full w-full object-cover"
           />
           {/* Readability overlays */}
-          <div className="absolute inset-0 bg-slate-950/55" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/80" />
+          <div className="absolute inset-0 bg-ink/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/35 to-ink/80" />
 
           <div className="relative flex w-full flex-col justify-between p-10 xl:p-14">
             <BrandPanel
@@ -55,10 +56,10 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
         {/* RIGHT — form panel */}
         <main className="relative flex min-h-screen flex-col lg:col-span-7 xl:col-span-6">
           {/* Top bar — desktop & tablet */}
-          <div className="hidden items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:flex sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
+          <div className="hidden items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:flex sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
             <Link
               to="/"
-              className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-slate-600 transition-colors hover:text-amber-700 sm:gap-2 sm:text-[13px]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-muted-ink transition-colors hover:text-gold sm:gap-2 sm:text-[13px]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Back to home</span>
@@ -70,7 +71,7 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
               <GoldWordmark size="text-sm sm:text-base" className="truncate" />
             </Link>
 
-            <div className="hidden shrink-0 items-center gap-2 text-[11px] text-slate-500 lg:flex">
+            <div className="hidden shrink-0 items-center gap-2 text-[11px] text-muted-ink lg:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
               Secure · 256-bit encrypted
             </div>
@@ -92,12 +93,12 @@ export default function AuthLayout({ children, eyebrow, headline, subhead }) {
           </div>
 
           {/* Footer */}
-          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-slate-200 px-4 py-4 text-[11px] text-slate-500 sm:px-6 sm:py-5 lg:px-8">
+          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-line px-4 py-4 text-[11px] text-muted-ink sm:px-6 sm:py-5 lg:px-8">
             <span className="truncate">© 2026 RP Gold Jewellers</span>
             <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-              <a className="cursor-pointer hover:text-amber-700">Privacy</a>
-              <a className="cursor-pointer hover:text-amber-700">Terms</a>
-              <a className="hidden cursor-pointer hover:text-amber-700 sm:inline">
+              <a className="cursor-pointer hover:text-gold">Privacy</a>
+              <a className="cursor-pointer hover:text-gold">Terms</a>
+              <a className="hidden cursor-pointer hover:text-gold sm:inline">
                 Support
               </a>
             </div>
@@ -112,15 +113,15 @@ function MobileHero({ eyebrow, headline, subhead }) {
   return (
     <div className="relative overflow-hidden sm:hidden">
       {/* Gold gradient backdrop */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800" />
+      <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink to-ink-soft" />
       <div
         className="absolute inset-0 opacity-[0.35]"
         style={{
           background:
-            "radial-gradient(circle at 20% 0%, rgba(251, 191, 36, 0.35), transparent 55%), radial-gradient(circle at 90% 100%, rgba(245, 158, 11, 0.25), transparent 50%)",
+            "radial-gradient(circle at 20% 0%, rgba(201, 163, 90, 0.35), transparent 55%), radial-gradient(circle at 90% 100%, rgba(154, 116, 49, 0.25), transparent 50%)",
         }}
       />
-      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gold-bright/15 blur-3xl" />
 
       <div className="relative px-5 pt-5 pb-6">
         {/* Top row: back link + brand */}
@@ -144,7 +145,7 @@ function MobileHero({ eyebrow, headline, subhead }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.05 }}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[10.5px] font-medium text-amber-300 ring-1 ring-amber-300/30"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gold-bright/10 px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.2em] text-gold-bright ring-1 ring-gold-bright/30"
           >
             <Sparkles className="h-3 w-3" />
             {eyebrow}
@@ -184,9 +185,9 @@ function MobileHero({ eyebrow, headline, subhead }) {
           {MOBILE_TRUST.map((chip) => (
             <li
               key={chip.label}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1.5 text-[10.5px] font-medium text-white/80 ring-1 ring-white/10"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1.5 text-[10.5px] font-medium text-white/80 ring-1 ring-gold-bright/30"
             >
-              <chip.icon className="h-3 w-3 shrink-0 text-amber-300" />
+              <chip.icon className="h-3 w-3 shrink-0 text-gold-bright" />
               <span className="truncate">{chip.label}</span>
             </li>
           ))}
@@ -194,7 +195,7 @@ function MobileHero({ eyebrow, headline, subhead }) {
       </div>
 
       {/* Subtle bottom edge fade into form */}
-      <div className="h-2 bg-gradient-to-b from-slate-800/80 to-transparent" />
+      <div className="h-2 bg-gradient-to-b from-ink-soft/80 to-transparent" />
     </div>
   );
 }
@@ -225,7 +226,7 @@ function BrandPanel({ eyebrow, headline, subhead }) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-medium text-amber-300 ring-1 ring-amber-300/30"
+            className="mb-5 inline-flex items-center gap-2 rounded-full bg-gold-bright/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.28em] text-gold-bright ring-1 ring-gold-bright/30"
           >
             <Sparkles className="h-3 w-3" />
             {eyebrow}
@@ -244,10 +245,12 @@ function BrandPanel({ eyebrow, headline, subhead }) {
             <>
               Where craftsmanship
               <br />
-              <span className="gold-shimmer italic">meets commerce.</span>
+              <span className="italic text-gold-bright">meets commerce.</span>
             </>
           )}
         </motion.h1>
+
+        <Ornament dark className="mt-6" />
 
         {subhead && (
           <motion.p
@@ -279,7 +282,7 @@ function BrandPanel({ eyebrow, headline, subhead }) {
               }}
               className="flex items-center gap-3 text-sm text-white/85"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-300 ring-1 ring-white/15">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold-bright/30 bg-white/5 text-gold-bright">
                 <chip.icon className="h-3.5 w-3.5" />
               </span>
               {chip.label}
@@ -292,15 +295,15 @@ function BrandPanel({ eyebrow, headline, subhead }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7 }}
-          className="mt-7 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15"
+          className="mt-7 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-gold-bright/20"
         >
-          <Quote className="mb-1.5 h-5 w-5 text-amber-400/80" />
+          <Quote className="mb-1.5 h-5 w-5 text-gold-bright/80" />
           <p className="text-[13px] italic leading-relaxed text-white/85">
             "Approved in 18 hours. Old-school service, new-school tools."
           </p>
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-white marcellus text-xs shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink marcellus text-xs shadow-sm">
                 AI
               </div>
               <div className="leading-tight">
@@ -316,7 +319,7 @@ function BrandPanel({ eyebrow, headline, subhead }) {
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className="h-3 w-3 fill-amber-400 text-amber-400"
+                  className="h-3 w-3 fill-gold-bright text-gold-bright"
                 />
               ))}
             </div>

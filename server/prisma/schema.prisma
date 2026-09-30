@@ -6,7 +6,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
+  previewFeatures = ["postgresqlExtensions", "relationJoins"]
 }
 
 datasource db {
@@ -85,7 +85,7 @@ model KycDocument {
   retailerId String
   retailer   Retailer        @relation(fields: [retailerId], references: [id], onDelete: Cascade)
   type       KycDocumentType
-  s3Key      String // private S3 object key — signed URL generated on read
+  fileUrl    String // CDN URL (legacy rows may still hold an S3 key until migrated)
   fileName   String
   fileSize   Int
   mimeType   String
@@ -260,6 +260,7 @@ model MetalColor {
 
 model Purity {
   id        String           @id @default(uuid(7))
+  erpId     String?          @unique
   slug      String           @unique
   name      String           @unique
   sortOrder Int              @default(0)
@@ -324,6 +325,9 @@ model Product {
 
   lastSyncedAt DateTime?
   syncSource   String?
+  // Active flag as last reported by the ERP. Kept apart from `isActive` so
+  // an admin can still hide an ERP product; the storefront needs both true.
+  erpActive    Boolean?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -389,6 +393,10 @@ model ProductVariant {
   length String?
   width  String?
   height String?
+
+  // ERP trade terms: sell touch (melting %) and wastage %.
+  tunch   Decimal? @db.Decimal(6, 2)
+  wastage Decimal? @db.Decimal(6, 2)
 
   images   ProductVariantImage[]
   isActive Boolean               @default(true)
@@ -737,6 +745,19 @@ model Notification {
 // =============================================================================
 // One row only — enforced by always upserting on a fixed key.
 // Used for cross-cutting business config (WhatsApp number, brand info, etc.)
+// CMS content for storefront pages (e.g. slug "home"). Admins edit the
+// `draft`; publishing copies it to `published`, which the storefront reads.
+model PageContent {
+  slug        String    @id
+  draft       Json?
+  published   Json?
+  publishedAt DateTime?
+  updatedBy   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model SiteSetting {
   id String @id @default("default")
 

@@ -13,17 +13,17 @@ import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
 const PERIODS = ["7D", "30D", "90D", "YTD"];
 
 const TRENDING = [
-  { rank: 1, sku: "KS-RNG-001", name: "Solitaire Halo Ring", views: 1842, enquiries: 64, conv: "3.5%", tone: "from-amber-200 to-rose-200" },
+  { rank: 1, sku: "KS-RNG-001", name: "Solitaire Halo Ring", views: 1842, enquiries: 64, conv: "3.5%", tone: "from-gold-pale to-rose-200" },
   { rank: 2, sku: "KS-NKL-014", name: "Layered Pearl Choker", views: 1620, enquiries: 52, conv: "3.2%", tone: "from-rose-200 to-pink-200" },
-  { rank: 3, sku: "KS-BNG-009", name: "Diamond Studded Kada", views: 1410, enquiries: 48, conv: "3.4%", tone: "from-sky-200 to-blue-200" },
-  { rank: 4, sku: "KS-ERR-027", name: "Polki Jhumka", views: 1284, enquiries: 41, conv: "3.2%", tone: "from-amber-200 to-yellow-200" },
-  { rank: 5, sku: "KS-PND-031", name: "Sterling Silver Pendant", views: 982, enquiries: 28, conv: "2.9%", tone: "from-slate-200 to-slate-100" },
+  { rank: 3, sku: "KS-BNG-009", name: "Diamond Studded Kada", views: 1410, enquiries: 48, conv: "3.4%", tone: "from-gold-pale to-gold-pale" },
+  { rank: 4, sku: "KS-ERR-027", name: "Polki Jhumka", views: 1284, enquiries: 41, conv: "3.2%", tone: "from-gold-pale to-gold-pale" },
+  { rank: 5, sku: "KS-PND-031", name: "Sterling Silver Pendant", views: 982, enquiries: 28, conv: "2.9%", tone: "from-line to-champagne/70" },
 ];
 
 const SALES_REPS = [
-  { name: "Rohit Sharma", avatar: "RS", leads: 124, won: 78, conv: 63, gmv: 8240000, tone: "bg-blue-200" },
+  { name: "Rohit Sharma", avatar: "RS", leads: 124, won: 78, conv: 63, gmv: 8240000, tone: "bg-gold-pale" },
   { name: "Priya Mehta", avatar: "PM", leads: 96, won: 54, conv: 56, gmv: 4820000, tone: "bg-rose-200" },
-  { name: "Suresh Patel", avatar: "SP", leads: 88, won: 41, conv: 47, gmv: 3120000, tone: "bg-amber-200" },
+  { name: "Suresh Patel", avatar: "SP", leads: 88, won: 41, conv: 47, gmv: 3120000, tone: "bg-gold-pale" },
   { name: "Anjali Iyer", avatar: "AI", leads: 72, won: 33, conv: 46, gmv: 2480000, tone: "bg-purple-200" },
 ];
 
@@ -47,22 +47,22 @@ export default function AnalyticsPage() {
         subtitle="Trending products, sales productivity, and regional retailer activity."
         actions={
           <>
-            <div className="admin-glass rounded-2xl p-1 flex">
+            <div className="admin-glass rounded-xl p-1 flex">
               {PERIODS.map((p) => (
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
                     period === p
-                      ? "admin-active text-slate-800"
-                      : "text-slate-500"
+                      ? "admin-active text-ink"
+                      : "text-muted-ink"
                   }`}
                 >
                   {p}
                 </button>
               ))}
             </div>
-            <button className="admin-glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80">
+            <button className="admin-glass flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white">
               <Download className="h-4 w-4" /> Export
             </button>
           </>
@@ -78,17 +78,17 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Trending */}
-      <div className="admin-card rounded-2xl mb-5">
+      <div className="admin-card rounded-xl mb-5">
         <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
             Top Trending Products
           </h3>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted-ink">
             Most viewed / added to enquiry
           </span>
         </div>
         <div className="hidden md:block">
-          <div className="grid grid-cols-[40px_60px_2fr_1fr_1fr_1fr] gap-4 px-6 py-3 text-xs font-medium text-slate-400 border-b border-white/60">
+          <div className="grid grid-cols-[40px_60px_2fr_1fr_1fr_1fr] gap-4 px-6 py-3 text-xs font-medium text-muted-ink/70 border-b border-line">
             <span>#</span>
             <span />
             <span>Product</span>
@@ -99,19 +99,19 @@ export default function AnalyticsPage() {
           {TRENDING.map((p) => (
             <div
               key={p.sku}
-              className="grid grid-cols-[40px_60px_2fr_1fr_1fr_1fr] items-center gap-4 px-6 py-3.5 border-b border-white/60 last:border-b-0 hover:bg-white/40"
+              className="grid grid-cols-[40px_60px_2fr_1fr_1fr_1fr] items-center gap-4 px-6 py-3.5 border-b border-line last:border-b-0 hover:bg-ivory"
             >
-              <span className="text-sm font-semibold text-slate-800">{p.rank}</span>
+              <span className="text-sm font-semibold text-ink">{p.rank}</span>
               <div className={`h-10 w-10 rounded-xl bg-gradient-to-br ${p.tone}`} />
               <div>
-                <div className="text-sm font-semibold text-slate-800">{p.name}</div>
-                <div className="text-xs font-mono text-slate-500">{p.sku}</div>
+                <div className="text-sm font-semibold text-ink">{p.name}</div>
+                <div className="text-xs font-mono text-muted-ink">{p.sku}</div>
               </div>
-              <span className="flex items-center gap-1.5 text-sm text-slate-700">
-                <Eye className="h-3.5 w-3.5 text-slate-400" />
+              <span className="flex items-center gap-1.5 text-sm text-ink/80">
+                <Eye className="h-3.5 w-3.5 text-muted-ink/70" />
                 {p.views.toLocaleString()}
               </span>
-              <span className="text-sm font-semibold text-slate-800">{p.enquiries}</span>
+              <span className="text-sm font-semibold text-ink">{p.enquiries}</span>
               <span className="text-sm font-semibold text-emerald-600">{p.conv}</span>
             </div>
           ))}
@@ -120,17 +120,17 @@ export default function AnalyticsPage() {
           {TRENDING.map((p) => (
             <div
               key={p.sku}
-              className="flex items-center gap-3 px-4 py-3 border-b border-white/60 last:border-b-0"
+              className="flex items-center gap-3 px-4 py-3 border-b border-line last:border-b-0"
             >
-              <div className="text-sm font-semibold text-slate-400 w-5">
+              <div className="text-sm font-semibold text-muted-ink/70 w-5">
                 {p.rank}
               </div>
               <div className={`h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br ${p.tone}`} />
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-slate-800 truncate">
+                <div className="text-sm font-semibold text-ink truncate">
                   {p.name}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-muted-ink">
                   {p.views.toLocaleString()} views · {p.enquiries} enq · {p.conv}
                 </div>
               </div>
@@ -141,38 +141,38 @@ export default function AnalyticsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Sales Performance */}
-        <div className="admin-card rounded-2xl">
+        <div className="admin-card rounded-xl">
           <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
               Sales Performance
             </h3>
-            <Users className="h-4 w-4 text-slate-400" />
+            <Users className="h-4 w-4 text-muted-ink/70" />
           </div>
           <div className="px-4 sm:px-6 pb-5 space-y-3">
             {SALES_REPS.map((r) => (
               <div key={r.name} className="flex items-center gap-3">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-slate-700 ${r.tone}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-ink/80 ${r.tone}`}
                 >
                   {r.avatar}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-800 truncate">
+                    <span className="text-sm font-semibold text-ink truncate">
                       {r.name}
                     </span>
-                    <span className="text-sm font-semibold text-slate-700 font-mono">
+                    <span className="text-sm font-semibold text-ink/80 font-mono">
                       ₹{inr(r.gmv / 100000)}L
                     </span>
                   </div>
                   <div className="mt-1 flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-white/60 overflow-hidden">
+                    <div className="flex-1 h-1.5 rounded-full bg-ivory overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-blue-400 to-blue-500"
+                        className="h-full bg-gradient-to-r from-gold-bright to-gold"
                         style={{ width: `${r.conv}%` }}
                       />
                     </div>
-                    <span className="text-[11px] text-slate-500 shrink-0">
+                    <span className="text-[11px] text-muted-ink shrink-0">
                       {r.won}/{r.leads} · {r.conv}%
                     </span>
                   </div>
@@ -183,29 +183,29 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Geo Insights */}
-        <div className="admin-card rounded-2xl">
+        <div className="admin-card rounded-xl">
           <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
               Geographical Insights
             </h3>
-            <MapPin className="h-4 w-4 text-slate-400" />
+            <MapPin className="h-4 w-4 text-muted-ink/70" />
           </div>
           <div className="px-4 sm:px-6 pb-5">
             {REGIONS.map((r) => (
               <div
                 key={r.region}
-                className="flex items-center justify-between gap-3 py-3 border-b border-white/60 last:border-b-0"
+                className="flex items-center justify-between gap-3 py-3 border-b border-line last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-slate-800">
+                  <div className="text-sm font-semibold text-ink">
                     {r.region}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-muted-ink">
                     {r.retailers} retailers · {r.enquiries} enquiries
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-semibold text-slate-700 font-mono">
+                  <div className="text-sm font-semibold text-ink/80 font-mono">
                     ₹{inr(r.gmv / 100000)}L
                   </div>
                   <div
@@ -223,15 +223,15 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Achievement banner */}
-      <div className="admin-card rounded-2xl mt-5 p-5 flex items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 to-yellow-200">
-          <Award className="h-6 w-6 text-amber-700" />
+      <div className="admin-card rounded-xl mt-5 p-5 flex items-center gap-4">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-pale to-gold-pale">
+          <Award className="h-6 w-6 text-gold" />
         </div>
         <div className="flex-1">
-          <div className="text-sm font-semibold text-slate-800">
+          <div className="text-sm font-semibold text-ink">
             Best performing month so far
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-muted-ink">
             Maharashtra leads with ₹{inr(12400000 / 100000)}L GMV (+18% MoM).
             Push Solitaire Halo Ring inventory to top retailers.
           </div>
@@ -243,9 +243,9 @@ export default function AnalyticsPage() {
 
 function Kpi({ label, value, change, up }) {
   return (
-    <div className="admin-card rounded-2xl p-4">
+    <div className="admin-card rounded-xl p-4">
       <div className="flex items-start justify-between">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
           {label}
         </div>
         <span
@@ -263,7 +263,7 @@ function Kpi({ label, value, change, up }) {
           {change}
         </span>
       </div>
-      <div className="mt-2 text-xl sm:text-2xl font-semibold text-slate-800">
+      <div className="mt-2 text-xl sm:text-2xl font-semibold text-ink">
         {value}
       </div>
     </div>

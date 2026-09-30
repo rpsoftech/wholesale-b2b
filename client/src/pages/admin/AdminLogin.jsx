@@ -156,7 +156,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-white poppins text-slate-800">
+    <div className="min-h-screen bg-white poppins text-ink">
       <div className="grid min-h-screen lg:grid-cols-12">
         {/* LEFT — admin showcase panel (lg+) */}
         <aside className="relative hidden lg:col-span-5 lg:flex xl:col-span-6">
@@ -165,8 +165,8 @@ export default function AdminLogin() {
             alt="RP Gold admin console"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-slate-950/60" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-slate-950/85" />
+          <div className="absolute inset-0 bg-ink/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/40 to-ink/85" />
 
           <div className="relative flex w-full flex-col justify-between p-10 xl:p-14">
             <AdminBrandPanel />
@@ -176,10 +176,10 @@ export default function AdminLogin() {
         {/* RIGHT — form panel */}
         <main className="relative flex min-h-screen flex-col lg:col-span-7 xl:col-span-6">
           {/* Top bar — desktop & tablet */}
-          <div className="hidden items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:flex sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
+          <div className="hidden items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:flex sm:gap-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
             <Link
               to="/"
-              className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-slate-600 transition-colors hover:text-amber-700 sm:gap-2 sm:text-[13px]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-muted-ink transition-colors hover:text-gold sm:gap-2 sm:text-[13px]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Back to home</span>
@@ -191,7 +191,7 @@ export default function AdminLogin() {
               <GoldWordmark size="text-sm sm:text-base" className="truncate" />
             </Link>
 
-            <div className="hidden shrink-0 items-center gap-2 text-[11px] text-slate-500 lg:flex">
+            <div className="hidden shrink-0 items-center gap-2 text-[11px] text-muted-ink lg:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 blink-dot" />
               Secure · 256-bit encrypted
             </div>
@@ -209,18 +209,18 @@ export default function AdminLogin() {
               className="w-full max-w-md"
             >
               <div className="mb-7">
-                <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
+                <h2 className="marcellus text-3xl sm:text-[2rem] text-ink leading-tight">
                   {step === "creds"
                     ? "Sign in to admin console"
                     : "Enter verification code"}
                 </h2>
-                <p className="mt-2 text-[14px] text-slate-600">
+                <p className="mt-2 text-[14px] text-muted-ink">
                   {step === "creds" ? (
                     <>Use your RP Gold staff credentials to continue.</>
                   ) : (
                     <>
                       We emailed a 6-digit code to{" "}
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-ink">
                         {email}
                       </span>
                     </>
@@ -241,7 +241,7 @@ export default function AdminLogin() {
                   >
                     <Field label="Work email">
                       <div className="relative">
-                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
                         <input
                           type="email"
                           autoComplete="email"
@@ -250,7 +250,7 @@ export default function AdminLogin() {
                           placeholder="you@rpgold.com"
                           disabled={loading}
                           required
-                          className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white py-2.5 sm:py-3 pl-10 pr-3.5 text-[15px] sm:text-[14px] text-slate-800 placeholder:text-slate-400 outline-none transition-all"
+                          className="w-full rounded-xl bg-ivory ring-1 ring-line focus:ring-2 focus:ring-gold/25 focus:bg-white py-2.5 sm:py-3 pl-10 pr-3.5 text-[15px] sm:text-[14px] text-ink placeholder:text-muted-ink/70 outline-none transition-all"
                         />
                       </div>
                     </Field>
@@ -258,13 +258,13 @@ export default function AdminLogin() {
                     <Field
                       label="Password"
                       aside={
-                        <a className="text-[11px] font-semibold text-amber-700 hover:underline cursor-pointer">
+                        <a className="text-[11px] font-semibold text-gold hover:underline cursor-pointer">
                           Forgot password?
                         </a>
                       }
                     >
                       <div className="relative">
-                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
                         <input
                           type={showPwd ? "text" : "password"}
                           autoComplete="current-password"
@@ -273,14 +273,14 @@ export default function AdminLogin() {
                           placeholder="••••••••"
                           disabled={loading}
                           required
-                          className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-300 focus:bg-white py-2.5 sm:py-3 pl-10 pr-11 text-[15px] sm:text-[14px] text-slate-800 placeholder:text-slate-400 outline-none transition-all"
+                          className="w-full rounded-xl bg-ivory ring-1 ring-line focus:ring-2 focus:ring-gold/25 focus:bg-white py-2.5 sm:py-3 pl-10 pr-11 text-[15px] sm:text-[14px] text-ink placeholder:text-muted-ink/70 outline-none transition-all"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPwd((s) => !s)}
                           tabIndex={-1}
                           aria-label="Toggle password visibility"
-                          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-amber-700 hover:bg-slate-100"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-muted-ink/70 hover:text-gold hover:bg-champagne/70"
                         >
                           {showPwd ? (
                             <EyeOff className="h-4 w-4" />
@@ -300,8 +300,8 @@ export default function AdminLogin() {
                           aria-checked={remember}
                           className={`relative h-5 w-9 rounded-full transition-colors ${
                             remember
-                              ? "bg-gradient-to-r from-amber-400 to-amber-600"
-                              : "bg-slate-300"
+                              ? "bg-gradient-to-r from-gold-bright to-gold"
+                              : "bg-gold-pale"
                           }`}
                         >
                           <span
@@ -310,11 +310,11 @@ export default function AdminLogin() {
                             }`}
                           />
                         </button>
-                        <span className="text-[12.5px] text-slate-600">
+                        <span className="text-[12.5px] text-muted-ink">
                           Keep me signed in
                         </span>
                       </label>
-                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-ink shrink-0">
                         <ShieldCheck className="h-3 w-3 text-emerald-600" />
                         Secure session
                       </span>
@@ -338,8 +338,8 @@ export default function AdminLogin() {
                       )}
                     </button>
 
-                    <div className="flex items-start gap-2 pt-1 text-[12px] text-slate-500">
-                      <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500" />
+                    <div className="flex items-start gap-2 pt-1 text-[12px] text-muted-ink">
+                      <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5 text-gold" />
                       <span>
                         A 6-digit verification code will be emailed to your
                         registered staff address.
@@ -357,7 +357,7 @@ export default function AdminLogin() {
                     className="space-y-5"
                   >
                     <div>
-                      <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+                      <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
                         6-digit verification code
                       </label>
                       <div
@@ -375,8 +375,8 @@ export default function AdminLogin() {
                             onChange={(e) => handleOtpChange(i, e.target.value)}
                             onKeyDown={(e) => handleOtpKeyDown(i, e)}
                             disabled={loading}
-                            className={`marcellus h-14 w-full rounded-xl bg-slate-50 ring-1 text-center text-2xl text-slate-800 outline-none transition-all focus:bg-white focus:ring-2 focus:ring-amber-300 ${
-                              d ? "ring-2 ring-amber-300 bg-white" : "ring-slate-200"
+                            className={`marcellus h-14 w-full rounded-xl bg-ivory ring-1 text-center text-2xl text-ink outline-none transition-all focus:bg-white focus:ring-2 focus:ring-gold/25 ${
+                              d ? "ring-2 ring-gold-bright bg-white" : "ring-line"
                             }`}
                           />
                         ))}
@@ -408,7 +408,7 @@ export default function AdminLogin() {
                           setStep("creds");
                           setOtpDigits(Array(6).fill(""));
                         }}
-                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-amber-700"
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-ink hover:text-gold"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
@@ -417,7 +417,7 @@ export default function AdminLogin() {
                         type="button"
                         onClick={resend}
                         disabled={resendIn > 0 || loading}
-                        className="text-[13px] font-semibold text-amber-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                        className="text-[13px] font-semibold text-gold hover:underline disabled:text-muted-ink/70 disabled:no-underline disabled:cursor-not-allowed"
                       >
                         {resendIn > 0
                           ? `Resend code in ${resendIn}s`
@@ -431,23 +431,23 @@ export default function AdminLogin() {
               {step === "creds" && (
                 <>
                   <div className="my-6 flex items-center gap-3">
-                    <div className="flex-1 h-px bg-slate-200" />
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-slate-400 font-semibold">
+                    <div className="flex-1 h-px bg-line" />
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-muted-ink/70 font-semibold">
                       Staff access
                     </span>
-                    <div className="flex-1 h-px bg-slate-200" />
+                    <div className="flex-1 h-px bg-line" />
                   </div>
 
-                  <div className="rounded-2xl bg-[#faf8f2] ring-1 ring-slate-200 p-4 sm:p-5">
+                  <div className="rounded-xl bg-[#faf8f2] ring-1 ring-line p-4 sm:p-5">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 ring-1 ring-amber-200 text-amber-700 shrink-0">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-champagne ring-1 ring-gold-pale text-gold shrink-0">
                         <ShieldCheck className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-[13px] font-semibold text-slate-800">
+                        <div className="text-[13px] font-semibold text-ink">
                           Need access?
                         </div>
-                        <p className="mt-0.5 text-[12px] text-slate-600 leading-relaxed">
+                        <p className="mt-0.5 text-[12px] text-muted-ink leading-relaxed">
                           Admin accounts are provisioned by the RP Gold owner.
                           Contact your administrator to request access or
                           recover your account.
@@ -458,13 +458,13 @@ export default function AdminLogin() {
                 </>
               )}
 
-              <p className="mt-6 text-center text-[11px] text-slate-500">
+              <p className="mt-6 text-center text-[11px] text-muted-ink">
                 By signing in, you agree to our{" "}
-                <a className="hover:text-amber-700 underline cursor-pointer">
+                <a className="hover:text-gold underline cursor-pointer">
                   Terms
                 </a>{" "}
                 and{" "}
-                <a className="hover:text-amber-700 underline cursor-pointer">
+                <a className="hover:text-gold underline cursor-pointer">
                   Privacy Policy
                 </a>
                 .
@@ -473,12 +473,12 @@ export default function AdminLogin() {
           </div>
 
           {/* Footer */}
-          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-slate-200 px-4 py-4 text-[11px] text-slate-500 sm:px-6 sm:py-5 lg:px-8">
+          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-line px-4 py-4 text-[11px] text-muted-ink sm:px-6 sm:py-5 lg:px-8">
             <span className="truncate">© 2026 RP Gold Jewellers · Admin Console</span>
             <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-              <a className="cursor-pointer hover:text-amber-700">Privacy</a>
-              <a className="cursor-pointer hover:text-amber-700">Terms</a>
-              <a className="hidden cursor-pointer hover:text-amber-700 sm:inline">
+              <a className="cursor-pointer hover:text-gold">Privacy</a>
+              <a className="cursor-pointer hover:text-gold">Terms</a>
+              <a className="hidden cursor-pointer hover:text-gold sm:inline">
                 Support
               </a>
             </div>
@@ -493,7 +493,7 @@ function Field({ label, aside, children }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+        <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
           {label}
         </label>
         {aside}
@@ -528,7 +528,7 @@ function AdminBrandPanel() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="mb-5 inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-medium text-amber-300 ring-1 ring-amber-300/30"
+          className="mb-5 inline-flex items-center gap-2 rounded-full bg-gold-bright/15 px-3 py-1 text-[11px] font-medium text-gold-bright ring-1 ring-gold-bright/30"
         >
           <Sparkles className="h-3 w-3" />
           Admin Console · v0.1
@@ -571,9 +571,9 @@ function AdminBrandPanel() {
                 hidden: { opacity: 0, y: 10 },
                 show: { opacity: 1, y: 0 },
               }}
-              className="flex items-start gap-3 rounded-2xl bg-white/[0.06] p-3.5 ring-1 ring-white/10"
+              className="flex items-start gap-3 rounded-xl bg-white/[0.06] p-3.5 ring-1 ring-white/10"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-bright/15 text-gold-bright ring-1 ring-gold-bright/25">
                 <f.icon className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -607,7 +607,7 @@ function AdminBrandPanel() {
               }}
               className="flex items-center gap-3 text-sm text-white/85"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-300 ring-1 ring-white/15">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-gold-bright ring-1 ring-white/15">
                 <chip.icon className="h-3.5 w-3.5" />
               </span>
               {chip.label}
@@ -631,7 +631,7 @@ function AdminBrandPanel() {
 function MobileHero() {
   return (
     <div className="relative overflow-hidden sm:hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800" />
+      <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink to-ink" />
       <div
         className="absolute inset-0 opacity-[0.35]"
         style={{
@@ -639,7 +639,7 @@ function MobileHero() {
             "radial-gradient(circle at 20% 0%, rgba(251, 191, 36, 0.35), transparent 55%), radial-gradient(circle at 90% 100%, rgba(245, 158, 11, 0.25), transparent 50%)",
         }}
       />
-      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gold-bright/20 blur-3xl" />
 
       <div className="relative px-5 pt-5 pb-6">
         {/* Top row: back link + brand */}
@@ -661,7 +661,7 @@ function MobileHero() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05 }}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[10.5px] font-medium text-amber-300 ring-1 ring-amber-300/30"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gold-bright/15 px-2.5 py-1 text-[10.5px] font-medium text-gold-bright ring-1 ring-gold-bright/30"
         >
           <Sparkles className="h-3 w-3" />
           Admin Console
@@ -697,14 +697,14 @@ function MobileHero() {
               key={chip.label}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1.5 text-[10.5px] font-medium text-white/80 ring-1 ring-white/10"
             >
-              <chip.icon className="h-3 w-3 shrink-0 text-amber-300" />
+              <chip.icon className="h-3 w-3 shrink-0 text-gold-bright" />
               <span className="truncate">{chip.label}</span>
             </li>
           ))}
         </motion.ul>
       </div>
 
-      <div className="h-2 bg-gradient-to-b from-slate-800/80 to-transparent" />
+      <div className="h-2 bg-gradient-to-b from-ink/80 to-transparent" />
     </div>
   );
 }

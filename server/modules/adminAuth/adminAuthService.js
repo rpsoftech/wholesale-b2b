@@ -276,3 +276,25 @@ export function shapeAdmin(admin) {
     lastLoginAt: admin.lastLoginAt,
   };
 }
+
+/** Admin edits their own name / phone. Email and role are managed elsewhere. */
+export async function updateMyProfile(adminId, { name, phone }) {
+  const data = {};
+  if (name !== undefined) data.name = name;
+  if (phone !== undefined) data.phone = phone || null;
+  await prisma.admin.update({ where: { id: adminId }, data });
+  return getMe(adminId);
+}
+
+/** Change password after checking the current one. */
+export async function changeMyPassword(adminId, { currentPassword, newPassword }) {
+  const admin = await prisma.admin.findUnique({ where: { id: adminId }, select: { password: true } });
+  if (!admin) throw new AppError("Admin not found", 404);
+  const ok = await bcrypt.compare(currentPassword, admin.password);
+  if (!ok) throw new AppError("Current password is incorrect", 400);
+  await prisma.admin.update({
+    where: { id: adminId },
+    data: { password: await bcrypt.hash(newPassword, 10), resetToken: null, resetTokenExpiry: null },
+  });
+  return { message: "Password changed" };
+}

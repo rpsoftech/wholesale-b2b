@@ -1,51 +1,6 @@
-export const CATEGORIES = [
-  {
-    id: "rings",
-    label: "Rings",
-    subs: ["Solitaire", "Engagement", "Cocktail", "Stackable"],
-  },
-  {
-    id: "necklaces",
-    label: "Necklaces",
-    subs: ["Choker", "Long Chain", "Temple", "Pendant Set"],
-  },
-  {
-    id: "bangles",
-    label: "Bangles",
-    subs: ["Antique", "Filigree", "Plain", "Diamond"],
-  },
-  {
-    id: "chains",
-    label: "Chains",
-    subs: ["Cable", "Box", "Rope", "Curb"],
-  },
-  {
-    id: "earrings",
-    label: "Earrings",
-    subs: ["Studs", "Hoops", "Drops", "Jhumkas"],
-  },
-  {
-    id: "pendants",
-    label: "Pendants",
-    subs: ["Religious", "Solitaire", "Designer"],
-  },
-];
-
-export const PURITY_OPTIONS = [
-  { value: "all", label: "All Purities" },
-  { value: "24K", label: "24K · Pure" },
-  { value: "22K", label: "22K · Jewellery" },
-  { value: "18K", label: "18K · Casting" },
-  { value: "Silver", label: "Silver 999" },
-];
-
-export const SORT_OPTIONS = [
-  { value: "newest", label: "Newest first" },
-  { value: "name-asc", label: "Name · A to Z" },
-  { value: "name-desc", label: "Name · Z to A" },
-  { value: "weight-asc", label: "Weight · Light to Heavy" },
-  { value: "weight-desc", label: "Weight · Heavy to Light" },
-];
+// Legacy demo data. The live catalogue (categories, purities, products) comes
+// from the API — see src/lib/useCatalogueFacets.js. What remains here is only
+// editorial imagery used by the Collections page (previewImageFor).
 
 // Square crop (w === h) so every product image is a perfect square.
 const img = (id) =>
@@ -62,7 +17,7 @@ const IMAGES = {
   earringsGold: img("photo-1535632066274-3e94d3617c95"),
 };
 
-export const PRODUCTS = [
+const PRODUCTS = [
   {
     id: "p-001",
     name: "Aaditya Antique Kada",
@@ -276,19 +231,6 @@ export const PRODUCTS = [
     addedAt: "2026-04-10",
   },
 ];
-
-export function formatWeight(g) {
-  return `${g.toFixed(2)} g`;
-}
-
-export function categoryLabel(id) {
-  return CATEGORIES.find((c) => c.id === id)?.label || id;
-}
-
-export function countByCategory(id) {
-  if (id === "all") return PRODUCTS.length;
-  return PRODUCTS.filter((p) => p.category === id).length;
-}
 
 export function previewImageFor(id) {
   if (id === "all") return PRODUCTS[0]?.image;

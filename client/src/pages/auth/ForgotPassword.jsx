@@ -80,7 +80,7 @@ export default function ForgotPassword() {
         <>
           Forgot your password?
           <br />
-          <span className="gold-shimmer italic">We'll help you back.</span>
+          <span className="text-gold-bright italic">We'll help you back.</span>
         </>
       }
       subhead="Enter your registered business email and we'll send you a secure link to reset your password."
@@ -95,10 +95,10 @@ export default function ForgotPassword() {
             transition={{ duration: 0.3 }}
           >
             <div className="mb-7">
-              <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
+              <h2 className="marcellus text-3xl sm:text-[2rem] text-ink leading-tight">
                 Reset your password
               </h2>
-              <p className="mt-2 text-[14px] text-slate-600">
+              <p className="mt-2 text-[14px] text-muted-ink">
                 Type the email you used during registration and we'll send a
                 reset link valid for 30 minutes.
               </p>
@@ -136,7 +136,7 @@ export default function ForgotPassword() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 sm:py-3.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed rounded-full bg-gradient-to-b from-gold-bright to-gold text-ink font-semibold shadow-lg shadow-gold/25 hover:shadow-gold/45 transition-shadow"
               >
                 {loading ? (
                   <>
@@ -154,21 +154,21 @@ export default function ForgotPassword() {
 
             <Link
               to="/login"
-              className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-amber-700 transition-colors"
+              className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-muted-ink hover:text-gold transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to sign in
             </Link>
 
-            <div className="mt-8 rounded-2xl bg-white/70 ring-1 ring-slate-200 p-4 sm:p-5">
-              <div className="text-[13px] font-semibold text-slate-800 mb-1.5">
+            <div className="mt-8 rounded-2xl bg-ivory ring-1 ring-line p-4 sm:p-5">
+              <div className="text-[13px] font-semibold text-ink mb-1.5">
                 Didn't register yet?
               </div>
-              <p className="text-[12px] text-slate-600 leading-relaxed">
+              <p className="text-[12px] text-muted-ink leading-relaxed">
                 If you don't have an account,{" "}
                 <Link
                   to="/register"
-                  className="font-semibold text-amber-700 hover:underline"
+                  className="font-semibold text-gold hover:underline"
                 >
                   register as a retailer
                 </Link>{" "}
@@ -189,23 +189,23 @@ export default function ForgotPassword() {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-100 to-amber-200 ring-1 ring-amber-300/60 mb-5"
+                className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-ivory ring-1 ring-line mb-5"
               >
-                <span className="absolute inset-0 rounded-3xl bg-amber-300/40 blur-xl" />
-                <MailCheck className="relative h-9 w-9 text-amber-700" />
+                <span className="absolute inset-0 rounded-3xl bg-gold-pale/60 blur-xl" />
+                <MailCheck className="relative h-9 w-9 text-gold" />
               </motion.div>
 
-              <h2 className="marcellus text-3xl sm:text-[2rem] text-slate-800 leading-tight">
+              <h2 className="marcellus text-3xl sm:text-[2rem] text-ink leading-tight">
                 Check your inbox
               </h2>
-              <p className="mt-3 text-[14px] text-slate-600 max-w-sm">
+              <p className="mt-3 text-[14px] text-muted-ink max-w-sm">
                 We've sent a password reset link to{" "}
-                <span className="font-semibold text-slate-800">{email}</span>.
+                <span className="font-semibold text-ink">{email}</span>.
                 The link expires in 30 minutes.
               </p>
 
-              <div className="mt-7 w-full rounded-2xl bg-white/80 ring-1 ring-slate-200 p-4 sm:p-5 text-left">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-3">
+              <div className="mt-7 w-full rounded-2xl bg-ivory ring-1 ring-line p-4 sm:p-5 text-left">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-ink mb-3">
                   Next steps
                 </div>
                 <ol className="space-y-2.5">
@@ -215,10 +215,10 @@ export default function ForgotPassword() {
                     "Choose a new password and sign in",
                   ].map((step, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 ring-1 ring-amber-200 text-amber-700 text-[10px] font-semibold shrink-0 mt-0.5">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold-pale/40 ring-1 ring-gold-pale text-gold text-[10px] font-semibold shrink-0 mt-0.5">
                         {i + 1}
                       </span>
-                      <span className="text-[13px] text-slate-700 leading-relaxed">
+                      <span className="text-[13px] text-ink/80 leading-relaxed">
                         {step}
                       </span>
                     </li>
@@ -229,7 +229,7 @@ export default function ForgotPassword() {
               <div className="mt-6 flex items-center justify-between gap-3 w-full">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-amber-700 transition-colors"
+                  className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-ink hover:text-gold transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Back to sign in
@@ -238,7 +238,7 @@ export default function ForgotPassword() {
                   type="button"
                   onClick={resend}
                   disabled={resendIn > 0 || loading}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-amber-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gold hover:underline disabled:text-muted-ink/60 disabled:no-underline disabled:cursor-not-allowed"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -247,11 +247,11 @@ export default function ForgotPassword() {
                 </button>
               </div>
 
-              <p className="mt-6 text-[11px] text-slate-500 max-w-sm">
+              <p className="mt-6 text-[11px] text-muted-ink max-w-sm">
                 Didn't get the email? Check your spam folder, or contact us at{" "}
                 <a
                   href="mailto:support@rpgold.com"
-                  className="text-amber-700 hover:underline"
+                  className="text-gold hover:underline"
                 >
                   support@rpgold.com
                 </a>

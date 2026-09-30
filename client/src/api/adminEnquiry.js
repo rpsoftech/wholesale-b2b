@@ -8,6 +8,9 @@ export const adminEnquiryApi = {
 
   stats: () => api.get(`${base}/stats`).then((r) => r.data.data),
 
+  // What retailers wrote (enquiry notes + item remarks), newest first → { total, data }
+  messages: (limit = 10) => api.get(`${base}/messages`, { params: { limit } }).then((r) => r.data.data),
+
   detail: (id) => api.get(`${base}/${id}`).then((r) => r.data.data),
 
   updateStatus: (id, { status, note }) =>

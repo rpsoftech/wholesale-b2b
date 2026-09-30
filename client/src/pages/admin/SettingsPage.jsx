@@ -95,7 +95,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-gold" />
       </div>
     );
   }
@@ -110,7 +110,7 @@ export default function SettingsPage() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="admin-cta inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+            className="admin-cta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -122,9 +122,9 @@ export default function SettingsPage() {
         }
       />
 
-      <div className="admin-card rounded-2xl">
+      <div className="admin-card rounded-xl">
         <div className="px-4 pt-5 pb-3 sm:px-6">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
             Bulk enquiry WhatsApp
           </h3>
         </div>
@@ -147,8 +147,8 @@ function Field({ field, value, onChange }) {
   const Icon = field.icon;
   return (
     <div>
-      <label className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
-        <Icon className="h-3.5 w-3.5 text-amber-600" />
+      <label className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-ink">
+        <Icon className="h-3.5 w-3.5 text-gold" />
         {field.label}
       </label>
       <input
@@ -156,10 +156,10 @@ function Field({ field, value, onChange }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={field.placeholder}
-        className="admin-glass w-full rounded-2xl px-4 py-3 text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-blue-100"
+        className="admin-glass w-full rounded-xl px-4 py-3 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none transition focus:ring-2 focus:ring-gold/20"
       />
       {field.description && (
-        <p className="mt-1.5 text-xs text-slate-500">{field.description}</p>
+        <p className="mt-1.5 text-xs text-muted-ink">{field.description}</p>
       )}
     </div>
   );

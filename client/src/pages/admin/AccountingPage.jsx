@@ -50,9 +50,9 @@ const MILESTONES = [
 ];
 
 const TIERS = [
-  { tier: "Platinum", color: "from-slate-200 to-slate-100", text: "text-slate-700", min: "₹50L+", bonus: "5%", count: 4 },
-  { tier: "Gold", color: "from-amber-200 to-yellow-200", text: "text-amber-700", min: "₹25L+", bonus: "3%", count: 12 },
-  { tier: "Silver", color: "from-slate-100 to-slate-50", text: "text-slate-600", min: "₹10L+", bonus: "1.5%", count: 28 },
+  { tier: "Platinum", color: "from-line to-champagne/70", text: "text-ink/80", min: "₹50L+", bonus: "5%", count: 4 },
+  { tier: "Gold", color: "from-gold-pale to-gold-pale", text: "text-gold", min: "₹25L+", bonus: "3%", count: 12 },
+  { tier: "Silver", color: "from-champagne/70 to-ivory", text: "text-muted-ink", min: "₹10L+", bonus: "1.5%", count: 28 },
 ];
 
 const REFERRERS = [
@@ -63,9 +63,9 @@ const REFERRERS = [
 ];
 
 const TIER_STYLE = {
-  Platinum: "bg-slate-200 text-slate-700",
-  Gold: "bg-amber-200 text-amber-800",
-  Silver: "bg-slate-100 text-slate-600",
+  Platinum: "bg-line text-ink/80",
+  Gold: "bg-gold-pale text-gold",
+  Silver: "bg-champagne/70 text-muted-ink",
 };
 
 const INSTALLMENTS = [
@@ -102,7 +102,7 @@ const INSTALLMENTS = [
 ];
 
 const STATUS_STYLES = {
-  "on-track": "border-blue-400 text-blue-600 bg-white",
+  "on-track": "border-gold-bright text-gold bg-white",
   paid: "border-emerald-400 text-emerald-600 bg-white",
   overdue: "border-red-400 text-red-600 bg-white",
 };
@@ -124,21 +124,21 @@ export default function AccountingPage() {
         title="Accounting & Commission"
         subtitle="Make-to-Order milestones, agent referral tiers, and high-value order installments."
         actions={
-          <button className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium">
+          <button className="admin-cta flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium">
             <Plus className="h-4 w-4" /> New Entry
           </button>
         }
       />
 
-      <div className="admin-card rounded-2xl p-1.5 mb-5 flex overflow-x-auto no-scrollbar">
+      <div className="admin-card rounded-xl p-1.5 mb-5 flex overflow-x-auto no-scrollbar">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`flex-1 min-w-[180px] flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
               tab === t.key
-                ? "admin-active text-slate-800"
-                : "text-slate-500 hover:text-slate-700"
+                ? "admin-active text-ink"
+                : "text-muted-ink hover:text-ink/80"
             }`}
           >
             <t.icon className="h-4 w-4" />
@@ -158,28 +158,28 @@ function MilestonesTab() {
   return (
     <div className="space-y-4">
       {MILESTONES.map((m) => (
-        <div key={m.id} className="admin-card rounded-2xl p-4 sm:p-5">
+        <div key={m.id} className="admin-card rounded-xl p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3 flex-1 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
                 <Hammer className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-mono font-semibold text-slate-800">
+                  <span className="text-sm font-mono font-semibold text-ink">
                     {m.id}
                   </span>
-                  <span className="text-xs text-slate-500 font-mono">{m.sku}</span>
+                  <span className="text-xs text-muted-ink font-mono">{m.sku}</span>
                 </div>
-                <div className="mt-0.5 text-sm font-semibold text-slate-800">
+                <div className="mt-0.5 text-sm font-semibold text-ink">
                   {m.name}
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-muted-ink">
                   {m.retailer} · ETA {m.eta}
                 </div>
               </div>
             </div>
-            <div className="text-sm font-semibold text-blue-600 sm:text-right">
+            <div className="text-sm font-semibold text-gold sm:text-right">
               Stage {m.current + 1} / {m.stages.length}
             </div>
           </div>
@@ -196,16 +196,16 @@ function MilestonesTab() {
                       ? "bg-emerald-100/60"
                       : current
                       ? "admin-active"
-                      : "bg-white/40"
+                      : "bg-ivory"
                   }`}
                 >
                   <div className="flex justify-center">
                     {done ? (
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                     ) : current ? (
-                      <Clock className="h-4 w-4 text-blue-600" />
+                      <Clock className="h-4 w-4 text-gold" />
                     ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-gold-pale" />
                     )}
                   </div>
                   <div
@@ -213,8 +213,8 @@ function MilestonesTab() {
                       done
                         ? "text-emerald-700"
                         : current
-                        ? "text-slate-800"
-                        : "text-slate-400"
+                        ? "text-ink"
+                        : "text-muted-ink/70"
                     }`}
                   >
                     {s}
@@ -235,21 +235,21 @@ function ReferralsTab() {
       {/* Tier overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {TIERS.map((t) => (
-          <div key={t.tier} className="admin-card rounded-2xl overflow-hidden">
+          <div key={t.tier} className="admin-card rounded-xl overflow-hidden">
             <div
               className={`h-16 bg-gradient-to-br ${t.color} flex items-center justify-between p-4`}
             >
               <Trophy className={`h-7 w-7 ${t.text}`} />
-              <span className="text-sm font-semibold text-slate-700">
+              <span className="text-sm font-semibold text-ink/80">
                 {t.count} members
               </span>
             </div>
             <div className="p-5">
-              <div className="text-lg font-semibold text-slate-800">{t.tier}</div>
-              <div className="text-xs text-slate-500">Min GMV: {t.min}</div>
-              <div className="mt-3 pt-3 border-t border-white/60 flex items-center justify-between">
-                <span className="text-xs text-slate-500">Commission</span>
-                <span className="text-base font-semibold text-blue-600">{t.bonus}</span>
+              <div className="text-lg font-semibold text-ink">{t.tier}</div>
+              <div className="text-xs text-muted-ink">Min GMV: {t.min}</div>
+              <div className="mt-3 pt-3 border-t border-line flex items-center justify-between">
+                <span className="text-xs text-muted-ink">Commission</span>
+                <span className="text-base font-semibold text-gold">{t.bonus}</span>
               </div>
             </div>
           </div>
@@ -257,14 +257,14 @@ function ReferralsTab() {
       </div>
 
       {/* Top referrers */}
-      <div className="admin-card rounded-2xl">
+      <div className="admin-card rounded-xl">
         <div className="px-4 sm:px-6 pt-5 pb-3">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
             Top Referrers (this quarter)
           </h3>
         </div>
         <div className="hidden md:block">
-          <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-3 text-xs font-medium text-slate-400 border-b border-white/60">
+          <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-3 text-xs font-medium text-muted-ink/70 border-b border-line">
             <span>Name</span>
             <span>Tier</span>
             <span>Referrals</span>
@@ -274,19 +274,19 @@ function ReferralsTab() {
           {REFERRERS.map((r) => (
             <div
               key={r.name}
-              className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] items-center gap-4 px-6 py-3.5 border-b border-white/60 last:border-b-0 hover:bg-white/40"
+              className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] items-center gap-4 px-6 py-3.5 border-b border-line last:border-b-0 hover:bg-ivory"
             >
               <div>
-                <div className="text-sm font-semibold text-slate-800">{r.name}</div>
-                <div className="text-xs text-slate-500">{r.role}</div>
+                <div className="text-sm font-semibold text-ink">{r.name}</div>
+                <div className="text-xs text-muted-ink">{r.role}</div>
               </div>
               <span
                 className={`inline-flex w-fit items-center rounded-md px-2 py-0.5 text-[10px] font-semibold ${TIER_STYLE[r.tier]}`}
               >
                 {r.tier}
               </span>
-              <span className="text-sm text-slate-600">{r.referrals}</span>
-              <span className="text-sm text-slate-700 font-mono">
+              <span className="text-sm text-muted-ink">{r.referrals}</span>
+              <span className="text-sm text-ink/80 font-mono">
                 ₹{inr(r.gmv)}
               </span>
               <span className="text-sm font-semibold text-emerald-600">
@@ -299,12 +299,12 @@ function ReferralsTab() {
           {REFERRERS.map((r) => (
             <div
               key={r.name}
-              className="px-4 py-3 border-b border-white/60 last:border-b-0"
+              className="px-4 py-3 border-b border-line last:border-b-0"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-semibold text-slate-800">{r.name}</div>
-                  <div className="text-xs text-slate-500">{r.role}</div>
+                  <div className="text-sm font-semibold text-ink">{r.name}</div>
+                  <div className="text-xs text-muted-ink">{r.role}</div>
                 </div>
                 <span
                   className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${TIER_STYLE[r.tier]}`}
@@ -331,15 +331,15 @@ function BillingTab() {
       {INSTALLMENTS.map((b) => {
         const pct = (b.paid / b.total) * 100;
         return (
-          <div key={b.invoice} className="admin-card rounded-2xl p-4 sm:p-5">
+          <div key={b.invoice} className="admin-card rounded-xl p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
                   <CreditCard className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-mono font-semibold text-slate-800">
+                    <span className="text-sm font-mono font-semibold text-ink">
                       {b.invoice}
                     </span>
                     <span
@@ -348,15 +348,15 @@ function BillingTab() {
                       {STATUS_LABEL[b.status]}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
+                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-ink">
                     <Building2 className="h-3.5 w-3.5" />
                     {b.retailer}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xs text-slate-500">Total</div>
-                <div className="text-lg font-semibold text-slate-800">
+                <div className="text-xs text-muted-ink">Total</div>
+                <div className="text-lg font-semibold text-ink">
                   ₹{inr(b.total)}
                 </div>
                 <div className="text-xs text-emerald-600 font-medium">
@@ -366,7 +366,7 @@ function BillingTab() {
             </div>
 
             <div className="mt-4">
-              <div className="h-1.5 w-full rounded-full bg-white/60 overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-ivory overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500"
                   style={{ width: `${pct}%` }}
@@ -382,8 +382,8 @@ function BillingTab() {
                     i < b.current
                       ? "bg-emerald-100/60 text-emerald-700"
                       : i === b.current
-                      ? "admin-active text-slate-800 font-medium"
-                      : "bg-white/40 text-slate-500"
+                      ? "admin-active text-ink font-medium"
+                      : "bg-ivory text-muted-ink"
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
@@ -396,8 +396,8 @@ function BillingTab() {
             </div>
 
             {b.status !== "paid" && (
-              <div className="mt-3 flex items-center justify-between pt-3 border-t border-white/60">
-                <span className="flex items-center gap-1.5 text-xs text-slate-500">
+              <div className="mt-3 flex items-center justify-between pt-3 border-t border-line">
+                <span className="flex items-center gap-1.5 text-xs text-muted-ink">
                   <Calendar className="h-3.5 w-3.5" />
                   Next due: {b.next}
                 </span>
@@ -415,13 +415,13 @@ function BillingTab() {
 
 function Stat({ label, value, tone }) {
   return (
-    <div className="rounded-lg bg-white/60 p-1.5 ring-1 ring-white">
-      <div className="text-[10px] uppercase tracking-wider text-slate-400">
+    <div className="rounded-lg bg-ivory p-1.5 ring-1 ring-white">
+      <div className="text-[10px] uppercase tracking-wider text-muted-ink/70">
         {label}
       </div>
       <div
         className={`text-sm font-semibold ${
-          tone === "emerald" ? "text-emerald-600" : "text-slate-800"
+          tone === "emerald" ? "text-emerald-600" : "text-ink"
         }`}
       >
         {value}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { apiUrl } from "../../api/axios";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -20,6 +21,9 @@ import {
   Mail,
   AlertTriangle,
   UserPlus,
+  MessageCircle,
+  CalendarClock,
+  Inbox,
 } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
@@ -33,18 +37,19 @@ import { Skeleton } from "../../components/ui/skeleton";
 import { adminRetailerApi } from "../../api/adminRetailer";
 
 const TABS = [
-  { key: "APPROVED", label: "Approved" },
+  { key: "ALL", label: "All" },
   { key: "PENDING", label: "Pending" },
   { key: "RESUBMIT_REQUIRED", label: "Resubmit" },
+  { key: "APPROVED", label: "Approved" },
   { key: "REJECTED", label: "Rejected" },
-  { key: "ALL", label: "All" },
+  { key: "SUSPENDED", label: "Suspended" },
 ];
 
 const STATUS_CFG = {
-  PENDING: { label: "Pending", cls: "border-amber-400 text-amber-600" },
+  PENDING: { label: "Pending", cls: "border-gold-bright text-gold" },
   APPROVED: { label: "Approved", cls: "border-emerald-400 text-emerald-600" },
   REJECTED: { label: "Rejected", cls: "border-red-400 text-red-600" },
-  RESUBMIT_REQUIRED: { label: "Resubmit", cls: "border-amber-400 text-amber-600" },
+  RESUBMIT_REQUIRED: { label: "Resubmit", cls: "border-gold-bright text-gold" },
   SUSPENDED: { label: "Suspended", cls: "border-red-400 text-red-600" },
 };
 
@@ -59,6 +64,16 @@ const STAGE_LABEL = {
 };
 
 const PAGE_SIZE = 12;
+
+// Stage chip only when it adds something the status chip doesn't say.
+const stageAddsInfo = (r) =>
+  r.kycStage && STAGE_LABEL[r.kycStage] && !["APPROVED", "REJECTED", "SUSPENDED", "RESUBMIT_REQUIRED"].includes(r.kycStage);
+
+const digitsOnly = (v) => String(v || "").replace(/\D/g, "");
+const waHref = (phone) => {
+  const d = digitsOnly(phone);
+  return d ? `https://wa.me/${d.length === 10 ? `91${d}` : d}` : null;
+};
 
 function timeAgo(value) {
   if (!value) return "—";
@@ -89,7 +104,7 @@ function fmtDateTime(value) {
 }
 
 export default function RetailersPage() {
-  const [tab, setTab] = useState("APPROVED");
+  const [tab, setTab] = useState("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -156,20 +171,10 @@ export default function RetailersPage() {
     fetchList();
   }, [fetchList]);
 
-  // Status counts for tabs + KPIs (one light call per status).
+  // Status counts for tabs + KPIs — one grouped call.
   const fetchCounts = useCallback(async () => {
-    const statuses = ["PENDING", "RESUBMIT_REQUIRED", "APPROVED", "REJECTED"];
     try {
-      const results = await Promise.all(
-        statuses.map((s) =>
-          adminRetailerApi.list({ page: 1, limit: 1, status: s })
-        )
-      );
-      const next = {};
-      statuses.forEach((s, i) => {
-        next[s] = results[i].data.total;
-      });
-      setCounts(next);
+      setCounts(await adminRetailerApi.stats());
     } catch {
       // counts are best-effort — ignore failures
     }
@@ -186,14 +191,17 @@ export default function RetailersPage() {
 
   const kpis = useMemo(
     () => [
-      { label: "Pending approval", value: counts.PENDING ?? "—", tone: "amber" },
       {
-        label: "Re-upload requested",
-        value: counts.RESUBMIT_REQUIRED ?? "—",
+        label: "Awaiting review",
+        value: counts.awaitingReview ?? "—",
         tone: "amber",
+        hint: counts.PENDING != null ? `${counts.PENDING} pending in total` : null,
+        tab: "PENDING",
       },
-      { label: "Approved", value: counts.APPROVED ?? "—", tone: "emerald" },
-      { label: "Rejected", value: counts.REJECTED ?? "—", tone: "slate" },
+      { label: "Re-upload requested", value: counts.RESUBMIT_REQUIRED ?? "—", tone: "amber", tab: "RESUBMIT_REQUIRED" },
+      { label: "Approved", value: counts.APPROVED ?? "—", tone: "emerald", tab: "APPROVED" },
+      { label: "Rejected", value: counts.REJECTED ?? "—", tone: "slate", tab: "REJECTED" },
+      { label: "Suspended", value: counts.SUSPENDED ?? "—", tone: "red", tab: "SUSPENDED" },
     ],
     [counts]
   );
@@ -206,7 +214,7 @@ export default function RetailersPage() {
         actions={
           <button
             onClick={() => setCreateOpen(true)}
-            className="admin-cta flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium"
+            className="admin-cta flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium"
           >
             <UserPlus className="h-4 w-4" />
             Register Retailer
@@ -215,15 +223,23 @@ export default function RetailersPage() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
         {kpis.map((k) => (
-          <Kpi key={k.label} {...k} />
+          <Kpi
+            key={k.label}
+            {...k}
+            active={tab === k.tab}
+            onClick={() => {
+              setTab(k.tab);
+              setPage(1);
+            }}
+          />
         ))}
       </div>
 
       {/* Tabs + search */}
       <div className="flex flex-col gap-3 mb-6 lg:flex-row lg:items-center">
-        <div className="admin-card rounded-2xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
+        <div className="admin-card rounded-xl p-1 flex overflow-x-auto no-scrollbar flex-1 min-w-0">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -233,17 +249,17 @@ export default function RetailersPage() {
               }}
               className={`flex items-center gap-1.5 rounded-xl px-3.5 sm:px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                 tab === t.key
-                  ? "admin-active text-slate-800"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? "admin-active text-ink"
+                  : "text-muted-ink hover:text-ink/80"
               }`}
             >
               {t.label}
-              {t.key !== "ALL" && counts[t.key] != null && (
+              {counts[t.key] != null && (
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                     tab === t.key
-                      ? "bg-blue-500 text-white"
-                      : "bg-white/60 text-slate-500"
+                      ? "bg-ink text-white"
+                      : "bg-ivory text-muted-ink"
                   }`}
                 >
                   {counts[t.key]}
@@ -254,12 +270,12 @@ export default function RetailersPage() {
         </div>
 
         <div className="relative flex-1 lg:w-72 lg:flex-initial">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search business, contact or email…"
-            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100"
+            placeholder="Search name, email, phone, GSTIN, city…"
+            className="admin-glass w-full rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
           />
         </div>
       </div>
@@ -272,29 +288,29 @@ export default function RetailersPage() {
           ))}
         </div>
       ) : error ? (
-        <div className="admin-card rounded-2xl py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+        <div className="admin-card rounded-xl py-14 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
             <XCircle className="h-6 w-6" />
           </div>
-          <div className="mt-3 text-sm font-semibold text-slate-800">
+          <div className="mt-3 text-sm font-semibold text-ink">
             {error}
           </div>
           <button
             onClick={fetchList}
-            className="admin-glass mt-3 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80"
+            className="admin-glass mt-3 rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white"
           >
             Retry
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="admin-card rounded-2xl py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+        <div className="admin-card rounded-xl py-14 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-champagne text-gold">
             <Package className="h-6 w-6" />
           </div>
-          <div className="mt-3 text-sm font-semibold text-slate-800">
+          <div className="mt-3 text-sm font-semibold text-ink">
             No retailers here
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-muted-ink">
             {search
               ? "No match for your search."
               : "Registered retailers in this status will appear here."}
@@ -315,7 +331,7 @@ export default function RetailersPage() {
       {/* Pagination */}
       {!loading && !error && rows.length > 0 && (
         <div className="mt-5 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted-ink">
             Showing {(page - 1) * PAGE_SIZE + 1}–
             {Math.min(page * PAGE_SIZE, total)} of {total}
           </span>
@@ -323,17 +339,17 @@ export default function RetailersPage() {
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-ink/80 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-xs font-medium text-slate-600">
+            <span className="text-xs font-medium text-muted-ink">
               Page {page} / {totalPages}
             </span>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="admin-glass flex h-9 w-9 items-center justify-center rounded-xl text-ink/80 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -364,16 +380,16 @@ function RetailerCard({ retailer: r, onReview }) {
   const status = STATUS_CFG[r.status] || STATUS_CFG.PENDING;
 
   return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5 hover:bg-white/55 transition">
+    <div className="admin-card rounded-xl p-4 sm:p-5 hover:bg-ivory transition">
       <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-5">
         {/* Identity */}
         <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
             <Building2 className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-semibold text-slate-800 truncate">
+              <span className="text-sm font-semibold text-ink truncate">
                 {r.businessName}
               </span>
               <span
@@ -381,26 +397,31 @@ function RetailerCard({ retailer: r, onReview }) {
               >
                 {status.label}
               </span>
-              {r.kycStage && (
-                <span className="inline-flex items-center rounded-md bg-white/60 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                  {STAGE_LABEL[r.kycStage] || r.kycStage}
+              {stageAddsInfo(r) && (
+                <span className="inline-flex items-center rounded-md bg-ivory px-2 py-0.5 text-[10px] font-medium text-muted-ink">
+                  {STAGE_LABEL[r.kycStage]}
                 </span>
               )}
             </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+            <div className="mt-1 flex items-center gap-2 text-xs text-muted-ink flex-wrap min-w-0">
               <span>{r.name}</span>
-              <span className="text-slate-300">·</span>
-              <span>{r.phone}</span>
-              <span className="text-slate-300">·</span>
-              <span className="truncate">{r.email}</span>
+              <span className="text-muted-ink/45">·</span>
+              <a href={`tel:${digitsOnly(r.phone)}`} className="hover:text-gold">
+                {r.phone}
+              </a>
+              <span className="text-muted-ink/45">·</span>
+              <a href={`mailto:${r.email}`} className="truncate hover:text-gold">
+                {r.email}
+              </a>
             </div>
           </div>
         </div>
 
         {/* Summary */}
-        <div className="flex items-center gap-6 sm:gap-8 lg:px-5 lg:border-l lg:border-r lg:border-white/60">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:grid-cols-[150px_110px_72px_104px] lg:gap-x-5 lg:px-5 lg:border-l lg:border-r lg:border-line">
           <Summary label="GSTIN" value={r.gstNumber || "—"} icon={FileText} />
           <Summary label="City" value={r.city || "—"} icon={MapPin} />
+          <Summary label="Enquiries" value={r.enquiryCount ?? 0} icon={Inbox} />
           <Summary
             label="Registered"
             value={timeAgo(r.createdAt)}
@@ -426,33 +447,38 @@ function RetailerCard({ retailer: r, onReview }) {
 function Summary({ label, value, icon: Icon }) {
   return (
     <div className="min-w-0">
-      <div className="text-[10px] uppercase tracking-wider text-slate-400">
+      <div className="text-[10px] uppercase tracking-wider text-muted-ink/70">
         {label}
       </div>
-      <div className="text-[13px] font-semibold text-slate-800 mt-0.5 flex items-center gap-1.5 truncate">
-        {Icon && <Icon className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+      <div className="text-[13px] font-semibold text-ink mt-0.5 flex items-center gap-1.5 truncate">
+        {Icon && <Icon className="h-3.5 w-3.5 text-muted-ink/70 shrink-0" />}
         {value}
       </div>
     </div>
   );
 }
 
-function Kpi({ label, value, tone }) {
+function Kpi({ label, value, tone, hint, active, onClick }) {
   const toneMap = {
-    blue: "text-blue-600",
     emerald: "text-emerald-600",
-    amber: "text-amber-600",
-    slate: "text-slate-800",
+    amber: "text-gold",
+    slate: "text-ink",
+    red: "text-red-600",
   };
   return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+    <button
+      type="button"
+      onClick={onClick}
+      className={`admin-card rounded-xl p-4 sm:p-5 text-left transition hover:bg-ivory ${active ? "ring-1 ring-gold-bright" : ""}`}
+    >
+      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70">
         {label}
       </div>
-      <div className={`mt-2 text-2xl sm:text-3xl font-semibold ${toneMap[tone]}`}>
+      <div className={`mt-2 text-2xl sm:text-3xl font-semibold ${Number(value) > 0 ? toneMap[tone] : "text-ink/35"}`}>
         {value}
       </div>
-    </div>
+      {hint && <div className="mt-1 text-[11px] text-muted-ink">{hint}</div>}
+    </button>
   );
 }
 
@@ -479,6 +505,8 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
 
   const retailer = data?.retailer;
   const documents = data?.documents || [];
+  const activity = data?.activity;
+  const reviewedBy = data?.reviewedBy;
   const canReview = retailer?.kycStage === "UNDER_REVIEW";
   const isReinstatable =
     retailer &&
@@ -526,9 +554,9 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="admin-card rounded-2xl border-white/40 sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="admin-card rounded-xl border-line sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-slate-800">
+          <DialogTitle className="text-base font-semibold text-ink">
             Retailer KYC Review
           </DialogTitle>
         </DialogHeader>
@@ -536,7 +564,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
         {loading ? (
           <DetailSkeleton />
         ) : !retailer ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-muted-ink">
             Could not load this retailer.
           </div>
         ) : (
@@ -544,7 +572,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
             {/* Identity */}
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-semibold text-slate-800">
+                <h3 className="text-lg font-semibold text-ink">
                   {retailer.businessName}
                 </h3>
                 <span
@@ -554,26 +582,69 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                 >
                   {(STATUS_CFG[retailer.status] || STATUS_CFG.PENDING).label}
                 </span>
-                <span className="inline-flex items-center rounded-md bg-white/60 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                  {STAGE_LABEL[retailer.kycStage] || retailer.kycStage}
-                </span>
+                {stageAddsInfo(retailer) && (
+                  <span className="inline-flex items-center rounded-md bg-ivory px-2 py-0.5 text-[10px] font-medium text-muted-ink">
+                    {STAGE_LABEL[retailer.kycStage]}
+                  </span>
+                )}
+              </div>
+              {/* Quick contact */}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`tel:${digitsOnly(retailer.phone)}`}
+                  className="admin-glass inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-medium text-ink/80 hover:bg-white"
+                >
+                  <Phone className="h-3.5 w-3.5 text-gold" /> Call
+                </a>
+                {waHref(retailer.phone) && (
+                  <a
+                    href={waHref(retailer.phone)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="admin-glass inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-medium text-ink/80 hover:bg-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp
+                  </a>
+                )}
+                <a
+                  href={`mailto:${retailer.email}`}
+                  className="admin-glass inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-medium text-ink/80 hover:bg-white"
+                >
+                  <Mail className="h-3.5 w-3.5 text-gold" /> Email
+                </a>
               </div>
             </div>
 
             {/* Info grid */}
             <div className="grid sm:grid-cols-2 gap-3">
-              <InfoRow icon={Phone} label="Contact person" value={retailer.name} />
+              <InfoRow icon={Building2} label="Contact person" value={retailer.name} />
               <InfoRow icon={Phone} label="Phone" value={retailer.phone} />
               <InfoRow
                 icon={Mail}
                 label="Email"
                 value={
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex flex-wrap items-center gap-1.5">
                     {retailer.email}
                     {retailer.isVerifiedEmail ? (
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                     ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                      <>
+                        <AlertTriangle className="h-3.5 w-3.5 text-gold" />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            runAction(
+                              () => adminRetailerApi.verifyEmail(id),
+                              "Email marked as verified"
+                            )
+                          }
+                          className="ml-1 inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          Mark verified
+                        </button>
+                      </>
                     )}
                   </span>
                 }
@@ -611,17 +682,17 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
             </div>
 
             {/* Timeline meta */}
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-slate-500">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-muted-ink">
               <span>
                 Registered:{" "}
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-ink/80">
                   {fmtDateTime(retailer.createdAt)}
                 </span>
               </span>
               {retailer.kycSubmittedAt && (
                 <span>
                   KYC submitted:{" "}
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-ink/80">
                     {fmtDateTime(retailer.kycSubmittedAt)}
                   </span>
                 </span>
@@ -629,20 +700,29 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
               {retailer.kycReviewedAt && (
                 <span>
                   Reviewed:{" "}
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-ink/80">
                     {fmtDateTime(retailer.kycReviewedAt)}
                   </span>
                 </span>
               )}
             </div>
 
+            {/* Activity */}
+            {activity && (
+              <div className="grid grid-cols-3 gap-2">
+                <MiniStat icon={Inbox} label="Enquiries" value={activity.enquiryCount ?? 0} />
+                <MiniStat icon={CalendarClock} label="Last enquiry" value={activity.lastEnquiryAt ? timeAgo(activity.lastEnquiryAt) : "—"} />
+                <MiniStat icon={Clock} label="Last sign-in" value={activity.lastLoginAt ? timeAgo(activity.lastLoginAt) : "Never"} />
+              </div>
+            )}
+
             {/* Existing rejection / resubmit reason */}
             {retailer.rejectionReason && (
-              <div className="rounded-xl bg-amber-50 ring-1 ring-amber-200 px-3.5 py-2.5">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700">
+              <div className="rounded-xl bg-ivory ring-1 ring-gold-pale px-3.5 py-2.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">
                   Last reviewer note
                 </div>
-                <p className="mt-0.5 text-[13px] text-amber-800">
+                <p className="mt-0.5 text-[13px] text-gold">
                   {retailer.rejectionReason}
                 </p>
               </div>
@@ -650,7 +730,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
 
             {/* KYC documents */}
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-2">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-ink/70 mb-2">
                 KYC Documents
               </div>
               <div className="grid sm:grid-cols-2 gap-2.5">
@@ -661,27 +741,34 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                   >
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                        d.uploaded
+                        d.uploaded && d.available
                           ? "bg-emerald-100 text-emerald-600"
-                          : "bg-white/70 text-slate-400"
+                          : d.uploaded
+                            ? "bg-red-50 text-red-500"
+                            : "bg-ivory text-muted-ink/70"
                       }`}
                     >
                       <FileText className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[12.5px] font-semibold text-slate-800 truncate">
+                      <div className="text-[12.5px] font-semibold text-ink truncate">
                         {d.label}
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-muted-ink truncate">
                         {d.uploaded ? d.fileName : "Not uploaded"}
                       </div>
+                      {d.uploaded && !d.available && (
+                        <div className="text-[10.5px] font-medium text-red-600">
+                          File no longer available — old storage
+                        </div>
+                      )}
                     </div>
                     {d.uploaded && d.url && (
                       <a
-                        href={d.url}
+                        href={apiUrl(d.url)}
                         target="_blank"
                         rel="noreferrer"
-                        className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold text-blue-600 hover:bg-white"
+                        className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-ivory px-2.5 py-1.5 text-[11px] font-semibold text-gold hover:bg-white"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         View
@@ -694,8 +781,8 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
 
             {/* Reason input (when an action needs one) */}
             {actionMode && (
-              <div className="rounded-xl bg-white/60 ring-1 ring-white/60 p-3.5">
-                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <div className="rounded-xl bg-ivory ring-1 ring-line p-3.5">
+                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-ink">
                   {actionMode === "reject"
                     ? "Reason for rejection"
                     : actionMode === "resubmit"
@@ -708,7 +795,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="This note is emailed to the retailer…"
-                  className="admin-glass mt-1.5 w-full rounded-xl py-2.5 px-3.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-100 resize-none"
+                  className="admin-glass mt-1.5 w-full rounded-xl py-2.5 px-3.5 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20 resize-none"
                 />
                 <div className="mt-2.5 flex items-center gap-2">
                   <button
@@ -717,7 +804,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                     className={`flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 ${
                       actionMode === "reject" || actionMode === "suspend"
                         ? "bg-red-500 hover:bg-red-600"
-                        : "bg-amber-500 hover:bg-amber-600"
+                        : "bg-gold hover:bg-gold"
                     }`}
                   >
                     {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -734,7 +821,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                       setActionMode(null);
                       setReason("");
                     }}
-                    className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80"
+                    className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white"
                   >
                     Cancel
                   </button>
@@ -767,7 +854,7 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                     <button
                       disabled={busy}
                       onClick={() => setActionMode("resubmit")}
-                      className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                      className="flex items-center gap-1.5 rounded-xl bg-gold hover:bg-gold px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
                     >
                       <RotateCcw className="h-4 w-4" />
                       Request re-upload
@@ -804,18 +891,22 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
                   </button>
                 )}
                 {!canReview && !isReinstatable && (
-                  <div className="flex items-center gap-2 text-[12.5px] text-slate-500">
-                    <ShieldCheck className="h-4 w-4 text-slate-400" />
-                    {retailer.kycStage === "EMAIL_PENDING"
-                      ? "Retailer has not verified their email yet."
-                      : "Retailer has not submitted KYC documents yet."}
+                  <div className="flex items-center gap-2 text-[12.5px] text-muted-ink">
+                    <ShieldCheck className="h-4 w-4 text-muted-ink/70" />
+                    {retailer.status === "APPROVED"
+                      ? `Approved${retailer.approvedAt ? ` on ${fmtDateTime(retailer.approvedAt)}` : ""}${reviewedBy?.name ? ` by ${reviewedBy.name}` : ""}.`
+                      : retailer.kycStage === "RESUBMIT_REQUIRED"
+                        ? "Waiting for the retailer to re-upload their documents."
+                        : retailer.kycStage === "EMAIL_PENDING"
+                          ? "Retailer has not verified their email yet."
+                          : "Retailer has not submitted KYC documents yet."}
                   </div>
                 )}
                 {canSuspend && retailer.status !== "PENDING" && (
                   <button
                     disabled={busy}
                     onClick={() => setActionMode("suspend")}
-                    className="admin-glass flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-white/80 disabled:opacity-50 ml-auto"
+                    className="admin-glass flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-white disabled:opacity-50 ml-auto"
                   >
                     <Ban className="h-4 w-4" />
                     Suspend
@@ -830,14 +921,26 @@ function RetailerDetailDialog({ id, open, onClose, onActionDone }) {
   );
 }
 
+function MiniStat({ icon: Icon, label, value }) {
+  return (
+    <div className="rounded-xl bg-ivory px-3 py-2.5 ring-1 ring-line">
+      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-ink/80">
+        <Icon className="h-3 w-3" />
+        {label}
+      </div>
+      <div className="mt-0.5 text-[13px] font-semibold text-ink truncate">{value}</div>
+    </div>
+  );
+}
+
 function InfoRow({ icon: Icon, label, value, full }) {
   return (
     <div className={full ? "sm:col-span-2" : ""}>
-      <div className="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
+      <div className="text-[10px] uppercase tracking-wider text-muted-ink/70 flex items-center gap-1">
         {Icon && <Icon className="h-3 w-3" />}
         {label}
       </div>
-      <div className="text-sm font-medium text-slate-800 mt-0.5">{value}</div>
+      <div className="text-sm font-medium text-ink mt-0.5">{value}</div>
     </div>
   );
 }
@@ -845,27 +948,27 @@ function InfoRow({ icon: Icon, label, value, full }) {
 /* ───────────────────────── Skeletons ───────────────────────── */
 function RetailerCardSkeleton() {
   return (
-    <div className="admin-card rounded-2xl p-4 sm:p-5">
+    <div className="admin-card rounded-xl p-4 sm:p-5">
       <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-5">
         <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          <Skeleton className="h-10 w-10 shrink-0 rounded-xl bg-white/60" />
+          <Skeleton className="h-10 w-10 shrink-0 rounded-xl bg-ivory" />
           <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-44 rounded bg-white/60" />
-            <Skeleton className="h-3 w-64 max-w-full rounded bg-white/55" />
+            <Skeleton className="h-4 w-44 rounded bg-ivory" />
+            <Skeleton className="h-3 w-64 max-w-full rounded bg-ivory" />
           </div>
         </div>
         <div className="flex items-center gap-6 sm:gap-8 lg:px-5">
           {[20, 14, 20].map((w, i) => (
             <div key={i} className="space-y-1.5">
-              <Skeleton className="h-2.5 w-10 rounded bg-white/50" />
+              <Skeleton className="h-2.5 w-10 rounded bg-ivory" />
               <Skeleton
-                className="h-3.5 rounded bg-white/55"
+                className="h-3.5 rounded bg-ivory"
                 style={{ width: `${w * 4}px` }}
               />
             </div>
           ))}
         </div>
-        <Skeleton className="h-9 w-full lg:w-24 rounded-xl bg-white/60" />
+        <Skeleton className="h-9 w-full lg:w-24 rounded-xl bg-ivory" />
       </div>
     </div>
   );
@@ -874,28 +977,28 @@ function RetailerCardSkeleton() {
 function DetailSkeleton() {
   return (
     <div className="space-y-5">
-      <Skeleton className="h-6 w-56 rounded bg-white/60" />
+      <Skeleton className="h-6 w-56 rounded bg-ivory" />
       <div className="grid sm:grid-cols-2 gap-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="space-y-1.5">
-            <Skeleton className="h-2.5 w-20 rounded bg-white/50" />
-            <Skeleton className="h-4 w-36 max-w-full rounded bg-white/55" />
+            <Skeleton className="h-2.5 w-20 rounded bg-ivory" />
+            <Skeleton className="h-4 w-36 max-w-full rounded bg-ivory" />
           </div>
         ))}
       </div>
-      <Skeleton className="h-4 w-72 max-w-full rounded bg-white/50" />
+      <Skeleton className="h-4 w-72 max-w-full rounded bg-ivory" />
       <div>
-        <Skeleton className="h-2.5 w-28 rounded bg-white/50 mb-2.5" />
+        <Skeleton className="h-2.5 w-28 rounded bg-ivory mb-2.5" />
         <div className="grid sm:grid-cols-2 gap-2.5">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 rounded-xl bg-white/55" />
+            <Skeleton key={i} className="h-14 rounded-xl bg-ivory" />
           ))}
         </div>
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
-        <Skeleton className="h-10 w-28 rounded-xl bg-white/60" />
-        <Skeleton className="h-10 w-40 rounded-xl bg-white/55" />
-        <Skeleton className="h-10 w-24 rounded-xl bg-white/55" />
+        <Skeleton className="h-10 w-28 rounded-xl bg-ivory" />
+        <Skeleton className="h-10 w-40 rounded-xl bg-ivory" />
+        <Skeleton className="h-10 w-24 rounded-xl bg-ivory" />
       </div>
     </div>
   );
@@ -961,9 +1064,9 @@ function RetailerCreateDialog({ open, onClose, onCreated }) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="admin-card rounded-2xl border-white/40 sm:max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="admin-card rounded-xl border-line sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-slate-800">
+          <DialogTitle className="text-base font-semibold text-ink">
             Register a Retailer
           </DialogTitle>
         </DialogHeader>
@@ -1056,7 +1159,7 @@ function RetailerCreateDialog({ open, onClose, onCreated }) {
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] text-amber-700">
+          <div className="flex items-start gap-2 rounded-xl bg-ivory px-3 py-2 text-[12px] text-gold">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             The login details (email + password) are emailed to the retailer
             automatically. The account is email-verified — they sign in and
@@ -1068,7 +1171,7 @@ function RetailerCreateDialog({ open, onClose, onCreated }) {
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-white/80 disabled:opacity-50"
+              className="admin-glass rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-white disabled:opacity-50"
             >
               Cancel
             </button>
@@ -1088,12 +1191,12 @@ function RetailerCreateDialog({ open, onClose, onCreated }) {
 }
 
 function Fld({ label, type = "text", options, error, ...props }) {
-  const base = `admin-glass w-full rounded-xl py-2.5 px-3.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:ring-2 ${
-    error ? "ring-1 ring-red-300 focus:ring-red-100" : "focus:ring-blue-100"
+  const base = `admin-glass w-full rounded-xl py-2.5 px-3.5 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 ${
+    error ? "ring-1 ring-red-300 focus:ring-red-100" : "focus:ring-gold/20"
   }`;
   return (
     <div className="min-w-0">
-      <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+      <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
         {label}
       </label>
       <div className="mt-1">

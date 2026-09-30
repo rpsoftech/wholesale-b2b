@@ -1,228 +1,197 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import CmsLink from "./CmsLink";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  Star,
-  ShieldCheck,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { useCmsPreviewState, useHomeContent } from "../../content/HomeContentContext";
 
-const SLIDES = [
-  {
-    src: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1680&q=72&auto=format&fit=crop",
-    eyebrow: "Heritage Collection",
-    title: "Bridal gold, crafted for the trade",
-    sub: "Polki, Temple and Antique sets — BIS hallmarked, made to order for retail partners across India.",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1680&q=72&auto=format&fit=crop",
-    eyebrow: "The Trade Platform",
-    title: "Wholesale jewellery, simplified",
-    sub: "Browse the catalogue, raise an enquiry, and route every order through your dedicated trade desk.",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=1680&q=72&auto=format&fit=crop",
-    eyebrow: "Since 1998",
-    title: "A house built on trust",
-    sub: "Twenty-seven years of craftsmanship, certified purity and same-day dispatch — now on one platform.",
-  },
-];
-
-const slideVariants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1 },
-  exit: { opacity: 0 },
-};
+const ease = [0.22, 1, 0.36, 1];
 
 export default function HomeHero() {
-  const navigate = useNavigate();
-  const [[active], setActive] = useState([0, 0]);
+  const { hero } = useHomeContent();
+  const SLIDES = (hero.slides || []).filter((s) => s?.image || s?.title);
+  const DURATION = Math.max(3, Number(hero.autoplaySeconds) || 6); // seconds per slide
+  const count = SLIDES.length;
+  const [activeRaw, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  // Slides can shrink while editing in the CMS — keep the index in range.
+  const active = count ? activeRaw % count : 0;
 
-  const paginate = (dir) =>
-    setActive(([prev]) => [
-      (prev + dir + SLIDES.length) % SLIDES.length,
-      dir,
-    ]);
+  const go = (i) => setActive((i + count) % count);
 
-  const goTo = (i) =>
-    setActive(([prev]) => (i === prev ? [prev, 0] : [i, i > prev ? 1 : -1]));
-
-  // Autoplay — timer restarts whenever the slide changes
+  // CMS preview: show the slide being edited and stop autoplay while editing.
+  const { heroSlide } = useCmsPreviewState();
   useEffect(() => {
-    const id = setTimeout(() => paginate(1), 6000);
-    return () => clearTimeout(id);
-  }, [active]);
+    if (heroSlide === null) return;
+    setActive(heroSlide);
+    setPaused(true);
+  }, [heroSlide]);
 
+  // Autoplay — restarts on every slide change, holds while hovered.
+  useEffect(() => {
+    if (paused || count < 2) return;
+    const id = setTimeout(() => setActive((a) => (a + 1) % count), DURATION * 1000);
+    return () => clearTimeout(id);
+  }, [active, paused, count, DURATION]);
+
+  if (!count) return null;
   const slide = SLIDES[active];
 
   return (
-    <section className="p-1">
-      <div className="relative h-[78vh] min-h-[520px] max-h-[760px] w-full overflow-hidden rounded-xl bg-slate-950">
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={active}
-          variants={slideVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ opacity: { duration: 0.9, ease: "easeInOut" } }}
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.16}
-          onDragEnd={(_, { offset, velocity }) => {
-            const swipe = offset.x + velocity.x * 120;
-            if (swipe < -120) paginate(1);
-            else if (swipe > 120) paginate(-1);
-          }}
-          className="absolute inset-0 cursor-grab select-none active:cursor-grabbing"
-        >
-          {/* Background image with slow Ken-Burns zoom */}
-          <motion.img
-            src={slide.src}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-            draggable={false}
-            initial={{ scale: 1.16 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 7, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+    <section className="bg-ink">
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => heroSlide === null && setPaused(false)}
+        className="relative h-[78vh] min-h-[540px] max-h-[820px] w-full overflow-hidden bg-ink"
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={active}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: "easeInOut" }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.14}
+            onDragEnd={(_, { offset, velocity }) => {
+              const swipe = offset.x + velocity.x * 120;
+              if (swipe < -110) go(active + 1);
+              else if (swipe > 110) go(active - 1);
+            }}
+            className="absolute inset-0 cursor-grab select-none active:cursor-grabbing"
+          >
+            {/* Image with slow Ken-Burns zoom */}
+            <motion.img
+              src={slide.image}
+              alt=""
+              draggable={false}
+              decoding="async"
+              fetchPriority={active === 0 ? "high" : "auto"}
+              initial={{ scale: 1.12 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: DURATION + 1, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* Legibility scrims */}
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/5" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
 
-          {/* Legibility scrim */}
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-950/55 to-slate-950/15" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-
-          {/* Slide content */}
-          <div className="relative z-10 flex h-full items-center">
-            <div className="mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12 2xl:px-16">
+            {/* Copy */}
+            <div className="relative z-10 flex h-full items-center px-5 pb-24 sm:px-10 lg:px-15">
               <motion.div
-                initial={{ opacity: 0, y: 26 }}
+                initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="max-w-2xl pt-10"
+                transition={{ duration: 0.7, delay: 0.2, ease }}
+                className="max-w-2xl"
               >
+                {slide.eyebrow && (
                 <div className="flex items-center gap-3">
-                  <span className="h-px w-10 bg-amber-400" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300 sm:text-[12px]">
+                  <span className="h-px w-10 bg-gold-bright" />
+                  <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-bright sm:text-[12px]">
                     {slide.eyebrow}
                   </span>
                 </div>
-                <h1 className="mt-5 marcellus text-[34px] leading-[1.07] text-white sm:text-5xl lg:text-[60px]">
+                )}
+                <h1 className="mt-5 marcellus text-[36px] leading-[1.06] text-white sm:text-[52px] lg:text-[64px]">
                   {slide.title}
+                  {slide.accent && (
+                    <>
+                      <br />
+                      <span className="italic text-gold-bright">{slide.accent}</span>
+                    </>
+                  )}
                 </h1>
-                <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-white/75 sm:text-[15px]">
+                <p className="mt-5 max-w-lg text-[14.5px] leading-relaxed text-white/75 sm:text-base">
                   {slide.sub}
                 </p>
 
-                {/* CTAs */}
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/register")}
-                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:shadow-amber-500/45"
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <CmsLink
+                    to={hero.primaryCta?.link || "/register"}
+                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-bright to-gold px-7 py-3.5 text-sm font-semibold text-ink shadow-lg shadow-black/20 transition-shadow hover:shadow-gold/40"
                   >
-                    Become a Retailer
+                    {hero.primaryCta?.label || "Become a retail partner"}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/catalogue")}
-                    className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/35 transition-colors hover:bg-white/10"
+                  </CmsLink>
+                  {slide.ctaLabel && (
+                  <CmsLink
+                    to={slide.ctaLink || "/catalogue"}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/10"
                   >
-                    Browse Catalogue
-                  </button>
-                </div>
-
-                {/* Trust strip */}
-                <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/15 pt-6">
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[12.5px] text-white/80">
-                      <span className="font-semibold text-white">4.9</span> ·
-                      150+ retailers
-                    </span>
-                  </div>
-                  <span className="hidden h-4 w-px bg-white/20 sm:block" />
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-white/80">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                    BIS Hallmarked
-                  </div>
-                  <span className="hidden h-4 w-px bg-white/20 sm:block" />
-                  <div className="text-[12.5px] text-white/80">
-                    27 years in the trade
-                  </div>
+                    {slide.ctaLabel}
+                  </CmsLink>
+                  )}
                 </div>
               </motion.div>
             </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Hallmark badge — top right */}
+        {hero.badge?.show !== false && hero.badge?.title && (
+        <div className="pointer-events-none absolute right-5 top-6 z-20 hidden items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-white ring-1 ring-white/20 backdrop-blur-md sm:right-10 sm:flex lg:right-15 lg:top-8">
+          <BadgeCheck className="h-5 w-5 text-gold-bright" />
+          <div className="leading-tight">
+            <div className="text-[12.5px] font-semibold">{hero.badge.title}</div>
+            {hero.badge.sub && <div className="text-[11px] text-white/65">{hero.badge.sub}</div>}
           </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* ---- Fixed controls (do not swipe) ---- */}
-
-      {/* Side arrows */}
-      <button
-        type="button"
-        onClick={() => paginate(-1)}
-        aria-label="Previous slide"
-        className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/20 sm:flex lg:left-6"
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => paginate(1)}
-        aria-label="Next slide"
-        className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/20 sm:flex lg:right-6"
-      >
-        <ChevronRight className="h-5 w-5" />
-      </button>
-
-      {/* Counter + progress dots — bottom */}
-      <div className="absolute bottom-7 left-0 right-0 z-20 mx-auto flex max-w-[1600px] items-center justify-between px-5 sm:px-8 lg:px-12 2xl:px-16">
-        <div className="flex items-center gap-2.5">
-          {SLIDES.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => goTo(i)}
-              aria-label={`Go to slide ${i + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === active
-                  ? "w-9 bg-amber-400"
-                  : "w-1.5 bg-white/45 hover:bg-white/70"
-              }`}
-            />
-          ))}
         </div>
-        <div className="flex items-baseline gap-1">
-          <span className="marcellus text-2xl text-white">
-            {String(active + 1).padStart(2, "0")}
-          </span>
-          <span className="text-[11px] font-medium text-white/50">
-            / {String(SLIDES.length).padStart(2, "0")}
-          </span>
-        </div>
-      </div>
+        )}
 
-      {/* Autoplay progress bar */}
-      <motion.div
-        key={active}
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 6, ease: "linear" }}
-        className="absolute bottom-0 left-0 right-0 z-20 h-0.5 origin-left bg-amber-400/80"
-      />
+        {/* Bottom bar — numbered progress tabs + arrows */}
+        <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-6 px-5 pb-8 sm:px-10 lg:px-15">
+          <div className="flex flex-1 gap-3 sm:max-w-xl sm:gap-5">
+            {SLIDES.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Go to slide ${i + 1}${s.tab ? `: ${s.tab}` : ""}`}
+                aria-current={i === active}
+                className="group flex-1 py-2 text-left"
+              >
+                <div className="relative h-[2px] overflow-hidden rounded-full bg-white/25">
+                  {i === active ? (
+                    <motion.span
+                      key={`${active}-${paused}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: paused ? 0 : 1 }}
+                      transition={{ duration: paused ? 0 : DURATION, ease: "linear" }}
+                      className="absolute inset-0 origin-left bg-gold-bright"
+                    />
+                  ) : (
+                    i < active && <span className="absolute inset-0 bg-white/60" />
+                  )}
+                </div>
+                <div
+                  className={`mt-3 hidden items-baseline gap-2 transition-colors sm:flex ${
+                    i === active ? "text-white" : "text-white/50 group-hover:text-white/80"
+                  }`}
+                >
+                  <span className="marcellus text-[13px]">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="truncate text-[12px] uppercase tracking-[0.16em]">{s.tab}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 gap-2">
+            {[
+              { dir: -1, Icon: ChevronLeft, label: "Previous slide" },
+              { dir: 1, Icon: ChevronRight, label: "Next slide" },
+            ].map(({ dir, Icon, label }) => (
+              <button
+                key={dir}
+                type="button"
+                onClick={() => go(active + dir)}
+                aria-label={label}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-gold-bright hover:text-ink hover:ring-gold-bright"
+              >
+                <Icon className="h-5 w-5" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

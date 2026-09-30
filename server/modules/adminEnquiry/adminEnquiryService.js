@@ -71,7 +71,7 @@ export async function listEnquiries(filters) {
         assignedTo: { select: { id: true, name: true, email: true } },
         items: {
           take: 5,
-          orderBy: { createdAt: "asc" },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
           select: {
             id: true,
             productSku: true,
@@ -160,8 +160,15 @@ export async function getEnquiry(id) {
   // them from the business WhatsApp). waConfigured tells the UI whether the
   // retailer has a usable phone; apiSendConfigured whether the gateway can fire.
   let waLink = null;
+  let waMessage = null;
   try {
     const settings = await getSettingsRaw();
+    waMessage = buildRetailerContactMessage({
+      settings,
+      enquiry: { id: e.id, enquiryNumber: e.enquiryNumber, retailerNote: e.retailerNote },
+      retailer: e.retailer,
+      items: e.items,
+    });
     waLink = buildRetailerContactWhatsappLink({
       settings,
       enquiry: { id: e.id, enquiryNumber: e.enquiryNumber, retailerNote: e.retailerNote },
@@ -180,6 +187,8 @@ export async function getEnquiry(id) {
   return {
     ...e,
     waLink,
+    waMessage,
+    waPhone: toWaRecipient(e.retailer?.phone),
     apiSendConfigured: isWhatsappApiConfigured() && Boolean(toWaRecipient(e.retailer?.phone)),
   };
 }
@@ -191,7 +200,7 @@ export async function getEnquiry(id) {
  *
  * Pass a custom `message` to override the default enquiry-context body.
  */
-export async function sendRetailerWhatsapp(id, { message } = {}) {
+export async function sendRetailerWhatsapp(id, adminId, { message } = {}) {
   if (!isWhatsappApiConfigured()) {
     throw new AppError("WhatsApp gateway is not configured", 503);
   }
@@ -230,6 +239,18 @@ export async function sendRetailerWhatsapp(id, { message } = {}) {
     );
   }
 
+  // Audit trail — shows in the enquiry timeline so the team knows it went out.
+  await prisma.enquiryStatusHistory
+    .create({
+      data: {
+        enquiryId: id,
+        status: e.status,
+        note: "WhatsApp message sent from the business number",
+        changedById: adminId || null,
+      },
+    })
+    .catch((err) => console.error("[adminEnquiry] WhatsApp audit failed:", err?.message));
+
   return { sent: true, to, enquiryNumber: e.enquiryNumber };
 }
 
@@ -240,7 +261,7 @@ export async function sendRetailerWhatsapp(id, { message } = {}) {
 export async function updateStatus(id, adminId, { status, note }) {
   const current = await prisma.enquiry.findUnique({
     where: { id },
-    select: { id: true, status: true, retailerId: true, enquiryNumber: true },
+    select: { id: true, status: true, retailerId: true, enquiryNumber: true, closedReason: true },
   });
   if (!current) throw new AppError("Enquiry not found", 404);
   if (current.status === status && !note) {
@@ -282,7 +303,7 @@ export async function updateStatus(id, adminId, { status, note }) {
     message: `Status changed to ${status}${note ? ` — ${note}` : ""}`,
     referenceType: "ENQUIRY",
     referenceId: id,
-    url: `/retailer/enquiries?id=${id}`,
+    url: `/portal/enquiries?open=${id}`,
   }).catch(() => {});
 
   return updated;
@@ -341,18 +362,24 @@ export async function getStats() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const [byStatus, newToday, awaitingPricing, total] = await Promise.all([
-    prisma.enquiry.groupBy({
-      by: ["status"],
-      _count: { _all: true },
-    }),
-    prisma.enquiry.count({ where: { createdAt: { gte: today } } }),
-    prisma.enquiry.count({ where: { status: { in: ["PENDING", "IN_REVIEW"] } } }),
-    prisma.enquiry.count(),
-  ]);
+  // One round trip: per-status counts plus the headline numbers, which are
+  // repeated on every row (COUNT(*) OVER () etc.) so we read them off row 0.
+  const rows = await prisma.$queryRaw`
+    SELECT
+      e."status"::text AS "status",
+      COUNT(*) AS "count",
+      SUM(COUNT(*)) OVER () AS "total",
+      SUM(COUNT(*) FILTER (WHERE e."createdAt" >= ${today})) OVER () AS "newToday",
+      SUM(COUNT(*) FILTER (WHERE e."status" IN ('PENDING', 'IN_REVIEW'))) OVER () AS "awaitingPricing"
+    FROM "Enquiry" e
+    GROUP BY e."status"`;
 
-  const statusCounts = byStatus.reduce((acc, row) => {
-    acc[row.status] = row._count._all;
+  const first = rows[0];
+  const total = first ? Number(first.total) : 0;
+  const newToday = first ? Number(first.newToday) : 0;
+  const awaitingPricing = first ? Number(first.awaitingPricing) : 0;
+  const statusCounts = rows.reduce((acc, row) => {
+    acc[row.status] = Number(row.count);
     return acc;
   }, {});
 
@@ -361,5 +388,55 @@ export async function getStats() {
     newToday,
     awaitingPricing,
     statusCounts,
+  };
+}
+
+/**
+ * "Messages" for the admin topbar — what retailers actually wrote: the note on
+ * an enquiry and any per-item remarks, newest first. There is no separate chat
+ * system; enquiries are the only channel retailers write through.
+ */
+export async function listRetailerMessages({ limit = 10 } = {}) {
+  const where = {
+    OR: [{ retailerNote: { not: null } }, { items: { some: { remark: { not: null } } } }],
+  };
+  const [total, rows] = await Promise.all([
+    prisma.enquiry.count({ where }),
+    prisma.enquiry.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: {
+        id: true,
+        enquiryNumber: true,
+        status: true,
+        createdAt: true,
+        retailerNote: true,
+        businessName: true,
+        retailer: { select: { businessName: true, name: true } },
+        items: { where: { remark: { not: null } }, select: { remark: true }, take: 3 },
+        _count: { select: { items: true } },
+      },
+    }),
+  ]);
+  const clean = (v) => (typeof v === "string" ? v.trim() : "");
+  return {
+    total,
+    data: rows
+      .map((e) => {
+        const remarks = e.items.map((i) => clean(i.remark)).filter(Boolean);
+        const text = clean(e.retailerNote) || remarks.join(" · ");
+        return {
+          id: e.id,
+          enquiryNumber: e.enquiryNumber,
+          status: e.status,
+          createdAt: e.createdAt,
+          from: e.retailer?.businessName || e.businessName || e.retailer?.name || "Retailer",
+          contactName: e.retailer?.name || null,
+          text,
+          itemCount: e._count.items,
+        };
+      })
+      .filter((m) => m.text),
   };
 }
