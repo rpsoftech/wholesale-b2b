@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { publicCatalogueApi } from "../../api/publicCatalogue";
 import AddToEnquiryButton from "../../components/catalogue/AddToEnquiryButton";
+import ProductReviews from "../../components/catalogue/ProductReviews";
 import { useRetailerAuth } from "../../context/RetailerAuthContext";
 import { useBasket } from "../../context/BasketContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
@@ -370,6 +371,9 @@ function ProductDetailInner({ product }) {
           <CraftsmanshipBlock />
         </div>
       </section>
+
+      {/* Reviews & ratings — verified retailers, admin-moderated */}
+      <ProductReviews product={product} />
 
       {/* You may also favour — live products, same category first */}
       {(related.loading || related.items.length > 0) && (

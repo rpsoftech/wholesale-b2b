@@ -41,6 +41,7 @@ const CollectionsPage = lazyWithReload(() => import("./pages/admin/CollectionsPa
 const MastersPage = lazyWithReload(() => import("./pages/admin/MastersPage.jsx"));
 const ProductsPage = lazyWithReload(() => import("./pages/admin/ProductsPage.jsx"));
 const EnquiriesPage = lazyWithReload(() => import("./pages/admin/EnquiriesPage.jsx"));
+const ReviewsPage = lazyWithReload(() => import("./pages/admin/ReviewsPage.jsx"));
 const MediaGalleryPage = lazyWithReload(() => import("./pages/admin/MediaGalleryPage.jsx"));
 // Live Rates module is switched off until a rate feed exists.
 // const LiveRatesPage = lazyWithReload(() => import("./pages/admin/LiveRatesPage.jsx"));
@@ -70,7 +71,7 @@ const PUBLIC_ROUTES = [
 const ADMIN_ROUTES = [
   AdminLayout, AdminDashboard, ProductsPage, CategoriesPage, CollectionsPage, MastersPage,
   MediaGalleryPage, ErpSyncPage, HomeCmsPage, AboutCmsPage, ContactCmsPage, EnquiriesPage,
-  RetailersPage, RolesPage, PermissionsPage, AnalyticsPage, SettingsPage,
+  ReviewsPage, RetailersPage, RolesPage, PermissionsPage, AnalyticsPage, SettingsPage,
 ];
 
 /**
@@ -198,6 +199,7 @@ export default function App() {
 
             {/* Sales Pipeline */}
             <Route path="enquiries" element={<EnquiriesPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
             <Route path="quotations" element={<QuotationsPage />} />
             <Route path="retailers" element={<RetailersPage />} />
 

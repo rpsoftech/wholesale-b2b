@@ -18,6 +18,12 @@ import {
 import publicCatalogueRoutes from "./publicCatalogue/publicCatalogueRoute.js";
 import erpSyncRoutes from "./erpSync/erpSyncRoute.js";
 import adminCatalogueRoutes from "./adminCatalogue/adminCatalogueRoute.js";
+import adminAnalyticsRoutes from "./adminAnalytics/adminAnalyticsRoute.js";
+import {
+  reviewPublicRouter,
+  reviewRetailerRouter,
+  reviewAdminRouter,
+} from "./review/reviewRoute.js";
 import {
   pageContentPublicRouter,
   pageContentAdminRouter,
@@ -57,6 +63,7 @@ router.use("/auth/retailer", retailerAuthRoutes);
 router.use("/retailer/kyc", retailerKycRoutes);
 router.use("/retailer/basket", enquiryBasketRoutes);
 router.use("/retailer/enquiries", enquiryRoutes);
+router.use("/retailer/reviews", reviewRetailerRouter);
 router.use("/retailer", retailerProfileRoutes);
 router.use("/admin/retailers", retailerRoutes);
 router.use("/admin/enquiries", adminEnquiryRoutes);
@@ -65,11 +72,14 @@ router.use("/admin/media", mediaRoutes);
 router.use("/admin/sync", erpSyncRoutes);
 router.use("/admin/catalogue", adminCatalogueRoutes);
 router.use("/admin/notifications", notificationRoutes);
+router.use("/admin/analytics", adminAnalyticsRoutes);
+router.use("/admin/reviews", reviewAdminRouter);
 router.use("/admin/settings", siteSettingsAdminRouter);
 router.use("/admin/pages", pageContentAdminRouter);
 router.use("/admin", permissionRoutes);
 router.use("/public/settings", siteSettingsPublicRouter);
 router.use("/public/products", publicCatalogueRoutes);
+router.use("/public/reviews", reviewPublicRouter);
 router.use("/public/pages", pageContentPublicRouter);
 
 export default router;

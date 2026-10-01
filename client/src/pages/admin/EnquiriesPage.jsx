@@ -142,6 +142,23 @@ export default function EnquiriesPage() {
     );
   }, [openParam, setSearchParams]);
 
+  // Deep link from Analytics: /admin/enquiries?status=QUOTED opens that tab.
+  const statusParam = searchParams.get("status");
+  useEffect(() => {
+    if (!statusParam) return;
+    if (STATUS_ALL.includes(statusParam)) {
+      setTab(statusParam);
+      setPage(1);
+    }
+    setSearchParams(
+      (p) => {
+        p.delete("status");
+        return p;
+      },
+      { replace: true }
+    );
+  }, [statusParam, setSearchParams]);
+
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {

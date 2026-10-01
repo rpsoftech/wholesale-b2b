@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
   Package,
   MessageSquareText,
+  Star,
   Images,
   IndianRupee,
   Database,
@@ -70,6 +71,7 @@ export const ADMIN_NAV = [
         label: "Retailers",
         // badge is injected dynamically — see SidebarContent
       },
+      { to: "/admin/reviews", icon: Star, label: "Reviews" },
     ],
   },
   {

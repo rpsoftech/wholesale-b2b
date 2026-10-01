@@ -74,6 +74,7 @@ model Retailer {
   enquiryBaskets EnquiryBasket[]
   enquiries      Enquiry[]
   notifications  Notification[]
+  reviews        ProductReview[]
 
   @@index([status, createdAt]) // admin pending-queue ordered listing
   @@index([businessName])
@@ -124,6 +125,7 @@ model Admin {
   quotations        Quotation[]            @relation("QuotationCreator")
   syncLogs          SyncLog[]
   statusUpdates     EnquiryStatusHistory[]
+  moderatedReviews  ProductReview[]        @relation("ReviewModerator")
 
   @@index([rolesId])
   @@index([isActive])
@@ -334,6 +336,7 @@ model Product {
 
   variants ProductVariant[]
   images   ProductImage[]
+  reviews  ProductReview[]
 
   // ---- Indexes ---------------------------------------------------------------
   // sku & slug & erpId already unique-indexed
@@ -516,6 +519,7 @@ model Enquiry {
   items         EnquiryItem[]
   statusHistory EnquiryStatusHistory[]
   quotations    Quotation[]
+  reviews       ProductReview[]
   sourceBasket  EnquiryBasket?         @relation("BasketToEnquiry")
 
   createdAt DateTime @default(now())
@@ -641,6 +645,57 @@ model QuotationItem {
 
   @@index([quotationId])
   @@index([variantId])
+}
+
+// =============================================================================
+// PRODUCT REVIEWS & RATINGS
+// =============================================================================
+// Retailer-written, admin-moderated. A retailer may review a product only once,
+// and only after they have enquired about it (verified-buyer signal — there is
+// no checkout in this model, so an Enquiry is the purchase-equivalent). Reviews
+// are PENDING until an admin approves; the storefront shows APPROVED only.
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ProductReview {
+  id         String   @id @default(uuid(7))
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  retailerId String
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+
+  // The enquiry that qualified this retailer to review this product. Kept for
+  // audit / "verified" display; nulled (not deleted) if that enquiry is removed.
+  enquiryId String?
+  enquiry   Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+
+  rating  Int // 1..5 (enforced in the validator)
+  title   String?
+  comment String
+
+  // Display name snapshot at submit time (business name preferred), so the
+  // public review doesn't leak live account details or change under edits.
+  authorName String
+
+  status          ReviewStatus @default(PENDING)
+  rejectionReason String?
+
+  moderatedById String?
+  moderatedBy   Admin?    @relation("ReviewModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+  moderatedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, retailerId]) // one review per retailer per product
+  @@index([productId, status, createdAt]) // storefront: approved list for a product
+  @@index([status, createdAt]) // admin moderation queue
+  @@index([retailerId, createdAt])
+  @@index([enquiryId])
 }
 
 // =============================================================================

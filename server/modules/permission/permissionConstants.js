@@ -61,6 +61,10 @@ export const PERMISSIONS = [
   { name: "ROLE_DELETE", label: "Delete role", module: "Role" },
   { name: "PERMISSION_VIEW", label: "View permissions", module: "Role" },
 
+  // Product reviews & ratings (moderation)
+  { name: "REVIEW_VIEW", label: "View product reviews", module: "Review" },
+  { name: "REVIEW_MODERATE", label: "Approve / reject / delete reviews", module: "Review" },
+
   // Notification (admin-side)
   { name: "NOTIFICATION_VIEW", label: "View notifications", module: "Notification" },
   { name: "NOTIFICATION_SEND_CUSTOM", label: "Send custom notification", module: "Notification" },
