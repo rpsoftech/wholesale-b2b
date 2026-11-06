@@ -14,8 +14,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preload" href="/Poppins/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
-    <link rel="preconnect" href="https://connect.facebook.net" />
 
     <link
       rel="stylesheet"
@@ -24,22 +22,6 @@
 
     <link rel="preload" href="/rp-gold-logo.jpeg" as="image" type="image/jpeg" />
 
-    <!-- Google Analytics with async defer -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-XBXQGSGS0V", {
-        transport_type: "beacon",
-        anonymize_ip: true,
-      });
-    </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-XBXQGSGS0V"
-    ></script>
     <!-- Boot splash: painted before any JS so there is no white flash.
          Mirrors src/components/brand/BrandLoader.jsx, which removes it. -->
     <style>
@@ -103,64 +85,5 @@
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx" defer></script>
-
-    <script>
-      function loadFacebookPixel() {
-        if (window.fbq) return;
-
-        !(function (f, b, e, v, n, t, s) {
-          if (f.fbq) return;
-          n = f.fbq = function () {
-            n.callMethod
-              ? n.callMethod.apply(n, arguments)
-              : n.queue.push(arguments);
-          };
-          if (!f._fbq) f._fbq = n;
-          n.push = n;
-          n.loaded = !0;
-          n.version = "2.0";
-          n.queue = [];
-          t = b.createElement(e);
-          t.async = !0;
-          t.src = v;
-          s = b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t, s);
-        })(
-          window,
-          document,
-          "script",
-          "https://connect.facebook.net/en_US/fbevents.js"
-        );
-
-        // Initialize both pixels
-        fbq("init", "1329457442241162");
-        fbq("init", "111087279739208");
-        fbq("track", "PageView");
-      }
-
-      // Load Facebook Pixel after page is interactive
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", loadFacebookPixel);
-      } else {
-        setTimeout(loadFacebookPixel, 3000); // Load after 3 seconds
-      }
-    </script>
-
-    <noscript>
-      <img
-        height="1"
-        width="1"
-        style="display: none"
-        src="https://www.facebook.com/tr?id=1329457442241162&ev=PageView&noscript=1"
-        alt="Facebook Pixel Tracking"
-      />
-      <img
-        height="1"
-        width="1"
-        style="display: none"
-        src="https://www.facebook.com/tr?id=111087279739208&ev=PageView&noscript=1"
-        alt="Facebook Pixel Tracking"
-      />
-    </noscript>
   </body>
 </html>
