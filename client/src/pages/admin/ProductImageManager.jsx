@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { adminProductApi } from "../../api/adminProduct";
@@ -114,7 +115,7 @@ export default function ProductImageManager({ product, onChange }) {
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {images.map((img, i) => (
             <li key={img.id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-ivory">
-              <img src={img.imageUrl} alt={img.altText || product.name} loading="lazy" className="h-full w-full object-cover" />
+              <img src={cdnImg(img.imageUrl, 300)} alt={img.altText || product.name} loading="lazy" className="h-full w-full object-cover" />
               {img.isPrimary && (
                 <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-gold-bright">
                   <Star className="h-2.5 w-2.5" /> Cover

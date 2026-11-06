@@ -158,9 +158,9 @@ export async function stats() {
       COUNT(*) FILTER (WHERE p."visibility" = 'RETAILERS_ONLY')       AS "retailerOnly",
       COUNT(*) FILTER (WHERE p."erpId" IS NOT NULL)                   AS "erp",
       COUNT(*) FILTER (WHERE p."erpId" IS NOT NULL AND p."erpActive" = false) AS "erpRemoved",
+      COUNT(*) FILTER (WHERE p."erpActive" = false)                           AS "outOfStock",
       COUNT(*) FILTER (
-        WHERE p."isActive" = true
-          AND NOT EXISTS (SELECT 1 FROM "ProductImage" i WHERE i."productId" = p."id")
+        WHERE NOT EXISTS (SELECT 1 FROM "ProductImage" i WHERE i."productId" = p."id")
       )                                                               AS "withoutImages"
     FROM "Product" p`;
   const n = (v) => Number(v); // COUNT comes back as BigInt
@@ -172,6 +172,7 @@ export async function stats() {
     retailerOnly: n(r.retailerOnly),
     erp: n(r.erp),
     erpRemoved: n(r.erpRemoved),
+    outOfStock: n(r.outOfStock),
     withoutImages: n(r.withoutImages),
   };
 }

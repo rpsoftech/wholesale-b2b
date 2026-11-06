@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
 import { adminAnalyticsApi } from "../../api/adminAnalytics";
+import { cdnImg } from "../../utils/cdnImage";
 
 const PERIODS = [
   { key: "7D", label: "7D", long: "last 7 days" },
@@ -437,7 +438,7 @@ function Thumb({ src, name }) {
   }
   return (
     <img
-      src={src}
+      src={cdnImg(src, 120)}
       alt={name}
       loading="lazy"
       onError={() => setBroken(true)}

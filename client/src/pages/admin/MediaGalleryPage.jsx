@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   Upload,
   X,
@@ -315,7 +316,7 @@ export default function MediaGalleryPage() {
           <div className="admin-card rounded-xl p-5">
             <StepLabel n={1} icon={Tag}>Choose product</StepLabel>
             <p className="mb-3 -mt-1 text-xs text-muted-ink">
-              Showing active products that don&rsquo;t have any image yet.
+              Showing every product that doesn&rsquo;t have any image yet.
             </p>
             <ProductPicker
               refreshKey={pickerKey}
@@ -689,7 +690,7 @@ function FileRow({ item, index, sku, onRemove, onRetry, onCopy, disabled, batchP
     <div className="admin-glass rounded-xl p-2.5 flex items-center gap-3">
       <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-champagne/70 ring-1 ring-white">
         <img
-          src={item.preview}
+          src={cdnImg(item.preview, 160)}
           alt=""
           className="h-full w-full object-cover"
         />

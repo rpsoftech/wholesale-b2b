@@ -11,8 +11,19 @@ import {
   Truck,
   Store,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { RPGoldMark, GoldWordmark } from "../brand/Brand";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { pageContentApi } from "../../api/pageContent";
+
+// Footer legal links keyed by slug — order follows the server's LEGAL_PAGES.
+const LEGAL_LINKS = {
+  privacy: { label: "Privacy Policy", to: "/privacy" },
+  terms: { label: "Terms of Service", to: "/terms" },
+  refund: { label: "Refund Policy", to: "/refund" },
+  shipping: { label: "Shipping Policy", to: "/shipping" },
+};
+const LEGAL_CACHE_KEY = "rp-legal-nav";
 
 const TRUST = [
   { icon: Award, label: "BIS Hallmarked" },
@@ -41,20 +52,53 @@ const COLUMNS = [
       { label: "Trade Enquiries", to: "/contact" },
     ],
   },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy Policy", to: "/privacy" },
-      { label: "Terms of Service", to: "/terms" },
-      { label: "Refund Policy", to: "/refund" },
-      { label: "Shipping Policy", to: "/shipping" },
-    ],
-  },
 ];
+
+// Legal links are added in the component — their visibility is CMS-controlled.
+
+// Default: show all legal links (so they never flash away) until the server
+// says which are active. A cached answer avoids the flash on repeat visits.
+const readLegalCache = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LEGAL_CACHE_KEY) || "null");
+  } catch {
+    return null;
+  }
+};
 
 export default function HomeFooter() {
   const { telHref, supportEmail, phoneDisplay } = useSiteSettings();
   const email = supportEmail || "trade@rpgold.com";
+
+  const [legalSlugs, setLegalSlugs] = useState(() => readLegalCache());
+  useEffect(() => {
+    let active = true;
+    pageContentApi
+      .getLegalNav()
+      .then((rows) => {
+        const slugs = (rows || []).map((r) => r.slug);
+        try {
+          localStorage.setItem(LEGAL_CACHE_KEY, JSON.stringify(slugs));
+        } catch {
+          /* storage unavailable — fine */
+        }
+        if (active) setLegalSlugs(slugs);
+      })
+      .catch(() => {}); // API down — fall back to showing all
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Unknown (first load, no cache) → show all; otherwise show only active ones.
+  const legalLinks = (legalSlugs ?? Object.keys(LEGAL_LINKS))
+    .map((slug) => LEGAL_LINKS[slug])
+    .filter(Boolean);
+
+  const columns = [...COLUMNS, { title: "Legal", links: legalLinks }].filter(
+    (col) => col.links.length > 0,
+  );
+
   return (
     <footer className="bg-ink text-white/60">
       <div className="mx-auto w-full px-5 sm:px-10 lg:px-15">
@@ -109,7 +153,7 @@ export default function HomeFooter() {
           </div>
 
           {/* Link columns */}
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.title} className="md:col-span-2">
               <h4 className="text-[11px] font-medium uppercase tracking-[0.24em] text-gold-bright">
                 {col.title}

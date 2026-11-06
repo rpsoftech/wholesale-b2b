@@ -91,6 +91,13 @@ export async function getEnquiry(retailerId, id) {
           imageUrl: true,
           quantity: true,
           remark: true,
+          // Live product (if still available) — used to deep-link the retailer
+          // to the product page to rate & review it.
+          variant: {
+            select: {
+              product: { select: { slug: true, isActive: true, visibility: true } },
+            },
+          },
         },
       },
       statusHistory: {
@@ -121,7 +128,21 @@ export async function getEnquiry(retailerId, id) {
   });
 
   if (!e) throw new AppError("Enquiry not found", 404);
-  return e;
+
+  // Flatten the product link into each item: a stable slug for the PDP and a
+  // `reviewable` flag (true only while the product is still published, so the
+  // retailer is never sent to a "product not found" page).
+  return {
+    ...e,
+    items: e.items.map(({ variant, ...it }) => {
+      const product = variant?.product || null;
+      return {
+        ...it,
+        productSlug: product?.slug || null,
+        reviewable: !!(product && product.isActive),
+      };
+    }),
+  };
 }
 
 /* -------------------------------------------------------------------------- */

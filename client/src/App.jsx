@@ -53,6 +53,8 @@ const SettingsPage = lazyWithReload(() => import("./pages/admin/SettingsPage.jsx
 const HomeCmsPage = lazyWithReload(() => import("./pages/admin/HomeCmsPage.jsx"));
 const AboutCmsPage = lazyWithReload(() => import("./pages/admin/AboutCmsPage.jsx"));
 const ContactCmsPage = lazyWithReload(() => import("./pages/admin/ContactCmsPage.jsx"));
+const PolicyCmsPage = lazyWithReload(() => import("./pages/admin/PolicyCmsPage.jsx"));
+const PolicyPage = lazyWithReload(() => import("./pages/legal/PolicyPage.jsx"));
 
 function RouteFallback() {
   return (
@@ -65,12 +67,13 @@ function RouteFallback() {
 // Lazy pages grouped by area for idle-time prefetching.
 const PUBLIC_ROUTES = [
   HomePage, CataloguePage, ProductDetailPage, CollectionsLandingPage, AboutPage, ContactPage,
+  PolicyPage,
   Login, Register, ForgotPassword, KycUpload, KycStatus,
   RetailerPortalLayout, RetailerDashboard, RetailerEnquiries, RetailerProfile, RetailerBasket,
 ];
 const ADMIN_ROUTES = [
   AdminLayout, AdminDashboard, ProductsPage, CategoriesPage, CollectionsPage, MastersPage,
-  MediaGalleryPage, ErpSyncPage, HomeCmsPage, AboutCmsPage, ContactCmsPage, EnquiriesPage,
+  MediaGalleryPage, ErpSyncPage, HomeCmsPage, AboutCmsPage, ContactCmsPage, PolicyCmsPage, EnquiriesPage,
   ReviewsPage, RetailersPage, RolesPage, PermissionsPage, AnalyticsPage, SettingsPage,
 ];
 
@@ -128,6 +131,12 @@ export default function App() {
           <Route path="/collections" element={<CollectionsLandingPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+
+          {/* Footer legal pages — content managed from the admin CMS */}
+          <Route path="/privacy" element={<PolicyPage pageKey="privacy" />} />
+          <Route path="/terms" element={<PolicyPage pageKey="terms" />} />
+          <Route path="/refund" element={<PolicyPage pageKey="refund" />} />
+          <Route path="/shipping" element={<PolicyPage pageKey="shipping" />} />
 
           {/* Retailer auth */}
           <Route path="/login" element={<Login />} />
@@ -216,6 +225,10 @@ export default function App() {
             <Route path="home-cms" element={<HomeCmsPage />} />
             <Route path="about-cms" element={<AboutCmsPage />} />
             <Route path="contact-cms" element={<ContactCmsPage />} />
+            <Route path="privacy-cms" element={<PolicyCmsPage pageKey="privacy" />} />
+            <Route path="terms-cms" element={<PolicyCmsPage pageKey="terms" />} />
+            <Route path="refund-cms" element={<PolicyCmsPage pageKey="refund" />} />
+            <Route path="shipping-cms" element={<PolicyCmsPage pageKey="shipping" />} />
           </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

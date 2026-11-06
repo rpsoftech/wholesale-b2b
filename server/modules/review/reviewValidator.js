@@ -33,6 +33,8 @@ export const adminListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   status: z.enum(REVIEW_STATUSES).optional(),
+  // view=live → shown on the storefront; view=hidden → taken down by the admin.
+  view: z.enum(["live", "hidden"]).optional(),
   productId: z.string().trim().min(1).optional(),
   q: z.string().trim().max(120).optional(),
 });

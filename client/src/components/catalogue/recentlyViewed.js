@@ -20,6 +20,7 @@ export function toCardShape(p) {
     variantCount: p.variants?.length || 0,
     firstVariant: v ? { grossWeight: v.grossWeight, purityName: v.purity?.name } : null,
     visibility: p.visibility,
+    available: p.available !== false,
     isNewArrival: p.isNewArrival,
     isBestSeller: p.isBestSeller,
     isFeatured: p.isFeatured,

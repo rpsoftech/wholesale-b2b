@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { ImagePlus, Loader2, RefreshCw, Trash2, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadBatchToCdn } from "../../utils/cdn";
@@ -89,7 +90,7 @@ export default function ImageUpload({
         {value && !broken ? (
           <>
             <img
-              src={value}
+              src={cdnImg(value, 700)}
               alt=""
               onError={() => setBroken(true)}
               onLoad={() => setBroken(false)}

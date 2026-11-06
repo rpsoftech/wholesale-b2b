@@ -5,6 +5,7 @@ import { Scale } from "lucide-react";
 import AddToEnquiryButton from "./AddToEnquiryButton";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import ProductPlaceholder from "./ProductPlaceholder";
+import { cdnImg } from "../../utils/cdnImage";
 
 // Accepts the publicCatalogueApi product shape:
 //   { id, sku, slug, name, image, altText, isFeatured, isNewArrival, isBestSeller,
@@ -32,6 +33,7 @@ export default function CatalogueProductCard({ product }) {
   // the photo until it has actually loaded, then the photo fades in on top.
   const [imgLoaded, setImgLoaded] = useState(false);
   const badge = badgeOf(product);
+  const outOfStock = product.available === false;
   const fv = product.firstVariant;
   const weight = fmtWeight(fv?.grossWeight);
   const purity = fv?.purityName;
@@ -62,14 +64,14 @@ export default function CatalogueProductCard({ product }) {
           )}
           {product.image && !imgFailed && (
             <img
-              src={product.image}
+              src={cdnImg(product.image, 640)}
               alt={product.altText || product.name}
               loading="lazy"
               decoding="async"
               draggable={false}
               onLoad={() => setImgLoaded(true)}
               onError={() => setImgFailed(true)}
-              className={`${imgLoaded ? "opacity-100" : "opacity-0"} absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-[900ms] ease-out group-hover:scale-[1.06]`}
+              className={`${imgLoaded ? "opacity-100" : "opacity-0"} ${outOfStock ? "grayscale-[0.4]" : ""} absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-[900ms] ease-out group-hover:scale-[1.06]`}
             />
           )}
           {/* Soft floor shade so the hover action reads on light photos */}
@@ -87,6 +89,11 @@ export default function CatalogueProductCard({ product }) {
             <span />
           )}
           <div className="flex flex-col items-end gap-1">
+            {outOfStock && (
+              <span className="whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur">
+                Out of stock
+              </span>
+            )}
             {product.visibility === "RETAILERS_ONLY" && (
               <span className="whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-gold-pale backdrop-blur">
                 Trade only
@@ -107,6 +114,7 @@ export default function CatalogueProductCard({ product }) {
             quickVariantId={product.firstVariant?.id}
             variantCount={product.variantCount}
             fallbackWhatsappLink={fallbackWa}
+            outOfStock={outOfStock}
             variant="primary"
             className="shadow-lg shadow-ink/25"
           />

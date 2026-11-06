@@ -3,6 +3,7 @@ import { useHomeContent } from "../../content/HomeContentContext";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Ornament } from "./SectionHead";
+import { cdnImg } from "../../utils/cdnImage";
 
 export default function HomeEditorial() {
   const e = useHomeContent().editorial;
@@ -19,7 +20,7 @@ export default function HomeEditorial() {
         >
           <div className="aspect-[4/5] overflow-hidden rounded-xl bg-champagne">
             <img
-              src={e.image}
+              src={cdnImg(e.image, 1040)}
               alt="Layered gold pendant necklaces"
               loading="lazy"
               decoding="async"
@@ -29,7 +30,7 @@ export default function HomeEditorial() {
           {e.insetImage && (
           <div className="absolute -bottom-8 -right-3 hidden w-[44%] overflow-hidden rounded-xl border-[6px] border-white shadow-xl sm:block lg:-right-10">
             <img
-              src={e.insetImage}
+              src={cdnImg(e.insetImage, 480)}
               alt="Pearl necklace in a presentation box"
               loading="lazy"
               decoding="async"

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import CmsLink from "./CmsLink";
+import { cdnImg } from "../../utils/cdnImage";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCmsPreviewState, useHomeContent } from "../../content/HomeContentContext";
@@ -62,7 +63,7 @@ export default function HomeHero() {
           >
             {/* Image with slow Ken-Burns zoom */}
             <motion.img
-              src={slide.image}
+              src={cdnImg(slide.image, 1600)}
               alt=""
               draggable={false}
               decoding="async"

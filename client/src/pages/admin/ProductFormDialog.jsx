@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   Loader2,
   Lock,
@@ -103,7 +104,7 @@ export default function ProductFormDialog({ product, categories = [], onClose, o
         <div className="flex items-start gap-3 border-b border-line px-5 py-4 pr-14">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-champagne/70">
             {product.image ? (
-              <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+              <img src={cdnImg(product.image, 120)} alt={product.name} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-muted-ink/45">
                 <Package className="h-5 w-5" />

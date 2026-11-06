@@ -79,6 +79,10 @@ const PAGE_TITLES = {
   "/admin/home-cms": { title: "Home Page", crumb: "Storefront CMS" },
   "/admin/about-cms": { title: "About Page", crumb: "Storefront CMS" },
   "/admin/contact-cms": { title: "Contact Page", crumb: "Storefront CMS" },
+  "/admin/privacy-cms": { title: "Privacy Policy", crumb: "Storefront CMS" },
+  "/admin/terms-cms": { title: "Terms of Service", crumb: "Storefront CMS" },
+  "/admin/refund-cms": { title: "Refund Policy", crumb: "Storefront CMS" },
+  "/admin/shipping-cms": { title: "Shipping Policy", crumb: "Storefront CMS" },
 };
 
 function getInitials(name = "") {

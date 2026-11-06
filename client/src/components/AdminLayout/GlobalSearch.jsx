@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { useNavigate } from "react-router-dom";
 import { Search, Command, Loader2, Store, Package, MessageSquareText, CornerDownLeft, ImageOff } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -304,7 +305,7 @@ export default function GlobalSearch() {
                     <Row key={it.key} {...rowProps(it)}>
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ivory ring-1 ring-line">
                         {d.image ? (
-                          <img src={d.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+                          <img src={cdnImg(d.image, 120)} alt="" className="h-full w-full object-cover" loading="lazy" />
                         ) : (
                           <ImageOff className="h-3.5 w-3.5 text-muted-ink/60" />
                         )}

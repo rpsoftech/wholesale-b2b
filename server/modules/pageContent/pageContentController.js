@@ -1,5 +1,5 @@
 import { successResponse } from "../../utils/responseHandler.js";
-import { getPublished, getForAdmin, saveDraft, publish, discardDraft } from "./pageContentService.js";
+import { getPublished, getForAdmin, saveDraft, publish, discardDraft, getLegalNav } from "./pageContentService.js";
 import { slugParamSchema, saveDraftSchema, publishSchema } from "./pageContentValidator.js";
 
 const who = (req) => req.admin?.name || req.admin?.email || null;
@@ -12,6 +12,15 @@ export async function publicGet(req, res, next) {
     // ETag turns unchanged content into a cheap 304.
     res.set("Cache-Control", "no-cache");
     return successResponse(res, 200, "OK", data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function publicLegalNav(req, res, next) {
+  try {
+    res.set("Cache-Control", "no-cache");
+    return successResponse(res, 200, "OK", await getLegalNav());
   } catch (err) {
     next(err);
   }

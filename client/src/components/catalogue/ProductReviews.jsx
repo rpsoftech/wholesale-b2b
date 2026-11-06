@@ -153,7 +153,7 @@ function RatingSummary({ summary }) {
   return (
     <div className="rounded-xl bg-white ring-1 ring-line p-5 shadow-[0_18px_40px_-22px_rgba(27,22,17,0.2)]">
       <div className="flex items-end gap-4">
-        <div className="marcellus text-[52px] leading-none text-ink">
+        <div className="marcellus text-[40px] leading-none text-ink sm:text-[52px]">
           {count > 0 ? average.toFixed(1) : "—"}
         </div>
         <div className="pb-1">
@@ -298,10 +298,12 @@ function Hint({ icon: Icon, text, cta }) {
 }
 
 function statusMeta(status) {
+  // Reviews are live as soon as they're posted; only a review the team has
+  // hidden (REJECTED) is taken off the page.
   return {
-    PENDING: { label: "Awaiting approval", cls: "bg-amber-50 text-amber-700 ring-amber-200" },
-    APPROVED: { label: "Published", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
-    REJECTED: { label: "Not approved", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
+    PENDING: { label: "Live", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+    APPROVED: { label: "Live", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+    REJECTED: { label: "Hidden", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
   }[status] || { label: status, cls: "bg-ivory text-muted-ink ring-line" };
 }
 
@@ -324,13 +326,15 @@ function MyReviewCard({ review }) {
       <p className="mt-1 text-[13px] text-muted-ink leading-relaxed whitespace-pre-line">
         {review.comment}
       </p>
-      {review.status === "PENDING" && (
-        <p className="mt-3 text-[11.5px] text-muted-ink">
-          Thanks! Your review is with our team and will appear once approved.
+      {review.status === "REJECTED" ? (
+        <p className="mt-3 text-[11.5px] text-rose-700">
+          This review isn&rsquo;t shown on the site.
+          {review.rejectionReason ? ` Reason: ${review.rejectionReason}` : ""}
         </p>
-      )}
-      {review.status === "REJECTED" && review.rejectionReason && (
-        <p className="mt-3 text-[11.5px] text-rose-700">Reason: {review.rejectionReason}</p>
+      ) : (
+        <p className="mt-3 text-[11.5px] text-muted-ink">
+          Thanks! Your review is live on this page.
+        </p>
       )}
     </div>
   );

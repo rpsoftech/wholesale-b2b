@@ -126,15 +126,14 @@ export async function saveImagesForSku(sku, urls) {
 }
 
 /**
- * List active products that have NO images yet — used to populate the media
- * upload dropdown. Optional `q` searches SKU and name.
+ * List products that have NO images yet (whether published or not) — used to
+ * populate the media upload dropdown. Optional `q` searches SKU and name.
  *
  * @param {{ q?: string, limit: number }} params
  * @returns {Promise<Array<{ id: string, sku: string, name: string }>>}
  */
 export async function listProductsWithoutImages({ q, limit }) {
   const where = {
-    isActive: true,
     images: { none: {} },
   };
   if (q) {

@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "../../components/ui/dialog";
+import { cdnImg } from "../../utils/cdnImage";
 
 export function Kpi({ label, value, icon: Icon, tone = "gold", sub }) {
   const toneMap = {
@@ -155,7 +156,7 @@ export function Thumb({ src, name, icon: Icon, size = "h-10 w-10" }) {
   if (src) {
     return (
       <img
-        src={src}
+        src={cdnImg(src, 160)}
         alt=""
         loading="lazy"
         className={`${size} shrink-0 rounded-xl object-cover border border-line bg-ivory`}

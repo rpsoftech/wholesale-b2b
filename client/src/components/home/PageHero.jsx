@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { Ornament } from "./SectionHead";
+import { cdnImg } from "../../utils/cdnImage";
 
 /**
  * Inner-page banner in the home page's language — espresso ink band, gold
@@ -35,7 +36,7 @@ export default function PageHero({
       {image && (
         <>
           <img
-            src={image}
+            src={cdnImg(image, 1600)}
             alt=""
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"

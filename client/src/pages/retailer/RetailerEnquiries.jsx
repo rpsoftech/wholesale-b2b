@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   FileText,
   ChevronLeft,
@@ -15,6 +16,7 @@ import {
   History,
   Scale,
   CircleSlash,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { enquiryApi } from "../../api/enquiry";
@@ -169,8 +171,8 @@ function EnquiryModal({ id, onClose }) {
       (s, it) => s + (Number(it.grossWeight) || 0) * (Number(it.quantity) || 0),
       0
     ) || 0;
-  // Newest first so the current state reads at the top of the timeline.
-  const history = data?.statusHistory ? [...data.statusHistory].reverse() : [];
+  // Oldest first (top) → latest at the bottom, so the timeline reads step by step.
+  const history = data?.statusHistory ? [...data.statusHistory] : [];
 
   return (
     <motion.div
@@ -332,7 +334,7 @@ function EnquiryModal({ id, onClose }) {
                       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
                         {it.imageUrl ? (
                           <img
-                            src={it.imageUrl}
+                            src={cdnImg(it.imageUrl, 160)}
                             alt={it.productName}
                             loading="lazy"
                             className="h-full w-full object-cover"
@@ -359,6 +361,17 @@ function EnquiryModal({ id, onClose }) {
                             <span>Net {+Number(it.netWeight).toFixed(3)} g</span>
                           )}
                         </div>
+                        {["CONFIRMED", "CLOSED"].includes(data.status) &&
+                          it.reviewable &&
+                          it.productSlug && (
+                            <Link
+                              to={`/catalogue/${it.productSlug}#reviews`}
+                              className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-gold-bright ring-1 ring-gold-bright/25 transition-colors hover:bg-gold hover:text-white"
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                              Rate &amp; review this piece
+                            </Link>
+                          )}
                       </div>
                       <div className="flex shrink-0 flex-col items-end justify-center rounded-xl bg-ivory px-3">
                         <div className="text-[10px] uppercase tracking-[0.14em] text-muted-ink/70">
@@ -379,14 +392,13 @@ function EnquiryModal({ id, onClose }) {
                 <ol className="rounded-2xl border border-line bg-white px-4 py-4 sm:px-5">
                   {history.map((h, i) => {
                     const m = statusMeta(h.status);
-                    const first = i === 0;
-                    const last = i === history.length - 1;
+                    const last = i === history.length - 1; // latest step, now at the bottom
                     return (
                       <li key={h.id} className="flex gap-3.5">
                         <div className="flex flex-col items-center">
                           <span
                             className={`mt-1 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ${
-                              first ? "ring-4 ring-gold-pale/70" : ""
+                              last ? "ring-4 ring-gold-pale/70" : ""
                             } ${m.dot}`}
                           />
                           {!last && <span className="my-1 w-px flex-1 bg-line" />}
@@ -395,12 +407,12 @@ function EnquiryModal({ id, onClose }) {
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`text-[13px] font-semibold ${
-                                first ? "text-ink" : "text-ink/75"
+                                last ? "text-ink" : "text-ink/75"
                               }`}
                             >
                               {m.label}
                             </span>
-                            {first && (
+                            {last && (
                               <span className="rounded-full bg-champagne px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gold">
                                 Latest
                               </span>

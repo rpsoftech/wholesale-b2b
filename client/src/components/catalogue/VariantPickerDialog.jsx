@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { publicCatalogueApi } from "../../api/publicCatalogue";
 import { useBasket } from "../../context/BasketContext";
 import ProductPlaceholder from "./ProductPlaceholder";
+import { cdnImg } from "../../utils/cdnImage";
 
 function fmtWt(v) {
   const n = Number(v);
@@ -17,12 +18,12 @@ function fmtWt(v) {
  * Caller passes either a fully-loaded product (variants array) or just a slug —
  * if only slug is given we fetch the detail ourselves.
  */
-export default function VariantPickerDialog({ slug, product: passedProduct, onClose }) {
+export default function VariantPickerDialog({ slug, product: passedProduct, initialQuantity = 1, onClose }) {
   const { addItem } = useBasket();
   const [product, setProduct] = useState(passedProduct || null);
   const [loadingProduct, setLoadingProduct] = useState(!passedProduct);
   const [selected, setSelected] = useState(null);
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(() => Math.max(1, Math.round(Number(initialQuantity) || 1)));
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -115,7 +116,7 @@ export default function VariantPickerDialog({ slug, product: passedProduct, onCl
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
                 {product.images?.[0]?.imageUrl ? (
                   <img
-                    src={product.images[0].imageUrl}
+                    src={cdnImg(product.images[0].imageUrl, 160)}
                     alt={product.name}
                     className="h-full w-full object-cover"
                   />

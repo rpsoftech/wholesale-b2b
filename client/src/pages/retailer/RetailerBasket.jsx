@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   ShoppingBag,
   Trash2,
@@ -310,7 +311,7 @@ function BasketRow({ item, onRemove, onQty, onRemark }) {
         >
           {item.imageUrl ? (
             <img
-              src={item.imageUrl}
+              src={cdnImg(item.imageUrl, 240)}
               alt={item.productName}
               loading="lazy"
               className="h-full w-full object-cover"

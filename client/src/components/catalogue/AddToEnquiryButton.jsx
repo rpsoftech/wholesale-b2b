@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Plus, MessageCircle, Loader2, Check } from "lucide-react";
+import { Plus, MessageCircle, Loader2, Check, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { useRetailerAuth } from "../../context/RetailerAuthContext";
 import { useBasket } from "../../context/BasketContext";
@@ -23,10 +23,14 @@ export default function AddToEnquiryButton({
   product, // optional pre-loaded detail with variants
   quickVariantId, // list cards: id of the product's only variant (firstVariant.id)
   variantCount, // list cards: how many variants the product has
+  quantity = 1, // PDP: the chosen quantity from the stepper (list cards default to 1)
   fallbackWhatsappLink,
+  outOfStock = false, // ERP-inactive piece — enquiry is blocked, show "Out of stock"
   variant = "primary", // primary | compact | icon
   className = "",
 }) {
+  // Guard against a bad value — always a whole number, at least 1.
+  const qty = Math.max(1, Math.round(Number(quantity) || 1));
   const navigate = useNavigate();
   const { retailer, loading: authLoading } = useRetailerAuth();
   const [open, setOpen] = useState(false);
@@ -71,7 +75,7 @@ export default function AddToEnquiryButton({
     if (directVariantId) {
       if (adding) return;
       setAdding(true);
-      addItem({ variantId: directVariantId, quantity: 1 })
+      addItem({ variantId: directVariantId, quantity: qty })
         .then(() => {
           setAdded(true);
           setTimeout(() => setAdded(false), 1800);
@@ -92,6 +96,30 @@ export default function AddToEnquiryButton({
     icon:
       "inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-gold-bright shadow-sm transition-colors hover:bg-gold hover:text-white",
   };
+
+  // Out of stock — a quiet, non-interactive state. No enquiry, no WhatsApp.
+  if (outOfStock) {
+    const oosStyles = {
+      primary:
+        "inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-champagne px-3 py-2.5 text-[12px] font-medium text-muted-ink ring-1 ring-line cursor-not-allowed",
+      compact:
+        "inline-flex items-center gap-1.5 rounded-full bg-champagne px-3 py-1.5 text-[11px] font-medium text-muted-ink ring-1 ring-line cursor-not-allowed",
+      icon:
+        "inline-flex h-9 w-9 items-center justify-center rounded-full bg-champagne text-muted-ink ring-1 ring-line cursor-not-allowed",
+    };
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label="Out of stock"
+        title="Currently out of stock"
+        className={`${oosStyles[variant] || oosStyles.primary} ${className}`}
+      >
+        <Ban className={variant === "icon" ? "h-4 w-4" : "h-3.5 w-3.5"} />
+        {variant !== "icon" && <span>Out of stock</span>}
+      </button>
+    );
+  }
 
   const Icon = adding ? Loader2 : added ? Check : retailer ? Plus : MessageCircle;
   const label = added ? "Added" : retailer ? "Add to enquiry" : "Enquire";
@@ -117,7 +145,7 @@ export default function AddToEnquiryButton({
       {createPortal(
         <div onClick={stop} onKeyDown={stop}>
           <AnimatePresence>
-            {open && <VariantPickerDialog slug={slug} product={product} onClose={close} />}
+            {open && <VariantPickerDialog slug={slug} product={product} initialQuantity={qty} onClose={close} />}
           </AnimatePresence>
         </div>,
         document.body

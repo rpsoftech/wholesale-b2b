@@ -140,7 +140,7 @@ function PreviewFrame({ content, device, focusSection, reloadKey, previewPath, p
  *   meta        { sectionId: { label } } in default order
  *   editors     { sectionId: Editor } — Editor({ v, set, disabled, onFocus })
  */
-export default function CmsPageEditor({ slug, pageLabel, livePath, defaults, meta, editors }) {
+export default function CmsPageEditor({ slug, pageLabel, livePath, defaults, meta, editors, editorClassName = "lg:w-[420px]" }) {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission("CONTENT_UPDATE");
 
@@ -381,7 +381,7 @@ export default function CmsPageEditor({ slug, pageLabel, livePath, defaults, met
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
         {/* Editor */}
         <div
-          className={`min-h-0 lg:w-[420px] lg:shrink-0 lg:overflow-y-auto lg:pr-1 no-scrollbar ${
+          className={`min-h-0 ${editorClassName} lg:shrink-0 lg:overflow-y-auto lg:pr-1 no-scrollbar ${
             mobileView === "edit" ? "" : "hidden lg:block"
           }`}
         >

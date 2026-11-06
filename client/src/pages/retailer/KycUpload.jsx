@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiUrl } from "../../api/axios";
+import { cdnImg } from "../../utils/cdnImage";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -856,7 +857,7 @@ function DocSlot({ doc, picked, onPick, onRemovePicked, disabled, failed, slotEr
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-line">
               {thumb ? (
                 <img
-                  src={thumb}
+                  src={cdnImg(thumb, 160)}
                   alt={`${doc.label} preview`}
                   className="h-full w-full object-cover"
                   onError={() => state === "uploaded" && setRemoteImgOk(false)}

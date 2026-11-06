@@ -10,7 +10,7 @@ const queryBool = z.preprocess(
 
 export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(200).default(20),
   q: z.string().trim().min(1).max(120).optional(),
   category: z.string().trim().min(1).max(80).optional(),
   visibility: z.enum(VISIBILITY).optional(),

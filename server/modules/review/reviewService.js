@@ -42,11 +42,15 @@ async function findQualifyingEnquiryId(retailerId, product) {
   return enquiry?.id || null;
 }
 
-// Rating summary for a product — average, approved count, 5→1 distribution.
+// Reviews are live by default; the admin can hide one (status REJECTED).
+// So "shown on the storefront" means everything except a hidden review.
+const VISIBLE_WHERE = { status: { not: "REJECTED" } };
+
+// Rating summary for a product — average, visible count, 5→1 distribution.
 async function buildSummary(productId) {
   const groups = await prisma.productReview.groupBy({
     by: ["rating"],
-    where: { productId, status: "APPROVED" },
+    where: { productId, ...VISIBLE_WHERE },
     _count: { _all: true },
   });
 
@@ -83,10 +87,10 @@ function publicShape(r) {
 // Public
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Approved reviews + rating summary for a product (storefront PDP). */
+/** Visible reviews + rating summary for a product (storefront PDP). */
 export async function listApprovedReviews(slugOrId, { page, limit, sort }) {
   const product = await resolveProduct(slugOrId);
-  const where = { productId: product.id, status: "APPROVED" };
+  const where = { productId: product.id, ...VISIBLE_WHERE };
 
   const [total, rows, summary] = await Promise.all([
     prisma.productReview.count({ where }),
@@ -198,19 +202,21 @@ export async function createReview(retailer, { productId, rating, title, comment
       title: title?.trim() || null,
       comment: comment.trim(),
       authorName,
-      status: "PENDING",
+      // Reviews go live immediately; the admin can hide one later if needed.
+      status: "APPROVED",
     },
     select: { id: true, rating: true, title: true, comment: true, status: true, createdAt: true },
   });
 
-  // Non-fatal — alert admins there's something to moderate.
+  // Non-fatal — let admins know a new review just went live (so they can hide
+  // it if it's abusive or off-topic).
   notifyAdmins({
     type: "CUSTOM",
     title: `New review · ${product.name}`,
-    message: `${rating}★ from ${authorName} — awaiting moderation`,
+    message: `${rating}★ from ${authorName} — now live on the storefront`,
     referenceType: "REVIEW",
     referenceId: review.id,
-    url: `/admin/reviews?status=PENDING`,
+    url: `/admin/reviews`,
   }).catch(() => {});
 
   return review;
@@ -245,9 +251,12 @@ export async function listMyReviews(retailerId, { page = 1, limit = 20 } = {}) {
 // Admin (moderation)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export async function adminListReviews({ page, limit, status, productId, q }) {
+export async function adminListReviews({ page, limit, status, view, productId, q }) {
   const and = [];
   if (status) and.push({ status });
+  // view=live → everything shown on the storefront; view=hidden → taken down.
+  if (view === "live") and.push({ status: { not: "REJECTED" } });
+  if (view === "hidden") and.push({ status: "REJECTED" });
   if (productId) and.push({ productId });
   if (q) {
     and.push({
@@ -281,7 +290,18 @@ export async function adminListReviews({ page, limit, status, productId, q }) {
         moderatedAt: true,
         createdAt: true,
         product: { select: { id: true, slug: true, sku: true, name: true } },
-        retailer: { select: { id: true, name: true, businessName: true, city: true, state: true } },
+        retailer: {
+          select: {
+            id: true,
+            name: true,
+            businessName: true,
+            email: true,
+            phone: true,
+            city: true,
+            state: true,
+            gstNumber: true,
+          },
+        },
         moderatedBy: { select: { id: true, name: true } },
       },
     }),
@@ -290,10 +310,16 @@ export async function adminListReviews({ page, limit, status, productId, q }) {
 
   const statusCounts = { PENDING: 0, APPROVED: 0, REJECTED: 0 };
   for (const c of counts) statusCounts[c.status] = c._count._all;
+  // Live = everything on the storefront (not hidden); Hidden = taken down.
+  const viewCounts = {
+    live: statusCounts.PENDING + statusCounts.APPROVED,
+    hidden: statusCounts.REJECTED,
+  };
 
   return {
     data: rows.map((r) => ({ ...r, verified: r.enquiryId != null })),
     statusCounts,
+    viewCounts,
     page,
     limit,
     total,

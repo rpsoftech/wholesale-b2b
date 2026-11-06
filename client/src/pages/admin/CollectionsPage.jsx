@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { toast } from "sonner";
 import {
   Plus,
@@ -196,7 +197,7 @@ function CollectionCard({ c, onEdit, onDelete, deleting }) {
       {/* Cover */}
       <div className="relative h-28 border-b border-line bg-ivory flex items-center justify-center overflow-hidden">
         {c.bannerImage ? (
-          <img src={c.bannerImage} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={cdnImg(c.bannerImage, 700)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <Thumb src={c.imageUrl} name={c.name} icon={Layers} size="h-14 w-14" />
         )}

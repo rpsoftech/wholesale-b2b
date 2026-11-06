@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   Menu,
   X,
@@ -29,6 +30,7 @@ import { RPGoldMark, GoldWordmark } from "../brand/Brand";
 import { CATEGORY_ICON } from "./jewelIcons";
 import { useCatalogueFacets, WEIGHT_PRESETS } from "../../lib/useCatalogueFacets";
 import ProductPlaceholder from "../catalogue/ProductPlaceholder";
+import NavSearch from "./NavSearch";
 import { retailerProfileApi } from "../../api/retailerProfile";
 import { retailerAuthApi } from "../../api/retailerAuth";
 import { publicCatalogueApi } from "../../api/publicCatalogue";
@@ -121,7 +123,6 @@ export default function HomeNavbar() {
   const purities = facets?.purities || [];
   const [megaSlug, setMegaSlug] = useState(null); // category shown in the jewellery mega menu
   const [mobileMenu, setMobileMenu] = useState(null); // which drawer accordion is open
-  const [searchText, setSearchText] = useState("");
   const [searchOpen, setSearchOpen] = useState(false); // mobile search row
   const menuRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -134,14 +135,6 @@ export default function HomeNavbar() {
   const onCatalogue = location.pathname.startsWith("/catalogue");
   const pathSlug = onCatalogue ? location.pathname.split("/")[2] || null : null;
   const activeCategory = categories.some((c) => c.slug === pathSlug) ? pathSlug : null;
-
-  const submitSearch = (e) => {
-    e.preventDefault();
-    const q = searchText.trim();
-    navigate(q ? `/catalogue?q=${encodeURIComponent(q)}` : "/catalogue");
-    setOpen(false);
-    setSearchOpen(false);
-  };
 
   const handleLogout = async () => {
     try {
@@ -278,27 +271,9 @@ export default function HomeNavbar() {
             </Link>
 
             {/* Search bar */}
-            <form
-              onSubmit={submitSearch}
-              className="hidden md:flex min-w-0 flex-1 max-w-2xl"
-            >
-              <div className="relative w-full">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
-                <input
-                  type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Search designs, category or SKU…"
-                  className="w-full rounded-full bg-ivory py-2.5 pl-10 pr-20 text-sm text-ink/80 placeholder:text-muted-ink/70 ring-1 ring-line outline-none transition focus:bg-white focus:ring-2 focus:ring-gold/40"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-ink px-4 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-gold"
-                >
-                  Search
-                </button>
-              </div>
-            </form>
+            <div className="hidden md:flex min-w-0 flex-1 max-w-2xl">
+              <NavSearch onNavigate={() => setOpen(false)} />
+            </div>
 
             {/* Primary nav moved to the category bar — second row below */}
 
@@ -521,28 +496,15 @@ export default function HomeNavbar() {
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="md:hidden overflow-hidden border-t border-champagne/70"
             >
-              <form
-                onSubmit={submitSearch}
-                className="px-4 py-3 sm:px-6"
-              >
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink/70" />
-                  <input
-                    autoFocus
-                    type="text"
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search designs, category or SKU…"
-                    className="w-full rounded-full bg-ivory py-2.5 pl-10 pr-[88px] text-sm text-ink/80 placeholder:text-muted-ink/70 ring-1 ring-line outline-none transition focus:bg-white focus:ring-2 focus:ring-gold/40"
-                  />
-                  <button
-                    type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-ink px-4 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-gold"
-                  >
-                    Search
-                  </button>
-                </div>
-              </form>
+              <div className="px-4 py-3 sm:px-6">
+                <NavSearch
+                  autoFocus
+                  onNavigate={() => {
+                    setOpen(false);
+                    setSearchOpen(false);
+                  }}
+                />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -994,7 +956,7 @@ function MobileCategoriesPanel({ categories, onSelect }) {
             >
               <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md ring-1 ring-gold-pale/60">
                 <img
-                  src={image}
+                  src={cdnImg(image, 160)}
                   alt={cat.name}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover"
@@ -1065,7 +1027,7 @@ function CollectionsMegaMenu({ categories, onClose }) {
                   >
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-champagne/70">
                       <img
-                        src={image}
+                        src={cdnImg(image, 160)}
                         alt={cat.name}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -1122,7 +1084,7 @@ function CollectionsMegaMenu({ categories, onClose }) {
               className="group relative block h-full min-h-[210px] overflow-hidden rounded-xl ring-1 ring-line"
             >
               <img
-                src={featuredImage}
+                src={cdnImg(featuredImage, 900)}
                 alt="Bridal Heritage collection"
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -1184,7 +1146,7 @@ function MobileCollectionsPanel({ categories, onSelect }) {
       >
         <div className="relative aspect-[16/8]">
           <img
-            src={featuredImage}
+            src={cdnImg(featuredImage, 900)}
             alt="Bridal Heritage"
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1100ms] group-hover:scale-105"
@@ -1230,7 +1192,7 @@ function MobileCollectionsPanel({ categories, onSelect }) {
             >
               <div className="relative h-10 w-10 shrink-0 rounded-md overflow-hidden ring-1 ring-gold-pale/60">
                 <img
-                  src={image}
+                  src={cdnImg(image, 160)}
                   alt={cat.name}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover"
@@ -1346,7 +1308,7 @@ function MegaProductCard({ product, onClose }) {
       <div className="relative aspect-square overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
         {product.image && !failed ? (
           <img
-            src={product.image}
+            src={cdnImg(product.image, 300)}
             alt={product.altText || product.name}
             loading="lazy"
             onError={() => setFailed(true)}
@@ -1500,7 +1462,7 @@ function JewelleryMegaMenu({ categories, purities, slug, setSlug, onClose, onMou
             className="group relative col-span-1 overflow-hidden rounded-xl bg-champagne"
           >
             <img
-              src={image}
+              src={cdnImg(image, 160)}
               alt={cat.name}
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

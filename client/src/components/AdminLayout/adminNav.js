@@ -4,8 +4,7 @@
  */
 import {
   LayoutDashboard,
-  Shield,
-  Key,
+  // Shield, Key — used by the hidden Access Control section
   Store,
   FolderTree,
   Package2,
@@ -53,6 +52,10 @@ export const ADMIN_NAV = [
       { to: "/admin/home-cms", icon: LayoutTemplate, label: "Home Page" },
       { to: "/admin/about-cms", icon: LayoutTemplate, label: "About Page" },
       { to: "/admin/contact-cms", icon: LayoutTemplate, label: "Contact Page" },
+      { to: "/admin/privacy-cms", icon: FileText, label: "Privacy Policy" },
+      { to: "/admin/terms-cms", icon: FileText, label: "Terms of Service" },
+      { to: "/admin/refund-cms", icon: FileText, label: "Refund Policy" },
+      { to: "/admin/shipping-cms", icon: FileText, label: "Shipping Policy" },
     ],
   },
   {
@@ -74,13 +77,14 @@ export const ADMIN_NAV = [
       { to: "/admin/reviews", icon: Star, label: "Reviews" },
     ],
   },
-  {
-    section: "Access Control",
-    items: [
-      { to: "/admin/roles", icon: Shield, label: "Roles" },
-      { to: "/admin/permissions", icon: Key, label: "Permissions" },
-    ],
-  },
+  // Access Control — hidden for now
+  // {
+  //   section: "Access Control",
+  //   items: [
+  //     { to: "/admin/roles", icon: Shield, label: "Roles" },
+  //     { to: "/admin/permissions", icon: Key, label: "Permissions" },
+  //   ],
+  // },
   // {
   //   section: "Finance",
   //   items: [{ to: "/admin/accounting", icon: Wallet, label: "Accounting" }],

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   Search,
   Loader2,
@@ -666,7 +667,7 @@ function EnquiryDetailDialog({ id, onClose, onChanged }) {
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-champagne/70">
                       {it.imageUrl ? (
                         <img
-                          src={it.imageUrl}
+                          src={cdnImg(it.imageUrl, 160)}
                           alt={it.productName}
                           className="h-full w-full object-cover"
                         />

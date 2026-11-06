@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { publicCatalogueApi } from "../../api/publicCatalogue";
@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   Award,
   BadgeCheck,
+  Ban,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -42,6 +43,7 @@ import HomeLayout from "../../components/home/HomeLayout";
 import SectionHead from "../../components/home/SectionHead";
 import CatalogueProductCard from "../../components/catalogue/CatalogueProductCard";
 import ProductPlaceholder from "../../components/catalogue/ProductPlaceholder";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   pushRecentlyViewed,
   readRecentlyViewed,
@@ -81,6 +83,7 @@ function toViewModel(p) {
     gender: p.gender || null,
     tags: Array.isArray(p.tags) ? p.tags.filter(Boolean) : [],
     visibility: p.visibility,
+    available: p.available !== false, // ERP-inactive → out of stock
     category: p.category || null, // { id, slug, name }
     collections: p.collections || [],
     isErp: p.syncSource === "ERP",
@@ -236,6 +239,17 @@ function ProductDetailInner({ product }) {
     return () => document.body.removeAttribute("data-pdp-bar");
   }, []);
 
+  // Deep link from the retailer portal ("Rate & review this piece") lands here
+  // with #reviews — scroll the reviews block into view once it has rendered.
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== "#reviews") return;
+    const t = setTimeout(() => {
+      document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [location.hash, product.id]);
+
   const gallery = useMemo(() => buildGallery(product), [product]);
 
   const related = useRelatedProducts(product);
@@ -316,9 +330,9 @@ function ProductDetailInner({ product }) {
       {/* Hero: gallery + info */}
       <section className="relative pt-4 sm:pt-8 pb-10 sm:pb-20">
         <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-8 lg:px-12 2xl:px-16">
-          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-16">
             {/* Gallery */}
-            <div className="lg:col-span-6">
+            <div className="lg:min-w-0">
               <ProductGallery
                 product={product}
                 gallery={gallery}
@@ -327,7 +341,7 @@ function ProductDetailInner({ product }) {
             </div>
 
             {/* Info panel */}
-            <div className="lg:col-span-6">
+            <div className="lg:min-w-0">
               <ProductInfoPanel
                 product={product}
                 qty={qty}
@@ -373,7 +387,9 @@ function ProductDetailInner({ product }) {
       </section>
 
       {/* Reviews & ratings — verified retailers, admin-moderated */}
-      <ProductReviews product={product} />
+      <div id="reviews" className="scroll-mt-20 lg:scroll-mt-[120px]">
+        <ProductReviews product={product} />
+      </div>
 
       {/* You may also favour — live products, same category first */}
       {(related.loading || related.items.length > 0) && (
@@ -474,7 +490,7 @@ function ProductGallery({ product, gallery, onOpen }) {
   // branded plate — no zoom, thumbnails, counter or lightbox.
   if (gallery.length === 0) {
     return (
-      <div className="relative w-full mx-auto sm:max-w-[460px] lg:mx-0 lg:max-w-[min(100%,calc(100vh-300px))] lg:sticky lg:top-24">
+      <div className="relative w-full mx-auto sm:max-w-[460px] lg:mx-0 lg:max-w-full lg:sticky lg:top-24">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -510,7 +526,7 @@ function ProductGallery({ product, gallery, onOpen }) {
   }
 
   return (
-    <div className="relative w-full mx-auto sm:max-w-[460px] lg:mx-0 lg:max-w-[min(100%,calc(100vh-300px))] lg:sticky lg:top-24">
+    <div className="relative w-full mx-auto sm:max-w-[460px] lg:mx-0 lg:max-w-full lg:sticky lg:top-24">
       {/* Main image */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -526,7 +542,7 @@ function ProductGallery({ product, gallery, onOpen }) {
           onClick={() => onOpen(active)}
         >
           <img
-            src={image}
+            src={cdnImg(image, 1200)}
             alt={product.name}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out"
             style={
@@ -649,7 +665,7 @@ function ProductGallery({ product, gallery, onOpen }) {
             }`}
           >
             <img
-              src={img}
+              src={cdnImg(img, 160)}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -727,6 +743,7 @@ function ProductInfoPanel({
   message,
 }) {
   const { waLink, telHref } = useSiteSettings();
+  const outOfStock = product.available === false;
   const words = product.name.trim().split(/\s+/);
   const head = words.length > 1 ? words.slice(0, -1).join(" ") : words[0];
   const tail = words.length > 1 ? words[words.length - 1] : null;
@@ -866,7 +883,19 @@ function ProductInfoPanel({
         transition={{ duration: 0.6, delay: 0.1 }}
         className="rounded-xl bg-white ring-1 ring-line p-3.5 sm:p-4 shadow-[0_18px_40px_-22px_rgba(27,22,17,0.2)]"
       >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+        {outOfStock && (
+          <div className="flex items-start gap-2.5 rounded-xl bg-champagne/70 ring-1 ring-line px-3.5 py-3 text-ink">
+            <Ban className="mt-0.5 h-4 w-4 shrink-0 text-muted-ink" />
+            <div>
+              <div className="text-[13px] font-semibold">Currently out of stock</div>
+              <div className="mt-0.5 text-[12px] text-muted-ink leading-relaxed">
+                This piece isn’t available to order right now. Explore similar designs below, or check back soon.
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className={`flex items-center justify-between gap-3 flex-wrap ${outOfStock ? "hidden" : ""}`}>
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span className="text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] sm:tracking-[0.24em] font-semibold text-muted-ink">
               Quantity
@@ -895,21 +924,23 @@ function ProductInfoPanel({
           </div>
         </div>
 
-        {/* Primary CTA */}
-        <div className="mt-4">
-          <a
-            href={waLink(message)}
-            target="_blank"
-            rel="noreferrer"
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] active:scale-[0.99] px-4 py-3 text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-white shadow-[0_14px_28px_-12px_rgba(37,211,102,0.5)] transition-all"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" />
-            <span className="truncate">Enquire on WhatsApp</span>
-          </a>
-        </div>
+        {/* Primary CTA — hidden while out of stock */}
+        {!outOfStock && (
+          <div className="mt-4">
+            <a
+              href={waLink(message)}
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] active:scale-[0.99] px-4 py-3 text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-white shadow-[0_14px_28px_-12px_rgba(37,211,102,0.5)] transition-all"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span className="truncate">Enquire on WhatsApp</span>
+            </a>
+          </div>
+        )}
 
         {/* Retailer-only: add to bulk enquiry basket */}
-        <RetailerBasketRow product={product} />
+        <RetailerBasketRow product={product} qty={qty} outOfStock={outOfStock} />
 
         {/* Secondary actions */}
         <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -1408,7 +1439,7 @@ function CraftsmanshipBlock() {
         <div className="relative order-2 lg:order-1 lg:col-span-7 grid grid-cols-3 grid-rows-3 gap-1.5 p-3 sm:p-4 aspect-[5/4] sm:aspect-[7/5] lg:aspect-auto">
           <div className="col-span-2 row-span-3 relative rounded-xl sm:rounded-xl overflow-hidden ring-1 ring-line bg-champagne">
             <img
-              src={img1}
+              src={cdnImg(img1, 900)}
               alt="Karigar soldering gold at the bench"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
@@ -1423,7 +1454,7 @@ function CraftsmanshipBlock() {
           </div>
           <div className="col-span-1 row-span-2 relative rounded-xl sm:rounded-xl overflow-hidden ring-1 ring-line bg-champagne">
             <img
-              src={img2}
+              src={cdnImg(img2, 500)}
               alt="Hand-setting a stone into a ring"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
@@ -1754,7 +1785,7 @@ function Lightbox({ images, startIndex, onClose, productName }) {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        src={images[idx]}
+        src={cdnImg(images[idx], 1600)}
         alt={productName}
         onClick={(e) => e.stopPropagation()}
         className="relative max-h-[88vh] max-w-[92vw] object-contain rounded-xl ring-1 ring-gold-bright/30 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
@@ -1860,7 +1891,7 @@ function NotFoundBlock({ onBack }) {
 // retailers a one-click way to add this design (any variant) to their basket.
 // ═══════════════════════════════════════════════════════════════════════════
 
-function RetailerBasketRow({ product }) {
+function RetailerBasketRow({ product, qty = 1, outOfStock = false }) {
   const { retailer } = useRetailerAuth();
   const { count } = useBasket();
 
@@ -1903,6 +1934,8 @@ function RetailerBasketRow({ product }) {
         <AddToEnquiryButton
           slug={product.slug || product.sku}
           product={product._apiProduct}
+          quantity={qty}
+          outOfStock={outOfStock}
           variant="compact"
         />
       </div>

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import AddToEnquiryButton from "./AddToEnquiryButton";
 import ProductPlaceholder from "./ProductPlaceholder";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { cdnImg } from "../../utils/cdnImage";
 
 function badgeOf(product) {
   if (product.isNewArrival) return "New Arrival";
@@ -21,6 +22,7 @@ function fmtWeight(v) {
 export default function CompactListCard({ product }) {
   const { waLink } = useSiteSettings();
   const badge = badgeOf(product);
+  const outOfStock = product.available === false;
   const fv = product.firstVariant;
   const weight = fmtWeight(fv?.grossWeight);
   const net = fmtWeight(fv?.netWeight);
@@ -48,7 +50,7 @@ export default function CompactListCard({ product }) {
         >
           {product.image ? (
             <img
-              src={product.image}
+              src={cdnImg(product.image, 360)}
               alt={product.altText || product.name}
               loading="lazy"
               decoding="async"
@@ -65,6 +67,11 @@ export default function CompactListCard({ product }) {
           {product.visibility === "RETAILERS_ONLY" && (
             <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-ink/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-gold-pale backdrop-blur">
               Trade
+            </span>
+          )}
+          {outOfStock && (
+            <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">
+              Out of stock
             </span>
           )}
         </Link>
@@ -124,6 +131,7 @@ export default function CompactListCard({ product }) {
                 quickVariantId={product.firstVariant?.id}
                 variantCount={product.variantCount}
                 fallbackWhatsappLink={fallbackWa}
+                outOfStock={outOfStock}
                 variant="primary"
                 className="!w-full"
               />

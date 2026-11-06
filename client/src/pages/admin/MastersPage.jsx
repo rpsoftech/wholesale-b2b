@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { toast } from "sonner";
 import {
   Plus,
@@ -221,7 +222,7 @@ function NameCell({ r, tabKey, icon: Icon }) {
           title={r.hexCode || "No colour set"}
         />
       ) : r.imageUrl ? (
-        <img src={r.imageUrl} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-xl border border-line object-cover" />
+        <img src={cdnImg(r.imageUrl, 120)} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-xl border border-line object-cover" />
       ) : (
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-champagne text-gold">
           <Icon className="h-4 w-4" />

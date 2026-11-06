@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cdnImg } from "../../utils/cdnImage";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   Loader2,
   Package,
+  PackageX,
   Globe,
   Lock,
   ChevronLeft,
@@ -28,7 +30,7 @@ import { toast } from "sonner";
 import PageHeader from "../../components/AdminLayout/PageHeader.jsx";
 import { CATEGORY_ICON } from "../../components/home/jewelIcons";
 import { adminProductApi } from "../../api/adminProduct";
-import ProductFormDialog, { ErpChip, RemovedChip } from "./ProductFormDialog.jsx";
+import ProductFormDialog, { ErpChip } from "./ProductFormDialog.jsx";
 import {
   fmtRel,
   fmtTradeTerms,
@@ -37,10 +39,11 @@ import {
 } from "./productFormat.js";
 
 const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 200];
 
 const VIS_TABS = [
   { key: "", label: "All" },
-  { key: "PUBLIC", label: "Public" },
+  // { key: "PUBLIC", label: "Public" }, // hidden — not needed on the tab bar
   { key: "RETAILERS_ONLY", label: "Trade only" },
 ];
 
@@ -49,7 +52,7 @@ const SOURCE_OPTIONS = [
   { key: "", label: "All sources" },
   { key: "erp", label: "ERP" },
   { key: "manual", label: "Manual" },
-  { key: "erp-removed", label: "Removed from ERP" },
+  { key: "erp-removed", label: "Out of stock" },
 ];
 const IMAGE_OPTIONS = [
   { key: "", label: "All images" },
@@ -69,17 +72,21 @@ function filtersFromUrl(sp) {
   const src = sp.get("source");
   const erpActive = sp.get("erpActive");
   const images = sp.get("images") || (sp.get("hasImages") === "false" ? "without" : sp.get("hasImages") === "true" ? "with" : "");
+  const size = Number(sp.get("limit"));
   return {
     source: src === "erp" && erpActive === "false" ? "erp-removed" : src === "erp" || src === "manual" ? src : "",
     images: images === "with" || images === "without" ? images : "",
     status: sp.get("status") === "active" || sp.get("status") === "hidden" ? sp.get("status") : "",
+    visibility: ["PUBLIC", "RETAILERS_ONLY"].includes(sp.get("visibility")) ? sp.get("visibility") : "",
     category: sp.get("category") || "",
     q: sp.get("q") || "",
+    page: Math.max(1, parseInt(sp.get("page"), 10) || 1),
+    pageSize: PAGE_SIZE_OPTIONS.includes(size) ? size : PAGE_SIZE,
   };
 }
 
 export default function ProductsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [initialFilters] = useState(() => filtersFromUrl(searchParams));
   const [stats, setStats] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -87,9 +94,10 @@ export default function ProductsPage() {
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialFilters.page);
+  const [pageSize, setPageSize] = useState(initialFilters.pageSize);
   const [q, setQ] = useState(initialFilters.q);
-  const [visibility, setVisibility] = useState("");
+  const [visibility, setVisibility] = useState(initialFilters.visibility);
   const [category, setCategory] = useState(initialFilters.category);
   const [source, setSource] = useState(initialFilters.source);
   const [images, setImages] = useState(initialFilters.images);
@@ -159,7 +167,7 @@ export default function ProductsPage() {
     try {
       const data = await adminProductApi.list({
         page,
-        limit: PAGE_SIZE,
+        limit: pageSize,
         q: q.trim() || undefined,
         visibility: visibility || undefined,
         category: category || undefined,
@@ -177,7 +185,27 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, q, visibility, category, source, images, status]);
+  }, [page, pageSize, q, visibility, category, source, images, status]);
+
+  // Keep the URL in sync with the current filters + pagination so a refresh
+  // (or a shared link / back button) restores exactly this view.
+  useEffect(() => {
+    const sp = new URLSearchParams();
+    if (q.trim()) sp.set("q", q.trim());
+    if (visibility) sp.set("visibility", visibility);
+    if (category) sp.set("category", category);
+    if (status) sp.set("status", status);
+    if (images) sp.set("images", images);
+    if (source === "erp-removed") {
+      sp.set("source", "erp");
+      sp.set("erpActive", "false");
+    } else if (source) {
+      sp.set("source", source);
+    }
+    if (page > 1) sp.set("page", String(page));
+    if (pageSize !== PAGE_SIZE) sp.set("limit", String(pageSize));
+    setSearchParams(sp, { replace: true });
+  }, [q, visibility, category, status, images, source, page, pageSize, setSearchParams]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -191,6 +219,9 @@ export default function ProductsPage() {
   }, [page, q, visibility, category, source, images, status]);
 
   const filtersActive = Boolean(q || visibility || category || source || images || status);
+  // Out-of-stock pieces (ERP reported inactive). Show the indication only when
+  // the feed actually has some — while everything is active, nothing appears.
+  const hasOos = (stats?.outOfStock ?? 0) > 0;
   const clearFilters = () => {
     setQ("");
     setVisibility("");
@@ -296,7 +327,11 @@ export default function ProductsPage() {
       />
 
       {/* Stats */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
+      <div
+        className={`mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${
+          hasOos ? "xl:grid-cols-7" : "xl:grid-cols-6"
+        }`}
+      >
         <Kpi label="Total catalogue" value={stats?.total ?? "—"} tone="slate" icon={Boxes} />
         <Kpi label="Published" value={stats?.active ?? "—"} tone="emerald" icon={CheckCircle2} />
         <Kpi label="Public" value={stats?.publicCount ?? "—"} tone="blue" icon={Globe} />
@@ -318,14 +353,27 @@ export default function ProductsPage() {
           value={stats?.withoutImages ?? "—"}
           tone="amber"
           icon={ImageOff}
-          sub="Active products"
+          sub="Across the catalogue"
           active={images === "without"}
           onClick={() => {
             setImages(images === "without" ? "" : "without");
-            setStatus(images === "without" ? "" : "active");
             setPage(1);
           }}
         />
+        {hasOos && (
+          <Kpi
+            label="Out of stock"
+            value={stats?.outOfStock ?? "—"}
+            tone="rose"
+            icon={PackageX}
+            sub="ERP marked inactive"
+            active={source === "erp-removed"}
+            onClick={() => {
+              setSource(source === "erp-removed" ? "" : "erp-removed");
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Tabs + search + category */}
@@ -509,6 +557,23 @@ export default function ProductsPage() {
           )}
         </span>
         <div className="flex items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-xs text-muted-ink">
+            <span className="hidden sm:inline">Rows</span>
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="admin-glass cursor-pointer rounded-lg py-1.5 pl-2.5 pr-7 text-[12px] font-medium text-ink/80 outline-none focus:ring-2 focus:ring-gold/20"
+            >
+              {PAGE_SIZE_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n} / page
+                </option>
+              ))}
+            </select>
+          </label>
           {someSelected && (
             <span className="text-xs font-medium text-gold">{selectedIds.size} selected</span>
           )}
@@ -625,7 +690,7 @@ export default function ProductsPage() {
           <span className="text-xs text-muted-ink">
             Showing{" "}
             <span className="font-medium text-ink/80">
-              {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, meta.total)}
+              {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, meta.total)}
             </span>{" "}
             of <span className="font-medium text-ink/80">{meta.total}</span>
           </span>
@@ -696,7 +761,7 @@ function Thumb({ row, size, onImageClick }) {
       title={`View ${row.imageCount} image${row.imageCount === 1 ? "" : "s"}`}
       className={`group relative ${box} shrink-0 overflow-hidden rounded-xl bg-champagne/70 ring-1 ring-white transition hover:ring-2 hover:ring-gold-pale`}
     >
-      <img src={row.image} alt={row.name} className="h-full w-full object-cover" />
+      <img src={cdnImg(row.image, 160)} alt={row.name} className="h-full w-full object-cover" />
       {row.imageCount > 1 && (
         <span className="absolute bottom-0.5 right-0.5 rounded bg-ink/70 px-1 text-[9px] font-semibold leading-tight text-white">
           {row.imageCount}
@@ -716,7 +781,7 @@ function NameBlock({ row }) {
       <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-ink">
         <span className="font-mono">{row.sku}</span>
         {!row.image && <span className="text-gold">· No image</span>}
-        {row.isErp && row.erpActive === false && <RemovedChip />}
+        {row.erpActive === false && <OutOfStockChip />}
       </div>
       {(row.isFeatured || row.isNewArrival || row.isBestSeller) && (
         <div className="mt-1 flex items-center gap-1 text-[10px] text-gold">
@@ -765,6 +830,15 @@ function Specs({ row, inline }) {
   );
 }
 
+function OutOfStockChip() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-1.5 py-px text-[10px] font-semibold text-rose-600">
+      <PackageX className="h-3 w-3" />
+      Out of stock
+    </span>
+  );
+}
+
 function ActiveChip({ active }) {
   return active ? (
     <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-600">
@@ -783,7 +857,11 @@ function Row({ row, selected, onSelect, onVisibilityChange, onImageClick, onEdit
   return (
     <div
       className={`grid grid-cols-[44px_minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_100px_130px_110px_40px] items-center gap-3 border-b border-line px-5 py-3 transition ${
-        selected ? "admin-active" : "hover:bg-ivory"
+        selected
+          ? "admin-active"
+          : row.erpActive === false
+            ? "bg-rose-50/50 hover:bg-rose-50"
+            : "hover:bg-ivory"
       }`}
     >
       <button
@@ -892,7 +970,7 @@ function GridCard({ row, selected, onSelect, onVisibilityChange, onImageClick, o
             className="block h-full w-full overflow-hidden"
           >
             <img
-              src={row.image}
+              src={cdnImg(row.image, 300)}
               alt={row.name}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -952,9 +1030,9 @@ function GridCard({ row, selected, onSelect, onVisibilityChange, onImageClick, o
         </button>
         <div className="mt-1 truncate font-mono text-[11px] text-muted-ink">{row.sku}</div>
         <div className="mt-1.5 truncate text-[12px] font-medium text-ink/80">{specs || "—"}</div>
-        {row.isErp && row.erpActive === false && (
+        {row.erpActive === false && (
           <div className="mt-1.5">
-            <RemovedChip />
+            <OutOfStockChip />
           </div>
         )}
 
@@ -1042,6 +1120,7 @@ function Kpi({ label, value, tone, icon: Icon, sub, onClick, active }) {
     emerald: { text: "text-emerald-600", tile: "bg-emerald-100 text-emerald-600" },
     amber: { text: "text-gold", tile: "bg-champagne text-gold" },
     slate: { text: "text-ink", tile: "bg-champagne/70 text-muted-ink" },
+    rose: { text: "text-rose-600", tile: "bg-rose-100 text-rose-600" },
   };
   const t = toneMap[tone] || toneMap.slate;
   const Tag = onClick ? "button" : "div";
@@ -1204,7 +1283,7 @@ function ImageGalleryModal({ product, onClose }) {
               {/* Active image */}
               <div className="relative overflow-hidden rounded-xl bg-champagne/70 ring-1 ring-white">
                 <img
-                  src={current.imageUrl}
+                  src={cdnImg(current.imageUrl, 900)}
                   alt={current.altText || product.name}
                   className="mx-auto max-h-[55vh] w-auto object-contain"
                 />
@@ -1252,7 +1331,7 @@ function ImageGalleryModal({ product, onClose }) {
                       }`}
                     >
                       <img
-                        src={img.imageUrl}
+                        src={cdnImg(img.imageUrl, 160)}
                         alt={img.altText || `${product.name} ${i + 1}`}
                         className="h-full w-full object-cover"
                       />

@@ -12,7 +12,7 @@ export default function ExclusiveTeaserCard() {
       className="group flex flex-col"
     >
       {/* Locked tile */}
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
         <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1.5 p-3">
           {[...Array(9)].map((_, i) => (
             <div

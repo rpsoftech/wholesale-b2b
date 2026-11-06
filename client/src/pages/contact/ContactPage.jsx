@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import { cdnImg } from "../../utils/cdnImage";
 import {
   MessageCircle,
   Phone,
@@ -127,7 +128,7 @@ function Hero() {
     <section className="relative overflow-hidden bg-ink text-white">
       {h.image && <motion.img
         key={h.image}
-        src={h.image}
+        src={cdnImg(h.image, 1600)}
         alt=""
         decoding="async"
         fetchPriority="high"
@@ -453,7 +454,7 @@ function EnquiryForm() {
         >
           <div className="relative aspect-[16/9] overflow-hidden lg:aspect-auto lg:flex-1">
             {e.image && (
-              <img src={e.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={cdnImg(e.image, 700)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
           </div>

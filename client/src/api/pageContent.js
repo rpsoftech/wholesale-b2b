@@ -4,6 +4,9 @@ export const pageContentApi = {
   // Storefront — published content only ({ content, publishedAt }).
   getPublished: (slug) => api.get(`/public/pages/${slug}`).then((r) => r.data.data),
 
+  // Active footer legal pages ([{ slug, label }]) — used by the site footer.
+  getLegalNav: () => api.get(`/public/pages/legal-nav`).then((r) => r.data.data),
+
   // Admin CMS
   getAdmin: (slug) => api.get(`/admin/pages/${slug}`).then((r) => r.data.data),
   saveDraft: (slug, content) =>

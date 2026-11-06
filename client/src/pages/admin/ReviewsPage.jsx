@@ -1,16 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Search,
   Loader2,
   Star,
-  Check,
-  X,
   Trash2,
   BadgeCheck,
   ChevronLeft,
   ChevronRight,
   MessageSquareQuote,
   ExternalLink,
+  Store,
+  User,
+  Phone,
+  Mail,
+  MapPin,
+  ReceiptText,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
@@ -21,17 +27,17 @@ import { adminReviewsApi } from "../../api/reviews";
 const PAGE_SIZE = 20;
 
 const TABS = [
-  { key: "PENDING", label: "Pending" },
-  { key: "APPROVED", label: "Approved" },
-  { key: "REJECTED", label: "Rejected" },
+  { key: "live", label: "Live" },
+  { key: "hidden", label: "Hidden" },
   { key: "", label: "All" },
 ];
 
-const STATUS_CHIP = {
-  PENDING: "border-gold-bright text-gold bg-white",
-  APPROVED: "border-emerald-300 text-emerald-700 bg-white",
-  REJECTED: "border-red-300 text-red-600 bg-white",
-};
+// Reviews are live by default; a hidden (REJECTED) one is off the storefront.
+function statusLabel(status) {
+  return status === "REJECTED"
+    ? { text: "Hidden", cls: "border-red-300 text-red-600 bg-white" }
+    : { text: "Live", cls: "border-emerald-300 text-emerald-700 bg-white" };
+}
 
 function Stars({ value = 0 }) {
   return (
@@ -53,32 +59,32 @@ function fmtDate(d) {
 
 export default function ReviewsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [tab, setTab] = useState("PENDING");
+  const [tab, setTab] = useState("live");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState([]);
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
-  const [counts, setCounts] = useState({ PENDING: 0, APPROVED: 0, REJECTED: 0 });
+  const [counts, setCounts] = useState({ live: 0, hidden: 0 });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
-  const [rejectFor, setRejectFor] = useState(null); // review being rejected
+  const [hideFor, setHideFor] = useState(null); // review being hidden
 
-  // Deep link: /admin/reviews?status=PENDING (from the notification).
-  const statusParam = searchParams.get("status");
+  // Deep link: /admin/reviews?view=hidden.
+  const viewParam = searchParams.get("view");
   useEffect(() => {
-    if (!statusParam) return;
-    if (["PENDING", "APPROVED", "REJECTED"].includes(statusParam)) {
-      setTab(statusParam);
+    if (!viewParam) return;
+    if (["live", "hidden"].includes(viewParam)) {
+      setTab(viewParam);
       setPage(1);
     }
     setSearchParams(
       (p) => {
-        p.delete("status");
+        p.delete("view");
         return p;
       },
       { replace: true }
     );
-  }, [statusParam, setSearchParams]);
+  }, [viewParam, setSearchParams]);
 
   const fetchList = useCallback(async () => {
     setLoading(true);
@@ -86,12 +92,12 @@ export default function ReviewsPage() {
       const data = await adminReviewsApi.list({
         page,
         limit: PAGE_SIZE,
-        status: tab || undefined,
+        view: tab || undefined,
         q: q.trim() || undefined,
       });
       setRows(data.data || []);
       setMeta({ total: data.total || 0, totalPages: data.totalPages || 1 });
-      if (data.statusCounts) setCounts(data.statusCounts);
+      if (data.viewCounts) setCounts(data.viewCounts);
     } catch (err) {
       toast.error(err?.message || "Could not load reviews");
       setRows([]);
@@ -105,28 +111,28 @@ export default function ReviewsPage() {
     return () => clearTimeout(id);
   }, [fetchList, q]);
 
-  async function approve(review) {
+  async function show(review) {
     setBusyId(review.id);
     try {
       await adminReviewsApi.moderate(review.id, { status: "APPROVED" });
-      toast.success("Review approved");
+      toast.success("Review is back on the storefront");
       fetchList();
     } catch (err) {
-      toast.error(err?.message || "Could not approve");
+      toast.error(err?.message || "Could not show the review");
     } finally {
       setBusyId(null);
     }
   }
 
-  async function doReject(review, reason) {
+  async function doHide(review, reason) {
     setBusyId(review.id);
     try {
       await adminReviewsApi.moderate(review.id, { status: "REJECTED", rejectionReason: reason || undefined });
-      toast.success("Review rejected");
-      setRejectFor(null);
+      toast.success("Review hidden from the storefront");
+      setHideFor(null);
       fetchList();
     } catch (err) {
-      toast.error(err?.message || "Could not reject");
+      toast.error(err?.message || "Could not hide the review");
     } finally {
       setBusyId(null);
     }
@@ -146,23 +152,20 @@ export default function ReviewsPage() {
     }
   }
 
-  const tabsToShow = useMemo(
-    () => TABS.filter((t) => t.key !== "REJECTED" || counts.REJECTED > 0 || tab === "REJECTED"),
-    [counts.REJECTED, tab]
-  );
+  const tabsToShow = TABS;
 
   return (
     <div>
       <PageHeader
         title="Reviews"
-        subtitle="Product reviews from verified retailers — approve, reject, or remove before they appear on the storefront."
+        subtitle="Reviews from verified retailers go live as soon as they're posted. Hide any you don't want shown on the storefront."
       />
 
       {/* KPIs */}
       <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-4">
-        <Kpi label="Pending" value={counts.PENDING} />
-        <Kpi label="Approved" value={counts.APPROVED} />
-        <Kpi label="Rejected" value={counts.REJECTED} />
+        <Kpi label="Live on site" value={counts.live} />
+        <Kpi label="Hidden" value={counts.hidden} />
+        <Kpi label="Total" value={counts.live + counts.hidden} />
       </div>
 
       {/* Tabs + search */}
@@ -216,7 +219,11 @@ export default function ReviewsPage() {
           </div>
           <p className="mt-3 text-sm font-semibold text-ink">No reviews here</p>
           <p className="mt-1 text-sm text-muted-ink">
-            {tab === "PENDING" ? "Nothing waiting for moderation." : "No reviews match this filter."}
+            {tab === "hidden"
+              ? "No hidden reviews — everything is live."
+              : tab === "live"
+                ? "No reviews yet."
+                : "No reviews match this filter."}
           </p>
         </div>
       ) : (
@@ -226,8 +233,8 @@ export default function ReviewsPage() {
               key={r.id}
               review={r}
               busy={busyId === r.id}
-              onApprove={() => approve(r)}
-              onReject={() => setRejectFor(r)}
+              onShow={() => show(r)}
+              onHide={() => setHideFor(r)}
               onDelete={() => remove(r)}
             />
           ))}
@@ -259,14 +266,14 @@ export default function ReviewsPage() {
         </div>
       )}
 
-      {/* Reject dialog */}
+      {/* Hide dialog */}
       <AnimatePresence>
-        {rejectFor && (
+        {hideFor && (
           <RejectDialog
-            review={rejectFor}
-            busy={busyId === rejectFor.id}
-            onCancel={() => setRejectFor(null)}
-            onConfirm={(reason) => doReject(rejectFor, reason)}
+            review={hideFor}
+            busy={busyId === hideFor.id}
+            onCancel={() => setHideFor(null)}
+            onConfirm={(reason) => doHide(hideFor, reason)}
           />
         )}
       </AnimatePresence>
@@ -285,17 +292,19 @@ function Kpi({ label, value }) {
   );
 }
 
-function ReviewRow({ review, busy, onApprove, onReject, onDelete }) {
+function ReviewRow({ review, busy, onShow, onHide, onDelete }) {
   const r = review;
   const productUrl = r.product?.slug ? `/catalogue/${r.product.slug}` : null;
+  const hidden = r.status === "REJECTED";
+  const chip = statusLabel(r.status);
   return (
     <div className="admin-card rounded-xl p-4 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Stars value={r.rating} />
-            <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-medium ${STATUS_CHIP[r.status] || "border-line text-muted-ink bg-white"}`}>
-              {r.status === "PENDING" ? "Pending" : r.status === "APPROVED" ? "Approved" : "Rejected"}
+            <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-medium ${chip.cls}`}>
+              {chip.text}
             </span>
             {r.verified && (
               <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10.5px] font-medium text-emerald-700">
@@ -308,28 +317,63 @@ function ReviewRow({ review, busy, onApprove, onReject, onDelete }) {
           {r.title && <div className="mt-2 text-sm font-semibold text-ink">{r.title}</div>}
           <p className="mt-1 text-sm text-ink/80 leading-relaxed whitespace-pre-line">{r.comment}</p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-ink">
-            <span className="font-medium text-ink/70">
-              {r.retailer?.businessName || r.retailer?.name || r.authorName}
-            </span>
-            {(r.retailer?.city || r.retailer?.state) && (
-              <span>{[r.retailer?.city, r.retailer?.state].filter(Boolean).join(", ")}</span>
-            )}
-            <span>·</span>
+          {/* Retailer details */}
+          <div className="mt-3 rounded-xl border border-line bg-ivory/60 p-3">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Store className="h-3.5 w-3.5 shrink-0 text-gold" />
+              <span className="text-[13px] font-semibold text-ink">
+                {r.retailer?.businessName || r.authorName || "Retailer"}
+              </span>
+              {r.retailer?.name && (
+                <span className="inline-flex items-center gap-1 text-xs text-muted-ink">
+                  <User className="h-3 w-3" />
+                  {r.retailer.name}
+                </span>
+              )}
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-ink">
+              {r.retailer?.phone && (
+                <a href={`tel:${r.retailer.phone}`} className="inline-flex items-center gap-1 hover:text-gold">
+                  <Phone className="h-3 w-3 shrink-0" />
+                  {r.retailer.phone}
+                </a>
+              )}
+              {r.retailer?.email && (
+                <a href={`mailto:${r.retailer.email}`} className="inline-flex items-center gap-1 hover:text-gold">
+                  <Mail className="h-3 w-3 shrink-0" />
+                  <span className="truncate max-w-[220px]">{r.retailer.email}</span>
+                </a>
+              )}
+              {(r.retailer?.city || r.retailer?.state) && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  {[r.retailer?.city, r.retailer?.state].filter(Boolean).join(", ")}
+                </span>
+              )}
+              {r.retailer?.gstNumber && (
+                <span className="inline-flex items-center gap-1">
+                  <ReceiptText className="h-3 w-3 shrink-0" />
+                  GSTIN {r.retailer.gstNumber}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-ink">
             <span className="inline-flex items-center gap-1">
-              on{" "}
+              Reviewed{" "}
               {productUrl ? (
                 <a
                   href={productUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-gold hover:text-ink"
+                  className="inline-flex items-center gap-1 font-medium text-gold hover:text-ink"
                 >
                   {r.product?.name || r.product?.sku}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               ) : (
-                <span className="text-ink/70">{r.product?.name || r.product?.sku}</span>
+                <span className="font-medium text-ink/70">{r.product?.name || r.product?.sku}</span>
               )}
             </span>
             <span>·</span>
@@ -343,29 +387,29 @@ function ReviewRow({ review, busy, onApprove, onReject, onDelete }) {
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
-          {r.status !== "APPROVED" && (
+          {hidden ? (
             <button
-              onClick={onApprove}
+              onClick={onShow}
               disabled={busy}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Approve
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+              Show on site
             </button>
-          )}
-          {r.status !== "REJECTED" && (
+          ) : (
             <button
-              onClick={onReject}
+              onClick={onHide}
               disabled={busy}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
             >
-              <X className="h-4 w-4" />
-              Reject
+              <EyeOff className="h-4 w-4" />
+              Hide
             </button>
           )}
           <button
             onClick={onDelete}
             disabled={busy}
+            title="Delete permanently"
             className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted-ink hover:text-red-600 disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" />
@@ -393,16 +437,17 @@ function RejectDialog({ review, busy, onCancel, onConfirm }) {
         onClick={(e) => e.stopPropagation()}
         className="admin-card w-full max-w-md rounded-xl p-5"
       >
-        <h3 className="text-base font-semibold text-ink">Reject this review?</h3>
+        <h3 className="text-base font-semibold text-ink">Hide this review?</h3>
         <p className="mt-1 text-sm text-muted-ink">
-          It won't appear on the storefront. You can share a reason with the retailer (optional).
+          It will be taken off the storefront right away. You can show it again anytime. A note is
+          optional and only shown to the retailer who wrote it.
         </p>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
           maxLength={500}
-          placeholder="Reason (optional) — e.g. off-topic, offensive language"
+          placeholder="Note (optional) — e.g. off-topic, offensive language"
           className="admin-glass mt-3 w-full rounded-xl px-3 py-2.5 text-sm text-ink/80 placeholder:text-muted-ink/70 outline-none focus:ring-2 focus:ring-gold/20"
         />
         <div className="mt-4 flex items-center justify-end gap-2">
@@ -417,8 +462,8 @@ function RejectDialog({ review, busy, onCancel, onConfirm }) {
             disabled={busy}
             className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
-            Reject review
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <EyeOff className="h-4 w-4" />}
+            Hide review
           </button>
         </div>
       </motion.div>

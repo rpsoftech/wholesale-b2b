@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { cdnImg } from "../../../utils/cdnImage";
 import {
   ArrowDown,
   ArrowUp,
@@ -174,7 +175,7 @@ export function ImageField({ label, value, onChange, hint, disabled }) {
         <div className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-lg border border-line bg-ivory">
           {value && !broken ? (
             <img
-              src={value}
+              src={cdnImg(value, 160)}
               alt=""
               onError={() => setBroken(true)}
               onLoad={() => setBroken(false)}

@@ -5,6 +5,7 @@ import SectionHead from "./SectionHead";
 import { categoryImage, useHomeCategories } from "./homeData";
 import { useCarousel, CarouselArrows, CarouselTrack } from "./HomeCarousel";
 import { useHomeContent } from "../../content/HomeContentContext";
+import { cdnImg } from "../../utils/cdnImage";
 
 function CategorySkeleton() {
   return (
@@ -60,7 +61,7 @@ export default function HomeCategoryGrid() {
                       <div className="relative rounded-t-full p-1.5 ring-1 ring-line transition-colors duration-300 group-hover:ring-gold/60">
                         <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne">
                           <img
-                            src={c.images?.[cat.slug] || categoryImage(cat)}
+                            src={cdnImg(c.images?.[cat.slug] || categoryImage(cat), 600)}
                             alt={cat.name}
                             loading="lazy"
                             decoding="async"

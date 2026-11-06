@@ -1336,3 +1336,68 @@ body {
     bottom: 5.5rem;
   }
 }
+
+/* ─── Policy / legal rich-text ────────────────────────────────────────────
+   Shared by the storefront policy pages and the admin CMS editor so "what you
+   type is what you get". Antique-gold headings, comfortable reading rhythm. */
+.policy-prose {
+  color: rgba(27, 22, 17, 0.78);
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.policy-prose h2 {
+  margin: 1.9em 0 0.5em;
+  font-size: 1.22em;
+  font-weight: 600;
+  color: #1b1611;
+  letter-spacing: -0.01em;
+}
+.policy-prose h3 {
+  margin: 1.5em 0 0.4em;
+  font-size: 1.06em;
+  font-weight: 600;
+  color: #1b1611;
+}
+.policy-prose h2:first-child,
+.policy-prose h3:first-child,
+.policy-prose p:first-child {
+  margin-top: 0;
+}
+.policy-prose p {
+  margin: 0 0 0.9em;
+}
+.policy-prose ul,
+.policy-prose ol {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+}
+.policy-prose ul { list-style: disc; }
+.policy-prose ol { list-style: decimal; }
+.policy-prose li { margin: 0.3em 0; }
+.policy-prose li::marker { color: #9a7431; }
+.policy-prose a {
+  color: #9a7431;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.policy-prose a:hover { color: #1b1611; }
+.policy-prose strong, .policy-prose b { font-weight: 600; color: #1b1611; }
+.policy-prose blockquote {
+  margin: 1.1em 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid #e9d9b8;
+  color: #6f655a;
+  font-style: italic;
+}
+.policy-prose hr {
+  margin: 1.6em 0;
+  border: 0;
+  border-top: 1px solid #e8dfd0;
+}
+/* Placeholder for the empty contentEditable editor */
+.policy-prose[contenteditable]:empty::before,
+.policy-prose[contenteditable][data-empty="true"]::before {
+  content: attr(data-placeholder);
+  color: rgba(111, 101, 90, 0.6);
+  pointer-events: none;
+}

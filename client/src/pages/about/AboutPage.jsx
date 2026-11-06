@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useInView, useMotionValue, animate } from "framer-motion";
 import { ArrowRight, CheckCircle2, ChevronRight, Phone, Mail, Clock, MapPin } from "lucide-react";
 import HomeLayout from "../../components/home/HomeLayout";
+import { cdnImg } from "../../utils/cdnImage";
 import SectionHead, { Ornament } from "../../components/home/SectionHead";
 import { CmsIcon } from "../../components/home/cmsIcons";
 import CtaLink from "../../components/home/CtaLink";
@@ -63,7 +64,7 @@ function Hero() {
       {h.image && (
         <motion.img
           key={h.image}
-          src={h.image}
+          src={cdnImg(h.image, 1600)}
           alt=""
           decoding="async"
           fetchPriority="high"
@@ -169,12 +170,12 @@ function Story() {
         >
           <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-champagne">
             {s.image && (
-              <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={cdnImg(s.image, 1040)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             )}
           </div>
           {s.insetImage && (
             <div className="absolute -bottom-10 -right-3 hidden w-[46%] overflow-hidden rounded-2xl border-[6px] border-white shadow-xl sm:block lg:-right-10">
-              <img src={s.insetImage} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+              <img src={cdnImg(s.insetImage, 480)} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
             </div>
           )}
           {s.seal?.value && (
@@ -247,7 +248,7 @@ function Pillars() {
               <div className="relative aspect-[4/3] overflow-hidden bg-champagne">
                 {it.image && (
                   <img
-                    src={it.image}
+                    src={cdnImg(it.image, 700)}
                     alt={it.title || ""}
                     loading="lazy"
                     decoding="async"
@@ -402,7 +403,7 @@ function RetailerPromise() {
           className="relative lg:col-span-5"
         >
           <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-champagne">
-            {p.image && <img src={p.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+            {p.image && <img src={cdnImg(p.image, 600)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
           </div>
           {(p.card?.eyebrow || p.card?.text) && (
             <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-white/95 p-5 shadow-xl backdrop-blur sm:inset-x-8 sm:bottom-8">
@@ -588,7 +589,7 @@ function ShowroomCTA() {
 
         <div className="relative min-h-[280px] lg:col-span-5 lg:min-h-0">
           {s.image && (
-            <img src={s.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={cdnImg(s.image, 1200)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent lg:bg-gradient-to-r" />
         </div>

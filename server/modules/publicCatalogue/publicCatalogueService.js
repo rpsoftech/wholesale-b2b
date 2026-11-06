@@ -8,10 +8,14 @@ function visibilityWhere(canSeePrivate) {
   return canSeePrivate ? {} : { visibility: "PUBLIC" };
 }
 
-// A product is on the storefront only while both the admin (`isActive`) and,
-// for ERP-synced pieces, the ERP (`erpActive`) have it switched on. Manual
-// products have erpActive = null.
-const LIVE = { isActive: true, OR: [{ erpActive: null }, { erpActive: true }] };
+// A product is on the storefront while the admin has it switched on
+// (`isActive`). The ERP's own active flag (`erpActive`) no longer hides a
+// piece — an ERP-inactive product (erpActive = false) still shows, but as
+// "out of stock". Manual products have erpActive = null (always available).
+const LIVE = { isActive: true };
+
+// Availability for display: ERP-inactive pieces read as out of stock.
+const isAvailable = (p) => p.erpActive !== false;
 
 const SORTS = {
   featured: [{ isFeatured: "desc" }, { createdAt: "desc" }, { sku: "asc" }],
@@ -34,6 +38,7 @@ const LIST_SELECT = {
   isNewArrival: true,
   isBestSeller: true,
   visibility: true,
+  erpActive: true,
   createdAt: true,
   category: { select: { id: true, slug: true, name: true } },
   images: {
@@ -71,6 +76,7 @@ function shapeListItem(p) {
     isNewArrival: p.isNewArrival,
     isBestSeller: p.isBestSeller,
     visibility: p.visibility,
+    available: isAvailable(p),
     category: p.category,
     image: p.images?.[0]?.imageUrl || null,
     altText: p.images?.[0]?.altText || p.name,
@@ -207,6 +213,7 @@ export async function getProductBySlug(slug, { canSeePrivate = false, canSeeTrad
       gender: true,
       tags: true,
       visibility: true,
+      erpActive: true,
       createdAt: true,
       syncSource: true,
       lastSyncedAt: true,
@@ -251,9 +258,10 @@ export async function getProductBySlug(slug, { canSeePrivate = false, canSeeTrad
 
   // ERP trade terms (tunch / wastage) are pricing information — only KYC
   // approved retailers get them.
-  const { variants, ...rest } = p;
+  const { variants, erpActive, ...rest } = p;
   return {
     ...rest,
+    available: erpActive !== false, // ERP-inactive → out of stock
     variants: variants.map(({ tunch, wastage, ...v }) =>
       canSeeTradeTerms ? { ...v, tradeTerms: { tunch, wastage } } : v
     ),

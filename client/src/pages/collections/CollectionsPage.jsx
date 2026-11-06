@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { cdnImg } from "../../utils/cdnImage";
 import { motion } from "framer-motion";
 import {
   ChevronRight,
@@ -361,7 +362,7 @@ function HeroMontage({ tiles }) {
         className="absolute inset-0 overflow-hidden rounded-xl bg-champagne shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] ring-1 ring-gold-bright/40"
       >
         <img
-          src={tiles[0].image}
+          src={cdnImg(tiles[0].image, 900)}
           alt="Featured collection — bridal necklace"
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -399,7 +400,7 @@ function HeroMontage({ tiles }) {
         className="absolute -left-4 bottom-12 aspect-square w-24 rotate-[-6deg] overflow-hidden rounded-xl bg-champagne shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] ring-2 ring-white/90 sm:-left-8 sm:bottom-20 sm:w-32"
       >
         <img
-          src={tiles[1].image}
+          src={cdnImg(tiles[1].image, 300)}
           alt="Rings"
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -413,7 +414,7 @@ function HeroMontage({ tiles }) {
         className="absolute -right-4 top-10 aspect-square w-20 rotate-[5deg] overflow-hidden rounded-xl bg-champagne shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] ring-2 ring-white/90 sm:-right-8 sm:top-16 sm:w-28"
       >
         <img
-          src={tiles[2].image}
+          src={cdnImg(tiles[2].image, 300)}
           alt="Bangles"
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -427,7 +428,7 @@ function HeroMontage({ tiles }) {
         className="absolute -bottom-4 right-6 aspect-square w-20 rotate-[3deg] overflow-hidden rounded-xl bg-champagne shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] ring-2 ring-white/90 sm:-bottom-6 sm:right-10 sm:w-28"
       >
         <img
-          src={tiles[3].image}
+          src={cdnImg(tiles[3].image, 300)}
           alt="Earrings"
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -579,8 +580,8 @@ function SectionHeading({ volume, kicker, title, italic, suffix, cta }) {
 
 function Stat({ value, label }) {
   return (
-    <div className="bg-ink px-4 py-5">
-      <div className="marcellus text-3xl leading-none text-gold-bright sm:text-4xl">
+    <div className="min-w-0 bg-ink px-3 py-5 sm:px-4">
+      <div className="marcellus text-2xl leading-none text-gold-bright tabular-nums sm:text-4xl">
         {value}
       </div>
       <div className="mt-2 text-[10.5px] uppercase tracking-[0.24em] text-white/55">
@@ -623,7 +624,7 @@ function SpotlightCard() {
             {/* Hero photo spans 2x3 */}
             <div className="relative col-span-2 row-span-3 overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
               <img
-                src={main}
+                src={cdnImg(main, 900)}
                 alt="Bridal heritage main"
                 className="absolute inset-0 h-full w-full object-cover"
               />
@@ -637,10 +638,10 @@ function SpotlightCard() {
             </div>
 
             <div className="relative col-span-1 row-span-1 overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
-              <img src={sideA} alt="Side a" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={cdnImg(sideA, 400)} alt="Side a" className="absolute inset-0 h-full w-full object-cover" />
             </div>
             <div className="relative col-span-1 row-span-1 overflow-hidden rounded-xl bg-champagne ring-1 ring-line">
-              <img src={sideB} alt="Side b" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={cdnImg(sideB, 400)} alt="Side b" className="absolute inset-0 h-full w-full object-cover" />
             </div>
             <div className="relative col-span-1 row-span-1 flex items-center justify-center overflow-hidden rounded-xl bg-ink ring-1 ring-line">
               <div className="px-2 text-center">
@@ -727,7 +728,7 @@ function CategoryCard({ cat, index }) {
         <div className="relative aspect-[4/5] overflow-hidden">
           {image && (
             <img
-              src={image}
+              src={cdnImg(image, 700)}
               alt={`${cat.name} collection`}
               loading="lazy"
               decoding="async"
@@ -812,7 +813,7 @@ function BestSellerCard({ product, index }) {
       <Link to={href} className="relative block aspect-square overflow-hidden bg-champagne">
         {product.image ? (
           <img
-            src={product.image}
+            src={cdnImg(product.image, 640)}
             alt={product.altText || product.name}
             loading="lazy"
             decoding="async"
@@ -824,6 +825,11 @@ function BestSellerCard({ product, index }) {
         {product.isBestSeller && (
           <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold ring-1 ring-line">
             Bestseller
+          </span>
+        )}
+        {product.available === false && (
+          <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">
+            Out of stock
           </span>
         )}
       </Link>
@@ -880,7 +886,7 @@ function ThematicCard({ edit, index }) {
         <div className="relative aspect-[4/5] overflow-hidden">
           {edit.image && (
             <img
-              src={edit.image}
+              src={cdnImg(edit.image, 700)}
               alt={`${edit.label} edit`}
               loading="lazy"
               decoding="async"
