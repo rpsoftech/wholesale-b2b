@@ -3,6 +3,7 @@ import crypto from "crypto";
 import prisma from "../../config/prismaClient.js";
 import { sendEmail } from "../../helper/sendEmail.js";
 import { AppError } from "../../utils/appError.js";
+import { sendWhatsappMessage } from "../../utils/whatsappSender.js";
 import {
   adminLoginOtpEmail,
   adminPasswordResetEmail,
@@ -22,6 +23,17 @@ async function sendOtpEmail(email, otp, adminName) {
   await sendEmail({ to: email, subject, html });
 }
 
+// Fire-and-forget WhatsApp OTP — never block or break admin login if it fails.
+function sendOtpWhatsapp(phone, otp) {
+  if (!phone) return;
+  sendWhatsappMessage({
+    to: phone,
+    msg: `Your RP Gold admin login code is ${otp}. It is valid for 10 minutes. Please don't share it with anyone.`,
+  }).catch((err) => {
+    console.error("[adminAuth] OTP WhatsApp failed:", err?.message);
+  });
+}
+
 async function sendResetEmail(email, token, adminName) {
   const url = `${process.env.FRONTEND_URL || "http://localhost:5173"}/admin/reset-password?token=${token}`;
   const { subject, html } = adminPasswordResetEmail({ name: adminName, url });
@@ -38,6 +50,7 @@ export async function initiateLogin({ email, password }) {
       id: true,
       email: true,
       name: true,
+      phone: true,
       password: true,
       isActive: true,
       otpAttempts: true,
@@ -98,7 +111,10 @@ export async function initiateLogin({ email, password }) {
     });
   });
 
-  return { email: admin.email, message: "OTP sent to your email" };
+  // Also deliver the same code over WhatsApp — non-blocking.
+  sendOtpWhatsapp(admin.phone, otp);
+
+  return { email: admin.email, message: "OTP sent to your email and WhatsApp" };
 }
 
 /**
@@ -160,7 +176,7 @@ export async function verifyOtpAndLogin({ email, otp }) {
 export async function resendOtp({ email }) {
   const admin = await prisma.admin.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, loginOtp: true },
+    select: { id: true, email: true, name: true, phone: true, loginOtp: true },
   });
   if (!admin) {
     throw new AppError("Invalid email", 401);
@@ -190,6 +206,9 @@ export async function resendOtp({ email }) {
       message: e?.message,
     });
   });
+
+  // Also resend the same code over WhatsApp — non-blocking.
+  sendOtpWhatsapp(admin.phone, otp);
 
   return { message: "OTP resent" };
 }

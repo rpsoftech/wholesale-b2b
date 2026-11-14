@@ -5,6 +5,7 @@ import { sendEmail } from "../../helper/sendEmail.js";
 import { AppError } from "../../utils/appError.js";
 import { shapeRetailer } from "../../utils/retailerPublic.js";
 import { notifyAdmins } from "../../utils/notify.js";
+import { sendWhatsappMessage } from "../../utils/whatsappSender.js";
 import {
   verificationEmail,
   loginOtpEmail,
@@ -27,6 +28,28 @@ function rawToken() {
 }
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+// Fire-and-forget WhatsApp OTP — never block or break login if it fails.
+function sendLoginOtpWhatsapp(phone, otp) {
+  if (!phone) return;
+  sendWhatsappMessage({
+    to: phone,
+    msg: `Your RP Gold login code is ${otp}. It is valid for 10 minutes. Please don't share it with anyone.`,
+  }).catch((err) => {
+    console.error("[retailerAuth] OTP WhatsApp failed:", err?.message);
+  });
+}
+
+// Fire-and-forget WhatsApp verification link — same non-blocking policy.
+function sendVerifyWhatsapp(phone, url) {
+  if (!phone) return;
+  sendWhatsappMessage({
+    to: phone,
+    msg: `Welcome to RP Gold! Please verify your account using this link: ${url}\n\nThis link is valid for 24 hours.`,
+  }).catch((err) => {
+    console.error("[retailerAuth] verification WhatsApp failed:", err?.message);
+  });
 }
 
 // =============================================================================
@@ -76,7 +99,7 @@ export async function registerRetailer(data) {
       verifyToken: hashToken(token),
       verifyTokenExpiry: new Date(Date.now() + VERIFY_TOKEN_TTL_MS),
     },
-    select: { id: true, name: true, email: true, businessName: true },
+    select: { id: true, name: true, email: true, phone: true, businessName: true },
   });
 
   // Notify admins of the new signup — non-fatal.
@@ -90,9 +113,10 @@ export async function registerRetailer(data) {
   });
 
   // Email failure must not orphan the account silently — surface it.
+  const verifyUrl = `${FRONTEND_URL}/verify-email?token=${token}`;
+  sendVerifyWhatsapp(retailer.phone, verifyUrl);
   try {
-    const url = `${FRONTEND_URL}/verify-email?token=${token}`;
-    const mail = verificationEmail({ name: retailer.name, url });
+    const mail = verificationEmail({ name: retailer.name, url: verifyUrl });
     await sendEmail({ to: retailer.email, ...mail });
   } catch (err) {
     console.error("[retailerAuth] verification email failed:", err?.message);
@@ -136,7 +160,7 @@ export async function verifyEmail({ token }) {
 export async function resendVerification({ email }) {
   const retailer = await prisma.retailer.findUnique({
     where: { email },
-    select: { id: true, name: true, email: true, isVerifiedEmail: true },
+    select: { id: true, name: true, email: true, phone: true, isVerifiedEmail: true },
   });
   // Don't leak account existence.
   const generic = {
@@ -153,8 +177,9 @@ export async function resendVerification({ email }) {
     },
   });
 
+  const url = `${FRONTEND_URL}/verify-email?token=${token}`;
+  sendVerifyWhatsapp(retailer.phone, url);
   try {
-    const url = `${FRONTEND_URL}/verify-email?token=${token}`;
     const mail = verificationEmail({ name: retailer.name, url });
     await sendEmail({ to: retailer.email, ...mail });
   } catch (err) {
@@ -176,6 +201,7 @@ export async function initiateLogin({ email, password }) {
       id: true,
       email: true,
       name: true,
+      phone: true,
       password: true,
       status: true,
       isVerifiedEmail: true,
@@ -242,7 +268,10 @@ export async function initiateLogin({ email, password }) {
     console.error("[retailerAuth] OTP email failed:", err?.message);
   });
 
-  return { email: retailer.email, message: "OTP sent to your email" };
+  // Also deliver the same code over WhatsApp — non-blocking.
+  sendLoginOtpWhatsapp(retailer.phone, otp);
+
+  return { email: retailer.email, message: "OTP sent to your email and WhatsApp" };
 }
 
 export async function verifyOtpAndLogin({ email, otp }) {
@@ -282,7 +311,7 @@ export async function verifyOtpAndLogin({ email, otp }) {
 export async function resendOtp({ email }) {
   const retailer = await prisma.retailer.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, loginOtp: true },
+    select: { id: true, email: true, name: true, phone: true, loginOtp: true },
   });
   if (!retailer) throw new AppError("Invalid email", 401);
   if (!retailer.loginOtp)
@@ -307,6 +336,9 @@ export async function resendOtp({ email }) {
   }).catch((err) => {
     console.error("[retailerAuth] OTP resend failed:", err?.message);
   });
+
+  // Also resend the same code over WhatsApp — non-blocking.
+  sendLoginOtpWhatsapp(retailer.phone, otp);
 
   return { message: "OTP resent" };
 }

@@ -5,6 +5,7 @@ import { getSettingsRaw } from "../siteSettings/siteSettingsService.js";
 import {
   buildEnquiryWhatsappLink,
   buildEnquiryWhatsappMessage,
+  toWaRecipient,
 } from "../../utils/whatsappLink.js";
 import { sendWhatsappMessage } from "../../utils/whatsappSender.js";
 
@@ -313,18 +314,28 @@ export async function createEnquiryFromBasket(retailer, payload = {}) {
       items: itemsData,
     });
 
-    // Push the same message to the admin WhatsApp number via the gateway.
-    // Fire-and-forget — failure is logged inside sendWhatsappMessage.
-    if (settings?.whatsappAdminNumber) {
+    // Push the same message to the admin WhatsApp number(s) via the gateway.
+    // Recipients = the site-settings business number (if set) + every active
+    // admin's own account phone. Fire-and-forget, deduped by the sender.
+    const activeAdmins = await prisma.admin.findMany({
+      where: { isActive: true, phone: { not: null } },
+      select: { phone: true },
+    });
+
+    const recipients = [
+      ...(settings?.whatsappAdminNumber ? [settings.whatsappAdminNumber] : []),
+      ...activeAdmins.map((a) => toWaRecipient(a.phone)).filter(Boolean),
+    ];
+
+    if (recipients.length) {
       const msg = buildEnquiryWhatsappMessage({
         settings,
         enquiry: enquiryShape,
         retailer: retailerShape,
         items: itemsData,
       });
-      sendWhatsappMessage({ to: settings.whatsappAdminNumber, msg }).catch(
-        (err) =>
-          console.error("[enquiry] WhatsApp API send failed:", err?.message)
+      sendWhatsappMessage({ to: recipients, msg }).catch((err) =>
+        console.error("[enquiry] WhatsApp API send failed:", err?.message)
       );
     }
   } catch (err) {
