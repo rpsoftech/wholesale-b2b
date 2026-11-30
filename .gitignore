@@ -1,2 +1,7 @@
 # Local browser profiles created by automation / testing tools — never commit
 chrome-live/
+
+# Local editor/tooling config — never commit
+.claude/
+.cursor/
+.vscode/

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { RPGoldMark, GoldWordmark } from "./Brand";
+import { GoldWordmark } from "./Brand";
 
 /**
  * Full-screen branded splash — shown once on every fresh visit while the app
@@ -54,9 +54,15 @@ export default function BrandLoader() {
           initial={{ scale: 0.9, opacity: 0.6 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="flex h-[128px] w-[128px] items-center justify-center rounded-full border border-gold-bright/30 bg-white/[0.03]"
+          className="flex h-[128px] w-[128px] items-center justify-center overflow-hidden rounded-full border border-gold-bright/30 bg-white shadow-lg"
         >
-          <RPGoldMark size={78} />
+          <img
+            src="/rp-gold-logo.jpeg"
+            alt="RP Gold"
+            width={92}
+            height={92}
+            className="h-[92px] w-[92px] object-contain"
+          />
         </motion.div>
       </div>
 
